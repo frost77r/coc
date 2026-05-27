@@ -1,0 +1,84 @@
+<view class="container" wx:if="{{event}}">
+  <view class="header">
+    <text class="page-title">{{event.title}}</text>
+  </view>
+
+  <!-- 赛事信息 -->
+  <view class="card">
+    <text class="card-title">赛事信息</text>
+    <view class="info-row">
+      <text class="info-label">状态</text>
+      <text class="info-value">
+        <text class="tag {{event.status === 'open' ? 'tag-signup' : event.status === 'closed' ? 'tag-substitute' : 'tag-leave'}}">
+          {{event.status === 'open' ? '报名中' : event.status === 'closed' ? '已关闭' : '已归档'}}
+        </text>
+      </text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">部落</text>
+      <text class="info-value">{{event.clanName || event.clanTag}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">赛季</text>
+      <text class="info-value">{{event.season}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">参赛规模</text>
+      <text class="info-value">{{event.leaguePreference === 'both' ? '都可以' : event.leaguePreference}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">最大人数</text>
+      <text class="info-value">{{event.maxPlayers}}</text>
+    </view>
+    <view class="info-row" wx:if="{{event.description}}">
+      <text class="info-label">说明</text>
+      <text class="info-value">{{event.description}}</text>
+    </view>
+  </view>
+
+  <!-- 报名统计 -->
+  <view class="card">
+    <text class="card-title">报名统计</text>
+    <view class="stat-grid">
+      <view class="stat-item">
+        <text class="stat-number">{{signupStats.total}}</text>
+        <text class="stat-label">总报名</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number stat-pending">{{signupStats.pending}}</text>
+        <text class="stat-label">待审核</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number stat-approved">{{signupStats.approved}}</text>
+        <text class="stat-label">已通过</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number stat-rejected">{{signupStats.rejected}}</text>
+        <text class="stat-label">已驳回</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="card">
+    <text class="card-title">操作</text>
+    <view class="action-list">
+      <button class="btn-primary" bindtap="goSignups">查看报名列表</button>
+      <button class="btn-secondary" bindtap="goEdit">编辑赛事信息</button>
+      <button class="btn-secondary" wx:if="{{event.status === 'open'}}" bindtap="closeEvent">关闭报名</button>
+      <button class="btn-secondary" wx:if="{{event.status === 'closed'}}" bindtap="openEvent">重新开放报名</button>
+      <button class="btn-secondary" wx:if="{{event.status === 'closed'}}" bindtap="archiveEvent">归档赛事</button>
+    </view>
+  </view>
+
+  <view class="disclaimer">
+    本工具为非官方玩家辅助工具，未获 Supercell 认可。
+  </view>
+</view>
+
+<!-- 加载中 -->
+<view class="container" wx:if="{{loading && !event}}">
+  <view class="card">
+    <view class="loading-hint">加载中...</view>
+  </view>
+</view>

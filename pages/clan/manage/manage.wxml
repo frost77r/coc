@@ -40,6 +40,16 @@
         </view>
         <text class="guide-arrow">></text>
       </view>
+      <view class="manage-item" bindtap="goEventManage">
+        <view class="manage-item-icon manage-icon-gold">
+          <text class="manage-item-icon-text">赛</text>
+        </view>
+        <view class="manage-item-info">
+          <text class="manage-item-name">赛事管理</text>
+          <text class="manage-item-desc">创建和管理 CWL 赛事</text>
+        </view>
+        <text class="guide-arrow">></text>
+      </view>
     </view>
   </view>
 

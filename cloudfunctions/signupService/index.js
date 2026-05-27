@@ -49,12 +49,39 @@ exports.main = async (event, context) => {
 
 async function submitSignup(event, openid) {
   const {
-    clanTag, playerTag, token,
+    eventId,
+    clanTag: clientClanTag, playerTag, token,
     status, mode, availableTime, heroUpgrading, note
   } = event;
 
-  if (!clanTag || !playerTag) {
-    return { ok: false, message: '缺少必要参数（clanTag、playerTag）' };
+  // 确定部落标签：优先从赛事获取（服务端权威），否则用客户端传入
+  let clanTag;
+  let signupClanTag = '';
+  let leaguePreference = '';
+
+  if (eventId) {
+    // 赛事报名流程：查赛事，验证状态为 open
+    const eventDoc = await db.collection('cwl_events').doc(eventId).get();
+    if (!eventDoc.data) {
+      return { ok: false, message: '赛事不存在' };
+    }
+    const evt = eventDoc.data;
+    if (evt.status !== 'open') {
+      return { ok: false, message: '该赛事已关闭报名' };
+    }
+    clanTag = evt.clanTag;
+    signupClanTag = evt.clanTag;
+    leaguePreference = evt.leaguePreference || '';
+  } else {
+    // 旧版流程（向后兼容）
+    clanTag = clientClanTag;
+    if (!clanTag) {
+      return { ok: false, message: '缺少必要参数（clanTag 或 eventId）' };
+    }
+  }
+
+  if (!playerTag) {
+    return { ok: false, message: '缺少必要参数（playerTag）' };
   }
 
   const formattedClanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
@@ -113,16 +140,20 @@ async function submitSignup(event, openid) {
 
   const now = db.serverDate();
 
-  // 5. 查找已有记录
-  const existing = await db.collection(COLLECTION).where({
-    _openid: openid,
-    clanTag: formattedClanTag,
-    playerTag: formattedPlayerTag
-  }).get();
+  // 5. 查找已有记录（赛事报名用 eventId 去重，旧版用 clanTag 去重）
+  let existingQuery;
+  if (eventId) {
+    existingQuery = { _openid: openid, eventId: eventId, playerTag: formattedPlayerTag };
+  } else {
+    existingQuery = { _openid: openid, clanTag: formattedClanTag, playerTag: formattedPlayerTag };
+  }
+  const existing = await db.collection(COLLECTION).where(existingQuery).get();
 
   const record = {
     _openid: openid,
+    eventId: eventId || '',
     clanTag: formattedClanTag,
+    signupClanTag: signupClanTag,
     clanName: player.clan ? player.clan.name : '',
     playerTag: formattedPlayerTag,
     playerName: player.name || '',
@@ -135,11 +166,14 @@ async function submitSignup(event, openid) {
     playerClanName: player.clan ? player.clan.name : '',
     status: status || '报名',
     mode: mode || '都可以',
+    leaguePreference: leaguePreference,
     availableTime: availableTime || '',
     heroUpgrading: heroUpgrading || '否',
     note: note || '',
     verified,
     source: 'api',
+    adminReviewStatus: 'pending',
+    assignedMode: '',
     updatedAt: now
   };
 

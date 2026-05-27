@@ -36,6 +36,16 @@
         </view>
         <text class="guide-arrow">></text>
       </view>
+      <view class="league-item" bindtap="goEventManage">
+        <view class="league-item-icon league-icon-gold">
+          <text class="league-item-icon-text">赛</text>
+        </view>
+        <view class="league-item-info">
+          <text class="league-item-name">赛事管理</text>
+          <text class="league-item-desc">创建和管理 CWL 赛事</text>
+        </view>
+        <text class="guide-arrow">></text>
+      </view>
     </view>
   </view>
 

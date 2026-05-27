@@ -1,0 +1,10 @@
+/* ===== 赛事详情页 ===== */
+.stat-grid { display: flex; gap: 16rpx; }
+.stat-item { flex: 1; text-align: center; padding: 20rpx 8rpx; background: #F7F8FC; border-radius: 12rpx; }
+.stat-number { display: block; font-size: 40rpx; font-weight: 700; color: #5B5FEF; }
+.stat-pending { color: #F6B73C; }
+.stat-approved { color: #12B76A; }
+.stat-rejected { color: #EF4444; }
+.stat-label { display: block; font-size: 22rpx; color: #6B7280; margin-top: 4rpx; }
+.action-list { display: flex; flex-direction: column; gap: 16rpx; }
+.loading-hint { text-align: center; padding: 32rpx 0; color: #6B7280; font-size: 28rpx; }

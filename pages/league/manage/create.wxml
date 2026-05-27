@@ -1,0 +1,103 @@
+<view class="container">
+  <view class="header">
+    <text class="page-title">{{editMode ? '编辑赛事' : '创建赛事'}}</text>
+  </view>
+
+  <!-- 部落信息 -->
+  <view class="card">
+    <text class="card-title">部落信息</text>
+    <view class="input-group">
+      <text class="label">部落标签 *</text>
+      <input
+        class="input-field"
+        placeholder="输入部落标签，如 #ABC123"
+        placeholder-style="color: #9AA3B2;"
+        value="{{clanTag}}"
+        bindinput="onClanTagInput"
+        disabled="{{editMode}}"
+      />
+    </view>
+    <view class="btn-row" wx:if="{{!editMode}}">
+      <button class="btn-primary" bindtap="fetchClanInfo" loading="{{loadingClan}}" size="mini">
+        获取部落信息
+      </button>
+    </view>
+    <view class="info-row" wx:if="{{clanName}}">
+      <text class="info-label">部落名</text>
+      <text class="info-value">{{clanName}}</text>
+    </view>
+  </view>
+
+  <!-- 赛事信息 -->
+  <view class="card">
+    <text class="card-title">赛事信息</text>
+    <view class="input-group">
+      <text class="label">赛事名称 *</text>
+      <input
+        class="input-field"
+        placeholder="如：2026年5月 CWL"
+        placeholder-style="color: #9AA3B2;"
+        value="{{title}}"
+        bindinput="onTitleInput"
+      />
+    </view>
+    <view class="input-group">
+      <text class="label">赛季 *</text>
+      <input
+        class="input-field"
+        placeholder="如：2026-05"
+        placeholder-style="color: #9AA3B2;"
+        value="{{season}}"
+        bindinput="onSeasonInput"
+      />
+    </view>
+    <view class="input-group">
+      <text class="label">赛事说明</text>
+      <textarea
+        class="input-field textarea-field"
+        placeholder="可选，向成员展示的补充说明"
+        placeholder-style="color: #9AA3B2;"
+        value="{{description}}"
+        bindinput="onDescriptionInput"
+        auto-height
+        maxlength="500"
+      />
+    </view>
+    <view class="input-group">
+      <text class="label">最大报名人数</text>
+      <input
+        class="input-field"
+        type="number"
+        placeholder="默认 50"
+        placeholder-style="color: #9AA3B2;"
+        value="{{maxPlayers}}"
+        bindinput="onMaxPlayersInput"
+      />
+    </view>
+    <view class="input-group">
+      <text class="label">参赛规模</text>
+      <view class="radio-group">
+        <view class="radio-item {{leaguePreference === '15v15' ? 'active' : ''}}" bindtap="setLeaguePreference" data-value="15v15">
+          <text>15v15</text>
+        </view>
+        <view class="radio-item {{leaguePreference === '30v30' ? 'active' : ''}}" bindtap="setLeaguePreference" data-value="30v30">
+          <text>30v30</text>
+        </view>
+        <view class="radio-item {{leaguePreference === 'both' ? 'active' : ''}}" bindtap="setLeaguePreference" data-value="both">
+          <text>都可以</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 提交 -->
+  <view class="card">
+    <button class="btn-gold" bindtap="submit" loading="{{loading}}">
+      {{editMode ? '保存修改' : '创建赛事'}}
+    </button>
+  </view>
+
+  <view class="disclaimer">
+    赛事创建后，部落标签和赛季不可修改。其他信息可随时编辑。
+  </view>
+</view>

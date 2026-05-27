@@ -51,7 +51,12 @@ coc/
 │   ├── clan/detail/          # 部落详情
 │   ├── clan/manage/          # 部落管理工具
 │   ├── league/index/         # 联赛中心
-│   ├── league/signup/        # CWL 报名
+│   ├── league/signup/        # CWL 报名（赛事报名）
+│   ├── league/manage/        # 赛事管理（首领）
+│   │   ├── events/           # 赛事列表
+│   │   ├── create/           # 创建/编辑赛事
+│   │   ├── detail/           # 赛事详情
+│   │   └── signups/          # 报名审核
 │   ├── league/roster/        # 阵容整理（开发中）
 │   ├── league/stats/         # 战绩统计（开发中）
 │   ├── me/index/             # 我的（设置、关于）
@@ -75,7 +80,11 @@ coc/
     ├── adminService/         # 管理后台云函数（口令 + openid 双重校验）
     │   ├── index.js
     │   └── package.json
-    └── clanService/          # 部落绑定与管理云函数
+    ├── clanService/          # 部落绑定与管理云函数
+    │   ├── index.js
+    │   ├── clashClient.js
+    │   └── package.json
+    └── leagueService/        # CWL 赛事管理云函数
         ├── index.js
         ├── clashClient.js
         └── package.json
@@ -110,8 +119,9 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 
 | 集合名 | 用途 | 权限建议 | 使用方 |
 |--------|------|----------|--------|
-| `cwl_signups` | CWL 报名记录 | 仅云函数可读写 | signupService, adminService |
-| `coc_player_bindings` | 用户绑定的玩家账号 | 仅云函数可读写 | accountService, adminService, clanService |
+| `cwl_events` | CWL 赛事 | 仅云函数可读写 | leagueService |
+| `cwl_signups` | CWL 报名记录 | 仅云函数可读写 | signupService, adminService, leagueService |
+| `coc_player_bindings` | 用户绑定的玩家账号 | 仅云函数可读写 | accountService, adminService, clanService, leagueService |
 | `coc_user_settings` | 用户默认账号/部落设置 | 仅云函数可读写 | accountService |
 | `coc_clan_bindings` | 用户绑定/关注的部落 | 仅云函数可读写 | clanService |
 
@@ -138,7 +148,7 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 
 每个云函数目录应包含以下文件：
 - `index.js`
-- `clashClient.js`（cocApiService、accountService、clanService、signupService）
+- `clashClient.js`（cocApiService、accountService、clanService、signupService、leagueService）
 - `package.json`
 
 #### 方式一：通过微信开发者工具部署
@@ -147,7 +157,7 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 2. 选择 **上传并部署：云端安装依赖**
 3. **注意**：必须右键单个云函数目录，不要右键 `cloudfunctions` 总目录
 4. 确认每个目录下的 `clashClient.js` 一并上传
-5. 对 `signupService`、`adminService`、`accountService`、`clanService` 重复上述操作
+5. 对 `signupService`、`adminService`、`accountService`、`clanService`、`leagueService` 重复上述操作
 
 > 如果微信开发者工具没有提供 Nodejs20.19 选项，请使用方式二。
 
@@ -158,7 +168,7 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 3. 函数名称输入 `cocApiService`
 4. **运行环境选择 `Nodejs20.19`**（关键步骤）
 5. 上传代码（将 `cloudfunctions/cocApiService/` 目录下的 `index.js`、`clashClient.js` 和 `package.json` 打包上传）
-6. 对 `signupService`、`adminService`、`accountService`、`clanService` 重复上述操作
+6. 对 `signupService`、`adminService`、`accountService`、`clanService`、`leagueService` 重复上述操作
 
 #### 方式三：本地安装依赖后上传（解决依赖安装失败）
 

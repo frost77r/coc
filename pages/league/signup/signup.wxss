@@ -13,3 +13,47 @@
 .hero-name { font-size: 24rpx; color: #1F2430; font-weight: 600; }
 .hero-level { font-size: 24rpx; color: #5B5FEF; font-weight: 700; }
 .hero-max { font-size: 22rpx; color: #6B7280; }
+
+/* ===== 赛事选择 ===== */
+.event-list { display: flex; flex-direction: column; gap: 12rpx; margin-top: 8rpx; }
+.event-option {
+  padding: 20rpx 24rpx;
+  border: 1rpx solid #E1E5F0;
+  border-radius: 14rpx;
+  background: #FFFFFF;
+}
+.event-option.active {
+  background: #EEF0FF;
+  border-color: #5B5FEF;
+}
+.event-option-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2430;
+}
+.event-option-meta {
+  display: block;
+  font-size: 24rpx;
+  color: #6B7280;
+  margin-top: 4rpx;
+}
+.loading-hint, .empty-hint, .error-hint {
+  text-align: center;
+  padding: 32rpx 0;
+  color: #6B7280;
+  font-size: 28rpx;
+}
+.empty-sub {
+  display: block;
+  font-size: 24rpx;
+  color: #9AA3B2;
+  margin-top: 8rpx;
+}
+.error-link {
+  display: block;
+  margin-top: 12rpx;
+  color: #5B5FEF;
+  font-size: 26rpx;
+  text-decoration: underline;
+}
