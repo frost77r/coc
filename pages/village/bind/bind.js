@@ -4,8 +4,8 @@ Page({
     apiToken: '',
     playerInfo: null,
     verified: null,
-    loading: false,
-    loadingBind: false
+    tokenProvided: false,
+    loading: false
   },
 
   onPlayerTagInput(e) {
@@ -24,11 +24,12 @@ Page({
     }
     if (!tag.startsWith('#')) tag = '#' + tag;
 
-    this.setData({ loading: true });
+    const token = this.data.apiToken.trim();
+    this.setData({ loading: true, tokenProvided: !!token });
 
     wx.cloud.callFunction({
       name: 'accountService',
-      data: { action: 'bindPlayer', playerTag: tag, token: this.data.apiToken.trim() },
+      data: { action: 'bindPlayer', playerTag: tag, token: token },
       success: (res) => {
         if (res.result && res.result.ok) {
           const player = res.result.player;
@@ -42,8 +43,14 @@ Page({
             },
             verified: player.verified
           });
-          wx.showToast({ title: '绑定成功', icon: 'success' });
-          // 更新本地缓存
+          // 根据验证状态显示不同 toast
+          if (player.verified) {
+            wx.showToast({ title: '绑定并验证成功', icon: 'success' });
+          } else if (token) {
+            wx.showToast({ title: '绑定成功，Token 验证失败', icon: 'none' });
+          } else {
+            wx.showToast({ title: '绑定成功，身份未验证', icon: 'success' });
+          }
           wx.setStorageSync('defaultPlayer', player);
         } else {
           const msg = (res.result && res.result.message) || '读取失败';
@@ -60,9 +67,6 @@ Page({
   },
 
   doBind() {
-    wx.showToast({ title: '已绑定成功', icon: 'success' });
-    setTimeout(() => {
-      wx.navigateBack();
-    }, 1200);
+    wx.navigateBack();
   }
 });

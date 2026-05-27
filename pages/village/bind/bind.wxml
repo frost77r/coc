@@ -28,7 +28,7 @@
       />
     </view>
     <button class="btn-primary" bindtap="fetchPlayer" loading="{{loading}}">
-      读取玩家资料
+      绑定玩家
     </button>
   </view>
 
@@ -57,11 +57,11 @@
     </view>
     <view class="verify-status" wx:if="{{verified !== null}}">
       <text class="{{verified ? 'verified' : 'unverified'}}">
-        {{verified ? '身份已验证' : '验证失败（仍可绑定）'}}
+        {{verified ? '已验证身份' : (tokenProvided ? 'Token 验证失败（仍可绑定）' : '未验证身份（可继续绑定）')}}
       </text>
     </view>
-    <button class="btn-gold" bindtap="doBind" loading="{{loadingBind}}" style="margin-top: 24rpx;">
-      确认绑定
+    <button class="btn-gold" bindtap="doBind" style="margin-top: 24rpx;">
+      完成
     </button>
   </view>
 

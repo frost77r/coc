@@ -4,7 +4,7 @@
 // 关注部落无需特殊权限
 
 const cloud = require('wx-server-sdk');
-const https = require('https');
+const { encodeTag, clashRequest } = require('../common/clashClient');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
@@ -12,62 +12,6 @@ const db = cloud.database();
 const _ = db.command;
 const CLAN_COL = 'coc_clan_bindings';
 const PLAYER_COL = 'coc_player_bindings';
-const BASE_URL = 'https://api.clashofclans.com/v1';
-
-// ========== Clash API 请求 ==========
-
-function encodeTag(tag) {
-  if (!tag) return '';
-  tag = tag.trim();
-  if (!tag.startsWith('#')) tag = '#' + tag;
-  return encodeURIComponent(tag);
-}
-
-function clashRequest(path) {
-  return new Promise((resolve) => {
-    const apiKey = process.env.COC_API_KEY;
-    if (!apiKey) {
-      resolve({ ok: false, message: '后端未配置 COC_API_KEY 环境变量' });
-      return;
-    }
-    const url = new URL(`${BASE_URL}${path}`);
-    const reqOptions = {
-      hostname: url.hostname, port: 443,
-      path: url.pathname + url.search,
-      method: 'GET',
-      headers: { 'Authorization': `Bearer ${apiKey}`, 'Accept': 'application/json' },
-      timeout: 15000
-    };
-    const req = https.request(reqOptions, (res) => {
-      let raw = '';
-      res.setEncoding('utf8');
-      res.on('data', (c) => { raw += c; });
-      res.on('end', () => {
-        const status = res.statusCode;
-        if (status === 200) {
-          try { resolve({ ok: true, data: JSON.parse(raw) }); }
-          catch (e) { resolve({ ok: false, message: 'API 返回数据解析失败' }); }
-          return;
-        }
-        let body = {};
-        try { body = JSON.parse(raw); } catch (e) {}
-        if (status === 403) {
-          if ((body.reason || '').includes('invalidIp')) {
-            resolve({ ok: false, message: 'Clash API Key IP 不匹配' });
-            return;
-          }
-          resolve({ ok: false, message: '访问被拒绝' });
-          return;
-        }
-        if (status === 404) { resolve({ ok: false, message: '部落标签不存在或格式错误' }); return; }
-        resolve({ ok: false, message: body.message || `请求失败 (${status})` });
-      });
-    });
-    req.on('timeout', () => { req.destroy(); resolve({ ok: false, message: '请求超时' }); });
-    req.on('error', () => { resolve({ ok: false, message: '网络请求失败' }); });
-    req.end();
-  });
-}
 
 // ========== 入口 ==========
 
@@ -83,6 +27,14 @@ exports.main = async (event, context) => {
       case 'listClans': return await listClans(openid);
       case 'removeClan': return await removeClan(event, openid);
       case 'syncClan': return await syncClan(event, openid);
+      case 'health': {
+        return {
+          ok: true,
+          service: 'clanService',
+          proxyEnabled: !!(process.env.COC_PROXY_BASE_URL || '').trim(),
+          proxyBaseLength: (process.env.COC_PROXY_BASE_URL || '').trim().length
+        };
+      }
       default: return { ok: false, message: `未知 action: ${action}` };
     }
   } catch (err) {

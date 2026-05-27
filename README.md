@@ -2,10 +2,23 @@
 
 非官方部落冲突 (Clash of Clans) 玩家工具箱微信小程序。
 
+## 架构
+
+```
+小程序前端 → CloudBase 云函数 → 轻量服务器代理 → Clash of Clans API
+```
+
+- **小程序前端**：通过 `wx.cloud.callFunction` 调用云函数，不直接访问 Clash API
+- **CloudBase 云函数**：业务逻辑层，通过 `COC_PROXY_BASE_URL` 环境变量连接代理服务器
+- **轻量服务器代理**：持有 Clash API Key，转发请求到 Clash API，返回结果
+- **Clash API Key**：仅存放在轻量服务器 `/opt/coc-proxy/.env`，不放在 CloudBase
+
 ## 功能模块
 
 - **部落查询**：输入部落标签，读取部落信息（名称、等级、成员数、CWL 段位、徽章）
 - **玩家查询**：输入玩家标签，查看玩家资料（大本等级、英雄、奖杯等）
+- **村庄绑定**：绑定玩家账号，支持 Token 验证身份
+- **部落绑定**：关注或管理部落（管理需要已验证的首领/副首领身份）
 - **CWL联赛报名**：成员提交 CWL 报名，首领查看报名列表、生成 15/30 人名单
 - **阵容整理**（开发中）：编排出战阵容
 - **战绩统计**（开发中）：查看对战记录
@@ -15,8 +28,8 @@
 
 - 微信小程序原生开发
 - 微信云开发 CloudBase
-- 云函数 Node.js 20.19（使用内置 `https` 模块，无第三方网络依赖）
-- 云数据库
+- 云函数 Node.js 20.19（使用内置 `http`/`https` 模块，无第三方网络依赖）
+- 轻量服务器代理（Node.js + Express）
 
 ## 项目结构
 
@@ -38,13 +51,15 @@ coc/
 │   ├── clan/detail/          # 部落详情
 │   ├── clan/manage/          # 部落管理工具
 │   ├── league/index/         # 联赛中心
-│   ├── league/signup/        # CWL 报名（新版，服务端获取数据）
+│   ├── league/signup/        # CWL 报名
 │   ├── league/roster/        # 阵容整理（开发中）
 │   ├── league/stats/         # 战绩统计（开发中）
 │   ├── me/index/             # 我的（设置、关于）
 │   ├── signup/               # CWL 报名（旧版，保留兼容）
 │   └── admin/                # 首领后台
 └── cloudfunctions/
+    ├── common/               # 共享模块
+    │   └── clashClient.js    # 统一 Clash API 请求（代理/直连）
     ├── cocApiService/        # Clash API 代理云函数
     │   ├── index.js
     │   └── package.json
@@ -167,9 +182,7 @@ npm install
 
 ### 8. 配置云函数环境变量
 
-#### cocApiService、signupService、accountService
-
-以下 4 个云函数都需要 `COC_API_KEY` 环境变量（它们都会直接调用 Clash API）：
+以下 4 个云函数都需要 `COC_PROXY_BASE_URL` 环境变量：
 
 - `cocApiService`：API 代理
 - `signupService`：服务端获取玩家数据 + 身份验证
@@ -181,12 +194,12 @@ npm install
 1. 在云开发控制台 → 云函数 → 找到函数名
 2. 点击函数名进入详情 → **环境变量**
 3. 添加环境变量：
-   - 名称：`COC_API_KEY`
-   - 值：你的 Clash of Clans API Key
+   - 名称：`COC_PROXY_BASE_URL`
+   - 值：`http://你的代理服务器IP:3000`
 
-> 获取 API Key：访问 https://developer.clashofclans.com/ ，注册账号后在 My Account → API Keys 创建。
+**CloudBase 中不需要配置 `COC_API_KEY`。** Clash API Key 只放在轻量服务器代理的 `/opt/coc-proxy/.env` 中。
 
-#### adminService
+#### adminService 环境变量
 
 1. 在云开发控制台 → 云函数 → 找到 `adminService`
 2. 点击函数名进入详情 → **环境变量**
@@ -194,22 +207,24 @@ npm install
    - 名称：`ADMIN_CODE`
    - 值：你自定义的后台管理口令（如 `mySecretCode123`）
 
-### 9. 配置 Clash API IP 白名单
+### 9. 部署轻量服务器代理
 
-1. 确认你的 CloudBase 云函数有**固定公网出口 IP**
-   - 在云开发控制台 → 云函数 → 设置 → 网络配置 中查看或开启
-2. 将该出口 IP 添加到 Clash of Clans 开发者后台的 **Allowed IP** 列表
+1. 在轻量服务器上部署代理服务（代码位于 `/opt/coc-proxy/`）
+2. 确保 `/opt/coc-proxy/.env` 中配置了 `COC_API_KEY`
+3. 确保服务器防火墙放行 TCP 3000 端口
+4. 将轻量服务器的**公网 IP** 添加到 Clash of Clans 开发者后台的 **Allowed IP** 列表
    - 访问 https://developer.clashofclans.com/ → API Keys → 编辑你的 Key → Allowed IP
 
 ### 10. 测试
 
 在微信开发者工具中：
 
-1. **首页测试**：确认工具箱 6 个入口卡片正常显示
-2. **部落查询**：输入部落标签（如 `#2PP`），点击「读取部落信息」，确认显示部落信息卡片
-3. **报名页测试**：点击「CWL联赛报名」→ 输入玩家标签 → 「读取玩家资料」→ 确认自动填充
-4. **提交报名**：填写表单后点击「提交报名」，确认提示成功
-5. **后台测试**：点击「设置」进入首领后台，输入管理口令，确认能查看报名列表
+1. **首页测试**：确认工具箱入口卡片正常显示
+2. **健康检查**：分别调用 4 个服务的 `{ "action": "health" }`，确认 `proxyEnabled: true`
+3. **村庄绑定**：输入玩家标签，点击「绑定玩家」，确认显示玩家信息
+4. **部落查询**：输入部落标签，确认显示部落信息
+5. **CWL 报名**：提交报名，确认提示成功
+6. **后台测试**：输入管理口令，确认能查看报名列表
 
 ## 数据库集合说明
 
@@ -254,7 +269,7 @@ npm install
 | verified | boolean | 是否通过 token 验证身份 |
 | verifyStatus | string | 验证状态描述 |
 | isDefault | boolean | 是否为默认账号 |
-| rawPlayerSnapshot | object | Clash API 原始玩家数据快照 |
+| rawPlayerSnapshot | object | Clash API 原始数据快照（仅数据库，不返回前端） |
 | createdAt | date | 创建时间 |
 | updatedAt | date | 更新时间 |
 | lastSyncAt | date | 最后同步时间 |
@@ -307,39 +322,44 @@ npm install
 
 ## 安全说明
 
-- Clash API Key 仅存储在云函数环境变量 `COC_API_KEY` 中，不会暴露到前端
+- Clash API Key 仅存放在轻量服务器代理 `/opt/coc-proxy/.env`，不放在 CloudBase
+- CloudBase 云函数通过 `COC_PROXY_BASE_URL` 连接代理服务器，不直接持有 API Key
 - 前端所有 API 请求通过 `wx.cloud.callFunction` 调用云函数
 - 管理后台使用口令验证，口令存储在云函数环境变量 `ADMIN_CODE` 中
 - 数据库集合设置为仅云函数可读写
+- `rawPlayerSnapshot` 保存在数据库中用于调试，但不返回给前端
 
 ## 常见问题
 
-### 云函数报错 [ResourceNotFound.Package]BuildCodeViaSCF Failed
+### 云函数报错 "后端未配置 COC_PROXY_BASE_URL 环境变量"
 
-**原因**：云函数依赖安装失败，通常是因为 `node-fetch` 等第三方包在云端安装超时或网络不通。
+**原因**：云函数未配置代理地址。
+
+**解决**：到 CloudBase 控制台 → 云函数 → 对应函数 → 环境变量，添加 `COC_PROXY_BASE_URL`。
+
+### 代理请求超时
+
+**原因**：轻量服务器未启动、防火墙未放行 3000 端口、或代理服务异常。
 
 **解决**：
-1. 本项目已移除所有第三方网络依赖，`cocApiService` 改用 Node.js 内置 `https` 模块
-2. 如果仍报错，先删除失败的云函数，再重新创建
-3. 或者在本地 `npm install` 后选择「上传并部署：所有文件」
-
-### 云函数报错 fetch is not defined
-
-**原因**：旧版 cocApiService 使用了 `node-fetch`，已移除。
-
-**解决**：重新部署 `cocApiService`，确保使用最新代码（内置 `https` 模块）。
+1. 确认轻量服务器上代理服务正在运行
+2. 确认防火墙已放行 TCP 3000
+3. 在浏览器访问 `http://服务器IP:3000` 确认服务可达
 
 ### Clash API 返回 403 invalidIp
 
-**原因**：云函数出口 IP 未添加到 Clash API 白名单。
+**原因**：轻量服务器的公网 IP 未添加到 Clash API 白名单。
 
-**解决**：到 CloudBase 控制台查看云函数固定出口 IP，添加到 https://developer.clashofclans.com/ 的 Allowed IP。
+**解决**：将轻量服务器公网 IP 添加到 https://developer.clashofclans.com/ 的 Allowed IP。
 
-### Clash API 返回 403 accessDenied
+### 云函数报错 [ResourceNotFound.Package]BuildCodeViaSCF Failed
 
-**原因**：`COC_API_KEY` 未配置或已过期。
+**原因**：云函数依赖安装失败。
 
-**解决**：到 CloudBase 控制台 → 云函数 → cocApiService → 环境变量，确认 `COC_API_KEY` 已正确配置。
+**解决**：
+1. 本项目已移除所有第三方网络依赖，使用 Node.js 内置 `http`/`https` 模块
+2. 如果仍报错，先删除失败的云函数，再重新创建
+3. 或者在本地 `npm install` 后选择「上传并部署：所有文件」
 
 ## 免责声明
 
