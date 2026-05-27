@@ -1,3 +1,5 @@
+const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
+
 App({
   onLaunch() {
     if (!wx.cloud) {
@@ -6,7 +8,7 @@ App({
     }
     console.log('[CloudBase] 当前初始化环境 =', CLOUD_ENV);
     wx.cloud.init({
-      env: 'coc-d8gwox6bb6b09df4d',
+      env: CLOUD_ENV,
       traceUser: true
     });
   }

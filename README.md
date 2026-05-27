@@ -21,36 +21,40 @@
 ## 项目结构
 
 ```
-coc-universal-assistant/
-├── app.js                    # 小程序入口
-├── app.json                  # 小程序配置
-├── app.wxss                  # 全局样式（暗色游戏风格）
+coc/
+├── app.js                    # 小程序入口（CLOUD_ENV 常量）
+├── app.json                  # 小程序配置（TabBar + 页面路由）
+├── app.wxss                  # 全局样式（明亮专业风格）
 ├── project.config.json       # 项目配置
 ├── sitemap.json              # 站点地图
+├── images/tab/               # TabBar 图标（自绘几何图形，非官方素材）
 ├── pages/
-│   ├── index/                # 首页（工具箱）
-│   │   ├── index.wxml
-│   │   ├── index.wxss
-│   │   ├── index.js
-│   │   └── index.json
-│   ├── signup/               # CWL 报名页
-│   │   ├── signup.wxml
-│   │   ├── signup.wxss
-│   │   ├── signup.js
-│   │   └── signup.json
-│   └── admin/                # 首领后台 / 设置
-│       ├── admin.wxml
-│       ├── admin.wxss
-│       ├── admin.js
-│       └── admin.json
+│   ├── index/                # 首页总览（默认账号、快捷入口）
+│   ├── village/index/        # 村庄列表（绑定管理）
+│   ├── village/bind/         # 绑定新账号
+│   ├── village/detail/       # 账号详情
+│   ├── clan/index/           # 部落列表
+│   ├── clan/bind/            # 绑定/关注部落
+│   ├── clan/detail/          # 部落详情
+│   ├── clan/manage/          # 部落管理工具
+│   ├── league/index/         # 联赛中心
+│   ├── league/signup/        # CWL 报名（新版，服务端获取数据）
+│   ├── league/roster/        # 阵容整理（开发中）
+│   ├── league/stats/         # 战绩统计（开发中）
+│   ├── me/index/             # 我的（设置、关于）
+│   ├── signup/               # CWL 报名（旧版，保留兼容）
+│   └── admin/                # 首领后台
 └── cloudfunctions/
     ├── cocApiService/        # Clash API 代理云函数
     │   ├── index.js
     │   └── package.json
-    ├── signupService/        # 报名服务云函数
+    ├── accountService/       # 玩家账号绑定管理云函数
     │   ├── index.js
     │   └── package.json
-    └── adminService/         # 管理后台云函数
+    ├── signupService/        # 报名服务云函数（服务端获取玩家数据）
+    │   ├── index.js
+    │   └── package.json
+    └── adminService/         # 管理后台云函数（口令 + openid 双重校验）
         ├── index.js
         └── package.json
 ```
@@ -70,32 +74,27 @@ coc-universal-assistant/
 
 ### 3. 确认 CloudBase 环境 ID
 
-`app.js` 中已配置环境 ID：
+`app.js` 顶部已配置环境 ID 常量：
 
 ```javascript
-wx.cloud.init({
-  env: 'tnt-kusl63dru',
-  traceUser: true
-});
+const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 ```
 
-如果你的环境 ID 不同，请修改为正确的值。环境 ID 可在微信开发者工具 → 云开发控制台 → 设置 中查看。
+请将 `coc-d8gwox6bb6b09df4d` 修改为你自己的 CloudBase 环境 ID。环境 ID 可在微信开发者工具 → 云开发控制台 → 设置 中查看。
 
 ### 4. 创建数据库集合
 
 在云开发控制台 → 数据库中创建以下集合：
 
-| 集合名 | 用途 | 权限建议 |
-|--------|------|----------|
-| `cwl_signups` | CWL 报名记录 | 仅云函数可读写 |
-| `coc_user_profiles` | 用户绑定的玩家资料 | 仅云函数可读写 |
-| `coc_clans` | 用户关注或管理的部落 | 仅云函数可读写 |
-| `coc_rosters` | 阵容整理数据 | 仅云函数可读写 |
-| `coc_war_stats` | 战绩统计数据 | 仅云函数可读写 |
+| 集合名 | 用途 | 权限建议 | 使用方 |
+|--------|------|----------|--------|
+| `cwl_signups` | CWL 报名记录 | 仅云函数可读写 | signupService, adminService |
+| `coc_player_bindings` | 用户绑定的玩家账号 | 仅云函数可读写 | accountService, adminService |
+| `coc_user_settings` | 用户默认账号/部落设置 | 仅云函数可读写 | accountService |
 
-> MVP 阶段可先只创建 `cwl_signups`，其余集合在对应功能上线时再创建。
+> MVP 阶段至少创建以上 3 个集合。`coc_rosters`、`coc_war_stats` 等集合在对应功能上线时再创建。
 
-**重要**：`cwl_signups` 权限必须设为**仅服务端可读写**或**无权限**，所有读写通过云函数处理，客户端不直接访问数据库。
+**重要**：所有集合权限必须设为**仅服务端可读写**或**无权限**，所有读写通过云函数处理，客户端不直接访问数据库。
 
 ### 5. 处理已存在的失败云函数
 
@@ -106,6 +105,7 @@ wx.cloud.init({
    - `cocApiService`
    - `signupService`
    - `adminService`
+   - `accountService`
 3. 状态正常的云函数可以不删，直接重新部署即可
 
 ### 6. 新建并部署云函数（运行环境选择 Nodejs20.19）
@@ -115,7 +115,7 @@ wx.cloud.init({
 1. 在微信开发者工具中，右键点击 `cloudfunctions/cocApiService` 目录
 2. 选择 **上传并部署：云端安装依赖**
 3. **注意**：必须右键单个云函数目录，不要右键 `cloudfunctions` 总目录
-4. 对 `signupService`、`adminService` 重复上述操作
+4. 对 `signupService`、`adminService`、`accountService` 重复上述操作
 
 > 如果微信开发者工具没有提供 Nodejs20.19 选项，请使用方式二。
 
@@ -126,7 +126,7 @@ wx.cloud.init({
 3. 函数名称输入 `cocApiService`
 4. **运行环境选择 `Nodejs20.19`**（关键步骤）
 5. 上传代码（将 `cloudfunctions/cocApiService/` 目录下的 `index.js` 和 `package.json` 打包上传）
-6. 对 `signupService`、`adminService` 重复上述操作
+6. 对 `signupService`、`adminService`、`accountService` 重复上述操作
 
 #### 方式三：本地安装依赖后上传（解决依赖安装失败）
 
@@ -140,6 +140,9 @@ cd ../signupService
 npm install
 
 cd ../adminService
+npm install
+
+cd ../accountService
 npm install
 ```
 
@@ -156,9 +159,17 @@ npm install
 
 ### 8. 配置云函数环境变量
 
-#### cocApiService
+#### cocApiService、signupService、accountService
 
-1. 在云开发控制台 → 云函数 → 找到 `cocApiService`
+以下 3 个云函数都需要 `COC_API_KEY` 环境变量（它们都会直接调用 Clash API）：
+
+- `cocApiService`：API 代理
+- `signupService`：服务端获取玩家数据 + 身份验证
+- `accountService`：玩家账号绑定与同步
+
+对每个函数：
+
+1. 在云开发控制台 → 云函数 → 找到函数名
 2. 点击函数名进入详情 → **环境变量**
 3. 添加环境变量：
    - 名称：`COC_API_KEY`
@@ -215,7 +226,7 @@ npm install
 | createdAt | date | 创建时间 |
 | updatedAt | date | 更新时间 |
 
-### coc_user_profiles（用户绑定玩家资料）
+### coc_player_bindings（玩家账号绑定）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -223,21 +234,33 @@ npm install
 | playerTag | string | 玩家标签 |
 | playerName | string | 玩家名 |
 | townHallLevel | number | 大本等级 |
+| trophies | number | 奖杯数 |
+| expLevel | number | 经验等级 |
+| clanTag | string | 所在部落标签 |
+| clanName | string | 所在部落名 |
+| role | string | 部落角色（leader/coLeader/admin/member） |
+| warPreference | string | 参战偏好 |
 | heroes | array | 英雄详情 |
-| lastSyncedAt | date | 最后同步时间 |
+| heroTotalLevel | number | 英雄等级总和 |
+| verified | boolean | 是否通过 token 验证身份 |
+| verifyStatus | string | 验证状态描述 |
+| isDefault | boolean | 是否为默认账号 |
+| rawPlayerSnapshot | object | Clash API 原始玩家数据快照 |
 | createdAt | date | 创建时间 |
+| updatedAt | date | 更新时间 |
+| lastSyncAt | date | 最后同步时间 |
 
-### coc_clans（关注/管理部落）
+### coc_user_settings（用户设置）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | _openid | string | 微信用户 openid |
-| clanTag | string | 部落标签 |
-| clanName | string | 部落名 |
-| role | string | 用户在部落中的角色 |
+| defaultPlayerTag | string | 默认玩家标签 |
+| defaultClanTag | string | 默认部落标签 |
 | createdAt | date | 创建时间 |
+| updatedAt | date | 更新时间 |
 
-### coc_rosters（阵容整理）
+### coc_rosters（阵容整理，后续上线）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -247,7 +270,7 @@ npm install
 | members | array | 成员列表 |
 | createdAt | date | 创建时间 |
 
-### coc_war_stats（战绩统计）
+### coc_war_stats（战绩统计，后续上线）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|

@@ -18,7 +18,6 @@ Page({
   onLoad() {
     const cached = wx.getStorageSync('clanTag');
     if (cached) this.setData({ clanTag: cached });
-    // 如果有默认玩家，自动填充
     const defaultPlayer = wx.getStorageSync('defaultPlayer');
     if (defaultPlayer && defaultPlayer.playerTag) {
       this.setData({ playerTag: defaultPlayer.playerTag });
@@ -35,6 +34,7 @@ Page({
   setMode(e) { this.setData({ mode: e.currentTarget.dataset.value }); },
   setHeroUpgrading(e) { this.setData({ heroUpgrading: e.currentTarget.dataset.value }); },
 
+  // 前端预览玩家资料（仅用于展示，提交时由服务端重新获取）
   fetchPlayerInfo() {
     let tag = this.data.playerTag.trim();
     if (!tag) { wx.showToast({ title: '请输入玩家标签', icon: 'none' }); return; }
@@ -71,6 +71,7 @@ Page({
     });
   },
 
+  // 前端验证身份（仅用于展示，提交时由服务端重新验证）
   verifyPlayer() {
     let tag = this.data.playerTag.trim();
     const token = this.data.apiToken.trim();
@@ -123,21 +124,36 @@ Page({
 
   doSubmit(clanTag, playerTag) {
     this.setData({ loadingSubmit: true });
-    const info = this.data.playerInfo || {};
+
+    // 只提交客户端可信字段，玩家数据和验证由服务端处理
+    const payload = {
+      action: 'submitSignup',
+      clanTag: clanTag,
+      playerTag: playerTag,
+      status: this.data.status,
+      mode: this.data.mode,
+      availableTime: this.data.availableTime,
+      heroUpgrading: this.data.heroUpgrading,
+      note: this.data.note
+    };
+
+    // 如果有 token，传给服务端做身份验证
+    if (this.data.apiToken && this.data.apiToken.trim()) {
+      payload.token = this.data.apiToken.trim();
+    }
+
     wx.cloud.callFunction({
       name: 'signupService',
-      data: {
-        action: 'submitSignup', clanTag: clanTag, playerTag: playerTag,
-        playerName: info.name || '', townHallLevel: info.townHallLevel || 0,
-        heroTotalLevel: info.heroTotalLevel || 0, heroes: info.heroes || [],
-        trophies: info.trophies || 0, warPreference: info.warPreference || '',
-        status: this.data.status, mode: this.data.mode,
-        availableTime: this.data.availableTime, heroUpgrading: this.data.heroUpgrading,
-        note: this.data.note, verified: this.data.verified === true
-      },
+      data: payload,
       success: (res) => {
         if (res.result && res.result.ok) {
-          wx.showModal({ title: '提交成功', content: '报名信息已保存！', showCancel: false, confirmText: '好的' });
+          const name = res.result.playerName || '';
+          const vText = res.result.verified ? '（身份已验证）' : '';
+          wx.showModal({
+            title: '提交成功',
+            content: '报名信息已保存' + (name ? '：' + name : '') + vText,
+            showCancel: false, confirmText: '好的'
+          });
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '提交失败', icon: 'none' });
         }

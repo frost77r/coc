@@ -35,13 +35,19 @@ Page({
       return;
     }
 
+    let clanTag = this.data.clanTag.trim();
+    if (clanTag && !clanTag.startsWith('#')) {
+      clanTag = '#' + clanTag;
+    }
+
     this.setData({ loadingAuth: true });
 
     wx.cloud.callFunction({
       name: 'adminService',
       data: {
         action: 'checkAdmin',
-        adminCode: code
+        adminCode: code,
+        clanTag: clanTag || ''
       },
       success: (res) => {
         if (res.result && res.result.ok) {
