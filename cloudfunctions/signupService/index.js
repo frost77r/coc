@@ -10,6 +10,10 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
 const COLLECTION = 'cwl_signups';
 
+function normalizeTag(tag) {
+  return (tag || '').trim().toUpperCase();
+}
+
 // ========== 入口 ==========
 
 exports.main = async (event, context) => {
@@ -39,8 +43,8 @@ exports.main = async (event, context) => {
 
 // ========== submitSignup ==========
 // 安全规则：
-// 1. 玩家数据（playerName, townHallLevel, heroes, trophies, warPreference）从 Clash API 获取
-// 2. verified 由服务端根据 token 验证结果决定，不信任客户端
+// 1. 玩家数据从 Clash API 获取，不信任客户端
+// 2. verified 由服务端根据 token 验证结果决定
 // 3. 客户端只传：clanTag, playerTag, status, mode, availableTime, heroUpgrading, note, 可选 token
 
 async function submitSignup(event, openid) {
@@ -60,17 +64,39 @@ async function submitSignup(event, openid) {
   // 1. 从 Clash API 获取玩家资料（服务端权威数据）
   const playerRes = await clashRequest(`/players/${encodedTag}`);
   if (!playerRes.ok) {
-    return { ok: false, message: '无法获取玩家资料，请检查玩家标签是否正确' };
+    return {
+      ok: false,
+      status: playerRes.status,
+      reason: playerRes.reason || '',
+      message: playerRes.message || '无法获取玩家资料，请检查玩家标签是否正确'
+    };
   }
   const player = playerRes.data;
 
-  // 2. 计算英雄数据（HOME_VILLAGE）
+  // 2. 部落一致性校验
+  if (!player.clan) {
+    return {
+      ok: false,
+      reason: 'playerNoClan',
+      message: '该玩家当前未加入任何部落，无法报名该部落'
+    };
+  }
+
+  if (normalizeTag(player.clan.tag) !== normalizeTag(formattedClanTag)) {
+    return {
+      ok: false,
+      reason: 'playerNotInClan',
+      message: '该玩家当前不在报名部落中，请检查玩家标签或部落标签'
+    };
+  }
+
+  // 3. 计算英雄数据（HOME_VILLAGE）
   const heroes = (player.heroes || [])
     .filter(h => h.village === 'home' || !h.village)
     .map(h => ({ name: h.name, level: h.level, maxLevel: h.maxLevel, village: h.village }));
   const heroTotalLevel = heroes.reduce((sum, h) => sum + (h.level || 0), 0);
 
-  // 3. 身份验证（可选）
+  // 4. 身份验证（可选）—— token 验证失败不阻止报名
   let verified = false;
   if (token && token.trim()) {
     const verifyRes = await clashRequest(`/players/${encodedTag}/verifytoken`, {
@@ -87,7 +113,7 @@ async function submitSignup(event, openid) {
 
   const now = db.serverDate();
 
-  // 4. 查找已有记录
+  // 5. 查找已有记录
   const existing = await db.collection(COLLECTION).where({
     _openid: openid,
     clanTag: formattedClanTag,
@@ -97,6 +123,7 @@ async function submitSignup(event, openid) {
   const record = {
     _openid: openid,
     clanTag: formattedClanTag,
+    clanName: player.clan ? player.clan.name : '',
     playerTag: formattedPlayerTag,
     playerName: player.name || '',
     townHallLevel: player.townHallLevel || 0,
@@ -104,12 +131,15 @@ async function submitSignup(event, openid) {
     heroes,
     trophies: player.trophies || 0,
     warPreference: player.warPreference || '',
+    playerClanTag: player.clan ? player.clan.tag : '',
+    playerClanName: player.clan ? player.clan.name : '',
     status: status || '报名',
     mode: mode || '都可以',
     availableTime: availableTime || '',
     heroUpgrading: heroUpgrading || '否',
     note: note || '',
     verified,
+    source: 'api',
     updatedAt: now
   };
 

@@ -2,49 +2,250 @@
 // 统一代理 Clash of Clans API
 
 const cloud = require('wx-server-sdk');
-const { encodeTag, clashRequest } = require('./clashClient');
+const { encodeTag, buildQuery, buildPath, clashRequest } = require('./clashClient');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
+const ACTIONS = [
+  'getPlayer', 'verifyToken', 'getClan', 'getMembers', 'searchClans',
+  'getWarLog', 'getCurrentWar', 'getLeagueGroup', 'getLeagueWar',
+  'getCapitalRaidSeasons',
+  'getLocations', 'getLocation',
+  'getClanRankings', 'getPlayerRankings',
+  'getBuilderBaseClanRankings', 'getBuilderBasePlayerRankings',
+  'getCapitalRankings',
+  'getLeagues', 'getLeague', 'getLeagueSeasons', 'getLeagueSeason',
+  'getWarLeagues', 'getWarLeague',
+  'getCapitalLeagues', 'getCapitalLeague',
+  'getBuilderBaseLeagues', 'getBuilderBaseLeague',
+  'getClanLabels', 'getPlayerLabels',
+  'getGoldPassSeason',
+  'health'
+];
+
 exports.main = async (event, context) => {
-  const { action, tag, token } = event || {};
+  const { action } = event || {};
 
   try {
     switch (action) {
+
+      // ========== 玩家 ==========
+
       case 'getPlayer': {
+        const { tag } = event;
         if (!tag) return { ok: false, message: '缺少玩家标签' };
-        const encoded = encodeTag(tag);
-        return await clashRequest(`/players/${encoded}`);
-      }
-
-      case 'getClan': {
-        if (!tag) return { ok: false, message: '缺少部落标签' };
-        const encoded = encodeTag(tag);
-        return await clashRequest(`/clans/${encoded}`);
-      }
-
-      case 'getMembers': {
-        if (!tag) return { ok: false, message: '缺少部落标签' };
-        const encoded = encodeTag(tag);
-        return await clashRequest(`/clans/${encoded}/members`);
+        return await clashRequest(`/players/${encodeTag(tag)}`);
       }
 
       case 'verifyToken': {
+        const { tag, token } = event;
         if (!tag) return { ok: false, message: '缺少玩家标签' };
         if (!token) return { ok: false, message: '缺少 Token' };
-        const encoded = encodeTag(tag);
-        return await clashRequest(`/players/${encoded}/verifytoken`, {
+        return await clashRequest(`/players/${encodeTag(tag)}/verifytoken`, {
           method: 'POST',
           body: { token }
         });
       }
+
+      // ========== 部落 ==========
+
+      case 'getClan': {
+        const { tag } = event;
+        if (!tag) return { ok: false, message: '缺少部落标签' };
+        return await clashRequest(`/clans/${encodeTag(tag)}`);
+      }
+
+      case 'getMembers': {
+        const { tag, limit, after, before } = event;
+        if (!tag) return { ok: false, message: '缺少部落标签' };
+        const path = buildPath(`/clans/${encodeTag(tag)}/members`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      case 'searchClans': {
+        const { name, warFrequency, locationId, minMembers, maxMembers,
+          minClanPoints, minClanLevel, labelIds, limit, after, before } = event;
+        const query = {
+          name, warFrequency, locationId, minMembers, maxMembers,
+          minClanPoints, minClanLevel, labelIds, limit, after, before
+        };
+        return await clashRequest(buildPath('/clans', query));
+      }
+
+      case 'getWarLog': {
+        const { tag, limit, after, before } = event;
+        if (!tag) return { ok: false, message: '缺少部落标签' };
+        const path = buildPath(`/clans/${encodeTag(tag)}/warlog`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      case 'getCurrentWar': {
+        const { tag } = event;
+        if (!tag) return { ok: false, message: '缺少部落标签' };
+        return await clashRequest(`/clans/${encodeTag(tag)}/currentwar`);
+      }
+
+      case 'getLeagueGroup': {
+        const { tag } = event;
+        if (!tag) return { ok: false, message: '缺少部落标签' };
+        return await clashRequest(`/clans/${encodeTag(tag)}/currentwar/leaguegroup`);
+      }
+
+      case 'getLeagueWar': {
+        const { warTag } = event;
+        if (!warTag) return { ok: false, message: '缺少 warTag' };
+        return await clashRequest(`/clanwarleagues/wars/${encodeTag(warTag)}`);
+      }
+
+      case 'getCapitalRaidSeasons': {
+        const { tag, limit, after, before } = event;
+        if (!tag) return { ok: false, message: '缺少部落标签' };
+        const path = buildPath(`/clans/${encodeTag(tag)}/capitalraidseasons`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      // ========== 地点 & 排行 ==========
+
+      case 'getLocations': {
+        const { limit, after, before } = event;
+        return await clashRequest(buildPath('/locations', { limit, after, before }));
+      }
+
+      case 'getLocation': {
+        const { locationId } = event;
+        if (!locationId) return { ok: false, message: '缺少 locationId' };
+        return await clashRequest(`/locations/${locationId}`);
+      }
+
+      case 'getClanRankings': {
+        const { locationId, limit, after, before } = event;
+        if (!locationId) return { ok: false, message: '缺少 locationId' };
+        const path = buildPath(`/locations/${locationId}/rankings/clans`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      case 'getPlayerRankings': {
+        const { locationId, limit, after, before } = event;
+        if (!locationId) return { ok: false, message: '缺少 locationId' };
+        const path = buildPath(`/locations/${locationId}/rankings/players`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      case 'getBuilderBaseClanRankings': {
+        const { locationId, limit, after, before } = event;
+        if (!locationId) return { ok: false, message: '缺少 locationId' };
+        const path = buildPath(`/locations/${locationId}/rankings/clans-builder-base`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      case 'getBuilderBasePlayerRankings': {
+        const { locationId, limit, after, before } = event;
+        if (!locationId) return { ok: false, message: '缺少 locationId' };
+        const path = buildPath(`/locations/${locationId}/rankings/players-builder-base`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      case 'getCapitalRankings': {
+        const { locationId, limit, after, before } = event;
+        if (!locationId) return { ok: false, message: '缺少 locationId' };
+        const path = buildPath(`/locations/${locationId}/rankings/capitals`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      // ========== 联赛 ==========
+
+      case 'getLeagues': {
+        const { limit, after, before } = event;
+        return await clashRequest(buildPath('/leagues', { limit, after, before }));
+      }
+
+      case 'getLeague': {
+        const { leagueId } = event;
+        if (!leagueId) return { ok: false, message: '缺少 leagueId' };
+        return await clashRequest(`/leagues/${leagueId}`);
+      }
+
+      case 'getLeagueSeasons': {
+        const { leagueId, limit, after, before } = event;
+        if (!leagueId) return { ok: false, message: '缺少 leagueId' };
+        const path = buildPath(`/leagues/${leagueId}/seasons`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      case 'getLeagueSeason': {
+        const { leagueId, seasonId, limit, after, before } = event;
+        if (!leagueId) return { ok: false, message: '缺少 leagueId' };
+        if (!seasonId) return { ok: false, message: '缺少 seasonId' };
+        const path = buildPath(`/leagues/${leagueId}/seasons/${seasonId}`, { limit, after, before });
+        return await clashRequest(path);
+      }
+
+      // ========== 战争联赛 ==========
+
+      case 'getWarLeagues': {
+        const { limit, after, before } = event;
+        return await clashRequest(buildPath('/warleagues', { limit, after, before }));
+      }
+
+      case 'getWarLeague': {
+        const { leagueId } = event;
+        if (!leagueId) return { ok: false, message: '缺少 leagueId' };
+        return await clashRequest(`/warleagues/${leagueId}`);
+      }
+
+      // ========== 都城联赛 ==========
+
+      case 'getCapitalLeagues': {
+        const { limit, after, before } = event;
+        return await clashRequest(buildPath('/capitalleagues', { limit, after, before }));
+      }
+
+      case 'getCapitalLeague': {
+        const { leagueId } = event;
+        if (!leagueId) return { ok: false, message: '缺少 leagueId' };
+        return await clashRequest(`/capitalleagues/${leagueId}`);
+      }
+
+      // ========== 建筑大师联赛 ==========
+
+      case 'getBuilderBaseLeagues': {
+        const { limit, after, before } = event;
+        return await clashRequest(buildPath('/builderbaseleagues', { limit, after, before }));
+      }
+
+      case 'getBuilderBaseLeague': {
+        const { leagueId } = event;
+        if (!leagueId) return { ok: false, message: '缺少 leagueId' };
+        return await clashRequest(`/builderbaseleagues/${leagueId}`);
+      }
+
+      // ========== 标签 ==========
+
+      case 'getClanLabels': {
+        const { limit, after, before } = event;
+        return await clashRequest(buildPath('/labels/clans', { limit, after, before }));
+      }
+
+      case 'getPlayerLabels': {
+        const { limit, after, before } = event;
+        return await clashRequest(buildPath('/labels/players', { limit, after, before }));
+      }
+
+      // ========== 金票 ==========
+
+      case 'getGoldPassSeason': {
+        return await clashRequest('/goldpass/seasons/current');
+      }
+
+      // ========== 健康检查 ==========
 
       case 'health': {
         return {
           ok: true,
           service: 'cocApiService',
           proxyEnabled: !!(process.env.COC_PROXY_BASE_URL || '').trim(),
-          proxyBaseLength: (process.env.COC_PROXY_BASE_URL || '').trim().length
+          proxyBaseLength: (process.env.COC_PROXY_BASE_URL || '').trim().length,
+          actions: ACTIONS
         };
       }
 

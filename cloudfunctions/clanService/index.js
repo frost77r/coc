@@ -13,6 +13,50 @@ const _ = db.command;
 const CLAN_COL = 'coc_clan_bindings';
 const PLAYER_COL = 'coc_player_bindings';
 
+function isClanManagerRole(role) {
+  return ['leader', 'coLeader'].includes(role);
+}
+
+/**
+ * 构建部落记录（从 Clash API 数据提取字段）
+ */
+function buildClanRecord(clan, openid, type) {
+  return {
+    _openid: openid,
+    clanTag: clan.tag,
+    clanName: clan.name,
+    type,
+    description: clan.description || '',
+    clanType: clan.type || '',
+    clanLevel: clan.clanLevel || 0,
+    members: clan.members || 0,
+    warLeague: clan.warLeague ? clan.warLeague.name : '',
+    requiredTrophies: clan.requiredTrophies || 0,
+    clanPoints: clan.clanPoints || 0,
+    clanBuilderBasePoints: clan.clanBuilderBasePoints || 0,
+    warFrequency: clan.warFrequency || '',
+    warWinStreak: clan.warWinStreak || 0,
+    warWins: clan.warWins || 0,
+    warTies: clan.warTies || 0,
+    warLosses: clan.warLosses || 0,
+    isWarLogPublic: !!clan.isWarLogPublic,
+    capitalHallLevel: clan.capitalHallLevel || 0,
+    labels: (clan.labels || []).map(l => ({ id: l.id, name: l.name })),
+    badgeUrl: (clan.badgeUrls && clan.badgeUrls.small) || '',
+    badgeUrls: clan.badgeUrls || {},
+    rawClanSnapshot: clan
+  };
+}
+
+/**
+ * 清理部落记录，移除 rawClanSnapshot 后返回给前端
+ */
+function sanitizeClanRecord(record) {
+  if (!record) return record;
+  const { rawClanSnapshot, ...rest } = record;
+  return rest;
+}
+
 // ========== 入口 ==========
 
 exports.main = async (event, context) => {
@@ -63,26 +107,21 @@ async function bindClan(event, openid) {
     _openid: openid,
     verified: true,
     clanTag: clanTag,
-    role: db.command.in(['leader', 'coLeader'])
+    role: _.in(['leader', 'coLeader'])
   }).limit(1).get();
 
   if (!bindings.data || bindings.data.length === 0) {
     return { ok: false, message: '你不是该部落的首领或副首领，无法绑定管理。请先在村庄中绑定并验证你的玩家账号。' };
   }
 
+  if (!isClanManagerRole(bindings.data[0].role)) {
+    return { ok: false, message: '你不是该部落的首领或副首领，无法绑定管理。' };
+  }
+
   // 3. 写入部落绑定
   const now = db.serverDate();
-  const record = {
-    _openid: openid,
-    clanTag: clan.tag,
-    clanName: clan.name,
-    type: 'manage',
-    clanLevel: clan.clanLevel || 0,
-    members: clan.members || 0,
-    warLeague: clan.warLeague ? clan.warLeague.name : '',
-    badgeUrl: (clan.badgeUrls && clan.badgeUrls.small) || '',
-    updatedAt: now
-  };
+  const record = buildClanRecord(clan, openid, 'manage');
+  record.updatedAt = now;
 
   const existing = await db.collection(CLAN_COL).where({
     _openid: openid, clanTag: clanTag
@@ -98,7 +137,7 @@ async function bindClan(event, openid) {
     recordId = addRes._id;
   }
 
-  return { ok: true, id: recordId, clan: record };
+  return { ok: true, id: recordId, clan: sanitizeClanRecord(record) };
 }
 
 // ========== followClan ==========
@@ -116,17 +155,8 @@ async function followClan(event, openid) {
   const clan = clanRes.data;
 
   const now = db.serverDate();
-  const record = {
-    _openid: openid,
-    clanTag: clan.tag,
-    clanName: clan.name,
-    type: 'follow',
-    clanLevel: clan.clanLevel || 0,
-    members: clan.members || 0,
-    warLeague: clan.warLeague ? clan.warLeague.name : '',
-    badgeUrl: (clan.badgeUrls && clan.badgeUrls.small) || '',
-    updatedAt: now
-  };
+  const record = buildClanRecord(clan, openid, 'follow');
+  record.updatedAt = now;
 
   const existing = await db.collection(CLAN_COL).where({
     _openid: openid, clanTag: clanTag
@@ -142,7 +172,7 @@ async function followClan(event, openid) {
     recordId = addRes._id;
   }
 
-  return { ok: true, id: recordId, clan: record };
+  return { ok: true, id: recordId, clan: sanitizeClanRecord(record) };
 }
 
 // ========== listClans ==========
@@ -154,7 +184,8 @@ async function listClans(openid) {
     .orderBy('updatedAt', 'desc')
     .get();
 
-  return { ok: true, clans: result.data };
+  const clans = (result.data || []).map(sanitizeClanRecord);
+  return { ok: true, clans };
 }
 
 // ========== removeClan ==========
@@ -184,19 +215,23 @@ async function syncClan(event, openid) {
   const clan = clanRes.data;
 
   const now = db.serverDate();
+  const updateData = buildClanRecord(clan, openid, '');
+  delete updateData._openid;
+  delete updateData.type;
+  delete updateData.createdAt;
+  updateData.updatedAt = now;
 
   await db.collection(CLAN_COL).where({
     _openid: openid, clanTag: clanTag
-  }).update({
-    data: {
-      clanName: clan.name,
-      clanLevel: clan.clanLevel || 0,
-      members: clan.members || 0,
-      warLeague: clan.warLeague ? clan.warLeague.name : '',
-      badgeUrl: (clan.badgeUrls && clan.badgeUrls.small) || '',
-      updatedAt: now
-    }
-  });
+  }).update({ data: updateData });
 
-  return { ok: true, clan: { clanName: clan.name, clanLevel: clan.clanLevel, members: clan.members } };
+  return {
+    ok: true,
+    clan: {
+      clanName: clan.name,
+      clanLevel: clan.clanLevel,
+      members: clan.members,
+      warLeague: clan.warLeague ? clan.warLeague.name : ''
+    }
+  };
 }

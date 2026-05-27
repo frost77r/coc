@@ -1,4 +1,4 @@
-// common/clashClient.js
+// clashClient.js
 // 统一 Clash API 请求模块
 // 支持代理模式（COC_PROXY_BASE_URL）和直连模式（COC_API_KEY）
 
@@ -22,6 +22,29 @@ function encodeTag(tag) {
 }
 
 /**
+ * 构建 query string
+ * 忽略 undefined、null、空字符串
+ * 输出以 ? 开头的 query string
+ */
+function buildQuery(params) {
+  if (!params || typeof params !== 'object') return '';
+  const parts = [];
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === '') continue;
+    parts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
+  }
+  return parts.length > 0 ? '?' + parts.join('&') : '';
+}
+
+/**
+ * 构建带 query 的路径
+ */
+function buildPath(path, query) {
+  if (!query || typeof query !== 'object') return path;
+  return path + buildQuery(query);
+}
+
+/**
  * 安全解析 JSON
  */
 function safeJsonParse(raw) {
@@ -35,7 +58,7 @@ function safeJsonParse(raw) {
 /**
  * 统一 Clash API 请求
  * 优先走代理（COC_PROXY_BASE_URL），否则直连（COC_API_KEY）
- * @param {string} path - API 路径，如 /players/%23ABC123
+ * @param {string} path - API 路径，如 /players/%23ABC123 或 /players/%23ABC123?limit=10
  * @param {object} options - { method, body }
  * @returns {Promise<{ok: boolean, data?: object, status?: number, reason?: string, message?: string}>}
  */
@@ -275,4 +298,4 @@ function directClashRequest(path, options = {}) {
   });
 }
 
-module.exports = { encodeTag, clashRequest };
+module.exports = { encodeTag, buildQuery, buildPath, clashRequest };

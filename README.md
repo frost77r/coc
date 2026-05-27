@@ -77,6 +77,7 @@ coc/
     │   └── package.json
     └── clanService/          # 部落绑定与管理云函数
         ├── index.js
+        ├── clashClient.js
         └── package.json
 ```
 
@@ -133,12 +134,20 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 
 ### 6. 新建并部署云函数（运行环境选择 Nodejs20.19）
 
+**重要**：CloudBase 按云函数目录打包部署，不会自动包含同级的 `common/` 目录。每个需要访问 Clash API 的云函数目录内都有一份 `clashClient.js`，部署时必须一起上传。
+
+每个云函数目录应包含以下文件：
+- `index.js`
+- `clashClient.js`（cocApiService、accountService、clanService、signupService）
+- `package.json`
+
 #### 方式一：通过微信开发者工具部署
 
 1. 在微信开发者工具中，右键点击 `cloudfunctions/cocApiService` 目录
 2. 选择 **上传并部署：云端安装依赖**
 3. **注意**：必须右键单个云函数目录，不要右键 `cloudfunctions` 总目录
-4. 对 `signupService`、`adminService`、`accountService`、`clanService` 重复上述操作
+4. 确认每个目录下的 `clashClient.js` 一并上传
+5. 对 `signupService`、`adminService`、`accountService`、`clanService` 重复上述操作
 
 > 如果微信开发者工具没有提供 Nodejs20.19 选项，请使用方式二。
 
@@ -148,7 +157,7 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 2. 点击**新建云函数**
 3. 函数名称输入 `cocApiService`
 4. **运行环境选择 `Nodejs20.19`**（关键步骤）
-5. 上传代码（将 `cloudfunctions/cocApiService/` 目录下的 `index.js` 和 `package.json` 打包上传）
+5. 上传代码（将 `cloudfunctions/cocApiService/` 目录下的 `index.js`、`clashClient.js` 和 `package.json` 打包上传）
 6. 对 `signupService`、`adminService`、`accountService`、`clanService` 重复上述操作
 
 #### 方式三：本地安装依赖后上传（解决依赖安装失败）
@@ -220,14 +229,66 @@ npm install
 
 ### 10. 测试
 
-在微信开发者工具中：
+#### CloudBase 云函数测试
 
-1. **首页测试**：确认工具箱入口卡片正常显示
+在云开发控制台 → 云函数 → 对应函数 → 测试 中输入以下 JSON：
+
+**cocApiService：**
+
+| 测试用例 | 输入 JSON |
+|----------|-----------|
+| 健康检查 | `{ "action": "health" }` |
+| 玩家查询 | `{ "action": "getPlayer", "tag": "#G0UQ9R2UP" }` |
+| 部落查询 | `{ "action": "getClan", "tag": "#2Q9000029" }` |
+| 部落成员 | `{ "action": "getMembers", "tag": "#2Q9000029", "limit": 10 }` |
+| 当前战争 | `{ "action": "getCurrentWar", "tag": "#2Q9000029" }` |
+| 联赛分组 | `{ "action": "getLeagueGroup", "tag": "#2Q9000029" }` |
+| 战争日志 | `{ "action": "getWarLog", "tag": "#2Q9000029", "limit": 5 }` |
+| 都城突袭 | `{ "action": "getCapitalRaidSeasons", "tag": "#2Q9000029", "limit": 3 }` |
+| 金票赛季 | `{ "action": "getGoldPassSeason" }` |
+| 搜索部落 | `{ "action": "searchClans", "name": "test", "limit": 5 }` |
+| 地点列表 | `{ "action": "getLocations", "limit": 10 }` |
+| 玩家排行 | `{ "action": "getPlayerRankings", "locationId": 32000006, "limit": 10 }` |
+| 部落排行 | `{ "action": "getClanRankings", "locationId": 32000006, "limit": 10 }` |
+| 部落标签 | `{ "action": "getClanLabels" }` |
+| 玩家标签 | `{ "action": "getPlayerLabels" }` |
+| 联赛列表 | `{ "action": "getLeagues", "limit": 10 }` |
+| 战争联赛 | `{ "action": "getWarLeagues", "limit": 10 }` |
+| 都城联赛 | `{ "action": "getCapitalLeagues", "limit": 10 }` |
+| 建筑大师联赛 | `{ "action": "getBuilderBaseLeagues", "limit": 10 }` |
+
+**signupService：**
+
+| 测试用例 | 输入 JSON |
+|----------|-----------|
+| 健康检查 | `{ "action": "health" }` |
+| 提交报名 | `{ "action": "submitSignup", "clanTag": "#真实部落标签", "playerTag": "#真实玩家标签", "status": "报名", "mode": "都可以" }` |
+
+**accountService：**
+
+| 测试用例 | 输入 JSON |
+|----------|-----------|
+| 健康检查 | `{ "action": "health" }` |
+| 绑定玩家 | `{ "action": "bindPlayer", "playerTag": "#真实玩家标签" }` |
+
+**clanService：**
+
+| 测试用例 | 输入 JSON |
+|----------|-----------|
+| 健康检查 | `{ "action": "health" }` |
+| 关注部落 | `{ "action": "followClan", "clanTag": "#真实部落标签" }` |
+
+#### 小程序端测试
+
+1. **首页**：确认工具箱入口卡片正常显示
 2. **健康检查**：分别调用 4 个服务的 `{ "action": "health" }`，确认 `proxyEnabled: true`
-3. **村庄绑定**：输入玩家标签，点击「绑定玩家」，确认显示玩家信息
-4. **部落查询**：输入部落标签，确认显示部落信息
-5. **CWL 报名**：提交报名，确认提示成功
-6. **后台测试**：输入管理口令，确认能查看报名列表
+3. **村庄绑定**：输入玩家标签 → 点击「绑定玩家」→ 确认显示玩家信息
+   - 不填 Token：显示"未验证身份（可继续绑定）"
+   - 填错误 Token：显示"Token 验证失败（仍可绑定）"
+   - 填正确 Token：显示"已验证身份"
+4. **部落关注**：输入部落标签 → 关注 → 确认部落列表出现
+5. **CWL 报名**：填写表单 → 提交 → 确认提示成功
+6. **后台测试**：输入管理口令 → 确认能查看报名列表
 
 ## 数据库集合说明
 
@@ -236,7 +297,8 @@ npm install
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | _openid | string | 微信用户 openid |
-| clanTag | string | 部落标签 |
+| clanTag | string | 报名部落标签 |
+| clanName | string | 报名部落名 |
 | playerTag | string | 玩家标签 |
 | playerName | string | 玩家名 |
 | townHallLevel | number | 大本等级 |
@@ -244,12 +306,15 @@ npm install
 | heroes | array | 英雄详情数组 |
 | trophies | number | 奖杯数 |
 | warPreference | string | 参战偏好 |
+| playerClanTag | string | 玩家实际所在部落标签 |
+| playerClanName | string | 玩家实际所在部落名 |
 | status | string | 报名状态：报名/替补/请假 |
 | mode | string | 参赛规模：15v15/30v30/都可以/不参加 |
 | availableTime | string | 在线时间 |
 | heroUpgrading | string | 英雄是否升级中：是/否 |
 | note | string | 备注 |
 | verified | boolean | 是否验证身份 |
+| source | string | 数据来源：api |
 | createdAt | date | 创建时间 |
 | updatedAt | date | 更新时间 |
 
@@ -295,10 +360,25 @@ npm install
 | clanTag | string | 部落标签 |
 | clanName | string | 部落名 |
 | type | string | 绑定类型：manage（管理）/ follow（关注） |
+| description | string | 部落描述 |
+| clanType | string | 部落类型 |
 | clanLevel | number | 部落等级 |
 | members | number | 成员数 |
 | warLeague | string | CWL 段位 |
+| requiredTrophies | number | 所需奖杯数 |
+| clanPoints | number | 部落积分 |
+| clanBuilderBasePoints | number | 建筑大师基地积分 |
+| warFrequency | string | 战争频率 |
+| warWinStreak | number | 连胜场次 |
+| warWins | number | 胜场数 |
+| warTies | number | 平局数 |
+| warLosses | number | 败场数 |
+| isWarLogPublic | boolean | 战争日志是否公开 |
+| capitalHallLevel | number | 都城大厅等级 |
+| labels | array | 部落标签列表 |
 | badgeUrl | string | 部落徽章 URL |
+| badgeUrls | object | 部落徽章 URL 集合 |
+| rawClanSnapshot | object | Clash API 原始数据快照（仅数据库，不返回前端） |
 | createdAt | date | 创建时间 |
 | updatedAt | date | 更新时间 |
 
@@ -363,6 +443,12 @@ npm install
 1. 本项目已移除所有第三方网络依赖，使用 Node.js 内置 `http`/`https` 模块
 2. 如果仍报错，先删除失败的云函数，再重新创建
 3. 或者在本地 `npm install` 后选择「上传并部署：所有文件」
+
+### 云函数报错 Cannot find module '../common/clashClient'
+
+**原因**：CloudBase 按单个云函数目录打包，不会包含同级的 `common/` 目录。
+
+**解决**：每个云函数目录内已有一份 `clashClient.js`，使用 `require('./clashClient')` 引用。部署时确保 `clashClient.js` 随 `index.js` 和 `package.json` 一起上传。
 
 ## 免责声明
 
