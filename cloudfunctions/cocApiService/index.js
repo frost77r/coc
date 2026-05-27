@@ -33,7 +33,58 @@ function encodeTag(tag) {
  */
 function clashApiRequest(path, options = {}) {
   return new Promise((resolve) => {
-    const apiKey = process.env.COC_API_KEY;
+    // 代理模式：通过代理服务器访问 Clash API
+    const proxyBase = (process.env.COC_PROXY_BASE_URL || '').replace(/\/+$/, '');
+    if (proxyBase) {
+      const proxyUrl = new URL(`${proxyBase}${path}`);
+      const method = options.method || 'GET';
+      const httpModule = proxyUrl.protocol === 'https:' ? https : require('http');
+
+      const reqOptions = {
+        hostname: proxyUrl.hostname,
+        port: proxyUrl.port || (proxyUrl.protocol === 'https:' ? 443 : 80),
+        path: proxyUrl.pathname + proxyUrl.search,
+        method: method,
+        headers: { 'Accept': 'application/json' },
+        timeout: 15000
+      };
+
+      if (options.body) {
+        const bodyStr = JSON.stringify(options.body);
+        reqOptions.headers['Content-Type'] = 'application/json';
+        reqOptions.headers['Content-Length'] = Buffer.byteLength(bodyStr);
+      }
+
+      const req = httpModule.request(reqOptions, (res) => {
+        let rawData = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => { rawData += chunk; });
+        res.on('end', () => {
+          const status = res.statusCode;
+          if (status === 200) {
+            try {
+              resolve({ ok: true, data: JSON.parse(rawData) });
+            } catch (e) {
+              resolve({ ok: false, message: '代理返回数据解析失败' });
+            }
+            return;
+          }
+          let body = {};
+          try { body = JSON.parse(rawData); } catch (e) {}
+          resolve({ ok: false, status, reason: body.reason || '', message: body.message || `代理请求失败 (${status})` });
+        });
+      });
+
+      req.on('timeout', () => { req.destroy(); resolve({ ok: false, message: '代理请求超时，请稍后重试' }); });
+      req.on('error', (err) => { console.error('代理请求异常:', err); resolve({ ok: false, message: '代理请求失败，请稍后重试' }); });
+
+      if (options.body) { req.write(JSON.stringify(options.body)); }
+      req.end();
+      return;
+    }
+
+    // 直连模式：直接请求 Clash API
+    const apiKey = (process.env.COC_API_KEY || '').trim();
     if (!apiKey) {
       resolve({ ok: false, message: '后端未配置 COC_API_KEY 环境变量' });
       return;
@@ -77,13 +128,8 @@ function clashApiRequest(path, options = {}) {
           return;
         }
 
-        // 非 200 响应，尝试解析错误体
         let body = {};
-        try {
-          body = JSON.parse(rawData);
-        } catch (e) {
-          // 忽略解析失败
-        }
+        try { body = JSON.parse(rawData); } catch (e) {}
 
         const reason = body.reason || '';
         const message = body.message || '';
