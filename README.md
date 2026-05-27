@@ -74,7 +74,7 @@ coc-universal-assistant/
 
 ```javascript
 wx.cloud.init({
-  env: 'tnt-hqga8br84',
+  env: 'tnt-kusl63dru',
   traceUser: true
 });
 ```

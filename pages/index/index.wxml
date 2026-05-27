@@ -5,139 +5,104 @@
     <view class="hero-title">
       <text class="hero-title-coc">COC</text><text class="hero-title-assist">万能助手</text>
     </view>
-    <text class="hero-subtitle">部落查询、玩家资料、联赛报名、阵容整理、战绩统计一站式工具</text>
+    <text class="hero-subtitle">绑定你的村庄，管理部落与联赛</text>
   </view>
 
-  <!-- 当前部落模块 -->
-  <view class="section">
-    <view class="section-header">
-      <text class="section-title">当前部落</text>
-      <text class="section-desc">输入部落标签后，可读取部落资料、成员和联赛信息</text>
-    </view>
-
-    <view class="input-row">
-      <input
-        class="clan-input"
-        placeholder="输入部落标签，例如 #ABC123"
-        placeholder-class="input-placeholder"
-        value="{{clanTag}}"
-        bindinput="onClanTagInput"
-      />
-      <button class="btn-fetch" bindtap="fetchClanInfo" loading="{{loading}}">
-        读取部落信息
-      </button>
-    </view>
-
-    <!-- 部落信息卡片 -->
-    <view class="clan-card" wx:if="{{clanInfo}}">
-      <view class="clan-card-top">
-        <image
-          wx:if="{{clanInfo.badgeUrls && clanInfo.badgeUrls.small}}"
-          class="clan-badge"
-          src="{{clanInfo.badgeUrls.medium || clanInfo.badgeUrls.small}}"
-          mode="aspectFit"
-        />
-        <view class="clan-card-info">
-          <text class="clan-name">{{clanInfo.name}}</text>
-          <text class="clan-tag-text">{{clanInfo.tag}}</text>
-        </view>
+  <!-- 未绑定账号：引导绑定 -->
+  <view class="section" wx:if="{{!hasPlayer}}">
+    <view class="guide-card" bindtap="goBindVillage">
+      <view class="guide-icon-wrap">
+        <text class="guide-icon-text">!</text>
       </view>
-      <view class="clan-stats">
-        <view class="clan-stat-item">
-          <text class="clan-stat-value">Lv.{{clanInfo.level || clanInfo.clanLevel || '-'}}</text>
-          <text class="clan-stat-label">部落等级</text>
-        </view>
-        <view class="clan-stat-divider"></view>
-        <view class="clan-stat-item">
-          <text class="clan-stat-value">{{clanInfo.members}}/50</text>
-          <text class="clan-stat-label">成员数</text>
-        </view>
-        <view class="clan-stat-divider" wx:if="{{clanInfo.warLeague}}"></view>
-        <view class="clan-stat-item" wx:if="{{clanInfo.warLeague}}">
-          <text class="clan-stat-value">{{clanInfo.warLeague.name}}</text>
-          <text class="clan-stat-label">CWL 段位</text>
-        </view>
-        <view class="clan-stat-divider" wx:if="{{clanInfo.type}}"></view>
-        <view class="clan-stat-item" wx:if="{{clanInfo.type}}">
-          <text class="clan-stat-value">{{clanInfo.type === 'open' ? '开放' : clanInfo.type === 'inviteOnly' ? '仅邀请' : '关闭'}}</text>
-          <text class="clan-stat-label">类型</text>
-        </view>
+      <view class="guide-text">
+        <text class="guide-title">绑定你的村庄</text>
+        <text class="guide-desc">输入玩家标签，绑定账号后可快速报名联赛、管理部落</text>
       </view>
-    </view>
-
-    <!-- 空状态 -->
-    <view class="empty-state" wx:if="{{!clanInfo}}">
-      <view class="empty-icon-wrap">
-        <text class="empty-icon-text">?</text>
-      </view>
-      <text class="empty-text">输入部落标签并点击「读取部落信息」即可查看部落详情</text>
+      <text class="guide-arrow">></text>
     </view>
   </view>
 
-  <!-- CWL 联赛报名 - 主功能大卡片 -->
-  <view class="section">
-    <view class="cwl-card" bindtap="goSignup">
-      <view class="cwl-card-content">
-        <view class="cwl-card-icon-wrap">
-          <text class="cwl-card-icon-text">CWL</text>
+  <!-- 已绑定账号：总览 -->
+  <view class="section" wx:if="{{hasPlayer}}">
+    <!-- 默认玩家卡片 -->
+    <view class="player-overview-card">
+      <view class="player-overview-top">
+        <view class="player-avatar-wrap">
+          <text class="player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>
         </view>
-        <view class="cwl-card-text">
-          <text class="cwl-card-title">CWL 联赛报名</text>
-          <text class="cwl-card-desc">收集成员报名，生成 15/30 人名单</text>
+        <view class="player-overview-info">
+          <text class="player-overview-name">{{defaultPlayer.playerName || '未知'}}</text>
+          <text class="player-overview-tag">{{defaultPlayer.playerTag}}</text>
+        </view>
+        <view class="player-overview-badge" wx:if="{{defaultPlayer.verified}}">
+          <text class="verified-text">已验证</text>
         </view>
       </view>
-      <view class="cwl-card-action">
-        <text class="cwl-card-btn">进入报名</text>
+      <view class="player-overview-stats">
+        <view class="player-stat-item">
+          <text class="player-stat-value">TH{{defaultPlayer.townHallLevel}}</text>
+          <text class="player-stat-label">大本</text>
+        </view>
+        <view class="player-stat-divider"></view>
+        <view class="player-stat-item">
+          <text class="player-stat-value">{{defaultPlayer.trophies}}</text>
+          <text class="player-stat-label">奖杯</text>
+        </view>
+        <view class="player-stat-divider"></view>
+        <view class="player-stat-item">
+          <text class="player-stat-value">{{defaultPlayer.heroTotalLevel}}</text>
+          <text class="player-stat-label">英雄总级</text>
+        </view>
       </view>
+    </view>
+
+    <!-- 默认部落卡片 -->
+    <view class="clan-overview-card" wx:if="{{defaultClan}}" bindtap="goClanDetail">
+      <view class="clan-overview-left">
+        <view class="clan-overview-icon-wrap">
+          <text class="clan-overview-icon-text">部</text>
+        </view>
+        <view class="clan-overview-info">
+          <text class="clan-overview-name">{{defaultClan.clanName}}</text>
+          <text class="clan-overview-tag">{{defaultClan.clanTag}}</text>
+        </view>
+      </view>
+      <text class="guide-arrow">></text>
+    </view>
+
+    <view class="no-clan-hint" wx:if="{{!defaultClan}}">
+      <text class="no-clan-text">还未关注部落，去</text>
+      <text class="no-clan-link" bindtap="goBindClan">绑定/关注部落</text>
     </view>
   </view>
 
-  <!-- 工具宫格 -->
+  <!-- 快捷入口 -->
   <view class="section">
-    <view class="section-header">
-      <text class="section-title">更多工具</text>
-    </view>
-    <view class="tool-grid">
-      <view class="tool-item" bindtap="goClanSearch">
-        <view class="tool-icon-wrap tool-icon-blue">
-          <text class="tool-icon-letter">查</text>
+    <text class="section-title">快捷入口</text>
+    <view class="quick-grid">
+      <view class="quick-item" bindtap="goLeagueSignup">
+        <view class="quick-icon-wrap quick-icon-purple">
+          <text class="quick-icon-letter">CWL</text>
         </view>
-        <text class="tool-name">部落查询</text>
-        <text class="tool-desc">搜索部落详情</text>
+        <text class="quick-name">联赛报名</text>
       </view>
-      <view class="tool-item" bindtap="goPlayerSearch">
-        <view class="tool-icon-wrap tool-icon-purple">
-          <text class="tool-icon-letter">人</text>
+      <view class="quick-item" bindtap="goClanManage">
+        <view class="quick-icon-wrap quick-icon-blue">
+          <text class="quick-icon-letter">管</text>
         </view>
-        <text class="tool-name">玩家查询</text>
-        <text class="tool-desc">查看玩家资料</text>
+        <text class="quick-name">部落管理</text>
       </view>
-      <view class="tool-item" bindtap="goRoster">
-        <view class="tool-icon-wrap tool-icon-orange">
-          <text class="tool-icon-letter">阵</text>
+      <view class="quick-item" bindtap="goLeagueStats">
+        <view class="quick-icon-wrap quick-icon-green">
+          <text class="quick-icon-letter">战</text>
         </view>
-        <view class="tool-name-row">
-          <text class="tool-name">阵容整理</text>
-          <text class="tool-tag-dev">开发中</text>
-        </view>
-        <text class="tool-desc">编排出战阵容</text>
+        <text class="quick-name">战绩统计</text>
       </view>
-      <view class="tool-item" bindtap="goWarStats">
-        <view class="tool-icon-wrap tool-icon-green">
-          <text class="tool-icon-letter">战</text>
+      <view class="quick-item" bindtap="goVillage">
+        <view class="quick-icon-wrap quick-icon-orange">
+          <text class="quick-icon-letter">村</text>
         </view>
-        <view class="tool-name-row">
-          <text class="tool-name">战绩统计</text>
-          <text class="tool-tag-dev">开发中</text>
-        </view>
-        <text class="tool-desc">查看对战记录</text>
-      </view>
-      <view class="tool-item" bindtap="goSettings">
-        <view class="tool-icon-wrap tool-icon-gray">
-          <text class="tool-icon-letter">设</text>
-        </view>
-        <text class="tool-name">设置</text>
-        <text class="tool-desc">管理与配置</text>
+        <text class="quick-name">我的村庄</text>
       </view>
     </view>
   </view>

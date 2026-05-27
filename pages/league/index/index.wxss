@@ -1,0 +1,16 @@
+/* ===== 联赛中心 ===== */
+.league-list { margin-top: 8rpx; }
+.league-item { display: flex; align-items: center; padding: 24rpx 0; border-bottom: 1rpx solid #F0F1F5; }
+.league-item:last-child { border-bottom: none; }
+.league-item:active { background: #FAFBFF; }
+.league-item-icon { width: 64rpx; height: 64rpx; border-radius: 16rpx; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
+.league-icon-purple { background: #EEF0FF; }
+.league-icon-blue { background: #E8F4FD; }
+.league-icon-green { background: #E6F9F0; }
+.league-item-icon-text { font-size: 22rpx; font-weight: 700; color: #5B5FEF; }
+.league-icon-blue .league-item-icon-text { color: #3B82F6; }
+.league-icon-green .league-item-icon-text { color: #12B76A; }
+.league-item-info { flex: 1; }
+.league-item-name { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.league-item-desc { display: block; font-size: 24rpx; color: #6B7280; margin-top: 4rpx; }
+.guide-arrow { font-size: 32rpx; color: #8A94A6; }

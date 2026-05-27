@@ -1,0 +1,14 @@
+{
+  "name": "account-service",
+  "version": "1.0.0",
+  "description": "玩家账号绑定管理云函数",
+  "main": "index.js",
+  "engines": {
+    "node": "20.19.0"
+  },
+  "dependencies": {
+    "wx-server-sdk": "~2.7.4"
+  },
+  "author": "",
+  "license": "ISC"
+}

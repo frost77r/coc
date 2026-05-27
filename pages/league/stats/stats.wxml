@@ -1,0 +1,19 @@
+<view class="container">
+  <view class="header">
+    <text class="page-title">战绩统计</text>
+  </view>
+
+  <view class="card">
+    <view class="empty-card">
+      <view class="empty-icon-wrap">
+        <text class="empty-icon-text">战</text>
+      </view>
+      <text class="empty-text">战绩统计功能开发中</text>
+      <text class="empty-desc">即将支持查看对战记录与统计数据</text>
+    </view>
+  </view>
+
+  <view class="disclaimer">
+    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
+  </view>
+</view>

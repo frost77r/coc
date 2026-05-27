@@ -1,0 +1,18 @@
+/* ===== 我的页面 ===== */
+.me-player-card { display: flex; align-items: center; }
+.me-player-avatar { width: 64rpx; height: 64rpx; border-radius: 50%; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; }
+.me-player-avatar-text { font-size: 28rpx; font-weight: 700; color: #5B5FEF; }
+.me-player-info { flex: 1; }
+.me-player-name { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.me-player-tag { display: block; font-size: 22rpx; color: #6B7280; margin-top: 2rpx; }
+.me-player-th { font-size: 28rpx; font-weight: 700; color: #5B5FEF; }
+.me-list { margin-top: 8rpx; }
+.me-item { display: flex; align-items: center; justify-content: space-between; padding: 24rpx 0; border-bottom: 1rpx solid #F0F1F5; }
+.me-item:last-child { border-bottom: none; }
+.me-item:active { background: #FAFBFF; }
+.me-item-name { font-size: 28rpx; font-weight: 600; color: #1F2430; }
+.guide-arrow { font-size: 32rpx; color: #8A94A6; }
+.about-info { text-align: center; padding: 16rpx 0; }
+.about-name { display: block; font-size: 32rpx; font-weight: 700; color: #1F2430; margin-bottom: 8rpx; }
+.about-version { display: block; font-size: 24rpx; color: #6B7280; }
+.disclaimer-text { display: block; font-size: 24rpx; color: #6B7280; line-height: 1.8; font-weight: 400; }

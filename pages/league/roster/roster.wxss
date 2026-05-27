@@ -1,0 +1,6 @@
+/* ===== 阵容整理 ===== */
+.empty-card { text-align: center; padding: 80rpx 28rpx; }
+.empty-icon-wrap { width: 80rpx; height: 80rpx; border-radius: 50%; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin: 0 auto 20rpx; }
+.empty-icon-text { font-size: 28rpx; font-weight: 700; color: #5B5FEF; }
+.empty-text { display: block; font-size: 30rpx; color: #1F2430; font-weight: 600; margin-bottom: 8rpx; }
+.empty-desc { display: block; font-size: 26rpx; color: #6B7280; font-weight: 400; }

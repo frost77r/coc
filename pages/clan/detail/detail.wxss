@@ -1,0 +1,11 @@
+/* ===== 部落详情 ===== */
+.desc-val { font-size: 24rpx; color: #4B5565; flex: 1; word-break: break-all; }
+.member-list { margin-top: 8rpx; }
+.member-item { display: flex; align-items: center; padding: 12rpx 0; border-bottom: 1rpx solid #F0F1F5; }
+.member-item:last-child { border-bottom: none; }
+.member-rank { width: 48rpx; font-size: 24rpx; color: #8A94A6; font-weight: 600; text-align: center; }
+.member-info { flex: 1; margin-left: 8rpx; }
+.member-name { display: block; font-size: 26rpx; font-weight: 600; color: #1F2430; }
+.member-tag { display: block; font-size: 20rpx; color: #6B7280; }
+.member-th { font-size: 24rpx; color: #5B5FEF; font-weight: 700; margin-right: 16rpx; }
+.member-role { font-size: 22rpx; color: #6B7280; min-width: 60rpx; text-align: right; }

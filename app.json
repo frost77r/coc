@@ -1,15 +1,65 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/village/index/index",
+    "pages/village/bind/bind",
+    "pages/village/detail/detail",
+    "pages/clan/index/index",
+    "pages/clan/bind/bind",
+    "pages/clan/detail/detail",
+    "pages/clan/manage/manage",
+    "pages/league/index/index",
+    "pages/league/signup/signup",
+    "pages/league/roster/roster",
+    "pages/league/stats/stats",
+    "pages/me/index/index",
     "pages/signup/signup",
     "pages/admin/admin"
   ],
   "window": {
-    "backgroundTextStyle": "dark",
-    "navigationBarBackgroundColor": "#1a0a2e",
     "navigationBarTitleText": "COC万能助手",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#0d0d1a"
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F7F8FC",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8A94A6",
+    "selectedColor": "#5B5FEF",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tab/home.png",
+        "selectedIconPath": "images/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/village/index/index",
+        "text": "村庄",
+        "iconPath": "images/tab/village.png",
+        "selectedIconPath": "images/tab/village-active.png"
+      },
+      {
+        "pagePath": "pages/clan/index/index",
+        "text": "部落",
+        "iconPath": "images/tab/clan.png",
+        "selectedIconPath": "images/tab/clan-active.png"
+      },
+      {
+        "pagePath": "pages/league/index/index",
+        "text": "联赛",
+        "iconPath": "images/tab/league.png",
+        "selectedIconPath": "images/tab/league-active.png"
+      },
+      {
+        "pagePath": "pages/me/index/index",
+        "text": "我的",
+        "iconPath": "images/tab/me.png",
+        "selectedIconPath": "images/tab/me-active.png"
+      }
+    ]
   },
   "sitemapLocation": "sitemap.json",
   "style": "v2"

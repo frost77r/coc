@@ -1,0 +1,25 @@
+/* ===== 村庄列表页 ===== */
+.player-list { margin-top: 8rpx; }
+.player-item { background: #FFFFFF; border: 1rpx solid #E8EAF2; border-radius: 16rpx; padding: 20rpx; margin-bottom: 12rpx; }
+.player-item:last-child { margin-bottom: 0; }
+.player-item-header { display: flex; align-items: center; margin-bottom: 12rpx; padding-bottom: 12rpx; border-bottom: 1rpx solid #F0F1F5; }
+.player-item-avatar { width: 56rpx; height: 56rpx; border-radius: 50%; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin-right: 16rpx; flex-shrink: 0; }
+.player-item-avatar-text { font-size: 26rpx; font-weight: 700; color: #5B5FEF; }
+.player-item-info { flex: 1; }
+.player-item-name { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.player-item-tag { display: block; font-size: 22rpx; color: #6B7280; margin-top: 2rpx; }
+.default-badge { margin-left: 12rpx; }
+.default-badge-text { font-size: 22rpx; color: #5B5FEF; background: #EEF0FF; padding: 4rpx 14rpx; border-radius: 8rpx; font-weight: 600; }
+.player-item-stats { display: flex; align-items: center; gap: 16rpx; margin-bottom: 12rpx; flex-wrap: wrap; }
+.player-item-stat { font-size: 24rpx; color: #4B5565; font-weight: 500; }
+.player-item-actions { display: flex; gap: 12rpx; flex-wrap: wrap; }
+.btn-sm { height: 56rpx; line-height: 56rpx; font-size: 24rpx; padding: 0 20rpx; border-radius: 10rpx; font-weight: 600; min-width: 0; }
+.btn-sm::after { border: none; }
+.btn-sm-primary { background: #5B5FEF; color: #FFFFFF; }
+.btn-sm-secondary { background: #FFFFFF; color: #5B5FEF; border: 1rpx solid #5B5FEF; }
+.btn-sm-danger { background: #FFFFFF; color: #F04438; border: 1rpx solid #F04438; }
+.empty-card { text-align: center; padding: 60rpx 28rpx; }
+.empty-icon-wrap { width: 80rpx; height: 80rpx; border-radius: 50%; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin: 0 auto 20rpx; }
+.empty-icon-text { font-size: 36rpx; font-weight: 700; color: #5B5FEF; }
+.empty-text { display: block; font-size: 30rpx; color: #1F2430; font-weight: 600; margin-bottom: 8rpx; }
+.empty-desc { display: block; font-size: 26rpx; color: #6B7280; font-weight: 400; }

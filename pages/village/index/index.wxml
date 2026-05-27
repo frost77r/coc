@@ -1,0 +1,58 @@
+<view class="container">
+  <view class="header">
+    <text class="page-title">我的村庄</text>
+  </view>
+
+  <!-- 绑定按钮 -->
+  <view class="card">
+    <button class="btn-primary" bindtap="goBind">绑定新账号</button>
+  </view>
+
+  <!-- 已绑定列表 -->
+  <view class="card" wx:if="{{players.length > 0}}">
+    <text class="card-title">已绑定账号（{{players.length}}）</text>
+    <view class="player-list">
+      <view class="player-item" wx:for="{{players}}" wx:key="_id">
+        <view class="player-item-header">
+          <view class="player-item-avatar">
+            <text class="player-item-avatar-text">{{item.playerName ? item.playerName[0] : '?'}}</text>
+          </view>
+          <view class="player-item-info">
+            <text class="player-item-name">{{item.playerName || '未知'}}</text>
+            <text class="player-item-tag">{{item.playerTag}}</text>
+          </view>
+          <view class="default-badge" wx:if="{{item.isDefault}}">
+            <text class="default-badge-text">默认</text>
+          </view>
+        </view>
+        <view class="player-item-stats">
+          <text class="player-item-stat">TH{{item.townHallLevel}}</text>
+          <text class="player-item-stat">{{item.trophies}} 杯</text>
+          <text class="player-item-stat">英雄 {{item.heroTotalLevel}}</text>
+          <text class="{{item.verified ? 'verified' : 'unverified'}}">
+            {{item.verified ? '已验证' : '未验证'}}
+          </text>
+        </view>
+        <view class="player-item-actions">
+          <button class="btn-sm btn-sm-primary" bindtap="setDefault" data-tag="{{item.playerTag}}" wx:if="{{!item.isDefault}}">设为默认</button>
+          <button class="btn-sm btn-sm-secondary" bindtap="syncPlayer" data-tag="{{item.playerTag}}">同步</button>
+          <button class="btn-sm btn-sm-secondary" bindtap="goDetail" data-tag="{{item.playerTag}}">详情</button>
+          <button class="btn-sm btn-sm-danger" bindtap="removePlayer" data-tag="{{item.playerTag}}" data-name="{{item.playerName}}">删除</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="card empty-card" wx:if="{{loaded && players.length === 0}}">
+    <view class="empty-icon-wrap">
+      <text class="empty-icon-text">?</text>
+    </view>
+    <text class="empty-text">还未绑定任何账号</text>
+    <text class="empty-desc">输入玩家标签，绑定你的村庄</text>
+  </view>
+
+  <view class="disclaimer">
+    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
+  </view>
+</view>

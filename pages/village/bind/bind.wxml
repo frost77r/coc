@@ -1,0 +1,71 @@
+<view class="container">
+  <view class="header">
+    <text class="page-title">绑定村庄</text>
+  </view>
+
+  <!-- 玩家标签输入 -->
+  <view class="card">
+    <text class="card-title">玩家信息</text>
+    <view class="input-group">
+      <text class="label">玩家标签 *必填</text>
+      <input
+        class="input-field"
+        placeholder="输入玩家标签，如 #XYZ789"
+        placeholder-style="color: #9AA3B2;"
+        value="{{playerTag}}"
+        bindinput="onPlayerTagInput"
+      />
+    </view>
+    <view class="input-group">
+      <text class="label">API Token（可选，用于验证身份）</text>
+      <input
+        class="input-field"
+        placeholder="在游戏设置中复制 API Token"
+        placeholder-style="color: #9AA3B2;"
+        value="{{apiToken}}"
+        bindinput="onTokenInput"
+        password="true"
+      />
+    </view>
+    <button class="btn-primary" bindtap="fetchPlayer" loading="{{loading}}">
+      读取玩家资料
+    </button>
+  </view>
+
+  <!-- 玩家预览 -->
+  <view class="card" wx:if="{{playerInfo}}">
+    <text class="card-title">玩家预览</text>
+    <view class="info-row">
+      <text class="info-label">玩家名</text>
+      <text class="info-value">{{playerInfo.name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">大本等级</text>
+      <text class="info-value th-level">TH{{playerInfo.townHallLevel}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">奖杯数</text>
+      <text class="info-value">{{playerInfo.trophies}}</text>
+    </view>
+    <view class="info-row" wx:if="{{playerInfo.clan}}">
+      <text class="info-label">所在部落</text>
+      <text class="info-value">{{playerInfo.clan.name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">英雄总级</text>
+      <text class="info-value hero-level">{{playerInfo.heroTotalLevel}}</text>
+    </view>
+    <view class="verify-status" wx:if="{{verified !== null}}">
+      <text class="{{verified ? 'verified' : 'unverified'}}">
+        {{verified ? '身份已验证' : '验证失败（仍可绑定）'}}
+      </text>
+    </view>
+    <button class="btn-gold" bindtap="doBind" loading="{{loadingBind}}" style="margin-top: 24rpx;">
+      确认绑定
+    </button>
+  </view>
+
+  <view class="disclaimer">
+    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
+  </view>
+</view>

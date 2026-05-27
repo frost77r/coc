@@ -4,8 +4,9 @@ App({
       console.error('请使用支持云开发的微信基础库');
       return;
     }
+    console.log('[CloudBase] 当前初始化环境 =', CLOUD_ENV);
     wx.cloud.init({
-      env: 'tnt-hqga8br84',
+      env: 'coc-d8gwox6bb6b09df4d',
       traceUser: true
     });
   }

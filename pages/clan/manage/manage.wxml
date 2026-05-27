@@ -1,0 +1,49 @@
+<view class="container">
+  <view class="header">
+    <text class="page-title">部落管理</text>
+  </view>
+
+  <view class="card">
+    <text class="card-title">管理工具</text>
+    <text class="manage-desc">如果你是首领或副首领，可以使用以下管理功能</text>
+  </view>
+
+  <view class="card">
+    <view class="manage-list">
+      <view class="manage-item" bindtap="goLeagueSignup">
+        <view class="manage-item-icon manage-icon-purple">
+          <text class="manage-item-icon-text">CWL</text>
+        </view>
+        <view class="manage-item-info">
+          <text class="manage-item-name">CWL 联赛报名</text>
+          <text class="manage-item-desc">收集成员报名，生成 15/30 人名单</text>
+        </view>
+        <text class="guide-arrow">></text>
+      </view>
+      <view class="manage-item" bindtap="goRoster">
+        <view class="manage-item-icon manage-icon-blue">
+          <text class="manage-item-icon-text">阵</text>
+        </view>
+        <view class="manage-item-info">
+          <text class="manage-item-name">阵容整理</text>
+          <text class="manage-item-desc">编排出战阵容</text>
+        </view>
+        <text class="guide-arrow">></text>
+      </view>
+      <view class="manage-item" bindtap="goStats">
+        <view class="manage-item-icon manage-icon-green">
+          <text class="manage-item-icon-text">战</text>
+        </view>
+        <view class="manage-item-info">
+          <text class="manage-item-name">战绩统计</text>
+          <text class="manage-item-desc">查看对战记录与统计</text>
+        </view>
+        <text class="guide-arrow">></text>
+      </view>
+    </view>
+  </view>
+
+  <view class="disclaimer">
+    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
+  </view>
+</view>

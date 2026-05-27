@@ -1,0 +1,67 @@
+<view class="container">
+  <view class="header">
+    <text class="page-title">我的</text>
+  </view>
+
+  <!-- 默认账号 -->
+  <view class="card" wx:if="{{defaultPlayer}}">
+    <text class="card-title">默认账号</text>
+    <view class="me-player-card">
+      <view class="me-player-avatar">
+        <text class="me-player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>
+      </view>
+      <view class="me-player-info">
+        <text class="me-player-name">{{defaultPlayer.playerName || '未知'}}</text>
+        <text class="me-player-tag">{{defaultPlayer.playerTag}}</text>
+      </view>
+      <text class="me-player-th">TH{{defaultPlayer.townHallLevel}}</text>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="card">
+    <view class="me-list">
+      <view class="me-item" bindtap="goVillage">
+        <text class="me-item-name">账号管理</text>
+        <text class="guide-arrow">></text>
+      </view>
+      <view class="me-item" bindtap="goAdmin">
+        <text class="me-item-name">首领后台</text>
+        <text class="guide-arrow">></text>
+      </view>
+      <view class="me-item" bindtap="goOldSignup">
+        <text class="me-item-name">旧版报名入口</text>
+        <text class="guide-arrow">></text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 关于 -->
+  <view class="card">
+    <text class="card-title">关于</text>
+    <view class="about-info">
+      <text class="about-name">COC万能助手</text>
+      <text class="about-version">版本 1.0.0</text>
+    </view>
+  </view>
+
+  <!-- 免责声明 -->
+  <view class="card">
+    <text class="card-title">免责声明</text>
+    <text class="disclaimer-text">
+      本工具为非官方玩家辅助工具，未获 Supercell 认可或关联。仅用于资料查询、报名统计和部落管理辅助，不自动操作游戏账号或客户端。所有数据来自 Clash of Clans 公开 API，数据版权归 Supercell 所有。
+    </text>
+  </view>
+
+  <!-- 隐私说明 -->
+  <view class="card">
+    <text class="card-title">隐私说明</text>
+    <text class="disclaimer-text">
+      本工具仅通过微信云开发处理数据，不收集、存储或传输您的个人敏感信息。玩家标签和 API Token 仅用于查询和验证，不会用于其他用途。
+    </text>
+  </view>
+
+  <view class="disclaimer">
+    COC万能助手 - 非官方玩家辅助工具
+  </view>
+</view>

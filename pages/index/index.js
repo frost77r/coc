@@ -1,114 +1,82 @@
 Page({
   data: {
-    clanTag: '',
-    clanInfo: null,
-    loading: false
+    hasPlayer: false,
+    defaultPlayer: null,
+    defaultClan: null
   },
 
-  onLoad() {
-    const cached = wx.getStorageSync('clanTag');
-    if (cached) {
-      this.setData({ clanTag: cached });
+  onShow() {
+    this.loadUserData();
+  },
+
+  loadUserData() {
+    // 读取本地缓存的默认玩家
+    const defaultPlayer = wx.getStorageSync('defaultPlayer');
+    const defaultClan = wx.getStorageSync('defaultClan');
+
+    if (defaultPlayer && defaultPlayer.playerTag) {
+      this.setData({
+        hasPlayer: true,
+        defaultPlayer: defaultPlayer,
+        defaultClan: defaultClan || null
+      });
+    } else {
+      // 尝试从云端加载
+      this.loadFromCloud();
     }
   },
 
-  onClanTagInput(e) {
-    this.setData({ clanTag: e.detail.value });
-  },
-
-  fetchClanInfo() {
-    let tag = this.data.clanTag.trim();
-    if (!tag) {
-      wx.showToast({ title: '请输入部落标签', icon: 'none' });
-      return;
-    }
-    if (!tag.startsWith('#')) {
-      tag = '#' + tag;
-    }
-
-    this.setData({ loading: true });
-
+  loadFromCloud() {
     wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: {
-        action: 'getClan',
-        tag: tag
-      },
+      name: 'accountService',
+      data: { action: 'listPlayers' },
       success: (res) => {
-        if (res.result && res.result.ok) {
-          this.setData({ clanInfo: res.result.data });
-          wx.setStorageSync('clanTag', tag);
-          wx.showToast({ title: '读取成功', icon: 'success' });
+        if (res.result && res.result.ok && res.result.players && res.result.players.length > 0) {
+          const defaultTag = res.result.defaultPlayerTag;
+          let player = res.result.players.find(p => p.playerTag === defaultTag) || res.result.players[0];
+
+          wx.setStorageSync('defaultPlayer', player);
+          this.setData({
+            hasPlayer: true,
+            defaultPlayer: player
+          });
         } else {
-          this.handleApiError(res.result);
+          this.setData({ hasPlayer: false, defaultPlayer: null, defaultClan: null });
         }
       },
-      fail: (err) => {
-        console.error('云函数调用失败:', err);
-        wx.showToast({ title: '网络请求失败，请稍后重试', icon: 'none' });
-      },
-      complete: () => {
-        this.setData({ loading: false });
+      fail: () => {
+        this.setData({ hasPlayer: false });
       }
     });
   },
 
-  handleApiError(result) {
-    if (!result) {
-      wx.showToast({ title: '网络请求失败，请稍后重试', icon: 'none' });
-      return;
-    }
-    const status = result.status;
-    const reason = result.reason || '';
-    const msg = result.message || '';
+  goBindVillage() {
+    wx.navigateTo({ url: '/pages/village/bind/bind' });
+  },
 
-    if (status === 403 && reason === 'invalidIp') {
-      wx.showModal({
-        title: 'IP 未授权',
-        content: 'Clash API Key 绑定 IP 与当前云函数出口 IP 不一致，请检查 Clash API 后台 Allowed IP。',
-        showCancel: false
-      });
-    } else if (status === 403 && reason === 'invalidAuthorization') {
-      wx.showModal({
-        title: 'API Key 无效',
-        content: 'Clash API Key 无效或未配置。',
-        showCancel: false
-      });
-    } else if (status === 404) {
-      wx.showToast({ title: '标签不存在或格式错误', icon: 'none' });
-    } else if (msg.includes('未配置 COC_API_KEY')) {
-      wx.showModal({
-        title: '配置错误',
-        content: msg,
-        showCancel: false
-      });
-    } else {
-      wx.showToast({ title: msg || '请求失败', icon: 'none' });
+  goVillage() {
+    wx.switchTab({ url: '/pages/village/index/index' });
+  },
+
+  goClanDetail() {
+    if (this.data.defaultClan) {
+      wx.navigateTo({ url: '/pages/clan/detail/detail?tag=' + this.data.defaultClan.clanTag });
     }
   },
 
-  // 工具箱导航
-  goClanSearch() {
-    wx.showToast({ title: '请在上方输入部落标签查询', icon: 'none' });
+  goBindClan() {
+    wx.navigateTo({ url: '/pages/clan/bind/bind' });
   },
 
-  goPlayerSearch() {
-    wx.navigateTo({ url: '/pages/signup/signup?mode=query' });
+  goClanManage() {
+    wx.switchTab({ url: '/pages/clan/index/index' });
   },
 
-  goSignup() {
-    wx.navigateTo({ url: '/pages/signup/signup' });
+  goLeagueSignup() {
+    wx.navigateTo({ url: '/pages/league/signup/signup' });
   },
 
-  goRoster() {
-    wx.showToast({ title: '阵容整理功能开发中', icon: 'none' });
-  },
-
-  goWarStats() {
-    wx.showToast({ title: '战绩统计功能开发中', icon: 'none' });
-  },
-
-  goSettings() {
-    wx.navigateTo({ url: '/pages/admin/admin' });
+  goLeagueStats() {
+    wx.navigateTo({ url: '/pages/league/stats/stats' });
   }
 });

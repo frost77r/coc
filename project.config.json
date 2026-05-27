@@ -43,7 +43,7 @@
     "disableSWC": true
   },
   "compileType": "miniprogram",
-  "libVersion": "3.3.4",
+  "libVersion": "3.16.1",
   "appid": "wx0360446be335b7d6",
   "projectname": "coc-universal-assistant",
   "condition": {},
