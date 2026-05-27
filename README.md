@@ -19,7 +19,7 @@
 - **玩家查询**：输入玩家标签，查看玩家资料（大本等级、英雄、奖杯等）
 - **村庄绑定**：绑定玩家账号，支持 Token 验证身份
 - **部落绑定**：关注或管理部落（管理需要已验证的首领/副首领身份）
-- **CWL联赛报名**：成员提交 CWL 报名，首领查看报名列表、生成 15/30 人名单
+- **CWL联赛报名**：首领先创建赛事，成员在已开放赛事中报名，首领审核并分配 15/30 人阵容
 - **阵容整理**（开发中）：编排出战阵容
 - **战绩统计**（开发中）：查看对战记录
 - **设置/管理后台**：口令保护的管理功能
@@ -189,6 +189,9 @@ npm install
 
 cd ../clanService
 npm install
+
+cd ../leagueService
+npm install
 ```
 
 然后在微信开发者工具中，右键每个云函数目录 → 选择 **上传并部署：所有文件**
@@ -204,12 +207,13 @@ npm install
 
 ### 8. 配置云函数环境变量
 
-以下 4 个云函数都需要 `COC_PROXY_BASE_URL` 环境变量：
+以下 5 个云函数都需要 `COC_PROXY_BASE_URL` 环境变量：
 
 - `cocApiService`：API 代理
 - `signupService`：服务端获取玩家数据 + 身份验证
 - `accountService`：玩家账号绑定与同步
 - `clanService`：部落绑定与管理
+- `leagueService`：CWL 赛事管理（创建赛事时验证部落存在）
 
 对每个函数：
 
@@ -272,7 +276,8 @@ npm install
 | 测试用例 | 输入 JSON |
 |----------|-----------|
 | 健康检查 | `{ "action": "health" }` |
-| 提交报名 | `{ "action": "submitSignup", "clanTag": "#真实部落标签", "playerTag": "#真实玩家标签", "status": "报名", "mode": "都可以" }` |
+| 赛事报名 | `{ "action": "submitSignup", "eventId": "赛事ID", "playerTag": "#真实玩家标签", "status": "报名", "mode": "都可以" }` |
+| 旧版报名 | `{ "action": "submitSignup", "clanTag": "#真实部落标签", "playerTag": "#真实玩家标签", "status": "报名", "mode": "都可以" }` |
 
 **accountService：**
 
@@ -288,26 +293,59 @@ npm install
 | 健康检查 | `{ "action": "health" }` |
 | 关注部落 | `{ "action": "followClan", "clanTag": "#真实部落标签" }` |
 
+**leagueService：**
+
+| 测试用例 | 输入 JSON |
+|----------|-----------|
+| 健康检查 | `{ "action": "health" }` |
+| 创建赛事 | `{ "action": "createEvent", "clanTag": "#真实部落标签", "title": "测试赛事", "season": "2026-05" }` |
+| 查看开放赛事 | `{ "action": "listOpenEvents" }` |
+| 查看我的赛事 | `{ "action": "listMyManagedEvents" }` |
+| 赛事详情 | `{ "action": "getEvent", "eventId": "创建后返回的ID" }` |
+| 关闭赛事 | `{ "action": "closeEvent", "eventId": "赛事ID" }` |
+| 查看报名列表 | `{ "action": "listEventSignups", "eventId": "赛事ID" }` |
+| 审核报名 | `{ "action": "reviewSignup", "signupId": "报名记录ID", "adminReviewStatus": "approved" }` |
+
 #### 小程序端测试
 
 1. **首页**：确认工具箱入口卡片正常显示
-2. **健康检查**：分别调用 4 个服务的 `{ "action": "health" }`，确认 `proxyEnabled: true`
+2. **健康检查**：分别调用 5 个服务的 `{ "action": "health" }`，确认 `proxyEnabled: true`
 3. **村庄绑定**：输入玩家标签 → 点击「绑定玩家」→ 确认显示玩家信息
    - 不填 Token：显示"未验证身份（可继续绑定）"
    - 填错误 Token：显示"Token 验证失败（仍可绑定）"
    - 填正确 Token：显示"已验证身份"
 4. **部落关注**：输入部落标签 → 关注 → 确认部落列表出现
-5. **CWL 报名**：填写表单 → 提交 → 确认提示成功
-6. **后台测试**：输入管理口令 → 确认能查看报名列表
+5. **赛事管理**（首领）：联赛中心 → 赛事管理 → 创建赛事 → 确认创建成功
+6. **CWL 报名**（成员）：联赛中心 → CWL 报名 → 选择赛事 → 填写表单 → 提交 → 确认提示成功
+7. **报名审核**（首领）：赛事详情 → 查看报名列表 → 审核通过/驳回 → 分配模式
+8. **后台测试**：输入管理口令 → 确认能查看报名列表
 
 ## 数据库集合说明
+
+### cwl_events（CWL 赛事）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| _openid | string | 创建者 openid |
+| clanTag | string | 部落标签 |
+| clanName | string | 部落名（自动从 API 获取） |
+| title | string | 赛事名称 |
+| description | string | 赛事说明 |
+| season | string | 赛季，如 2026-05 |
+| status | string | 状态：open/closed/archived |
+| maxPlayers | number | 最大报名人数（默认 50） |
+| leaguePreference | string | 参赛规模：15v15/30v30/both |
+| createdAt | date | 创建时间 |
+| updatedAt | date | 更新时间 |
 
 ### cwl_signups（CWL 报名记录）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | _openid | string | 微信用户 openid |
+| eventId | string | 关联赛事 ID（空=旧版报名） |
 | clanTag | string | 报名部落标签 |
+| signupClanTag | string | 赛事指定的部落标签 |
 | clanName | string | 报名部落名 |
 | playerTag | string | 玩家标签 |
 | playerName | string | 玩家名 |
@@ -320,11 +358,14 @@ npm install
 | playerClanName | string | 玩家实际所在部落名 |
 | status | string | 报名状态：报名/替补/请假 |
 | mode | string | 参赛规模：15v15/30v30/都可以/不参加 |
+| leaguePreference | string | 赛事指定的参赛规模 |
 | availableTime | string | 在线时间 |
 | heroUpgrading | string | 英雄是否升级中：是/否 |
 | note | string | 备注 |
 | verified | boolean | 是否验证身份 |
 | source | string | 数据来源：api |
+| adminReviewStatus | string | 审核状态：pending/approved/rejected |
+| assignedMode | string | 分配模式：15v15/30v30/reserve |
 | createdAt | date | 创建时间 |
 | updatedAt | date | 更新时间 |
 
