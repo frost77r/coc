@@ -51,32 +51,36 @@ Page({
     if (!clan) return;
 
     const type = this.data.bindType;
-    const entry = {
-      clanTag: clan.tag,
-      clanName: clan.name,
-      type: type,
-      clanLevel: clan.clanLevel,
-      members: clan.members
-    };
+    const action = type === 'manage' ? 'bindClan' : 'followClan';
 
-    // 读取现有绑定
-    const clans = wx.getStorageSync('boundClans') || [];
-    const exists = clans.findIndex(c => c.clanTag === clan.tag);
-    if (exists >= 0) {
-      clans[exists] = entry;
-    } else {
-      clans.push(entry);
-    }
-    wx.setStorageSync('boundClans', clans);
+    this.setData({ loadingBind: true });
 
-    // 如果是关注部落，也存为默认部落
-    if (type === 'follow') {
-      wx.setStorageSync('defaultClan', { clanTag: clan.tag, clanName: clan.name });
-    }
-
-    wx.showToast({ title: type === 'manage' ? '绑定成功' : '已关注', icon: 'success' });
-    setTimeout(() => {
-      wx.navigateBack();
-    }, 1200);
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: {
+        action: action,
+        clanTag: clan.tag
+      },
+      success: (res) => {
+        if (res.result && res.result.ok) {
+          const clanData = res.result.clan;
+          // 缓存到本地
+          if (type === 'follow') {
+            wx.setStorageSync('defaultClan', { clanTag: clanData.clanTag, clanName: clanData.clanName });
+          }
+          wx.showToast({ title: type === 'manage' ? '绑定成功' : '已关注', icon: 'success' });
+          setTimeout(() => { wx.navigateBack(); }, 1200);
+        } else {
+          const msg = (res.result && res.result.message) || '操作失败';
+          wx.showModal({ title: '提示', content: msg, showCancel: false });
+        }
+      },
+      fail: () => {
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+      },
+      complete: () => {
+        this.setData({ loadingBind: false });
+      }
+    });
   }
 });

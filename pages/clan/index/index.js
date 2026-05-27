@@ -11,14 +11,17 @@ Page({
 
   loadClans() {
     wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
+      name: 'clanService',
+      data: { action: 'listClans' },
       success: (res) => {
-        // 临时方案：从本地缓存读取部落数据
-        const clans = wx.getStorageSync('boundClans') || [];
-        const managed = clans.filter(c => c.type === 'manage');
-        const followed = clans.filter(c => c.type === 'follow');
-        this.setData({ managedClans: managed, followedClans: followed, loaded: true });
+        if (res.result && res.result.ok) {
+          const clans = res.result.clans || [];
+          const managed = clans.filter(c => c.type === 'manage');
+          const followed = clans.filter(c => c.type === 'follow');
+          this.setData({ managedClans: managed, followedClans: followed, loaded: true });
+        } else {
+          this.setData({ managedClans: [], followedClans: [], loaded: true });
+        }
       },
       fail: () => {
         this.setData({ managedClans: [], followedClans: [], loaded: true });

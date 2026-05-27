@@ -54,7 +54,10 @@ coc/
     ├── signupService/        # 报名服务云函数（服务端获取玩家数据）
     │   ├── index.js
     │   └── package.json
-    └── adminService/         # 管理后台云函数（口令 + openid 双重校验）
+    ├── adminService/         # 管理后台云函数（口令 + openid 双重校验）
+    │   ├── index.js
+    │   └── package.json
+    └── clanService/          # 部落绑定与管理云函数
         ├── index.js
         └── package.json
 ```
@@ -89,10 +92,11 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 | 集合名 | 用途 | 权限建议 | 使用方 |
 |--------|------|----------|--------|
 | `cwl_signups` | CWL 报名记录 | 仅云函数可读写 | signupService, adminService |
-| `coc_player_bindings` | 用户绑定的玩家账号 | 仅云函数可读写 | accountService, adminService |
+| `coc_player_bindings` | 用户绑定的玩家账号 | 仅云函数可读写 | accountService, adminService, clanService |
 | `coc_user_settings` | 用户默认账号/部落设置 | 仅云函数可读写 | accountService |
+| `coc_clan_bindings` | 用户绑定/关注的部落 | 仅云函数可读写 | clanService |
 
-> MVP 阶段至少创建以上 3 个集合。`coc_rosters`、`coc_war_stats` 等集合在对应功能上线时再创建。
+> MVP 阶段至少创建以上 4 个集合。`coc_rosters`、`coc_war_stats` 等集合在对应功能上线时再创建。
 
 **重要**：所有集合权限必须设为**仅服务端可读写**或**无权限**，所有读写通过云函数处理，客户端不直接访问数据库。
 
@@ -106,6 +110,7 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
    - `signupService`
    - `adminService`
    - `accountService`
+   - `clanService`
 3. 状态正常的云函数可以不删，直接重新部署即可
 
 ### 6. 新建并部署云函数（运行环境选择 Nodejs20.19）
@@ -115,7 +120,7 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 1. 在微信开发者工具中，右键点击 `cloudfunctions/cocApiService` 目录
 2. 选择 **上传并部署：云端安装依赖**
 3. **注意**：必须右键单个云函数目录，不要右键 `cloudfunctions` 总目录
-4. 对 `signupService`、`adminService`、`accountService` 重复上述操作
+4. 对 `signupService`、`adminService`、`accountService`、`clanService` 重复上述操作
 
 > 如果微信开发者工具没有提供 Nodejs20.19 选项，请使用方式二。
 
@@ -126,7 +131,7 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 3. 函数名称输入 `cocApiService`
 4. **运行环境选择 `Nodejs20.19`**（关键步骤）
 5. 上传代码（将 `cloudfunctions/cocApiService/` 目录下的 `index.js` 和 `package.json` 打包上传）
-6. 对 `signupService`、`adminService`、`accountService` 重复上述操作
+6. 对 `signupService`、`adminService`、`accountService`、`clanService` 重复上述操作
 
 #### 方式三：本地安装依赖后上传（解决依赖安装失败）
 
@@ -143,6 +148,9 @@ cd ../adminService
 npm install
 
 cd ../accountService
+npm install
+
+cd ../clanService
 npm install
 ```
 
@@ -161,11 +169,12 @@ npm install
 
 #### cocApiService、signupService、accountService
 
-以下 3 个云函数都需要 `COC_API_KEY` 环境变量（它们都会直接调用 Clash API）：
+以下 4 个云函数都需要 `COC_API_KEY` 环境变量（它们都会直接调用 Clash API）：
 
 - `cocApiService`：API 代理
 - `signupService`：服务端获取玩家数据 + 身份验证
 - `accountService`：玩家账号绑定与同步
+- `clanService`：部落绑定与管理
 
 对每个函数：
 
@@ -257,6 +266,21 @@ npm install
 | _openid | string | 微信用户 openid |
 | defaultPlayerTag | string | 默认玩家标签 |
 | defaultClanTag | string | 默认部落标签 |
+| createdAt | date | 创建时间 |
+| updatedAt | date | 更新时间 |
+
+### coc_clan_bindings（部落绑定/关注）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| _openid | string | 微信用户 openid |
+| clanTag | string | 部落标签 |
+| clanName | string | 部落名 |
+| type | string | 绑定类型：manage（管理）/ follow（关注） |
+| clanLevel | number | 部落等级 |
+| members | number | 成员数 |
+| warLeague | string | CWL 段位 |
+| badgeUrl | string | 部落徽章 URL |
 | createdAt | date | 创建时间 |
 | updatedAt | date | 更新时间 |
 

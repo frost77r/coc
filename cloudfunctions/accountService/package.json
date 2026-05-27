@@ -1,5 +1,5 @@
 {
-  "name": "account-service",
+  "name": "accountService",
   "version": "1.0.0",
   "description": "玩家账号绑定管理云函数",
   "main": "index.js",
