@@ -89,7 +89,6 @@ Page({
 
   // 工具箱导航
   goClanSearch() {
-    // 部落查询：复用首页已有的部落信息读取功能，滚动到顶部
     wx.showToast({ title: '请在上方输入部落标签查询', icon: 'none' });
   },
 
