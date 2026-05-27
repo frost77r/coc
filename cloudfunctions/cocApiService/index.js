@@ -1,8 +1,11 @@
 // cocApiService 云函数
 // 统一代理 Clash of Clans API
-// 使用 Node.js 内置 https 模块，无第三方网络依赖
+// 支持两种模式：
+// 1. 代理模式：配置 COC_PROXY_BASE_URL 后，通过轻量服务器代理访问 Clash API
+// 2. 直连模式：未配置 COC_PROXY_BASE_URL 时，使用 COC_API_KEY 直连 Clash API
 
 const cloud = require('wx-server-sdk');
+const http = require('http');
 const https = require('https');
 
 cloud.init({
@@ -18,7 +21,7 @@ const BASE_URL = 'https://api.clashofclans.com/v1';
  */
 function encodeTag(tag) {
   if (!tag) return '';
-  tag = tag.trim();
+  tag = String(tag).trim();
   if (!tag.startsWith('#')) {
     tag = '#' + tag;
   }
@@ -26,65 +29,135 @@ function encodeTag(tag) {
 }
 
 /**
- * 使用 Node.js 内置 https 模块请求 Clash API
- * @param {string} path - API 路径，如 /clans/%23ABC123
- * @param {object} options - { method, body }
- * @returns {Promise<{ok: boolean, data?: object, status?: number, reason?: string, message?: string}>}
+ * 安全解析 JSON
  */
-function clashApiRequest(path, options = {}) {
+function safeJsonParse(rawData) {
+  try {
+    return JSON.parse(rawData);
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * 通过轻量服务器代理请求 Clash API
+ * 代理服务返回格式本身就是：
+ * { ok, data, status, reason, message }
+ * 所以这里要直接透传，不要再包一层 data。
+ */
+function proxyRequest(path, options = {}) {
   return new Promise((resolve) => {
-    // 代理模式：通过代理服务器访问 Clash API
-    const proxyBase = (process.env.COC_PROXY_BASE_URL || '').replace(/\/+$/, '');
-    if (proxyBase) {
-      const proxyUrl = new URL(`${proxyBase}${path}`);
-      const method = options.method || 'GET';
-      const httpModule = proxyUrl.protocol === 'https:' ? https : require('http');
+    const proxyBase = (process.env.COC_PROXY_BASE_URL || '').trim().replace(/\/+$/, '');
 
-      const reqOptions = {
-        hostname: proxyUrl.hostname,
-        port: proxyUrl.port || (proxyUrl.protocol === 'https:' ? 443 : 80),
-        path: proxyUrl.pathname + proxyUrl.search,
-        method: method,
-        headers: { 'Accept': 'application/json' },
-        timeout: 15000
-      };
-
-      if (options.body) {
-        const bodyStr = JSON.stringify(options.body);
-        reqOptions.headers['Content-Type'] = 'application/json';
-        reqOptions.headers['Content-Length'] = Buffer.byteLength(bodyStr);
-      }
-
-      const req = httpModule.request(reqOptions, (res) => {
-        let rawData = '';
-        res.setEncoding('utf8');
-        res.on('data', (chunk) => { rawData += chunk; });
-        res.on('end', () => {
-          const status = res.statusCode;
-          if (status === 200) {
-            try {
-              resolve({ ok: true, data: JSON.parse(rawData) });
-            } catch (e) {
-              resolve({ ok: false, message: '代理返回数据解析失败' });
-            }
-            return;
-          }
-          let body = {};
-          try { body = JSON.parse(rawData); } catch (e) {}
-          resolve({ ok: false, status, reason: body.reason || '', message: body.message || `代理请求失败 (${status})` });
-        });
-      });
-
-      req.on('timeout', () => { req.destroy(); resolve({ ok: false, message: '代理请求超时，请稍后重试' }); });
-      req.on('error', (err) => { console.error('代理请求异常:', err); resolve({ ok: false, message: '代理请求失败，请稍后重试' }); });
-
-      if (options.body) { req.write(JSON.stringify(options.body)); }
-      req.end();
+    if (!proxyBase) {
+      resolve({ ok: false, message: '后端未配置 COC_PROXY_BASE_URL 环境变量' });
       return;
     }
 
-    // 直连模式：直接请求 Clash API
+    let proxyUrl;
+    try {
+      proxyUrl = new URL(`${proxyBase}${path}`);
+    } catch (e) {
+      resolve({ ok: false, message: 'COC_PROXY_BASE_URL 配置错误' });
+      return;
+    }
+
+    const method = options.method || 'GET';
+    const client = proxyUrl.protocol === 'https:' ? https : http;
+
+    const bodyStr = options.body ? JSON.stringify(options.body) : '';
+
+    const reqOptions = {
+      hostname: proxyUrl.hostname,
+      port: proxyUrl.port || (proxyUrl.protocol === 'https:' ? 443 : 80),
+      path: proxyUrl.pathname + proxyUrl.search,
+      method,
+      headers: {
+        'Accept': 'application/json'
+      },
+      timeout: 15000
+    };
+
+    if (bodyStr) {
+      reqOptions.headers['Content-Type'] = 'application/json';
+      reqOptions.headers['Content-Length'] = Buffer.byteLength(bodyStr);
+    }
+
+    const req = client.request(reqOptions, (res) => {
+      let rawData = '';
+      res.setEncoding('utf8');
+
+      res.on('data', (chunk) => {
+        rawData += chunk;
+      });
+
+      res.on('end', () => {
+        const status = res.statusCode;
+        const body = safeJsonParse(rawData);
+
+        if (!body) {
+          resolve({
+            ok: false,
+            status,
+            message: '代理返回数据解析失败',
+            raw: rawData
+          });
+          return;
+        }
+
+        // 代理正常情况下即使 Clash API 返回 403/404，也会以 JSON 返回：
+        // { ok: false, status, reason, message }
+        // 所以只要解析成功，就优先直接透传代理返回值。
+        if (typeof body.ok === 'boolean') {
+          resolve(body);
+          return;
+        }
+
+        // 兜底：如果代理返回了非标准 JSON
+        if (status >= 200 && status < 300) {
+          resolve({ ok: true, data: body });
+          return;
+        }
+
+        resolve({
+          ok: false,
+          status,
+          reason: body.reason || '',
+          message: body.message || `代理请求失败 (${status})`,
+          raw: body
+        });
+      });
+    });
+
+    req.on('timeout', () => {
+      req.destroy();
+      resolve({ ok: false, message: '代理请求超时，请稍后重试' });
+    });
+
+    req.on('error', (err) => {
+      console.error('代理请求异常:', err);
+      resolve({
+        ok: false,
+        message: '代理请求失败，请稍后重试',
+        error: err.message
+      });
+    });
+
+    if (bodyStr) {
+      req.write(bodyStr);
+    }
+
+    req.end();
+  });
+}
+
+/**
+ * 直连 Clash API
+ */
+function directClashApiRequest(path, options = {}) {
+  return new Promise((resolve) => {
     const apiKey = (process.env.COC_API_KEY || '').trim();
+
     if (!apiKey) {
       resolve({ ok: false, message: '后端未配置 COC_API_KEY 环境变量' });
       return;
@@ -92,12 +165,13 @@ function clashApiRequest(path, options = {}) {
 
     const url = new URL(`${BASE_URL}${path}`);
     const method = options.method || 'GET';
+    const bodyStr = options.body ? JSON.stringify(options.body) : '';
 
     const reqOptions = {
       hostname: url.hostname,
       port: 443,
       path: url.pathname + url.search,
-      method: method,
+      method,
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Accept': 'application/json'
@@ -105,8 +179,7 @@ function clashApiRequest(path, options = {}) {
       timeout: 15000
     };
 
-    if (options.body) {
-      const bodyStr = JSON.stringify(options.body);
+    if (bodyStr) {
       reqOptions.headers['Content-Type'] = 'application/json';
       reqOptions.headers['Content-Length'] = Buffer.byteLength(bodyStr);
     }
@@ -114,51 +187,83 @@ function clashApiRequest(path, options = {}) {
     const req = https.request(reqOptions, (res) => {
       let rawData = '';
       res.setEncoding('utf8');
-      res.on('data', (chunk) => { rawData += chunk; });
+
+      res.on('data', (chunk) => {
+        rawData += chunk;
+      });
+
       res.on('end', () => {
         const status = res.statusCode;
 
         if (status === 200) {
-          try {
-            const data = JSON.parse(rawData);
+          const data = safeJsonParse(rawData);
+          if (data) {
             resolve({ ok: true, data });
-          } catch (e) {
-            resolve({ ok: false, message: 'API 返回数据解析失败' });
+          } else {
+            resolve({ ok: false, message: 'API 返回数据解析失败', raw: rawData });
           }
           return;
         }
 
-        let body = {};
-        try { body = JSON.parse(rawData); } catch (e) {}
-
+        const body = safeJsonParse(rawData) || {};
         const reason = body.reason || '';
         const message = body.message || '';
 
         if (status === 403) {
-          if (reason === 'accessDenied.invalidIp' || reason === 'invalidIp' || message.includes('invalidIp')) {
+          if (
+            reason === 'accessDenied.invalidIp' ||
+            reason === 'invalidIp' ||
+            message.includes('invalidIp')
+          ) {
             resolve({
-              ok: false, status: 403, reason: 'invalidIp',
+              ok: false,
+              status: 403,
+              reason: 'invalidIp',
               message: 'Clash API Key 绑定 IP 与当前云函数出口 IP 不一致，请检查 Clash API 后台 Allowed IP。'
             });
             return;
           }
-          if (reason === 'accessDenied' || reason === 'invalidAuthorization' || message.includes('authorization')) {
+
+          if (
+            reason === 'accessDenied' ||
+            reason === 'invalidAuthorization' ||
+            message.includes('authorization')
+          ) {
             resolve({
-              ok: false, status: 403, reason: 'invalidAuthorization',
-              message: 'Clash API Key 无效或未配置。'
+              ok: false,
+              status: 403,
+              reason: 'invalidAuthorization',
+              message: 'Clash API Key 无效：请确认填入的是 Clash of Clans Developer 官网生成的完整 API Key。'
             });
             return;
           }
-          resolve({ ok: false, status: 403, reason, message: message || '访问被拒绝' });
+
+          resolve({
+            ok: false,
+            status: 403,
+            reason,
+            message: message || '访问被拒绝'
+          });
           return;
         }
 
         if (status === 404) {
-          resolve({ ok: false, status: 404, message: '标签不存在或格式错误' });
+          resolve({
+            ok: false,
+            status: 404,
+            reason,
+            message: '标签不存在或格式错误'
+          });
           return;
         }
 
-        resolve({ ok: false, status, reason, message: message || `请求失败 (${status})` });
+        resolve({
+          ok: false,
+          status,
+          reason,
+          message: message || `请求失败 (${status})`,
+          raw: body
+        });
       });
     });
 
@@ -169,19 +274,38 @@ function clashApiRequest(path, options = {}) {
 
     req.on('error', (err) => {
       console.error('Clash API 请求异常:', err);
-      resolve({ ok: false, message: '网络请求失败，请稍后重试' });
+      resolve({
+        ok: false,
+        message: '网络请求失败，请稍后重试',
+        error: err.message
+      });
     });
 
-    if (options.body) {
-      req.write(JSON.stringify(options.body));
+    if (bodyStr) {
+      req.write(bodyStr);
     }
 
     req.end();
   });
 }
 
+/**
+ * 统一请求入口
+ * 有 COC_PROXY_BASE_URL 就走代理；
+ * 没有 COC_PROXY_BASE_URL 才走直连。
+ */
+function clashApiRequest(path, options = {}) {
+  const proxyBase = (process.env.COC_PROXY_BASE_URL || '').trim();
+
+  if (proxyBase) {
+    return proxyRequest(path, options);
+  }
+
+  return directClashApiRequest(path, options);
+}
+
 exports.main = async (event, context) => {
-  const { action, tag, token } = event;
+  const { action, tag, token } = event || {};
 
   try {
     switch (action) {
@@ -206,6 +330,7 @@ exports.main = async (event, context) => {
       case 'verifyToken': {
         if (!tag) return { ok: false, message: '缺少玩家标签' };
         if (!token) return { ok: false, message: '缺少 Token' };
+
         const encoded = encodeTag(tag);
         return await clashApiRequest(`/players/${encoded}/verifytoken`, {
           method: 'POST',
@@ -213,11 +338,23 @@ exports.main = async (event, context) => {
         });
       }
 
+      case 'health': {
+        return {
+          ok: true,
+          service: 'cocApiService',
+          proxyEnabled: !!(process.env.COC_PROXY_BASE_URL || '').trim()
+        };
+      }
+
       default:
         return { ok: false, message: `未知 action: ${action}` };
     }
   } catch (err) {
     console.error('cocApiService 异常:', err);
-    return { ok: false, message: '服务异常，请稍后重试' };
+    return {
+      ok: false,
+      message: '服务异常，请稍后重试',
+      error: err.message
+    };
   }
 };
