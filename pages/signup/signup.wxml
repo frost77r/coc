@@ -1,16 +1,16 @@
 <view class="container">
   <!-- 标题 -->
   <view class="header">
-    <text class="page-title">📝 CWL 报名</text>
+    <text class="page-title">CWL 报名</text>
   </view>
 
   <!-- 部落标签 -->
   <view class="card">
-    <text class="card-title">🏰 部落标签</text>
+    <text class="card-title">部落标签</text>
     <input
       class="input-field"
       placeholder="输入部落标签，如 #ABC123"
-      placeholder-style="color: #504070;"
+      placeholder-style="color: #9AA3B2;"
       value="{{clanTag}}"
       bindinput="onClanTagInput"
     />
@@ -18,13 +18,13 @@
 
   <!-- 玩家信息 -->
   <view class="card">
-    <text class="card-title">👤 玩家信息</text>
+    <text class="card-title">玩家信息</text>
     <view class="input-group">
       <text class="label">玩家标签 *必填</text>
       <input
         class="input-field"
         placeholder="输入玩家标签，如 #XYZ789"
-        placeholder-style="color: #504070;"
+        placeholder-style="color: #9AA3B2;"
         value="{{playerTag}}"
         bindinput="onPlayerTagInput"
       />
@@ -34,7 +34,7 @@
       <input
         class="input-field"
         placeholder="在游戏设置中复制 API Token"
-        placeholder-style="color: #504070;"
+        placeholder-style="color: #9AA3B2;"
         value="{{apiToken}}"
         bindinput="onTokenInput"
         password="true"
@@ -52,7 +52,7 @@
 
   <!-- 玩家资料卡片 -->
   <view class="card player-card" wx:if="{{playerInfo}}">
-    <text class="card-title">📊 玩家资料</text>
+    <text class="card-title">玩家资料</text>
     <view class="info-row">
       <text class="info-label">玩家名</text>
       <text class="info-value">{{playerInfo.name}}</text>
@@ -95,14 +95,14 @@
     <!-- 验证状态 -->
     <view class="verify-status" wx:if="{{verified !== null}}">
       <text class="{{verified ? 'verified' : 'unverified'}}">
-        {{verified ? '✅ 身份已验证' : '❌ 验证失败（仍可提交报名）'}}
+        {{verified ? '身份已验证' : '验证失败（仍可提交报名）'}}
       </text>
     </view>
   </view>
 
   <!-- 报名表单 -->
   <view class="card">
-    <text class="card-title">📋 报名信息</text>
+    <text class="card-title">报名信息</text>
 
     <view class="input-group">
       <text class="label">报名状态</text>
@@ -112,21 +112,21 @@
           bindtap="setStatus"
           data-value="报名"
         >
-          <text>✅ 报名</text>
+          <text>报名</text>
         </view>
         <view
           class="radio-item {{status === '替补' ? 'active' : ''}}"
           bindtap="setStatus"
           data-value="替补"
         >
-          <text>🔄 替补</text>
+          <text>替补</text>
         </view>
         <view
           class="radio-item {{status === '请假' ? 'active' : ''}}"
           bindtap="setStatus"
           data-value="请假"
         >
-          <text>🚫 请假</text>
+          <text>请假</text>
         </view>
       </view>
     </view>
@@ -170,7 +170,7 @@
       <input
         class="input-field"
         placeholder="如：晚上 8-11 点"
-        placeholder-style="color: #504070;"
+        placeholder-style="color: #9AA3B2;"
         value="{{availableTime}}"
         bindinput="onAvailableTimeInput"
       />
@@ -201,7 +201,7 @@
       <textarea
         class="input-field textarea-field"
         placeholder="其他说明（可选）"
-        placeholder-style="color: #504070;"
+        placeholder-style="color: #9AA3B2;"
         value="{{note}}"
         bindinput="onNoteInput"
         auto-height

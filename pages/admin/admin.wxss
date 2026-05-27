@@ -1,16 +1,16 @@
-.header {
-  text-align: center;
-  padding: 24rpx 0 16rpx;
-}
+/* ========================================
+   首领后台 - 样式
+   继承 app.wxss 全局基础
+   ======================================== */
 
-.page-title {
-  font-size: 40rpx;
-  font-weight: bold;
-  color: #ffd700;
-}
+/* ===== 筛选组 ===== */
 
 .filter-group {
   margin-bottom: 16rpx;
+}
+
+.filter-group .label {
+  margin-bottom: 8rpx;
 }
 
 .radio-group {
@@ -21,21 +21,24 @@
 }
 
 .radio-item {
-  background: #1a0a2e;
-  border: 2rpx solid #3a2a6e;
+  background: #FFFFFF;
+  border: 1rpx solid #E1E5F0;
   border-radius: 12rpx;
   padding: 12rpx 20rpx;
   font-size: 24rpx;
-  color: #a090c0;
+  color: #6B7280;
+  font-weight: 400;
   transition: all 0.2s;
 }
 
 .radio-item.active {
-  background: rgba(123, 47, 247, 0.2);
-  border-color: #7b2ff7;
-  color: #e0d8f0;
-  font-weight: bold;
+  background: #EEF0FF;
+  border-color: #5B5FEF;
+  color: #5B5FEF;
+  font-weight: 600;
 }
+
+/* ===== 按钮行 ===== */
 
 .btn-row {
   display: flex;
@@ -46,6 +49,8 @@
   flex: 1;
   margin: 0;
 }
+
+/* ===== 统计卡片 ===== */
 
 .stats-card .stats-grid {
   display: flex;
@@ -60,21 +65,24 @@
 .stat-value {
   display: block;
   font-size: 40rpx;
-  font-weight: bold;
-  color: #ffd700;
+  font-weight: 700;
+  color: #1F2430;
 }
 
 .stat-label {
   display: block;
-  font-size: 22rpx;
-  color: #8070a0;
+  font-size: 24rpx;
+  color: #6B7280;
   margin-top: 4rpx;
+  font-weight: 400;
 }
 
+/* ===== 名单内容区 ===== */
+
 .list-content {
-  background: #0d0d1a;
-  border: 1rpx solid #3a2a6e;
-  border-radius: 8rpx;
+  background: #F7F8FC;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 14rpx;
   padding: 16rpx;
   max-height: 600rpx;
   overflow-y: auto;
@@ -82,20 +90,23 @@
 
 .list-text {
   font-size: 24rpx;
-  color: #e0d8f0;
+  color: #1F2430;
   line-height: 1.8;
   word-break: break-all;
+  font-weight: 400;
 }
+
+/* ===== 报名记录列表 ===== */
 
 .record-list {
   margin-top: 8rpx;
 }
 
 .record-item {
-  background: rgba(13, 13, 26, 0.6);
-  border: 1rpx solid #2a1a4e;
-  border-radius: 12rpx;
-  padding: 16rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 16rpx;
+  padding: 20rpx;
   margin-bottom: 12rpx;
 }
 
@@ -107,20 +118,21 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8rpx;
-  padding-bottom: 8rpx;
-  border-bottom: 1rpx solid rgba(58, 42, 110, 0.3);
+  margin-bottom: 10rpx;
+  padding-bottom: 10rpx;
+  border-bottom: 1rpx solid #F0F1F5;
 }
 
 .record-name {
   font-size: 30rpx;
-  font-weight: bold;
-  color: #ffd700;
+  font-weight: 700;
+  color: #1F2430;
 }
 
 .record-tag {
-  font-size: 22rpx;
-  color: #8070a0;
+  font-size: 24rpx;
+  color: #6B7280;
+  font-weight: 400;
 }
 
 .record-body {
@@ -137,32 +149,37 @@
 
 .record-label {
   font-size: 24rpx;
-  color: #8070a0;
+  color: #6B7280;
   min-width: 100rpx;
+  font-weight: 400;
 }
 
 .record-val {
   font-size: 24rpx;
-  color: #e0d8f0;
+  color: #1F2430;
   margin-right: 16rpx;
+  font-weight: 500;
 }
 
 .th-val {
-  color: #ffd700;
-  font-weight: bold;
+  color: #5B5FEF;
+  font-weight: 700;
 }
 
 .hero-val {
-  color: #ff8c00;
-  font-weight: bold;
+  color: #F6B73C;
+  font-weight: 700;
 }
 
 .note-val {
-  font-size: 22rpx;
-  color: #a090c0;
+  font-size: 24rpx;
+  color: #6B7280;
   flex: 1;
   word-break: break-all;
+  font-weight: 400;
 }
+
+/* ===== 空状态 ===== */
 
 .empty-card {
   text-align: center;
@@ -170,6 +187,7 @@
 }
 
 .empty-text {
-  color: #605080;
+  color: #6B7280;
   font-size: 30rpx;
+  font-weight: 400;
 }

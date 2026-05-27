@@ -1,16 +1,16 @@
 <view class="container">
   <!-- 标题 -->
   <view class="header">
-    <text class="page-title">👑 首领后台</text>
+    <text class="page-title">首领后台</text>
   </view>
 
   <!-- 管理口令 -->
   <view class="card" wx:if="{{!authenticated}}">
-    <text class="card-title">🔐 管理口令</text>
+    <text class="card-title">管理口令</text>
     <input
       class="input-field"
       placeholder="输入管理口令"
-      placeholder-style="color: #504070;"
+      placeholder-style="color: #9AA3B2;"
       value="{{adminCode}}"
       bindinput="onAdminCodeInput"
       password="true"
@@ -26,11 +26,11 @@
   <block wx:if="{{authenticated}}">
     <!-- 部落标签 -->
     <view class="card">
-      <text class="card-title">🏰 部落标签</text>
+      <text class="card-title">部落标签</text>
       <input
         class="input-field"
         placeholder="输入部落标签，如 #ABC123"
-        placeholder-style="color: #504070;"
+        placeholder-style="color: #9AA3B2;"
         value="{{clanTag}}"
         bindinput="onClanTagInput"
       />
@@ -41,7 +41,7 @@
 
     <!-- 筛选条件 -->
     <view class="card" wx:if="{{records.length > 0}}">
-      <text class="card-title">🔍 筛选</text>
+      <text class="card-title">筛选</text>
       <view class="filter-group">
         <text class="label">报名状态</text>
         <view class="radio-group">
@@ -80,7 +80,7 @@
 
     <!-- 统计信息 -->
     <view class="card stats-card" wx:if="{{records.length > 0}}">
-      <text class="card-title">📊 统计</text>
+      <text class="card-title">统计</text>
       <view class="stats-grid">
         <view class="stat-item">
           <text class="stat-value">{{totalCount}}</text>
@@ -103,7 +103,7 @@
 
     <!-- 操作按钮 -->
     <view class="card" wx:if="{{records.length > 0}}">
-      <text class="card-title">📋 名单操作</text>
+      <text class="card-title">名单操作</text>
       <view class="btn-row">
         <button class="btn-gold" bindtap="generateList15">生成 15 人名单</button>
         <button class="btn-gold" bindtap="generateList30">生成 30 人名单</button>
@@ -123,7 +123,7 @@
 
     <!-- 报名列表 -->
     <view class="card" wx:if="{{records.length > 0}}">
-      <text class="card-title">📝 报名列表（{{filteredRecords.length}} 条）</text>
+      <text class="card-title">报名列表（{{filteredRecords.length}} 条）</text>
       <view class="record-list">
         <view class="record-item" wx:for="{{filteredRecords}}" wx:key="_id">
           <view class="record-header">
@@ -154,7 +154,7 @@
               <text class="record-val">{{item.heroUpgrading}}</text>
               <text class="record-label">验证</text>
               <text class="{{item.verified ? 'verified' : 'unverified'}}">
-                {{item.verified ? '✅' : '❌'}}
+                {{item.verified ? '已验证' : '未验证'}}
               </text>
             </view>
             <view class="record-row" wx:if="{{item.note}}">
@@ -174,6 +174,6 @@
 
   <!-- 免责声明 -->
   <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于报名统计，不自动操作游戏账号或客户端。
+    本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于资料查询、报名统计和部落管理辅助，不自动操作游戏账号或客户端。
   </view>
 </view>

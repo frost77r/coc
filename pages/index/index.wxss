@@ -1,28 +1,22 @@
 /* ========================================
-   COC万能助手 - 首页样式
-   明亮、干净、专业、卡片化风格
-   完全覆盖 app.wxss 的暗色全局样式
+   COC万能助手 - 首页专用样式
+   全局基础见 app.wxss
    ======================================== */
 
-/* 页面基础覆盖 */
-page {
-  background-color: #F7F8FC;
-  color: #1F2430;
-}
+/* ===== 页面容器 ===== */
 
 .page {
   min-height: 100vh;
   padding: 0 0 40rpx;
   box-sizing: border-box;
-  background-color: #F7F8FC;
 }
 
 /* ===== 顶部品牌区 hero-section ===== */
 
 .hero-section {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFF8EA 100%);
-  padding: 60rpx 40rpx 48rpx;
-  position: relative;
+  background: #FFFFFF;
+  padding: 60rpx 32rpx 48rpx;
+  border-bottom: 1rpx solid #E8EAF2;
 }
 
 .hero-badge {
@@ -33,7 +27,7 @@ page {
   padding: 6rpx 20rpx;
   border-radius: 20rpx;
   margin-bottom: 20rpx;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .hero-title {
@@ -41,14 +35,14 @@ page {
 }
 
 .hero-title-coc {
-  font-size: 52rpx;
+  font-size: 48rpx;
   font-weight: 800;
   color: #1F2430;
   letter-spacing: 2rpx;
 }
 
 .hero-title-assist {
-  font-size: 52rpx;
+  font-size: 48rpx;
   font-weight: 800;
   color: #F6B73C;
   letter-spacing: 2rpx;
@@ -56,16 +50,17 @@ page {
 
 .hero-subtitle {
   display: block;
-  font-size: 24rpx;
-  color: #667085;
+  font-size: 26rpx;
+  color: #4B5565;
   line-height: 1.6;
+  font-weight: 400;
 }
 
 /* ===== 通用 section ===== */
 
 .section {
-  padding: 0 28rpx;
-  margin-top: 28rpx;
+  padding: 0 32rpx;
+  margin-top: 32rpx;
 }
 
 .section-header {
@@ -74,7 +69,7 @@ page {
 
 .section-title {
   display: block;
-  font-size: 32rpx;
+  font-size: 34rpx;
   font-weight: 700;
   color: #1F2430;
   margin-bottom: 6rpx;
@@ -82,29 +77,32 @@ page {
 
 .section-desc {
   display: block;
-  font-size: 24rpx;
-  color: #9AA3B2;
+  font-size: 26rpx;
+  color: #6B7280;
   line-height: 1.5;
+  font-weight: 400;
 }
 
-/* ===== 当前部落模块 ===== */
+/* ===== 当前部落输入区 ===== */
 
 .input-row {
   display: flex;
   gap: 16rpx;
   margin-bottom: 20rpx;
+  align-items: center;
 }
 
 .clan-input {
   flex: 1;
+  height: 88rpx;
   background: #FFFFFF;
-  border: 2rpx solid #E8EAF2;
+  border: 1rpx solid #E1E5F0;
   border-radius: 14rpx;
-  padding: 22rpx 24rpx;
+  padding: 0 24rpx;
   font-size: 28rpx;
   color: #1F2430;
   box-sizing: border-box;
-  transition: border-color 0.2s;
+  line-height: 88rpx;
 }
 
 .clan-input:focus {
@@ -116,16 +114,17 @@ page {
 }
 
 .btn-fetch {
+  height: 88rpx;
+  line-height: 88rpx;
   background: #5B5FEF;
   color: #FFFFFF;
   border: none;
   border-radius: 14rpx;
-  padding: 22rpx 32rpx;
+  padding: 0 32rpx;
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 4rpx 12rpx rgba(91, 95, 239, 0.25);
-  line-height: 1.4;
+  box-shadow: 0 10rpx 22rpx rgba(91, 95, 239, 0.18);
 }
 
 .btn-fetch::after {
@@ -134,16 +133,15 @@ page {
 
 .btn-fetch:active {
   background: #383BD8;
-  transform: scale(0.97);
 }
 
-/* 部落信息卡片 */
+/* ===== 部落信息卡片 ===== */
 
 .clan-card {
   background: #FFFFFF;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   padding: 28rpx;
-  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
   border: 1rpx solid #E8EAF2;
 }
 
@@ -155,6 +153,7 @@ page {
   border-bottom: 1rpx solid #F0F1F5;
 }
 
+/* 徽章图片需提供 2x/3x 高清资源以避免模糊 */
 .clan-badge {
   width: 72rpx;
   height: 72rpx;
@@ -175,8 +174,9 @@ page {
 .clan-tag-text {
   display: block;
   font-size: 24rpx;
-  color: #9AA3B2;
+  color: #6B7280;
   margin-top: 4rpx;
+  font-weight: 400;
 }
 
 .clan-stats {
@@ -195,13 +195,14 @@ page {
   font-size: 30rpx;
   font-weight: 700;
   color: #1F2430;
-  margin-bottom: 4rpx;
+  margin-bottom: 6rpx;
 }
 
 .clan-stat-label {
   display: block;
-  font-size: 22rpx;
-  color: #9AA3B2;
+  font-size: 24rpx;
+  color: #6B7280;
+  font-weight: 400;
 }
 
 .clan-stat-divider {
@@ -210,14 +211,15 @@ page {
   background: #E8EAF2;
 }
 
-/* 空状态 */
+/* ===== 空状态 ===== */
 
 .empty-state {
   background: #FFFFFF;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   padding: 48rpx 32rpx;
   text-align: center;
-  border: 2rpx dashed #E8EAF2;
+  border: 1rpx solid #E8EAF2;
+  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
 }
 
 .empty-icon-wrap {
@@ -240,25 +242,27 @@ page {
 .empty-text {
   display: block;
   font-size: 26rpx;
-  color: #9AA3B2;
+  color: #6B7280;
   line-height: 1.6;
+  font-weight: 400;
 }
 
 /* ===== CWL 联赛报名主功能卡片 ===== */
 
 .cwl-card {
-  background: linear-gradient(135deg, #FFF3D6 0%, #EEF0FF 100%);
-  border-radius: 20rpx;
-  padding: 32rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 28rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border: 1rpx solid #E8EAF2;
-  transition: opacity 0.2s;
+  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
+  border-left: 6rpx solid #F6B73C;
 }
 
 .cwl-card:active {
-  opacity: 0.85;
+  background: #FAFBFF;
 }
 
 .cwl-card-content {
@@ -292,7 +296,7 @@ page {
 
 .cwl-card-title {
   display: block;
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 700;
   color: #1F2430;
   margin-bottom: 6rpx;
@@ -300,8 +304,9 @@ page {
 
 .cwl-card-desc {
   display: block;
-  font-size: 24rpx;
-  color: #667085;
+  font-size: 26rpx;
+  color: #4B5565;
+  font-weight: 400;
 }
 
 .cwl-card-action {
@@ -314,7 +319,7 @@ page {
   background: #5B5FEF;
   color: #FFFFFF;
   font-size: 26rpx;
-  font-weight: 600;
+  font-weight: 700;
   padding: 14rpx 28rpx;
   border-radius: 12rpx;
 }
@@ -331,10 +336,10 @@ page {
   width: calc(50% - 8rpx);
   background: #FFFFFF;
   border: 1rpx solid #E8EAF2;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   padding: 28rpx 24rpx;
   box-sizing: border-box;
-  transition: background 0.2s;
+  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
 }
 
 .tool-item:active {
@@ -351,25 +356,11 @@ page {
   margin-bottom: 16rpx;
 }
 
-.tool-icon-blue {
-  background: #EEF0FF;
-}
-
-.tool-icon-purple {
-  background: #F3EEFF;
-}
-
-.tool-icon-orange {
-  background: #FFF3D6;
-}
-
-.tool-icon-green {
-  background: #E6F9F0;
-}
-
-.tool-icon-gray {
-  background: #F2F4F7;
-}
+.tool-icon-blue { background: #EEF0FF; }
+.tool-icon-purple { background: #F3EEFF; }
+.tool-icon-orange { background: #FFF3D6; }
+.tool-icon-green { background: #E6F9F0; }
+.tool-icon-gray { background: #F2F4F7; }
 
 .tool-icon-letter {
   font-size: 30rpx;
@@ -377,21 +368,10 @@ page {
   color: #5B5FEF;
 }
 
-.tool-icon-purple .tool-icon-letter {
-  color: #7B5FEF;
-}
-
-.tool-icon-orange .tool-icon-letter {
-  color: #F6B73C;
-}
-
-.tool-icon-green .tool-icon-letter {
-  color: #12B76A;
-}
-
-.tool-icon-gray .tool-icon-letter {
-  color: #667085;
-}
+.tool-icon-purple .tool-icon-letter { color: #7B5FEF; }
+.tool-icon-orange .tool-icon-letter { color: #F6B73C; }
+.tool-icon-green .tool-icon-letter { color: #12B76A; }
+.tool-icon-gray .tool-icon-letter { color: #667085; }
 
 .tool-name-row {
   display: flex;
@@ -402,8 +382,8 @@ page {
 
 .tool-name {
   display: block;
-  font-size: 28rpx;
-  font-weight: 600;
+  font-size: 30rpx;
+  font-weight: 700;
   color: #1F2430;
   margin-bottom: 4rpx;
 }
@@ -419,22 +399,12 @@ page {
   background: #FFF3D6;
   padding: 2rpx 12rpx;
   border-radius: 8rpx;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .tool-desc {
   display: block;
   font-size: 24rpx;
-  color: #9AA3B2;
-}
-
-/* ===== 免责声明 ===== */
-
-.disclaimer {
-  text-align: center;
-  font-size: 22rpx;
-  color: #9AA3B2;
-  padding: 32rpx 40rpx 16rpx;
-  line-height: 1.6;
-  background: transparent;
+  color: #6B7280;
+  font-weight: 400;
 }
