@@ -1,0 +1,299 @@
+# COC万能助手
+
+非官方部落冲突 (Clash of Clans) 玩家工具箱微信小程序。
+
+## 功能模块
+
+- **部落查询**：输入部落标签，读取部落信息（名称、等级、成员数、CWL 段位、徽章）
+- **玩家查询**：输入玩家标签，查看玩家资料（大本等级、英雄、奖杯等）
+- **CWL联赛报名**：成员提交 CWL 报名，首领查看报名列表、生成 15/30 人名单
+- **阵容整理**（开发中）：编排出战阵容
+- **战绩统计**（开发中）：查看对战记录
+- **设置/管理后台**：口令保护的管理功能
+
+## 技术栈
+
+- 微信小程序原生开发
+- 微信云开发 CloudBase
+- 云函数 Node.js 20.19（使用内置 `https` 模块，无第三方网络依赖）
+- 云数据库
+
+## 项目结构
+
+```
+coc-universal-assistant/
+├── app.js                    # 小程序入口
+├── app.json                  # 小程序配置
+├── app.wxss                  # 全局样式（暗色游戏风格）
+├── project.config.json       # 项目配置
+├── sitemap.json              # 站点地图
+├── pages/
+│   ├── index/                # 首页（工具箱）
+│   │   ├── index.wxml
+│   │   ├── index.wxss
+│   │   ├── index.js
+│   │   └── index.json
+│   ├── signup/               # CWL 报名页
+│   │   ├── signup.wxml
+│   │   ├── signup.wxss
+│   │   ├── signup.js
+│   │   └── signup.json
+│   └── admin/                # 首领后台 / 设置
+│       ├── admin.wxml
+│       ├── admin.wxss
+│       ├── admin.js
+│       └── admin.json
+└── cloudfunctions/
+    ├── cocApiService/        # Clash API 代理云函数
+    │   ├── index.js
+    │   └── package.json
+    ├── signupService/        # 报名服务云函数
+    │   ├── index.js
+    │   └── package.json
+    └── adminService/         # 管理后台云函数
+        ├── index.js
+        └── package.json
+```
+
+## 部署步骤
+
+### 1. 创建小程序项目
+
+1. 打开**微信开发者工具**
+2. 新建项目，选择**云开发**模板（或普通模板后手动开启云开发）
+3. 项目名称填写 `coc-universal-assistant`
+4. AppID 使用你自己的小程序 AppID
+
+### 2. 复制代码
+
+将本项目所有文件复制到微信开发者工具创建的项目目录中，覆盖原有文件。
+
+### 3. 确认 CloudBase 环境 ID
+
+`app.js` 中已配置环境 ID：
+
+```javascript
+wx.cloud.init({
+  env: 'tnt-hqga8br84',
+  traceUser: true
+});
+```
+
+如果你的环境 ID 不同，请修改为正确的值。环境 ID 可在微信开发者工具 → 云开发控制台 → 设置 中查看。
+
+### 4. 创建数据库集合
+
+在云开发控制台 → 数据库中创建以下集合：
+
+| 集合名 | 用途 | 权限建议 |
+|--------|------|----------|
+| `cwl_signups` | CWL 报名记录 | 仅云函数可读写 |
+| `coc_user_profiles` | 用户绑定的玩家资料 | 仅云函数可读写 |
+| `coc_clans` | 用户关注或管理的部落 | 仅云函数可读写 |
+| `coc_rosters` | 阵容整理数据 | 仅云函数可读写 |
+| `coc_war_stats` | 战绩统计数据 | 仅云函数可读写 |
+
+> MVP 阶段可先只创建 `cwl_signups`，其余集合在对应功能上线时再创建。
+
+**重要**：`cwl_signups` 权限必须设为**仅服务端可读写**或**无权限**，所有读写通过云函数处理，客户端不直接访问数据库。
+
+### 5. 处理已存在的失败云函数
+
+如果你之前创建过云函数且状态为 **CreateFailed** 或 **异常**，必须先删除：
+
+1. 进入**云开发控制台** → **云函数 / 托管 / 主机** → **函数管理**
+2. 找到以下函数，如果状态异常则逐一删除：
+   - `cocApiService`
+   - `signupService`
+   - `adminService`
+3. 状态正常的云函数可以不删，直接重新部署即可
+
+### 6. 新建并部署云函数（运行环境选择 Nodejs20.19）
+
+#### 方式一：通过微信开发者工具部署
+
+1. 在微信开发者工具中，右键点击 `cloudfunctions/cocApiService` 目录
+2. 选择 **上传并部署：云端安装依赖**
+3. **注意**：必须右键单个云函数目录，不要右键 `cloudfunctions` 总目录
+4. 对 `signupService`、`adminService` 重复上述操作
+
+> 如果微信开发者工具没有提供 Nodejs20.19 选项，请使用方式二。
+
+#### 方式二：通过 CloudBase 控制台部署
+
+1. 进入**云开发控制台** → **云函数 / 托管 / 主机** → **函数管理**
+2. 点击**新建云函数**
+3. 函数名称输入 `cocApiService`
+4. **运行环境选择 `Nodejs20.19`**（关键步骤）
+5. 上传代码（将 `cloudfunctions/cocApiService/` 目录下的 `index.js` 和 `package.json` 打包上传）
+6. 对 `signupService`、`adminService` 重复上述操作
+
+#### 方式三：本地安装依赖后上传（解决依赖安装失败）
+
+如果「云端安装依赖」报错，在每个云函数目录本地执行：
+
+```bash
+cd cloudfunctions/cocApiService
+npm install
+
+cd ../signupService
+npm install
+
+cd ../adminService
+npm install
+```
+
+然后在微信开发者工具中，右键每个云函数目录 → 选择 **上传并部署：所有文件**
+
+### 7. 确认云函数运行环境
+
+部署完成后，到 CloudBase 控制台确认每个云函数的运行环境：
+
+1. **云开发控制台** → **云函数 / 托管 / 主机** → **函数管理**
+2. 点击每个函数名进入详情
+3. 在**函数配置**中确认**运行环境**为 `Nodejs20.19`
+4. 如果不是，在配置中修改为 `Nodejs20.19` 并保存
+
+### 8. 配置云函数环境变量
+
+#### cocApiService
+
+1. 在云开发控制台 → 云函数 → 找到 `cocApiService`
+2. 点击函数名进入详情 → **环境变量**
+3. 添加环境变量：
+   - 名称：`COC_API_KEY`
+   - 值：你的 Clash of Clans API Key
+
+> 获取 API Key：访问 https://developer.clashofclans.com/ ，注册账号后在 My Account → API Keys 创建。
+
+#### adminService
+
+1. 在云开发控制台 → 云函数 → 找到 `adminService`
+2. 点击函数名进入详情 → **环境变量**
+3. 添加环境变量：
+   - 名称：`ADMIN_CODE`
+   - 值：你自定义的后台管理口令（如 `mySecretCode123`）
+
+### 9. 配置 Clash API IP 白名单
+
+1. 确认你的 CloudBase 云函数有**固定公网出口 IP**
+   - 在云开发控制台 → 云函数 → 设置 → 网络配置 中查看或开启
+2. 将该出口 IP 添加到 Clash of Clans 开发者后台的 **Allowed IP** 列表
+   - 访问 https://developer.clashofclans.com/ → API Keys → 编辑你的 Key → Allowed IP
+
+### 10. 测试
+
+在微信开发者工具中：
+
+1. **首页测试**：确认工具箱 6 个入口卡片正常显示
+2. **部落查询**：输入部落标签（如 `#2PP`），点击「读取部落信息」，确认显示部落信息卡片
+3. **报名页测试**：点击「CWL联赛报名」→ 输入玩家标签 → 「读取玩家资料」→ 确认自动填充
+4. **提交报名**：填写表单后点击「提交报名」，确认提示成功
+5. **后台测试**：点击「设置」进入首领后台，输入管理口令，确认能查看报名列表
+
+## 数据库集合说明
+
+### cwl_signups（CWL 报名记录）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| _openid | string | 微信用户 openid |
+| clanTag | string | 部落标签 |
+| playerTag | string | 玩家标签 |
+| playerName | string | 玩家名 |
+| townHallLevel | number | 大本等级 |
+| heroTotalLevel | number | 英雄等级总和（HOME_VILLAGE） |
+| heroes | array | 英雄详情数组 |
+| trophies | number | 奖杯数 |
+| warPreference | string | 参战偏好 |
+| status | string | 报名状态：报名/替补/请假 |
+| mode | string | 参赛规模：15v15/30v30/都可以/不参加 |
+| availableTime | string | 在线时间 |
+| heroUpgrading | string | 英雄是否升级中：是/否 |
+| note | string | 备注 |
+| verified | boolean | 是否验证身份 |
+| createdAt | date | 创建时间 |
+| updatedAt | date | 更新时间 |
+
+### coc_user_profiles（用户绑定玩家资料）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| _openid | string | 微信用户 openid |
+| playerTag | string | 玩家标签 |
+| playerName | string | 玩家名 |
+| townHallLevel | number | 大本等级 |
+| heroes | array | 英雄详情 |
+| lastSyncedAt | date | 最后同步时间 |
+| createdAt | date | 创建时间 |
+
+### coc_clans（关注/管理部落）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| _openid | string | 微信用户 openid |
+| clanTag | string | 部落标签 |
+| clanName | string | 部落名 |
+| role | string | 用户在部落中的角色 |
+| createdAt | date | 创建时间 |
+
+### coc_rosters（阵容整理）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| _openid | string | 创建者 openid |
+| clanTag | string | 部落标签 |
+| rosterName | string | 阵容名称 |
+| members | array | 成员列表 |
+| createdAt | date | 创建时间 |
+
+### coc_war_stats（战绩统计）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| clanTag | string | 部落标签 |
+| warTag | string | 战争标签 |
+| season | string | 赛季 |
+| result | string | 结果 |
+| stats | object | 统计数据 |
+| createdAt | date | 创建时间 |
+
+## 安全说明
+
+- Clash API Key 仅存储在云函数环境变量 `COC_API_KEY` 中，不会暴露到前端
+- 前端所有 API 请求通过 `wx.cloud.callFunction` 调用云函数
+- 管理后台使用口令验证，口令存储在云函数环境变量 `ADMIN_CODE` 中
+- 数据库集合设置为仅云函数可读写
+
+## 常见问题
+
+### 云函数报错 [ResourceNotFound.Package]BuildCodeViaSCF Failed
+
+**原因**：云函数依赖安装失败，通常是因为 `node-fetch` 等第三方包在云端安装超时或网络不通。
+
+**解决**：
+1. 本项目已移除所有第三方网络依赖，`cocApiService` 改用 Node.js 内置 `https` 模块
+2. 如果仍报错，先删除失败的云函数，再重新创建
+3. 或者在本地 `npm install` 后选择「上传并部署：所有文件」
+
+### 云函数报错 fetch is not defined
+
+**原因**：旧版 cocApiService 使用了 `node-fetch`，已移除。
+
+**解决**：重新部署 `cocApiService`，确保使用最新代码（内置 `https` 模块）。
+
+### Clash API 返回 403 invalidIp
+
+**原因**：云函数出口 IP 未添加到 Clash API 白名单。
+
+**解决**：到 CloudBase 控制台查看云函数固定出口 IP，添加到 https://developer.clashofclans.com/ 的 Allowed IP。
+
+### Clash API 返回 403 accessDenied
+
+**原因**：`COC_API_KEY` 未配置或已过期。
+
+**解决**：到 CloudBase 控制台 → 云函数 → cocApiService → 环境变量，确认 `COC_API_KEY` 已正确配置。
+
+## 免责声明
+
+本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于资料查询、报名统计和部落管理辅助，不自动操作游戏账号或客户端。

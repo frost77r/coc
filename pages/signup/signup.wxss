@@ -1,0 +1,117 @@
+.header {
+  text-align: center;
+  padding: 24rpx 0 16rpx;
+}
+
+.page-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #ffd700;
+}
+
+.input-group {
+  margin-bottom: 20rpx;
+}
+
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-row .btn-primary,
+.btn-row .btn-secondary {
+  flex: 1;
+  margin: 0;
+}
+
+.player-card {
+  border-color: #7b2ff7;
+}
+
+.th-level {
+  color: #ffd700;
+  font-size: 32rpx;
+}
+
+.hero-level {
+  color: #ff8c00;
+  font-size: 32rpx;
+}
+
+.heroes-section {
+  margin-top: 12rpx;
+}
+
+.hero-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 8rpx;
+}
+
+.hero-item {
+  background: rgba(123, 47, 247, 0.15);
+  border: 1rpx solid rgba(123, 47, 247, 0.3);
+  border-radius: 8rpx;
+  padding: 8rpx 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.hero-name {
+  color: #c0b0e0;
+  font-size: 24rpx;
+}
+
+.hero-level {
+  color: #ffd700;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+
+.hero-max {
+  color: #605080;
+  font-size: 22rpx;
+}
+
+.verify-status {
+  margin-top: 16rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid rgba(58, 42, 110, 0.5);
+  text-align: center;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.radio-item {
+  background: #1a0a2e;
+  border: 2rpx solid #3a2a6e;
+  border-radius: 12rpx;
+  padding: 14rpx 24rpx;
+  font-size: 26rpx;
+  color: #a090c0;
+  transition: all 0.2s;
+}
+
+.radio-item.active {
+  background: rgba(123, 47, 247, 0.2);
+  border-color: #7b2ff7;
+  color: #e0d8f0;
+  font-weight: bold;
+}
+
+.textarea-field {
+  min-height: 120rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.submit-btn {
+  margin-top: 24rpx;
+  width: 100%;
+}

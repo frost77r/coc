@@ -1,0 +1,175 @@
+.header {
+  text-align: center;
+  padding: 24rpx 0 16rpx;
+}
+
+.page-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #ffd700;
+}
+
+.filter-group {
+  margin-bottom: 16rpx;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 8rpx;
+}
+
+.radio-item {
+  background: #1a0a2e;
+  border: 2rpx solid #3a2a6e;
+  border-radius: 12rpx;
+  padding: 12rpx 20rpx;
+  font-size: 24rpx;
+  color: #a090c0;
+  transition: all 0.2s;
+}
+
+.radio-item.active {
+  background: rgba(123, 47, 247, 0.2);
+  border-color: #7b2ff7;
+  color: #e0d8f0;
+  font-weight: bold;
+}
+
+.btn-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-row .btn-gold {
+  flex: 1;
+  margin: 0;
+}
+
+.stats-card .stats-grid {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 8rpx;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-value {
+  display: block;
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #ffd700;
+}
+
+.stat-label {
+  display: block;
+  font-size: 22rpx;
+  color: #8070a0;
+  margin-top: 4rpx;
+}
+
+.list-content {
+  background: #0d0d1a;
+  border: 1rpx solid #3a2a6e;
+  border-radius: 8rpx;
+  padding: 16rpx;
+  max-height: 600rpx;
+  overflow-y: auto;
+}
+
+.list-text {
+  font-size: 24rpx;
+  color: #e0d8f0;
+  line-height: 1.8;
+  word-break: break-all;
+}
+
+.record-list {
+  margin-top: 8rpx;
+}
+
+.record-item {
+  background: rgba(13, 13, 26, 0.6);
+  border: 1rpx solid #2a1a4e;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.record-item:last-child {
+  margin-bottom: 0;
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8rpx;
+  padding-bottom: 8rpx;
+  border-bottom: 1rpx solid rgba(58, 42, 110, 0.3);
+}
+
+.record-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #ffd700;
+}
+
+.record-tag {
+  font-size: 22rpx;
+  color: #8070a0;
+}
+
+.record-body {
+  padding: 4rpx 0;
+}
+
+.record-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  padding: 6rpx 0;
+}
+
+.record-label {
+  font-size: 24rpx;
+  color: #8070a0;
+  min-width: 100rpx;
+}
+
+.record-val {
+  font-size: 24rpx;
+  color: #e0d8f0;
+  margin-right: 16rpx;
+}
+
+.th-val {
+  color: #ffd700;
+  font-weight: bold;
+}
+
+.hero-val {
+  color: #ff8c00;
+  font-weight: bold;
+}
+
+.note-val {
+  font-size: 22rpx;
+  color: #a090c0;
+  flex: 1;
+  word-break: break-all;
+}
+
+.empty-card {
+  text-align: center;
+  padding: 60rpx 28rpx;
+}
+
+.empty-text {
+  color: #605080;
+  font-size: 30rpx;
+}
