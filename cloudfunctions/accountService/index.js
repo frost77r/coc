@@ -2,7 +2,7 @@
 // 玩家账号绑定管理
 
 const cloud = require('wx-server-sdk');
-const { encodeTag, clashRequest } = require('../common/clashClient');
+const { encodeTag, clashRequest } = require('./clashClient');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 

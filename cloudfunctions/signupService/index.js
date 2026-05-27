@@ -3,7 +3,7 @@
 // 安全策略：玩家数据从 Clash API 获取，不信任客户端传入
 
 const cloud = require('wx-server-sdk');
-const { encodeTag, clashRequest } = require('../common/clashClient');
+const { encodeTag, clashRequest } = require('./clashClient');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 

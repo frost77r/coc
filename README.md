@@ -58,16 +58,19 @@ coc/
 │   ├── signup/               # CWL 报名（旧版，保留兼容）
 │   └── admin/                # 首领后台
 └── cloudfunctions/
-    ├── common/               # 共享模块
-    │   └── clashClient.js    # 统一 Clash API 请求（代理/直连）
+    ├── common/               # clashClient.js 源码（参考，不部署）
+    │   └── clashClient.js
     ├── cocApiService/        # Clash API 代理云函数
     │   ├── index.js
+    │   ├── clashClient.js    # 统一 Clash API 请求模块（随函数部署）
     │   └── package.json
     ├── accountService/       # 玩家账号绑定管理云函数
     │   ├── index.js
+    │   ├── clashClient.js
     │   └── package.json
     ├── signupService/        # 报名服务云函数（服务端获取玩家数据）
     │   ├── index.js
+    │   ├── clashClient.js
     │   └── package.json
     ├── adminService/         # 管理后台云函数（口令 + openid 双重校验）
     │   ├── index.js

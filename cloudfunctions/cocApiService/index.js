@@ -2,7 +2,7 @@
 // 统一代理 Clash of Clans API
 
 const cloud = require('wx-server-sdk');
-const { encodeTag, clashRequest } = require('../common/clashClient');
+const { encodeTag, clashRequest } = require('./clashClient');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
