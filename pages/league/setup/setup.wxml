@@ -24,13 +24,15 @@
     </view>
 
     <!-- 赛季概览卡 -->
-    <view class="setup-hero-card">
-      <view>
-        <text class="setup-hero-label">联赛月份</text>
-        <text class="setup-hero-season">{{season}}</text>
+    <picker mode="date" fields="month" value="{{season}}" bindchange="onSeasonChange">
+      <view class="setup-hero-card">
+        <view>
+          <text class="setup-hero-label">联赛月份</text>
+          <text class="setup-hero-season">{{season}}</text>
+        </view>
+        <view class="setup-hero-badge">点击修改</view>
       </view>
-      <view class="setup-hero-badge">月度联赛</view>
-    </view>
+    </picker>
 
     <!-- 报名码卡片 -->
     <view class="card join-code-card" wx:if="{{joinCode}}">

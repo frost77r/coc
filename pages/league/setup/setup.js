@@ -64,7 +64,10 @@ Page({
     submitting: false,
     closingLeague: false,
     submitText: '开启联赛',
-    submitHintText: '请填写联赛名称、选择部落并设置截止时间'
+    submitHintText: '请填写联赛名称、选择部落并设置截止时间',
+
+    // 标题是否被用户手动修改过
+    titleTouched: false
   },
 
   onLoad() {
@@ -133,6 +136,7 @@ Page({
             clansForDisplay,
             selectedClanTags,
             title,
+            titleTouched: !!currentEvent,
             description: currentEvent ? (currentEvent.description || '') : '',
             joinCode: currentEvent ? (currentEvent.joinCode || '') : '',
             joinToken: currentEvent ? (currentEvent.joinToken || '') : '',
@@ -153,6 +157,10 @@ Page({
               }
             }
             this.updateSubmitState();
+            // 没有当前事件时，获取建议月份
+            if (!currentEvent && canManage) {
+              this.loadSuggestedSeason();
+            }
           });
         } else {
           this.setData({ loading: false, canManage: false });
@@ -163,6 +171,42 @@ Page({
         wx.showToast({ title: '加载失败', icon: 'none' });
       }
     });
+  },
+
+  // ========== 建议月份 ==========
+
+  loadSuggestedSeason() {
+    const clanTags = this.data.manageableClans.map(c => c.clanTag);
+    wx.cloud.callFunction({
+      name: 'leagueService',
+      data: { action: 'getSuggestedLeagueSeason', clanTags },
+      success: (res) => {
+        if (res.result && res.result.ok && res.result.suggestedSeason) {
+          const suggestedSeason = res.result.suggestedSeason;
+          this.setData({ season: suggestedSeason }, () => {
+            this.updateDefaultTitle();
+          });
+        }
+      }
+    });
+  },
+
+  onSeasonChange(e) {
+    this.setData({ season: e.detail.value }, () => {
+      this.updateDefaultTitle();
+    });
+  },
+
+  updateDefaultTitle() {
+    if (this.data.titleTouched) return;
+    const season = this.data.season;
+    if (!season) return;
+    const parts = season.split('-');
+    const month = parseInt(parts[1], 10);
+    const clanName = this.data.manageableClans.length > 0
+      ? (this.data.manageableClans[0].clanName || '部落')
+      : '部落';
+    this.setData({ title: clanName + month + '月联赛' });
   },
 
   updateSubmitState() {
@@ -195,7 +239,7 @@ Page({
   },
 
   onTitleInput(e) {
-    this.setData({ title: e.detail.value }, () => this.updateSubmitState());
+    this.setData({ title: e.detail.value, titleTouched: true }, () => this.updateSubmitState());
   },
 
   onDescInput(e) {

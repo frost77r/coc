@@ -44,6 +44,7 @@ exports.main = async (event, context) => {
       case 'fetchClanForLeague': return await fetchClanForLeague(event);
       case 'getSignupEntryForPlayer': return await getSignupEntryForPlayer(event);
       case 'closeExpiredLeagueSignups': return await closeExpiredLeagueSignups();
+      case 'getSuggestedLeagueSeason': return await getSuggestedLeagueSeason(event);
       case 'listNoteTemplates': return await listNoteTemplates(openid);
       case 'saveNoteTemplate': return await saveNoteTemplate(event, openid);
       case 'deleteNoteTemplate': return await deleteNoteTemplate(event, openid);
@@ -420,6 +421,108 @@ function getDefaultSignupDeadline(season) {
   const [y, m] = (season || getCurrentSeason()).split('-').map(Number);
   const deadline = new Date(y, m - 1, 2, 18, 0, 0); // 月份从0开始
   return deadline.toISOString();
+}
+
+function formatSeason(date) {
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+}
+
+function addMonths(date, months) {
+  const d = new Date(date);
+  d.setMonth(d.getMonth() + months);
+  return d;
+}
+
+function parseSeasonToDate(season) {
+  if (!season || !/^\d{4}-\d{2}$/.test(season)) return null;
+  const [y, m] = season.split('-').map(Number);
+  return new Date(y, m - 1, 1, 12, 0, 0);
+}
+
+// ========== getSuggestedLeagueSeason ==========
+
+async function getSuggestedLeagueSeason(event) {
+  const clanTags = Array.isArray(event.clanTags) ? event.clanTags : [];
+  const now = new Date();
+
+  const currentSeason = formatSeason(now);
+  let suggestedDate = new Date(now.getFullYear(), now.getMonth(), 1, 12, 0, 0);
+  let reason = 'dateWindow';
+  let leagueGroupDetected = false;
+
+  // 规则 1：如果当前日期大于当月 10 号，默认建议下月
+  if (now.getDate() > 10) {
+    suggestedDate = addMonths(suggestedDate, 1);
+  }
+
+  // 规则 2：查最新 cwl_events（不限 openid，看全局最新）
+  let latestEvent = null;
+  try {
+    const eventRes = await db.collection(EVENTS_COL)
+      .where({ type: 'monthly_cwl' })
+      .orderBy('season', 'desc')
+      .limit(1)
+      .get();
+    latestEvent = eventRes.data && eventRes.data[0] ? eventRes.data[0] : null;
+  } catch (e) {
+    console.warn('getSuggestedLeagueSeason 查询事件降级:', e.message);
+  }
+
+  if (latestEvent && latestEvent.season) {
+    const latestDate = parseSeasonToDate(latestEvent.season);
+    if (latestDate) {
+      const latestSeason = latestEvent.season;
+      const currentSuggestedSeason = formatSeason(suggestedDate);
+
+      if (latestSeason >= currentSuggestedSeason && ['closed', 'archived'].includes(latestEvent.status)) {
+        suggestedDate = addMonths(latestDate, 1);
+        reason = 'latestEventEnded';
+      }
+
+      if (latestEvent.status === 'open') {
+        suggestedDate = latestDate;
+        reason = 'openEventExists';
+      }
+    }
+  }
+
+  // 规则 3：用 currentwar/leaguegroup 辅助判断
+  for (const tag of clanTags) {
+    try {
+      const formatted = tag.startsWith('#') ? tag : '#' + tag;
+      const encoded = encodeTag(formatted);
+      const cwlRes = await clashRequest('/clans/' + encoded + '/currentwar/leaguegroup');
+      if (cwlRes.ok && cwlRes.data && cwlRes.data.season && cwlRes.data.rounds && cwlRes.data.rounds.length > 0) {
+        leagueGroupDetected = true;
+        const apiSeason = cwlRes.data.season;
+        if (/^\d{4}-\d{2}$/.test(apiSeason)) {
+          const apiDate = parseSeasonToDate(apiSeason);
+          const currentSuggested = formatSeason(suggestedDate);
+          if (apiDate && apiSeason >= currentSuggested) {
+            suggestedDate = addMonths(apiDate, 1);
+            reason = 'leagueGroupExists';
+          }
+        }
+        break;
+      }
+    } catch (e) {
+      console.warn('getSuggestedLeagueSeason leaguegroup 检测失败:', e.message);
+    }
+  }
+
+  return {
+    ok: true,
+    suggestedSeason: formatSeason(suggestedDate),
+    currentSeason,
+    reason,
+    latestEvent: latestEvent ? {
+      _id: latestEvent._id,
+      title: latestEvent.title,
+      season: latestEvent.season,
+      status: latestEvent.status
+    } : null,
+    leagueGroupDetected
+  };
 }
 
 async function getLeagueSetupStatus(event, openid) {
@@ -882,10 +985,15 @@ async function getSignupEntryForPlayer(event) {
   }
 
   // 3. 检测 CWL 是否已开始（调用 Clash API）
+  // 只有当 API 返回的联赛赛季与当前报名事件赛季一致时，才认为联赛已开始
   try {
     const encoded = encodeTag(formattedClanTag);
-    const cwlRes = await clashRequest(`/clans/${encoded}/currentwar/leaguegroup`);
-    if (cwlRes.ok && cwlRes.data && cwlRes.data.season && cwlRes.data.rounds && cwlRes.data.rounds.length > 0) {
+    const cwlRes = await clashRequest('/clans/' + encoded + '/currentwar/leaguegroup');
+    if (
+      cwlRes.ok && cwlRes.data && cwlRes.data.season &&
+      cwlRes.data.rounds && cwlRes.data.rounds.length > 0 &&
+      cwlRes.data.season === evt.season
+    ) {
       return { ok: true, visible: false, entry: null, reason: 'leagueStarted' };
     }
   } catch (e) {
