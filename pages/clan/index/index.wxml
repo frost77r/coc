@@ -150,22 +150,39 @@
           <text class="collapse-arrow {{collapseWarMembers ? 'collapsed' : ''}}">▼</text>
         </view>
         <view wx:if="{{!collapseWarMembers}}">
-          <view class="war-member-card {{item.statusClass}}" wx:for="{{warMembers}}" wx:key="tag">
-            <view class="war-member-row">
-              <text class="member-rank">{{item.mapPosition}}</text>
-              <view class="member-main">
-                <text class="member-name">{{item.name}}</text>
-                <text class="member-th">TH{{item.townhallLevel}}</text>
+          <view class="war-member-row compact {{item.statusClass}}" wx:for="{{warMembers}}" wx:key="tag">
+            <view class="member-head">
+              <view class="member-left">
+                <view class="member-rank">{{item.mapPosition}}</view>
+                <view class="member-info">
+                  <view class="member-name-line">
+                    <text class="member-name">{{item.name}}</text>
+                    <text class="member-th">TH{{item.townhallLevel || '-'}}</text>
+                  </view>
+                </view>
               </view>
-              <view class="member-stats">
-                <text class="member-stars">★{{item.bestStars}}</text>
-                <text class="member-dest">{{item.bestDestructionText}}</text>
-                <text class="member-attacks">{{item.attackText}}</text>
+              <view class="member-summary">
+                <text class="member-attack-count">{{item.attackText}}</text>
+                <text class="member-best" wx:if="{{item.attackCount > 0}}">最佳 <text class="star-text {{item.bestStarClass}}">★{{item.bestStars}}</text> · {{item.bestDestructionText}}</text>
               </view>
             </view>
-            <view class="member-bar" wx:if="{{item.missed}}">
-              <text class="member-missed-text">{{item.missedText}}</text>
+
+            <view class="member-attack-list compact" wx:if="{{item.attackDetails.length > 0}}">
+              <view class="member-attack-line" wx:for="{{item.attackDetails}}" wx:for-item="attack" wx:key="index">
+                <view class="attack-left">
+                  <text class="attack-index">第{{attack.index}}攻</text>
+                  <text class="attack-target-name">{{attack.defenderMapPosition ? '#' + attack.defenderMapPosition + ' ' : ''}}{{attack.defenderName}}<text wx:if="{{attack.durationText}}" class="attack-duration-inline"> · {{attack.durationText}}</text></text>
+                </view>
+                <view class="attack-right">
+                  <text class="attack-destruction">{{attack.destructionText}}</text>
+                  <view class="attack-stars">
+                    <text wx:for="{{attack.starsArray}}" wx:for-item="star" wx:key="index" class="attack-star-icon {{star.lit ? 'lit' : 'dim'}}">★</text>
+                  </view>
+                </view>
+              </view>
             </view>
+
+            <view class="member-no-attack compact" wx:elif="{{item.attackCount === 0}}">暂无进攻记录</view>
           </view>
         </view>
       </view>

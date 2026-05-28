@@ -312,6 +312,10 @@ Page({
   normalizeWarMembers(war) {
     if (!war || !war.clan || !Array.isArray(war.clan.members)) return [];
     const maxAttackCount = war.attacksPerMember || 2;
+    const opponentMembers = (war.opponent && war.opponent.members) || [];
+    const opponentMap = {};
+    opponentMembers.forEach(o => { opponentMap[o.tag] = o; });
+
     return war.clan.members
       .map(m => {
         const attacks = m.attacks || [];
@@ -322,13 +326,37 @@ Page({
           if ((a.stars || 0) > bestStars) bestStars = a.stars || 0;
           if ((a.destructionPercentage || 0) > bestDestruction) bestDestruction = a.destructionPercentage || 0;
         });
+
+        const sorted = attacks.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+        const attackDetails = sorted.map((a, index) => {
+          const defender = opponentMap[a.defenderTag] || {};
+          const s = a.stars || 0;
+          const starsArray = [0, 1, 2].map(i => ({ lit: i < s }));
+          return {
+            index: index + 1,
+            attackerTag: a.attackerTag,
+            defenderTag: a.defenderTag,
+            defenderName: defender.name || a.defenderTag || '未知目标',
+            defenderMapPosition: defender.mapPosition || '',
+            stars: s,
+            starsArray,
+            destructionPercentage: a.destructionPercentage || 0,
+            destructionText: (a.destructionPercentage || 0) + '%',
+            duration: a.duration || 0,
+            durationText: a.duration ? a.duration + '秒' : ''
+          };
+        });
+
         const missed = attackCount < maxAttackCount;
         return {
           ...m,
           attackCount,
           maxAttackCount,
           attackText: attackCount + '/' + maxAttackCount,
+          attackDetails,
+          noAttackText: attackCount === 0 ? '暂无进攻记录' : '',
           bestStars,
+          bestStarClass: 'star-' + bestStars,
           bestDestruction,
           bestDestructionText: bestDestruction + '%',
           missed,
