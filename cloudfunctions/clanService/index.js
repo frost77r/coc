@@ -40,7 +40,7 @@ function buildClanRecord(clan, openid, type) {
     warTies: clan.warTies || 0,
     warLosses: clan.warLosses || 0,
     isWarLogPublic: !!clan.isWarLogPublic,
-    capitalHallLevel: clan.capitalHallLevel || 0,
+    capitalHallLevel: (clan.clanCapital && clan.clanCapital.capitalHallLevel) || 0,
     labels: (clan.labels || []).map(l => ({ id: l.id, name: l.name })),
     badgeUrl: (clan.badgeUrls && clan.badgeUrls.small) || '',
     badgeUrls: clan.badgeUrls || {},

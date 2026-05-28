@@ -186,6 +186,15 @@ async function setDefaultPlayer(event, openid) {
   const { playerTag } = event;
   if (!playerTag) return { ok: false, message: '缺少 playerTag' };
 
+  // 校验玩家账号属于当前用户
+  const binding = await db.collection(PLAYER_COL).where({
+    _openid: openid, playerTag: playerTag
+  }).limit(1).get();
+
+  if (!binding.data || binding.data.length === 0) {
+    return { ok: false, message: '账号不存在或无权限' };
+  }
+
   const now = db.serverDate();
 
   await db.collection(PLAYER_COL).where({ _openid: openid }).update({

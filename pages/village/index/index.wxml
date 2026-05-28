@@ -12,7 +12,7 @@
     </view>
     <text class="empty-title">还没有关注部落</text>
     <text class="empty-desc">绑定或关注一个部落后，可以查看完整的部落信息、成员列表和都城数据。</text>
-    <button class="btn-primary" bindtap="goBindClan" style="margin-top: 32rpx;">绑定/关注部落</button>
+    <button class="btn-primary" bindtap="onAddClan" style="margin-top: 32rpx;">绑定/关注部落</button>
   </view>
 
   <!-- 错误 -->
@@ -139,7 +139,7 @@
         </view>
         <view class="info-row" wx:if="{{clan.capitalLeague}}">
           <text class="info-label">都城联赛</text>
-          <text class="info-value">{{clan.capitalLeague.name}}</text>
+          <text class="info-value">{{clan.capitalLeagueNameText}}</text>
         </view>
         <!-- 都城区域 -->
         <block wx:if="{{clan.clanCapital.districts}}">
@@ -154,7 +154,7 @@
           <text class="group-label">最近突袭</text>
           <view class="raid-item" wx:for="{{capitalRaids}}" wx:key="index">
             <view class="raid-top">
-              <text class="raid-season">第 {{item.state === 'ended' ? '已结束' : item.state}} 期</text>
+              <text class="raid-season">第 {{item.stateText}} 期</text>
               <text class="raid-date">{{item.endTime}}</text>
             </view>
             <view class="raid-stats">
@@ -204,7 +204,7 @@
         </view>
         <!-- 成员列表 -->
         <view class="member-list">
-          <view class="member-item" wx:for="{{members}}" wx:key="tag" wx:if="{{!memberSearch || item.name.toLowerCase().indexOf(memberSearch.toLowerCase()) >= 0 || item.tag.toLowerCase().indexOf(memberSearch.toLowerCase()) >= 0}}">
+          <view class="member-item" wx:for="{{filteredMembers}}" wx:key="tag">
             <view class="member-left">
               <image class="member-league" wx:if="{{item.avatarIconUrl}}" src="{{item.avatarIconUrl}}" mode="aspectFit" />
               <view class="member-info">
@@ -236,9 +236,5 @@
       </view>
     </view>
     -->
-
-    <view class="disclaimer">
-      本工具为非官方玩家辅助工具，未获 Supercell 认可。
-    </view>
   </block>
 </view>

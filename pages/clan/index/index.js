@@ -21,6 +21,7 @@ Page({
     warError: '',
     currentWar: null,
     warLog: [],
+    warLogPrivate: false,
     warStats: null,
     warDisplay: null,
 
@@ -176,11 +177,13 @@ Page({
         this.setData({
           clanTag,
           clanName: clan.clanName || '',
+          clanBadgeUrl: '',
           loadedOnce: false,
           currentWar: null,
           warStats: null,
           warDisplay: null,
           warLog: [],
+          warLogPrivate: false,
           leagueGroup: null,
           leagueDisplay: null,
           leagueRounds: [],
@@ -284,7 +287,9 @@ Page({
         const warStats = this.calcWarStats(war);
         const warDisplay = this.normalizeWarData(war);
         const warLeagueNameText = (war.clan && war.clan.warLeague) ? translateWarLeagueName(war.clan.warLeague.name) : '';
-        this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText });
+        const clanName = (war.clan && war.clan.name) || this.data.clanName || '';
+        const clanBadgeUrl = (war.clan) ? getClanBadgeUrl(war.clan) : this.data.clanBadgeUrl || '';
+        this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanBadgeUrl });
         this._loadWarLog(clanTag, forceRefresh);
         return;
       }
@@ -305,7 +310,9 @@ Page({
           const warDisplay = this.normalizeWarData(war);
           cache.setCache(cacheKey, war);
           const warLeagueNameText = (war.clan && war.clan.warLeague) ? translateWarLeagueName(war.clan.warLeague.name) : '';
-          this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText });
+          const clanName = (war.clan && war.clan.name) || this.data.clanName || '';
+          const clanBadgeUrl = (war.clan) ? getClanBadgeUrl(war.clan) : this.data.clanBadgeUrl || '';
+          this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanBadgeUrl });
         } else {
           const reason = res.result && res.result.reason;
           const msg = formatApiReason(reason) || (res.result && res.result.message) || '获取部落战失败';
@@ -320,6 +327,7 @@ Page({
 
   _loadWarLog(clanTag, forceRefresh) {
     const warLogCacheKey = cache.makeWarLogKey(clanTag);
+    this.setData({ warLogPrivate: false });
     if (!forceRefresh) {
       const cached = cache.getCache(warLogCacheKey);
       if (cached.hit && !cached.expired) {

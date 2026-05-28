@@ -64,6 +64,45 @@ function formatLeagueGroupState(state) {
   return map[state] || '暂无部落联赛';
 }
 
+function formatCapitalRaidState(state) {
+  const map = {
+    notStarted: '未开始',
+    ongoing: '进行中',
+    ended: '已结束'
+  };
+  return map[state] || state || '未知';
+}
+
+function translateCapitalLeagueName(name) {
+  if (!name) return '';
+  const map = {
+    'Unranked': '未定级',
+    'Bronze League III': '青铜 III',
+    'Bronze League II': '青铜 II',
+    'Bronze League I': '青铜 I',
+    'Silver League III': '白银 III',
+    'Silver League II': '白银 II',
+    'Silver League I': '白银 I',
+    'Gold League III': '黄金 III',
+    'Gold League II': '黄金 II',
+    'Gold League I': '黄金 I',
+    'Crystal League III': '水晶 III',
+    'Crystal League II': '水晶 II',
+    'Crystal League I': '水晶 I',
+    'Master League III': '大师 III',
+    'Master League II': '大师 II',
+    'Master League I': '大师 I',
+    'Champion League III': '冠军 III',
+    'Champion League II': '冠军 II',
+    'Champion League I': '冠军 I',
+    'Titan League III': '泰坦 III',
+    'Titan League II': '泰坦 II',
+    'Titan League I': '泰坦 I',
+    'Legend League': '传奇联赛'
+  };
+  return map[name] || name;
+}
+
 function formatApiReason(reason) {
   const map = {
     'accessDenied.privateWarLog': '该部落战争日志未公开',
@@ -541,6 +580,7 @@ module.exports = {
   formatWarFrequency,
   formatVillage,
   formatLeagueGroupState,
+  formatCapitalRaidState,
   formatApiReason,
   formatBoolean,
   formatNumber,
@@ -552,5 +592,6 @@ module.exports = {
   translateWarLeagueName,
   translateBuilderBaseLeagueName,
   translateLeagueTierName,
+  translateCapitalLeagueName,
   translateAchievementName
 };

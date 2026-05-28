@@ -4,7 +4,8 @@ const { DEFAULT_CLAN, SELECTED_CLAN_TAG } = require('../../../utils/storageKeys'
 const cache = require('../../../utils/cache');
 const {
   formatClanType, formatWarFrequency, formatBoolean, formatApiReason,
-  translateWarLeagueName, translateLeagueName, translateLeagueTierName
+  translateWarLeagueName, translateLeagueName, translateLeagueTierName,
+  translateCapitalLeagueName, formatCapitalRaidState
 } = require('../../../utils/cocI18n');
 
 // 成员头像：优先 leagueTier，其次 league
@@ -25,7 +26,8 @@ function normalizeClanData(clan) {
     ...clan,
     warFrequencyText: formatWarFrequency(clan.warFrequency),
     typeText: formatClanType(clan.type),
-    warLeagueNameText: translateWarLeagueName(clan.warLeague && clan.warLeague.name)
+    warLeagueNameText: translateWarLeagueName(clan.warLeague && clan.warLeague.name),
+    capitalLeagueNameText: translateCapitalLeagueName(clan.capitalLeague && clan.capitalLeague.name)
   };
 }
 
@@ -55,6 +57,7 @@ Page({
 
     // 成员
     members: [],
+    filteredMembers: [],
     memberSort: 'trophies',
     memberSearch: '',
 
@@ -177,6 +180,7 @@ Page({
       const membersCached = cache.getCache(membersCacheKey);
       if (membersCached.hit && !membersCached.expired) {
         this.setData({ members: normalizeMembers(membersCached.data) });
+        this._updateFilteredMembers();
         checkDone();
       } else {
         this._fetchMembers(clanTag, membersCacheKey, checkDone);
@@ -190,7 +194,7 @@ Page({
     if (!forceRefresh) {
       const capitalCached = cache.getCache(capitalCacheKey);
       if (capitalCached.hit && !capitalCached.expired) {
-        this.setData({ capitalRaids: capitalCached.data });
+        this.setData({ capitalRaids: this._normalizeRaids(capitalCached.data) });
         checkDone();
       } else {
         this._fetchCapitalRaids(clanTag, capitalCacheKey, checkDone);
@@ -234,6 +238,7 @@ Page({
           const members = res.result.data.items || [];
           cache.setCache(cacheKey, members);
           this.setData({ members: normalizeMembers(members) });
+          this._updateFilteredMembers();
         }
         callback();
       },
@@ -249,7 +254,7 @@ Page({
         if (res.result && res.result.ok) {
           const raids = res.result.data.items || [];
           cache.setCache(cacheKey, raids);
-          this.setData({ capitalRaids: raids });
+          this.setData({ capitalRaids: this._normalizeRaids(raids) });
         }
         callback();
       },
@@ -345,11 +350,47 @@ Page({
   onSortChange(e) {
     const sort = e.currentTarget.dataset.sort;
     this.setData({ memberSort: sort });
+    this._updateFilteredMembers();
   },
 
   // 成员搜索
   onMemberSearch(e) {
     this.setData({ memberSearch: e.detail.value });
+    this._updateFilteredMembers();
+  },
+
+  // 计算过滤+排序后的成员列表
+  _updateFilteredMembers() {
+    const { members, memberSearch, memberSort } = this.data;
+    let list = members;
+
+    if (memberSearch) {
+      const q = memberSearch.toLowerCase();
+      list = list.filter(m =>
+        (m.name && m.name.toLowerCase().indexOf(q) >= 0) ||
+        (m.tag && m.tag.toLowerCase().indexOf(q) >= 0)
+      );
+    }
+
+    if (memberSort === 'trophies') {
+      list = [...list].sort((a, b) => (b.trophies || 0) - (a.trophies || 0));
+    } else if (memberSort === 'donations') {
+      list = [...list].sort((a, b) => (b.donations || 0) - (a.donations || 0));
+    } else if (memberSort === 'role') {
+      const roleOrder = { leader: 0, coLeader: 1, admin: 2, member: 3 };
+      list = [...list].sort((a, b) => (roleOrder[a.role] || 9) - (roleOrder[b.role] || 9));
+    }
+
+    this.setData({ filteredMembers: list });
+  },
+
+  // 标准化都城突袭数据
+  _normalizeRaids(raids) {
+    if (!Array.isArray(raids)) return [];
+    return raids.map(r => ({
+      ...r,
+      stateText: formatCapitalRaidState(r.state)
+    }));
   },
 
   // 折叠

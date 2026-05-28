@@ -7,11 +7,23 @@
     <view class="tab-item {{activeTab === 'league' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="league">
       <text class="tab-text">部落联赛</text>
     </view>
-    <view class="tab-btn" bindtap="onSwitchClan">
-      <text class="tab-btn-text">切换</text>
+  </view>
+
+  <!-- 当前部落卡 -->
+  <view class="battle-clan-card" wx:if="{{clanTag}}">
+    <image class="battle-clan-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
+    <view class="battle-clan-info">
+      <text class="battle-clan-name">{{clanName || '部落'}}</text>
+      <text class="battle-clan-tag">{{clanTag}}</text>
+      <text class="battle-clan-league" wx:if="{{warLeagueNameText}}">{{warLeagueNameText}}</text>
     </view>
-    <view class="tab-btn" bindtap="onRefresh">
-      <text class="tab-btn-text">刷新</text>
+    <view class="battle-clan-actions">
+      <view class="battle-clan-btn" bindtap="onSwitchClan">
+        <text class="battle-clan-btn-text">切换</text>
+      </view>
+      <view class="battle-clan-btn" bindtap="onRefresh">
+        <text class="battle-clan-btn-text">刷新</text>
+      </view>
     </view>
   </view>
 
@@ -153,9 +165,29 @@
 
   <!-- ===== 部落联赛模块 ===== -->
   <view wx:if="{{activeTab === 'league'}}">
-    <!-- 部落联赛功能按钮区（始终显示） -->
+    <!-- 联赛概览卡（含空状态） -->
+    <view class="cwl-hero-card" wx:if="{{leagueGroup}}">
+      <text class="cwl-state">{{leagueDisplay.stateText}}</text>
+      <text class="cwl-season" wx:if="{{leagueDisplay.season}}">赛季: {{leagueDisplay.season}}</text>
+      <text class="cwl-info">{{leagueDisplay.clanCount}} 个部落 · {{leagueDisplay.roundCount}} 轮</text>
+    </view>
+    <view class="empty-card" wx:elif="{{!leagueLoading && !leagueError}}">
+      <text class="empty-text">当前没有进行中的部落联赛</text>
+      <text class="empty-hint">可以先完成报名和阵容准备</text>
+      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重新获取</button>
+    </view>
+    <view class="loading-wrap" wx:elif="{{leagueLoading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载部落联赛...</text>
+    </view>
+    <view class="error-card" wx:elif="{{leagueError}}">
+      <text class="error-text">{{leagueError}}</text>
+      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重试</button>
+    </view>
+
+    <!-- 部落联赛工具（始终显示） -->
     <view class="card">
-      <text class="card-title">部落联赛功能</text>
+      <text class="card-title">部落联赛工具</text>
       <view class="league-actions-grid">
         <view class="league-action-item" wx:for="{{leagueActions}}" wx:key="title" bindtap="onLeagueActionTap" data-url="{{item.url}}" data-disabled="{{item.disabled}}">
           <view class="league-action-icon">
@@ -170,34 +202,8 @@
       </view>
     </view>
 
-    <!-- 加载中 -->
-    <view class="loading-wrap" wx:if="{{leagueLoading}}">
-      <view class="loading-spinner"></view>
-      <text class="loading-text">加载部落联赛...</text>
-    </view>
-
-    <!-- 错误 -->
-    <view class="error-card" wx:elif="{{leagueError}}">
-      <text class="error-text">{{leagueError}}</text>
-      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重试</button>
-    </view>
-
-    <!-- 无数据 -->
-    <view class="empty-card" wx:elif="{{!leagueGroup}}">
-      <text class="empty-text">当前没有进行中的部落联赛</text>
-      <text class="empty-hint">可以先完成报名和阵容准备</text>
-      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重新获取</button>
-    </view>
-
-    <!-- 有联赛数据 -->
-    <block wx:elif="{{leagueGroup}}">
-      <!-- 联赛状态 -->
-      <view class="cwl-hero-card">
-        <text class="cwl-state">{{leagueDisplay.stateText}}</text>
-        <text class="cwl-season" wx:if="{{leagueDisplay.season}}">赛季: {{leagueDisplay.season}}</text>
-        <text class="cwl-info">{{leagueDisplay.clanCount}} 个部落 · {{leagueDisplay.roundCount}} 轮</text>
-      </view>
-
+    <!-- 以下仅在有联赛数据时显示 -->
+    <block wx:if="{{leagueGroup}}">
       <!-- 参赛部落 -->
       <view class="card">
         <view class="card-header" bindtap="toggleCollapse" data-key="collapseCwlClans">
