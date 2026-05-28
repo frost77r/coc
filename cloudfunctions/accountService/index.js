@@ -50,6 +50,7 @@ exports.main = async (event, context) => {
       case 'setDefaultPlayer': return await setDefaultPlayer(event, openid);
       case 'removePlayer': return await removePlayer(event, openid);
       case 'syncPlayer': return await syncPlayer(event, openid);
+      case 'getPlayerFull': return await getPlayerFull(event, openid);
       case 'health': {
         return {
           ok: true,
@@ -273,5 +274,68 @@ async function syncPlayer(event, openid) {
       heroTotalLevel,
       clanName: player.clan ? player.clan.name : ''
     }
+  };
+}
+
+// ========== getPlayerFull ==========
+// 返回 Clash API /players/{tag} 完整数据，供账号详情页使用
+
+async function getPlayerFull(event, openid) {
+  let playerTag = event.playerTag;
+
+  // 如果未指定 playerTag，读取默认玩家
+  if (!playerTag) {
+    const settings = await db.collection(SETTINGS_COL).where({ _openid: openid }).get();
+    if (!settings.data || settings.data.length === 0 || !settings.data[0].defaultPlayerTag) {
+      return { ok: false, reason: 'noDefaultPlayer', message: '请先绑定玩家账号' };
+    }
+    playerTag = settings.data[0].defaultPlayerTag;
+  }
+
+  const encoded = encodeTag(playerTag);
+  const playerRes = await clashRequest(`/players/${encoded}`);
+  if (!playerRes.ok) return playerRes;
+
+  const player = playerRes.data;
+
+  // 剥离敏感字段（防御性处理）
+  delete player.token;
+  delete player.apiToken;
+
+  // 可选：同步更新绑定记录
+  try {
+    const heroes = (player.heroes || []).filter(h => h.village === 'home' || !h.village).map(h => ({
+      name: h.name, level: h.level, maxLevel: h.maxLevel, village: h.village
+    }));
+    const heroTotalLevel = heroes.reduce((sum, h) => sum + (h.level || 0), 0);
+    const now = db.serverDate();
+
+    await db.collection(PLAYER_COL).where({ _openid: openid, playerTag }).update({
+      data: {
+        playerName: player.name || '',
+        townHallLevel: player.townHallLevel || 0,
+        trophies: player.trophies || 0,
+        expLevel: player.expLevel || 0,
+        clanTag: player.clan ? player.clan.tag : '',
+        clanName: player.clan ? player.clan.name : '',
+        role: player.role || '',
+        warPreference: player.warPreference || '',
+        heroes,
+        heroTotalLevel,
+        rawPlayerSnapshot: player,
+        updatedAt: now,
+        lastSyncAt: now
+      }
+    });
+  } catch (e) {
+    // 同步更新失败不影响主流程
+    console.warn('getPlayerFull 同步更新绑定记录失败:', e.message);
+  }
+
+  return {
+    ok: true,
+    data: player,
+    playerTag,
+    updatedAt: Date.now()
   };
 }

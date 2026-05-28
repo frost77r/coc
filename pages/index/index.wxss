@@ -1,5 +1,5 @@
 /* ========================================
-   首页 - 总览页样式
+   账号页 - 完整玩家资料展示
    ======================================== */
 
 .page {
@@ -8,350 +8,649 @@
   box-sizing: border-box;
 }
 
-/* ===== 顶部品牌区 ===== */
+/* ===== 加载/错误/空状态 ===== */
 
-.hero-section {
-  background: #FFFFFF;
-  padding: 48rpx 32rpx 36rpx;
-  border-bottom: 1rpx solid #E8EAF2;
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
 }
 
-.hero-badge {
-  display: inline-block;
-  font-size: 22rpx;
-  color: #5B5FEF;
+.loading-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border: 6rpx solid #E8EAF2;
+  border-top-color: #5B5FEF;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 24rpx;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #6B7280;
+}
+
+.error-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 0 48rpx;
+}
+
+.error-icon {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: #FEE4E2;
+  color: #F04438;
+  font-size: 40rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+.error-text {
+  font-size: 28rpx;
+  color: #6B7280;
+  text-align: center;
+}
+
+.empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 0 48rpx;
+}
+
+.empty-icon-wrap {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
   background: #EEF0FF;
-  padding: 6rpx 20rpx;
-  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32rpx;
+}
+
+.empty-icon-text {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: #5B5FEF;
+}
+
+.empty-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1F2430;
   margin-bottom: 16rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #6B7280;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ===== 操作栏 ===== */
+
+.action-bar {
+  display: flex;
+  padding: 16rpx 32rpx;
+  gap: 16rpx;
+}
+
+.action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 16rpx;
+  padding: 16rpx 0;
+  box-shadow: 0 4rpx 12rpx rgba(20, 24, 40, 0.04);
+}
+
+.action-btn:active {
+  background: #FAFBFF;
+}
+
+.action-icon {
+  font-size: 32rpx;
+  color: #5B5FEF;
+}
+
+.action-label {
+  font-size: 26rpx;
+  color: #1F2430;
   font-weight: 600;
 }
 
-.hero-title {
-  margin-bottom: 12rpx;
+/* ===== 1. 顶部玩家身份卡片 ===== */
+
+.player-hero-card {
+  margin: 0 32rpx 24rpx;
+  background: linear-gradient(135deg, #5B5FEF 0%, #7B68EE 100%);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  color: #FFFFFF;
+  box-shadow: 0 12rpx 32rpx rgba(91, 95, 239, 0.3);
 }
 
-.hero-title-coc {
-  font-size: 44rpx;
+.player-hero-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.player-league-icon {
+  width: 80rpx;
+  height: 80rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.player-hero-info {
+  flex: 1;
+}
+
+.player-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.player-name {
+  font-size: 36rpx;
   font-weight: 800;
-  color: #1F2430;
-  letter-spacing: 2rpx;
 }
 
-.hero-title-assist {
-  font-size: 44rpx;
-  font-weight: 800;
-  color: #F6B73C;
-  letter-spacing: 2rpx;
+.verified-badge {
+  font-size: 20rpx;
+  background: rgba(255, 255, 255, 0.25);
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
 }
 
-.hero-subtitle {
+.player-tag {
+  font-size: 24rpx;
+  opacity: 0.8;
+  margin-top: 4rpx;
   display: block;
-  font-size: 26rpx;
-  color: #6B7280;
-  font-weight: 400;
 }
 
-/* ===== section ===== */
-
-.section {
-  padding: 0 32rpx;
-  margin-top: 28rpx;
+.player-hero-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 16rpx;
+  padding: 20rpx 0;
+  margin-bottom: 20rpx;
 }
 
-.section-title {
+.hero-stat {
+  text-align: center;
+  flex: 1;
+}
+
+.hero-stat-value {
   display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.hero-stat-label {
+  display: block;
+  font-size: 22rpx;
+  opacity: 0.7;
+  margin-top: 4rpx;
+}
+
+.hero-stat-divider {
+  width: 1rpx;
+  height: 40rpx;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.player-hero-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.extra-item {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 6rpx 14rpx;
+  border-radius: 8rpx;
+}
+
+.extra-icon {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.extra-clan-badge {
+  font-size: 20rpx;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.3);
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.extra-text {
+  font-size: 22rpx;
+}
+
+.update-time {
+  display: block;
+  font-size: 20rpx;
+  opacity: 0.6;
+  text-align: right;
+}
+
+/* ===== 通用卡片 ===== */
+
+.card {
+  background: #FFFFFF;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin: 0 32rpx 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
+}
+
+.card-title {
   font-size: 30rpx;
   font-weight: 700;
   color: #1F2430;
   margin-bottom: 16rpx;
 }
 
-/* ===== 引导绑定卡片 ===== */
-
-.guide-card {
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
-  border-radius: 24rpx;
-  padding: 28rpx;
+.card-header {
   display: flex;
   align-items: center;
-  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
-  border-left: 6rpx solid #F6B73C;
+  justify-content: space-between;
+  margin-bottom: 0;
 }
 
-.guide-card:active {
-  background: #FAFBFF;
+.card-header .card-title {
+  margin-bottom: 0;
 }
 
-.guide-icon-wrap {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 50%;
-  background: #FFF3D6;
+.card-header-right {
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-right: 20rpx;
-  flex-shrink: 0;
+  gap: 12rpx;
 }
 
-.guide-icon-text {
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #F6B73C;
+.stat-summary {
+  font-size: 24rpx;
+  color: #6B7280;
 }
 
-.guide-text {
-  flex: 1;
+.collapse-arrow {
+  font-size: 24rpx;
+  color: #8A94A6;
+  transition: transform 0.2s;
 }
 
-.guide-title {
+.collapse-arrow.collapsed {
+  transform: rotate(-90deg);
+}
+
+/* ===== 统计网格 ===== */
+
+.stat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.stat-grid-item {
+  width: calc(25% - 12rpx);
+  background: #F7F8FC;
+  border-radius: 14rpx;
+  padding: 16rpx 8rpx;
+  text-align: center;
+}
+
+.stat-grid-value {
   display: block;
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 700;
   color: #1F2430;
   margin-bottom: 4rpx;
 }
 
-.guide-desc {
+.stat-grid-label {
   display: block;
-  font-size: 24rpx;
+  font-size: 20rpx;
   color: #6B7280;
-  font-weight: 400;
 }
 
-.guide-arrow {
-  font-size: 32rpx;
-  color: #8A94A6;
-  margin-left: 12rpx;
+/* ===== 信息行 ===== */
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #F0F1F5;
 }
 
-/* ===== 玩家总览卡片 ===== */
-
-.player-overview-card {
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
-  border-radius: 24rpx;
-  padding: 28rpx;
-  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
-  margin-bottom: 20rpx;
+.info-row:last-child {
+  border-bottom: none;
 }
 
-.player-overview-top {
+.info-label {
+  color: #6B7280;
+  font-size: 26rpx;
+}
+
+.info-value {
+  color: #1F2430;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+/* ===== 部落信息 ===== */
+
+.clan-info-row {
   display: flex;
   align-items: center;
-  margin-bottom: 20rpx;
+  margin-bottom: 16rpx;
   padding-bottom: 16rpx;
   border-bottom: 1rpx solid #F0F1F5;
 }
 
-.player-avatar-wrap {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 50%;
-  background: #EEF0FF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 20rpx;
+.clan-badge-img {
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 16rpx;
   flex-shrink: 0;
 }
 
-.player-avatar-text {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #5B5FEF;
-}
-
-.player-overview-info {
+.clan-info-text {
   flex: 1;
 }
 
-.player-overview-name {
+.clan-info-name {
   display: block;
-  font-size: 32rpx;
+  font-size: 30rpx;
   font-weight: 700;
   color: #1F2430;
 }
 
-.player-overview-tag {
+.clan-info-tag {
   display: block;
   font-size: 24rpx;
   color: #6B7280;
   margin-top: 4rpx;
 }
 
-.player-overview-badge {
-  margin-left: 12rpx;
+/* ===== 分组标签 ===== */
+
+.group-label {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #5B5FEF;
+  margin: 16rpx 0 8rpx;
 }
 
-.verified-text {
-  font-size: 22rpx;
-  color: #12B76A;
-  background: #E6F9F0;
-  padding: 4rpx 16rpx;
-  border-radius: 8rpx;
+.section-divider {
+  height: 1rpx;
+  background: #F0F1F5;
+  margin: 12rpx 0;
+}
+
+/* ===== 英雄/兵种/法术列表项 ===== */
+
+.hero-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #F7F8FC;
+}
+
+.hero-item:last-child {
+  border-bottom: none;
+}
+
+.hero-item-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.hero-item-name {
+  font-size: 28rpx;
+  color: #1F2430;
+  font-weight: 500;
+}
+
+.hero-item-village {
+  font-size: 20rpx;
+  color: #8A94A6;
+  background: #F0F1F5;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
+
+.super-active {
+  font-size: 20rpx;
+  color: #F6B73C;
+  background: #FFF3D6;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
   font-weight: 600;
 }
 
-.player-overview-stats {
+.hero-item-right {
   display: flex;
   align-items: center;
-  justify-content: space-around;
+  gap: 8rpx;
 }
 
-.player-stat-item {
-  text-align: center;
+.hero-level {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1F2430;
+}
+
+.hero-level.maxed {
+  color: #12B76A;
+}
+
+.maxed-tag {
+  font-size: 20rpx;
+  color: #12B76A;
+  background: #E6F9F0;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  font-weight: 600;
+}
+
+.gap-tag {
+  font-size: 20rpx;
+  color: #F79009;
+  background: #FFF3D6;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
+
+/* ===== 成就 ===== */
+
+.achievement-filter {
+  margin-bottom: 16rpx;
+}
+
+.filter-text {
+  font-size: 24rpx;
+  color: #6B7280;
+  padding: 8rpx 16rpx;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 8rpx;
+}
+
+.filter-text.filter-active {
+  color: #5B5FEF;
+  border-color: #5B5FEF;
+  background: #EEF0FF;
+}
+
+.achievement-item {
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #F7F8FC;
+}
+
+.achievement-item:last-child {
+  border-bottom: none;
+}
+
+.achievement-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6rpx;
+}
+
+.achievement-name {
+  font-size: 26rpx;
+  color: #1F2430;
+  font-weight: 500;
   flex: 1;
 }
 
-.player-stat-value {
-  display: block;
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #1F2430;
-  margin-bottom: 4rpx;
-}
-
-.player-stat-label {
-  display: block;
+.achievement-stars {
   font-size: 24rpx;
-  color: #6B7280;
-  font-weight: 400;
+  color: #F6B73C;
+  letter-spacing: 2rpx;
+  flex-shrink: 0;
 }
 
-.player-stat-divider {
-  width: 1rpx;
-  height: 48rpx;
-  background: #E8EAF2;
-}
-
-/* ===== 部落总览卡片 ===== */
-
-.clan-overview-card {
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
-  border-radius: 24rpx;
-  padding: 24rpx 28rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
-  margin-bottom: 20rpx;
-}
-
-.clan-overview-card:active {
-  background: #FAFBFF;
-}
-
-.clan-overview-left {
-  display: flex;
-  align-items: center;
-}
-
-.clan-overview-icon-wrap {
-  width: 56rpx;
-  height: 56rpx;
-  border-radius: 14rpx;
-  background: #EEF0FF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 16rpx;
-}
-
-.clan-overview-icon-text {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #5B5FEF;
-}
-
-.clan-overview-info {}
-
-.clan-overview-name {
-  display: block;
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #1F2430;
-}
-
-.clan-overview-tag {
+.achievement-info {
   display: block;
   font-size: 22rpx;
-  color: #6B7280;
-  margin-top: 2rpx;
+  color: #8A94A6;
+  margin-bottom: 8rpx;
 }
 
-.no-clan-hint {
+.achievement-progress-wrap {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 20rpx;
+  gap: 12rpx;
 }
 
-.no-clan-text {
-  font-size: 26rpx;
+.achievement-progress-bar {
+  flex: 1;
+  height: 12rpx;
+  background: #F0F1F5;
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+
+.achievement-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #5B5FEF, #7B68EE);
+  border-radius: 6rpx;
+  transition: width 0.3s;
+}
+
+.achievement-progress-text {
+  font-size: 22rpx;
   color: #6B7280;
+  flex-shrink: 0;
+  min-width: 120rpx;
+  text-align: right;
 }
 
-.no-clan-link {
-  font-size: 26rpx;
-  color: #5B5FEF;
-  font-weight: 600;
-  margin-left: 4rpx;
-}
+/* ===== 标签 ===== */
 
-/* ===== 快捷入口 ===== */
-
-.quick-grid {
+.label-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: 12rpx;
 }
 
-.quick-item {
-  width: calc(25% - 12rpx);
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
-  border-radius: 20rpx;
-  padding: 24rpx 8rpx;
-  text-align: center;
-  box-shadow: 0 4rpx 12rpx rgba(20, 24, 40, 0.04);
-}
-
-.quick-item:active {
-  background: #FAFBFF;
-}
-
-.quick-icon-wrap {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 50%;
+.label-item {
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin: 0 auto 12rpx;
+  gap: 8rpx;
+  background: #F7F8FC;
+  padding: 8rpx 16rpx;
+  border-radius: 10rpx;
 }
 
-.quick-icon-purple { background: #EEF0FF; }
-.quick-icon-blue { background: #E8F4FD; }
-.quick-icon-green { background: #E6F9F0; }
-.quick-icon-orange { background: #FFF3D6; }
-
-.quick-icon-letter {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #5B5FEF;
+.label-icon {
+  width: 32rpx;
+  height: 32rpx;
 }
 
-.quick-icon-blue .quick-icon-letter { color: #3B82F6; }
-.quick-icon-green .quick-icon-letter { color: #12B76A; }
-.quick-icon-orange .quick-icon-letter { color: #F6B73C; }
-
-.quick-name {
-  display: block;
+.label-name {
   font-size: 24rpx;
   color: #1F2430;
-  font-weight: 600;
+}
+
+/* ===== 空提示 ===== */
+
+.empty-hint {
+  text-align: center;
+  padding: 24rpx;
+  color: #8A94A6;
+  font-size: 26rpx;
+}
+
+/* ===== 原始 JSON ===== */
+
+.json-scroll {
+  max-height: 600rpx;
+  background: #F7F8FC;
+  border-radius: 12rpx;
+  padding: 16rpx;
+}
+
+.json-text {
+  font-size: 22rpx;
+  color: #1F2430;
+  font-family: 'Menlo', 'Consolas', monospace;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+/* ===== 免责声明 ===== */
+
+.disclaimer {
+  text-align: center;
+  font-size: 22rpx;
+  color: #6B7280;
+  padding: 32rpx 16rpx;
+  line-height: 1.6;
 }

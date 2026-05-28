@@ -1,107 +1,239 @@
+// utils
+const { formatRole, getClanBadgeUrl, getLeagueIcon, formatCocTime } = require('../../../utils/cocFormat');
+const { DEFAULT_CLAN, SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
+
 Page({
   data: {
-    players: [],
-    loaded: false
+    loading: true,
+    error: null,
+    hasClan: false,
+    clanTag: '',
+
+    // 部落数据
+    clan: null,
+    clanBadgeUrl: '',
+
+    // 成员
+    members: [],
+    memberSort: 'trophies',
+    memberSearch: '',
+
+    // 都城突袭
+    capitalRaids: [],
+
+    // 折叠
+    collapseLabels: true,
+    collapseCapital: true,
+    collapseMembers: true,
+    collapseRawJson: true,
+
+    // JSON
+    rawJsonClan: '',
+    rawJsonMembers: '',
+    rawJsonCapital: ''
   },
 
   onShow() {
-    this.loadPlayers();
+    this.detectClan();
   },
 
-  loadPlayers() {
+  detectClan() {
+    this.setData({ loading: true, error: null });
+
+    // 优先级: selectedClanTag > settings.defaultClanTag > defaultPlayer.clanTag > bindings
+    const selectedTag = wx.getStorageSync(SELECTED_CLAN_TAG);
+    if (selectedTag) {
+      this.setData({ clanTag: selectedTag });
+      this.loadClanData(selectedTag);
+      return;
+    }
+
+    // 从 settings 读取
     wx.cloud.callFunction({
       name: 'accountService',
       data: { action: 'listPlayers' },
       success: (res) => {
+        let clanTag = '';
         if (res.result && res.result.ok) {
-          this.setData({ players: res.result.players || [], loaded: true });
-          if (res.result.players && res.result.players.length > 0) {
-            const defaultTag = res.result.defaultPlayerTag;
-            const defaultP = res.result.players.find(p => p.playerTag === defaultTag) || res.result.players[0];
-            wx.setStorageSync('defaultPlayer', defaultP);
+          // 优先用 settings 的 defaultClanTag（暂不支持，用 player 的 clanTag）
+          const defaultTag = res.result.defaultPlayerTag;
+          const player = (res.result.players || []).find(p => p.playerTag === defaultTag) || (res.result.players || [])[0];
+          if (player && player.clanTag) {
+            clanTag = player.clanTag;
           }
+        }
+
+        if (!clanTag) {
+          // 尝试从 clanService 读取绑定的部落
+          this.loadFromClanService();
+          return;
+        }
+
+        wx.setStorageSync(SELECTED_CLAN_TAG, clanTag);
+        this.setData({ clanTag });
+        this.loadClanData(clanTag);
+      },
+      fail: () => {
+        this.loadFromClanService();
+      }
+    });
+  },
+
+  loadFromClanService() {
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'listClans' },
+      success: (res) => {
+        if (res.result && res.result.ok && res.result.clans && res.result.clans.length > 0) {
+          const clanTag = res.result.clans[0].clanTag;
+          wx.setStorageSync(SELECTED_CLAN_TAG, clanTag);
+          this.setData({ clanTag });
+          this.loadClanData(clanTag);
         } else {
-          this.setData({ players: [], loaded: true });
+          this.setData({ loading: false, hasClan: false });
         }
       },
       fail: () => {
-        this.setData({ players: [], loaded: true });
+        this.setData({ loading: false, hasClan: false, error: '网络请求失败' });
       }
     });
   },
 
-  goBind() {
-    wx.navigateTo({ url: '/pages/village/bind/bind' });
-  },
+  loadClanData(clanTag) {
+    if (!clanTag) {
+      this.setData({ loading: false, hasClan: false });
+      return;
+    }
 
-  goDetail(e) {
-    const tag = e.currentTarget.dataset.tag;
-    wx.navigateTo({ url: '/pages/village/detail/detail?tag=' + encodeURIComponent(tag) });
-  },
+    let loadedCount = 0;
+    let hasError = false;
+    const totalRequests = 3;
 
-  setDefault(e) {
-    const tag = e.currentTarget.dataset.tag;
-    wx.showLoading({ title: '设置中...' });
+    const checkDone = () => {
+      loadedCount++;
+      if (loadedCount >= totalRequests) {
+        this.setData({ loading: false });
+      }
+    };
+
+    // 1. getClan
     wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'setDefaultPlayer', playerTag: tag },
+      name: 'cocApiService',
+      data: { action: 'getClan', tag: clanTag },
       success: (res) => {
         if (res.result && res.result.ok) {
-          wx.showToast({ title: '已设为默认', icon: 'success' });
-          this.loadPlayers();
+          const clan = res.result.data;
+          const jsonPreview = JSON.stringify(clan, null, 2);
+          this.setData({
+            hasClan: true,
+            clan,
+            clanBadgeUrl: getClanBadgeUrl(clan),
+            rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+          });
         } else {
-          wx.showToast({ title: '设置失败', icon: 'none' });
+          hasError = true;
+          this.setData({ error: (res.result && res.result.message) || '获取部落信息失败' });
         }
+        checkDone();
       },
-      fail: () => { wx.showToast({ title: '网络请求失败', icon: 'none' }); },
-      complete: () => { wx.hideLoading(); }
+      fail: () => {
+        hasError = true;
+        this.setData({ error: '网络请求失败' });
+        checkDone();
+      }
     });
-  },
 
-  syncPlayer(e) {
-    const tag = e.currentTarget.dataset.tag;
-    wx.showLoading({ title: '同步中...' });
+    // 2. getMembers
     wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'syncPlayer', playerTag: tag },
+      name: 'cocApiService',
+      data: { action: 'getMembers', tag: clanTag, limit: 50 },
       success: (res) => {
         if (res.result && res.result.ok) {
-          wx.showToast({ title: '同步成功', icon: 'success' });
-          this.loadPlayers();
-        } else {
-          wx.showToast({ title: '同步失败', icon: 'none' });
-        }
-      },
-      fail: () => { wx.showToast({ title: '网络请求失败', icon: 'none' }); },
-      complete: () => { wx.hideLoading(); }
-    });
-  },
-
-  removePlayer(e) {
-    const tag = e.currentTarget.dataset.tag;
-    const name = e.currentTarget.dataset.name || '该账号';
-    wx.showModal({
-      title: '确认删除',
-      content: '确定要删除绑定「' + name + '」吗？',
-      success: (res) => {
-        if (res.confirm) {
-          wx.showLoading({ title: '删除中...' });
-          wx.cloud.callFunction({
-            name: 'accountService',
-            data: { action: 'removePlayer', playerTag: tag },
-            success: (r) => {
-              if (r.result && r.result.ok) {
-                wx.showToast({ title: '已删除', icon: 'success' });
-                this.loadPlayers();
-              } else {
-                wx.showToast({ title: '删除失败', icon: 'none' });
-              }
-            },
-            fail: () => { wx.showToast({ title: '网络请求失败', icon: 'none' }); },
-            complete: () => { wx.hideLoading(); }
+          const members = res.result.data.items || [];
+          const jsonPreview = JSON.stringify(members, null, 2);
+          this.setData({
+            members,
+            rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
           });
         }
-      }
+        checkDone();
+      },
+      fail: () => { checkDone(); }
     });
+
+    // 3. getCapitalRaidSeasons
+    wx.cloud.callFunction({
+      name: 'cocApiService',
+      data: { action: 'getCapitalRaidSeasons', tag: clanTag, limit: 3 },
+      success: (res) => {
+        if (res.result && res.result.ok) {
+          const raids = res.result.data.items || [];
+          const jsonPreview = JSON.stringify(raids, null, 2);
+          this.setData({
+            capitalRaids: raids,
+            rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+          });
+        }
+        checkDone();
+      },
+      fail: () => { checkDone(); }
+    });
+  },
+
+  // 刷新
+  onRefresh() {
+    if (this.data.clanTag) {
+      this.loadClanData(this.data.clanTag);
+    }
+  },
+
+  // 切换部落
+  onSwitchClan() {
+    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+  },
+
+  // 绑定部落
+  goBindClan() {
+    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+  },
+
+  // 成员排序
+  onSortChange(e) {
+    const sort = e.currentTarget.dataset.sort;
+    this.setData({ memberSort: sort });
+  },
+
+  // 成员搜索
+  onMemberSearch(e) {
+    this.setData({ memberSearch: e.detail.value });
+  },
+
+  // 查看部落战（跳转到对战 tab）
+  goWar() {
+    wx.switchTab({ url: '/pages/clan/index/index' });
+  },
+
+  // 折叠
+  toggleCollapse(e) {
+    const key = e.currentTarget.dataset.key;
+    this.setData({ [key]: !this.data[key] });
+  },
+
+  // 复制 JSON
+  onCopyJson(e) {
+    const type = e.currentTarget.dataset.type;
+    let data = '';
+    if (type === 'clan') data = this.data.rawJsonClan;
+    else if (type === 'members') data = this.data.rawJsonMembers;
+    else if (type === 'capital') data = this.data.rawJsonCapital;
+    if (!data) return;
+    wx.setClipboardData({ data, success: () => { wx.showToast({ title: '已复制', icon: 'success' }); } });
+  },
+
+  // 跳转部落详情
+  goClanDetail() {
+    if (this.data.clanTag) {
+      wx.navigateTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(this.data.clanTag) });
+    }
   }
 });

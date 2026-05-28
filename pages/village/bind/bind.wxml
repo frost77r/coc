@@ -63,6 +63,9 @@
     <button class="btn-gold" bindtap="doBind" style="margin-top: 24rpx;">
       完成
     </button>
+    <button class="btn-secondary" bindtap="goFullProfile" style="margin-top: 16rpx;">
+      查看完整资料
+    </button>
   </view>
 
   <view class="disclaimer">

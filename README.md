@@ -13,11 +13,24 @@
 - **轻量服务器代理**：持有 Clash API Key，转发请求到 Clash API，返回结果
 - **Clash API Key**：仅存放在轻量服务器 `/opt/coc-proxy/.env`，不放在 CloudBase
 
+## 底部 Tab 结构
+
+| Tab | 页面路径 | 功能说明 |
+|-----|----------|----------|
+| 账号 | `pages/index/index` | 展示默认玩家完整 Clash API 资料（账号页） |
+| 部落 | `pages/village/index/index` | 展示默认部落完整 Clash API 资料、成员列表、都城数据 |
+| 对战 | `pages/clan/index/index` | 部落战 + 联赛（CWL）数据展示 |
+| 更多 | `pages/league/index/index` | 功能入口页（联赛报名、赛事管理、阵容、统计等） |
+| 我的 | `pages/me/index/index` | 微信登录、用户资料、绑定管理、设置 |
+
 ## 功能模块
 
-- **部落查询**：输入部落标签，读取部落信息（名称、等级、成员数、CWL 段位、徽章）
-- **玩家查询**：输入玩家标签，查看玩家资料（大本等级、英雄、奖杯等）
-- **村庄绑定**：绑定玩家账号，支持 Token 验证身份
+- **账号页**：展示默认玩家完整 Clash API 资料，包括主村数据、建筑大师基地、部落信息、英雄、装备、兵种、法术、成就、标签、玩家房屋等全部字段。完整资料通过 `accountService.getPlayerFull` 实时拉取 Clash API 数据。
+- **部落页**：展示默认部落完整 Clash API 资料，包括基础数据、战争数据、都城数据、标签、成员列表（支持排序和搜索）。通过 `cocApiService.getClan`、`getMembers`、`getCapitalRaidSeasons` 实时拉取。
+- **对战页**：两个模块——部落战（`getCurrentWar`、`getWarLog`）和联赛（`getLeagueGroup`、`getLeagueWar`）。支持查看对阵、成员攻击、漏打统计、战争日志、CWL 轮次详情。
+- **更多页**：功能入口分组——常用功能（联赛报名、阵容、战绩、赛事管理）、管理功能（部落绑定、玩家绑定、管理后台）、数据工具（排行榜、标签查询、金票赛季、API 调试，部分即将上线）。
+- **我的页**：微信头像昵称选择、用户资料保存、绑定统计、默认账号、设置（清除缓存、重新同步、管理后台）、关于。
+- **玩家绑定**：绑定玩家账号，支持 Token 验证身份
 - **部落绑定**：关注或管理部落（管理需要已验证的首领/副首领身份）
 - **CWL联赛报名**：首领先创建赛事，成员在已开放赛事中报名，首领审核并分配 15/30 人阵容
 - **阵容整理**（开发中）：编排出战阵容
@@ -42,7 +55,7 @@ coc/
 ├── sitemap.json              # 站点地图
 ├── images/tab/               # TabBar 图标（自绘几何图形，非官方素材）
 ├── pages/
-│   ├── index/                # 首页总览（默认账号、快捷入口）
+│   ├── index/                # 账号页（完整玩家资料展示，首页）
 │   ├── village/index/        # 村庄列表（绑定管理）
 │   ├── village/bind/         # 绑定新账号
 │   ├── village/detail/       # 账号详情
@@ -285,6 +298,8 @@ npm install
 |----------|-----------|
 | 健康检查 | `{ "action": "health" }` |
 | 绑定玩家 | `{ "action": "bindPlayer", "playerTag": "#真实玩家标签" }` |
+| 获取完整玩家资料 | `{ "action": "getPlayerFull", "playerTag": "#真实玩家标签" }` |
+| 获取默认玩家完整资料 | `{ "action": "getPlayerFull" }` |
 
 **clanService：**
 
@@ -308,12 +323,20 @@ npm install
 
 #### 小程序端测试
 
-1. **首页**：确认工具箱入口卡片正常显示
+1. **账号页（首页）**：
+   - 未绑定时显示绑定引导
+   - 绑定玩家后自动调用 `getPlayerFull` 获取完整资料
+   - 顶部显示玩家名、标签、TH 等级、联赛、部落徽章
+   - 能看到主村数据、建筑大师基地、部落信息、英雄、装备、兵种、法术、成就、标签、玩家房屋
+   - 展开/折叠 troops、spells、achievements 正常
+   - 点击刷新能重新拉取完整玩家资料
+   - 点击查看原始 API 数据能复制或查看 JSON
 2. **健康检查**：分别调用 5 个服务的 `{ "action": "health" }`，确认 `proxyEnabled: true`
 3. **村庄绑定**：输入玩家标签 → 点击「绑定玩家」→ 确认显示玩家信息
    - 不填 Token：显示"未验证身份（可继续绑定）"
    - 填错误 Token：显示"Token 验证失败（仍可绑定）"
    - 填正确 Token：显示"已验证身份"
+   - 点击「查看完整资料」跳转到账号页
 4. **部落关注**：输入部落标签 → 关注 → 确认部落列表出现
 5. **赛事管理**（首领）：联赛中心 → 赛事管理 → 创建赛事 → 确认创建成功
 6. **CWL 报名**（成员）：联赛中心 → CWL 报名 → 选择赛事 → 填写表单 → 提交 → 确认提示成功
@@ -462,6 +485,53 @@ npm install
 - 管理后台使用口令验证，口令存储在云函数环境变量 `ADMIN_CODE` 中
 - 数据库集合设置为仅云函数可读写
 - `rawPlayerSnapshot` 保存在数据库中用于调试，但不返回给前端
+
+## accountService Actions 说明
+
+### getPlayerFull
+
+返回 Clash API `/players/{tag}` 完整数据，供账号详情页使用。
+
+**入参：**
+```json
+{
+  "action": "getPlayerFull",
+  "playerTag": "#G0UQ9R2UP"  // 可选，不传则使用默认玩家
+}
+```
+
+**返回：**
+```json
+{
+  "ok": true,
+  "data": { /* Clash API 完整玩家数据 */ },
+  "playerTag": "#G0UQ9R2UP",
+  "updatedAt": 1716864000000
+}
+```
+
+**说明：**
+- `getPlayerFull` 返回 Clash API 完整玩家资料，包含英雄、兵种、法术、成就等所有字段
+- `listPlayers` 只返回轻量数据（名称、大本、奖杯、英雄总级等），用于列表展示
+- `bindPlayer` 保存完整 `rawPlayerSnapshot` 到数据库，但返回时仍使用轻量数据
+
+## 合法域名配置
+
+小程序需要加载 Clash API 资源图片，需在微信公众平台配置合法域名：
+
+1. 登录 [微信公众平台](https://mp.weixin.qq.com/)
+2. 进入 **开发** → **开发管理** → **开发设置** → **服务器域名**
+3. 在 **downloadFile 合法域名** 中添加：
+   ```
+   https://api-assets.clashofclans.com
+   ```
+4. 该域名用于加载：
+   - 联赛图标 `league.iconUrls`
+   - 联赛段位图标 `leagueTier.iconUrls`
+   - 部落徽章 `clan.badgeUrls`
+   - 标签图标 `labels.iconUrls`
+
+> 开发阶段可在微信开发者工具中勾选「不校验合法域名」临时跳过。
 
 ## 常见问题
 

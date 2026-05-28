@@ -36,25 +36,25 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页",
+        "text": "账号",
         "iconPath": "images/tab/home.png",
         "selectedIconPath": "images/tab/home-active.png"
       },
       {
         "pagePath": "pages/village/index/index",
-        "text": "村庄",
+        "text": "部落",
         "iconPath": "images/tab/village.png",
         "selectedIconPath": "images/tab/village-active.png"
       },
       {
         "pagePath": "pages/clan/index/index",
-        "text": "部落",
+        "text": "对战",
         "iconPath": "images/tab/clan.png",
         "selectedIconPath": "images/tab/clan-active.png"
       },
       {
         "pagePath": "pages/league/index/index",
-        "text": "联赛",
+        "text": "更多",
         "iconPath": "images/tab/league.png",
         "selectedIconPath": "images/tab/league-active.png"
       },

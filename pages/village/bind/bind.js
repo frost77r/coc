@@ -51,6 +51,7 @@ Page({
           } else {
             wx.showToast({ title: '绑定成功，身份未验证', icon: 'success' });
           }
+          // 保存完整轻量 player 到本地缓存
           wx.setStorageSync('defaultPlayer', player);
         } else {
           const msg = (res.result && res.result.message) || '读取失败';
@@ -68,5 +69,9 @@ Page({
 
   doBind() {
     wx.navigateBack();
+  },
+
+  goFullProfile() {
+    wx.switchTab({ url: '/pages/index/index' });
   }
 });

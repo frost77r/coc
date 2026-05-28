@@ -1,58 +1,243 @@
-<view class="container">
-  <view class="header">
-    <text class="page-title">我的村庄</text>
+<view class="page">
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载部落信息...</text>
   </view>
 
-  <!-- 绑定按钮 -->
-  <view class="card">
-    <button class="btn-primary" bindtap="goBind">绑定新账号</button>
-  </view>
-
-  <!-- 已绑定列表 -->
-  <view class="card" wx:if="{{players.length > 0}}">
-    <text class="card-title">已绑定账号（{{players.length}}）</text>
-    <view class="player-list">
-      <view class="player-item" wx:for="{{players}}" wx:key="_id">
-        <view class="player-item-header">
-          <view class="player-item-avatar">
-            <text class="player-item-avatar-text">{{item.playerName ? item.playerName[0] : '?'}}</text>
-          </view>
-          <view class="player-item-info">
-            <text class="player-item-name">{{item.playerName || '未知'}}</text>
-            <text class="player-item-tag">{{item.playerTag}}</text>
-          </view>
-          <view class="default-badge" wx:if="{{item.isDefault}}">
-            <text class="default-badge-text">默认</text>
-          </view>
-        </view>
-        <view class="player-item-stats">
-          <text class="player-item-stat">TH{{item.townHallLevel}}</text>
-          <text class="player-item-stat">{{item.trophies}} 杯</text>
-          <text class="player-item-stat">英雄 {{item.heroTotalLevel}}</text>
-          <text class="{{item.verified ? 'verified' : 'unverified'}}">
-            {{item.verified ? '已验证' : '未验证'}}
-          </text>
-        </view>
-        <view class="player-item-actions">
-          <button class="btn-sm btn-sm-primary" bindtap="setDefault" data-tag="{{item.playerTag}}" wx:if="{{!item.isDefault}}">设为默认</button>
-          <button class="btn-sm btn-sm-secondary" bindtap="syncPlayer" data-tag="{{item.playerTag}}">同步</button>
-          <button class="btn-sm btn-sm-secondary" bindtap="goDetail" data-tag="{{item.playerTag}}">详情</button>
-          <button class="btn-sm btn-sm-danger" bindtap="removePlayer" data-tag="{{item.playerTag}}" data-name="{{item.playerName}}">删除</button>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 空状态 -->
-  <view class="card empty-card" wx:if="{{loaded && players.length === 0}}">
+  <!-- 无部落引导 -->
+  <view class="empty-wrap" wx:elif="{{!hasClan}}">
     <view class="empty-icon-wrap">
       <text class="empty-icon-text">?</text>
     </view>
-    <text class="empty-text">还未绑定任何账号</text>
-    <text class="empty-desc">输入玩家标签，绑定你的村庄</text>
+    <text class="empty-title">还没有关注部落</text>
+    <text class="empty-desc">绑定或关注一个部落后，可以查看完整的部落信息、成员列表和都城数据。</text>
+    <button class="btn-primary" bindtap="goBindClan" style="margin-top: 32rpx;">绑定/关注部落</button>
   </view>
 
-  <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
+  <!-- 错误 -->
+  <view class="error-wrap" wx:elif="{{error && !clan}}">
+    <view class="error-icon">!</view>
+    <text class="error-text">{{error}}</text>
+    <button class="btn-primary" bindtap="onRefresh" style="margin-top: 24rpx;">重试</button>
   </view>
+
+  <!-- 部落详情 -->
+  <block wx:elif="{{clan}}">
+    <!-- 操作栏 -->
+    <view class="action-bar">
+      <view class="action-btn" bindtap="onRefresh">
+        <text class="action-icon">↻</text>
+        <text class="action-label">刷新</text>
+      </view>
+      <view class="action-btn" bindtap="onSwitchClan">
+        <text class="action-icon">⇄</text>
+        <text class="action-label">切换部落</text>
+      </view>
+      <view class="action-btn" bindtap="goWar">
+        <text class="action-icon">⚔</text>
+        <text class="action-label">查看对战</text>
+      </view>
+    </view>
+
+    <!-- 1. 顶部部落卡 -->
+    <view class="clan-hero-card">
+      <view class="clan-hero-top">
+        <image class="clan-hero-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
+        <view class="clan-hero-info">
+          <text class="clan-hero-name">{{clan.name}}</text>
+          <text class="clan-hero-tag">{{clan.tag}}</text>
+        </view>
+      </view>
+      <view class="clan-hero-stats">
+        <view class="clan-stat">
+          <text class="clan-stat-value">Lv{{clan.clanLevel}}</text>
+          <text class="clan-stat-label">等级</text>
+        </view>
+        <view class="clan-stat-divider"></view>
+        <view class="clan-stat">
+          <text class="clan-stat-value">{{clan.members}}/50</text>
+          <text class="clan-stat-label">成员</text>
+        </view>
+        <view class="clan-stat-divider"></view>
+        <view class="clan-stat">
+          <text class="clan-stat-value">{{clan.clanPoints}}</text>
+          <text class="clan-stat-label">积分</text>
+        </view>
+      </view>
+      <view class="clan-hero-extra">
+        <view class="extra-item" wx:if="{{clan.type}}">
+          <text class="extra-text">{{clan.type === 'open' ? '公开' : clan.type === 'inviteOnly' ? '仅邀请' : '关闭'}}</text>
+        </view>
+        <view class="extra-item" wx:if="{{clan.location && clan.location.name}}">
+          <text class="extra-text">{{clan.location.name}}</text>
+        </view>
+        <view class="extra-item" wx:if="{{clan.warLeague}}">
+          <text class="extra-text">{{clan.warLeague.name}}</text>
+        </view>
+      </view>
+      <text class="clan-desc" wx:if="{{clan.description}}">{{clan.description}}</text>
+    </view>
+
+    <!-- 2. 基础数据 -->
+    <view class="card">
+      <text class="card-title">基础数据</text>
+      <view class="stat-grid">
+        <view class="stat-grid-item">
+          <text class="stat-grid-value">{{clan.clanPoints}}</text>
+          <text class="stat-grid-label">部落积分</text>
+        </view>
+        <view class="stat-grid-item">
+          <text class="stat-grid-value">{{clan.clanBuilderBasePoints}}</text>
+          <text class="stat-grid-label">建筑大师积分</text>
+        </view>
+        <view class="stat-grid-item">
+          <text class="stat-grid-value">{{clan.requiredTrophies}}</text>
+          <text class="stat-grid-label">所需奖杯</text>
+        </view>
+        <view class="stat-grid-item" wx:if="{{clan.requiredTownhallLevel}}">
+          <text class="stat-grid-value">TH{{clan.requiredTownhallLevel}}</text>
+          <text class="stat-grid-label">最低大本</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 3. 战争数据 -->
+    <view class="card">
+      <text class="card-title">战争数据</text>
+      <view class="info-row" wx:if="{{clan.warFrequency}}">
+        <text class="info-label">战争频率</text>
+        <text class="info-value">{{clan.warFrequency}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">胜负平</text>
+        <text class="info-value">{{clan.warWins}}胜 / {{clan.warTies}}平 / {{clan.warLosses}}负</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">连胜</text>
+        <text class="info-value">{{clan.warWinStreak}}</text>
+      </view>
+      <view class="info-row" wx:if="{{clan.warLeague}}">
+        <text class="info-label">联赛段位</text>
+        <text class="info-value">{{clan.warLeague.name}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">战争日志</text>
+        <text class="info-value">{{clan.isWarLogPublic ? '公开' : '未公开'}}</text>
+      </view>
+    </view>
+
+    <!-- 4. 都城数据 -->
+    <view class="card" wx:if="{{clan.clanCapital}}">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseCapital">
+        <text class="card-title">都城数据</text>
+        <text class="collapse-arrow {{collapseCapital ? 'collapsed' : ''}}">▼</text>
+      </view>
+      <view wx:if="{{!collapseCapital}}">
+        <view class="info-row" wx:if="{{clan.clanCapital.capitalHallLevel}}">
+          <text class="info-label">都城大厅</text>
+          <text class="info-value">Lv{{clan.clanCapital.capitalHallLevel}}</text>
+        </view>
+        <view class="info-row" wx:if="{{clan.capitalLeague}}">
+          <text class="info-label">都城联赛</text>
+          <text class="info-value">{{clan.capitalLeague.name}}</text>
+        </view>
+        <!-- 都城区域 -->
+        <block wx:if="{{clan.clanCapital.districts}}">
+          <text class="group-label">都城区域</text>
+          <view class="info-row" wx:for="{{clan.clanCapital.districts}}" wx:key="id">
+            <text class="info-label">{{item.name}}</text>
+            <text class="info-value">Lv{{item.districtHallLevel}}</text>
+          </view>
+        </block>
+        <!-- 都城突袭概览 -->
+        <block wx:if="{{capitalRaids.length > 0}}">
+          <text class="group-label">最近突袭</text>
+          <view class="raid-item" wx:for="{{capitalRaids}}" wx:key="index">
+            <view class="raid-top">
+              <text class="raid-season">第 {{item.state === 'ended' ? '已结束' : item.state}} 期</text>
+              <text class="raid-date">{{item.endTime}}</text>
+            </view>
+            <view class="raid-stats">
+              <text class="raid-stat">进攻 {{item.totalAttacks}}</text>
+              <text class="raid-stat">摧毁 {{item.capitalTotalLoot}}</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 5. 标签 -->
+    <view class="card">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseLabels">
+        <text class="card-title">部落标签</text>
+        <text class="collapse-arrow {{collapseLabels ? 'collapsed' : ''}}">▼</text>
+      </view>
+      <view wx:if="{{!collapseLabels}}">
+        <view class="empty-hint" wx:if="{{!clan.labels || clan.labels.length === 0}}">
+          <text>暂无标签</text>
+        </view>
+        <view class="label-list" wx:else>
+          <view class="label-item" wx:for="{{clan.labels}}" wx:key="id">
+            <image class="label-icon" wx:if="{{item.iconUrls && item.iconUrls.small}}" src="{{item.iconUrls.small}}" mode="aspectFit" />
+            <text class="label-name">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 6. 成员列表 -->
+    <view class="card">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseMembers">
+        <text class="card-title">成员列表 ({{members.length}})</text>
+        <text class="collapse-arrow {{collapseMembers ? 'collapsed' : ''}}">▼</text>
+      </view>
+      <view wx:if="{{!collapseMembers}}">
+        <!-- 搜索 -->
+        <view class="member-search">
+          <input class="search-input" placeholder="搜索成员名字或标签" bindinput="onMemberSearch" value="{{memberSearch}}" />
+        </view>
+        <!-- 排序 -->
+        <view class="sort-bar">
+          <text class="sort-btn {{memberSort === 'trophies' ? 'sort-active' : ''}}" bindtap="onSortChange" data-sort="trophies">奖杯</text>
+          <text class="sort-btn {{memberSort === 'donations' ? 'sort-active' : ''}}" bindtap="onSortChange" data-sort="donations">捐赠</text>
+          <text class="sort-btn {{memberSort === 'role' ? 'sort-active' : ''}}" bindtap="onSortChange" data-sort="role">角色</text>
+        </view>
+        <!-- 成员列表 -->
+        <view class="member-list">
+          <view class="member-item" wx:for="{{members}}" wx:key="tag" wx:if="{{!memberSearch || item.name.toLowerCase().indexOf(memberSearch.toLowerCase()) >= 0 || item.tag.toLowerCase().indexOf(memberSearch.toLowerCase()) >= 0}}">
+            <view class="member-left">
+              <image class="member-league" wx:if="{{item.league && item.league.iconUrls}}" src="{{item.league.iconUrls.small}}" mode="aspectFit" />
+              <view class="member-info">
+                <text class="member-name">{{item.name}}</text>
+                <text class="member-tag">{{item.tag}}</text>
+              </view>
+            </view>
+            <view class="member-right">
+              <text class="member-role">{{item.role === 'leader' ? '首领' : item.role === 'coLeader' ? '副首领' : item.role === 'admin' ? '长老' : '成员'}}</text>
+              <text class="member-trophies">{{item.trophies}} 杯</text>
+              <text class="member-donate">捐 {{item.donations}} / 收 {{item.donationsReceived}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 7. 原始 JSON -->
+    <view class="card">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseRawJson">
+        <text class="card-title">原始 API 数据</text>
+        <text class="collapse-arrow {{collapseRawJson ? 'collapsed' : ''}}">▼</text>
+      </view>
+      <view wx:if="{{!collapseRawJson}}">
+        <button class="btn-secondary" bindtap="onCopyJson" data-type="clan" style="margin-bottom: 12rpx;">复制部落数据</button>
+        <button class="btn-secondary" bindtap="onCopyJson" data-type="members" style="margin-bottom: 12rpx;">复制成员数据</button>
+        <button class="btn-secondary" bindtap="onCopyJson" data-type="capital" style="margin-bottom: 12rpx;">复制都城数据</button>
+      </view>
+    </view>
+
+    <view class="disclaimer">
+      本工具为非官方玩家辅助工具，未获 Supercell 认可。
+    </view>
+  </block>
 </view>
