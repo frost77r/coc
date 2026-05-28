@@ -160,6 +160,7 @@ function normalizePlayerData(player) {
     builderBaseLeagueNameText: translateBuilderBaseLeagueName(player.builderBaseLeague && player.builderBaseLeague.name),
     roleText: formatRole(player.role),
     warPreferenceText: formatWarPreference(player.warPreference),
+    warPreferenceClass: player.warPreference === 'in' ? 'war-in' : 'war-out',
     // 数字格式化
     trophiesText: formatNumber(player.trophies),
     bestTrophiesText: formatNumber(player.bestTrophies),

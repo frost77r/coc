@@ -230,6 +230,7 @@
 
 .profile-clan-info {
   flex: 1;
+  min-width: 0;
 }
 
 .profile-clan-name {
@@ -257,30 +258,44 @@
   color: #F6B73C;
 }
 
-/* 信息 chip 行 */
-.profile-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10rpx;
-  margin-bottom: 20rpx;
-}
-
-.profile-chip {
+/* 参战状态卡片 */
+.profile-war-pref-card {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 6rpx;
-  background: rgba(255, 255, 255, 0.12);
-  padding: 8rpx 16rpx;
-  border-radius: 10rpx;
+  padding: 10rpx 16rpx;
+  border-radius: 16rpx;
+  background: rgba(34, 197, 94, 0.18);
 }
 
-.profile-chip-icon {
-  width: 28rpx;
-  height: 28rpx;
+.profile-war-pref-card.war-in {
+  background: rgba(34, 197, 94, 0.18);
 }
 
-.profile-chip-text {
+.profile-war-pref-card.war-out {
+  background: rgba(249, 115, 22, 0.14);
+}
+
+.profile-war-pref-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #22C55E;
+}
+
+.profile-war-pref-card.war-out .profile-war-pref-dot {
+  background: #F97316;
+}
+
+.profile-war-pref-text {
   font-size: 22rpx;
+  font-weight: 800;
+  color: #22C55E;
+}
+
+.profile-war-pref-card.war-out .profile-war-pref-text {
+  color: #F97316;
 }
 
 /* 操作按钮 */
@@ -428,6 +443,73 @@
   display: block;
   font-size: 20rpx;
   color: #6B7280;
+}
+
+/* ===== 主世界卡片 ===== */
+
+.world-card {
+  padding-bottom: 24rpx;
+}
+
+.world-stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  margin-top: 20rpx;
+}
+
+.world-stat-item {
+  padding: 22rpx;
+  border-radius: 22rpx;
+  background: #F7F8FF;
+  border: 1rpx solid #EEF0FF;
+}
+
+.world-stat-item.primary {
+  background: linear-gradient(135deg, #F2F5FF 0%, #EEF2FF 100%);
+}
+
+.world-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.world-stat-label {
+  font-size: 24rpx;
+  color: #8A94A6;
+  font-weight: 600;
+}
+
+.world-stat-value {
+  font-size: 36rpx;
+  color: #1F2937;
+  font-weight: 900;
+}
+
+.world-league-row {
+  margin-top: 14rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.world-league-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.world-league-name {
+  font-size: 24rpx;
+  color: #4F46E5;
+  font-weight: 800;
+}
+
+.world-stat-desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #9AA3B5;
 }
 
 /* ===== 信息行 ===== */

@@ -19,12 +19,24 @@
 
     <!-- 已开启提示 -->
     <view class="notice-card" wx:if="{{currentEvent}}">
-      <text class="notice-text">当前赛季 {{season}} 已开启联赛，修改后将更新配置</text>
+      <text class="notice-icon">✏️</text>
+      <text class="notice-text">当前赛季已开启联赛，修改后将更新配置</text>
+    </view>
+
+    <!-- 赛季概览卡 -->
+    <view class="setup-hero-card">
+      <view>
+        <text class="setup-hero-label">联赛月份</text>
+        <text class="setup-hero-season">{{season}}</text>
+      </view>
+      <view class="setup-hero-badge">月度联赛</view>
     </view>
 
     <!-- 报名码卡片 -->
     <view class="card join-code-card" wx:if="{{joinCode}}">
-      <text class="card-title">报名入口</text>
+      <view class="section-head">
+        <text class="card-title">报名入口</text>
+      </view>
       <view class="join-code-display">
         <text class="join-code-label">报名码</text>
         <text class="join-code-value">{{joinCode}}</text>
@@ -35,24 +47,18 @@
         <button class="btn-sm-outline" bindtap="copyJoinCodeText">复制到群聊</button>
       </view>
       <view class="join-code-actions" style="margin-top: 12rpx;">
-        <button class="btn-sm-outline btn-regen" bindtap="regenerateJoinCode">重新生成报名码</button>
+        <button class="btn-sm-outline btn-regen" bindtap="regenerateJoinCode">重新生成</button>
       </view>
       <text class="join-code-hint">将报名码或链接发到群内，成员即可报名</text>
-    </view>
-
-    <!-- 赛季 -->
-    <view class="card">
-      <text class="card-title">联赛月份</text>
-      <view class="season-display">{{season}}</view>
     </view>
 
     <!-- 联赛名称 -->
     <view class="card">
       <text class="card-title">联赛名称</text>
       <input
-        class="input-field"
-        placeholder="如：花醉5月联赛"
-        placeholder-style="color: #9AA3B2;"
+        class="form-input"
+        placeholder="输入联赛名称"
+        placeholder-style="color: #B0B7C8;"
         value="{{title}}"
         bindinput="onTitleInput"
         maxlength="30"
@@ -60,9 +66,15 @@
     </view>
 
     <!-- 选择联赛部落 -->
-    <view class="card">
-      <text class="card-title">联赛部落</text>
-      <text class="card-subtitle">选择本次参与联赛的部落</text>
+    <view class="card league-clan-card">
+      <view class="section-head">
+        <view>
+          <text class="card-title">联赛部落</text>
+          <text class="card-subtitle">选择本次参与联赛的部落</text>
+        </view>
+        <text class="selected-count">已选 {{selectedClanTags.length}}</text>
+      </view>
+
       <view class="clan-select-list">
         <view
           class="clan-select-item {{item.selected ? 'selected' : ''}}"
@@ -89,28 +101,27 @@
       </view>
 
       <!-- 手动添加部落 -->
-      <view class="manual-clan-section">
-        <text class="manual-clan-label">手动添加部落</text>
+      <view class="manual-clan-box">
+        <text class="manual-clan-title">添加其他部落</text>
         <view class="manual-clan-row">
-          <input class="input-field manual-clan-input" placeholder="输入部落标签，如 #2Q9000029"
-            placeholder-style="color: #9AA3B2;" value="{{manualClanTag}}"
+          <input class="form-input manual-clan-input" placeholder="输入部落标签"
+            placeholder-style="color: #B0B7C8;" value="{{manualClanTag}}"
             bindinput="onManualClanTagInput" />
-          <button class="btn-sm-primary" bindtap="addManualClan" loading="{{manualClanLoading}}">获取部落</button>
+          <button class="btn-sm-primary" bindtap="addManualClan" loading="{{manualClanLoading}}">获取</button>
         </view>
-        <text class="manual-clan-hint">可手动添加小号占位或临时参赛的部落，系统会读取部落名称和联赛段位</text>
       </view>
     </view>
 
     <!-- 备注信息 -->
     <view class="card">
-      <view class="card-header-row">
+      <view class="section-head">
         <text class="card-title">备注信息</text>
         <text class="link-btn" bindtap="saveAsTemplate">保存为常用</text>
       </view>
       <textarea
-        class="input-field textarea-field"
-        placeholder="填写本期联赛说明、报名要求、奖励规则等"
-        placeholder-style="color: #9AA3B2;"
+        class="form-textarea"
+        placeholder="填写本期联赛说明、报名要求等"
+        placeholder-style="color: #B0B7C8;"
         value="{{description}}"
         bindinput="onDescInput"
         auto-height
@@ -129,29 +140,13 @@
       </view>
     </view>
 
-    <!-- 保存模板弹出 -->
-    <view class="modal-mask" wx:if="{{showTemplatePanel}}" bindtap="cancelTemplatePanel">
-      <view class="modal-body" catchtap="">
-        <text class="modal-title">保存常用备注</text>
-        <input
-          class="input-field"
-          placeholder="备注标题"
-          placeholder-style="color: #9AA3B2;"
-          value="{{templateTitle}}"
-          bindinput="onTemplateTitleInput"
-          maxlength="30"
-        />
-        <view class="modal-btns">
-          <button class="btn-secondary" bindtap="cancelTemplatePanel">取消</button>
-          <button class="btn-primary" bindtap="doSaveTemplate">保存</button>
-        </view>
-      </view>
-    </view>
+    <!-- 底部间距 -->
+    <view style="height: 180rpx;"></view>
 
     <!-- 提交 -->
     <view class="submit-bar">
       <button
-        class="btn-primary btn-submit"
+        class="btn-submit"
         bindtap="submitForm"
         loading="{{submitting}}"
         disabled="{{!canSubmit}}"
@@ -160,4 +155,23 @@
       </button>
     </view>
   </block>
+
+  <!-- 保存模板弹出 -->
+  <view class="modal-mask" wx:if="{{showTemplatePanel}}" bindtap="cancelTemplatePanel">
+    <view class="modal-body" catchtap="">
+      <text class="modal-title">保存常用备注</text>
+      <input
+        class="form-input"
+        placeholder="备注标题"
+        placeholder-style="color: #B0B7C8;"
+        value="{{templateTitle}}"
+        bindinput="onTemplateTitleInput"
+        maxlength="30"
+      />
+      <view class="modal-btns">
+        <button class="btn-modal-cancel" bindtap="cancelTemplatePanel">取消</button>
+        <button class="btn-modal-confirm" bindtap="doSaveTemplate">保存</button>
+      </view>
+    </view>
+  </view>
 </view>

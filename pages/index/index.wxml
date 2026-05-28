@@ -46,30 +46,18 @@
         </view>
       </view>
 
-      <!-- 部落焦点区：徽章 + 部落名 + 等级 + 战争星数 -->
+      <!-- 部落焦点区：徽章 + 部落名 + 等级 + 战争星数 + 参战状态 -->
       <view class="profile-clan-focus" wx:if="{{playerProcessed.clan}}">
         <image class="profile-clan-badge" wx:if="{{playerProcessed.clanBadgeUrl}}" src="{{playerProcessed.clanBadgeUrl}}" mode="aspectFit" />
         <view class="profile-clan-info">
           <text class="profile-clan-name">{{playerProcessed.clan.name}}</text>
           <view class="profile-clan-meta">
             <text class="profile-clan-level">Lv{{playerProcessed.clan.clanLevel}}</text>
-            <text class="profile-clan-stars">★ {{playerProcessed.warStarsText}}</text>
           </view>
         </view>
-      </view>
-
-      <!-- 信息 chip 行 -->
-      <view class="profile-chips">
-        <view class="profile-chip" wx:if="{{playerProcessed.league}}">
-          <image class="profile-chip-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
-          <text class="profile-chip-text">{{playerProcessed.leagueNameText}}</text>
-        </view>
-        <view class="profile-chip" wx:if="{{playerProcessed.leagueTier}}">
-          <image class="profile-chip-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
-          <text class="profile-chip-text">{{playerProcessed.leagueTierNameText}}</text>
-        </view>
-        <view class="profile-chip">
-          <text class="profile-chip-text">{{playerProcessed.warPreferenceText}}</text>
+        <view class="profile-war-pref-card {{playerProcessed.warPreferenceClass}}">
+          <text class="profile-war-pref-dot"></text>
+          <text class="profile-war-pref-text">{{playerProcessed.warPreferenceText}}</text>
         </view>
       </view>
 
@@ -113,41 +101,38 @@
       </view>
     </view>
 
-    <!-- ===== 2. 主村数据卡片 ===== -->
-    <view class="card">
-      <text class="card-title">主村数据</text>
-      <view class="stat-grid">
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.trophiesText}}</text>
-          <text class="stat-grid-label">当前奖杯</text>
+    <!-- ===== 2. 主世界卡片 ===== -->
+    <view class="card world-card">
+      <text class="card-title">主世界</text>
+      <view class="world-stat-list">
+        <view class="world-stat-item primary">
+          <view class="world-stat-top">
+            <text class="world-stat-label">当前奖杯</text>
+            <text class="world-stat-value">{{playerProcessed.trophiesText}}</text>
+          </view>
+          <view class="world-league-row" wx:if="{{playerProcessed.leagueTierNameText}}">
+            <image class="world-league-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
+            <text class="world-league-name">{{playerProcessed.leagueTierNameText}}</text>
+          </view>
         </view>
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.bestTrophiesText}}</text>
-          <text class="stat-grid-label">历史最高</text>
+
+        <view class="world-stat-item">
+          <view class="world-stat-top">
+            <text class="world-stat-label">历史最高</text>
+            <text class="world-stat-value">{{playerProcessed.bestTrophiesText}}</text>
+          </view>
+          <view class="world-league-row" wx:if="{{playerProcessed.leagueNameText}}">
+            <image class="world-league-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
+            <text class="world-league-name">{{playerProcessed.leagueNameText}}</text>
+          </view>
         </view>
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.warStarsText}}</text>
-          <text class="stat-grid-label">战争之星</text>
-        </view>
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.attackWinsText}}</text>
-          <text class="stat-grid-label">进攻胜利</text>
-        </view>
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.defenseWinsText}}</text>
-          <text class="stat-grid-label">防守胜利</text>
-        </view>
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.donationsText}}</text>
-          <text class="stat-grid-label">捐赠数</text>
-        </view>
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.donationsReceivedText}}</text>
-          <text class="stat-grid-label">收到捐赠</text>
-        </view>
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.clanCapitalContributionsText}}</text>
-          <text class="stat-grid-label">都城贡献</text>
+
+        <view class="world-stat-item">
+          <view class="world-stat-top">
+            <text class="world-stat-label">战争之星</text>
+            <text class="world-stat-value">{{playerProcessed.warStarsText}}</text>
+          </view>
+          <text class="world-stat-desc">累计战争星数</text>
         </view>
       </view>
     </view>
