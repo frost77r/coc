@@ -1,5 +1,5 @@
 /* ========================================
-   账号页 - 完整玩家资料展示
+   村庄页 - COC 风格玩家资料面板
    ======================================== */
 
 .page {
@@ -106,175 +106,251 @@
   line-height: 1.6;
 }
 
-/* ===== 英雄卡片内操作按钮 ===== */
+/* ===== 1. 顶部 COC 风格玩家资料面板 ===== */
 
-.hero-btn-row {
-  display: flex;
-  gap: 12rpx;
-  margin-top: 20rpx;
-}
-
-.hero-btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6rpx;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 12rpx;
-  padding: 14rpx 0;
-}
-
-.hero-btn:active {
-  background: rgba(255, 255, 255, 0.35);
-}
-
-.hero-btn-icon {
-  font-size: 28rpx;
-  color: #FFFFFF;
-  font-weight: 700;
-}
-
-.hero-btn-text {
-  font-size: 24rpx;
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-/* ===== 1. 顶部玩家身份卡片 ===== */
-
-.player-hero-card {
+.profile-card {
   margin: 0 32rpx 24rpx;
-  background: linear-gradient(135deg, #5B5FEF 0%, #7B68EE 100%);
-  border-radius: 24rpx;
+  background: linear-gradient(145deg, #2D3250 0%, #3B3F6A 50%, #4A4E7A 100%);
+  border-radius: 28rpx;
   padding: 32rpx;
   color: #FFFFFF;
-  box-shadow: 0 12rpx 32rpx rgba(91, 95, 239, 0.3);
+  box-shadow: 0 16rpx 40rpx rgba(45, 50, 80, 0.35);
 }
 
-.player-hero-top {
+/* 玩家行 */
+.profile-player-row {
   display: flex;
   align-items: center;
   margin-bottom: 24rpx;
 }
 
-.player-league-icon {
-  width: 80rpx;
-  height: 80rpx;
+.profile-avatar {
+  width: 88rpx;
+  height: 88rpx;
   margin-right: 20rpx;
   flex-shrink: 0;
+  border-radius: 12rpx;
 }
 
-.player-hero-info {
-  flex: 1;
-}
-
-.player-name-row {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.player-name {
-  font-size: 36rpx;
-  font-weight: 800;
-}
-
-.verified-badge {
-  font-size: 20rpx;
-  background: rgba(255, 255, 255, 0.25);
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
-}
-
-.player-tag {
-  font-size: 24rpx;
-  opacity: 0.8;
-  margin-top: 4rpx;
-  display: block;
-}
-
-.player-hero-stats {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
+.profile-avatar-fallback {
+  width: 88rpx;
+  height: 88rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+  border-radius: 12rpx;
   background: rgba(255, 255, 255, 0.15);
-  border-radius: 16rpx;
-  padding: 20rpx 0;
-  margin-bottom: 20rpx;
-}
-
-.hero-stat {
-  text-align: center;
-  flex: 1;
-}
-
-.hero-stat-value {
-  display: block;
-  font-size: 30rpx;
-  font-weight: 700;
-}
-
-.hero-stat-label {
-  display: block;
-  font-size: 22rpx;
-  opacity: 0.7;
-  margin-top: 4rpx;
-}
-
-.hero-stat-divider {
-  width: 1rpx;
-  height: 40rpx;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.player-hero-extra {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx;
-  margin-bottom: 16rpx;
-}
-
-.extra-item {
-  display: flex;
-  align-items: center;
-  gap: 6rpx;
-  background: rgba(255, 255, 255, 0.15);
-  padding: 6rpx 14rpx;
-  border-radius: 8rpx;
-}
-
-.extra-icon {
-  width: 28rpx;
-  height: 28rpx;
-}
-
-.extra-clan-badge {
-  font-size: 20rpx;
-  font-weight: 700;
-  background: rgba(255, 255, 255, 0.3);
-  width: 28rpx;
-  height: 28rpx;
-  border-radius: 6rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.extra-text {
+.profile-avatar-text {
+  font-size: 40rpx;
+  font-weight: 800;
+}
+
+.profile-player-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.profile-name {
+  font-size: 34rpx;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-verified {
+  font-size: 18rpx;
+  background: rgba(18, 183, 106, 0.4);
+  color: #6EE7B7;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  flex-shrink: 0;
+}
+
+.profile-tag {
+  display: block;
+  font-size: 22rpx;
+  opacity: 0.65;
+  margin-top: 4rpx;
+}
+
+.profile-role {
+  display: block;
+  font-size: 22rpx;
+  opacity: 0.8;
+  margin-top: 2rpx;
+  color: #A5B4FC;
+}
+
+.profile-rank-area {
+  text-align: center;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.profile-rank-label {
+  display: block;
+  font-size: 18rpx;
+  opacity: 0.6;
+}
+
+.profile-rank-value {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #F6B73C;
+}
+
+/* 部落焦点区 */
+.profile-clan-focus {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.profile-clan-badge {
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.profile-clan-info {
+  flex: 1;
+}
+
+.profile-clan-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.profile-clan-meta {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 6rpx;
+}
+
+.profile-clan-level {
+  font-size: 22rpx;
+  opacity: 0.8;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+.profile-clan-stars {
+  font-size: 22rpx;
+  color: #F6B73C;
+}
+
+/* 信息 chip 行 */
+.profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-bottom: 20rpx;
+}
+
+.profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 8rpx 16rpx;
+  border-radius: 10rpx;
+}
+
+.profile-chip-icon {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.profile-chip-text {
   font-size: 22rpx;
 }
 
-.update-time {
-  display: block;
-  font-size: 20rpx;
-  opacity: 0.6;
-  text-align: right;
+/* 操作按钮 */
+.profile-btn-row {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
 }
 
-/* (已隐藏，保留样式供开发调试) */
+.profile-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12rpx;
+  padding: 14rpx 0;
+}
 
-/* ===== 通用卡片 ===== */
+.profile-btn:active {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.profile-btn-icon {
+  font-size: 28rpx;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.profile-btn-text {
+  font-size: 24rpx;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* 底部数据条 */
+.profile-stats-bar {
+  display: flex;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 14rpx;
+  padding: 16rpx 0;
+}
+
+.profile-stat-item {
+  flex: 1;
+  text-align: center;
+}
+
+.profile-stat-value {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.profile-stat-label {
+  display: block;
+  font-size: 18rpx;
+  opacity: 0.6;
+  margin-top: 2rpx;
+}
+
+.profile-stat-divider {
+  width: 1rpx;
+  height: 36rpx;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ===== 通用卡片（白色工具面板风格） ===== */
 
 .card {
   background: #FFFFFF;
@@ -627,23 +703,6 @@
   padding: 24rpx;
   color: #8A94A6;
   font-size: 26rpx;
-}
-
-/* ===== 原始 JSON ===== */
-
-.json-scroll {
-  max-height: 600rpx;
-  background: #F7F8FC;
-  border-radius: 12rpx;
-  padding: 16rpx;
-}
-
-.json-text {
-  font-size: 22rpx;
-  color: #1F2430;
-  font-family: 'Menlo', 'Consolas', monospace;
-  line-height: 1.5;
-  word-break: break-all;
 }
 
 /* ===== 免责声明 ===== */

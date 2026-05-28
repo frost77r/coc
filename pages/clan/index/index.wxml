@@ -7,6 +7,9 @@
     <view class="tab-item {{activeTab === 'league' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="league">
       <text class="tab-text">部落联赛</text>
     </view>
+    <view class="tab-btn" bindtap="onSwitchClan">
+      <text class="tab-btn-text">切换</text>
+    </view>
     <view class="tab-btn" bindtap="onRefresh">
       <text class="tab-btn-text">刷新</text>
     </view>
@@ -39,6 +42,7 @@
           <text class="war-state-text">{{warDisplay.stateText}}</text>
         </view>
         <text class="war-team-size">{{warDisplay.teamSize}}v{{warDisplay.teamSize}}</text>
+        <text class="war-league-name" wx:if="{{warLeagueNameText}}">{{warLeagueNameText}}</text>
         <text class="war-time" wx:if="{{warDisplay.startTimeText}}">开始: {{warDisplay.startTimeText}}</text>
         <text class="war-time" wx:if="{{warDisplay.endTimeText}}">结束: {{warDisplay.endTimeText}}</text>
       </view>
@@ -181,6 +185,8 @@
     <!-- 无数据 -->
     <view class="empty-card" wx:elif="{{!leagueGroup}}">
       <text class="empty-text">当前没有进行中的部落联赛</text>
+      <text class="empty-hint">可以先完成报名和阵容准备</text>
+      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重新获取</button>
     </view>
 
     <!-- 有联赛数据 -->

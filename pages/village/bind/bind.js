@@ -53,6 +53,10 @@ Page({
           }
           // 保存完整轻量 player 到本地缓存
           wx.setStorageSync('defaultPlayer', player);
+          // 通知村庄页和对战页刷新
+          const app = getApp();
+          app.globalData.needReloadVillage = true;
+          app.globalData.needReloadWar = true;
         } else {
           const msg = (res.result && res.result.message) || '读取失败';
           wx.showToast({ title: msg, icon: 'none' });

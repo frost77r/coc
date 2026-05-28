@@ -7,6 +7,7 @@ Page({
   data: {
     // 用户资料
     loading: true,
+    loadedOnce: false,
     profile: null,
     openidMasked: '',
     avatarUrl: '',
@@ -24,6 +25,7 @@ Page({
   },
 
   onShow() {
+    if (this.data.loadedOnce) return;
     this.loadProfile();
     this.loadStats();
     this.loadDefaultPlayer();
@@ -41,7 +43,8 @@ Page({
         profile,
         avatarUrl: profile.avatarUrl || '',
         nickName: profile.nickName || '',
-        loading: false
+        loading: false,
+        loadedOnce: true
       });
       wx.setStorageSync(USER_PROFILE, profile);
     } else {
@@ -60,11 +63,11 @@ Page({
             });
             wx.setStorageSync(USER_PROFILE, profile);
           } else {
-            this.setData({ loading: false });
+            this.setData({ loading: false, loadedOnce: true });
           }
         },
         fail: () => {
-          this.setData({ loading: false });
+          this.setData({ loading: false, loadedOnce: true });
         }
       });
     }

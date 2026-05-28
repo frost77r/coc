@@ -130,6 +130,9 @@ function normalizePlayerData(player) {
     }
   });
 
+  // 排名（API 不返回排名，显示"暂无"）
+  const rankText = player.rank ? formatNumber(player.rank) : '暂无';
+
   return {
     ...player,
     heroTotalLevel,
@@ -149,7 +152,7 @@ function normalizePlayerData(player) {
     clanBadgeUrl: getClanBadgeUrl(player.clan),
     // 普通联赛图标（用于 chip）
     leagueIconUrl: getLeagueIcon(player),
-    // 赛季段位图标（用于 chip）
+    // 赛季段位图标（用于 chip 和头像区）
     leagueTierIconUrl: getLeagueTierIcon(player),
     // 联赛名中文
     leagueNameText: translateLeagueName(player.league && player.league.name),
@@ -165,7 +168,8 @@ function normalizePlayerData(player) {
     donationsReceivedText: formatNumber(player.donationsReceived),
     clanCapitalContributionsText: formatNumber(player.clanCapitalContributions),
     attackWinsText: formatNumber(player.attackWins),
-    defenseWinsText: formatNumber(player.defenseWins)
+    defenseWinsText: formatNumber(player.defenseWins),
+    rankText
   };
 }
 
@@ -186,10 +190,6 @@ Page({
     // 完整玩家数据
     playerFull: null,
     playerProcessed: null,
-    updatedAt: '',
-    cacheAgeText: '',
-    dataSource: '',
-    cacheExpired: false,
 
     // 折叠状态
     collapseHeroes: false,
@@ -199,7 +199,6 @@ Page({
     collapseAchievements: true,
     collapseLabels: true,
     collapsePlayerHouse: true,
-    collapseRawJson: true,
     collapseBuilderBase: true,
 
     // 成就筛选
@@ -270,11 +269,7 @@ Page({
           error: null,
           playerFull: cached.data,
           playerProcessed: processed,
-          loadedOnce: true,
-          updatedAt: cache.formatCacheTime(cached.savedAt),
-          cacheAgeText: cache.formatAge(cached.ageMs),
-          dataSource: 'cache',
-          cacheExpired: false
+          loadedOnce: true
         });
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
         if (listPlayer) {
@@ -300,11 +295,7 @@ Page({
               error: null,
               playerFull: cached.data,
               playerProcessed: processed,
-              loadedOnce: true,
-              updatedAt: cache.formatCacheTime(cached.savedAt),
-              cacheAgeText: cache.formatAge(cached.ageMs),
-              dataSource: 'stale-cache',
-              cacheExpired: true
+              loadedOnce: true
             });
           } else {
             this.setData({ loading: false, error: msg });
@@ -322,11 +313,7 @@ Page({
           error: null,
           playerFull: player,
           playerProcessed: processed,
-          loadedOnce: true,
-          updatedAt: cache.formatCacheTime(Date.now()),
-          cacheAgeText: '刚刚',
-          dataSource: 'network',
-          cacheExpired: false
+          loadedOnce: true
         });
 
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
@@ -344,11 +331,7 @@ Page({
             error: null,
             playerFull: cached.data,
             playerProcessed: processed,
-            loadedOnce: true,
-            updatedAt: cache.formatCacheTime(cached.savedAt),
-            cacheAgeText: cache.formatAge(cached.ageMs),
-            dataSource: 'stale-cache',
-            cacheExpired: true
+            loadedOnce: true
           });
         } else {
           this.setData({ loading: false, error: '网络请求失败，请重试' });
@@ -417,13 +400,13 @@ Page({
     });
   },
 
-  // 去绑定
-  goBindVillage() {
+  // 新增账号
+  onAddAccount() {
     wx.navigateTo({ url: '/pages/village/bind/bind' });
   },
 
-  // 新增账号
-  onAddAccount() {
+  // 去绑定
+  goBindVillage() {
     wx.navigateTo({ url: '/pages/village/bind/bind' });
   },
 
@@ -446,7 +429,7 @@ Page({
   // 分享
   onShareAppMessage() {
     return {
-      title: 'COC万能助手 - 我的账号',
+      title: 'COC万能助手 - 我的村庄',
       path: '/pages/index/index'
     };
   }

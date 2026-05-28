@@ -44,6 +44,7 @@
 .war-state-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 6rpx 20rpx; border-radius: 8rpx; margin-bottom: 12rpx; }
 .war-state-text { font-size: 26rpx; font-weight: 700; }
 .war-team-size { display: block; font-size: 36rpx; font-weight: 800; margin-bottom: 8rpx; }
+.war-league-name { display: block; font-size: 22rpx; opacity: 0.8; margin-bottom: 6rpx; background: rgba(255,255,255,0.15); padding: 2rpx 12rpx; border-radius: 6rpx; }
 .war-time { display: block; font-size: 22rpx; opacity: 0.7; }
 
 /* 对阵 */

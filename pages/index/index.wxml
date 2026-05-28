@@ -22,74 +22,93 @@
     <button class="btn-primary" bindtap="goBindVillage" style="margin-top: 32rpx;">绑定玩家账号</button>
   </view>
 
-  <!-- 已绑定：账号页 -->
+  <!-- 已绑定：COC 风格资料面板 -->
   <block wx:elif="{{playerProcessed}}">
-    <!-- ===== 1. 顶部玩家身份卡片 ===== -->
-    <view class="player-hero-card">
-      <view class="player-hero-top">
-        <image class="player-league-icon" wx:if="{{playerProcessed.avatarIconUrl}}" src="{{playerProcessed.avatarIconUrl}}" mode="aspectFit" />
-        <view class="player-hero-info">
-          <view class="player-name-row">
-            <text class="player-name">{{playerProcessed.name}}</text>
-            <text class="verified-badge" wx:if="{{playerProcessed.verified}}">已验证</text>
+    <!-- ===== 1. 顶部 COC 风格玩家资料面板 ===== -->
+    <view class="profile-card">
+      <!-- 玩家行：段位图标 + 名字标签 + 段位名 + 排名 -->
+      <view class="profile-player-row">
+        <image class="profile-avatar" wx:if="{{playerProcessed.avatarIconUrl}}" src="{{playerProcessed.avatarIconUrl}}" mode="aspectFit" />
+        <view class="profile-avatar-fallback" wx:else>
+          <text class="profile-avatar-text">{{playerProcessed.name ? playerProcessed.name[0] : '?'}}</text>
+        </view>
+        <view class="profile-player-info">
+          <view class="profile-name-row">
+            <text class="profile-name">{{playerProcessed.name}}</text>
+            <text class="profile-verified" wx:if="{{playerProcessed.verified}}">已验证</text>
           </view>
-          <text class="player-tag">{{playerProcessed.tag}}</text>
+          <text class="profile-tag">{{playerProcessed.tag}}</text>
+          <text class="profile-role">{{playerProcessed.roleText}}</text>
+        </view>
+        <view class="profile-rank-area">
+          <text class="profile-rank-label">排名</text>
+          <text class="profile-rank-value">{{playerProcessed.rankText}}</text>
         </view>
       </view>
-      <view class="player-hero-stats">
-        <view class="hero-stat">
-          <text class="hero-stat-value">TH{{playerProcessed.townHallLevel}}</text>
-          <text class="hero-stat-label">大本营</text>
-        </view>
-        <view class="hero-stat-divider"></view>
-        <view class="hero-stat">
-          <text class="hero-stat-value">Lv{{playerProcessed.expLevel}}</text>
-          <text class="hero-stat-label">经验</text>
-        </view>
-        <view class="hero-stat-divider"></view>
-        <view class="hero-stat">
-          <text class="hero-stat-value">{{playerProcessed.trophiesText}}</text>
-          <text class="hero-stat-label">奖杯</text>
-        </view>
-        <view class="hero-stat-divider"></view>
-        <view class="hero-stat">
-          <text class="hero-stat-value">{{playerProcessed.heroTotalLevel}}</text>
-          <text class="hero-stat-label">英雄总级</text>
+
+      <!-- 部落焦点区：徽章 + 部落名 + 等级 + 战争星数 -->
+      <view class="profile-clan-focus" wx:if="{{playerProcessed.clan}}">
+        <image class="profile-clan-badge" wx:if="{{playerProcessed.clanBadgeUrl}}" src="{{playerProcessed.clanBadgeUrl}}" mode="aspectFit" />
+        <view class="profile-clan-info">
+          <text class="profile-clan-name">{{playerProcessed.clan.name}}</text>
+          <view class="profile-clan-meta">
+            <text class="profile-clan-level">Lv{{playerProcessed.clan.clanLevel}}</text>
+            <text class="profile-clan-stars">★ {{playerProcessed.warStarsText}}</text>
+          </view>
         </view>
       </view>
-      <view class="player-hero-extra">
-        <view class="extra-item" wx:if="{{playerProcessed.league}}">
-          <image class="extra-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
-          <text class="extra-text">{{playerProcessed.leagueNameText}}</text>
+
+      <!-- 信息 chip 行 -->
+      <view class="profile-chips">
+        <view class="profile-chip" wx:if="{{playerProcessed.league}}">
+          <image class="profile-chip-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
+          <text class="profile-chip-text">{{playerProcessed.leagueNameText}}</text>
         </view>
-        <view class="extra-item" wx:if="{{playerProcessed.leagueTier}}">
-          <image class="extra-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
-          <text class="extra-text">{{playerProcessed.leagueTierNameText}}</text>
+        <view class="profile-chip" wx:if="{{playerProcessed.leagueTier}}">
+          <image class="profile-chip-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
+          <text class="profile-chip-text">{{playerProcessed.leagueTierNameText}}</text>
         </view>
-        <view class="extra-item" wx:if="{{playerProcessed.clan}}">
-          <text class="extra-clan-badge">部</text>
-          <text class="extra-text">{{playerProcessed.clan.name}}</text>
-        </view>
-        <view class="extra-item">
-          <text class="extra-text">{{playerProcessed.roleText}}</text>
-        </view>
-        <view class="extra-item">
-          <text class="extra-text">{{playerProcessed.warPreferenceText}}</text>
+        <view class="profile-chip">
+          <text class="profile-chip-text">{{playerProcessed.warPreferenceText}}</text>
         </view>
       </view>
+
       <!-- 操作按钮 -->
-      <view class="hero-btn-row">
-        <view class="hero-btn" bindtap="onRefresh">
-          <text class="hero-btn-icon">↻</text>
-          <text class="hero-btn-text">刷新</text>
+      <view class="profile-btn-row">
+        <view class="profile-btn" bindtap="onRefresh">
+          <text class="profile-btn-icon">↻</text>
+          <text class="profile-btn-text">刷新</text>
         </view>
-        <view class="hero-btn" bindtap="onSwitchAccount">
-          <text class="hero-btn-icon">⇄</text>
-          <text class="hero-btn-text">切换账号</text>
+        <view class="profile-btn" bindtap="onSwitchAccount">
+          <text class="profile-btn-icon">⇄</text>
+          <text class="profile-btn-text">切换</text>
         </view>
-        <view class="hero-btn" bindtap="onAddAccount">
-          <text class="hero-btn-icon">+</text>
-          <text class="hero-btn-text">新增账号</text>
+        <view class="profile-btn" bindtap="onAddAccount">
+          <text class="profile-btn-icon">+</text>
+          <text class="profile-btn-text">新增</text>
+        </view>
+      </view>
+
+      <!-- 底部数据条 -->
+      <view class="profile-stats-bar">
+        <view class="profile-stat-item">
+          <text class="profile-stat-value">{{playerProcessed.donationsText}}</text>
+          <text class="profile-stat-label">捐兵</text>
+        </view>
+        <view class="profile-stat-divider"></view>
+        <view class="profile-stat-item">
+          <text class="profile-stat-value">{{playerProcessed.donationsReceivedText}}</text>
+          <text class="profile-stat-label">收兵</text>
+        </view>
+        <view class="profile-stat-divider"></view>
+        <view class="profile-stat-item">
+          <text class="profile-stat-value">{{playerProcessed.attackWinsText}}</text>
+          <text class="profile-stat-label">进攻胜利</text>
+        </view>
+        <view class="profile-stat-divider"></view>
+        <view class="profile-stat-item">
+          <text class="profile-stat-value">{{playerProcessed.defenseWinsText}}</text>
+          <text class="profile-stat-label">防守胜利</text>
         </view>
       </view>
     </view>
@@ -211,7 +230,6 @@
         </view>
       </view>
       <view wx:if="{{!collapseHeroes}}">
-        <!-- Home 英雄 -->
         <text class="group-label" wx:if="{{playerProcessed.heroesByVillage.home.length > 0}}">主村英雄</text>
         <view class="hero-item" wx:for="{{playerProcessed.heroesByVillage.home}}" wx:key="name">
           <view class="hero-item-left">
@@ -224,7 +242,6 @@
             <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
           </view>
         </view>
-        <!-- Builder Base 英雄 -->
         <block wx:if="{{playerProcessed.heroesByVillage.builderBase.length > 0}}">
           <view class="section-divider" wx:if="{{playerProcessed.heroesByVillage.home.length > 0}}"></view>
           <text class="group-label">建筑大师英雄</text>
@@ -273,7 +290,6 @@
         </view>
       </view>
       <view wx:if="{{!collapseTroops}}">
-        <!-- Home 兵种 -->
         <text class="group-label" wx:if="{{playerProcessed.troopsByVillage.home.length > 0}}">主村兵种</text>
         <view class="hero-item" wx:for="{{playerProcessed.troopsByVillage.home}}" wx:key="name">
           <view class="hero-item-left">
@@ -286,7 +302,6 @@
             <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
           </view>
         </view>
-        <!-- Builder Base 兵种 -->
         <block wx:if="{{playerProcessed.troopsByVillage.builderBase.length > 0}}">
           <view class="section-divider" wx:if="{{playerProcessed.troopsByVillage.home.length > 0}}"></view>
           <text class="group-label">建筑大师兵种</text>
@@ -352,7 +367,6 @@
         <view class="achievement-filter" bindtap="toggleIncompleteOnly">
           <text class="filter-text {{showIncompleteOnly ? 'filter-active' : ''}}">只看未完成</text>
         </view>
-        <!-- Home 成就 -->
         <block wx:for="{{playerProcessed.achievementsByVillage.home}}" wx:key="name">
           <view class="achievement-item" wx:if="{{!showIncompleteOnly || item.stars < 3}}">
             <view class="achievement-top">
@@ -368,7 +382,6 @@
             </view>
           </view>
         </block>
-        <!-- Builder Base 成就 -->
         <block wx:if="{{playerProcessed.achievementsByVillage.builderBase.length > 0}}">
           <view class="section-divider"></view>
           <text class="group-label">建筑大师成就</text>
@@ -424,7 +437,7 @@
       </view>
     </view>
 
-    <!-- ===== 原始数据 JSON 折叠区（开发调试用，暂不展示） ===== -->
+    <!-- 开发调试用：原始 API JSON 展示，暂不对用户开放 -->
     <!--
     <view class="card">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapseRawJson">

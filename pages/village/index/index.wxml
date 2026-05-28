@@ -57,7 +57,7 @@
           <text class="extra-text">{{clan.location.name}}</text>
         </view>
         <view class="extra-item" wx:if="{{clan.warLeague}}">
-          <text class="extra-text">{{clan.warLeague.name}}</text>
+          <text class="extra-text">{{clan.warLeagueNameText}}</text>
         </view>
       </view>
       <text class="clan-desc" wx:if="{{clan.description}}">{{clan.description}}</text>
@@ -118,7 +118,7 @@
       </view>
       <view class="info-row" wx:if="{{clan.warLeague}}">
         <text class="info-label">联赛段位</text>
-        <text class="info-value">{{clan.warLeague.name}}</text>
+        <text class="info-value">{{clan.warLeagueNameText}}</text>
       </view>
       <view class="info-row">
         <text class="info-label">战争日志</text>
@@ -206,14 +206,14 @@
         <view class="member-list">
           <view class="member-item" wx:for="{{members}}" wx:key="tag" wx:if="{{!memberSearch || item.name.toLowerCase().indexOf(memberSearch.toLowerCase()) >= 0 || item.tag.toLowerCase().indexOf(memberSearch.toLowerCase()) >= 0}}">
             <view class="member-left">
-              <image class="member-league" wx:if="{{item.league && item.league.iconUrls}}" src="{{item.league.iconUrls.small}}" mode="aspectFit" />
+              <image class="member-league" wx:if="{{item.avatarIconUrl}}" src="{{item.avatarIconUrl}}" mode="aspectFit" />
               <view class="member-info">
                 <text class="member-name">{{item.name}}</text>
                 <text class="member-tag">{{item.tag}}</text>
               </view>
             </view>
             <view class="member-right">
-              <text class="member-role">{{item.role === 'leader' ? '首领' : item.role === 'coLeader' ? '副首领' : item.role === 'admin' ? '长老' : '成员'}}</text>
+              <text class="member-role">{{item.roleText}}</text>
               <text class="member-trophies">{{item.trophies}} 杯</text>
               <text class="member-donate">捐 {{item.donations}} / 收 {{item.donationsReceived}}</text>
             </view>

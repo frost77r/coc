@@ -1,18 +1,20 @@
 // utils
 const { formatWarState, formatWarResult, formatCocTime, getClanBadgeUrl, formatRole } = require('../../../utils/cocFormat');
-const { SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
+const { DEFAULT_CLAN, SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
 const cache = require('../../../utils/cache');
-const { formatApiReason, formatLeagueGroupState, formatNumber, formatPercent } = require('../../../utils/cocI18n');
+const { formatApiReason, formatLeagueGroupState, formatNumber, formatPercent, translateWarLeagueName } = require('../../../utils/cocI18n');
 
 Page({
   data: {
     // 当前 tab
     activeTab: 'war', // war | league
+    loadedOnce: false,
 
     // 部落
     clanTag: '',
     clanName: '',
     clanBadgeUrl: '',
+    warLeagueNameText: '',
 
     // 部落战
     warLoading: false,
@@ -53,6 +55,16 @@ Page({
   },
 
   onShow() {
+    const app = getApp();
+    if (app.globalData.needReloadWar) {
+      app.globalData.needReloadWar = false;
+      this.setData({ loadedOnce: false });
+      this.detectClan();
+      return;
+    }
+    if (this.data.loadedOnce && this.data.clanTag) {
+      return;
+    }
     this.detectClan();
   },
 
@@ -76,11 +88,11 @@ Page({
             this.setData({ clanTag });
             this.loadWarData();
           } else {
-            this.setData({ warLoading: false, leagueLoading: false, warError: '请先在部落页绑定部落', leagueError: '请先在部落页绑定部落' });
+            this.setData({ warLoading: false, leagueLoading: false, warError: '请先在部落页绑定部落', leagueError: '请先在部落页绑定部落', loadedOnce: true });
           }
         },
         fail: () => {
-          this.setData({ warLoading: false, leagueLoading: false, warError: '网络请求失败，请稍后重试', leagueError: '网络请求失败，请稍后重试' });
+          this.setData({ warLoading: false, leagueLoading: false, warError: '网络请求失败，请稍后重试', leagueError: '网络请求失败，请稍后重试', loadedOnce: true });
         }
       });
       return;
@@ -111,7 +123,80 @@ Page({
 
   // 切换部落
   onSwitchClan() {
-    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+    const currentTag = this.data.clanTag;
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'listClans' },
+      success: (res) => {
+        if (!res.result || !res.result.ok) {
+          wx.showToast({ title: '获取部落列表失败', icon: 'none' });
+          return;
+        }
+        const clans = res.result.clans || [];
+        const candidates = clans.filter(c => c.clanTag !== currentTag);
+        if (!candidates.length) {
+          wx.showToast({ title: '当前暂无可切换部落', icon: 'none' });
+          return;
+        }
+        wx.showActionSheet({
+          itemList: candidates.map(c => {
+            const name = c.clanName || '未命名部落';
+            const tag = c.clanTag || '';
+            const level = c.clanLevel ? ' · Lv' + c.clanLevel : '';
+            return name + ' ' + tag + level;
+          }),
+          success: (sheetRes) => {
+            const selected = candidates[sheetRes.tapIndex];
+            this._setDefaultClan(selected);
+          }
+        });
+      },
+      fail: () => {
+        wx.showToast({ title: '获取部落列表失败', icon: 'none' });
+      }
+    });
+  },
+
+  _setDefaultClan(clan) {
+    const clanTag = clan.clanTag || clan.tag;
+    wx.showLoading({ title: '切换中...' });
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'setDefaultClan', clanTag },
+      success: (res) => {
+        wx.hideLoading();
+        if (!res.result || !res.result.ok) {
+          wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
+          return;
+        }
+        const app = getApp();
+        app.globalData.needReloadClan = true;
+        wx.setStorageSync(SELECTED_CLAN_TAG, clanTag);
+        wx.setStorageSync(DEFAULT_CLAN, { clanTag: clan.clanTag, clanName: clan.clanName });
+        this.setData({
+          clanTag,
+          clanName: clan.clanName || '',
+          loadedOnce: false,
+          currentWar: null,
+          warStats: null,
+          warDisplay: null,
+          warLog: [],
+          leagueGroup: null,
+          leagueDisplay: null,
+          leagueRounds: [],
+          warLoading: true,
+          leagueLoading: false,
+          warError: '',
+          leagueError: ''
+        });
+        this.loadWarData();
+        wx.showToast({ title: '已切换部落', icon: 'success' });
+      },
+      fail: () => {
+        wx.hideLoading();
+        wx.showToast({ title: '切换失败，请重试', icon: 'none' });
+      }
+    });
   },
 
   // ===== 部落战模块 =====
@@ -198,7 +283,8 @@ Page({
         const war = warCached.data;
         const warStats = this.calcWarStats(war);
         const warDisplay = this.normalizeWarData(war);
-        this.setData({ currentWar: war, warStats, warDisplay, warLoading: false });
+        const warLeagueNameText = (war.clan && war.clan.warLeague) ? translateWarLeagueName(war.clan.warLeague.name) : '';
+        this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText });
         this._loadWarLog(clanTag, forceRefresh);
         return;
       }
@@ -218,15 +304,16 @@ Page({
           const warStats = this.calcWarStats(war);
           const warDisplay = this.normalizeWarData(war);
           cache.setCache(cacheKey, war);
-          this.setData({ currentWar: war, warStats, warDisplay, warLoading: false });
+          const warLeagueNameText = (war.clan && war.clan.warLeague) ? translateWarLeagueName(war.clan.warLeague.name) : '';
+          this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText });
         } else {
           const reason = res.result && res.result.reason;
           const msg = formatApiReason(reason) || (res.result && res.result.message) || '获取部落战失败';
-          this.setData({ warError: msg, warLoading: false });
+          this.setData({ warError: msg, warLoading: false, loadedOnce: true });
         }
       },
       fail: () => {
-        this.setData({ warError: '网络请求失败，请稍后重试', warLoading: false });
+        this.setData({ warError: '网络请求失败，请稍后重试', warLoading: false, loadedOnce: true });
       }
     });
   },

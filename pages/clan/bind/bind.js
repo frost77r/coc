@@ -69,6 +69,10 @@ Page({
             wx.setStorageSync('defaultClan', { clanTag: clanData.clanTag, clanName: clanData.clanName });
           }
           wx.showToast({ title: type === 'manage' ? '绑定成功' : '已关注', icon: 'success' });
+          // 通知部落页和对战页刷新
+          const app = getApp();
+          app.globalData.needReloadClan = true;
+          app.globalData.needReloadWar = true;
           setTimeout(() => { wx.switchTab({ url: '/pages/village/index/index' }); }, 1200);
         } else {
           const msg = (res.result && res.result.message) || '操作失败';
