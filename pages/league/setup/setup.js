@@ -18,7 +18,11 @@ function formatWarLeagueName(name) {
     'Master League I': '大师联赛 I',
     'Champion League III': '冠军联赛 III',
     'Champion League II': '冠军联赛 II',
-    'Champion League I': '冠军联赛 I'
+    'Champion League I': '冠军联赛 I',
+    'Titan League III': '泰坦联赛 III',
+    'Titan League II': '泰坦联赛 II',
+    'Titan League I': '泰坦联赛 I',
+    'Legend League': '传奇联赛'
   };
   return map[name] || name || '';
 }

@@ -160,12 +160,8 @@
       </view>
     </view>
 
-    <!-- 底部间距 -->
-    <view style="height: 180rpx;"></view>
-
-    <!-- 底部操作栏 -->
-    <view class="setup-bottom-bar">
-      <text class="setup-bottom-hint {{canSubmit ? 'ready' : ''}}">{{submitHintText}}</text>
+    <!-- 操作按钮 -->
+    <view class="setup-action-card">
       <view class="setup-bottom-actions {{currentEvent ? 'two-actions' : ''}}">
         <button
           wx:if="{{currentEvent}}"

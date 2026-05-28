@@ -430,34 +430,50 @@
   gap: 16rpx;
 }
 
-.deadline-picker {
+.deadline-row picker {
   flex: 1;
-  padding: 18rpx 20rpx;
+  min-width: 0;
+}
+
+.deadline-picker {
+  height: 96rpx;
+  padding: 0 22rpx;
+  border-radius: 22rpx;
   background: #F8FAFF;
   border: 1rpx solid #E7EAF3;
-  border-radius: 18rpx;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
 }
 
 .deadline-label {
-  display: block;
-  font-size: 22rpx;
-  color: #9AA3B5;
-  margin-bottom: 8rpx;
-  font-weight: 600;
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: #8A94A6;
+  font-weight: 700;
+  margin-right: 12rpx;
 }
 
 .deadline-value {
-  display: block;
-  font-size: 30rpx;
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 28rpx;
   color: #1F2937;
-  font-weight: 800;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .deadline-placeholder {
-  display: block;
-  font-size: 28rpx;
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 26rpx;
   color: #B0B7C8;
+  font-weight: 700;
 }
 
 /* ===== 常用备注 ===== */
@@ -548,11 +564,16 @@
 .modal-btns button {
   flex: 1;
   height: 80rpx;
-  line-height: 80rpx;
+  line-height: normal;
+  padding: 0;
   border-radius: 18rpx;
   font-size: 28rpx;
   font-weight: 700;
   border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
 .modal-btns button::after {
@@ -560,7 +581,7 @@
 }
 
 .btn-modal-cancel {
-  background: #F0F1F5;
+  background: #EEF0F5;
   color: #6B7280;
 }
 
@@ -569,30 +590,11 @@
   color: #FFFFFF;
 }
 
-/* ===== 底部操作栏 ===== */
+/* ===== 底部操作按钮 ===== */
 
-.setup-bottom-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 30;
-  padding: 18rpx 30rpx calc(20rpx + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, rgba(245,246,250,0) 0%, rgba(245,246,250,0.94) 34%, #F5F6FA 100%);
-  backdrop-filter: blur(24rpx);
-}
-
-.setup-bottom-hint {
-  display: block;
-  margin-bottom: 12rpx;
-  text-align: center;
-  font-size: 22rpx;
-  color: #9AA3B5;
-}
-
-.setup-bottom-hint.ready {
-  color: #6366F1;
-  font-weight: 700;
+.setup-action-card {
+  margin: 24rpx 24rpx 0;
+  padding-bottom: calc(96rpx + env(safe-area-inset-bottom));
 }
 
 .setup-bottom-actions {
@@ -600,23 +602,30 @@
   align-items: center;
   justify-content: center;
   gap: 18rpx;
+  width: 100%;
 }
 
 .btn-primary-save,
 .btn-secondary-danger {
-  height: 86rpx;
-  line-height: 86rpx;
+  height: 88rpx;
+  line-height: normal;
   border-radius: 24rpx;
   font-size: 29rpx;
   font-weight: 900;
   border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .btn-primary-save {
-  width: 420rpx;
+  width: 520rpx;
+  max-width: 100%;
   color: #FFFFFF;
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  box-shadow: 0 14rpx 30rpx rgba(99,102,241,0.28);
+  box-shadow: 0 14rpx 30rpx rgba(99,102,241,0.24);
 }
 
 .setup-bottom-actions.two-actions .btn-primary-save {
