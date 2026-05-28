@@ -1,6 +1,6 @@
 <view class="container">
   <view class="header">
-    <text class="page-title">CWL 联赛报名</text>
+    <text class="page-title">部落联赛报名</text>
   </view>
 
   <!-- 赛事选择 -->

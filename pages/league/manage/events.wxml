@@ -42,7 +42,7 @@
   <view class="card" wx:if="{{!loading && events.length === 0}}">
     <view class="empty-hint">
       <text>还没有创建过赛事</text>
-      <text class="empty-sub">点击上方按钮创建第一个 CWL 赛事</text>
+      <text class="empty-sub">点击上方按钮创建第一个部落联赛赛事</text>
     </view>
   </view>
 

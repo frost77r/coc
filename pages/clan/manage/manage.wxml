@@ -12,10 +12,10 @@
     <view class="manage-list">
       <view class="manage-item" bindtap="goLeagueSignup">
         <view class="manage-item-icon manage-icon-purple">
-          <text class="manage-item-icon-text">CWL</text>
+          <text class="manage-item-icon-text">联赛</text>
         </view>
         <view class="manage-item-info">
-          <text class="manage-item-name">CWL 联赛报名</text>
+          <text class="manage-item-name">部落联赛报名</text>
           <text class="manage-item-desc">收集成员报名，生成 15/30 人名单</text>
         </view>
         <text class="guide-arrow">></text>
@@ -46,7 +46,7 @@
         </view>
         <view class="manage-item-info">
           <text class="manage-item-name">赛事管理</text>
-          <text class="manage-item-desc">创建和管理 CWL 赛事</text>
+          <text class="manage-item-desc">创建和管理部落联赛赛事</text>
         </view>
         <text class="guide-arrow">></text>
       </view>

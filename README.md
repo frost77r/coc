@@ -17,22 +17,22 @@
 
 | Tab | 页面路径 | 功能说明 |
 |-----|----------|----------|
-| 账号 | `pages/index/index` | 展示默认玩家完整 Clash API 资料（账号页） |
+| 村庄 | `pages/index/index` | 展示默认玩家完整 Clash API 资料（村庄页） |
 | 部落 | `pages/village/index/index` | 展示默认部落完整 Clash API 资料、成员列表、都城数据 |
-| 对战 | `pages/clan/index/index` | 部落战 + 联赛（CWL）数据展示 |
-| 更多 | `pages/league/index/index` | 功能入口页（联赛报名、赛事管理、阵容、统计等） |
+| 对战 | `pages/clan/index/index` | 部落战 + 部落联赛数据展示 |
+| 更多 | `pages/league/index/index` | 功能入口页（部落联赛报名、赛事管理、阵容、统计等） |
 | 我的 | `pages/me/index/index` | 微信登录、用户资料、绑定管理、设置 |
 
 ## 功能模块
 
-- **账号页**：展示默认玩家完整 Clash API 资料，包括主村数据、建筑大师基地、部落信息、英雄、装备、兵种、法术、成就、标签、玩家房屋等全部字段。完整资料通过 `accountService.getPlayerFull` 实时拉取 Clash API 数据。
+- **村庄页**：展示默认玩家完整 Clash API 资料，包括主村数据、建筑大师基地、部落信息、英雄、装备、兵种、法术、成就、标签、玩家房屋等全部字段。完整资料通过 `accountService.getPlayerFull` 实时拉取 Clash API 数据。
 - **部落页**：展示默认部落完整 Clash API 资料，包括基础数据、战争数据、都城数据、标签、成员列表（支持排序和搜索）。通过 `cocApiService.getClan`、`getMembers`、`getCapitalRaidSeasons` 实时拉取。
-- **对战页**：两个模块——部落战（`getCurrentWar`、`getWarLog`）和联赛（`getLeagueGroup`、`getLeagueWar`）。支持查看对阵、成员攻击、漏打统计、战争日志、CWL 轮次详情。
-- **更多页**：功能入口分组——常用功能（联赛报名、阵容、战绩、赛事管理）、管理功能（部落绑定、玩家绑定、管理后台）、数据工具（排行榜、标签查询、金票赛季、API 调试，部分即将上线）。
+- **对战页**：两个模块——部落战（`getCurrentWar`、`getWarLog`）和部落联赛（`getLeagueGroup`、`getLeagueWar`）。支持查看对阵、成员攻击、漏打统计、战争日志、部落联赛轮次详情。部落战模块包含战斗统计（已用攻击、漏打、总星数、平均摧毁率）。
+- **更多页**：功能入口分组——常用功能（部落联赛报名、阵容名单、战绩统计）、部落联赛（赛事管理、创建赛事）、数据工具（排行榜、标签查询、金票赛季、API 调试，部分即将上线）、管理工具（部落绑定、绑定村庄、管理后台）。
 - **我的页**：微信头像昵称选择、用户资料保存、绑定统计、默认账号、设置（清除缓存、重新同步、管理后台）、关于。
-- **玩家绑定**：绑定玩家账号，支持 Token 验证身份
-- **部落绑定**：关注或管理部落（管理需要已验证的首领/副首领身份）
-- **CWL联赛报名**：首领先创建赛事，成员在已开放赛事中报名，首领审核并分配 15/30 人阵容
+- **村庄绑定**：绑定玩家账号，支持 Token 验证身份，完成后跳转到村庄页
+- **部落绑定**：关注或管理部落（管理需要已验证的首领/副首领身份），完成后跳转到部落页
+- **部落联赛报名**：首领先创建赛事，成员在已开放赛事中报名，首领审核并分配 15/30 人阵容
 - **阵容整理**（开发中）：编排出战阵容
 - **战绩统计**（开发中）：查看对战记录
 - **设置/管理后台**：口令保护的管理功能
@@ -54,17 +54,21 @@ coc/
 ├── project.config.json       # 项目配置
 ├── sitemap.json              # 站点地图
 ├── images/tab/               # TabBar 图标（自绘几何图形，非官方素材）
+├── utils/
+│   ├── cocFormat.js          # Clash of Clans 通用格式化工具
+│   ├── storageKeys.js        # 统一管理本地缓存 key
+│   └── navigation.js         # 底部 Tab 导航工具
 ├── pages/
-│   ├── index/                # 账号页（完整玩家资料展示，首页）
-│   ├── village/index/        # 村庄列表（绑定管理）
-│   ├── village/bind/         # 绑定新账号
+│   ├── index/                # 村庄页（完整玩家资料展示，Tab: 村庄）
+│   ├── village/index/        # 部落页（完整部落资料展示，Tab: 部落）
+│   ├── village/bind/         # 绑定村庄
 │   ├── village/detail/       # 账号详情
-│   ├── clan/index/           # 部落列表
+│   ├── clan/index/           # 对战页（部落战 + 部落联赛，Tab: 对战）
 │   ├── clan/bind/            # 绑定/关注部落
 │   ├── clan/detail/          # 部落详情
 │   ├── clan/manage/          # 部落管理工具
-│   ├── league/index/         # 联赛中心
-│   ├── league/signup/        # CWL 报名（赛事报名）
+│   ├── league/index/         # 更多功能入口页（Tab: 更多）
+│   ├── league/signup/        # 部落联赛报名（赛事报名）
 │   ├── league/manage/        # 赛事管理（首领）
 │   │   ├── events/           # 赛事列表
 │   │   ├── create/           # 创建/编辑赛事
@@ -72,8 +76,8 @@ coc/
 │   │   └── signups/          # 报名审核
 │   ├── league/roster/        # 阵容整理（开发中）
 │   ├── league/stats/         # 战绩统计（开发中）
-│   ├── me/index/             # 我的（设置、关于）
-│   ├── signup/               # CWL 报名（旧版，保留兼容）
+│   ├── me/index/             # 我的（微信登录、用户资料、设置，Tab: 我的）
+│   ├── signup/               # 部落联赛报名（旧版，保留兼容）
 │   └── admin/                # 首领后台
 └── cloudfunctions/
     ├── common/               # clashClient.js 源码（参考，不部署）
@@ -86,6 +90,9 @@ coc/
     │   ├── index.js
     │   ├── clashClient.js
     │   └── package.json
+    ├── userService/          # 用户资料管理云函数（新增）
+    │   ├── index.js
+    │   └── package.json
     ├── signupService/        # 报名服务云函数（服务端获取玩家数据）
     │   ├── index.js
     │   ├── clashClient.js
@@ -97,7 +104,7 @@ coc/
     │   ├── index.js
     │   ├── clashClient.js
     │   └── package.json
-    └── leagueService/        # CWL 赛事管理云函数
+    └── leagueService/        # 部落联赛赛事管理云函数
         ├── index.js
         ├── clashClient.js
         └── package.json
@@ -132,13 +139,14 @@ const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
 
 | 集合名 | 用途 | 权限建议 | 使用方 |
 |--------|------|----------|--------|
-| `cwl_events` | CWL 赛事 | 仅云函数可读写 | leagueService |
-| `cwl_signups` | CWL 报名记录 | 仅云函数可读写 | signupService, adminService, leagueService |
+| `cwl_events` | 部落联赛赛事 | 仅云函数可读写 | leagueService |
+| `cwl_signups` | 部落联赛报名记录 | 仅云函数可读写 | signupService, adminService, leagueService |
 | `coc_player_bindings` | 用户绑定的玩家账号 | 仅云函数可读写 | accountService, adminService, clanService, leagueService |
 | `coc_user_settings` | 用户默认账号/部落设置 | 仅云函数可读写 | accountService |
 | `coc_clan_bindings` | 用户绑定/关注的部落 | 仅云函数可读写 | clanService |
+| `coc_users` | 用户资料（头像、昵称） | 仅云函数可读写 | userService |
 
-> MVP 阶段至少创建以上 4 个集合。`coc_rosters`、`coc_war_stats` 等集合在对应功能上线时再创建。
+> MVP 阶段至少创建以上 5 个集合。`coc_rosters`、`coc_war_stats` 等集合在对应功能上线时再创建。
 
 **重要**：所有集合权限必须设为**仅服务端可读写**或**无权限**，所有读写通过云函数处理，客户端不直接访问数据库。
 
@@ -226,9 +234,14 @@ npm install
 - `signupService`：服务端获取玩家数据 + 身份验证
 - `accountService`：玩家账号绑定与同步
 - `clanService`：部落绑定与管理
-- `leagueService`：CWL 赛事管理（创建赛事时验证部落存在）
+- `leagueService`：部落联赛赛事管理（创建赛事时验证部落存在）
 
-对每个函数：
+以下云函数**不需要** `COC_PROXY_BASE_URL`：
+
+- `userService`：用户资料管理（不访问 Clash API）
+- `adminService`：管理后台（仅需要 `ADMIN_CODE`）
+
+对每个需要的函数：
 
 1. 在云开发控制台 → 云函数 → 找到函数名
 2. 点击函数名进入详情 → **环境变量**
@@ -321,9 +334,19 @@ npm install
 | 查看报名列表 | `{ "action": "listEventSignups", "eventId": "赛事ID" }` |
 | 审核报名 | `{ "action": "reviewSignup", "signupId": "报名记录ID", "adminReviewStatus": "approved" }` |
 
+**userService：**
+
+| 测试用例 | 输入 JSON |
+|----------|-----------|
+| 健康检查 | `{ "action": "health" }` |
+| 获取用户资料 | `{ "action": "getProfile" }` |
+| 更新用户资料 | `{ "action": "updateProfile", "nickName": "昵称", "avatarUrl": "头像URL" }` |
+| 获取登录状态 | `{ "action": "getLoginState" }` |
+
 #### 小程序端测试
 
-1. **账号页（首页）**：
+1. **底部 Tab**：确认显示 5 个 tab——账号、部落、对战、更多、我的
+2. **账号页**：
    - 未绑定时显示绑定引导
    - 绑定玩家后自动调用 `getPlayerFull` 获取完整资料
    - 顶部显示玩家名、标签、TH 等级、联赛、部落徽章
@@ -331,17 +354,31 @@ npm install
    - 展开/折叠 troops、spells、achievements 正常
    - 点击刷新能重新拉取完整玩家资料
    - 点击查看原始 API 数据能复制或查看 JSON
-2. **健康检查**：分别调用 5 个服务的 `{ "action": "health" }`，确认 `proxyEnabled: true`
-3. **村庄绑定**：输入玩家标签 → 点击「绑定玩家」→ 确认显示玩家信息
+3. **部落页**：
+   - 自动读取默认玩家所在部落并显示完整部落资料
+   - 能看到基础数据、战争数据、都城数据、标签、成员列表
+   - 成员列表支持排序（奖杯/捐赠/角色）和搜索
+   - 点击刷新能重新拉取
+   - 点击"查看对战"跳转到对战 tab
+4. **对战页**：
+   - 部落战模块：能读取当前部落战；如果 warlog 私密，显示"该部落战争日志未公开"
+   - 联赛模块：能读取 leagueGroup；如果当前无部落联赛，显示"当前没有联赛战争"
+   - 展开轮次可加载每场 war 详情
+5. **更多页**：所有入口能正常跳转或显示"即将上线"
+6. **我的页**：
+   - 能选择微信头像、输入昵称、保存资料
+   - `coc_users` 集合中能看到当前用户资料
+   - 绑定统计显示正确数量
+   - 清除缓存、重新同步功能正常
+7. **村庄绑定**：输入玩家标签 → 点击「绑定玩家」→ 确认显示玩家信息
    - 不填 Token：显示"未验证身份（可继续绑定）"
    - 填错误 Token：显示"Token 验证失败（仍可绑定）"
    - 填正确 Token：显示"已验证身份"
    - 点击「查看完整资料」跳转到账号页
-4. **部落关注**：输入部落标签 → 关注 → 确认部落列表出现
-5. **赛事管理**（首领）：联赛中心 → 赛事管理 → 创建赛事 → 确认创建成功
-6. **CWL 报名**（成员）：联赛中心 → CWL 报名 → 选择赛事 → 填写表单 → 提交 → 确认提示成功
-7. **报名审核**（首领）：赛事详情 → 查看报名列表 → 审核通过/驳回 → 分配模式
-8. **后台测试**：输入管理口令 → 确认能查看报名列表
+8. **赛事管理**（首领）：更多 → 赛事管理 → 创建赛事 → 确认创建成功
+9. **CWL 报名**（成员）：更多 → CWL 报名 → 选择赛事 → 填写表单 → 提交 → 确认提示成功
+10. **后台测试**：我的 → 首领后台 → 输入管理口令 → 确认能查看报名列表
+11. **远程图片**：真机测试远程图片能显示；如果不显示，检查 `api-assets.clashofclans.com` 是否已配置合法域名
 
 ## 数据库集合说明
 
@@ -423,6 +460,16 @@ npm install
 | _openid | string | 微信用户 openid |
 | defaultPlayerTag | string | 默认玩家标签 |
 | defaultClanTag | string | 默认部落标签 |
+| createdAt | date | 创建时间 |
+| updatedAt | date | 更新时间 |
+
+### coc_users（用户资料）
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| _openid | string | 微信用户 openid |
+| nickName | string | 用户昵称（最长 20 字符） |
+| avatarUrl | string | 头像 URL（微信 chooseAvatar 返回或云存储 fileID） |
 | createdAt | date | 创建时间 |
 | updatedAt | date | 更新时间 |
 

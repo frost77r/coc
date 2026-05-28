@@ -41,7 +41,7 @@
       <text class="info-value">{{clanInfo.members}}/50</text>
     </view>
     <view class="info-row" wx:if="{{clanInfo.warLeague}}">
-      <text class="info-label">CWL 段位</text>
+      <text class="info-label">部落联赛段位</text>
       <text class="info-value">{{clanInfo.warLeague.name}}</text>
     </view>
   </view>

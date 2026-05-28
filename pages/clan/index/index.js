@@ -16,6 +16,7 @@ Page({
     warError: null,
     currentWar: null,
     warLog: [],
+    warStats: null, // { totalAttacks, usedAttacks, missingAttacks, destruction, stars }
 
     // 联赛
     cwlLoading: true,
@@ -90,12 +91,43 @@ Page({
     }
   },
 
+  // 计算部落战统计
+  calcWarStats(war) {
+    if (!war || !war.clan || !war.clan.members) return null;
+
+    const members = war.clan.members;
+    const attacksPerMember = war.attacksPerMember || 1;
+    const totalAttacks = members.length * attacksPerMember;
+    let usedAttacks = 0;
+    let totalStars = 0;
+    let totalDestruction = 0;
+
+    members.forEach(m => {
+      const attacks = m.attacks || [];
+      usedAttacks += attacks.length;
+      attacks.forEach(a => {
+        totalStars += a.stars || 0;
+        totalDestruction += a.destructionPercentage || 0;
+      });
+    });
+
+    return {
+      memberCount: members.length,
+      attacksPerMember,
+      totalAttacks,
+      usedAttacks,
+      missingAttacks: totalAttacks - usedAttacks,
+      totalStars,
+      avgDestruction: usedAttacks > 0 ? (totalDestruction / usedAttacks).toFixed(1) : '0.0'
+    };
+  },
+
   // 加载部落战
   loadWarData() {
     const clanTag = this.data.clanTag;
     if (!clanTag) return;
 
-    this.setData({ warLoading: true, warError: null });
+    this.setData({ warLoading: true, warError: null, warStats: null });
 
     // getCurrentWar
     wx.cloud.callFunction({
@@ -105,8 +137,10 @@ Page({
         if (res.result && res.result.ok) {
           const war = res.result.data;
           const jsonPreview = JSON.stringify(war, null, 2);
+          const warStats = this.calcWarStats(war);
           this.setData({
             currentWar: war,
+            warStats,
             rawJsonWar: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
             warLoading: false
           });
@@ -242,6 +276,11 @@ Page({
   // 切换部落
   onSwitchClan() {
     wx.navigateTo({ url: '/pages/clan/bind/bind' });
+  },
+
+  // 跳转到部落联赛报名
+  goCwlSignup() {
+    wx.navigateTo({ url: '/pages/league/signup/signup' });
   },
 
   // 折叠

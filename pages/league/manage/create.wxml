@@ -35,7 +35,7 @@
       <text class="label">赛事名称 *</text>
       <input
         class="input-field"
-        placeholder="如：2026年5月 CWL"
+        placeholder="如：2026年5月部落联赛"
         placeholder-style="color: #9AA3B2;"
         value="{{title}}"
         bindinput="onTitleInput"

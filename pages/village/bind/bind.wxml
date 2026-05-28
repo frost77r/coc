@@ -28,7 +28,7 @@
       />
     </view>
     <button class="btn-primary" bindtap="fetchPlayer" loading="{{loading}}">
-      绑定玩家
+      读取并绑定村庄
     </button>
   </view>
 
@@ -64,7 +64,7 @@
       完成
     </button>
     <button class="btn-secondary" bindtap="goFullProfile" style="margin-top: 16rpx;">
-      查看完整资料
+      查看完整村庄资料
     </button>
   </view>
 

@@ -7,14 +7,14 @@
     <text class="group-title">{{item.title}}</text>
     <view class="card">
       <view class="entry-list">
-        <view class="entry-item" wx:for="{{item.items}}" wx:for-item="entry" wx:key="key" bindtap="onItemTap" data-url="{{entry.url}}" data-coming="{{entry.coming}}">
-          <view class="entry-icon entry-icon-{{entry.color}}">
-            <text class="entry-icon-text">{{entry.icon}}</text>
+        <view class="entry-item" wx:for="{{item.items}}" wx:for-item="entry" wx:key="key" bindtap="onItemTap" data-url="{{entry.url}}" data-disabled="{{entry.disabled}}">
+          <view class="entry-icon">
+            <text class="entry-icon-text">{{entry.iconText}}</text>
           </view>
           <view class="entry-info">
             <view class="entry-name-row">
               <text class="entry-name">{{entry.name}}</text>
-              <text class="coming-tag" wx:if="{{entry.coming}}">即将上线</text>
+              <text class="entry-badge" wx:if="{{entry.badge}}">{{entry.badge}}</text>
             </view>
             <text class="entry-desc">{{entry.desc}}</text>
           </view>
@@ -25,6 +25,6 @@
   </view>
 
   <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可。
+    本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于资料查询、报名统计和部落管理辅助，不自动操作游戏账号或客户端。所有数据来自 Clash of Clans 公开 API，数据版权归 Supercell 所有。
   </view>
 </view>

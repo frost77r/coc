@@ -57,6 +57,13 @@
 .war-attacks { font-size: 22rpx; color: #8A94A6; }
 .war-vs-text { font-size: 32rpx; font-weight: 800; color: #F04438; padding: 0 16rpx; }
 
+/* 战斗统计 */
+.stat-grid { display: flex; justify-content: space-between; }
+.stat-cell { text-align: center; flex: 1; }
+.stat-cell-num { display: block; font-size: 32rpx; font-weight: 800; color: #1F2430; margin-bottom: 4rpx; }
+.stat-cell-label { display: block; font-size: 22rpx; color: #8A94A6; }
+.stat-warn { color: #F04438; }
+
 /* 成员 */
 .war-member-item { display: flex; justify-content: space-between; align-items: center; padding: 12rpx 0; border-bottom: 1rpx solid #F7F8FC; }
 .war-member-item:last-child { border-bottom: none; }
@@ -115,5 +122,16 @@
 .round-war-name { font-size: 24rpx; font-weight: 600; color: #1F2430; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .round-war-score { font-size: 22rpx; color: #F6B73C; flex-shrink: 0; }
 .round-war-vs-text { font-size: 22rpx; font-weight: 700; color: #F04438; padding: 0 8rpx; }
+
+/* 部落联赛报名入口 */
+.cwl-signup-card { display: flex; align-items: center; }
+.cwl-signup-icon { width: 64rpx; height: 64rpx; border-radius: 16rpx; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
+.cwl-signup-icon-text { font-size: 22rpx; font-weight: 700; color: #5B5FEF; }
+.cwl-signup-info { flex: 1; }
+.cwl-signup-name { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.cwl-signup-desc { display: block; font-size: 24rpx; color: #6B7280; margin-top: 4rpx; }
+
+/* 通用箭头 */
+.guide-arrow { font-size: 32rpx; color: #8A94A6; }
 
 .disclaimer { text-align: center; font-size: 22rpx; color: #6B7280; padding: 32rpx 16rpx; line-height: 1.6; }
