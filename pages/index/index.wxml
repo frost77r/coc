@@ -160,52 +160,7 @@
       </view>
     </view>
 
-    <!-- ===== 4. 部落信息卡片 ===== -->
-    <view class="card" wx:if="{{playerProcessed.clan}}">
-      <text class="card-title">部落信息</text>
-      <view class="clan-info-row">
-        <image class="clan-badge-img" wx:if="{{playerProcessed.clanBadgeUrl}}" src="{{playerProcessed.clanBadgeUrl}}" mode="aspectFit" />
-        <view class="clan-info-text">
-          <text class="clan-info-name">{{playerProcessed.clan.name}}</text>
-          <text class="clan-info-tag">{{playerProcessed.clan.tag}}</text>
-        </view>
-      </view>
-      <view class="info-row">
-        <text class="info-label">部落等级</text>
-        <text class="info-value">Lv{{playerProcessed.clan.clanLevel}}</text>
-      </view>
-      <view class="info-row">
-        <text class="info-label">角色</text>
-        <text class="info-value">{{playerProcessed.roleText}}</text>
-      </view>
-      <view class="info-row">
-        <text class="info-label">参战偏好</text>
-        <text class="info-value">{{playerProcessed.warPreferenceText}}</text>
-      </view>
-    </view>
-
-    <!-- ===== 5. 联赛赛季信息 ===== -->
-    <view class="card" wx:if="{{playerProcessed.currentLeagueGroupTag || playerProcessed.previousLeagueGroupTag}}">
-      <text class="card-title">联赛赛季</text>
-      <view class="info-row" wx:if="{{playerProcessed.currentLeagueGroupTag}}">
-        <text class="info-label">当前联赛分组</text>
-        <text class="info-value">{{playerProcessed.currentLeagueGroupTag}}</text>
-      </view>
-      <view class="info-row" wx:if="{{playerProcessed.currentLeagueSeasonId}}">
-        <text class="info-label">当前赛季</text>
-        <text class="info-value">{{playerProcessed.currentLeagueSeasonId}}</text>
-      </view>
-      <view class="info-row" wx:if="{{playerProcessed.previousLeagueGroupTag}}">
-        <text class="info-label">上次联赛分组</text>
-        <text class="info-value">{{playerProcessed.previousLeagueGroupTag}}</text>
-      </view>
-      <view class="info-row" wx:if="{{playerProcessed.previousLeagueSeasonId}}">
-        <text class="info-label">上次赛季</text>
-        <text class="info-value">{{playerProcessed.previousLeagueSeasonId}}</text>
-      </view>
-    </view>
-
-    <!-- ===== 6. 英雄卡片 ===== -->
+    <!-- ===== 英雄卡片 ===== -->
     <view class="card">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapseHeroes">
         <text class="card-title">英雄</text>
@@ -390,7 +345,7 @@
     </view>
 
     <!-- ===== 11. 标签卡片 ===== -->
-    <view class="card">
+    <!-- <view class="card">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapseLabels">
         <text class="card-title">标签</text>
         <text class="collapse-arrow {{collapseLabels ? 'collapsed' : ''}}">▼</text>
@@ -406,10 +361,10 @@
           </view>
         </view>
       </view>
-    </view>
+    </view> -->
 
     <!-- ===== 12. 玩家房屋卡片 ===== -->
-    <view class="card" wx:if="{{playerProcessed.playerHouse && playerProcessed.playerHouse.elements && playerProcessed.playerHouse.elements.length > 0}}">
+    <!-- <view class="card" wx:if="{{playerProcessed.playerHouse && playerProcessed.playerHouse.elements && playerProcessed.playerHouse.elements.length > 0}}">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapsePlayerHouse">
         <text class="card-title">玩家房屋</text>
         <text class="collapse-arrow {{collapsePlayerHouse ? 'collapsed' : ''}}">▼</text>
@@ -420,7 +375,7 @@
           <text class="info-value">{{item.id}}</text>
         </view>
       </view>
-    </view>
+    </view> -->
 
     <!-- 开发调试用：原始 API JSON 展示，暂不对用户开放 -->
     <!--
