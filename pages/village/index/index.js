@@ -1,7 +1,18 @@
 // utils
-const { formatRole, getClanBadgeUrl, getLeagueIcon, formatCocTime } = require('../../../utils/cocFormat');
+const { formatRole, getClanBadgeUrl, formatCocTime } = require('../../../utils/cocFormat');
 const { DEFAULT_CLAN, SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
 const cache = require('../../../utils/cache');
+const { formatClanType, formatWarFrequency, formatBoolean, formatApiReason } = require('../../../utils/cocI18n');
+
+// 标准化部落数据（添加翻译字段）
+function normalizeClanData(clan) {
+  if (!clan) return null;
+  return {
+    ...clan,
+    warFrequencyText: formatWarFrequency(clan.warFrequency),
+    typeText: formatClanType(clan.type)
+  };
+}
 
 Page({
   data: {
@@ -35,12 +46,12 @@ Page({
     collapseLabels: true,
     collapseCapital: true,
     collapseMembers: true,
-    collapseRawJson: true,
+    // collapseRawJson: true,
 
-    // JSON
-    rawJsonClan: '',
-    rawJsonMembers: '',
-    rawJsonCapital: ''
+    // JSON（开发调试用，暂不展示）
+    // rawJsonClan: '',
+    // rawJsonMembers: '',
+    // rawJsonCapital: ''
   },
 
   onShow() {
@@ -131,16 +142,16 @@ Page({
     if (!forceRefresh) {
       const clanCached = cache.getCache(clanCacheKey);
       if (clanCached.hit && !clanCached.expired) {
-        const clan = clanCached.data;
-        const jsonPreview = JSON.stringify(clan, null, 2);
+        const clan = normalizeClanData(clanCached.data);
+        // const jsonPreview = JSON.stringify(clan, null, 2);
         this.setData({
           hasClan: true,
           clan,
           clanBadgeUrl: getClanBadgeUrl(clan),
           clanUpdatedAt: cache.formatCacheTime(clanCached.savedAt),
           clanCacheAge: cache.formatAge(clanCached.ageMs),
-          clanDataSource: 'cache',
-          rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+          clanDataSource: 'cache'
+          // rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
         });
         checkDone();
       } else {
@@ -156,13 +167,13 @@ Page({
       const membersCached = cache.getCache(membersCacheKey);
       if (membersCached.hit && !membersCached.expired) {
         const members = membersCached.data;
-        const jsonPreview = JSON.stringify(members, null, 2);
+        // const jsonPreview = JSON.stringify(members, null, 2);
         this.setData({
           members,
           membersUpdatedAt: cache.formatCacheTime(membersCached.savedAt),
           membersCacheAge: cache.formatAge(membersCached.ageMs),
-          membersDataSource: 'cache',
-          rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+          membersDataSource: 'cache'
+          // rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
         });
         checkDone();
       } else {
@@ -178,13 +189,13 @@ Page({
       const capitalCached = cache.getCache(capitalCacheKey);
       if (capitalCached.hit && !capitalCached.expired) {
         const raids = capitalCached.data;
-        const jsonPreview = JSON.stringify(raids, null, 2);
+        // const jsonPreview = JSON.stringify(raids, null, 2);
         this.setData({
           capitalRaids: raids,
           capitalUpdatedAt: cache.formatCacheTime(capitalCached.savedAt),
           capitalCacheAge: cache.formatAge(capitalCached.ageMs),
-          capitalDataSource: 'cache',
-          rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+          capitalDataSource: 'cache'
+          // rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
         });
         checkDone();
       } else {
@@ -201,17 +212,18 @@ Page({
       data: { action: 'getClan', tag: clanTag },
       success: (res) => {
         if (res.result && res.result.ok) {
-          const clan = res.result.data;
-          const jsonPreview = JSON.stringify(clan, null, 2);
-          cache.setCache(cacheKey, clan);
+          const rawClan = res.result.data;
+          const clan = normalizeClanData(rawClan);
+          // const jsonPreview = JSON.stringify(rawClan, null, 2);
+          cache.setCache(cacheKey, rawClan);
           this.setData({
             hasClan: true,
             clan,
             clanBadgeUrl: getClanBadgeUrl(clan),
             clanUpdatedAt: cache.formatCacheTime(Date.now()),
             clanCacheAge: '刚刚',
-            clanDataSource: 'network',
-            rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+            clanDataSource: 'network'
+            // rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
           });
         } else {
           this.setData({ error: (res.result && res.result.message) || '获取部落信息失败' });
@@ -232,14 +244,14 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const members = res.result.data.items || [];
-          const jsonPreview = JSON.stringify(members, null, 2);
+          // const jsonPreview = JSON.stringify(members, null, 2);
           cache.setCache(cacheKey, members);
           this.setData({
             members,
             membersUpdatedAt: cache.formatCacheTime(Date.now()),
             membersCacheAge: '刚刚',
-            membersDataSource: 'network',
-            rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+            membersDataSource: 'network'
+            // rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
           });
         }
         callback();
@@ -255,14 +267,14 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const raids = res.result.data.items || [];
-          const jsonPreview = JSON.stringify(raids, null, 2);
+          // const jsonPreview = JSON.stringify(raids, null, 2);
           cache.setCache(cacheKey, raids);
           this.setData({
             capitalRaids: raids,
             capitalUpdatedAt: cache.formatCacheTime(Date.now()),
             capitalCacheAge: '刚刚',
-            capitalDataSource: 'network',
-            rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+            capitalDataSource: 'network'
+            // rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
           });
         }
         callback();
@@ -288,6 +300,11 @@ Page({
     wx.navigateTo({ url: '/pages/clan/bind/bind' });
   },
 
+  // 新增部落
+  onAddClan() {
+    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+  },
+
   // 成员排序
   onSortChange(e) {
     const sort = e.currentTarget.dataset.sort;
@@ -310,16 +327,16 @@ Page({
     this.setData({ [key]: !this.data[key] });
   },
 
-  // 复制 JSON
-  onCopyJson(e) {
-    const type = e.currentTarget.dataset.type;
-    let data = '';
-    if (type === 'clan') data = this.data.rawJsonClan;
-    else if (type === 'members') data = this.data.rawJsonMembers;
-    else if (type === 'capital') data = this.data.rawJsonCapital;
-    if (!data) return;
-    wx.setClipboardData({ data, success: () => { wx.showToast({ title: '已复制', icon: 'success' }); } });
-  },
+  // 复制 JSON（开发调试用，暂不开放）
+  // onCopyJson(e) {
+  //   const type = e.currentTarget.dataset.type;
+  //   let data = '';
+  //   if (type === 'clan') data = this.data.rawJsonClan;
+  //   else if (type === 'members') data = this.data.rawJsonMembers;
+  //   else if (type === 'capital') data = this.data.rawJsonCapital;
+  //   if (!data) return;
+  //   wx.setClipboardData({ data, success: () => { wx.showToast({ title: '已复制', icon: 'success' }); } });
+  // },
 
   // 跳转部落详情
   goClanDetail() {

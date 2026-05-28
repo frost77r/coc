@@ -19,8 +19,8 @@ Page({
     // 默认账号
     defaultPlayer: null,
 
-    // 缓存设置
-    autoRefreshText: '30分钟自动刷新'
+    // 缓存设置（已隐藏技术细节）
+    // autoRefreshText: '30分钟自动刷新'
   },
 
   onShow() {
@@ -159,12 +159,12 @@ Page({
   // 清除缓存
   onClearCache() {
     wx.showModal({
-      title: '清除缓存',
-      content: '将清除本地缓存的玩家、部落、对战等数据，不影响云端数据。下次进入页面将重新请求。',
+      title: '清除本地数据',
+      content: '将清除本地临时数据，不影响云端数据。下次进入页面将自动重新加载。',
       success: (res) => {
         if (res.confirm) {
           cache.clearCocCache();
-          wx.showToast({ title: '缓存已清除', icon: 'success' });
+          wx.showToast({ title: '已清除', icon: 'success' });
           this.setData({ defaultPlayer: null });
         }
       }

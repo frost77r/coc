@@ -93,7 +93,18 @@
 /* 联赛状态卡 */
 .cwl-hero-card { margin: 16rpx 32rpx 0; background: linear-gradient(135deg, #5B5FEF 0%, #7B68EE 100%); border-radius: 24rpx; padding: 28rpx; color: #FFFFFF; text-align: center; }
 .cwl-state { display: block; font-size: 32rpx; font-weight: 800; margin-bottom: 8rpx; }
-.cwl-season { font-size: 24rpx; opacity: 0.7; }
+.cwl-season { font-size: 24rpx; opacity: 0.7; display: block; margin-bottom: 4rpx; }
+.cwl-info { font-size: 22rpx; opacity: 0.7; display: block; }
+
+/* 部落联赛功能按钮区 */
+.league-actions-grid { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.league-action-item { display: flex; align-items: center; width: calc(50% - 8rpx); background: #F7F8FC; border-radius: 16rpx; padding: 16rpx; position: relative; }
+.league-action-icon { width: 48rpx; height: 48rpx; border-radius: 12rpx; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin-right: 12rpx; flex-shrink: 0; }
+.league-action-icon-text { font-size: 20rpx; font-weight: 700; color: #5B5FEF; }
+.league-action-info { flex: 1; min-width: 0; }
+.league-action-title { display: block; font-size: 24rpx; font-weight: 600; color: #1F2430; }
+.league-action-desc { display: block; font-size: 20rpx; color: #8A94A6; margin-top: 2rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.league-action-badge { position: absolute; top: 8rpx; right: 8rpx; font-size: 18rpx; color: #F79009; background: #FFF3D6; padding: 2rpx 8rpx; border-radius: 4rpx; }
 
 /* 参赛部落 */
 .cwl-clan-item { display: flex; align-items: center; padding: 12rpx 0; border-bottom: 1rpx solid #F7F8FC; }

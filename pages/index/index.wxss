@@ -106,59 +106,39 @@
   line-height: 1.6;
 }
 
-/* ===== 操作栏 ===== */
+/* ===== 英雄卡片内操作按钮 ===== */
 
-.action-bar {
+.hero-btn-row {
   display: flex;
-  padding: 16rpx 32rpx;
-  gap: 16rpx;
+  gap: 12rpx;
+  margin-top: 20rpx;
 }
 
-.action-btn {
+.hero-btn {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
-  border-radius: 16rpx;
-  padding: 16rpx 0;
-  box-shadow: 0 4rpx 12rpx rgba(20, 24, 40, 0.04);
+  gap: 6rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12rpx;
+  padding: 14rpx 0;
 }
 
-.action-btn:active {
-  background: #FAFBFF;
+.hero-btn:active {
+  background: rgba(255, 255, 255, 0.35);
 }
 
-.action-icon {
-  font-size: 32rpx;
-  color: #5B5FEF;
+.hero-btn-icon {
+  font-size: 28rpx;
+  color: #FFFFFF;
+  font-weight: 700;
 }
 
-.action-label {
-  font-size: 26rpx;
-  color: #1F2430;
+.hero-btn-text {
+  font-size: 24rpx;
+  color: #FFFFFF;
   font-weight: 600;
-}
-
-/* 缓存状态栏 */
-.cache-status-bar {
-  padding: 8rpx 32rpx;
-  text-align: center;
-}
-
-.cache-status-text {
-  font-size: 22rpx;
-  color: #8A94A6;
-}
-
-.cache-status-network {
-  color: #12B76A;
-}
-
-.cache-status-stale {
-  color: #F79009;
 }
 
 /* ===== 1. 顶部玩家身份卡片 ===== */
@@ -291,6 +271,8 @@
   opacity: 0.6;
   text-align: right;
 }
+
+/* (已隐藏，保留样式供开发调试) */
 
 /* ===== 通用卡片 ===== */
 

@@ -24,22 +24,6 @@
 
   <!-- 部落详情 -->
   <block wx:elif="{{clan}}">
-    <!-- 操作栏 -->
-    <view class="action-bar">
-      <view class="action-btn" bindtap="onRefresh">
-        <text class="action-icon">↻</text>
-        <text class="action-label">刷新</text>
-      </view>
-      <view class="action-btn" bindtap="onSwitchClan">
-        <text class="action-icon">⇄</text>
-        <text class="action-label">切换部落</text>
-      </view>
-      <view class="action-btn" bindtap="goWar">
-        <text class="action-icon">⚔</text>
-        <text class="action-label">查看对战</text>
-      </view>
-    </view>
-
     <!-- 1. 顶部部落卡 -->
     <view class="clan-hero-card">
       <view class="clan-hero-top">
@@ -67,7 +51,7 @@
       </view>
       <view class="clan-hero-extra">
         <view class="extra-item" wx:if="{{clan.type}}">
-          <text class="extra-text">{{clan.type === 'open' ? '公开' : clan.type === 'inviteOnly' ? '仅邀请' : '关闭'}}</text>
+          <text class="extra-text">{{clan.typeText}}</text>
         </view>
         <view class="extra-item" wx:if="{{clan.location && clan.location.name}}">
           <text class="extra-text">{{clan.location.name}}</text>
@@ -77,6 +61,21 @@
         </view>
       </view>
       <text class="clan-desc" wx:if="{{clan.description}}">{{clan.description}}</text>
+      <!-- 操作按钮 -->
+      <view class="hero-btn-row">
+        <view class="hero-btn" bindtap="onRefresh">
+          <text class="hero-btn-icon">↻</text>
+          <text class="hero-btn-text">刷新</text>
+        </view>
+        <view class="hero-btn" bindtap="onSwitchClan">
+          <text class="hero-btn-icon">⇄</text>
+          <text class="hero-btn-text">切换部落</text>
+        </view>
+        <view class="hero-btn" bindtap="onAddClan">
+          <text class="hero-btn-icon">+</text>
+          <text class="hero-btn-text">新增部落</text>
+        </view>
+      </view>
     </view>
 
     <!-- 2. 基础数据 -->
@@ -107,7 +106,7 @@
       <text class="card-title">战争数据</text>
       <view class="info-row" wx:if="{{clan.warFrequency}}">
         <text class="info-label">战争频率</text>
-        <text class="info-value">{{clan.warFrequency}}</text>
+        <text class="info-value">{{clan.warFrequencyText}}</text>
       </view>
       <view class="info-row">
         <text class="info-label">胜负平</text>
@@ -223,7 +222,8 @@
       </view>
     </view>
 
-    <!-- 7. 原始 JSON -->
+    <!-- 7. 原始 JSON（开发调试用，暂不展示） -->
+    <!--
     <view class="card">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapseRawJson">
         <text class="card-title">原始 API 数据</text>
@@ -235,6 +235,7 @@
         <button class="btn-secondary" bindtap="onCopyJson" data-type="capital" style="margin-bottom: 12rpx;">复制都城数据</button>
       </view>
     </view>
+    -->
 
     <view class="disclaimer">
       本工具为非官方玩家辅助工具，未获 Supercell 认可。

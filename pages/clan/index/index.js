@@ -2,49 +2,54 @@
 const { formatWarState, formatWarResult, formatCocTime, getClanBadgeUrl, formatRole } = require('../../../utils/cocFormat');
 const { SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
 const cache = require('../../../utils/cache');
+const { formatApiReason, formatLeagueGroupState, formatNumber, formatPercent } = require('../../../utils/cocI18n');
 
 Page({
   data: {
     // 当前 tab
-    activeTab: 'war', // war | cwl
+    activeTab: 'war', // war | league
 
     // 部落
     clanTag: '',
     clanName: '',
+    clanBadgeUrl: '',
 
     // 部落战
-    warLoading: true,
-    warError: null,
+    warLoading: false,
+    warError: '',
     currentWar: null,
     warLog: [],
     warStats: null,
-    warUpdatedAt: '',
-    warCacheAge: '',
-    warDataSource: '',
-    warLogUpdatedAt: '',
-    warLogCacheAge: '',
-    warLogDataSource: '',
+    warDisplay: null,
 
     // 联赛
-    cwlLoading: true,
-    cwlError: null,
+    leagueLoading: false,
+    leagueError: '',
     leagueGroup: null,
     leagueRounds: [],
-    cwlUpdatedAt: '',
-    cwlCacheAge: '',
-    cwlDataSource: '',
+    leagueDisplay: null,
+
+    // 联赛功能按钮
+    leagueActions: [
+      { title: '部落联赛报名', iconText: '报', desc: '填写本期部落联赛报名信息', url: '/pages/league/signup/signup' },
+      { title: '活动管理', iconText: '管', desc: '首领/副首领配置部落联赛活动', url: '/pages/league/manage/events' },
+      { title: '报名名单', iconText: '名', desc: '查看和审核报名成员', url: '/pages/league/manage/signups' },
+      { title: '阵容名单', iconText: '阵', desc: '整理每轮出战阵容', url: '/pages/league/roster/roster', disabled: true },
+      { title: '战绩统计', iconText: '统', desc: '查看部落联赛战绩统计', url: '/pages/league/stats/stats', disabled: true },
+      { title: '联赛段位', iconText: '段', desc: '查看部落联赛段位信息', disabled: true }
+    ],
 
     // 折叠
     collapseWarLog: true,
     collapseWarMembers: true,
     collapseCwlClans: true,
-    selectedRound: -1,
+    selectedRound: -1
 
-    // JSON
-    collapseRawJson: true,
-    rawJsonWar: '',
-    rawJsonWarLog: '',
-    rawJsonCwl: ''
+    // 开发调试用：原始 API JSON 展示，暂不对用户开放
+    // collapseRawJson: true,
+    // rawJsonWar: '',
+    // rawJsonWarLog: '',
+    // rawJsonCwl: ''
   },
 
   onShow() {
@@ -54,7 +59,6 @@ Page({
   detectClan() {
     let clanTag = wx.getStorageSync(SELECTED_CLAN_TAG) || '';
     if (!clanTag) {
-      // 尝试从 accountService 获取默认玩家的 clanTag
       wx.cloud.callFunction({
         name: 'accountService',
         data: { action: 'listPlayers' },
@@ -65,31 +69,34 @@ Page({
             if (player && player.clanTag) {
               clanTag = player.clanTag;
               wx.setStorageSync(SELECTED_CLAN_TAG, clanTag);
+              this.setData({ clanName: player.clanName || '' });
             }
           }
           if (clanTag) {
             this.setData({ clanTag });
             this.loadWarData();
-            this.loadCwlData();
           } else {
-            this.setData({ warLoading: false, cwlLoading: false, warError: '请先在部落页绑定部落', cwlError: '请先在部落页绑定部落' });
+            this.setData({ warLoading: false, leagueLoading: false, warError: '请先在部落页绑定部落', leagueError: '请先在部落页绑定部落' });
           }
         },
         fail: () => {
-          this.setData({ warLoading: false, cwlLoading: false, warError: '请先在部落页绑定部落', cwlError: '请先在部落页绑定部落' });
+          this.setData({ warLoading: false, leagueLoading: false, warError: '网络请求失败，请稍后重试', leagueError: '网络请求失败，请稍后重试' });
         }
       });
       return;
     }
     this.setData({ clanTag });
     this.loadWarData();
-    this.loadCwlData();
   },
 
   // 切换 tab
   switchTab(e) {
     const tab = e.currentTarget.dataset.tab;
     this.setData({ activeTab: tab });
+    // 切到联赛时，如果没有数据则加载
+    if (tab === 'league' && !this.data.leagueGroup && !this.data.leagueLoading) {
+      this.loadLeagueData();
+    }
   },
 
   // 刷新当前模块
@@ -97,9 +104,17 @@ Page({
     if (this.data.activeTab === 'war') {
       this.loadWarData({ forceRefresh: true });
     } else {
-      this.loadCwlData({ forceRefresh: true });
+      this.loadLeagueData({ forceRefresh: true });
     }
+    wx.showToast({ title: '已刷新', icon: 'success' });
   },
+
+  // 切换部落
+  onSwitchClan() {
+    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+  },
+
+  // ===== 部落战模块 =====
 
   // 计算部落战统计
   calcWarStats(war) {
@@ -111,6 +126,7 @@ Page({
     let usedAttacks = 0;
     let totalStars = 0;
     let totalDestruction = 0;
+    let threeStarCount = 0;
 
     members.forEach(m => {
       const attacks = m.attacks || [];
@@ -118,6 +134,7 @@ Page({
       attacks.forEach(a => {
         totalStars += a.stars || 0;
         totalDestruction += a.destructionPercentage || 0;
+        if (a.stars === 3) threeStarCount++;
       });
     });
 
@@ -128,8 +145,41 @@ Page({
       usedAttacks,
       missingAttacks: totalAttacks - usedAttacks,
       totalStars,
+      threeStarCount,
       avgDestruction: usedAttacks > 0 ? (totalDestruction / usedAttacks).toFixed(1) : '0.0'
     };
+  },
+
+  // 标准化部落战数据
+  normalizeWarData(war) {
+    if (!war) return null;
+    return {
+      ...war,
+      stateText: formatWarState(war.state),
+      teamSize: war.teamSize || 0,
+      startTimeText: formatCocTime(war.startTime),
+      endTimeText: formatCocTime(war.endTime),
+      clan: war.clan ? {
+        ...war.clan,
+        badgeUrl: getClanBadgeUrl(war.clan)
+      } : null,
+      opponent: war.opponent ? {
+        ...war.opponent,
+        badgeUrl: getClanBadgeUrl(war.opponent)
+      } : null
+    };
+  },
+
+  // 标准化战争日志
+  normalizeWarLog(log) {
+    if (!log || !Array.isArray(log)) return [];
+    return log.map(item => ({
+      ...item,
+      resultText: formatWarResult(item.result),
+      endTimeText: formatCocTime(item.endTime),
+      clan: item.clan ? { ...item.clan, badgeUrl: getClanBadgeUrl(item.clan) } : null,
+      opponent: item.opponent ? { ...item.opponent, badgeUrl: getClanBadgeUrl(item.opponent) } : null
+    }));
   },
 
   // 加载部落战
@@ -138,7 +188,7 @@ Page({
     const clanTag = this.data.clanTag;
     if (!clanTag) return;
 
-    this.setData({ warLoading: true, warError: null, warStats: null });
+    this.setData({ warLoading: true, warError: '' });
 
     // getCurrentWar（带缓存）
     const warCacheKey = cache.makeCurrentWarKey(clanTag);
@@ -146,44 +196,16 @@ Page({
       const warCached = cache.getCache(warCacheKey);
       if (warCached.hit && !warCached.expired) {
         const war = warCached.data;
-        const jsonPreview = JSON.stringify(war, null, 2);
         const warStats = this.calcWarStats(war);
-        this.setData({
-          currentWar: war,
-          warStats,
-          warUpdatedAt: cache.formatCacheTime(warCached.savedAt),
-          warCacheAge: cache.formatAge(warCached.ageMs),
-          warDataSource: 'cache',
-          rawJsonWar: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
-          warLoading: false
-        });
-      } else {
-        this._fetchCurrentWar(clanTag, warCacheKey);
+        const warDisplay = this.normalizeWarData(war);
+        this.setData({ currentWar: war, warStats, warDisplay, warLoading: false });
+        this._loadWarLog(clanTag, forceRefresh);
+        return;
       }
-    } else {
-      this._fetchCurrentWar(clanTag, warCacheKey);
     }
 
-    // getWarLog（带缓存）
-    const warLogCacheKey = cache.makeWarLogKey(clanTag);
-    if (!forceRefresh) {
-      const warLogCached = cache.getCache(warLogCacheKey);
-      if (warLogCached.hit && !warLogCached.expired) {
-        const log = warLogCached.data;
-        const jsonPreview = JSON.stringify(log, null, 2);
-        this.setData({
-          warLog: log,
-          warLogUpdatedAt: cache.formatCacheTime(warLogCached.savedAt),
-          warLogCacheAge: cache.formatAge(warLogCached.ageMs),
-          warLogDataSource: 'cache',
-          rawJsonWarLog: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
-        });
-      } else {
-        this._fetchWarLog(clanTag, warLogCacheKey);
-      }
-    } else {
-      this._fetchWarLog(clanTag, warLogCacheKey);
-    }
+    this._fetchCurrentWar(clanTag, warCacheKey);
+    this._loadWarLog(clanTag, forceRefresh);
   },
 
   _fetchCurrentWar(clanTag, cacheKey) {
@@ -193,83 +215,71 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const war = res.result.data;
-          const jsonPreview = JSON.stringify(war, null, 2);
           const warStats = this.calcWarStats(war);
+          const warDisplay = this.normalizeWarData(war);
           cache.setCache(cacheKey, war);
-          this.setData({
-            currentWar: war,
-            warStats,
-            warUpdatedAt: cache.formatCacheTime(Date.now()),
-            warCacheAge: '刚刚',
-            warDataSource: 'network',
-            rawJsonWar: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
-            warLoading: false
-          });
+          this.setData({ currentWar: war, warStats, warDisplay, warLoading: false });
         } else {
-          const msg = (res.result && res.result.message) || '获取部落战失败';
+          const reason = res.result && res.result.reason;
+          const msg = formatApiReason(reason) || (res.result && res.result.message) || '获取部落战失败';
           this.setData({ warError: msg, warLoading: false });
         }
       },
       fail: () => {
-        this.setData({ warError: '网络请求失败', warLoading: false });
+        this.setData({ warError: '网络请求失败，请稍后重试', warLoading: false });
       }
     });
   },
 
-  _fetchWarLog(clanTag, cacheKey) {
+  _loadWarLog(clanTag, forceRefresh) {
+    const warLogCacheKey = cache.makeWarLogKey(clanTag);
+    if (!forceRefresh) {
+      const cached = cache.getCache(warLogCacheKey);
+      if (cached.hit && !cached.expired) {
+        this.setData({ warLog: this.normalizeWarLog(cached.data) });
+        return;
+      }
+    }
+
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getWarLog', tag: clanTag, limit: 10 },
       success: (res) => {
         if (res.result && res.result.ok) {
           const log = res.result.data.items || [];
-          const jsonPreview = JSON.stringify(log, null, 2);
-          cache.setCache(cacheKey, log);
-          this.setData({
-            warLog: log,
-            warLogUpdatedAt: cache.formatCacheTime(Date.now()),
-            warLogCacheAge: '刚刚',
-            warLogDataSource: 'network',
-            rawJsonWarLog: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
-          });
+          cache.setCache(warLogCacheKey, log);
+          this.setData({ warLog: this.normalizeWarLog(log) });
         } else if (res.result && res.result.reason === 'accessDenied.privateWarLog') {
-          this.setData({ warLog: [] });
+          this.setData({ warLog: [], warLogPrivate: true });
         }
       },
       fail: () => {}
     });
   },
 
-  // 加载联赛
-  loadCwlData(options = {}) {
+  // ===== 部落联赛模块 =====
+
+  // 加载联赛数据
+  loadLeagueData(options = {}) {
     const { forceRefresh = false } = options;
     const clanTag = this.data.clanTag;
     if (!clanTag) return;
 
-    this.setData({ cwlLoading: true, cwlError: null });
+    this.setData({ leagueLoading: true, leagueError: '' });
 
-    // getLeagueGroup（带缓存）
     const cwlCacheKey = cache.makeLeagueGroupKey(clanTag);
     if (!forceRefresh) {
-      const cwlCached = cache.getCache(cwlCacheKey);
-      if (cwlCached.hit && !cwlCached.expired) {
-        const group = cwlCached.data;
-        const jsonPreview = JSON.stringify(group, null, 2);
-        this.setData({
-          leagueGroup: group,
-          cwlUpdatedAt: cache.formatCacheTime(cwlCached.savedAt),
-          cwlCacheAge: cache.formatAge(cwlCached.ageMs),
-          cwlDataSource: 'cache',
-          rawJsonCwl: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
-          cwlLoading: false
-        });
+      const cached = cache.getCache(cwlCacheKey);
+      if (cached.hit && !cached.expired) {
+        const group = cached.data;
+        const leagueDisplay = this.normalizeLeagueGroup(group);
+        this.setData({ leagueGroup: group, leagueDisplay, leagueLoading: false });
         this.parseRounds(group);
-      } else {
-        this._fetchLeagueGroup(clanTag, cwlCacheKey);
+        return;
       }
-    } else {
-      this._fetchLeagueGroup(clanTag, cwlCacheKey);
     }
+
+    this._fetchLeagueGroup(clanTag, cwlCacheKey);
   },
 
   _fetchLeagueGroup(clanTag, cacheKey) {
@@ -279,29 +289,39 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const group = res.result.data;
-          const jsonPreview = JSON.stringify(group, null, 2);
+          const leagueDisplay = this.normalizeLeagueGroup(group);
           cache.setCache(cacheKey, group);
-          this.setData({
-            leagueGroup: group,
-            cwlUpdatedAt: cache.formatCacheTime(Date.now()),
-            cwlCacheAge: '刚刚',
-            cwlDataSource: 'network',
-            rawJsonCwl: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
-            cwlLoading: false
-          });
+          this.setData({ leagueGroup: group, leagueDisplay, leagueLoading: false });
           this.parseRounds(group);
         } else {
-          const msg = (res.result && res.result.message) || '获取联赛失败';
-          this.setData({ cwlError: msg, cwlLoading: false });
+          const reason = res.result && res.result.reason;
+          const msg = formatApiReason(reason) || (res.result && res.result.message) || '获取部落联赛失败';
+          this.setData({ leagueError: msg, leagueLoading: false });
         }
       },
       fail: () => {
-        this.setData({ cwlError: '网络请求失败', cwlLoading: false });
+        this.setData({ leagueError: '网络请求失败，请稍后重试', leagueLoading: false });
       }
     });
   },
 
-  // 解析 CWL rounds
+  // 标准化联赛小组数据
+  normalizeLeagueGroup(group) {
+    if (!group) return null;
+    return {
+      ...group,
+      stateText: formatLeagueGroupState(group.state),
+      season: group.season || '',
+      clanCount: (group.clans || []).length,
+      roundCount: (group.rounds || []).length,
+      clans: (group.clans || []).map(c => ({
+        ...c,
+        badgeUrl: getClanBadgeUrl(c)
+      }))
+    };
+  },
+
+  // 解析 rounds
   parseRounds(group) {
     if (!group || !group.rounds) {
       this.setData({ leagueRounds: [] });
@@ -312,13 +332,14 @@ Page({
       roundIndex: idx,
       roundName: '第 ' + (idx + 1) + ' 轮',
       warTags: round.warTags || [],
-      wars: [] // 按需加载
+      validWarTags: (round.warTags || []).filter(t => t && t !== '#0'),
+      wars: []
     }));
 
     this.setData({ leagueRounds: rounds });
   },
 
-  // 展开某一轮，加载 war 详情（带缓存）
+  // 展开某一轮，加载 war 详情
   onExpandRound(e) {
     const idx = e.currentTarget.dataset.index;
     if (this.data.selectedRound === idx) {
@@ -328,88 +349,108 @@ Page({
 
     this.setData({ selectedRound: idx });
     const round = this.data.leagueRounds[idx];
-    if (!round || round.wars.length > 0) return; // 已加载
+    if (!round || round.wars.length > 0) return;
 
-    // 加载每场 war
-    const warTags = round.warTags.filter(t => t && t !== '#0');
+    const warTags = round.validWarTags;
     if (warTags.length === 0) return;
 
     const wars = [];
     let loaded = 0;
 
     warTags.forEach((warTag, warIdx) => {
-      // 尝试从缓存读取
       const warCacheKey = cache.makeLeagueWarKey(warTag);
       const cached = cache.getCache(warCacheKey);
       if (cached.hit && !cached.expired) {
-        wars[warIdx] = cached.data;
+        wars[warIdx] = this.normalizeLeagueWar(cached.data);
         loaded++;
-        if (loaded >= warTags.length) {
-          const updatedRounds = [...this.data.leagueRounds];
-          updatedRounds[idx] = { ...updatedRounds[idx], wars };
-          this.setData({ leagueRounds: updatedRounds });
-        }
+        if (loaded >= warTags.length) this._updateRoundWars(idx, wars);
       } else {
         wx.cloud.callFunction({
           name: 'cocApiService',
           data: { action: 'getLeagueWar', warTag },
           success: (res) => {
             if (res.result && res.result.ok) {
-              wars[warIdx] = res.result.data;
               cache.setCache(warCacheKey, res.result.data);
+              wars[warIdx] = this.normalizeLeagueWar(res.result.data);
             } else {
-              wars[warIdx] = { error: (res.result && res.result.message) || '加载失败' };
+              wars[warIdx] = { error: formatApiReason(res.result && res.result.reason) || '加载失败' };
             }
             loaded++;
-            if (loaded >= warTags.length) {
-              const updatedRounds = [...this.data.leagueRounds];
-              updatedRounds[idx] = { ...updatedRounds[idx], wars };
-              this.setData({ leagueRounds: updatedRounds });
-            }
+            if (loaded >= warTags.length) this._updateRoundWars(idx, wars);
           },
           fail: () => {
             wars[warIdx] = { error: '网络请求失败' };
             loaded++;
-            if (loaded >= warTags.length) {
-              const updatedRounds = [...this.data.leagueRounds];
-              updatedRounds[idx] = { ...updatedRounds[idx], wars };
-              this.setData({ leagueRounds: updatedRounds });
-            }
+            if (loaded >= warTags.length) this._updateRoundWars(idx, wars);
           }
         });
       }
     });
   },
 
-  // 切换部落
-  onSwitchClan() {
-    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+  _updateRoundWars(roundIdx, wars) {
+    const updatedRounds = [...this.data.leagueRounds];
+    updatedRounds[roundIdx] = { ...updatedRounds[roundIdx], wars };
+    this.setData({ leagueRounds: updatedRounds });
   },
 
-  // 跳转到部落联赛报名
-  goCwlSignup() {
-    wx.navigateTo({ url: '/pages/league/signup/signup' });
+  // 标准化联赛战争数据
+  normalizeLeagueWar(war) {
+    if (!war) return null;
+    if (war.error) return war;
+
+    const clanMembers = (war.clan && war.clan.members) || [];
+    const opponentMembers = (war.opponent && war.opponent.members) || [];
+
+    // 计算漏打
+    const attacksPerMember = war.attacksPerMember || 1;
+    let clanMissing = 0;
+    clanMembers.forEach(m => {
+      if (!m.attacks || m.attacks.length < attacksPerMember) clanMissing++;
+    });
+
+    return {
+      ...war,
+      stateText: formatWarState(war.state),
+      teamSize: war.teamSize || 0,
+      clan: war.clan ? { ...war.clan, badgeUrl: getClanBadgeUrl(war.clan) } : null,
+      opponent: war.opponent ? { ...war.opponent, badgeUrl: getClanBadgeUrl(war.opponent) } : null,
+      clanMissing,
+      clanMembers: clanMembers.map(m => ({
+        ...m,
+        attackCount: (m.attacks || []).length,
+        bestStars: Math.max(0, ...(m.attacks || []).map(a => a.stars || 0)),
+        missed: !m.attacks || m.attacks.length === 0
+      }))
+    };
+  },
+
+  // 联赛功能按钮点击
+  onLeagueActionTap(e) {
+    const { url, disabled } = e.currentTarget.dataset;
+    if (disabled) {
+      wx.showToast({ title: '即将上线', icon: 'none' });
+      return;
+    }
+    if (url) {
+      wx.navigateTo({ url });
+    }
   },
 
   // 折叠
   toggleCollapse(e) {
     const key = e.currentTarget.dataset.key;
     this.setData({ [key]: !this.data[key] });
-  },
+  }
 
-  // 复制 JSON
-  onCopyJson(e) {
-    const type = e.currentTarget.dataset.type;
-    let data = '';
-    if (type === 'war') data = this.data.rawJsonWar;
-    else if (type === 'warlog') data = this.data.rawJsonWarLog;
-    else if (type === 'cwl') data = this.data.rawJsonCwl;
-    if (!data) return;
-    wx.setClipboardData({ data, success: () => { wx.showToast({ title: '已复制', icon: 'success' }); } });
-  },
-
-  // 格式化工具（在 WXML 中无法直接调用 module.exports，需通过 data 或方法暴露）
-  formatWarState(state) { return formatWarState(state); },
-  formatWarResult(result) { return formatWarResult(result); },
-  formatCocTime(t) { return formatCocTime(t); }
+  // 开发调试用：复制完整 API JSON，暂不对用户开放
+  // onCopyJson(e) {
+  //   const type = e.currentTarget.dataset.type;
+  //   let data = '';
+  //   if (type === 'war') data = this.data.rawJsonWar;
+  //   else if (type === 'warlog') data = this.data.rawJsonWarLog;
+  //   else if (type === 'cwl') data = this.data.rawJsonCwl;
+  //   if (!data) return;
+  //   wx.setClipboardData({ data, success: () => { wx.showToast({ title: '已复制', icon: 'success' }); } });
+  // }
 });

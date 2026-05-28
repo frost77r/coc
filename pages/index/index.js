@@ -1,5 +1,6 @@
 // ===== 工具函数 =====
 const cache = require('../../utils/cache');
+const { formatRole, formatWarPreference, formatVillage, translateItemName } = require('../../utils/cocI18n');
 
 function isMaxed(item) {
   return item.level >= item.maxLevel;
@@ -8,15 +9,6 @@ function isMaxed(item) {
 function getProgress(value, target) {
   if (!target || target <= 0) return 0;
   return Math.min(Math.round((value / target) * 100), 100);
-}
-
-function formatRole(role) {
-  const map = { leader: '首领', coLeader: '副首领', admin: '长老', member: '成员' };
-  return map[role] || role || '未知';
-}
-
-function formatWarPreference(wp) {
-  return wp === 'in' ? '参战' : wp === 'out' ? '不参战' : wp || '未知';
 }
 
 function getClanBadgeUrl(clan) {
@@ -57,19 +49,37 @@ function normalizePlayerData(player) {
   const heroesByVillage = { home: [], builderBase: [] };
   (player.heroes || []).forEach(h => {
     const key = h.village === 'builderBase' ? 'builderBase' : 'home';
-    heroesByVillage[key].push({ ...h, isMaxed: isMaxed(h), gap: (h.maxLevel || 0) - (h.level || 0) });
+    heroesByVillage[key].push({
+      ...h,
+      nameText: translateItemName(h.name),
+      villageText: formatVillage(h.village || 'home'),
+      isMaxed: isMaxed(h),
+      gap: (h.maxLevel || 0) - (h.level || 0)
+    });
   });
 
   const troopsByVillage = { home: [], builderBase: [] };
   (player.troops || []).forEach(t => {
     const key = t.village === 'builderBase' ? 'builderBase' : 'home';
-    troopsByVillage[key].push({ ...t, isMaxed: isMaxed(t), gap: (t.maxLevel || 0) - (t.level || 0) });
+    troopsByVillage[key].push({
+      ...t,
+      nameText: translateItemName(t.name),
+      villageText: formatVillage(t.village || 'home'),
+      isMaxed: isMaxed(t),
+      gap: (t.maxLevel || 0) - (t.level || 0)
+    });
   });
 
   const spellsByVillage = { home: [], builderBase: [] };
   (player.spells || []).forEach(s => {
     const key = s.village === 'builderBase' ? 'builderBase' : 'home';
-    spellsByVillage[key].push({ ...s, isMaxed: isMaxed(s), gap: (s.maxLevel || 0) - (s.level || 0) });
+    spellsByVillage[key].push({
+      ...s,
+      nameText: translateItemName(s.name),
+      villageText: formatVillage(s.village || 'home'),
+      isMaxed: isMaxed(s),
+      gap: (s.maxLevel || 0) - (s.level || 0)
+    });
   });
 
   const achievementsByVillage = { home: [], builderBase: [] };
@@ -77,6 +87,7 @@ function normalizePlayerData(player) {
     const key = a.village === 'builderBase' ? 'builderBase' : 'home';
     achievementsByVillage[key].push({
       ...a,
+      villageText: formatVillage(a.village || 'home'),
       progress: getProgress(a.value || 0, a.target || 0),
       starsText: a.stars > 0 ? '★'.repeat(a.stars) + '☆'.repeat(Math.max(0, 3 - a.stars)) : '☆☆☆'
     });
@@ -90,7 +101,10 @@ function normalizePlayerData(player) {
         equipmentList.push({
           ...eq,
           village: h.village || 'home',
+          villageText: formatVillage(h.village || 'home'),
           heroName: h.name,
+          heroNameText: translateItemName(h.name),
+          nameText: translateItemName(eq.name),
           isMaxed: isMaxed(eq),
           gap: (eq.maxLevel || 0) - (eq.level || 0)
         });
@@ -156,8 +170,8 @@ Page({
     // 成就筛选
     showIncompleteOnly: false,
 
-    // 原始 JSON
-    rawJsonPreview: ''
+    // 原始 JSON（开发调试用，暂不展示）
+    // rawJsonPreview: ''
   },
 
   onShow() {
@@ -207,15 +221,15 @@ Page({
       const cached = cache.getCache(cacheKey);
       if (cached.hit && !cached.expired) {
         const processed = normalizePlayerData(cached.data);
-        let jsonPreview = '';
-        try {
-          jsonPreview = JSON.stringify(cached.data, null, 2);
-          if (jsonPreview.length > 5000) {
-            jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
-          }
-        } catch (e) {
-          jsonPreview = 'JSON 序列化失败';
-        }
+        // let jsonPreview = '';
+        // try {
+        //   jsonPreview = JSON.stringify(cached.data, null, 2);
+        //   if (jsonPreview.length > 5000) {
+        //     jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
+        //   }
+        // } catch (e) {
+        //   jsonPreview = 'JSON 序列化失败';
+        // }
 
         this.setData({
           loading: false,
@@ -225,8 +239,8 @@ Page({
           updatedAt: cache.formatCacheTime(cached.savedAt),
           cacheAgeText: cache.formatAge(cached.ageMs),
           dataSource: 'cache',
-          cacheExpired: false,
-          rawJsonPreview: jsonPreview
+          cacheExpired: false
+          // rawJsonPreview: jsonPreview
         });
 
         // 更新默认玩家轻量缓存
@@ -249,15 +263,15 @@ Page({
           const cached = cache.getCache(cacheKey);
           if (cached.hit) {
             const processed = normalizePlayerData(cached.data);
-            let jsonPreview = '';
-            try {
-              jsonPreview = JSON.stringify(cached.data, null, 2);
-              if (jsonPreview.length > 5000) {
-                jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
-              }
-            } catch (e) {
-              jsonPreview = 'JSON 序列化失败';
-            }
+            // let jsonPreview = '';
+            // try {
+            //   jsonPreview = JSON.stringify(cached.data, null, 2);
+            //   if (jsonPreview.length > 5000) {
+            //     jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
+            //   }
+            // } catch (e) {
+            //   jsonPreview = 'JSON 序列化失败';
+            // }
             this.setData({
               loading: false,
               error: null,
@@ -266,8 +280,8 @@ Page({
               updatedAt: cache.formatCacheTime(cached.savedAt),
               cacheAgeText: cache.formatAge(cached.ageMs),
               dataSource: 'stale-cache',
-              cacheExpired: true,
-              rawJsonPreview: jsonPreview
+              cacheExpired: true
+              // rawJsonPreview: jsonPreview
             });
             wx.showToast({ title: '网络请求失败，已展示本地缓存数据', icon: 'none' });
           } else {
@@ -279,16 +293,16 @@ Page({
         const player = res.result.data;
         const processed = normalizePlayerData(player);
 
-        // 生成 JSON 预览
-        let jsonPreview = '';
-        try {
-          jsonPreview = JSON.stringify(player, null, 2);
-          if (jsonPreview.length > 5000) {
-            jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
-          }
-        } catch (e) {
-          jsonPreview = 'JSON 序列化失败';
-        }
+        // 生成 JSON 预览（开发调试用，暂不生成）
+        // let jsonPreview = '';
+        // try {
+        //   jsonPreview = JSON.stringify(player, null, 2);
+        //   if (jsonPreview.length > 5000) {
+        //     jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
+        //   }
+        // } catch (e) {
+        //   jsonPreview = 'JSON 序列化失败';
+        // }
 
         // 写入缓存
         cache.setCache(cacheKey, player);
@@ -301,8 +315,8 @@ Page({
           updatedAt: cache.formatCacheTime(Date.now()),
           cacheAgeText: '刚刚',
           dataSource: 'network',
-          cacheExpired: false,
-          rawJsonPreview: jsonPreview
+          cacheExpired: false
+          // rawJsonPreview: jsonPreview
         });
 
         // 更新默认玩家轻量缓存
@@ -316,15 +330,15 @@ Page({
         const cached = cache.getCache(cacheKey);
         if (cached.hit) {
           const processed = normalizePlayerData(cached.data);
-          let jsonPreview = '';
-          try {
-            jsonPreview = JSON.stringify(cached.data, null, 2);
-            if (jsonPreview.length > 5000) {
-              jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
-            }
-          } catch (e) {
-            jsonPreview = 'JSON 序列化失败';
-          }
+          // let jsonPreview = '';
+          // try {
+          //   jsonPreview = JSON.stringify(cached.data, null, 2);
+          //   if (jsonPreview.length > 5000) {
+          //     jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
+          //   }
+          // } catch (e) {
+          //   jsonPreview = 'JSON 序列化失败';
+          // }
           this.setData({
             loading: false,
             error: null,
@@ -333,8 +347,8 @@ Page({
             updatedAt: cache.formatCacheTime(cached.savedAt),
             cacheAgeText: cache.formatAge(cached.ageMs),
             dataSource: 'stale-cache',
-            cacheExpired: true,
-            rawJsonPreview: jsonPreview
+            cacheExpired: true
+            // rawJsonPreview: jsonPreview
           });
           wx.showToast({ title: '网络请求失败，已展示本地缓存数据', icon: 'none' });
         } else {
@@ -359,6 +373,11 @@ Page({
     wx.navigateTo({ url: '/pages/village/bind/bind' });
   },
 
+  // 新增账号
+  onAddAccount() {
+    wx.navigateTo({ url: '/pages/village/bind/bind' });
+  },
+
   // 重试
   onRetry() {
     this.loadPlayerFull();
@@ -375,17 +394,17 @@ Page({
     this.setData({ showIncompleteOnly: !this.data.showIncompleteOnly });
   },
 
-  // 复制 JSON
-  onCopyJson() {
-    if (!this.data.playerFull) return;
-    const json = JSON.stringify(this.data.playerFull, null, 2);
-    wx.setClipboardData({
-      data: json,
-      success: () => {
-        wx.showToast({ title: '已复制完整 JSON', icon: 'success' });
-      }
-    });
-  },
+  // 复制 JSON（开发调试用，暂不开放）
+  // onCopyJson() {
+  //   if (!this.data.playerFull) return;
+  //   const json = JSON.stringify(this.data.playerFull, null, 2);
+  //   wx.setClipboardData({
+  //     data: json,
+  //     success: () => {
+  //       wx.showToast({ title: '已复制完整 JSON', icon: 'success' });
+  //     }
+  //   });
+  // },
 
   // 分享
   onShareAppMessage() {

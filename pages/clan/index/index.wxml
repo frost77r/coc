@@ -4,11 +4,11 @@
     <view class="tab-item {{activeTab === 'war' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="war">
       <text class="tab-text">部落战</text>
     </view>
-    <view class="tab-item {{activeTab === 'cwl' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="cwl">
+    <view class="tab-item {{activeTab === 'league' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="league">
       <text class="tab-text">部落联赛</text>
     </view>
     <view class="tab-btn" bindtap="onRefresh">
-      <text class="tab-btn-text">↻ 刷新</text>
+      <text class="tab-btn-text">刷新</text>
     </view>
   </view>
 
@@ -23,12 +23,12 @@
     <!-- 错误 -->
     <view class="error-card" wx:elif="{{warError}}">
       <text class="error-text">{{warError}}</text>
-      <button class="btn-sm btn-sm-primary" bindtap="loadWarData" style="margin-top: 16rpx;">重试</button>
+      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重试</button>
     </view>
 
     <!-- 无数据 -->
     <view class="empty-card" wx:elif="{{!currentWar}}">
-      <text class="empty-text">当前没有部落战</text>
+      <text class="empty-text">当前没有进行中的部落战</text>
     </view>
 
     <!-- 有部落战 -->
@@ -36,10 +36,11 @@
       <!-- 状态卡 -->
       <view class="war-hero-card">
         <view class="war-state-badge">
-          <text class="war-state-text">{{currentWar.state === 'preparation' ? '准备日' : currentWar.state === 'inWar' ? '战争日' : currentWar.state === 'warEnded' ? '已结束' : currentWar.state}}</text>
+          <text class="war-state-text">{{warDisplay.stateText}}</text>
         </view>
-        <text class="war-team-size">{{currentWar.teamSize}}v{{currentWar.teamSize}}</text>
-        <text class="war-time" wx:if="{{currentWar.startTime}}">开始: {{currentWar.startTime}}</text>
+        <text class="war-team-size">{{warDisplay.teamSize}}v{{warDisplay.teamSize}}</text>
+        <text class="war-time" wx:if="{{warDisplay.startTimeText}}">开始: {{warDisplay.startTimeText}}</text>
+        <text class="war-time" wx:if="{{warDisplay.endTimeText}}">结束: {{warDisplay.endTimeText}}</text>
       </view>
 
       <!-- 对阵 -->
@@ -48,23 +49,23 @@
         <view class="war-vs">
           <!-- 我方 -->
           <view class="war-clan">
-            <image class="war-clan-badge" wx:if="{{currentWar.clan && currentWar.clan.badgeUrls}}" src="{{currentWar.clan.badgeUrls.medium}}" mode="aspectFit" />
-            <text class="war-clan-name">{{currentWar.clan.name}}</text>
+            <image class="war-clan-badge" wx:if="{{warDisplay.clan.badgeUrl}}" src="{{warDisplay.clan.badgeUrl}}" mode="aspectFit" />
+            <text class="war-clan-name">{{warDisplay.clan.name}}</text>
             <view class="war-clan-stats">
-              <text class="war-stars">★ {{currentWar.clan.stars}}</text>
-              <text class="war-dest">{{currentWar.clan.destructionPercentage}}%</text>
-              <text class="war-attacks">攻击 {{currentWar.clan.attacks}}</text>
+              <text class="war-stars">★ {{warDisplay.clan.stars}}</text>
+              <text class="war-dest">{{warDisplay.clan.destructionPercentage}}%</text>
+              <text class="war-attacks">攻击 {{warDisplay.clan.attacks}}</text>
             </view>
           </view>
           <text class="war-vs-text">VS</text>
           <!-- 敌方 -->
           <view class="war-clan">
-            <image class="war-clan-badge" wx:if="{{currentWar.opponent && currentWar.opponent.badgeUrls}}" src="{{currentWar.opponent.badgeUrls.medium}}" mode="aspectFit" />
-            <text class="war-clan-name">{{currentWar.opponent.name}}</text>
+            <image class="war-clan-badge" wx:if="{{warDisplay.opponent.badgeUrl}}" src="{{warDisplay.opponent.badgeUrl}}" mode="aspectFit" />
+            <text class="war-clan-name">{{warDisplay.opponent.name}}</text>
             <view class="war-clan-stats">
-              <text class="war-stars">★ {{currentWar.opponent.stars}}</text>
-              <text class="war-dest">{{currentWar.opponent.destructionPercentage}}%</text>
-              <text class="war-attacks">攻击 {{currentWar.opponent.attacks}}</text>
+              <text class="war-stars">★ {{warDisplay.opponent.stars}}</text>
+              <text class="war-dest">{{warDisplay.opponent.destructionPercentage}}%</text>
+              <text class="war-attacks">攻击 {{warDisplay.opponent.attacks}}</text>
             </view>
           </view>
         </view>
@@ -102,6 +103,7 @@
         <view wx:if="{{!collapseWarMembers}}">
           <view class="war-member-item" wx:for="{{currentWar.clan.members}}" wx:key="tag">
             <view class="war-member-left">
+              <text class="war-member-pos">{{item.mapPosition}}</text>
               <text class="war-member-name">{{item.name}}</text>
               <text class="war-member-th">TH{{item.townhallLevel}}</text>
             </view>
@@ -114,79 +116,91 @@
         </view>
       </view>
 
-      <!-- 原始 JSON -->
-      <view class="card">
-        <button class="btn-secondary" bindtap="onCopyJson" data-type="war">复制部落战 JSON</button>
+      <!-- 战争日志 -->
+      <view class="card" wx:if="{{warLog.length > 0}}">
+        <view class="card-header" bindtap="toggleCollapse" data-key="collapseWarLog">
+          <text class="card-title">战争日志 (最近{{warLog.length}}场)</text>
+          <text class="collapse-arrow {{collapseWarLog ? 'collapsed' : ''}}">▼</text>
+        </view>
+        <view wx:if="{{!collapseWarLog}}">
+          <view class="warlog-item" wx:for="{{warLog}}" wx:key="index">
+            <view class="warlog-top">
+              <text class="warlog-result {{item.result === 'win' ? 'result-win' : item.result === 'lose' || item.result === 'lost' ? 'result-lose' : 'result-tie'}}">
+                {{item.resultText}}
+              </text>
+              <text class="warlog-size">{{item.teamSize}}v{{item.teamSize}}</text>
+              <text class="warlog-date">{{item.endTimeText}}</text>
+            </view>
+            <view class="warlog-detail">
+              <text class="warlog-stars">★ {{item.clan.stars}} vs ★ {{item.opponent.stars}}</text>
+              <text class="warlog-dest">{{item.clan.destructionPercentage}}% vs {{item.opponent.destructionPercentage}}%</text>
+            </view>
+            <text class="warlog-opponent">对手: {{item.opponent.name}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- warlog 私密提示 -->
+      <view class="card" wx:if="{{warLogPrivate}}">
+        <text class="empty-hint">该部落战争日志未公开</text>
       </view>
     </block>
-
-    <!-- 战争日志 -->
-    <view class="card" wx:if="{{warLog.length > 0}}">
-      <view class="card-header" bindtap="toggleCollapse" data-key="collapseWarLog">
-        <text class="card-title">战争日志 (最近{{warLog.length}}场)</text>
-        <text class="collapse-arrow {{collapseWarLog ? 'collapsed' : ''}}">▼</text>
-      </view>
-      <view wx:if="{{!collapseWarLog}}">
-        <view class="warlog-item" wx:for="{{warLog}}" wx:key="index">
-          <view class="warlog-top">
-            <text class="warlog-result {{item.result === 'win' ? 'result-win' : item.result === 'lose' ? 'result-lose' : 'result-tie'}}">
-              {{item.result === 'win' ? '胜利' : item.result === 'lose' ? '失败' : '平局'}}
-            </text>
-            <text class="warlog-size">{{item.teamSize}}v{{item.teamSize}}</text>
-            <text class="warlog-date">{{item.endTime}}</text>
-          </view>
-          <view class="warlog-detail">
-            <text class="warlog-stars">★ {{item.clan.stars}} vs ★ {{item.opponent.stars}}</text>
-            <text class="warlog-dest">{{item.clan.destructionPercentage}}% vs {{item.opponent.destructionPercentage}}%</text>
-          </view>
-          <text class="warlog-opponent">对手: {{item.opponent.name}}</text>
-        </view>
-        <button class="btn-secondary" bindtap="onCopyJson" data-type="warlog" style="margin-top: 16rpx;">复制日志 JSON</button>
-      </view>
-    </view>
-
-    <!-- warlog 私密提示 -->
-    <view class="card" wx:if="{{!warLoading && !warError && warLog.length === 0}}">
-      <text class="empty-hint">该部落战争日志未公开</text>
-    </view>
   </view>
 
-  <!-- ===== 联赛模块 ===== -->
-  <view wx:if="{{activeTab === 'cwl'}}">
+  <!-- ===== 部落联赛模块 ===== -->
+  <view wx:if="{{activeTab === 'league'}}">
+    <!-- 部落联赛功能按钮区（始终显示） -->
+    <view class="card">
+      <text class="card-title">部落联赛功能</text>
+      <view class="league-actions-grid">
+        <view class="league-action-item" wx:for="{{leagueActions}}" wx:key="title" bindtap="onLeagueActionTap" data-url="{{item.url}}" data-disabled="{{item.disabled}}">
+          <view class="league-action-icon">
+            <text class="league-action-icon-text">{{item.iconText}}</text>
+          </view>
+          <view class="league-action-info">
+            <text class="league-action-title">{{item.title}}</text>
+            <text class="league-action-desc">{{item.desc}}</text>
+          </view>
+          <text wx:if="{{item.disabled}}" class="league-action-badge">即将上线</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 加载中 -->
-    <view class="loading-wrap" wx:if="{{cwlLoading}}">
+    <view class="loading-wrap" wx:if="{{leagueLoading}}">
       <view class="loading-spinner"></view>
-      <text class="loading-text">加载联赛...</text>
+      <text class="loading-text">加载部落联赛...</text>
     </view>
 
     <!-- 错误 -->
-    <view class="error-card" wx:elif="{{cwlError}}">
-      <text class="error-text">{{cwlError}}</text>
-      <button class="btn-sm btn-sm-primary" bindtap="loadCwlData" style="margin-top: 16rpx;">重试</button>
+    <view class="error-card" wx:elif="{{leagueError}}">
+      <text class="error-text">{{leagueError}}</text>
+      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重试</button>
     </view>
 
     <!-- 无数据 -->
     <view class="empty-card" wx:elif="{{!leagueGroup}}">
-      <text class="empty-text">当前没有联赛战争</text>
+      <text class="empty-text">当前没有进行中的部落联赛</text>
     </view>
 
-    <!-- 有联赛 -->
+    <!-- 有联赛数据 -->
     <block wx:elif="{{leagueGroup}}">
       <!-- 联赛状态 -->
       <view class="cwl-hero-card">
-        <text class="cwl-state">{{leagueGroup.state === 'inWar' ? '进行中' : leagueGroup.state === 'ended' ? '已结束' : leagueGroup.state}}</text>
-        <text class="cwl-season" wx:if="{{leagueGroup.season}}">赛季: {{leagueGroup.season}}</text>
+        <text class="cwl-state">{{leagueDisplay.stateText}}</text>
+        <text class="cwl-season" wx:if="{{leagueDisplay.season}}">赛季: {{leagueDisplay.season}}</text>
+        <text class="cwl-info">{{leagueDisplay.clanCount}} 个部落 · {{leagueDisplay.roundCount}} 轮</text>
       </view>
 
       <!-- 参赛部落 -->
       <view class="card">
         <view class="card-header" bindtap="toggleCollapse" data-key="collapseCwlClans">
-          <text class="card-title">参赛部落 ({{leagueGroup.clans ? leagueGroup.clans.length : 0}})</text>
+          <text class="card-title">参赛部落 ({{leagueDisplay.clanCount}})</text>
           <text class="collapse-arrow {{collapseCwlClans ? 'collapsed' : ''}}">▼</text>
         </view>
         <view wx:if="{{!collapseCwlClans}}">
-          <view class="cwl-clan-item" wx:for="{{leagueGroup.clans}}" wx:key="tag">
-            <image class="cwl-clan-badge" wx:if="{{item.badgeUrls}}" src="{{item.badgeUrls.small}}" mode="aspectFit" />
+          <view class="cwl-clan-item" wx:for="{{leagueDisplay.clans}}" wx:key="tag">
+            <image class="cwl-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
             <view class="cwl-clan-info">
               <text class="cwl-clan-name">{{item.name}}</text>
               <text class="cwl-clan-tag">{{item.tag}}</text>
@@ -203,54 +217,46 @@
           <view class="round-item" wx:for="{{leagueRounds}}" wx:key="roundIndex">
             <view class="round-header" bindtap="onExpandRound" data-index="{{index}}">
               <text class="round-name">{{item.roundName}}</text>
-              <text class="round-count">{{item.warTags.length}} 场</text>
+              <text class="round-count">{{item.validWarTags.length}} 场</text>
               <text class="collapse-arrow {{selectedRound === index ? '' : 'collapsed'}}">▼</text>
             </view>
             <view wx:if="{{selectedRound === index}}">
+              <!-- 无战争 -->
+              <view wx:if="{{item.validWarTags.length === 0}}" class="round-empty">
+                <text class="round-empty-text">该轮暂无战争</text>
+              </view>
+              <!-- 战争列表 -->
               <view class="round-war" wx:for="{{item.wars}}" wx:for-item="war" wx:for-index="warIdx" wx:key="warIdx">
                 <block wx:if="{{war.error}}">
                   <text class="round-war-error">{{war.error}}</text>
                 </block>
                 <block wx:elif="{{war}}">
                   <view class="round-war-header">
-                    <text class="round-war-state">{{war.state === 'inWar' ? '战争日' : war.state === 'warEnded' ? '已结束' : war.state}}</text>
+                    <text class="round-war-state">{{war.stateText}}</text>
                     <text class="round-war-size">{{war.teamSize}}v{{war.teamSize}}</text>
                   </view>
                   <view class="round-war-vs">
                     <view class="round-war-clan">
-                      <image class="round-war-badge" wx:if="{{war.clan && war.clan.badgeUrls}}" src="{{war.clan.badgeUrls.small}}" mode="aspectFit" />
+                      <image class="round-war-badge" wx:if="{{war.clan && war.clan.badgeUrl}}" src="{{war.clan.badgeUrl}}" mode="aspectFit" />
                       <text class="round-war-name">{{war.clan ? war.clan.name : '?'}}</text>
                       <text class="round-war-score">★{{war.clan ? war.clan.stars : 0}} {{war.clan ? war.clan.destructionPercentage : 0}}%</text>
                     </view>
                     <text class="round-war-vs-text">VS</text>
                     <view class="round-war-clan">
-                      <image class="round-war-badge" wx:if="{{war.opponent && war.opponent.badgeUrls}}" src="{{war.opponent.badgeUrls.small}}" mode="aspectFit" />
+                      <image class="round-war-badge" wx:if="{{war.opponent && war.opponent.badgeUrl}}" src="{{war.opponent.badgeUrl}}" mode="aspectFit" />
                       <text class="round-war-name">{{war.opponent ? war.opponent.name : '?'}}</text>
                       <text class="round-war-score">★{{war.opponent ? war.opponent.stars : 0}} {{war.opponent ? war.opponent.destructionPercentage : 0}}%</text>
                     </view>
+                  </view>
+                  <!-- 漏打统计 -->
+                  <view class="round-war-missing" wx:if="{{war.clanMissing > 0}}">
+                    <text class="round-war-missing-text">漏打: {{war.clanMissing}} 人</text>
                   </view>
                 </block>
               </view>
             </view>
           </view>
         </view>
-      </view>
-
-      <!-- 部落联赛报名入口 -->
-      <view class="card cwl-signup-card" bindtap="goCwlSignup">
-        <view class="cwl-signup-icon">
-          <text class="cwl-signup-icon-text">联赛</text>
-        </view>
-        <view class="cwl-signup-info">
-          <text class="cwl-signup-name">部落联赛报名</text>
-          <text class="cwl-signup-desc">查看赛事、提交报名</text>
-        </view>
-        <text class="guide-arrow">></text>
-      </view>
-
-      <!-- 原始 JSON -->
-      <view class="card">
-        <button class="btn-secondary" bindtap="onCopyJson" data-type="cwl">复制联赛 JSON</button>
       </view>
     </block>
   </view>

@@ -24,25 +24,6 @@
 
   <!-- 已绑定：账号页 -->
   <block wx:elif="{{playerProcessed}}">
-    <!-- 顶部操作栏 -->
-    <view class="action-bar">
-      <view class="action-btn" bindtap="onRefresh">
-        <text class="action-icon">↻</text>
-        <text class="action-label">刷新</text>
-      </view>
-      <view class="action-btn" bindtap="onSwitchAccount">
-        <text class="action-icon">⇄</text>
-        <text class="action-label">切换账号</text>
-      </view>
-    </view>
-
-    <!-- 缓存状态 -->
-    <view class="cache-status-bar">
-      <text class="cache-status-text" wx:if="{{dataSource === 'cache'}}">缓存数据 · {{cacheAgeText}}</text>
-      <text class="cache-status-text cache-status-network" wx:elif="{{dataSource === 'network'}}">最新数据 · {{updatedAt}}</text>
-      <text class="cache-status-text cache-status-stale" wx:elif="{{dataSource === 'stale-cache'}}">缓存数据（网络请求失败）· {{cacheAgeText}}</text>
-    </view>
-
     <!-- ===== 1. 顶部玩家身份卡片 ===== -->
     <view class="player-hero-card">
       <view class="player-hero-top">
@@ -96,7 +77,21 @@
           <text class="extra-text">{{playerProcessed.warPreferenceText}}</text>
         </view>
       </view>
-      <text class="update-time">更新于 {{updatedAt}}</text>
+      <!-- 操作按钮 -->
+      <view class="hero-btn-row">
+        <view class="hero-btn" bindtap="onRefresh">
+          <text class="hero-btn-icon">↻</text>
+          <text class="hero-btn-text">刷新</text>
+        </view>
+        <view class="hero-btn" bindtap="onSwitchAccount">
+          <text class="hero-btn-icon">⇄</text>
+          <text class="hero-btn-text">切换账号</text>
+        </view>
+        <view class="hero-btn" bindtap="onAddAccount">
+          <text class="hero-btn-icon">+</text>
+          <text class="hero-btn-text">新增账号</text>
+        </view>
+      </view>
     </view>
 
     <!-- ===== 2. 主村数据卡片 ===== -->
@@ -220,7 +215,7 @@
         <text class="group-label" wx:if="{{playerProcessed.heroesByVillage.home.length > 0}}">主村英雄</text>
         <view class="hero-item" wx:for="{{playerProcessed.heroesByVillage.home}}" wx:key="name">
           <view class="hero-item-left">
-            <text class="hero-item-name">{{item.name}}</text>
+            <text class="hero-item-name">{{item.nameText}}</text>
             <text class="hero-item-village" wx:if="{{item.village === 'builderBase'}}">建筑大师</text>
           </view>
           <view class="hero-item-right">
@@ -235,7 +230,7 @@
           <text class="group-label">建筑大师英雄</text>
           <view class="hero-item" wx:for="{{playerProcessed.heroesByVillage.builderBase}}" wx:key="name">
             <view class="hero-item-left">
-              <text class="hero-item-name">{{item.name}}</text>
+              <text class="hero-item-name">{{item.nameText}}</text>
             </view>
             <view class="hero-item-right">
               <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
@@ -256,8 +251,8 @@
       <view wx:if="{{!collapseEquipment}}">
         <view class="hero-item" wx:for="{{playerProcessed.equipmentList}}" wx:key="name">
           <view class="hero-item-left">
-            <text class="hero-item-name">{{item.name}}</text>
-            <text class="hero-item-village">英雄：{{item.heroName}}</text>
+            <text class="hero-item-name">{{item.nameText}}</text>
+            <text class="hero-item-village">英雄：{{item.heroNameText}}</text>
           </view>
           <view class="hero-item-right">
             <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
@@ -282,7 +277,7 @@
         <text class="group-label" wx:if="{{playerProcessed.troopsByVillage.home.length > 0}}">主村兵种</text>
         <view class="hero-item" wx:for="{{playerProcessed.troopsByVillage.home}}" wx:key="name">
           <view class="hero-item-left">
-            <text class="hero-item-name">{{item.name}}</text>
+            <text class="hero-item-name">{{item.nameText}}</text>
             <text class="super-active" wx:if="{{item.superTroopIsActive}}">超级激活</text>
           </view>
           <view class="hero-item-right">
@@ -297,7 +292,7 @@
           <text class="group-label">建筑大师兵种</text>
           <view class="hero-item" wx:for="{{playerProcessed.troopsByVillage.builderBase}}" wx:key="name">
             <view class="hero-item-left">
-              <text class="hero-item-name">{{item.name}}</text>
+              <text class="hero-item-name">{{item.nameText}}</text>
             </view>
             <view class="hero-item-right">
               <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
@@ -322,7 +317,7 @@
         <text class="group-label" wx:if="{{playerProcessed.spellsByVillage.home.length > 0}}">主村法术</text>
         <view class="hero-item" wx:for="{{playerProcessed.spellsByVillage.home}}" wx:key="name">
           <view class="hero-item-left">
-            <text class="hero-item-name">{{item.name}}</text>
+            <text class="hero-item-name">{{item.nameText}}</text>
           </view>
           <view class="hero-item-right">
             <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
@@ -335,7 +330,7 @@
           <text class="group-label">建筑大师法术</text>
           <view class="hero-item" wx:for="{{playerProcessed.spellsByVillage.builderBase}}" wx:key="name">
             <view class="hero-item-left">
-              <text class="hero-item-name">{{item.name}}</text>
+              <text class="hero-item-name">{{item.nameText}}</text>
             </view>
             <view class="hero-item-right">
               <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
@@ -429,7 +424,8 @@
       </view>
     </view>
 
-    <!-- ===== 13. 原始数据 JSON 折叠区 ===== -->
+    <!-- ===== 原始数据 JSON 折叠区（开发调试用，暂不展示） ===== -->
+    <!--
     <view class="card">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapseRawJson">
         <text class="card-title">原始 API 数据</text>
@@ -442,6 +438,7 @@
         </scroll-view>
       </view>
     </view>
+    -->
 
     <!-- 免责声明 -->
     <view class="disclaimer">
