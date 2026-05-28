@@ -2,16 +2,43 @@
 const { formatRole, getClanBadgeUrl, formatCocTime } = require('../../../utils/cocFormat');
 const { DEFAULT_CLAN, SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
 const cache = require('../../../utils/cache');
-const { formatClanType, formatWarFrequency, formatBoolean, formatApiReason } = require('../../../utils/cocI18n');
+const {
+  formatClanType, formatWarFrequency, formatBoolean, formatApiReason,
+  translateWarLeagueName, translateLeagueName, translateLeagueTierName
+} = require('../../../utils/cocI18n');
 
-// 标准化部落数据（添加翻译字段）
+// 成员头像：优先 leagueTier，其次 league
+function getMemberAvatarIcon(member) {
+  if (member.leagueTier && member.leagueTier.iconUrls) {
+    return member.leagueTier.iconUrls.large || member.leagueTier.iconUrls.small || '';
+  }
+  if (member.league && member.league.iconUrls) {
+    return member.league.iconUrls.medium || member.league.iconUrls.small || member.league.iconUrls.tiny || '';
+  }
+  return '';
+}
+
+// 标准化部落数据
 function normalizeClanData(clan) {
   if (!clan) return null;
   return {
     ...clan,
     warFrequencyText: formatWarFrequency(clan.warFrequency),
-    typeText: formatClanType(clan.type)
+    typeText: formatClanType(clan.type),
+    warLeagueNameText: translateWarLeagueName(clan.warLeague && clan.warLeague.name)
   };
+}
+
+// 标准化成员列表
+function normalizeMembers(members) {
+  if (!Array.isArray(members)) return [];
+  return members.map(m => ({
+    ...m,
+    avatarIconUrl: getMemberAvatarIcon(m),
+    roleText: formatRole(m.role),
+    leagueNameText: translateLeagueName(m.league && m.league.name),
+    leagueTierNameText: translateLeagueTierName(m.leagueTier && m.leagueTier.name)
+  }));
 }
 
 Page({
@@ -19,49 +46,44 @@ Page({
     loading: true,
     error: null,
     hasClan: false,
+    loadedOnce: false,
     clanTag: '',
 
     // 部落数据
     clan: null,
     clanBadgeUrl: '',
-    clanUpdatedAt: '',
-    clanCacheAge: '',
-    clanDataSource: '',
 
     // 成员
     members: [],
     memberSort: 'trophies',
     memberSearch: '',
-    membersUpdatedAt: '',
-    membersCacheAge: '',
-    membersDataSource: '',
 
     // 都城突袭
     capitalRaids: [],
-    capitalUpdatedAt: '',
-    capitalCacheAge: '',
-    capitalDataSource: '',
 
     // 折叠
     collapseLabels: true,
     collapseCapital: true,
-    collapseMembers: true,
-    // collapseRawJson: true,
-
-    // JSON（开发调试用，暂不展示）
-    // rawJsonClan: '',
-    // rawJsonMembers: '',
-    // rawJsonCapital: ''
+    collapseMembers: true
   },
 
   onShow() {
+    const app = getApp();
+    if (app.globalData.needReloadClan) {
+      app.globalData.needReloadClan = false;
+      this.setData({ loadedOnce: false });
+      this.detectClan();
+      return;
+    }
+    if (this.data.loadedOnce && this.data.hasClan && this.data.clanTag) {
+      return;
+    }
     this.detectClan();
   },
 
   detectClan() {
     this.setData({ loading: true, error: null });
 
-    // 优先级: selectedClanTag > settings.defaultClanTag > defaultPlayer.clanTag > bindings
     const selectedTag = wx.getStorageSync(SELECTED_CLAN_TAG);
     if (selectedTag) {
       this.setData({ clanTag: selectedTag });
@@ -69,27 +91,22 @@ Page({
       return;
     }
 
-    // 从 settings 读取
     wx.cloud.callFunction({
       name: 'accountService',
       data: { action: 'listPlayers' },
       success: (res) => {
         let clanTag = '';
         if (res.result && res.result.ok) {
-          // 优先用 settings 的 defaultClanTag（暂不支持，用 player 的 clanTag）
           const defaultTag = res.result.defaultPlayerTag;
           const player = (res.result.players || []).find(p => p.playerTag === defaultTag) || (res.result.players || [])[0];
           if (player && player.clanTag) {
             clanTag = player.clanTag;
           }
         }
-
         if (!clanTag) {
-          // 尝试从 clanService 读取绑定的部落
           this.loadFromClanService();
           return;
         }
-
         wx.setStorageSync(SELECTED_CLAN_TAG, clanTag);
         this.setData({ clanTag });
         this.loadClanData(clanTag);
@@ -106,7 +123,7 @@ Page({
       data: { action: 'listClans' },
       success: (res) => {
         if (res.result && res.result.ok && res.result.clans && res.result.clans.length > 0) {
-          const clanTag = res.result.clans[0].clanTag;
+          const clanTag = res.result.defaultClanTag || res.result.clans[0].clanTag;
           wx.setStorageSync(SELECTED_CLAN_TAG, clanTag);
           this.setData({ clanTag });
           this.loadClanData(clanTag);
@@ -129,29 +146,22 @@ Page({
 
     let loadedCount = 0;
     const totalRequests = 3;
-
     const checkDone = () => {
       loadedCount++;
       if (loadedCount >= totalRequests) {
-        this.setData({ loading: false });
+        this.setData({ loading: false, loadedOnce: true });
       }
     };
 
-    // 1. getClan（带缓存）
+    // 1. getClan
     const clanCacheKey = cache.makeClanFullKey(clanTag);
     if (!forceRefresh) {
       const clanCached = cache.getCache(clanCacheKey);
       if (clanCached.hit && !clanCached.expired) {
         const clan = normalizeClanData(clanCached.data);
-        // const jsonPreview = JSON.stringify(clan, null, 2);
         this.setData({
-          hasClan: true,
-          clan,
-          clanBadgeUrl: getClanBadgeUrl(clan),
-          clanUpdatedAt: cache.formatCacheTime(clanCached.savedAt),
-          clanCacheAge: cache.formatAge(clanCached.ageMs),
-          clanDataSource: 'cache'
-          // rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+          hasClan: true, clan,
+          clanBadgeUrl: getClanBadgeUrl(clan)
         });
         checkDone();
       } else {
@@ -161,20 +171,12 @@ Page({
       this._fetchClan(clanTag, clanCacheKey, checkDone);
     }
 
-    // 2. getMembers（带缓存）
+    // 2. getMembers
     const membersCacheKey = cache.makeClanMembersKey(clanTag);
     if (!forceRefresh) {
       const membersCached = cache.getCache(membersCacheKey);
       if (membersCached.hit && !membersCached.expired) {
-        const members = membersCached.data;
-        // const jsonPreview = JSON.stringify(members, null, 2);
-        this.setData({
-          members,
-          membersUpdatedAt: cache.formatCacheTime(membersCached.savedAt),
-          membersCacheAge: cache.formatAge(membersCached.ageMs),
-          membersDataSource: 'cache'
-          // rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
-        });
+        this.setData({ members: normalizeMembers(membersCached.data) });
         checkDone();
       } else {
         this._fetchMembers(clanTag, membersCacheKey, checkDone);
@@ -183,20 +185,12 @@ Page({
       this._fetchMembers(clanTag, membersCacheKey, checkDone);
     }
 
-    // 3. getCapitalRaidSeasons（带缓存）
+    // 3. getCapitalRaidSeasons
     const capitalCacheKey = cache.makeCapitalRaidKey(clanTag);
     if (!forceRefresh) {
       const capitalCached = cache.getCache(capitalCacheKey);
       if (capitalCached.hit && !capitalCached.expired) {
-        const raids = capitalCached.data;
-        // const jsonPreview = JSON.stringify(raids, null, 2);
-        this.setData({
-          capitalRaids: raids,
-          capitalUpdatedAt: cache.formatCacheTime(capitalCached.savedAt),
-          capitalCacheAge: cache.formatAge(capitalCached.ageMs),
-          capitalDataSource: 'cache'
-          // rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
-        });
+        this.setData({ capitalRaids: capitalCached.data });
         checkDone();
       } else {
         this._fetchCapitalRaids(clanTag, capitalCacheKey, checkDone);
@@ -214,16 +208,10 @@ Page({
         if (res.result && res.result.ok) {
           const rawClan = res.result.data;
           const clan = normalizeClanData(rawClan);
-          // const jsonPreview = JSON.stringify(rawClan, null, 2);
           cache.setCache(cacheKey, rawClan);
           this.setData({
-            hasClan: true,
-            clan,
-            clanBadgeUrl: getClanBadgeUrl(clan),
-            clanUpdatedAt: cache.formatCacheTime(Date.now()),
-            clanCacheAge: '刚刚',
-            clanDataSource: 'network'
-            // rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+            hasClan: true, clan,
+            clanBadgeUrl: getClanBadgeUrl(clan)
           });
         } else {
           this.setData({ error: (res.result && res.result.message) || '获取部落信息失败' });
@@ -244,15 +232,8 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const members = res.result.data.items || [];
-          // const jsonPreview = JSON.stringify(members, null, 2);
           cache.setCache(cacheKey, members);
-          this.setData({
-            members,
-            membersUpdatedAt: cache.formatCacheTime(Date.now()),
-            membersCacheAge: '刚刚',
-            membersDataSource: 'network'
-            // rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
-          });
+          this.setData({ members: normalizeMembers(members) });
         }
         callback();
       },
@@ -267,15 +248,8 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const raids = res.result.data.items || [];
-          // const jsonPreview = JSON.stringify(raids, null, 2);
           cache.setCache(cacheKey, raids);
-          this.setData({
-            capitalRaids: raids,
-            capitalUpdatedAt: cache.formatCacheTime(Date.now()),
-            capitalCacheAge: '刚刚',
-            capitalDataSource: 'network'
-            // rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
-          });
+          this.setData({ capitalRaids: raids });
         }
         callback();
       },
@@ -287,17 +261,79 @@ Page({
   onRefresh() {
     if (this.data.clanTag) {
       this.loadClanData(this.data.clanTag, { forceRefresh: true });
+      wx.showToast({ title: '已刷新', icon: 'success' });
     }
   },
 
   // 切换部落
   onSwitchClan() {
-    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+    const currentTag = this.data.clanTag;
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'listClans' },
+      success: (res) => {
+        if (!res.result || !res.result.ok) {
+          wx.showToast({ title: '获取部落列表失败', icon: 'none' });
+          return;
+        }
+        const clans = res.result.clans || [];
+        const candidates = clans.filter(c => c.clanTag !== currentTag);
+        if (!candidates.length) {
+          wx.showToast({ title: '当前暂无可切换部落', icon: 'none' });
+          return;
+        }
+        wx.showActionSheet({
+          itemList: candidates.map(c => {
+            const name = c.clanName || '未命名部落';
+            const tag = c.clanTag || '';
+            const level = c.clanLevel ? ' · Lv' + c.clanLevel : '';
+            return name + ' ' + tag + level;
+          }),
+          success: (sheetRes) => {
+            const selected = candidates[sheetRes.tapIndex];
+            this._setDefaultClan(selected);
+          }
+        });
+      },
+      fail: () => {
+        wx.showToast({ title: '获取部落列表失败', icon: 'none' });
+      }
+    });
   },
 
-  // 绑定部落
-  goBindClan() {
-    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+  _setDefaultClan(clan) {
+    const clanTag = clan.clanTag || clan.tag;
+    wx.showLoading({ title: '切换中...' });
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'setDefaultClan', clanTag },
+      success: (res) => {
+        wx.hideLoading();
+        if (!res.result || !res.result.ok) {
+          wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
+          return;
+        }
+        const app = getApp();
+        app.globalData.needReloadWar = true;
+        wx.setStorageSync(SELECTED_CLAN_TAG, clanTag);
+        wx.setStorageSync(DEFAULT_CLAN, { clanTag: clan.clanTag, clanName: clan.clanName });
+        this.setData({
+          clanTag,
+          clan: null,
+          members: [],
+          capitalRaids: [],
+          loadedOnce: false,
+          loading: true,
+          error: null
+        });
+        this.loadClanData(clanTag);
+        wx.showToast({ title: '已切换部落', icon: 'success' });
+      },
+      fail: () => {
+        wx.hideLoading();
+        wx.showToast({ title: '切换失败，请重试', icon: 'none' });
+      }
+    });
   },
 
   // 新增部落
@@ -316,32 +352,9 @@ Page({
     this.setData({ memberSearch: e.detail.value });
   },
 
-  // 查看部落战（跳转到对战 tab）
-  goWar() {
-    wx.switchTab({ url: '/pages/clan/index/index' });
-  },
-
   // 折叠
   toggleCollapse(e) {
     const key = e.currentTarget.dataset.key;
     this.setData({ [key]: !this.data[key] });
-  },
-
-  // 复制 JSON（开发调试用，暂不开放）
-  // onCopyJson(e) {
-  //   const type = e.currentTarget.dataset.type;
-  //   let data = '';
-  //   if (type === 'clan') data = this.data.rawJsonClan;
-  //   else if (type === 'members') data = this.data.rawJsonMembers;
-  //   else if (type === 'capital') data = this.data.rawJsonCapital;
-  //   if (!data) return;
-  //   wx.setClipboardData({ data, success: () => { wx.showToast({ title: '已复制', icon: 'success' }); } });
-  // },
-
-  // 跳转部落详情
-  goClanDetail() {
-    if (this.data.clanTag) {
-      wx.navigateTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(this.data.clanTag) });
-    }
   }
 });

@@ -69,6 +69,7 @@ exports.main = async (event, context) => {
       case 'bindClan': return await bindClan(event, openid);
       case 'followClan': return await followClan(event, openid);
       case 'listClans': return await listClans(openid);
+      case 'setDefaultClan': return await setDefaultClan(event, openid);
       case 'removeClan': return await removeClan(event, openid);
       case 'syncClan': return await syncClan(event, openid);
       case 'health': {
@@ -184,8 +185,45 @@ async function listClans(openid) {
     .orderBy('updatedAt', 'desc')
     .get();
 
+  // 读取默认部落
+  const settings = await db.collection('coc_user_settings').where({ _openid: openid }).get();
+  const defaultClanTag = (settings.data && settings.data.length > 0) ? (settings.data[0].defaultClanTag || '') : '';
+
   const clans = (result.data || []).map(sanitizeClanRecord);
-  return { ok: true, clans };
+  return { ok: true, clans, defaultClanTag };
+}
+
+// ========== setDefaultClan ==========
+
+async function setDefaultClan(event, openid) {
+  let { clanTag } = event;
+  if (!clanTag) return { ok: false, message: '缺少 clanTag' };
+
+  if (!clanTag.startsWith('#')) clanTag = '#' + clanTag;
+
+  // 校验部落属于当前用户
+  const binding = await db.collection(CLAN_COL).where({
+    _openid: openid, clanTag: clanTag
+  }).limit(1).get();
+
+  if (!binding.data || binding.data.length === 0) {
+    return { ok: false, message: '部落不存在或无权限' };
+  }
+
+  const now = db.serverDate();
+  const settings = await db.collection('coc_user_settings').where({ _openid: openid }).get();
+
+  if (settings.data && settings.data.length > 0) {
+    await db.collection('coc_user_settings').doc(settings.data[0]._id).update({
+      data: { defaultClanTag: clanTag, updatedAt: now }
+    });
+  } else {
+    await db.collection('coc_user_settings').add({
+      data: { _openid: openid, defaultPlayerTag: '', defaultClanTag: clanTag, createdAt: now, updatedAt: now }
+    });
+  }
+
+  return { ok: true, defaultClanTag: clanTag };
 }
 
 // ========== removeClan ==========

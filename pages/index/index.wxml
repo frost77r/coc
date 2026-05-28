@@ -27,7 +27,7 @@
     <!-- ===== 1. 顶部玩家身份卡片 ===== -->
     <view class="player-hero-card">
       <view class="player-hero-top">
-        <image class="player-league-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
+        <image class="player-league-icon" wx:if="{{playerProcessed.avatarIconUrl}}" src="{{playerProcessed.avatarIconUrl}}" mode="aspectFit" />
         <view class="player-hero-info">
           <view class="player-name-row">
             <text class="player-name">{{playerProcessed.name}}</text>
@@ -48,7 +48,7 @@
         </view>
         <view class="hero-stat-divider"></view>
         <view class="hero-stat">
-          <text class="hero-stat-value">{{playerProcessed.trophies}}</text>
+          <text class="hero-stat-value">{{playerProcessed.trophiesText}}</text>
           <text class="hero-stat-label">奖杯</text>
         </view>
         <view class="hero-stat-divider"></view>
@@ -60,11 +60,11 @@
       <view class="player-hero-extra">
         <view class="extra-item" wx:if="{{playerProcessed.league}}">
           <image class="extra-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
-          <text class="extra-text">{{playerProcessed.league.name}}</text>
+          <text class="extra-text">{{playerProcessed.leagueNameText}}</text>
         </view>
         <view class="extra-item" wx:if="{{playerProcessed.leagueTier}}">
           <image class="extra-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
-          <text class="extra-text">{{playerProcessed.leagueTier.name}}</text>
+          <text class="extra-text">{{playerProcessed.leagueTierNameText}}</text>
         </view>
         <view class="extra-item" wx:if="{{playerProcessed.clan}}">
           <text class="extra-clan-badge">部</text>
@@ -99,35 +99,35 @@
       <text class="card-title">主村数据</text>
       <view class="stat-grid">
         <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.trophies}}</text>
+          <text class="stat-grid-value">{{playerProcessed.trophiesText}}</text>
           <text class="stat-grid-label">当前奖杯</text>
         </view>
         <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.bestTrophies}}</text>
+          <text class="stat-grid-value">{{playerProcessed.bestTrophiesText}}</text>
           <text class="stat-grid-label">历史最高</text>
         </view>
         <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.warStars}}</text>
+          <text class="stat-grid-value">{{playerProcessed.warStarsText}}</text>
           <text class="stat-grid-label">战争之星</text>
         </view>
         <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.attackWins}}</text>
+          <text class="stat-grid-value">{{playerProcessed.attackWinsText}}</text>
           <text class="stat-grid-label">进攻胜利</text>
         </view>
         <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.defenseWins}}</text>
+          <text class="stat-grid-value">{{playerProcessed.defenseWinsText}}</text>
           <text class="stat-grid-label">防守胜利</text>
         </view>
         <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.donations}}</text>
+          <text class="stat-grid-value">{{playerProcessed.donationsText}}</text>
           <text class="stat-grid-label">捐赠数</text>
         </view>
         <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.donationsReceived}}</text>
+          <text class="stat-grid-value">{{playerProcessed.donationsReceivedText}}</text>
           <text class="stat-grid-label">收到捐赠</text>
         </view>
         <view class="stat-grid-item">
-          <text class="stat-grid-value">{{playerProcessed.clanCapitalContributions}}</text>
+          <text class="stat-grid-value">{{playerProcessed.clanCapitalContributionsText}}</text>
           <text class="stat-grid-label">都城贡献</text>
         </view>
       </view>
@@ -152,7 +152,7 @@
       </view>
       <view class="info-row" wx:if="{{playerProcessed.builderBaseLeague}}">
         <text class="info-label">联赛段位</text>
-        <text class="info-value">{{playerProcessed.builderBaseLeague.name}}</text>
+        <text class="info-value">{{playerProcessed.builderBaseLeagueNameText}}</text>
       </view>
     </view>
 
@@ -356,7 +356,7 @@
         <block wx:for="{{playerProcessed.achievementsByVillage.home}}" wx:key="name">
           <view class="achievement-item" wx:if="{{!showIncompleteOnly || item.stars < 3}}">
             <view class="achievement-top">
-              <text class="achievement-name">{{item.name}}</text>
+              <text class="achievement-name">{{item.nameText}}</text>
               <text class="achievement-stars">{{item.starsText}}</text>
             </view>
             <text class="achievement-info" wx:if="{{item.info}}">{{item.info}}</text>
@@ -375,7 +375,7 @@
           <block wx:for="{{playerProcessed.achievementsByVillage.builderBase}}" wx:key="name">
             <view class="achievement-item" wx:if="{{!showIncompleteOnly || item.stars < 3}}">
               <view class="achievement-top">
-                <text class="achievement-name">{{item.name}}</text>
+                <text class="achievement-name">{{item.nameText}}</text>
                 <text class="achievement-stars">{{item.starsText}}</text>
               </view>
               <text class="achievement-info" wx:if="{{item.info}}">{{item.info}}</text>

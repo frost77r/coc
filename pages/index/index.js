@@ -1,6 +1,10 @@
 // ===== 工具函数 =====
 const cache = require('../../utils/cache');
-const { formatRole, formatWarPreference, formatVillage, translateItemName } = require('../../utils/cocI18n');
+const {
+  formatRole, formatWarPreference, formatVillage, translateItemName,
+  translateLeagueName, translateLeagueTierName, translateBuilderBaseLeagueName,
+  translateAchievementName, formatNumber
+} = require('../../utils/cocI18n');
 
 function isMaxed(item) {
   return item.level >= item.maxLevel;
@@ -16,11 +20,24 @@ function getClanBadgeUrl(clan) {
   return clan.badgeUrls.medium || clan.badgeUrls.small || clan.badgeUrls.large || '';
 }
 
+// 头像图标：优先 leagueTier，其次 league
+function getPlayerAvatarIcon(player) {
+  if (player && player.leagueTier && player.leagueTier.iconUrls) {
+    return player.leagueTier.iconUrls.large || player.leagueTier.iconUrls.small || '';
+  }
+  if (player && player.league && player.league.iconUrls) {
+    return player.league.iconUrls.medium || player.league.iconUrls.small || player.league.iconUrls.tiny || '';
+  }
+  return '';
+}
+
+// 普通联赛图标
 function getLeagueIcon(player) {
   if (!player || !player.league || !player.league.iconUrls) return '';
   return player.league.iconUrls.small || player.league.iconUrls.medium || player.league.iconUrls.tiny || '';
 }
 
+// 赛季段位图标
 function getLeagueTierIcon(player) {
   if (!player || !player.leagueTier || !player.leagueTier.iconUrls) return '';
   return player.leagueTier.iconUrls.small || player.leagueTier.iconUrls.large || '';
@@ -87,6 +104,7 @@ function normalizePlayerData(player) {
     const key = a.village === 'builderBase' ? 'builderBase' : 'home';
     achievementsByVillage[key].push({
       ...a,
+      nameText: translateAchievementName(a.name),
       villageText: formatVillage(a.village || 'home'),
       progress: getProgress(a.value || 0, a.target || 0),
       starsText: a.stars > 0 ? '★'.repeat(a.stars) + '☆'.repeat(Math.max(0, 3 - a.stars)) : '☆☆☆'
@@ -126,11 +144,28 @@ function normalizePlayerData(player) {
     spellsByVillage,
     achievementsByVillage,
     equipmentList,
+    // 头像：优先赛季段位图标
+    avatarIconUrl: getPlayerAvatarIcon(player),
     clanBadgeUrl: getClanBadgeUrl(player.clan),
+    // 普通联赛图标（用于 chip）
     leagueIconUrl: getLeagueIcon(player),
+    // 赛季段位图标（用于 chip）
     leagueTierIconUrl: getLeagueTierIcon(player),
+    // 联赛名中文
+    leagueNameText: translateLeagueName(player.league && player.league.name),
+    leagueTierNameText: translateLeagueTierName(player.leagueTier && player.leagueTier.name),
+    builderBaseLeagueNameText: translateBuilderBaseLeagueName(player.builderBaseLeague && player.builderBaseLeague.name),
     roleText: formatRole(player.role),
-    warPreferenceText: formatWarPreference(player.warPreference)
+    warPreferenceText: formatWarPreference(player.warPreference),
+    // 数字格式化
+    trophiesText: formatNumber(player.trophies),
+    bestTrophiesText: formatNumber(player.bestTrophies),
+    warStarsText: formatNumber(player.warStars),
+    donationsText: formatNumber(player.donations),
+    donationsReceivedText: formatNumber(player.donationsReceived),
+    clanCapitalContributionsText: formatNumber(player.clanCapitalContributions),
+    attackWinsText: formatNumber(player.attackWins),
+    defenseWinsText: formatNumber(player.defenseWins)
   };
 }
 
@@ -142,6 +177,7 @@ Page({
     loading: true,
     error: null,
     hasPlayer: false,
+    loadedOnce: false,
 
     // 列表数据
     defaultPlayerTag: '',
@@ -154,7 +190,6 @@ Page({
     cacheAgeText: '',
     dataSource: '',
     cacheExpired: false,
-    autoRefreshText: '30分钟自动刷新',
 
     // 折叠状态
     collapseHeroes: false,
@@ -168,13 +203,22 @@ Page({
     collapseBuilderBase: true,
 
     // 成就筛选
-    showIncompleteOnly: false,
-
-    // 原始 JSON（开发调试用，暂不展示）
-    // rawJsonPreview: ''
+    showIncompleteOnly: false
   },
 
   onShow() {
+    const app = getApp();
+    // 绑定/切换账号后需要重新加载
+    if (app.globalData.needReloadVillage) {
+      app.globalData.needReloadVillage = false;
+      this.setData({ loadedOnce: false });
+      this.loadData();
+      return;
+    }
+    // 已加载过且有数据，不重复请求
+    if (this.data.loadedOnce && this.data.playerProcessed && this.data.defaultPlayerTag) {
+      return;
+    }
     this.loadData();
   },
 
@@ -207,7 +251,7 @@ Page({
   },
 
   loadPlayerFull(options = {}) {
-    const { forceRefresh = false } = options;
+    const { forceRefresh = false, showToast = false } = options;
     const tag = this.data.defaultPlayerTag;
     if (!tag) {
       this.setData({ loading: false });
@@ -221,29 +265,17 @@ Page({
       const cached = cache.getCache(cacheKey);
       if (cached.hit && !cached.expired) {
         const processed = normalizePlayerData(cached.data);
-        // let jsonPreview = '';
-        // try {
-        //   jsonPreview = JSON.stringify(cached.data, null, 2);
-        //   if (jsonPreview.length > 5000) {
-        //     jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
-        //   }
-        // } catch (e) {
-        //   jsonPreview = 'JSON 序列化失败';
-        // }
-
         this.setData({
           loading: false,
           error: null,
           playerFull: cached.data,
           playerProcessed: processed,
+          loadedOnce: true,
           updatedAt: cache.formatCacheTime(cached.savedAt),
           cacheAgeText: cache.formatAge(cached.ageMs),
           dataSource: 'cache',
           cacheExpired: false
-          // rawJsonPreview: jsonPreview
         });
-
-        // 更新默认玩家轻量缓存
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
         if (listPlayer) {
           wx.setStorageSync('defaultPlayer', listPlayer);
@@ -263,48 +295,26 @@ Page({
           const cached = cache.getCache(cacheKey);
           if (cached.hit) {
             const processed = normalizePlayerData(cached.data);
-            // let jsonPreview = '';
-            // try {
-            //   jsonPreview = JSON.stringify(cached.data, null, 2);
-            //   if (jsonPreview.length > 5000) {
-            //     jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
-            //   }
-            // } catch (e) {
-            //   jsonPreview = 'JSON 序列化失败';
-            // }
             this.setData({
               loading: false,
               error: null,
               playerFull: cached.data,
               playerProcessed: processed,
+              loadedOnce: true,
               updatedAt: cache.formatCacheTime(cached.savedAt),
               cacheAgeText: cache.formatAge(cached.ageMs),
               dataSource: 'stale-cache',
               cacheExpired: true
-              // rawJsonPreview: jsonPreview
             });
-            wx.showToast({ title: '网络请求失败，已展示本地缓存数据', icon: 'none' });
           } else {
             this.setData({ loading: false, error: msg });
           }
+          if (showToast) wx.showToast({ title: '刷新失败', icon: 'none' });
           return;
         }
 
         const player = res.result.data;
         const processed = normalizePlayerData(player);
-
-        // 生成 JSON 预览（开发调试用，暂不生成）
-        // let jsonPreview = '';
-        // try {
-        //   jsonPreview = JSON.stringify(player, null, 2);
-        //   if (jsonPreview.length > 5000) {
-        //     jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
-        //   }
-        // } catch (e) {
-        //   jsonPreview = 'JSON 序列化失败';
-        // }
-
-        // 写入缓存
         cache.setCache(cacheKey, player);
 
         this.setData({
@@ -312,60 +322,99 @@ Page({
           error: null,
           playerFull: player,
           playerProcessed: processed,
+          loadedOnce: true,
           updatedAt: cache.formatCacheTime(Date.now()),
           cacheAgeText: '刚刚',
           dataSource: 'network',
           cacheExpired: false
-          // rawJsonPreview: jsonPreview
         });
 
-        // 更新默认玩家轻量缓存
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
         if (listPlayer) {
           wx.setStorageSync('defaultPlayer', listPlayer);
         }
+        if (showToast) wx.showToast({ title: '已刷新', icon: 'success' });
       },
       fail: () => {
-        // 网络失败时降级使用过期缓存
         const cached = cache.getCache(cacheKey);
         if (cached.hit) {
           const processed = normalizePlayerData(cached.data);
-          // let jsonPreview = '';
-          // try {
-          //   jsonPreview = JSON.stringify(cached.data, null, 2);
-          //   if (jsonPreview.length > 5000) {
-          //     jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
-          //   }
-          // } catch (e) {
-          //   jsonPreview = 'JSON 序列化失败';
-          // }
           this.setData({
             loading: false,
             error: null,
             playerFull: cached.data,
             playerProcessed: processed,
+            loadedOnce: true,
             updatedAt: cache.formatCacheTime(cached.savedAt),
             cacheAgeText: cache.formatAge(cached.ageMs),
             dataSource: 'stale-cache',
             cacheExpired: true
-            // rawJsonPreview: jsonPreview
           });
-          wx.showToast({ title: '网络请求失败，已展示本地缓存数据', icon: 'none' });
         } else {
           this.setData({ loading: false, error: '网络请求失败，请重试' });
         }
+        if (showToast) wx.showToast({ title: '刷新失败', icon: 'none' });
       }
     });
   },
 
   // 刷新
   onRefresh() {
-    this.loadPlayerFull({ forceRefresh: true });
+    this.loadPlayerFull({ forceRefresh: true, showToast: true });
   },
 
   // 切换账号
   onSwitchAccount() {
-    wx.switchTab({ url: '/pages/village/index/index' });
+    const currentTag = this.data.defaultPlayerTag;
+    const candidates = (this.data.playerList || []).filter(p => p.playerTag !== currentTag);
+
+    if (!candidates.length) {
+      wx.showToast({ title: '当前暂无可切换账号', icon: 'none' });
+      return;
+    }
+
+    wx.showActionSheet({
+      itemList: candidates.map(p => {
+        const name = p.playerName || p.name || '未命名';
+        const tag = p.playerTag;
+        const th = p.townHallLevel ? ' · TH' + p.townHallLevel : '';
+        return name + ' · ' + tag + th;
+      }),
+      success: (res) => {
+        const selected = candidates[res.tapIndex];
+        this._setDefaultPlayer(selected);
+      }
+    });
+  },
+
+  _setDefaultPlayer(player) {
+    wx.showLoading({ title: '切换中...' });
+    wx.cloud.callFunction({
+      name: 'accountService',
+      data: { action: 'setDefaultPlayer', playerTag: player.playerTag },
+      success: (res) => {
+        wx.hideLoading();
+        if (!res.result || !res.result.ok) {
+          wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
+          return;
+        }
+        wx.setStorageSync('defaultPlayer', player);
+        this.setData({
+          defaultPlayerTag: player.playerTag,
+          playerFull: null,
+          playerProcessed: null,
+          loadedOnce: false,
+          loading: true,
+          error: null
+        });
+        this.loadPlayerFull();
+        wx.showToast({ title: '已切换账号', icon: 'success' });
+      },
+      fail: () => {
+        wx.hideLoading();
+        wx.showToast({ title: '切换失败，请重试', icon: 'none' });
+      }
+    });
   },
 
   // 去绑定
@@ -393,18 +442,6 @@ Page({
   toggleIncompleteOnly() {
     this.setData({ showIncompleteOnly: !this.data.showIncompleteOnly });
   },
-
-  // 复制 JSON（开发调试用，暂不开放）
-  // onCopyJson() {
-  //   if (!this.data.playerFull) return;
-  //   const json = JSON.stringify(this.data.playerFull, null, 2);
-  //   wx.setClipboardData({
-  //     data: json,
-  //     success: () => {
-  //       wx.showToast({ title: '已复制完整 JSON', icon: 'success' });
-  //     }
-  //   });
-  // },
 
   // 分享
   onShareAppMessage() {

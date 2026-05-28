@@ -96,7 +96,6 @@ function formatPercent(value) {
 
 function formatCocTime(value) {
   if (!value) return '';
-  // Clash API 时间格式: 20260528T123456.000Z
   const str = String(value);
   if (str.length >= 15 && str.includes('T')) {
     const y = str.substring(0, 4);
@@ -107,7 +106,6 @@ function formatCocTime(value) {
     const s = str.substring(13, 15);
     return `${y}/${m}/${d} ${h}:${min}:${s}`;
   }
-  // 尝试 Date 解析
   try {
     const date = new Date(value);
     if (!isNaN(date.getTime())) {
@@ -115,6 +113,155 @@ function formatCocTime(value) {
     }
   } catch (e) {}
   return String(value);
+}
+
+// ===== 联赛名翻译 =====
+
+function translateLeagueName(name) {
+  if (!name) return '';
+  const map = {
+    'Unranked': '未定级',
+    'Bronze League III': '青铜 III',
+    'Bronze League II': '青铜 II',
+    'Bronze League I': '青铜 I',
+    'Silver League III': '白银 III',
+    'Silver League II': '白银 II',
+    'Silver League I': '白银 I',
+    'Gold League III': '黄金 III',
+    'Gold League II': '黄金 II',
+    'Gold League I': '黄金 I',
+    'Crystal League III': '水晶 III',
+    'Crystal League II': '水晶 II',
+    'Crystal League I': '水晶 I',
+    'Master League III': '大师 III',
+    'Master League II': '大师 II',
+    'Master League I': '大师 I',
+    'Champion League III': '冠军 III',
+    'Champion League II': '冠军 II',
+    'Champion League I': '冠军 I',
+    'Titan League III': '泰坦 III',
+    'Titan League II': '泰坦 II',
+    'Titan League I': '泰坦 I',
+    'Legend League': '传奇联赛'
+  };
+  return map[name] || name;
+}
+
+// ===== 部落战联赛段位翻译 =====
+
+function translateWarLeagueName(name) {
+  if (!name) return '';
+  const map = {
+    'Unranked': '未定级',
+    'Bronze League III': '青铜 III',
+    'Bronze League II': '青铜 II',
+    'Bronze League I': '青铜 I',
+    'Silver League III': '白银 III',
+    'Silver League II': '白银 II',
+    'Silver League I': '白银 I',
+    'Gold League III': '黄金 III',
+    'Gold League II': '黄金 II',
+    'Gold League I': '黄金 I',
+    'Crystal League III': '水晶 III',
+    'Crystal League II': '水晶 II',
+    'Crystal League I': '水晶 I',
+    'Master League III': '大师 III',
+    'Master League II': '大师 II',
+    'Master League I': '大师 I',
+    'Champion League III': '冠军 III',
+    'Champion League II': '冠军 II',
+    'Champion League I': '冠军 I',
+    'Titan League III': '泰坦 III',
+    'Titan League II': '泰坦 II',
+    'Titan League I': '泰坦 I',
+    'Legend League': '传奇联赛'
+  };
+  return map[name] || name;
+}
+
+// ===== 建筑大师联赛翻译 =====
+
+function translateBuilderBaseLeagueName(name) {
+  if (!name) return '';
+  // 先尝试精确匹配
+  const exactMap = {
+    'Wood League': '木牌联赛',
+    'Clay League': '黏土联赛',
+    'Stone League': '石头联赛',
+    'Copper League': '铜牌联赛',
+    'Brass League': '黄铜联赛',
+    'Iron League': '铁牌联赛',
+    'Steel League': '钢铁联赛',
+    'Titanium League': '钛金联赛',
+    'Platinum League': '铂金联赛',
+    'Emerald League': '翡翠联赛',
+    'Ruby League': '红宝石联赛',
+    'Diamond League': '钻石联赛',
+    'Legend League': '传奇联赛'
+  };
+  if (exactMap[name]) return exactMap[name];
+
+  // 处理带 I/II/III 后缀的情况
+  const suffixMatch = name.match(/^(.+?)\s+(I{1,3})$/);
+  if (suffixMatch) {
+    const baseName = suffixMatch[1];
+    const suffix = suffixMatch[2];
+    if (exactMap[baseName]) return exactMap[baseName] + ' ' + suffix;
+  }
+
+  return name;
+}
+
+// ===== 赛季段位名翻译 =====
+
+function translateLeagueTierName(name) {
+  if (!name) return '';
+  // 匹配 "XXX League N" 格式
+  const match = name.match(/^(\w+(?:\s+\w+)*)\s+League\s+(\d+)$/);
+  if (match) {
+    const baseName = match[1];
+    const num = match[2];
+    const baseMap = {
+      'Electro': '雷龙',
+      'Fire': '火焰',
+      'Ice': '冰霜',
+      'Dark': '暗黑',
+      'Dragon': '巨龙',
+      'Lightning': '闪电',
+      'Poison': '剧毒',
+      'Earthquake': '地震',
+      'Inferno': '地狱',
+      'Lava': '熔岩',
+      'Frozen': '冰封',
+      'Shadow': '暗影',
+      'Storm': '风暴',
+      'Thunder': '雷霆',
+      'Void': '虚空',
+      'Crystal': '水晶',
+      'Diamond': '钻石',
+      'Gold': '黄金',
+      'Silver': '白银',
+      'Bronze': '青铜',
+      'Platinum': '铂金',
+      'Ruby': '红宝石',
+      'Emerald': '翡翠',
+      'Sapphire': '蓝宝石',
+      'Titan': '泰坦',
+      'Champion': '冠军',
+      'Master': '大师',
+      'Legend': '传奇'
+    };
+    return (baseMap[baseName] || baseName) + '联赛 ' + num;
+  }
+  // 不带数字的段位
+  const simpleMap = {
+    'Electro League': '雷龙联赛',
+    'Fire League': '火焰联赛',
+    'Ice League': '冰霜联赛',
+    'Dark League': '暗黑联赛',
+    'Legend League': '传奇联赛'
+  };
+  return simpleMap[name] || name;
 }
 
 // ===== 字段名翻译 =====
@@ -186,10 +333,11 @@ function translateFieldName(key) {
   return map[key] || key;
 }
 
-// ===== 兵种/英雄名翻译 =====
+// ===== 兵种/英雄/法术/装备名翻译 =====
 
 function translateItemName(name) {
   const map = {
+    // 英雄
     'Barbarian King': '野蛮人之王',
     'Archer Queen': '弓箭女皇',
     'Grand Warden': '大守护者',
@@ -197,7 +345,187 @@ function translateItemName(name) {
     'Minion Prince': '亡灵王子',
     'Dragon Duke': '巨龙公爵',
     'Battle Machine': '战斗机器',
-    'Battle Copter': '战斗直升机'
+    'Battle Copter': '战斗直升机',
+
+    // 主村兵种
+    'Barbarian': '野蛮人',
+    'Archer': '弓箭手',
+    'Goblin': '哥布林',
+    'Giant': '巨人',
+    'Wall Breaker': '炸弹人',
+    'Balloon': '气球兵',
+    'Wizard': '法师',
+    'Healer': '天使',
+    'Dragon': '飞龙',
+    'P.E.K.K.A': '皮卡超人',
+    'Baby Dragon': '飞龙宝宝',
+    'Miner': '掘地矿工',
+    'Electro Dragon': '雷电飞龙',
+    'Yeti': '雪怪',
+    'Dragon Rider': '龙骑士',
+    'Electro Titan': '雷电泰坦',
+    'Root Rider': '根蔓骑士',
+    'Druid': '德鲁伊',
+    'Thrower': '投矛手',
+    'Meteor Golem': '陨石戈仑',
+    'Minion': '亡灵',
+    'Hog Rider': '野猪骑士',
+    'Valkyrie': '瓦基丽武神',
+    'Golem': '戈仑石人',
+    'Witch': '女巫',
+    'Lava Hound': '熔岩猎犬',
+    'Bowler': '巨石投手',
+    'Ice Golem': '冰石人',
+    'Headhunter': '猎手',
+
+    // 超级兵
+    'Super Barbarian': '超级野蛮人',
+    'Super Archer': '超级弓箭手',
+    'Super Wall Breaker': '超级炸弹人',
+    'Super Giant': '超级巨人',
+    'Sneaky Goblin': '隐秘哥布林',
+    'Rocket Balloon': '火箭气球兵',
+    'Super Wizard': '超级法师',
+    'Super Dragon': '超级飞龙',
+    'Inferno Dragon': '地狱飞龙',
+    'Super Minion': '超级亡灵',
+    'Super Valkyrie': '超级瓦基丽武神',
+    'Super Witch': '超级女巫',
+    'Ice Hound': '冰猎犬',
+    'Super Bowler': '超级巨石投手',
+    'Super Miner': '超级矿工',
+    'Super Hog Rider': '超级野猪骑士',
+    'Super Yeti': '超级雪怪',
+
+    // 夜世界兵种
+    'Raged Barbarian': '狂暴野蛮人',
+    'Sneaky Archer': '隐秘弓箭手',
+    'Beta Minion': '异变亡灵',
+    'Boxer Giant': '拳击巨人',
+    'Bomber': '炸弹兵',
+    'Cannon Cart': '加农炮战车',
+    'Night Witch': '暗夜女巫',
+    'Drop Ship': '骷髅气球',
+    'Power P.E.K.K.A': '强化皮卡',
+
+    // 攻城机器
+    'Wall Wrecker': '攻城车',
+    'Battle Blimp': '攻城飞艇',
+    'Stone Slammer': '攻城气球',
+    'Siege Barracks': '攻城训练营',
+    'Log Launcher': '滚木攻城车',
+    'Flame Flinger': '烈焰车',
+    'Battle Drill': '战斗钻机',
+    'Troop Launcher': '兵种发射器',
+    'Furnace': '熔炉',
+    'Sky Wagon': '空中战车',
+
+    // 英雄宠物
+    'L.A.S.S.I': '莱希',
+    'Mighty Yak': '大牦',
+    'Electro Owl': '闪枭',
+    'Unicorn': '独角',
+    'Phoenix': '凤凰',
+    'Poison Lizard': '毒蜥',
+    'Diggy': '地底钻机',
+    'Frosty': '冰牙',
+    'Spirit Fox': '灵狐',
+    'Angry Jelly': '愤怒果冻',
+    'Sneezy': '喷嚏',
+    'Greedy Raven': '贪婪乌鸦',
+
+    // 法术
+    'Lightning Spell': '闪电法术',
+    'Healing Spell': '治疗法术',
+    'Rage Spell': '狂暴法术',
+    'Jump Spell': '弹跳法术',
+    'Freeze Spell': '冰冻法术',
+    'Poison Spell': '毒药法术',
+    'Earthquake Spell': '地震法术',
+    'Haste Spell': '急速法术',
+    'Clone Spell': '克隆法术',
+    'Skeleton Spell': '骷髅法术',
+    'Bat Spell': '蝙蝠法术',
+    'Invisibility Spell': '隐形法术',
+    'Recall Spell': '召回法术',
+    'Overgrowth Spell': '蔓生法术',
+    'Revive Spell': '复活法术',
+    'Ice Block Spell': '冰块法术',
+    'Totem Spell': '图腾法术',
+
+    // 英雄装备
+    'Giant Gauntlet': '巨型手套',
+    'Rocket Spear': '火箭长矛',
+    'Spiky Ball': '尖刺球',
+    'Frozen Arrow': '冰冻箭矢',
+    'Heroic Torch': '英雄火炬',
+    'Fireball': '火球',
+    'Snake Bracelet': '蛇镯',
+    'Magic Mirror': '魔镜',
+    'Electro Boots': '雷电靴',
+    'Action Figure': '人偶',
+    'Meteor Staff': '陨石法杖',
+    'Stick Horse': '木马',
+    'Rocket Backpack': '火箭背包',
+    'Barbarian Puppet': '野蛮人玩偶',
+    'Rage Vial': '狂暴药水',
+    'Archer Puppet': '弓箭手玩偶',
+    'Invisibility Vial': '隐形药水',
+    'Eternal Tome': '永恒书卷',
+    'Life Gem': '生命宝石',
+    'Seeking Shield': '飞盾',
+    'Royal Gem': '皇家宝石',
+    'Earthquake Boots': '地震靴',
+    'Hog Rider Puppet': '野猪骑士玩偶',
+    'Vampstache': '吸血胡',
+    'Haste Vial': '急速药水',
+    'Giant Arrow': '巨型箭矢',
+    'Healer Puppet': '天使玩偶',
+    'Rage Gem': '狂暴宝石',
+    'Healing Tome': '治疗书卷',
+    'Henchmen Puppet': '亡灵玩偶',
+    'Dark Orb': '暗黑法球',
+    'Metal Pants': '金属裤',
+    'Noble Iron': '贵族铁器',
+    'Fire Heart': '火焰之心',
+    'Stun Blaster': '眩晕炮',
+    'Flame Blower': '火焰喷射器'
+  };
+  return map[name] || name;
+}
+
+// ===== 成就名翻译 =====
+
+function translateAchievementName(name) {
+  if (!name) return '';
+  const map = {
+    'Bigger Coffers': '更大金库',
+    'Get those Goblins!': '消灭哥布林！',
+    'Bigger & Better': '更大更强',
+    'Dragon Slayer': '屠龙者',
+    'X-Bow ounter': 'X-Bow 终结者',
+    'Firefighter': '消防员',
+    'War Hero': '战争英雄',
+    'Sweet Victory!': '甜蜜胜利！',
+    'Unbreakable': '坚不可摧',
+    'Friend in Need': '患难之交',
+    'Empire Builder': '帝国建造者',
+    'Wall Buster': '破墙者',
+    'Humiliator': '羞辱者',
+    'League All-Star': '联赛全明星',
+    'Keep Your Account Safe!': '保护账号安全！',
+    'Master Engineering': '工程大师',
+    'Next Generation Model': '下一代模型',
+    'Un-Build-It': '拆解大师',
+    'Champion Builder': '冠军建筑师',
+    'High Gear': '高速齿轮',
+    'Hidden Treasures': '隐藏宝藏',
+    'Games Champion': '部落竞赛冠军',
+    'Dragon Ride': '龙骑士',
+    'Anti-Artillery': '反炮兵',
+    'Shattered and Scattered': '粉碎与分散',
+    'Sharing is Caring': '分享即关爱',
+    'Siege Sharer': '攻城分享者'
   };
   return map[name] || name;
 }
@@ -217,5 +545,10 @@ module.exports = {
   formatPercent,
   formatCocTime,
   translateFieldName,
-  translateItemName
+  translateItemName,
+  translateLeagueName,
+  translateWarLeagueName,
+  translateBuilderBaseLeagueName,
+  translateLeagueTierName,
+  translateAchievementName
 };
