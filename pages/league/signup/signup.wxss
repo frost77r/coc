@@ -158,6 +158,23 @@
   padding: 20rpx 24rpx;
 }
 
+/* 标题行 + 可选标签 */
+.card-title-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.optional-tag {
+  margin-left: 12rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: #F1F3FF;
+  color: #6366F1;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
 /* 提交按钮 */
 .submit-btn {
   margin-top: 0;

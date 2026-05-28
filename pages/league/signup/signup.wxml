@@ -40,7 +40,7 @@
       <text class="info-label">联赛部落</text>
       <view class="info-clan-list">
         <text class="info-clan-item" wx:for="{{event.clans}}" wx:key="clanTag">
-          {{item.clanName || item.clanTag}}{{item.warLeagueName ? ' · ' + item.warLeagueName : ''}}
+          {{item.clanName || item.clanTag}}{{item.warLeagueNameText ? ' · ' + item.warLeagueNameText : ''}}
         </text>
       </view>
     </view>
@@ -116,12 +116,14 @@
       </view>
     </view>
 
-    <!-- 黑油匹配值 -->
+    <!-- 匹配值 -->
     <view class="card">
-      <text class="card-title">黑油匹配值</text>
-      <text class="card-subtitle">可选，填写数字即可</text>
+      <view class="card-title-row">
+        <text class="card-title">匹配值</text>
+        <text class="optional-tag">可选</text>
+      </view>
       <view class="input-group">
-        <input class="input-field" type="number" placeholder="请输入黑油匹配值"
+        <input class="input-field" type="number" placeholder="请输入匹配值"
           placeholder-style="color: #9AA3B2;" value="{{darkElixirMatchValue}}"
           bindinput="onDarkElixirMatchValueInput" />
       </view>
@@ -135,9 +137,9 @@
         <view class="clan-pref-item {{preferredClanTag === item.clanTag || (!preferredClanTag && !item.clanTag && preferredClanName === item.clanName) ? 'active' : ''}}"
           wx:for="{{preferredClanOptions}}" wx:key="clanTag"
           bindtap="setPreferredClan"
-          data-tag="{{item.clanTag}}" data-name="{{item.clanName}}" data-league="{{item.warLeagueName}}">
+          data-tag="{{item.clanTag}}" data-name="{{item.clanName}}" data-league="{{item.warLeagueNameText || item.warLeagueName}}">
           <text class="clan-pref-name">{{item.clanName}}</text>
-          <text class="clan-pref-league" wx:if="{{item.warLeagueName}}">{{item.warLeagueName}}</text>
+          <text class="clan-pref-league" wx:if="{{item.warLeagueNameText || item.warLeagueName}}">{{item.warLeagueNameText || item.warLeagueName}}</text>
         </view>
       </view>
     </view>

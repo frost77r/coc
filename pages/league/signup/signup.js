@@ -1,3 +1,32 @@
+function formatWarLeagueName(name) {
+  const map = {
+    'Unranked': '未定级',
+    'Bronze League III': '青铜联赛 III',
+    'Bronze League II': '青铜联赛 II',
+    'Bronze League I': '青铜联赛 I',
+    'Silver League III': '白银联赛 III',
+    'Silver League II': '白银联赛 II',
+    'Silver League I': '白银联赛 I',
+    'Gold League III': '黄金联赛 III',
+    'Gold League II': '黄金联赛 II',
+    'Gold League I': '黄金联赛 I',
+    'Crystal League III': '水晶联赛 III',
+    'Crystal League II': '水晶联赛 II',
+    'Crystal League I': '水晶联赛 I',
+    'Master League III': '大师联赛 III',
+    'Master League II': '大师联赛 II',
+    'Master League I': '大师联赛 I',
+    'Champion League III': '冠军联赛 III',
+    'Champion League II': '冠军联赛 II',
+    'Champion League I': '冠军联赛 I',
+    'Titan League III': '泰坦联赛 III',
+    'Titan League II': '泰坦联赛 II',
+    'Titan League I': '泰坦联赛 I',
+    'Legend League': '传奇联赛'
+  };
+  return map[name] || name || '';
+}
+
 Page({
   data: {
     // 赛事
@@ -102,15 +131,20 @@ Page({
 
   onEventLoaded(evt) {
     const clans = evt.clans || [];
+    const displayClans = clans.map(c => ({
+      ...c,
+      warLeagueNameText: formatWarLeagueName(c.warLeagueName || '')
+    }));
     const options = clans.map(c => ({
       clanTag: c.clanTag,
       clanName: c.clanName || c.clanTag,
-      warLeagueName: c.warLeagueName || ''
+      warLeagueName: c.warLeagueName || '',
+      warLeagueNameText: formatWarLeagueName(c.warLeagueName || '')
     }));
-    options.push({ clanTag: '', clanName: '暂不确定，由首领安排', warLeagueName: '' });
+    options.push({ clanTag: '', clanName: '暂不确定，由首领安排', warLeagueName: '', warLeagueNameText: '' });
 
     this.setData({
-      event: evt,
+      event: { ...evt, clans: displayClans },
       loadingEvent: false,
       preferredClanOptions: options
     });
