@@ -1,8 +1,5 @@
 <view class="container">
   <!-- 标题 -->
-  <view class="header">
-    <text class="page-title">部落联赛报名</text>
-  </view>
 
   <!-- 部落标签 -->
   <view class="card">

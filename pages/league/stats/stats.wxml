@@ -1,7 +1,4 @@
 <view class="container">
-  <view class="header">
-    <text class="page-title">战绩统计</text>
-  </view>
 
   <view class="card">
     <view class="empty-card">

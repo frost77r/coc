@@ -1,7 +1,4 @@
 <view class="container">
-  <view class="header">
-    <text class="page-title">绑定部落</text>
-  </view>
 
   <!-- 部落标签输入 -->
   <view class="card">

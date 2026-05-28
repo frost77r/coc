@@ -1,7 +1,4 @@
 <view class="container" wx:if="{{event}}">
-  <view class="header">
-    <text class="page-title">{{event.title}}</text>
-  </view>
 
   <!-- 赛事信息 -->
   <view class="card">

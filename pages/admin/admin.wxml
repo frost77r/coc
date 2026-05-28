@@ -1,8 +1,5 @@
 <view class="container">
   <!-- 标题 -->
-  <view class="header">
-    <text class="page-title">首领后台</text>
-  </view>
 
   <!-- 管理口令 -->
   <view class="card" wx:if="{{!authenticated}}">

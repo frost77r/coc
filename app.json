@@ -22,7 +22,7 @@
     "pages/admin/admin"
   ],
   "window": {
-    "navigationBarTitleText": "COC万能助手",
+    "navigationBarTitleText": "",
     "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#F7F8FC",

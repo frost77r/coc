@@ -1,7 +1,4 @@
 <view class="container">
-  <view class="header">
-    <text class="page-title">部落管理</text>
-  </view>
 
   <view class="card">
     <text class="card-title">管理工具</text>

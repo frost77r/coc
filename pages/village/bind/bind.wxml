@@ -1,7 +1,4 @@
 <view class="container">
-  <view class="header">
-    <text class="page-title">绑定村庄</text>
-  </view>
 
   <!-- 玩家标签输入 -->
   <view class="card">

@@ -1,7 +1,4 @@
 <view class="container">
-  <view class="header">
-    <text class="page-title">部落联赛报名</text>
-  </view>
 
   <!-- 赛事选择 -->
   <view class="card">

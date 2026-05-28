@@ -1,7 +1,4 @@
 <view class="container">
-  <view class="header">
-    <text class="page-title">部落详情</text>
-  </view>
 
   <view class="card" wx:if="{{loading}}">
     <text class="empty-text">加载中...</text>

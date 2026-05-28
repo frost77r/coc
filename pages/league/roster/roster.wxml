@@ -1,7 +1,4 @@
 <view class="container">
-  <view class="header">
-    <text class="page-title">阵容整理</text>
-  </view>
 
   <view class="card">
     <view class="empty-card">
