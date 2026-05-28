@@ -1,0 +1,133 @@
+<view class="page">
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 无权限 -->
+  <view class="empty-state" wx:elif="{{!canManage}}">
+    <view class="empty-icon">🔒</view>
+    <text class="empty-title">仅首领或副首领可以开启联赛</text>
+    <text class="empty-desc">请先在村庄页绑定并验证首领/副首领账号</text>
+    <button class="btn-primary" bindtap="goToBind">去绑定村庄</button>
+  </view>
+
+  <!-- 表单 -->
+  <block wx:elif="{{canManage}}">
+
+    <!-- 已开启提示 -->
+    <view class="notice-card" wx:if="{{currentEvent}}">
+      <text class="notice-text">当前赛季 {{season}} 已开启联赛，修改后将更新配置</text>
+    </view>
+
+    <!-- 赛季 -->
+    <view class="card">
+      <text class="card-title">联赛月份</text>
+      <view class="season-display">{{season}}</view>
+    </view>
+
+    <!-- 联赛名称 -->
+    <view class="card">
+      <text class="card-title">联赛名称</text>
+      <input
+        class="input-field"
+        placeholder="如：花醉5月联赛"
+        placeholder-style="color: #9AA3B2;"
+        value="{{title}}"
+        bindinput="onTitleInput"
+        maxlength="30"
+      />
+    </view>
+
+    <!-- 选择联赛部落 -->
+    <view class="card">
+      <text class="card-title">联赛部落</text>
+      <text class="card-subtitle">选择本次参与联赛的部落</text>
+      <view class="clan-select-list">
+        <view
+          class="clan-select-item {{selectedClanTags.indexOf(item.clanTag) >= 0 ? 'selected' : ''}}"
+          wx:for="{{manageableClans}}"
+          wx:key="clanTag"
+          bindtap="toggleClan"
+          data-tag="{{item.clanTag}}"
+        >
+          <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+          <view class="clan-badge-placeholder" wx:else></view>
+          <view class="clan-info">
+            <text class="clan-name">{{item.clanName || '未知部落'}}</text>
+            <text class="clan-tag">{{item.clanTag}}</text>
+            <view class="clan-meta">
+              <text class="clan-level" wx:if="{{item.clanLevel}}">Lv{{item.clanLevel}}</text>
+              <text class="clan-league" wx:if="{{item.warLeagueName}}">{{item.warLeagueName}}</text>
+              <text class="clan-role">{{item.role === 'leader' ? '首领' : '副首领'}}</text>
+            </view>
+          </view>
+          <view class="clan-check">
+            <text wx:if="{{selectedClanTags.indexOf(item.clanTag) >= 0}}">✓</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 备注信息 -->
+    <view class="card">
+      <view class="card-header-row">
+        <text class="card-title">备注信息</text>
+        <text class="link-btn" bindtap="saveAsTemplate">保存为常用</text>
+      </view>
+      <textarea
+        class="input-field textarea-field"
+        placeholder="填写本期联赛说明、报名要求、奖励规则等"
+        placeholder-style="color: #9AA3B2;"
+        value="{{description}}"
+        bindinput="onDescInput"
+        auto-height
+        maxlength="500"
+      />
+
+      <!-- 常用备注 -->
+      <view class="template-section" wx:if="{{noteTemplates.length > 0}}">
+        <text class="template-label">常用备注</text>
+        <view class="template-list">
+          <view class="template-item" wx:for="{{noteTemplates}}" wx:key="_id">
+            <text class="template-title" bindtap="applyTemplate" data-content="{{item.content}}">{{item.title}}</text>
+            <text class="template-delete" bindtap="deleteTemplate" data-id="{{item._id}}">✕</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 保存模板弹出 -->
+    <view class="modal-mask" wx:if="{{showTemplatePanel}}" bindtap="cancelTemplatePanel">
+      <view class="modal-body" catchtap="">
+        <text class="modal-title">保存常用备注</text>
+        <input
+          class="input-field"
+          placeholder="备注标题"
+          placeholder-style="color: #9AA3B2;"
+          value="{{templateTitle}}"
+          bindinput="onTemplateTitleInput"
+          maxlength="30"
+        />
+        <view class="modal-btns">
+          <button class="btn-secondary" bindtap="cancelTemplatePanel">取消</button>
+          <button class="btn-primary" bindtap="doSaveTemplate">保存</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交 -->
+    <view class="submit-bar">
+      <button
+        class="btn-primary btn-submit"
+        bindtap="submitForm"
+        loading="{{submitting}}"
+        disabled="{{selectedClanTags.length === 0 || !title.trim()}}"
+      >
+        {{currentEvent ? '保存设置' : '开启联赛'}}
+      </button>
+    </view>
+  </block>
+</view>

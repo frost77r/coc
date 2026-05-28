@@ -1,27 +1,36 @@
 <view class="container">
 
-  <!-- 赛事选择 -->
-  <view class="card">
-    <text class="card-title">选择赛事</text>
-    <view wx:if="{{loadingEvents}}" class="loading-hint">加载中...</view>
-    <view wx:elif="{{eventsError}}" class="error-hint">
-      <text>赛事功能加载失败</text>
-      <text class="error-link" bindtap="toggleManualClanTag">手动输入部落标签</text>
+  <!-- 加载中 -->
+  <view class="card" wx:if="{{loadingEvent}}">
+    <view class="loading-hint">加载中...</view>
+  </view>
+
+  <!-- 无开放联赛 -->
+  <view class="card" wx:elif="{{!currentEvent && !useManualClanTag}}">
+    <view class="empty-hint">
+      <text>当前还没有开启本月部落联赛</text>
+      <text class="empty-sub">请等待首领或副首领开启后再报名</text>
     </view>
-    <view wx:elif="{{events.length === 0}}" class="empty-hint">
-      <text>暂无开放的赛事</text>
-      <text class="empty-sub">请等待首领创建赛事后再报名</text>
+    <view class="error-link" bindtap="toggleManualClanTag">手动输入部落标签报名</view>
+  </view>
+
+  <!-- 联赛信息 -->
+  <view class="card" wx:if="{{currentEvent}}">
+    <text class="card-title">{{currentEvent.title}}</text>
+    <view class="info-row">
+      <text class="info-label">赛季</text>
+      <text class="info-value">{{currentEvent.season}}</text>
     </view>
-    <view wx:else class="event-list">
-      <view
-        wx:for="{{events}}"
-        wx:key="_id"
-        class="event-option {{selectedEventId === item._id ? 'active' : ''}}"
-        bindtap="onEventSelect"
-        data-id="{{item._id}}"
-      >
-        <text class="event-option-title">{{item.title}}</text>
-        <text class="event-option-meta">{{item.clanName}} · {{item.season}}</text>
+    <view class="info-row" wx:if="{{currentEvent.description}}">
+      <text class="info-label">说明</text>
+      <text class="info-value">{{currentEvent.description}}</text>
+    </view>
+    <view class="info-row" wx:if="{{currentEvent.clans && currentEvent.clans.length > 0}}">
+      <text class="info-label">联赛部落</text>
+      <view class="info-clan-list">
+        <text class="info-clan-item" wx:for="{{currentEvent.clans}}" wx:key="clanTag">
+          {{item.clanName || item.clanTag}}{{item.warLeagueName ? ' · ' + item.warLeagueName : ''}}
+        </text>
       </view>
     </view>
   </view>
@@ -36,31 +45,6 @@
       value="{{clanTag}}"
       bindinput="onClanTagInput"
     />
-  </view>
-
-  <!-- 赛事信息 -->
-  <view class="card" wx:if="{{selectedEvent}}">
-    <text class="card-title">赛事信息</text>
-    <view class="info-row">
-      <text class="info-label">赛事名称</text>
-      <text class="info-value">{{selectedEvent.title}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">部落</text>
-      <text class="info-value">{{selectedEvent.clanName}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">赛季</text>
-      <text class="info-value">{{selectedEvent.season}}</text>
-    </view>
-    <view class="info-row" wx:if="{{selectedEvent.description}}">
-      <text class="info-label">说明</text>
-      <text class="info-value">{{selectedEvent.description}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">参赛规模</text>
-      <text class="info-value">{{selectedEvent.leaguePreference === 'both' ? '都可以' : selectedEvent.leaguePreference}}</text>
-    </view>
   </view>
 
   <!-- 玩家信息 -->
@@ -216,7 +200,7 @@
       class="btn-gold submit-btn"
       bindtap="submitSignup"
       loading="{{loadingSubmit}}"
-      disabled="{{!selectedEventId && !useManualClanTag}}"
+      disabled="{{!currentEvent && !useManualClanTag}}"
     >
       提交报名
     </button>

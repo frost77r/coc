@@ -1,0 +1,379 @@
+/* ===== 开启联赛设置页 ===== */
+
+.page {
+  background: #F6F7FB;
+  min-height: 100vh;
+  padding-bottom: 160rpx;
+  box-sizing: border-box;
+}
+
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+
+.loading-spinner {
+  width: 56rpx;
+  height: 56rpx;
+  border: 5rpx solid #E8EAF2;
+  border-top-color: #5B5FEF;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-text {
+  font-size: 28rpx;
+  color: #6B7280;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 60rpx;
+}
+
+.empty-icon {
+  font-size: 64rpx;
+  margin-bottom: 24rpx;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2430;
+  margin-bottom: 12rpx;
+  text-align: center;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #8A94A6;
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin: 20rpx 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2430;
+  margin-bottom: 16rpx;
+}
+
+.card-subtitle {
+  display: block;
+  font-size: 24rpx;
+  color: #8A94A6;
+  margin-top: -8rpx;
+  margin-bottom: 16rpx;
+}
+
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-header-row .card-title {
+  margin-bottom: 0;
+}
+
+.link-btn {
+  font-size: 24rpx;
+  color: #5B5FEF;
+  font-weight: 600;
+}
+
+.input-field {
+  width: 100%;
+  font-size: 28rpx;
+  color: #1F2430;
+  padding: 16rpx 0;
+  box-sizing: border-box;
+}
+
+.textarea-field {
+  min-height: 120rpx;
+  line-height: 1.6;
+  padding: 20rpx 0;
+}
+
+.season-display {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #5B5FEF;
+}
+
+.notice-card {
+  margin: 20rpx 24rpx 0;
+  padding: 20rpx 24rpx;
+  background: #FFF7ED;
+  border-radius: 16rpx;
+  border: 1rpx solid #FDBA74;
+}
+
+.notice-text {
+  font-size: 24rpx;
+  color: #C2410C;
+}
+
+/* 部落选择列表 */
+
+.clan-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.clan-select-item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 20rpx;
+  border: 2rpx solid #E1E5F0;
+  border-radius: 18rpx;
+  background: #FFFFFF;
+  transition: all 0.2s;
+}
+
+.clan-select-item.selected {
+  border-color: #5B5FEF;
+  background: #F5F5FF;
+}
+
+.clan-badge {
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.clan-badge-placeholder {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 12rpx;
+  background: #F0F1F5;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.clan-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.clan-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2430;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clan-tag {
+  display: block;
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-top: 2rpx;
+}
+
+.clan-meta {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 6rpx;
+}
+
+.clan-level {
+  font-size: 20rpx;
+  color: #5B5FEF;
+  background: #EEF0FF;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  font-weight: 600;
+}
+
+.clan-league {
+  font-size: 20rpx;
+  color: #5B5FEF;
+  background: #EEF0FF;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+}
+
+.clan-role {
+  font-size: 20rpx;
+  color: #8A94A6;
+}
+
+.clan-check {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  border: 2rpx solid #D1D5DB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: transparent;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.clan-select-item.selected .clan-check {
+  background: #5B5FEF;
+  border-color: #5B5FEF;
+  color: #FFFFFF;
+}
+
+/* 常用备注 */
+
+.template-section {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F0F1F5;
+}
+
+.template-label {
+  display: block;
+  font-size: 24rpx;
+  color: #8A94A6;
+  margin-bottom: 12rpx;
+}
+
+.template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.template-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 18rpx;
+  background: #F8F9FF;
+  border-radius: 12rpx;
+}
+
+.template-title {
+  flex: 1;
+  font-size: 26rpx;
+  color: #5B5FEF;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.template-delete {
+  font-size: 24rpx;
+  color: #94A3B8;
+  padding: 8rpx 12rpx;
+  margin-left: 12rpx;
+}
+
+/* 弹窗 */
+
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-body {
+  width: 80%;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 36rpx;
+}
+
+.modal-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2430;
+  margin-bottom: 24rpx;
+  text-align: center;
+}
+
+.modal-btns {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.modal-btns button {
+  flex: 1;
+}
+
+/* 按钮 */
+
+.btn-primary {
+  background: #5B5FEF;
+  color: #FFFFFF;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  height: 80rpx;
+  line-height: 80rpx;
+  border: none;
+}
+
+.btn-primary::after {
+  border: none;
+}
+
+.btn-secondary {
+  background: #F0F1F5;
+  color: #6B7280;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  height: 80rpx;
+  line-height: 80rpx;
+  border: none;
+}
+
+.btn-secondary::after {
+  border: none;
+}
+
+.submit-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.btn-submit {
+  width: 100%;
+}

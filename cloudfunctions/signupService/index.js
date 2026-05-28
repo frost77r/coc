@@ -58,6 +58,11 @@ async function submitSignup(event, openid) {
   let clanTag;
   let signupClanTag = '';
   let leaguePreference = '';
+  let isMonthlyCwl = false;
+  let eventTitle = '';
+  let eventSeason = '';
+  let targetClanTags = [];
+  let targetClans = [];
 
   if (eventId) {
     // 赛事报名流程：查赛事，验证状态为 open
@@ -69,8 +74,21 @@ async function submitSignup(event, openid) {
     if (evt.status !== 'open') {
       return { ok: false, message: '该赛事已关闭报名' };
     }
-    clanTag = evt.clanTag;
-    signupClanTag = evt.clanTag;
+
+    isMonthlyCwl = evt.type === 'monthly_cwl';
+    eventTitle = evt.title || '';
+    eventSeason = evt.season || '';
+    targetClanTags = evt.clanTags || [];
+    targetClans = evt.clans || [];
+
+    if (isMonthlyCwl && targetClanTags.length > 0) {
+      // monthly_cwl 多部落：从第一个部落取默认值，后面做多部落校验
+      clanTag = targetClanTags[0];
+      signupClanTag = targetClanTags[0];
+    } else {
+      clanTag = evt.clanTag;
+      signupClanTag = evt.clanTag;
+    }
     leaguePreference = evt.leaguePreference || '';
   } else {
     // 旧版流程（向后兼容）
@@ -84,7 +102,6 @@ async function submitSignup(event, openid) {
     return { ok: false, message: '缺少必要参数（playerTag）' };
   }
 
-  const formattedClanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
   const formattedPlayerTag = playerTag.startsWith('#') ? playerTag : '#' + playerTag;
   const encodedTag = encodeTag(formattedPlayerTag);
 
@@ -105,16 +122,35 @@ async function submitSignup(event, openid) {
     return {
       ok: false,
       reason: 'playerNoClan',
-      message: '该玩家当前未加入任何部落，无法报名该部落'
+      message: '该玩家当前未加入任何部落，无法报名'
     };
   }
 
-  if (normalizeTag(player.clan.tag) !== normalizeTag(formattedClanTag)) {
-    return {
-      ok: false,
-      reason: 'playerNotInClan',
-      message: '该玩家当前不在报名部落中，请检查玩家标签或部落标签'
-    };
+  const playerClanTag = normalizeTag(player.clan.tag);
+
+  if (isMonthlyCwl && targetClanTags.length > 0) {
+    // monthly_cwl：玩家当前部落必须在联赛部落列表中
+    const inLeague = targetClanTags.some(t => normalizeTag(t) === playerClanTag);
+    if (!inLeague) {
+      return {
+        ok: false,
+        reason: 'playerNotInClan',
+        message: '该玩家当前不在本期联赛部落中，无法报名'
+      };
+    }
+    // 更新 clanTag 为玩家实际所在部落
+    clanTag = player.clan.tag;
+    signupClanTag = player.clan.tag;
+  } else {
+    // 旧版流程：单部落校验
+    const formattedClanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
+    if (playerClanTag !== normalizeTag(formattedClanTag)) {
+      return {
+        ok: false,
+        reason: 'playerNotInClan',
+        message: '该玩家当前不在报名部落中，请检查玩家标签或部落标签'
+      };
+    }
   }
 
   // 3. 计算英雄数据（HOME_VILLAGE）
@@ -140,19 +176,25 @@ async function submitSignup(event, openid) {
 
   const now = db.serverDate();
 
-  // 5. 查找已有记录（赛事报名用 eventId 去重，旧版用 clanTag 去重）
+  // 5. monthly_cwl 自动通过，旧流程保持 pending
+  const reviewStatus = isMonthlyCwl ? 'approved' : 'pending';
+
+  // 6. 查找已有记录（赛事报名用 eventId 去重，旧版用 clanTag 去重）
   let existingQuery;
   if (eventId) {
     existingQuery = { _openid: openid, eventId: eventId, playerTag: formattedPlayerTag };
   } else {
+    const formattedClanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
     existingQuery = { _openid: openid, clanTag: formattedClanTag, playerTag: formattedPlayerTag };
   }
   const existing = await db.collection(COLLECTION).where(existingQuery).get();
 
+  const formattedClanTagFinal = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
+
   const record = {
     _openid: openid,
     eventId: eventId || '',
-    clanTag: formattedClanTag,
+    clanTag: formattedClanTagFinal,
     signupClanTag: signupClanTag,
     clanName: player.clan ? player.clan.name : '',
     playerTag: formattedPlayerTag,
@@ -172,8 +214,12 @@ async function submitSignup(event, openid) {
     note: note || '',
     verified,
     source: 'api',
-    adminReviewStatus: 'pending',
+    adminReviewStatus: reviewStatus,
     assignedMode: '',
+    eventTitle: eventTitle,
+    eventSeason: eventSeason,
+    targetClanTags: targetClanTags,
+    targetClans: targetClans,
     updatedAt: now
   };
 

@@ -1,11 +1,9 @@
 Page({
   data: {
-    // 赛事选择
-    events: [],
-    selectedEventId: '',
-    selectedEvent: null,
-    loadingEvents: false,
-    eventsError: false,
+    // 联赛事件
+    currentEvent: null,
+    loadingEvent: true,
+    eventError: false,
 
     // 降级：手动输入部落标签
     useManualClanTag: false,
@@ -36,41 +34,27 @@ Page({
     if (defaultPlayer && defaultPlayer.playerTag) {
       this.setData({ playerTag: defaultPlayer.playerTag });
     }
-    this.loadEvents();
+    this.loadCurrentEvent();
   },
 
-  // ========== 赛事加载 ==========
+  // ========== 加载当前联赛 ==========
 
-  loadEvents() {
-    this.setData({ loadingEvents: true, eventsError: false });
+  loadCurrentEvent() {
+    this.setData({ loadingEvent: true, eventError: false });
 
     wx.cloud.callFunction({
       name: 'leagueService',
-      data: { action: 'listOpenEvents' },
+      data: { action: 'getOpenMonthlyLeague' },
       success: (res) => {
         if (res.result && res.result.ok) {
-          const events = res.result.events || [];
-          this.setData({ events, loadingEvents: false });
+          this.setData({ currentEvent: res.result.event || null, loadingEvent: false });
         } else {
-          this.setData({ events: [], loadingEvents: false, eventsError: true });
+          this.setData({ currentEvent: null, loadingEvent: false, eventError: true });
         }
       },
       fail: () => {
-        this.setData({ events: [], loadingEvents: false, eventsError: true });
+        this.setData({ currentEvent: null, loadingEvent: false, eventError: true });
       }
-    });
-  },
-
-  // ========== 赛事选择 ==========
-
-  onEventSelect(e) {
-    const id = e.currentTarget.dataset.id;
-    const event = this.data.events.find(ev => ev._id === id) || null;
-    this.setData({
-      selectedEventId: id,
-      selectedEvent: event,
-      playerInfo: null,
-      verified: null
     });
   },
 
@@ -214,12 +198,12 @@ Page({
   // ========== 提交报名 ==========
 
   submitSignup() {
-    const hasEvent = !!this.data.selectedEventId;
+    const hasEvent = !!this.data.currentEvent;
     const hasManualClan = this.data.useManualClanTag && this.data.clanTag.trim();
     let playerTag = this.data.playerTag.trim();
 
     if (!hasEvent && !hasManualClan) {
-      wx.showToast({ title: '请选择赛事或输入部落标签', icon: 'none' });
+      wx.showToast({ title: '当前没有开启的联赛', icon: 'none' });
       return;
     }
     if (!playerTag) {
@@ -260,8 +244,8 @@ Page({
     };
 
     // 赛事报名 vs 旧版报名
-    if (this.data.selectedEventId) {
-      data.eventId = this.data.selectedEventId;
+    if (this.data.currentEvent) {
+      data.eventId = this.data.currentEvent._id;
     } else {
       const clanTag = this.data.clanTag.trim();
       data.clanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;

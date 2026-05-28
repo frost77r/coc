@@ -11,6 +11,7 @@
     "pages/clan/manage/manage",
     "pages/league/index/index",
     "pages/league/signup/signup",
+    "pages/league/setup/setup",
     "pages/league/manage/events",
     "pages/league/manage/create",
     "pages/league/manage/detail",

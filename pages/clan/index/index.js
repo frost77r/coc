@@ -37,16 +37,16 @@ Page({
 
     // 联赛核心操作
     primaryLeagueActions: [
-      { title: '部落联赛报名', iconText: '报', desc: '填写本期报名信息', url: '/pages/league/signup/signup' },
-      { title: '活动管理', iconText: '管', desc: '配置说明和报名规则', url: '/pages/league/manage/events' }
+      { title: '开启联赛', iconText: '开', desc: '首领/副首领设置本月联赛', url: '/pages/league/setup/setup' },
+      { title: '我要报名', iconText: '报', desc: '填写本期联赛报名信息', url: '/pages/league/signup/signup' }
     ],
 
     // 联赛次级工具
     secondaryLeagueActions: [
-      { title: '报名名单', iconText: '名', desc: '审核成员', url: '/pages/league/manage/signups' },
-      { title: '阵容名单', iconText: '阵', desc: '出战安排', url: '/pages/league/roster/roster', disabled: true, status: '即将上线' },
-      { title: '战绩统计', iconText: '统', desc: '数据复盘', url: '/pages/league/stats/stats', disabled: true, status: '即将上线' },
-      { title: '联赛段位', iconText: '段', desc: '段位信息', disabled: true, status: '即将上线' }
+      { title: '报名名单', iconText: '名', desc: '查看已报名成员', url: '/pages/league/manage/signups' },
+      { title: '人员调整', iconText: '阵', desc: '调整报名人员和分组', url: '/pages/league/roster/roster', disabled: true, status: '即将上线' },
+      { title: '战绩统计', iconText: '统', desc: '联赛结束后统计数据', url: '/pages/league/stats/stats', disabled: true, status: '即将上线' },
+      { title: '联赛段位', iconText: '段', desc: '查看联赛段位信息', disabled: true, status: '即将上线' }
     ],
 
     // 折叠
@@ -627,6 +627,24 @@ Page({
     const { url, disabled } = e.currentTarget.dataset;
     if (disabled) {
       wx.showToast({ title: '即将上线', icon: 'none' });
+      return;
+    }
+    if (url === '/pages/league/setup/setup') {
+      // 开启联赛需要检查权限
+      wx.cloud.callFunction({
+        name: 'leagueService',
+        data: { action: 'getLeagueSetupStatus' },
+        success: (res) => {
+          if (res.result && res.result.ok && res.result.canManage) {
+            wx.navigateTo({ url });
+          } else {
+            wx.showToast({ title: '仅首领/副首领可用', icon: 'none' });
+          }
+        },
+        fail: () => {
+          wx.showToast({ title: '权限检查失败', icon: 'none' });
+        }
+      });
       return;
     }
     if (url) {

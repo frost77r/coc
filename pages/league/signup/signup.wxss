@@ -57,3 +57,16 @@
   font-size: 26rpx;
   text-decoration: underline;
 }
+
+.info-clan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.info-clan-item {
+  display: block;
+  font-size: 26rpx;
+  color: #1F2430;
+  font-weight: 600;
+}

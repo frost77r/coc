@@ -6,14 +6,11 @@
       <view class="filter-tab {{filterStatus === 'all' ? 'active' : ''}}" bindtap="setFilter" data-value="all">
         全部 ({{signups.length}})
       </view>
-      <view class="filter-tab {{filterStatus === 'pending' ? 'active' : ''}}" bindtap="setFilter" data-value="pending">
-        待审
-      </view>
       <view class="filter-tab {{filterStatus === 'approved' ? 'active' : ''}}" bindtap="setFilter" data-value="approved">
-        已通过
+        已报名
       </view>
       <view class="filter-tab {{filterStatus === 'rejected' ? 'active' : ''}}" bindtap="setFilter" data-value="rejected">
-        已驳回
+        已移出
       </view>
     </view>
   </view>
@@ -31,7 +28,7 @@
         <text class="signup-name">{{item.playerName || '未知'}}</text>
         <view class="signup-tags">
           <text class="tag {{item.adminReviewStatus === 'approved' ? 'tag-signup' : item.adminReviewStatus === 'rejected' ? 'tag-leave' : 'tag-substitute'}}">
-            {{item.adminReviewStatus === 'approved' ? '已通过' : item.adminReviewStatus === 'rejected' ? '已驳回' : '待审核'}}
+            {{item.adminReviewStatus === 'approved' ? '已报名' : item.adminReviewStatus === 'rejected' ? '已移出' : '待处理'}}
           </text>
           <text class="tag tag-signup" wx:if="{{item.status === '报名'}}">报名</text>
           <text class="tag tag-substitute" wx:if="{{item.status === '替补'}}">替补</text>
@@ -75,13 +72,13 @@
         </view>
       </view>
 
-      <!-- 审核操作 -->
+      <!-- 操作 -->
       <view class="signup-actions">
         <view class="review-btns" wx:if="{{item.adminReviewStatus !== 'approved'}}">
-          <button class="btn-approve" bindtap="approve" data-id="{{item._id}}">通过</button>
+          <button class="btn-approve" bindtap="approve" data-id="{{item._id}}">恢复报名</button>
         </view>
         <view class="review-btns" wx:if="{{item.adminReviewStatus !== 'rejected'}}">
-          <button class="btn-reject" bindtap="reject" data-id="{{item._id}}">驳回</button>
+          <button class="btn-reject" bindtap="reject" data-id="{{item._id}}">移出</button>
         </view>
       </view>
 

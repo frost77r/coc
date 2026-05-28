@@ -1,5 +1,5 @@
 // leagueService 云函数
-// CWL 赛事管理：创建赛事、成员报名审核、状态流转
+// CWL 赛事管理：月度联赛开启、报名、状态流转
 
 const cloud = require('wx-server-sdk');
 const { encodeTag, clashRequest } = require('./clashClient');
@@ -10,7 +10,9 @@ const db = cloud.database();
 const _ = db.command;
 const EVENTS_COL = 'cwl_events';
 const PLAYER_COL = 'coc_player_bindings';
+const CLAN_COL = 'coc_clan_bindings';
 const SIGNUPS_COL = 'cwl_signups';
+const NOTE_COL = 'cwl_note_templates';
 
 // ========== 入口 ==========
 
@@ -21,6 +23,7 @@ exports.main = async (event, context) => {
 
   try {
     switch (action) {
+      // 旧 action 兼容
       case 'createEvent': return await createEvent(event, openid);
       case 'updateEvent': return await updateEvent(event, openid);
       case 'openEvent': return await setEventStatus(event, openid, 'open');
@@ -31,6 +34,14 @@ exports.main = async (event, context) => {
       case 'listMyManagedEvents': return await listMyManagedEvents(openid);
       case 'listEventSignups': return await listEventSignups(event, openid);
       case 'reviewSignup': return await reviewSignup(event, openid);
+      // 新 action：月度联赛
+      case 'getLeagueSetupStatus': return await getLeagueSetupStatus(event, openid);
+      case 'openMonthlyLeague': return await openMonthlyLeague(event, openid);
+      case 'closeMonthlyLeague': return await closeMonthlyLeague(event, openid);
+      case 'getOpenMonthlyLeague': return await getOpenMonthlyLeague(event);
+      case 'listNoteTemplates': return await listNoteTemplates(openid);
+      case 'saveNoteTemplate': return await saveNoteTemplate(event, openid);
+      case 'deleteNoteTemplate': return await deleteNoteTemplate(event, openid);
       case 'health': {
         return {
           ok: true,
@@ -74,7 +85,7 @@ async function checkClanPermission(openid, clanTag) {
 }
 
 /**
- * 获取赛事并校验 owner
+ * 获取赛事并校验 owner（创建人或部落首领/副首领）
  */
 async function getEventAndCheckOwner(eventId, openid) {
   if (!eventId) return { ok: false, message: '缺少赛事 ID' };
@@ -84,11 +95,19 @@ async function getEventAndCheckOwner(eventId, openid) {
     return { ok: false, message: '赛事不存在' };
   }
 
-  if (doc.data._openid !== openid) {
-    return { ok: false, message: '无权操作此赛事' };
+  if (doc.data._openid === openid) {
+    return { ok: true, event: doc.data };
   }
 
-  return { ok: true, event: doc.data };
+  // monthly_cwl 类型：部落首领/副首领也可以操作
+  if (doc.data.type === 'monthly_cwl' && doc.data.clanTags) {
+    for (const tag of doc.data.clanTags) {
+      const perm = await checkClanPermission(openid, tag);
+      if (perm.ok) return { ok: true, event: doc.data };
+    }
+  }
+
+  return { ok: false, message: '无权操作此赛事' };
 }
 
 // ========== createEvent ==========
@@ -278,5 +297,339 @@ async function reviewSignup(event, openid) {
   }
 
   await db.collection(SIGNUPS_COL).doc(signupId).update({ data: updateData });
+  return { ok: true };
+}
+
+// ========== getManageableClans ==========
+
+async function getManageableClans(openid) {
+  try {
+    const bindings = await db.collection(PLAYER_COL).where({
+      _openid: openid,
+      verified: true,
+      role: _.in(['leader', 'coLeader'])
+    }).get();
+
+    if (!bindings.data || bindings.data.length === 0) return [];
+
+    const clanMap = {};
+    bindings.data.forEach(b => {
+      if (b.clanTag && !clanMap[b.clanTag]) {
+        clanMap[b.clanTag] = {
+          clanTag: b.clanTag,
+          clanName: b.clanName || '',
+          clanLevel: b.clanLevel || 0,
+          warLeagueName: b.warLeagueName || '',
+          badgeUrl: b.badgeUrl || '',
+          role: b.role || ''
+        };
+      }
+    });
+
+    const clanTags = Object.keys(clanMap);
+    if (clanTags.length === 0) return [];
+
+    // 从 coc_clan_bindings 补全信息
+    try {
+      const clanBindings = await db.collection(CLAN_COL).where({
+        _openid: openid,
+        clanTag: _.in(clanTags)
+      }).get();
+
+      if (clanBindings.data) {
+        clanBindings.data.forEach(cb => {
+          const existing = clanMap[cb.clanTag];
+          if (existing) {
+            if (!existing.clanName && cb.clanName) existing.clanName = cb.clanName;
+            if (!existing.clanLevel && cb.clanLevel) existing.clanLevel = cb.clanLevel;
+            if (!existing.badgeUrl && cb.badgeUrl) existing.badgeUrl = cb.badgeUrl;
+            if (!existing.warLeagueName && cb.warLeagueName) existing.warLeagueName = cb.warLeagueName;
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('补全部落信息降级:', e.message);
+    }
+
+    // 对缺少段位的部落尝试从 API 获取
+    const results = Object.values(clanMap);
+    for (const clan of results) {
+      if (!clan.warLeagueName || !clan.clanName) {
+        try {
+          const encoded = encodeTag(clan.clanTag);
+          const clanRes = await clashRequest(`/clans/${encoded}`);
+          if (clanRes.ok && clanRes.data) {
+            if (!clan.clanName) clan.clanName = clanRes.data.name || '';
+            if (!clan.clanLevel) clan.clanLevel = clanRes.data.clanLevel || 0;
+            if (!clan.warLeagueName && clanRes.data.warLeague) {
+              clan.warLeagueName = clanRes.data.warLeague.name || '';
+            }
+            if (!clan.badgeUrl && clanRes.data.badgeUrls) {
+              clan.badgeUrl = clanRes.data.badgeUrls.small || clanRes.data.badgeUrls.medium || '';
+            }
+          }
+        } catch (e) {
+          console.warn('获取部落信息失败:', clan.clanTag, e.message);
+        }
+      }
+    }
+
+    return results;
+  } catch (e) {
+    console.error('getManageableClans 异常:', e);
+    return [];
+  }
+}
+
+// ========== getLeagueSetupStatus ==========
+
+function getCurrentSeason() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  return y + '-' + m;
+}
+
+async function getLeagueSetupStatus(event, openid) {
+  const season = event.season || getCurrentSeason();
+
+  const manageableClans = await getManageableClans(openid);
+  const canManage = manageableClans.length > 0;
+
+  // 查找当前赛季已开启的 monthly_cwl
+  let currentEvent = null;
+  try {
+    const evtRes = await db.collection(EVENTS_COL).where({
+      _openid: openid,
+      type: 'monthly_cwl',
+      season: season,
+      status: 'open'
+    }).limit(1).get();
+    if (evtRes.data && evtRes.data.length > 0) {
+      currentEvent = evtRes.data[0];
+    }
+  } catch (e) {
+    console.warn('查询当前联赛事件降级:', e.message);
+  }
+
+  // 常用备注
+  let noteTemplates = [];
+  try {
+    const ntRes = await db.collection(NOTE_COL).where({
+      _openid: openid
+    }).orderBy('createdAt', 'desc').limit(20).get();
+    noteTemplates = ntRes.data || [];
+  } catch (e) {
+    console.warn('查询备注模板降级:', e.message);
+  }
+
+  return {
+    ok: true,
+    season,
+    canManage,
+    manageableClans,
+    currentEvent,
+    noteTemplates
+  };
+}
+
+// ========== openMonthlyLeague ==========
+
+async function openMonthlyLeague(event, openid) {
+  const { season: inputSeason, title, description, clanTags, saveAsTemplate, templateTitle } = event;
+  const season = inputSeason || getCurrentSeason();
+
+  if (!title || !title.trim()) return { ok: false, message: '请输入联赛名称' };
+  if (!clanTags || !Array.isArray(clanTags) || clanTags.length === 0) {
+    return { ok: false, message: '请至少选择一个联赛部落' };
+  }
+
+  // 校验可管理部落
+  const manageableClans = await getManageableClans(openid);
+  if (manageableClans.length === 0) {
+    return { ok: false, message: '你没有可管理的部落' };
+  }
+  const manageableTags = new Set(manageableClans.map(c => c.clanTag));
+  for (const tag of clanTags) {
+    const formatted = tag.startsWith('#') ? tag : '#' + tag;
+    if (!manageableTags.has(formatted)) {
+      return { ok: false, message: `部落 ${tag} 不在你的可管理范围内` };
+    }
+  }
+
+  // 构建 clans 数组
+  const clanMap = {};
+  manageableClans.forEach(c => { clanMap[c.clanTag] = c; });
+  const clans = clanTags.map(tag => {
+    const formatted = tag.startsWith('#') ? tag : '#' + tag;
+    const info = clanMap[formatted] || {};
+    return {
+      clanTag: formatted,
+      clanName: info.clanName || '',
+      warLeagueName: info.warLeagueName || '',
+      badgeUrl: info.badgeUrl || '',
+      clanLevel: info.clanLevel || 0,
+      role: info.role || ''
+    };
+  });
+
+  const formattedClanTags = clanTags.map(t => t.startsWith('#') ? t : '#' + t);
+  const now = db.serverDate();
+
+  // 查找已有的 monthly_cwl open 事件
+  let existingEvent = null;
+  try {
+    const existing = await db.collection(EVENTS_COL).where({
+      _openid: openid,
+      type: 'monthly_cwl',
+      season: season,
+      status: 'open'
+    }).limit(1).get();
+    if (existing.data && existing.data.length > 0) {
+      existingEvent = existing.data[0];
+    }
+  } catch (e) {
+    console.warn('查询已有联赛事件降级:', e.message);
+  }
+
+  const record = {
+    title: title.trim(),
+    description: (description || '').trim(),
+    season,
+    type: 'monthly_cwl',
+    status: 'open',
+    clans,
+    clanTags: formattedClanTags,
+    updatedAt: now
+  };
+
+  let id;
+  let created = false;
+  let updated = false;
+
+  if (existingEvent) {
+    await db.collection(EVENTS_COL).doc(existingEvent._id).update({ data: record });
+    id = existingEvent._id;
+    updated = true;
+  } else {
+    record._openid = openid;
+    record.createdByRole = manageableClans[0] ? manageableClans[0].role : '';
+    record.createdAt = now;
+    const result = await db.collection(EVENTS_COL).add({ data: record });
+    id = result._id;
+    created = true;
+  }
+
+  // 保存常用备注
+  if (saveAsTemplate && description && description.trim()) {
+    try {
+      await db.collection(NOTE_COL).add({
+        data: {
+          _openid: openid,
+          title: (templateTitle || title.trim()).substring(0, 30),
+          content: description.trim(),
+          isDefault: false,
+          createdAt: now,
+          updatedAt: now
+        }
+      });
+    } catch (e) {
+      console.warn('保存备注模板失败:', e.message);
+    }
+  }
+
+  const fullEvent = { ...record, _id: id };
+  return { ok: true, id, event: fullEvent, created, updated };
+}
+
+// ========== closeMonthlyLeague ==========
+
+async function closeMonthlyLeague(event, openid) {
+  const { eventId } = event;
+  if (!eventId) return { ok: false, message: '缺少联赛 ID' };
+
+  const doc = await db.collection(EVENTS_COL).doc(eventId).get();
+  if (!doc.data) return { ok: false, message: '联赛不存在' };
+
+  const evt = doc.data;
+  // 创建人或部落首领/副首领可关闭
+  if (evt._openid !== openid) {
+    const clanTags = evt.clanTags || [];
+    let hasPermission = false;
+    for (const tag of clanTags) {
+      const perm = await checkClanPermission(openid, tag);
+      if (perm.ok) { hasPermission = true; break; }
+    }
+    if (!hasPermission) return { ok: false, message: '无权关闭此联赛' };
+  }
+
+  await db.collection(EVENTS_COL).doc(eventId).update({
+    data: { status: 'closed', updatedAt: db.serverDate() }
+  });
+  return { ok: true };
+}
+
+// ========== getOpenMonthlyLeague ==========
+
+async function getOpenMonthlyLeague(event) {
+  const { clanTag } = event;
+  const query = { status: 'open', type: 'monthly_cwl' };
+
+  if (clanTag) {
+    const formatted = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
+    query.clanTags = _.in([formatted]);
+  }
+
+  const result = await db.collection(EVENTS_COL)
+    .where(query)
+    .orderBy('createdAt', 'desc')
+    .limit(1)
+    .get();
+
+  return { ok: true, event: (result.data && result.data[0]) || null };
+}
+
+// ========== listNoteTemplates ==========
+
+async function listNoteTemplates(openid) {
+  const result = await db.collection(NOTE_COL)
+    .where({ _openid: openid })
+    .orderBy('createdAt', 'desc')
+    .limit(20)
+    .get();
+  return { ok: true, templates: result.data || [] };
+}
+
+// ========== saveNoteTemplate ==========
+
+async function saveNoteTemplate(event, openid) {
+  const { title, content } = event;
+  if (!content || !content.trim()) return { ok: false, message: '备注内容不能为空' };
+
+  const now = db.serverDate();
+  const record = {
+    _openid: openid,
+    title: (title || '常用备注').substring(0, 30),
+    content: content.trim(),
+    isDefault: false,
+    createdAt: now,
+    updatedAt: now
+  };
+  const result = await db.collection(NOTE_COL).add({ data: record });
+  return { ok: true, id: result._id, template: { ...record, _id: result._id } };
+}
+
+// ========== deleteNoteTemplate ==========
+
+async function deleteNoteTemplate(event, openid) {
+  const { templateId } = event;
+  if (!templateId) return { ok: false, message: '缺少模板 ID' };
+
+  const doc = await db.collection(NOTE_COL).doc(templateId).get();
+  if (!doc.data || doc.data._openid !== openid) {
+    return { ok: false, message: '无权删除此模板' };
+  }
+
+  await db.collection(NOTE_COL).doc(templateId).remove();
   return { ok: true };
 }

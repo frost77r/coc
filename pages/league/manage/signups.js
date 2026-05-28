@@ -12,7 +12,29 @@ Page({
     if (options && options.id) {
       this.setData({ eventId: options.id });
       this.loadData(options.id);
+    } else {
+      this.loadCurrentEvent();
     }
+  },
+
+  loadCurrentEvent() {
+    this.setData({ loading: true });
+    wx.cloud.callFunction({
+      name: 'leagueService',
+      data: { action: 'getOpenMonthlyLeague' },
+      success: (res) => {
+        if (res.result && res.result.ok && res.result.event) {
+          const event = res.result.event;
+          this.setData({ eventId: event._id, event });
+          this.loadData(event._id);
+        } else {
+          this.setData({ loading: false });
+        }
+      },
+      fail: () => {
+        this.setData({ loading: false });
+      }
+    });
   },
 
   loadData(eventId) {
@@ -104,7 +126,7 @@ Page({
           });
           this.setData({ signups });
           this.applyFilter();
-          wx.showToast({ title: adminReviewStatus === 'approved' ? '已通过' : '已驳回', icon: 'success' });
+          wx.showToast({ title: adminReviewStatus === 'approved' ? '已恢复报名' : '已移出', icon: 'success' });
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '操作失败', icon: 'none' });
         }
