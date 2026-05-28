@@ -5,7 +5,11 @@ Page({
     signups: [],
     filteredSignups: [],
     loading: false,
-    filterStatus: 'all'
+
+    // 筛选模式
+    filterMode: 'all', // all, matched, unassigned, noClan
+    groupBy: 'none', // none, clan, match
+    groupedSignups: []
   },
 
   onLoad(options) {
@@ -14,6 +18,12 @@ Page({
       this.loadData(options.id);
     } else {
       this.loadCurrentEvent();
+    }
+  },
+
+  onShow() {
+    if (this.data.eventId) {
+      this.loadData(this.data.eventId);
     }
   },
 
@@ -40,7 +50,6 @@ Page({
   loadData(eventId) {
     this.setData({ loading: true });
 
-    // 并行加载赛事信息和报名列表
     let loaded = 0;
     const checkDone = () => { loaded++; if (loaded >= 2) this.setData({ loading: false }); };
 
@@ -60,7 +69,7 @@ Page({
       data: { action: 'listEventSignups', eventId: eventId },
       success: (res) => {
         if (res.result && res.result.ok) {
-          const signups = res.result.signups || [];
+          const signups = (res.result.signups || []).map(s => this.normalizeSignup(s));
           this.setData({ signups });
           this.applyFilter();
         }
@@ -69,32 +78,75 @@ Page({
     });
   },
 
+  normalizeSignup(s) {
+    // 兼容新旧字段
+    const heroesForWar = s.heroesForWar || [];
+    const availableHeroTotalLevel = s.availableHeroTotalLevel
+      || heroesForWar.filter(h => h.available !== false).reduce((sum, h) => sum + (h.level || 0), 0);
+
+    return {
+      ...s,
+      availableHeroTotalLevel,
+      matchStatus: s.matchStatus || 'unassigned',
+      darkElixirMatch: s.darkElixirMatch || '',
+      preferredClanName: s.preferredClanName || '',
+      currentClanName: s.currentClanName || '',
+      assignedClanName: s.assignedClanName || '',
+      assignedGroup: s.assignedGroup || ''
+    };
+  },
+
   // ========== 筛选 ==========
 
   setFilter(e) {
-    this.setData({ filterStatus: e.currentTarget.dataset.value });
+    this.setData({ filterMode: e.currentTarget.dataset.value });
+    this.applyFilter();
+  },
+
+  setGroupBy(e) {
+    this.setData({ groupBy: e.currentTarget.dataset.value });
     this.applyFilter();
   },
 
   applyFilter() {
-    const { signups, filterStatus } = this.data;
-    let filtered;
+    const { signups, filterMode, groupBy } = this.data;
 
-    if (filterStatus === 'all') {
+    let filtered;
+    if (filterMode === 'all') {
       filtered = signups;
     } else {
-      filtered = signups.filter(s => (s.adminReviewStatus || 'pending') === filterStatus);
+      filtered = signups.filter(s => s.matchStatus === filterMode);
     }
 
-    // 按大本等级降序，英雄总级降序
-    filtered.sort((a, b) => {
-      if ((b.townHallLevel || 0) !== (a.townHallLevel || 0)) {
-        return (b.townHallLevel || 0) - (a.townHallLevel || 0);
-      }
-      return (b.heroTotalLevel || 0) - (a.heroTotalLevel || 0);
-    });
+    // 排序：可用英雄总级降序
+    filtered.sort((a, b) => (b.availableHeroTotalLevel || 0) - (a.availableHeroTotalLevel || 0));
 
     this.setData({ filteredSignups: filtered });
+
+    // 分组
+    if (groupBy === 'clan') {
+      const groups = {};
+      filtered.forEach(s => {
+        const key = s.preferredClanName || '暂不确定';
+        if (!groups[key]) groups[key] = { label: key, items: [] };
+        groups[key].items.push(s);
+      });
+      this.setData({ groupedSignups: Object.values(groups) });
+    } else if (groupBy === 'match') {
+      const labels = { matched: '已自动匹配', unassigned: '待分配', noClan: '无部落' };
+      const groups = {};
+      filtered.forEach(s => {
+        const key = s.matchStatus || 'unassigned';
+        const label = labels[key] || key;
+        if (!groups[key]) groups[key] = { label, items: [] };
+        groups[key].items.push(s);
+      });
+      // 固定顺序
+      const ordered = ['matched', 'unassigned', 'noClan'].map(k => groups[k]).filter(Boolean);
+      this.setData({ groupedSignups: ordered });
+    } else {
+      this.setData({ groupedSignups: [] });
+    }
   },
 
   // ========== 审核操作 ==========
@@ -117,11 +169,8 @@ Page({
       },
       success: (res) => {
         if (res.result && res.result.ok) {
-          // 乐观更新本地数据
           const signups = this.data.signups.map(s => {
-            if (s._id === signupId) {
-              return { ...s, adminReviewStatus: adminReviewStatus };
-            }
+            if (s._id === signupId) return { ...s, adminReviewStatus };
             return s;
           });
           this.setData({ signups });
@@ -151,9 +200,7 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const signups = this.data.signups.map(s => {
-            if (s._id === signupId) {
-              return { ...s, assignedMode: mode };
-            }
+            if (s._id === signupId) return { ...s, assignedMode: mode };
             return s;
           });
           this.setData({ signups });

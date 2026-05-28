@@ -39,6 +39,9 @@ exports.main = async (event, context) => {
       case 'openMonthlyLeague': return await openMonthlyLeague(event, openid);
       case 'closeMonthlyLeague': return await closeMonthlyLeague(event, openid);
       case 'getOpenMonthlyLeague': return await getOpenMonthlyLeague(event);
+      case 'verifyJoinAccess': return await verifyJoinAccess(event);
+      case 'regenerateJoinCode': return await regenerateJoinCode(event, openid);
+      case 'fetchClanForLeague': return await fetchClanForLeague(event);
       case 'listNoteTemplates': return await listNoteTemplates(openid);
       case 'saveNoteTemplate': return await saveNoteTemplate(event, openid);
       case 'deleteNoteTemplate': return await deleteNoteTemplate(event, openid);
@@ -300,6 +303,26 @@ async function reviewSignup(event, openid) {
   return { ok: true };
 }
 
+// ========== 报名码工具 ==========
+
+function generateJoinCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+function generateJoinToken() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let token = '';
+  for (let i = 0; i < 24; i++) {
+    token += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return token;
+}
+
 // ========== getManageableClans ==========
 
 async function getManageableClans(openid) {
@@ -436,7 +459,7 @@ async function getLeagueSetupStatus(event, openid) {
 // ========== openMonthlyLeague ==========
 
 async function openMonthlyLeague(event, openid) {
-  const { season: inputSeason, title, description, clanTags, saveAsTemplate, templateTitle } = event;
+  const { season: inputSeason, title, description, clanTags, clans: inputClans, saveAsTemplate, templateTitle } = event;
   const season = inputSeason || getCurrentSeason();
 
   if (!title || !title.trim()) return { ok: false, message: '请输入联赛名称' };
@@ -444,34 +467,62 @@ async function openMonthlyLeague(event, openid) {
     return { ok: false, message: '请至少选择一个联赛部落' };
   }
 
-  // 校验可管理部落
+  // 校验权限：至少有一个可管理部落
   const manageableClans = await getManageableClans(openid);
   if (manageableClans.length === 0) {
     return { ok: false, message: '你没有可管理的部落' };
   }
-  const manageableTags = new Set(manageableClans.map(c => c.clanTag));
-  for (const tag of clanTags) {
-    const formatted = tag.startsWith('#') ? tag : '#' + tag;
-    if (!manageableTags.has(formatted)) {
-      return { ok: false, message: `部落 ${tag} 不在你的可管理范围内` };
-    }
-  }
 
-  // 构建 clans 数组
-  const clanMap = {};
-  manageableClans.forEach(c => { clanMap[c.clanTag] = c; });
-  const clans = clanTags.map(tag => {
-    const formatted = tag.startsWith('#') ? tag : '#' + tag;
-    const info = clanMap[formatted] || {};
-    return {
-      clanTag: formatted,
-      clanName: info.clanName || '',
-      warLeagueName: info.warLeagueName || '',
-      badgeUrl: info.badgeUrl || '',
-      clanLevel: info.clanLevel || 0,
-      role: info.role || ''
-    };
-  });
+  // 构建 clans 数组：优先使用前端传入的 clans（包含手动添加的），用 manageableClans 补全
+  const manageableMap = {};
+  manageableClans.forEach(c => { manageableMap[c.clanTag] = c; });
+
+  let clans;
+  if (inputClans && Array.isArray(inputClans) && inputClans.length > 0) {
+    // 前端传入了 clans 详细信息（含手动添加的部落）
+    clans = inputClans.map(c => {
+      const formatted = c.clanTag.startsWith('#') ? c.clanTag : '#' + c.clanTag;
+      const managed = manageableMap[formatted];
+      if (managed) {
+        // 可管理部落：用绑定信息补全
+        return {
+          clanTag: formatted,
+          clanName: managed.clanName || c.clanName || '',
+          warLeagueName: managed.warLeagueName || c.warLeagueName || '',
+          badgeUrl: managed.badgeUrl || c.badgeUrl || '',
+          clanLevel: managed.clanLevel || c.clanLevel || 0,
+          role: managed.role || '',
+          source: 'managed'
+        };
+      }
+      // 手动添加的部落：使用前端信息
+      return {
+        clanTag: formatted,
+        clanName: c.clanName || '',
+        warLeagueName: c.warLeagueName || '',
+        badgeUrl: c.badgeUrl || '',
+        clanLevel: c.clanLevel || 0,
+        role: '',
+        source: c.source || 'manual'
+      };
+    });
+  } else {
+    // 旧逻辑：只从 manageableClans 构建
+    const clanMap = {};
+    manageableClans.forEach(c => { clanMap[c.clanTag] = c; });
+    clans = clanTags.map(tag => {
+      const formatted = tag.startsWith('#') ? tag : '#' + tag;
+      const info = clanMap[formatted] || {};
+      return {
+        clanTag: formatted,
+        clanName: info.clanName || '',
+        warLeagueName: info.warLeagueName || '',
+        badgeUrl: info.badgeUrl || '',
+        clanLevel: info.clanLevel || 0,
+        role: info.role || ''
+      };
+    });
+  }
 
   const formattedClanTags = clanTags.map(t => t.startsWith('#') ? t : '#' + t);
   const now = db.serverDate();
@@ -502,6 +553,12 @@ async function openMonthlyLeague(event, openid) {
     clanTags: formattedClanTags,
     updatedAt: now
   };
+
+  // 报名码：新建时生成，更新时保留已有
+  if (!existingEvent) {
+    record.joinCode = generateJoinCode();
+    record.joinToken = generateJoinToken();
+  }
 
   let id;
   let created = false;
@@ -632,4 +689,127 @@ async function deleteNoteTemplate(event, openid) {
 
   await db.collection(NOTE_COL).doc(templateId).remove();
   return { ok: true };
+}
+
+// ========== verifyJoinAccess ==========
+// 通过 joinToken 或 joinCode 验证报名入口，返回安全的赛事字段
+
+async function verifyJoinAccess(event) {
+  const { joinToken, joinCode, eventId } = event;
+
+  let evt = null;
+
+  if (eventId) {
+    // 直接通过 eventId 获取
+    try {
+      const doc = await db.collection(EVENTS_COL).doc(eventId).get();
+      if (doc.data && doc.data.status === 'open' && doc.data.type === 'monthly_cwl') {
+        evt = doc.data;
+      }
+    } catch (e) {
+      // eventId 无效
+    }
+  }
+
+  if (!evt && joinToken) {
+    try {
+      const res = await db.collection(EVENTS_COL).where({
+        joinToken: joinToken,
+        status: 'open',
+        type: 'monthly_cwl'
+      }).limit(1).get();
+      if (res.data && res.data.length > 0) evt = res.data[0];
+    } catch (e) {
+      console.warn('verifyJoinAccess joinToken 查询失败:', e.message);
+    }
+  }
+
+  if (!evt && joinCode) {
+    try {
+      const res = await db.collection(EVENTS_COL).where({
+        joinCode: joinCode.toUpperCase(),
+        status: 'open',
+        type: 'monthly_cwl'
+      }).limit(1).get();
+      if (res.data && res.data.length > 0) evt = res.data[0];
+    } catch (e) {
+      console.warn('verifyJoinAccess joinCode 查询失败:', e.message);
+    }
+  }
+
+  if (!evt) {
+    return { ok: false, message: '报名入口无效或已关闭' };
+  }
+
+  return {
+    ok: true,
+    event: {
+      _id: evt._id,
+      title: evt.title,
+      season: evt.season,
+      description: evt.description,
+      clans: evt.clans || [],
+      clanTags: evt.clanTags || [],
+      status: evt.status,
+      joinCode: evt.joinCode || ''
+    }
+  };
+}
+
+// ========== regenerateJoinCode ==========
+// 首领/副首领重新生成报名码
+
+async function regenerateJoinCode(event, openid) {
+  const { eventId } = event;
+  if (!eventId) return { ok: false, message: '缺少赛事 ID' };
+
+  const check = await getEventAndCheckOwner(eventId, openid);
+  if (!check.ok) return check;
+
+  const newCode = generateJoinCode();
+  const newToken = generateJoinToken();
+
+  await db.collection(EVENTS_COL).doc(eventId).update({
+    data: {
+      joinCode: newCode,
+      joinToken: newToken,
+      updatedAt: db.serverDate()
+    }
+  });
+
+  return { ok: true, joinCode: newCode, joinToken: newToken };
+}
+
+// ========== fetchClanForLeague ==========
+// 手动添加部落：通过标签查询部落信息
+
+async function fetchClanForLeague(event) {
+  let { clanTag } = event;
+  if (!clanTag) return { ok: false, message: '请输入部落标签' };
+  clanTag = clanTag.trim();
+  if (!clanTag.startsWith('#')) clanTag = '#' + clanTag;
+
+  const encoded = encodeTag(clanTag);
+  const clanRes = await clashRequest(`/clans/${encoded}`);
+  if (!clanRes.ok) {
+    return {
+      ok: false,
+      message: clanRes.message || '获取部落信息失败，请检查标签'
+    };
+  }
+
+  const clan = clanRes.data || {};
+  return {
+    ok: true,
+    clan: {
+      clanTag: clan.tag || clanTag,
+      clanName: clan.name || '',
+      clanLevel: clan.clanLevel || 0,
+      warLeagueName: clan.warLeague ? clan.warLeague.name || '' : '',
+      badgeUrl: clan.badgeUrls ? (clan.badgeUrls.small || clan.badgeUrls.medium || '') : '',
+      role: '',
+      source: 'manual',
+      sourceText: '手动添加'
+    }
+  };
 }

@@ -1,74 +1,141 @@
 Page({
   data: {
-    // 联赛事件
-    currentEvent: null,
+    // 赛事
+    event: null,
     loadingEvent: true,
     eventError: false,
+    joinCodeInput: '',
 
-    // 降级：手动输入部落标签
-    useManualClanTag: false,
-    clanTag: '',
+    // 步骤
+    step: 1, // 1=输入标签, 2=编辑资料, 3=已提交
 
-    // 玩家信息
+    // 玩家
     playerTag: '',
-    apiToken: '',
     playerInfo: null,
     verified: null,
 
-    // 报名表单
-    status: '报名',
-    mode: '都可以',
-    availableTime: '',
-    heroUpgrading: '否',
+    // 可编辑字段
+    playerName: '',
+    townHallLevel: 0,
+    heroesForWar: [],
+    heroTotalLevel: 0,
+    availableHeroTotalLevel: 0,
+    currentClanTag: '',
+    currentClanName: '',
+
+    darkElixirMatch: '听首领安排',
+    preferredClanTag: '',
+    preferredClanName: '',
+    preferredWarLeagueName: '',
     note: '',
 
-    // 加载状态
+    darkElixirOptions: [
+      '听首领安排', '可打黑三', '可打黑二', '可补黑油', '不参与黑油匹配'
+    ],
+
+    preferredClanOptions: [],
+
+    // 加载
     loadingPlayer: false,
-    loadingVerify: false,
-    loadingSubmit: false
+    loadingSubmit: false,
+
+    // 提交结果
+    submitResult: null
   },
 
-  onLoad() {
-    // 加载缓存的默认玩家
+  onLoad(options) {
+    // 缓存的默认玩家
     const defaultPlayer = wx.getStorageSync('defaultPlayer');
     if (defaultPlayer && defaultPlayer.playerTag) {
       this.setData({ playerTag: defaultPlayer.playerTag });
     }
-    this.loadCurrentEvent();
+
+    if (options && options.eventId) {
+      this.verifyAccess(options.eventId, options.joinToken, options.joinCode);
+    } else if (options && options.joinToken) {
+      this.verifyAccess(null, options.joinToken, null);
+    } else if (options && options.joinCode) {
+      this.verifyAccess(null, null, options.joinCode);
+    } else {
+      this.loadOpenEvent();
+    }
   },
 
-  // ========== 加载当前联赛 ==========
+  // ========== 验证报名入口 ==========
 
-  loadCurrentEvent() {
-    this.setData({ loadingEvent: true, eventError: false });
+  verifyAccess(eventId, joinToken, joinCode) {
+    this.setData({ loadingEvent: true });
+    const data = { action: 'verifyJoinAccess' };
+    if (eventId) data.eventId = eventId;
+    if (joinToken) data.joinToken = joinToken;
+    if (joinCode) data.joinCode = joinCode;
 
     wx.cloud.callFunction({
       name: 'leagueService',
-      data: { action: 'getOpenMonthlyLeague' },
+      data,
       success: (res) => {
-        if (res.result && res.result.ok) {
-          this.setData({ currentEvent: res.result.event || null, loadingEvent: false });
+        if (res.result && res.result.ok && res.result.event) {
+          this.onEventLoaded(res.result.event);
         } else {
-          this.setData({ currentEvent: null, loadingEvent: false, eventError: true });
+          this.setData({ event: null, loadingEvent: false, eventError: true });
         }
       },
       fail: () => {
-        this.setData({ currentEvent: null, loadingEvent: false, eventError: true });
+        this.setData({ event: null, loadingEvent: false, eventError: true });
       }
     });
   },
 
-  // ========== 降级：手动输入 ==========
-
-  toggleManualClanTag() {
-    this.setData({ useManualClanTag: !this.data.useManualClanTag });
+  loadOpenEvent() {
+    this.setData({ loadingEvent: true, eventError: false });
+    wx.cloud.callFunction({
+      name: 'leagueService',
+      data: { action: 'getOpenMonthlyLeague' },
+      success: (res) => {
+        if (res.result && res.result.ok && res.result.event) {
+          this.onEventLoaded(res.result.event);
+        } else {
+          this.setData({ event: null, loadingEvent: false });
+        }
+      },
+      fail: () => {
+        this.setData({ event: null, loadingEvent: false, eventError: true });
+      }
+    });
   },
 
-  onClanTagInput(e) {
-    this.setData({ clanTag: e.detail.value });
+  onEventLoaded(evt) {
+    const clans = evt.clans || [];
+    const options = clans.map(c => ({
+      clanTag: c.clanTag,
+      clanName: c.clanName || c.clanTag,
+      warLeagueName: c.warLeagueName || ''
+    }));
+    options.push({ clanTag: '', clanName: '暂不确定，由首领安排', warLeagueName: '' });
+
+    this.setData({
+      event: evt,
+      loadingEvent: false,
+      preferredClanOptions: options
+    });
   },
 
-  // ========== 玩家信息 ==========
+  // ========== 报名码输入 ==========
+
+  onJoinCodeInput(e) {
+    this.setData({ joinCodeInput: e.detail.value });
+  },
+
+  submitJoinCode() {
+    const code = this.data.joinCodeInput.trim();
+    if (!code) {
+      wx.showToast({ title: '请输入报名码', icon: 'none' });
+      return;
+    }
+    this.verifyAccess(null, null, code);
+  },
+
+  // ========== 步骤 1：输入玩家标签 ==========
 
   onPlayerTagInput(e) {
     this.setData({ playerTag: e.detail.value, playerInfo: null, verified: null });
@@ -76,26 +143,6 @@ Page({
 
   onTokenInput(e) {
     this.setData({ apiToken: e.detail.value });
-  },
-
-  onAvailableTimeInput(e) {
-    this.setData({ availableTime: e.detail.value });
-  },
-
-  onNoteInput(e) {
-    this.setData({ note: e.detail.value });
-  },
-
-  setStatus(e) {
-    this.setData({ status: e.currentTarget.dataset.value });
-  },
-
-  setMode(e) {
-    this.setData({ mode: e.currentTarget.dataset.value });
-  },
-
-  setHeroUpgrading(e) {
-    this.setData({ heroUpgrading: e.currentTarget.dataset.value });
   },
 
   fetchPlayerInfo() {
@@ -114,25 +161,35 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const player = res.result.data;
-          let heroTotalLevel = 0;
-          const heroes = (player.heroes || []).filter(h => {
-            return h.village === 'home' || !h.village;
-          }).map(h => {
-            heroTotalLevel += h.level || 0;
-            return { name: h.name, level: h.level, maxLevel: h.maxLevel, village: h.village };
-          });
+          const heroesForWar = (player.heroes || [])
+            .filter(h => h.village === 'home' || !h.village)
+            .map(h => ({
+              name: h.name,
+              nameText: this.getHeroNameText(h.name),
+              level: h.level || 0,
+              maxLevel: h.maxLevel || 0,
+              available: true
+            }));
+          const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + h.level, 0);
+
+          const currentClanTag = player.clan ? player.clan.tag : '';
+          const currentClanName = player.clan ? player.clan.name : '';
 
           this.setData({
             playerInfo: {
               name: player.name,
               tag: player.tag,
               townHallLevel: player.townHallLevel,
-              trophies: player.trophies,
-              warPreference: player.warPreference,
-              clan: player.clan ? { name: player.clan.name, tag: player.clan.tag } : null,
-              heroes: heroes,
-              heroTotalLevel: heroTotalLevel
+              trophies: player.trophies
             },
+            playerName: player.name,
+            townHallLevel: player.townHallLevel,
+            heroesForWar,
+            heroTotalLevel,
+            availableHeroTotalLevel: heroTotalLevel,
+            currentClanTag,
+            currentClanName,
+            step: 2,
             verified: null
           });
 
@@ -142,7 +199,7 @@ Page({
         }
       },
       fail: () => {
-        wx.showToast({ title: '网络请求失败，请稍后重试', icon: 'none' });
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
       },
       complete: () => {
         this.setData({ loadingPlayer: false });
@@ -150,64 +207,97 @@ Page({
     });
   },
 
-  verifyPlayer() {
-    let tag = this.data.playerTag.trim();
-    const token = this.data.apiToken.trim();
+  getHeroNameText(name) {
+    const map = {
+      'Barbarian King': '蛮王',
+      'Archer Queen': '女王',
+      'Grand Warden': '咏王',
+      'Royal Champion': '闰土',
+      'Minion Prince': '王子',
+      'Spirit Fox': '灵狐'
+    };
+    return map[name] || name;
+  },
 
-    if (!tag) {
-      wx.showToast({ title: '请输入玩家标签', icon: 'none' });
-      return;
-    }
-    if (!token) {
-      wx.showToast({ title: '请输入 API Token', icon: 'none' });
-      return;
-    }
-    if (!tag.startsWith('#')) tag = '#' + tag;
+  // ========== 重新读取 ==========
 
-    this.setData({ loadingVerify: true });
-
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'verifyToken', tag: tag, token: token },
+  refetchPlayerInfo() {
+    wx.showModal({
+      title: '确认',
+      content: '重新读取会覆盖当前手动修改的账号信息，是否继续？',
       success: (res) => {
-        if (res.result && res.result.ok) {
-          const status = res.result.data && res.result.data.status;
-          if (status === 'ok' || status === 'OK' || status === 'valid') {
-            this.setData({ verified: true });
-            wx.showToast({ title: '验证成功', icon: 'success' });
-          } else {
-            this.setData({ verified: false });
-            wx.showToast({ title: '验证失败，但仍可提交报名', icon: 'none' });
-          }
-        } else {
-          this.setData({ verified: false });
-          const msg = (res.result && res.result.message) || '验证失败';
-          wx.showToast({ title: msg + '，但仍可提交', icon: 'none' });
+        if (res.confirm) {
+          this.fetchPlayerInfo();
         }
-      },
-      fail: () => {
-        this.setData({ verified: false });
-        wx.showToast({ title: '网络请求失败，但仍可提交', icon: 'none' });
-      },
-      complete: () => {
-        this.setData({ loadingVerify: false });
       }
     });
   },
 
-  // ========== 提交报名 ==========
+  // ========== 步骤 2：编辑字段 ==========
+
+  onPlayerNameInput(e) {
+    this.setData({ playerName: e.detail.value });
+  },
+
+  onTownHallInput(e) {
+    this.setData({ townHallLevel: parseInt(e.detail.value) || 0 });
+  },
+
+  onNoteInput(e) {
+    this.setData({ note: e.detail.value });
+  },
+
+  // 英雄等级修改
+  onHeroLevelInput(e) {
+    const idx = e.currentTarget.dataset.idx;
+    const val = parseInt(e.detail.value) || 0;
+    const heroesForWar = this.data.heroesForWar.slice();
+    heroesForWar[idx] = { ...heroesForWar[idx], level: val };
+    this.recalcHeroTotal(heroesForWar);
+  },
+
+  // 英雄出战切换
+  toggleHeroAvailable(e) {
+    const idx = e.currentTarget.dataset.idx;
+    const heroesForWar = this.data.heroesForWar.slice();
+    heroesForWar[idx] = { ...heroesForWar[idx], available: !heroesForWar[idx].available };
+    this.recalcHeroTotal(heroesForWar);
+  },
+
+  recalcHeroTotal(heroesForWar) {
+    const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + (h.level || 0), 0);
+    const availableHeroTotalLevel = heroesForWar
+      .filter(h => h.available !== false)
+      .reduce((sum, h) => sum + (h.level || 0), 0);
+    this.setData({ heroesForWar, heroTotalLevel, availableHeroTotalLevel });
+  },
+
+  // 黑油匹配
+  setDarkElixir(e) {
+    this.setData({ darkElixirMatch: e.currentTarget.dataset.value });
+  },
+
+  // 参加联赛
+  setPreferredClan(e) {
+    const tag = e.currentTarget.dataset.tag;
+    const name = e.currentTarget.dataset.name;
+    const league = e.currentTarget.dataset.league;
+    this.setData({
+      preferredClanTag: tag,
+      preferredClanName: name,
+      preferredWarLeagueName: league || ''
+    });
+  },
+
+  // ========== 提交 ==========
 
   submitSignup() {
-    const hasEvent = !!this.data.currentEvent;
-    const hasManualClan = this.data.useManualClanTag && this.data.clanTag.trim();
-    let playerTag = this.data.playerTag.trim();
-
-    if (!hasEvent && !hasManualClan) {
-      wx.showToast({ title: '当前没有开启的联赛', icon: 'none' });
+    if (!this.data.playerTag.trim()) {
+      wx.showToast({ title: '请输入玩家标签', icon: 'none' });
       return;
     }
-    if (!playerTag) {
-      wx.showToast({ title: '请输入玩家标签', icon: 'none' });
+    if (!this.data.event) {
+      wx.showToast({ title: '当前没有开启的联赛', icon: 'none' });
       return;
     }
 
@@ -216,9 +306,7 @@ Page({
         title: '提示',
         content: '尚未读取玩家资料，确定要提交吗？部分信息将为空。',
         success: (res) => {
-          if (res.confirm) {
-            this.doSubmit();
-          }
+          if (res.confirm) this.doSubmit();
         }
       });
       return;
@@ -235,49 +323,48 @@ Page({
 
     const data = {
       action: 'submitSignup',
-      playerTag: playerTag,
-      status: this.data.status,
-      mode: this.data.mode,
-      availableTime: this.data.availableTime,
-      heroUpgrading: this.data.heroUpgrading,
+      eventId: this.data.event._id,
+      playerTag,
+      manualPlayerName: this.data.playerName,
+      manualTownHallLevel: this.data.townHallLevel,
+      manualHeroesForWar: this.data.heroesForWar,
+      darkElixirMatch: this.data.darkElixirMatch,
+      preferredClanTag: this.data.preferredClanTag,
+      preferredClanName: this.data.preferredClanName,
+      preferredWarLeagueName: this.data.preferredWarLeagueName,
       note: this.data.note
     };
 
-    // 赛事报名 vs 旧版报名
-    if (this.data.currentEvent) {
-      data.eventId = this.data.currentEvent._id;
-    } else {
-      const clanTag = this.data.clanTag.trim();
-      data.clanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
-    }
+    // 传递报名入口验证信息
+    const evt = this.data.event;
+    if (evt.joinToken) data.joinToken = evt.joinToken;
+    if (evt.joinCode) data.joinCode = evt.joinCode;
 
-    // 仅当用户填写了 token 时才传
-    const token = this.data.apiToken.trim();
-    if (token) {
-      data.token = token;
-    }
+    const apiToken = (this.data.apiToken || '').trim();
+    if (apiToken) data.token = apiToken;
 
     wx.cloud.callFunction({
       name: 'signupService',
-      data: data,
+      data,
       success: (res) => {
         if (res.result && res.result.ok) {
-          const playerName = res.result.playerName || '';
-          const verified = res.result.verified;
-          const msg = verified ? `${playerName} 报名并验证成功` : `${playerName} 报名成功`;
-          wx.showModal({
-            title: '提交成功',
-            content: msg,
-            showCancel: false,
-            confirmText: '好的'
-          });
+          const r = res.result;
+          const submitResult = {
+            created: r.created,
+            updated: r.updated,
+            playerName: r.playerName,
+            verified: r.verified,
+            matchStatus: r.matchStatus,
+            preferredClanName: r.preferredClanName
+          };
+          this.setData({ step: 3, submitResult });
         } else {
           const msg = (res.result && res.result.message) || '提交失败';
           wx.showToast({ title: msg, icon: 'none' });
         }
       },
       fail: () => {
-        wx.showToast({ title: '网络请求失败，请稍后重试', icon: 'none' });
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
       },
       complete: () => {
         this.setData({ loadingSubmit: false });
@@ -285,39 +372,45 @@ Page({
     });
   },
 
+  // ========== 重新报名 ==========
+
+  resetForm() {
+    this.setData({
+      step: 1,
+      playerTag: '',
+      playerInfo: null,
+      verified: null,
+      playerName: '',
+      townHallLevel: 0,
+      heroesForWar: [],
+      heroTotalLevel: 0,
+      availableHeroTotalLevel: 0,
+      currentClanTag: '',
+      currentClanName: '',
+      darkElixirMatch: '听首领安排',
+      preferredClanTag: '',
+      preferredClanName: '',
+      preferredWarLeagueName: '',
+      note: '',
+      submitResult: null
+    });
+  },
+
   // ========== 错误处理 ==========
 
   handleApiError(result) {
     if (!result) {
-      wx.showToast({ title: '网络请求失败，请稍后重试', icon: 'none' });
+      wx.showToast({ title: '网络请求失败', icon: 'none' });
       return;
     }
     const status = result.status;
     const reason = result.reason || '';
     const msg = result.message || '';
 
-    if (status === 403 && reason === 'invalidIp') {
-      wx.showModal({
-        title: 'IP 未授权',
-        content: '代理服务器 IP 未添加到 Clash API 白名单，请联系管理员。',
-        showCancel: false
-      });
-    } else if (status === 403 && reason === 'invalidAuthorization') {
-      wx.showModal({
-        title: 'API 访问失败',
-        content: 'Clash API 访问被拒绝，请联系管理员检查代理配置。',
-        showCancel: false
-      });
-    } else if (status === 404) {
+    if (status === 404) {
       wx.showToast({ title: '标签不存在或格式错误', icon: 'none' });
-    } else if (msg.includes('COC_PROXY_BASE_URL')) {
-      wx.showModal({
-        title: '配置错误',
-        content: '代理服务未配置，请联系管理员。',
-        showCancel: false
-      });
     } else {
-      wx.showToast({ title: msg || 'Clash API 访问失败', icon: 'none' });
+      wx.showToast({ title: msg || '获取玩家信息失败', icon: 'none' });
     }
   }
 });

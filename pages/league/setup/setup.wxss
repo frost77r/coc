@@ -133,7 +133,70 @@
   color: #C2410C;
 }
 
-/* 部落选择列表 */
+/* ===== 报名码卡片 ===== */
+
+.join-code-card {
+  border: 2rpx solid #5B5FEF;
+}
+
+.join-code-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  margin: 16rpx 0;
+}
+
+.join-code-label {
+  font-size: 24rpx;
+  color: #6B7280;
+}
+
+.join-code-value {
+  font-size: 48rpx;
+  font-weight: 800;
+  color: #5B5FEF;
+  letter-spacing: 6rpx;
+}
+
+.join-code-actions {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.btn-sm-outline {
+  flex: 1;
+  min-width: 0;
+  font-size: 22rpx;
+  padding: 12rpx 8rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #5B5FEF;
+  border-radius: 10rpx;
+  color: #5B5FEF;
+  text-align: center;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.btn-sm-outline::after {
+  border: none;
+}
+
+.btn-regen {
+  border-color: #D1D5DB;
+  color: #6B7280;
+}
+
+.join-code-hint {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #9AA3B2;
+  text-align: center;
+}
+
+/* ===== 部落选择列表 ===== */
 
 .clan-select-list {
   display: flex;
@@ -218,9 +281,16 @@
   border-radius: 6rpx;
 }
 
-.clan-role {
+.clan-source {
   font-size: 20rpx;
   color: #8A94A6;
+}
+
+.clan-source.source-manual {
+  color: #D97706;
+  background: #FFF7ED;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
 }
 
 .clan-check {
@@ -243,7 +313,56 @@
   color: #FFFFFF;
 }
 
-/* 常用备注 */
+/* ===== 手动添加部落 ===== */
+
+.manual-clan-section {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F0F1F5;
+}
+
+.manual-clan-label {
+  display: block;
+  font-size: 24rpx;
+  color: #8A94A6;
+  margin-bottom: 12rpx;
+  font-weight: 600;
+}
+
+.manual-clan-row {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+}
+
+.manual-clan-input {
+  flex: 1;
+}
+
+.btn-sm-primary {
+  font-size: 24rpx;
+  padding: 12rpx 24rpx;
+  background: #5B5FEF;
+  color: #FFFFFF;
+  border-radius: 10rpx;
+  white-space: nowrap;
+  font-weight: 600;
+  border: none;
+  line-height: 1.4;
+}
+
+.btn-sm-primary::after {
+  border: none;
+}
+
+.manual-clan-hint {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #9AA3B2;
+}
+
+/* ===== 常用备注 ===== */
 
 .template-section {
   margin-top: 20rpx;
@@ -290,7 +409,7 @@
   margin-left: 12rpx;
 }
 
-/* 弹窗 */
+/* ===== 弹窗 ===== */
 
 .modal-mask {
   position: fixed;
@@ -331,7 +450,7 @@
   flex: 1;
 }
 
-/* 按钮 */
+/* ===== 按钮 ===== */
 
 .btn-primary {
   background: #5B5FEF;
@@ -346,6 +465,11 @@
 
 .btn-primary::after {
   border: none;
+}
+
+.btn-primary[disabled] {
+  background: #C7C9E8;
+  color: #FFFFFF;
 }
 
 .btn-secondary {

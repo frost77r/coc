@@ -1,6 +1,7 @@
 // signupService 云函数
 // 处理 CWL 报名提交和查询
 // 安全策略：玩家数据从 Clash API 获取，不信任客户端传入
+// 手动修改字段优先于 API 数据
 
 const cloud = require('wx-server-sdk');
 const { encodeTag, clashRequest } = require('./clashClient');
@@ -13,6 +14,16 @@ const COLLECTION = 'cwl_signups';
 function normalizeTag(tag) {
   return (tag || '').trim().toUpperCase();
 }
+
+// 英雄中文名映射
+const HERO_NAME_MAP = {
+  'Barbarian King': '蛮王',
+  'Archer Queen': '女王',
+  'Grand Warden': '咏王',
+  'Royal Champion': '闰土',
+  'Minion Prince': '王子',
+  'Spirit Fox': '灵狐'
+};
 
 // ========== 入口 ==========
 
@@ -42,70 +53,67 @@ exports.main = async (event, context) => {
 };
 
 // ========== submitSignup ==========
-// 安全规则：
-// 1. 玩家数据从 Clash API 获取，不信任客户端
-// 2. verified 由服务端根据 token 验证结果决定
-// 3. 客户端只传：clanTag, playerTag, status, mode, availableTime, heroUpgrading, note, 可选 token
+// 入参：
+//   eventId, joinToken/joinCode, playerTag,
+//   manualPlayerName, manualTownHallLevel, manualHeroesForWar,
+//   darkElixirMatch, preferredClanTag, preferredClanName, preferredWarLeagueName,
+//   note, token, resetAssigned
 
 async function submitSignup(event, openid) {
   const {
     eventId,
-    clanTag: clientClanTag, playerTag, token,
-    status, mode, availableTime, heroUpgrading, note
+    joinToken, joinCode,
+    playerTag: rawPlayerTag,
+    manualPlayerName, manualTownHallLevel, manualHeroesForWar,
+    darkElixirMatch,
+    preferredClanTag, preferredClanName, preferredWarLeagueName,
+    note, token,
+    resetAssigned
   } = event;
 
-  // 确定部落标签：优先从赛事获取（服务端权威），否则用客户端传入
-  let clanTag;
-  let signupClanTag = '';
-  let leaguePreference = '';
-  let isMonthlyCwl = false;
-  let eventTitle = '';
-  let eventSeason = '';
-  let targetClanTags = [];
-  let targetClans = [];
+  // 1. 校验 playerTag
+  if (!rawPlayerTag || !rawPlayerTag.trim()) {
+    return { ok: false, message: '请输入玩家标签' };
+  }
+  const formattedPlayerTag = rawPlayerTag.trim().startsWith('#')
+    ? rawPlayerTag.trim().toUpperCase()
+    : '#' + rawPlayerTag.trim().toUpperCase();
 
-  if (eventId) {
-    // 赛事报名流程：查赛事，验证状态为 open
-    const eventDoc = await db.collection('cwl_events').doc(eventId).get();
-    if (!eventDoc.data) {
-      return { ok: false, message: '赛事不存在' };
-    }
-    const evt = eventDoc.data;
-    if (evt.status !== 'open') {
-      return { ok: false, message: '该赛事已关闭报名' };
-    }
-
-    isMonthlyCwl = evt.type === 'monthly_cwl';
-    eventTitle = evt.title || '';
-    eventSeason = evt.season || '';
-    targetClanTags = evt.clanTags || [];
-    targetClans = evt.clans || [];
-
-    if (isMonthlyCwl && targetClanTags.length > 0) {
-      // monthly_cwl 多部落：从第一个部落取默认值，后面做多部落校验
-      clanTag = targetClanTags[0];
-      signupClanTag = targetClanTags[0];
-    } else {
-      clanTag = evt.clanTag;
-      signupClanTag = evt.clanTag;
-    }
-    leaguePreference = evt.leaguePreference || '';
-  } else {
-    // 旧版流程（向后兼容）
-    clanTag = clientClanTag;
-    if (!clanTag) {
-      return { ok: false, message: '缺少必要参数（clanTag 或 eventId）' };
-    }
+  // 2. 校验赛事和报名入口
+  if (!eventId) {
+    return { ok: false, message: '缺少赛事 ID' };
   }
 
-  if (!playerTag) {
-    return { ok: false, message: '缺少必要参数（playerTag）' };
+  const eventDoc = await db.collection('cwl_events').doc(eventId).get();
+  if (!eventDoc.data) {
+    return { ok: false, message: '赛事不存在' };
+  }
+  const evt = eventDoc.data;
+  if (evt.status !== 'open') {
+    return { ok: false, message: '当前报名已关闭' };
   }
 
-  const formattedPlayerTag = playerTag.startsWith('#') ? playerTag : '#' + playerTag;
+  // 验证报名入口：joinToken 或 joinCode
+  let accessValid = false;
+  if (joinToken && evt.joinToken === joinToken) {
+    accessValid = true;
+  }
+  if (joinCode && evt.joinCode && evt.joinCode.toUpperCase() === joinCode.toUpperCase()) {
+    accessValid = true;
+  }
+  // 也允许首领直接操作（通过 eventId 且是事件创建者或部落管理）
+  if (!accessValid) {
+    return { ok: false, message: '报名入口无效，请使用正确的报名链接或报名码' };
+  }
+
+  const isMonthlyCwl = evt.type === 'monthly_cwl';
+  const eventTitle = evt.title || '';
+  const eventSeason = evt.season || '';
+  const targetClanTags = evt.clanTags || [];
+  const targetClans = evt.clans || [];
+
+  // 3. 从 Clash API 获取玩家资料
   const encodedTag = encodeTag(formattedPlayerTag);
-
-  // 1. 从 Clash API 获取玩家资料（服务端权威数据）
   const playerRes = await clashRequest(`/players/${encodedTag}`);
   if (!playerRes.ok) {
     return {
@@ -117,119 +125,193 @@ async function submitSignup(event, openid) {
   }
   const player = playerRes.data;
 
-  // 2. 部落一致性校验
-  if (!player.clan) {
-    return {
-      ok: false,
-      reason: 'playerNoClan',
-      message: '该玩家当前未加入任何部落，无法报名'
-    };
-  }
-
-  const playerClanTag = normalizeTag(player.clan.tag);
-
-  if (isMonthlyCwl && targetClanTags.length > 0) {
-    // monthly_cwl：玩家当前部落必须在联赛部落列表中
-    const inLeague = targetClanTags.some(t => normalizeTag(t) === playerClanTag);
-    if (!inLeague) {
-      return {
-        ok: false,
-        reason: 'playerNotInClan',
-        message: '该玩家当前不在本期联赛部落中，无法报名'
-      };
-    }
-    // 更新 clanTag 为玩家实际所在部落
-    clanTag = player.clan.tag;
-    signupClanTag = player.clan.tag;
-  } else {
-    // 旧版流程：单部落校验
-    const formattedClanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
-    if (playerClanTag !== normalizeTag(formattedClanTag)) {
-      return {
-        ok: false,
-        reason: 'playerNotInClan',
-        message: '该玩家当前不在报名部落中，请检查玩家标签或部落标签'
-      };
-    }
-  }
-
-  // 3. 计算英雄数据（HOME_VILLAGE）
-  const heroes = (player.heroes || [])
-    .filter(h => h.village === 'home' || !h.village)
-    .map(h => ({ name: h.name, level: h.level, maxLevel: h.maxLevel, village: h.village }));
-  const heroTotalLevel = heroes.reduce((sum, h) => sum + (h.level || 0), 0);
-
-  // 4. 身份验证（可选）—— token 验证失败不阻止报名
+  // 4. Token 可选验证
   let verified = false;
   if (token && token.trim()) {
-    const verifyRes = await clashRequest(`/players/${encodedTag}/verifytoken`, {
-      method: 'POST',
-      body: { token: token.trim() }
-    });
-    if (verifyRes.ok && verifyRes.data) {
-      const s = verifyRes.data.status;
-      if (s === 'ok' || s === 'OK' || s === 'valid') {
-        verified = true;
+    try {
+      const verifyRes = await clashRequest(`/players/${encodedTag}/verifytoken`, {
+        method: 'POST',
+        body: { token: token.trim() }
+      });
+      if (verifyRes.ok && verifyRes.data) {
+        const s = verifyRes.data.status;
+        if (s === 'ok' || s === 'OK' || s === 'valid') {
+          verified = true;
+        }
       }
+    } catch (e) {
+      console.warn('Token 验证失败:', e.message);
+    }
+  }
+
+  // 5. 提取 API 数据
+  const apiPlayerName = player.name || '';
+  const apiTownHallLevel = player.townHallLevel || 0;
+  const currentClanTag = player.clan ? normalizeTag(player.clan.tag) : '';
+  const currentClanName = player.clan ? player.clan.name : '';
+
+  // 6. 处理英雄数据
+  const apiHeroesForWar = (player.heroes || [])
+    .filter(h => h.village === 'home' || !h.village)
+    .map(h => ({
+      name: h.name,
+      nameText: HERO_NAME_MAP[h.name] || h.name,
+      level: h.level || 0,
+      maxLevel: h.maxLevel || 0,
+      available: true
+    }));
+
+  const apiHeroTotalLevel = apiHeroesForWar.reduce((sum, h) => sum + h.level, 0);
+
+  // 7. 合并手动修改
+  const playerName = (manualPlayerName && manualPlayerName.trim()) || apiPlayerName;
+  const townHallLevel = (manualTownHallLevel && parseInt(manualTownHallLevel)) || apiTownHallLevel;
+
+  let heroesForWar = apiHeroesForWar;
+  if (manualHeroesForWar && Array.isArray(manualHeroesForWar) && manualHeroesForWar.length > 0) {
+    // 合并：保留 API 结构，覆盖 level 和 available
+    heroesForWar = apiHeroesForWar.map(apiH => {
+      const manual = manualHeroesForWar.find(m => m.name === apiH.name);
+      if (manual) {
+        return {
+          ...apiH,
+          level: manual.level !== undefined ? manual.level : apiH.level,
+          available: manual.available !== undefined ? manual.available : apiH.available
+        };
+      }
+      return apiH;
+    });
+    // 如果手动传了 API 中没有的英雄，也追加
+    manualHeroesForWar.forEach(m => {
+      if (!heroesForWar.find(h => h.name === m.name)) {
+        heroesForWar.push({
+          name: m.name,
+          nameText: HERO_NAME_MAP[m.name] || m.nameText || m.name,
+          level: m.level || 0,
+          maxLevel: m.maxLevel || 0,
+          available: m.available !== undefined ? m.available : true
+        });
+      }
+    });
+  }
+
+  const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + (h.level || 0), 0);
+  const availableHeroTotalLevel = heroesForWar
+    .filter(h => h.available !== false)
+    .reduce((sum, h) => sum + (h.level || 0), 0);
+
+  // 8. 计算 matchStatus
+  let matchStatus = 'unassigned';
+  let matchedClanTag = '';
+  let matchedClanName = '';
+
+  if (!currentClanTag) {
+    matchStatus = 'noClan';
+  } else if (targetClanTags.length > 0) {
+    const matched = targetClans.find(c => normalizeTag(c.clanTag) === currentClanTag);
+    if (matched) {
+      matchStatus = 'matched';
+      matchedClanTag = matched.clanTag;
+      matchedClanName = matched.clanName || '';
     }
   }
 
   const now = db.serverDate();
 
-  // 5. monthly_cwl 自动通过，旧流程保持 pending
-  const reviewStatus = isMonthlyCwl ? 'approved' : 'pending';
-
-  // 6. 查找已有记录（赛事报名用 eventId 去重，旧版用 clanTag 去重）
-  let existingQuery;
-  if (eventId) {
-    existingQuery = { _openid: openid, eventId: eventId, playerTag: formattedPlayerTag };
-  } else {
-    const formattedClanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
-    existingQuery = { _openid: openid, clanTag: formattedClanTag, playerTag: formattedPlayerTag };
-  }
-  const existing = await db.collection(COLLECTION).where(existingQuery).get();
-
-  const formattedClanTagFinal = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
-
+  // 9. 构建记录
   const record = {
     _openid: openid,
-    eventId: eventId || '',
-    clanTag: formattedClanTagFinal,
-    signupClanTag: signupClanTag,
-    clanName: player.clan ? player.clan.name : '',
+    eventId,
+    eventTitle,
+    eventSeason,
+
     playerTag: formattedPlayerTag,
-    playerName: player.name || '',
-    townHallLevel: player.townHallLevel || 0,
+    playerName,
+    townHallLevel,
+
+    apiPlayerName,
+    apiTownHallLevel,
+    apiHeroesForWar,
+    apiHeroTotalLevel,
+
+    heroesForWar,
     heroTotalLevel,
-    heroes,
-    trophies: player.trophies || 0,
-    warPreference: player.warPreference || '',
-    playerClanTag: player.clan ? player.clan.tag : '',
-    playerClanName: player.clan ? player.clan.name : '',
-    status: status || '报名',
-    mode: mode || '都可以',
-    leaguePreference: leaguePreference,
-    availableTime: availableTime || '',
-    heroUpgrading: heroUpgrading || '否',
+    availableHeroTotalLevel,
+
+    darkElixirMatch: darkElixirMatch || '听首领安排',
+
+    preferredClanTag: preferredClanTag || '',
+    preferredClanName: preferredClanName || '',
+    preferredWarLeagueName: preferredWarLeagueName || '',
+
+    currentClanTag,
+    currentClanName,
+
+    matchedClanTag,
+    matchedClanName,
+    matchStatus,
+
     note: note || '',
     verified,
     source: 'api',
-    adminReviewStatus: reviewStatus,
-    assignedMode: '',
-    eventTitle: eventTitle,
-    eventSeason: eventSeason,
-    targetClanTags: targetClanTags,
-    targetClans: targetClans,
+    adminReviewStatus: isMonthlyCwl ? 'approved' : 'pending',
+
+    targetClanTags,
+    targetClans,
+
     updatedAt: now
   };
 
+  // 不覆盖首领已设置的分配字段，除非明确传入 resetAssigned
+  if (resetAssigned) {
+    record.assignedClanTag = '';
+    record.assignedClanName = '';
+    record.assignedGroup = '';
+  }
+
+  // 10. 去重：eventId + playerTag
+  const existing = await db.collection(COLLECTION).where({
+    eventId,
+    playerTag: formattedPlayerTag
+  }).get();
+
   if (existing.data && existing.data.length > 0) {
-    await db.collection(COLLECTION).doc(existing.data[0]._id).update({ data: record });
-    return { ok: true, id: existing.data[0]._id, updated: true, playerName: player.name, verified };
+    const existingDoc = existing.data[0];
+    // 保留首领已设置的分配字段
+    if (!resetAssigned) {
+      if (existingDoc.assignedClanTag) record.assignedClanTag = existingDoc.assignedClanTag;
+      if (existingDoc.assignedClanName) record.assignedClanName = existingDoc.assignedClanName;
+      if (existingDoc.assignedGroup) record.assignedGroup = existingDoc.assignedGroup;
+    }
+    await db.collection(COLLECTION).doc(existingDoc._id).update({ data: record });
+    return {
+      ok: true,
+      id: existingDoc._id,
+      updated: true,
+      created: false,
+      playerName,
+      playerTag: formattedPlayerTag,
+      verified,
+      matchStatus,
+      preferredClanName: preferredClanName || ''
+    };
   } else {
+    record.assignedClanTag = '';
+    record.assignedClanName = '';
+    record.assignedGroup = '';
     record.createdAt = now;
     const result = await db.collection(COLLECTION).add({ data: record });
-    return { ok: true, id: result._id, created: true, playerName: player.name, verified };
+    return {
+      ok: true,
+      id: result._id,
+      created: true,
+      updated: false,
+      playerName,
+      playerTag: formattedPlayerTag,
+      verified,
+      matchStatus,
+      preferredClanName: preferredClanName || ''
+    };
   }
 }
 

@@ -1,44 +1,201 @@
 /* ===== CWL 报名页 ===== */
-.btn-row { display: flex; gap: 16rpx; }
-.radio-group { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 8rpx; }
-.radio-item { background: #FFFFFF; border: 1rpx solid #E1E5F0; border-radius: 12rpx; padding: 12rpx 20rpx; font-size: 26rpx; color: #6B7280; font-weight: 400; }
-.radio-item.active { background: #EEF0FF; border-color: #5B5FEF; color: #5B5FEF; font-weight: 600; }
-.textarea-field { min-height: 120rpx; line-height: 1.6; padding: 20rpx 24rpx; }
-.submit-btn { margin-top: 24rpx; }
-.th-level { color: #5B5FEF; font-weight: 700; }
-.hero-level { color: #F6B73C; font-weight: 700; }
-.verify-status { margin-top: 16rpx; text-align: center; }
-.hero-grid { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 8rpx; }
-.hero-item { background: #F7F8FC; border: 1rpx solid #E8EAF2; border-radius: 12rpx; padding: 12rpx 16rpx; display: flex; align-items: center; gap: 6rpx; }
-.hero-name { font-size: 24rpx; color: #1F2430; font-weight: 600; }
-.hero-level { font-size: 24rpx; color: #5B5FEF; font-weight: 700; }
-.hero-max { font-size: 22rpx; color: #6B7280; }
 
-/* ===== 赛事选择 ===== */
-.event-list { display: flex; flex-direction: column; gap: 12rpx; margin-top: 8rpx; }
-.event-option {
-  padding: 20rpx 24rpx;
+.join-code-section {
+  margin-top: 16rpx;
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+}
+.join-code-section .input-field {
+  flex: 1;
+}
+.btn-sm {
+  font-size: 24rpx;
+  padding: 12rpx 24rpx;
+  white-space: nowrap;
+}
+
+/* 步骤标题 */
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.link-btn {
+  font-size: 24rpx;
+  color: #5B5FEF;
+  font-weight: 500;
+}
+
+/* 只读字段 */
+.readonly-field {
+  padding: 16rpx 20rpx;
+  background: #F7F8FC;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  color: #6B7280;
+}
+
+/* 英雄编辑 */
+.hero-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+.hero-edit-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #F7F8FC;
+  border-radius: 10rpx;
+  padding: 12rpx 16rpx;
+}
+.hero-edit-name {
+  flex: 1;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1F2430;
+}
+.hero-max {
+  font-size: 22rpx;
+  color: #9AA3B2;
+  font-weight: 400;
+}
+.hero-level-input {
+  width: 100rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #5B5FEF;
+  background: #FFFFFF;
   border: 1rpx solid #E1E5F0;
-  border-radius: 14rpx;
+  border-radius: 8rpx;
+  padding: 8rpx 0;
+}
+.hero-avail-toggle {
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.hero-avail-toggle.avail {
+  background: #ECFDF5;
+  color: #12B76A;
+}
+.hero-avail-toggle.unavail {
+  background: #FEF3C7;
+  color: #D97706;
+}
+.hero-total-row {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #6B7280;
+}
+.hero-total-val {
+  font-weight: 700;
+  color: #F6B73C;
+}
+
+/* 单选 */
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 8rpx;
+}
+.radio-item {
+  background: #FFFFFF;
+  border: 1rpx solid #E1E5F0;
+  border-radius: 12rpx;
+  padding: 12rpx 20rpx;
+  font-size: 26rpx;
+  color: #6B7280;
+  font-weight: 400;
+}
+.radio-item.active {
+  background: #EEF0FF;
+  border-color: #5B5FEF;
+  color: #5B5FEF;
+  font-weight: 600;
+}
+
+/* 部落选择 */
+.clan-pref-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+.clan-pref-item {
+  padding: 16rpx 20rpx;
+  border: 1rpx solid #E1E5F0;
+  border-radius: 12rpx;
   background: #FFFFFF;
 }
-.event-option.active {
+.clan-pref-item.active {
   background: #EEF0FF;
   border-color: #5B5FEF;
 }
-.event-option-title {
+.clan-pref-name {
   display: block;
   font-size: 28rpx;
-  font-weight: 700;
+  font-weight: 600;
   color: #1F2430;
 }
-.event-option-meta {
+.clan-pref-league {
   display: block;
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #6B7280;
   margin-top: 4rpx;
 }
-.loading-hint, .empty-hint, .error-hint {
+
+/* 文本域 */
+.textarea-field {
+  min-height: 120rpx;
+  line-height: 1.6;
+  padding: 20rpx 24rpx;
+}
+
+/* 提交按钮 */
+.submit-btn {
+  margin-top: 0;
+}
+
+/* 提交结果 */
+.result-icon {
+  text-align: center;
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+.result-title {
+  display: block;
+  text-align: center;
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1F2430;
+}
+.result-info {
+  text-align: center;
+  margin-top: 12rpx;
+}
+.result-player {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #5B5FEF;
+}
+.result-hint {
+  margin-top: 16rpx;
+  padding: 12rpx 16rpx;
+  background: #FFF7ED;
+  border-radius: 10rpx;
+  font-size: 24rpx;
+  color: #92400E;
+}
+
+/* 通用 */
+.loading-hint, .empty-hint {
   text-align: center;
   padding: 32rpx 0;
   color: #6B7280;
@@ -50,23 +207,18 @@
   color: #9AA3B2;
   margin-top: 8rpx;
 }
-.error-link {
-  display: block;
-  margin-top: 12rpx;
-  color: #5B5FEF;
-  font-size: 26rpx;
-  text-decoration: underline;
-}
 
 .info-clan-list {
   display: flex;
   flex-direction: column;
   gap: 6rpx;
 }
-
 .info-clan-item {
   display: block;
   font-size: 26rpx;
   color: #1F2430;
   font-weight: 600;
 }
+
+.th-level { color: #5B5FEF; font-weight: 700; }
+.hero-level { color: #F6B73C; font-weight: 700; }

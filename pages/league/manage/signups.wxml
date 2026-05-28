@@ -3,14 +3,28 @@
   <!-- 筛选栏 -->
   <view class="card filter-card">
     <view class="filter-group">
-      <view class="filter-tab {{filterStatus === 'all' ? 'active' : ''}}" bindtap="setFilter" data-value="all">
+      <view class="filter-tab {{filterMode === 'all' ? 'active' : ''}}" bindtap="setFilter" data-value="all">
         全部 ({{signups.length}})
       </view>
-      <view class="filter-tab {{filterStatus === 'approved' ? 'active' : ''}}" bindtap="setFilter" data-value="approved">
-        已报名
+      <view class="filter-tab {{filterMode === 'matched' ? 'active' : ''}}" bindtap="setFilter" data-value="matched">
+        已匹配
       </view>
-      <view class="filter-tab {{filterStatus === 'rejected' ? 'active' : ''}}" bindtap="setFilter" data-value="rejected">
-        已移出
+      <view class="filter-tab {{filterMode === 'unassigned' ? 'active' : ''}}" bindtap="setFilter" data-value="unassigned">
+        待分配
+      </view>
+      <view class="filter-tab {{filterMode === 'noClan' ? 'active' : ''}}" bindtap="setFilter" data-value="noClan">
+        无部落
+      </view>
+    </view>
+    <view class="filter-group" style="margin-top: 12rpx;">
+      <view class="group-tab {{groupBy === 'none' ? 'active' : ''}}" bindtap="setGroupBy" data-value="none">
+        不分组
+      </view>
+      <view class="group-tab {{groupBy === 'clan' ? 'active' : ''}}" bindtap="setGroupBy" data-value="clan">
+        按参加联赛
+      </view>
+      <view class="group-tab {{groupBy === 'match' ? 'active' : ''}}" bindtap="setGroupBy" data-value="match">
+        按匹配状态
       </view>
     </view>
   </view>
@@ -20,23 +34,19 @@
     <view class="loading-hint">加载中...</view>
   </view>
 
-  <!-- 报名列表 -->
-  <view wx:if="{{!loading && filteredSignups.length > 0}}">
+  <!-- 不分组：平铺列表 -->
+  <view wx:if="{{!loading && groupBy === 'none' && filteredSignups.length > 0}}">
     <view class="card signup-card" wx:for="{{filteredSignups}}" wx:key="_id">
-      <!-- 头部：玩家名 + 状态标签 -->
       <view class="signup-header">
         <text class="signup-name">{{item.playerName || '未知'}}</text>
         <view class="signup-tags">
-          <text class="tag {{item.adminReviewStatus === 'approved' ? 'tag-signup' : item.adminReviewStatus === 'rejected' ? 'tag-leave' : 'tag-substitute'}}">
-            {{item.adminReviewStatus === 'approved' ? '已报名' : item.adminReviewStatus === 'rejected' ? '已移出' : '待处理'}}
+          <text class="tag {{item.matchStatus === 'matched' ? 'tag-matched' : item.matchStatus === 'noClan' ? 'tag-noclan' : 'tag-unassigned'}}">
+            {{item.matchStatus === 'matched' ? '已匹配' : item.matchStatus === 'noClan' ? '无部落' : '待分配'}}
           </text>
-          <text class="tag tag-signup" wx:if="{{item.status === '报名'}}">报名</text>
-          <text class="tag tag-substitute" wx:if="{{item.status === '替补'}}">替补</text>
-          <text class="tag tag-leave" wx:if="{{item.status === '请假'}}">请假</text>
+          <text class="tag tag-verified" wx:if="{{item.verified}}">已认证</text>
         </view>
       </view>
 
-      <!-- 玩家详情 -->
       <view class="signup-body">
         <view class="signup-info-grid">
           <view class="signup-info-item">
@@ -44,31 +54,30 @@
             <text class="signup-info-value th-val">TH{{item.townHallLevel}}</text>
           </view>
           <view class="signup-info-item">
-            <text class="signup-info-label">英雄</text>
-            <text class="signup-info-value hero-val">{{item.heroTotalLevel}}</text>
+            <text class="signup-info-label">可出战王</text>
+            <text class="signup-info-value hero-val">{{item.availableHeroTotalLevel}}</text>
           </view>
           <view class="signup-info-item">
-            <text class="signup-info-label">奖杯</text>
-            <text class="signup-info-value">{{item.trophies}}</text>
+            <text class="signup-info-label">黑油匹配</text>
+            <text class="signup-info-value">{{item.darkElixirMatch || '-'}}</text>
           </view>
           <view class="signup-info-item">
-            <text class="signup-info-label">模式</text>
-            <text class="signup-info-value">{{item.mode}}</text>
+            <text class="signup-info-label">参加联赛</text>
+            <text class="signup-info-value">{{item.preferredClanName || '暂不确定'}}</text>
           </view>
         </view>
-        <view class="signup-extra" wx:if="{{item.availableTime}}">
-          <text class="signup-extra-label">在线时间：</text>
-          <text>{{item.availableTime}}</text>
-        </view>
-        <view class="signup-extra" wx:if="{{item.heroUpgrading === '是'}}">
-          <text class="signup-extra-label">英雄升级中</text>
+
+        <view class="signup-extra" wx:if="{{item.currentClanName}}">
+          <text class="signup-extra-label">当前部落：</text>
+          <text>{{item.currentClanName}}</text>
         </view>
         <view class="signup-extra" wx:if="{{item.note}}">
           <text class="signup-extra-label">备注：</text>
           <text>{{item.note}}</text>
         </view>
-        <view class="signup-verify" wx:if="{{item.verified}}">
-          <text class="verified">已验证身份</text>
+        <view class="signup-extra" wx:if="{{item.assignedClanName}}">
+          <text class="signup-extra-label">最终分配：</text>
+          <text class="assigned-val">{{item.assignedClanName}}{{item.assignedGroup ? ' · ' + item.assignedGroup : ''}}</text>
         </view>
       </view>
 
@@ -81,14 +90,62 @@
           <button class="btn-reject" bindtap="reject" data-id="{{item._id}}">移出</button>
         </view>
       </view>
+    </view>
+  </view>
 
-      <!-- 模式分配 -->
-      <view class="assign-section">
-        <text class="assign-label">分配：</text>
-        <view class="assign-btns">
-          <text class="assign-btn {{item.assignedMode === '15v15' ? 'active' : ''}}" bindtap="assignMode" data-id="{{item._id}}" data-mode="15v15">15v15</text>
-          <text class="assign-btn {{item.assignedMode === '30v30' ? 'active' : ''}}" bindtap="assignMode" data-id="{{item._id}}" data-mode="30v30">30v30</text>
-          <text class="assign-btn {{item.assignedMode === 'reserve' ? 'active' : ''}}" bindtap="assignMode" data-id="{{item._id}}" data-mode="reserve">备选</text>
+  <!-- 分组列表 -->
+  <view wx:if="{{!loading && groupBy !== 'none' && groupedSignups.length > 0}}">
+    <view wx:for="{{groupedSignups}}" wx:key="label" class="group-section">
+      <view class="group-header">
+        <text class="group-label">{{item.label}}</text>
+        <text class="group-count">{{item.items.length}}人</text>
+      </view>
+      <view class="card signup-card" wx:for="{{item.items}}" wx:for-item="s" wx:key="_id">
+        <view class="signup-header">
+          <text class="signup-name">{{s.playerName || '未知'}}</text>
+          <view class="signup-tags">
+            <text class="tag tag-verified" wx:if="{{s.verified}}">已认证</text>
+          </view>
+        </view>
+        <view class="signup-body">
+          <view class="signup-info-grid">
+            <view class="signup-info-item">
+              <text class="signup-info-label">大本</text>
+              <text class="signup-info-value th-val">TH{{s.townHallLevel}}</text>
+            </view>
+            <view class="signup-info-item">
+              <text class="signup-info-label">可出战王</text>
+              <text class="signup-info-value hero-val">{{s.availableHeroTotalLevel}}</text>
+            </view>
+            <view class="signup-info-item">
+              <text class="signup-info-label">黑油匹配</text>
+              <text class="signup-info-value">{{s.darkElixirMatch || '-'}}</text>
+            </view>
+          </view>
+          <view class="signup-extra" wx:if="{{s.preferredClanName}}">
+            <text class="signup-extra-label">参加联赛：</text>
+            <text>{{s.preferredClanName}}</text>
+          </view>
+          <view class="signup-extra" wx:if="{{s.currentClanName}}">
+            <text class="signup-extra-label">当前部落：</text>
+            <text>{{s.currentClanName}}</text>
+          </view>
+          <view class="signup-extra" wx:if="{{s.note}}">
+            <text class="signup-extra-label">备注：</text>
+            <text>{{s.note}}</text>
+          </view>
+          <view class="signup-extra" wx:if="{{s.assignedClanName}}">
+            <text class="signup-extra-label">最终分配：</text>
+            <text class="assigned-val">{{s.assignedClanName}}{{s.assignedGroup ? ' · ' + s.assignedGroup : ''}}</text>
+          </view>
+        </view>
+        <view class="signup-actions">
+          <view class="review-btns" wx:if="{{s.adminReviewStatus !== 'approved'}}">
+            <button class="btn-approve" bindtap="approve" data-id="{{s._id}}">恢复报名</button>
+          </view>
+          <view class="review-btns" wx:if="{{s.adminReviewStatus !== 'rejected'}}">
+            <button class="btn-reject" bindtap="reject" data-id="{{s._id}}">移出</button>
+          </view>
         </view>
       </view>
     </view>
@@ -97,7 +154,7 @@
   <!-- 空状态 -->
   <view class="card" wx:if="{{!loading && filteredSignups.length === 0}}">
     <view class="empty-hint">
-      <text>{{filterStatus === 'all' ? '暂无报名记录' : '没有符合条件的记录'}}</text>
+      <text>{{filterMode === 'all' ? '暂无报名记录' : '没有符合条件的记录'}}</text>
     </view>
   </view>
 

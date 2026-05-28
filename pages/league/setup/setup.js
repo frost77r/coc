@@ -7,10 +7,22 @@ Page({
     currentEvent: null,
     noteTemplates: [],
 
+    // 报名码
+    joinCode: '',
+    joinToken: '',
+
     // 表单
     title: '',
     description: '',
+    clansForDisplay: [],
     selectedClanTags: [],
+    canSubmit: false,
+
+    // 手动添加部落
+    manualClanTag: '',
+    manualClanLoading: false,
+
+    // 模板
     showTemplatePanel: false,
     templateTitle: '',
 
@@ -30,9 +42,39 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const { season, canManage, manageableClans, currentEvent, noteTemplates } = res.result;
-          const selectedClanTags = currentEvent
-            ? (currentEvent.clanTags || [])
-            : manageableClans.map(c => c.clanTag);
+          const existingTags = currentEvent ? (currentEvent.clanTags || []) : manageableClans.map(c => c.clanTag);
+          const selectedSet = new Set(existingTags);
+
+          // 构建 clansForDisplay
+          const existingClans = currentEvent ? (currentEvent.clans || []) : [];
+          const managedMap = {};
+          manageableClans.forEach(c => { managedMap[c.clanTag] = c; });
+
+          const clansForDisplay = [];
+
+          // 先添加可管理部落
+          manageableClans.forEach(c => {
+            clansForDisplay.push({
+              ...c,
+              source: 'managed',
+              sourceText: c.role === 'leader' ? '首领' : '副首领',
+              selected: selectedSet.has(c.clanTag)
+            });
+          });
+
+          // 再添加 currentEvent 中存在但不在 manageableClans 中的部落（手动添加过的）
+          existingClans.forEach(c => {
+            if (!managedMap[c.clanTag]) {
+              clansForDisplay.push({
+                ...c,
+                source: c.source || 'manual',
+                sourceText: '手动添加',
+                selected: selectedSet.has(c.clanTag)
+              });
+            }
+          });
+
+          const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
 
           let title = '';
           if (currentEvent) {
@@ -49,11 +91,14 @@ Page({
             manageableClans,
             currentEvent,
             noteTemplates,
+            clansForDisplay,
             selectedClanTags,
             title,
             description: currentEvent ? (currentEvent.description || '') : '',
+            joinCode: currentEvent ? (currentEvent.joinCode || '') : '',
+            joinToken: currentEvent ? (currentEvent.joinToken || '') : '',
             loading: false
-          });
+          }, () => this.updateSubmitState());
         } else {
           this.setData({ loading: false, canManage: false });
         }
@@ -65,8 +110,15 @@ Page({
     });
   },
 
+  updateSubmitState() {
+    const canSubmit = !!this.data.title.trim()
+      && this.data.selectedClanTags.length > 0
+      && !this.data.submitting;
+    this.setData({ canSubmit });
+  },
+
   onTitleInput(e) {
-    this.setData({ title: e.detail.value });
+    this.setData({ title: e.detail.value }, () => this.updateSubmitState());
   },
 
   onDescInput(e) {
@@ -77,17 +129,84 @@ Page({
     this.setData({ templateTitle: e.detail.value });
   },
 
+  // ========== 部落选择 ==========
+
   toggleClan(e) {
     const tag = e.currentTarget.dataset.tag;
-    const selected = this.data.selectedClanTags.slice();
-    const idx = selected.indexOf(tag);
-    if (idx >= 0) {
-      selected.splice(idx, 1);
-    } else {
-      selected.push(tag);
-    }
-    this.setData({ selectedClanTags: selected });
+    const clansForDisplay = this.data.clansForDisplay.map(c => {
+      if (c.clanTag === tag) {
+        return { ...c, selected: !c.selected };
+      }
+      return c;
+    });
+    const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
+    this.setData({ clansForDisplay, selectedClanTags }, () => this.updateSubmitState());
   },
+
+  // ========== 手动添加部落 ==========
+
+  onManualClanTagInput(e) {
+    this.setData({ manualClanTag: e.detail.value });
+  },
+
+  addManualClan() {
+    let tag = this.data.manualClanTag.trim();
+    if (!tag) {
+      wx.showToast({ title: '请输入部落标签', icon: 'none' });
+      return;
+    }
+    if (!tag.startsWith('#')) tag = '#' + tag;
+    tag = tag.toUpperCase();
+
+    // 检查是否已存在
+    const existing = this.data.clansForDisplay.find(c => c.clanTag === tag);
+    if (existing) {
+      if (!existing.selected) {
+        const clansForDisplay = this.data.clansForDisplay.map(c => {
+          if (c.clanTag === tag) return { ...c, selected: true };
+          return c;
+        });
+        const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
+        this.setData({ clansForDisplay, selectedClanTags, manualClanTag: '' }, () => this.updateSubmitState());
+      }
+      wx.showToast({ title: '已添加该部落', icon: 'success' });
+      return;
+    }
+
+    this.setData({ manualClanLoading: true });
+
+    wx.cloud.callFunction({
+      name: 'leagueService',
+      data: { action: 'fetchClanForLeague', clanTag: tag },
+      success: (res) => {
+        if (res.result && res.result.ok && res.result.clan) {
+          const clan = res.result.clan;
+          const newClan = {
+            ...clan,
+            selected: true
+          };
+          const clansForDisplay = this.data.clansForDisplay.concat([newClan]);
+          const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
+          this.setData({
+            clansForDisplay,
+            selectedClanTags,
+            manualClanTag: ''
+          }, () => this.updateSubmitState());
+          wx.showToast({ title: '已添加 ' + clan.clanName, icon: 'success' });
+        } else {
+          wx.showToast({ title: (res.result && res.result.message) || '部落不存在或标签错误', icon: 'none' });
+        }
+      },
+      fail: () => {
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+      },
+      complete: () => {
+        this.setData({ manualClanLoading: false });
+      }
+    });
+  },
+
+  // ========== 模板 ==========
 
   toggleTemplatePanel() {
     this.setData({ showTemplatePanel: !this.data.showTemplatePanel });
@@ -166,8 +285,10 @@ Page({
     this.setData({ showTemplatePanel: false });
   },
 
+  // ========== 提交 ==========
+
   submitForm() {
-    const { title, description, selectedClanTags, season, currentEvent } = this.data;
+    const { title, description, selectedClanTags, clansForDisplay, season, currentEvent } = this.data;
 
     if (!title.trim()) {
       wx.showToast({ title: '请输入联赛名称', icon: 'none' });
@@ -180,6 +301,16 @@ Page({
 
     this.setData({ submitting: true });
 
+    const selectedClans = clansForDisplay.filter(c => c.selected).map(c => ({
+      clanTag: c.clanTag,
+      clanName: c.clanName || '',
+      clanLevel: c.clanLevel || 0,
+      warLeagueName: c.warLeagueName || '',
+      badgeUrl: c.badgeUrl || '',
+      role: c.role || '',
+      source: c.source || 'managed'
+    }));
+
     wx.cloud.callFunction({
       name: 'leagueService',
       data: {
@@ -187,17 +318,23 @@ Page({
         season: season,
         title: title.trim(),
         description: description.trim(),
-        clanTags: selectedClanTags
+        clanTags: selectedClanTags,
+        clans: selectedClans
       },
       success: (res) => {
         if (res.result && res.result.ok) {
           const app = getApp();
           app.globalData.needReloadWar = true;
+
+          const evt = res.result.event || {};
+          this.setData({
+            currentEvent: evt,
+            joinCode: evt.joinCode || this.data.joinCode,
+            joinToken: evt.joinToken || this.data.joinToken
+          });
+
           const msg = res.result.updated ? '联赛设置已更新' : '联赛已开启';
           wx.showToast({ title: msg, icon: 'success' });
-          setTimeout(() => {
-            wx.navigateBack();
-          }, 1200);
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '操作失败', icon: 'none' });
         }
@@ -206,7 +343,71 @@ Page({
         wx.showToast({ title: '网络请求失败', icon: 'none' });
       },
       complete: () => {
-        this.setData({ submitting: false });
+        this.setData({ submitting: false }, () => this.updateSubmitState());
+      }
+    });
+  },
+
+  // ========== 报名码操作 ==========
+
+  copyJoinCode() {
+    wx.setClipboardData({
+      data: this.data.joinCode,
+      success: () => {
+        wx.showToast({ title: '报名码已复制', icon: 'success' });
+      }
+    });
+  },
+
+  copyJoinLink() {
+    const path = `/pages/league/signup/signup?eventId=${this.data.currentEvent._id}&joinToken=${this.data.joinToken}`;
+    wx.setClipboardData({
+      data: path,
+      success: () => {
+        wx.showToast({ title: '报名链接已复制', icon: 'success' });
+      }
+    });
+  },
+
+  copyJoinCodeText() {
+    const text = `【${this.data.currentEvent.title || '联赛报名'}】\n报名码：${this.data.joinCode}\n在小程序中输入报名码即可报名`;
+    wx.setClipboardData({
+      data: text,
+      success: () => {
+        wx.showToast({ title: '已复制，可粘贴到群聊', icon: 'success' });
+      }
+    });
+  },
+
+  regenerateJoinCode() {
+    if (!this.data.currentEvent) return;
+    wx.showModal({
+      title: '确认',
+      content: '重新生成报名码后，旧的报名码和链接将失效。确定继续？',
+      success: (res) => {
+        if (res.confirm) {
+          wx.cloud.callFunction({
+            name: 'leagueService',
+            data: {
+              action: 'regenerateJoinCode',
+              eventId: this.data.currentEvent._id
+            },
+            success: (r) => {
+              if (r.result && r.result.ok) {
+                this.setData({
+                  joinCode: r.result.joinCode,
+                  joinToken: r.result.joinToken
+                });
+                wx.showToast({ title: '报名码已更新', icon: 'success' });
+              } else {
+                wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
+              }
+            },
+            fail: () => {
+              wx.showToast({ title: '网络请求失败', icon: 'none' });
+            }
+          });
+        }
       }
     });
   },

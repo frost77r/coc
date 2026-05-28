@@ -22,6 +22,24 @@
       <text class="notice-text">当前赛季 {{season}} 已开启联赛，修改后将更新配置</text>
     </view>
 
+    <!-- 报名码卡片 -->
+    <view class="card join-code-card" wx:if="{{joinCode}}">
+      <text class="card-title">报名入口</text>
+      <view class="join-code-display">
+        <text class="join-code-label">报名码</text>
+        <text class="join-code-value">{{joinCode}}</text>
+      </view>
+      <view class="join-code-actions">
+        <button class="btn-sm-outline" bindtap="copyJoinCode">复制报名码</button>
+        <button class="btn-sm-outline" bindtap="copyJoinLink">复制报名链接</button>
+        <button class="btn-sm-outline" bindtap="copyJoinCodeText">复制到群聊</button>
+      </view>
+      <view class="join-code-actions" style="margin-top: 12rpx;">
+        <button class="btn-sm-outline btn-regen" bindtap="regenerateJoinCode">重新生成报名码</button>
+      </view>
+      <text class="join-code-hint">将报名码或链接发到群内，成员即可报名</text>
+    </view>
+
     <!-- 赛季 -->
     <view class="card">
       <text class="card-title">联赛月份</text>
@@ -47,8 +65,8 @@
       <text class="card-subtitle">选择本次参与联赛的部落</text>
       <view class="clan-select-list">
         <view
-          class="clan-select-item {{selectedClanTags.indexOf(item.clanTag) >= 0 ? 'selected' : ''}}"
-          wx:for="{{manageableClans}}"
+          class="clan-select-item {{item.selected ? 'selected' : ''}}"
+          wx:for="{{clansForDisplay}}"
           wx:key="clanTag"
           bindtap="toggleClan"
           data-tag="{{item.clanTag}}"
@@ -61,13 +79,25 @@
             <view class="clan-meta">
               <text class="clan-level" wx:if="{{item.clanLevel}}">Lv{{item.clanLevel}}</text>
               <text class="clan-league" wx:if="{{item.warLeagueName}}">{{item.warLeagueName}}</text>
-              <text class="clan-role">{{item.role === 'leader' ? '首领' : '副首领'}}</text>
+              <text class="clan-source {{item.source === 'manual' ? 'source-manual' : ''}}">{{item.sourceText}}</text>
             </view>
           </view>
           <view class="clan-check">
-            <text wx:if="{{selectedClanTags.indexOf(item.clanTag) >= 0}}">✓</text>
+            <text wx:if="{{item.selected}}">✓</text>
           </view>
         </view>
+      </view>
+
+      <!-- 手动添加部落 -->
+      <view class="manual-clan-section">
+        <text class="manual-clan-label">手动添加部落</text>
+        <view class="manual-clan-row">
+          <input class="input-field manual-clan-input" placeholder="输入部落标签，如 #2Q9000029"
+            placeholder-style="color: #9AA3B2;" value="{{manualClanTag}}"
+            bindinput="onManualClanTagInput" />
+          <button class="btn-sm-primary" bindtap="addManualClan" loading="{{manualClanLoading}}">获取部落</button>
+        </view>
+        <text class="manual-clan-hint">可手动添加小号占位或临时参赛的部落，系统会读取部落名称和联赛段位</text>
       </view>
     </view>
 
@@ -124,7 +154,7 @@
         class="btn-primary btn-submit"
         bindtap="submitForm"
         loading="{{submitting}}"
-        disabled="{{selectedClanTags.length === 0 || !title.trim()}}"
+        disabled="{{!canSubmit}}"
       >
         {{currentEvent ? '保存设置' : '开启联赛'}}
       </button>

@@ -5,208 +5,182 @@
     <view class="loading-hint">加载中...</view>
   </view>
 
-  <!-- 无开放联赛 -->
-  <view class="card" wx:elif="{{!currentEvent && !useManualClanTag}}">
+  <!-- 无开放联赛 / 报名码输入 -->
+  <view class="card" wx:elif="{{!event && eventError}}">
+    <view class="empty-hint">
+      <text>报名入口无效或已关闭</text>
+      <text class="empty-sub">请向首领获取正确的报名链接或报名码</text>
+    </view>
+    <view class="join-code-section">
+      <input class="input-field" placeholder="输入报名码" placeholder-style="color: #9AA3B2;"
+        value="{{joinCodeInput}}" bindinput="onJoinCodeInput" />
+      <button class="btn-primary btn-sm" bindtap="submitJoinCode">验证报名码</button>
+    </view>
+  </view>
+
+  <view class="card" wx:elif="{{!event && !eventError}}">
     <view class="empty-hint">
       <text>当前还没有开启本月部落联赛</text>
       <text class="empty-sub">请等待首领或副首领开启后再报名</text>
     </view>
-    <view class="error-link" bindtap="toggleManualClanTag">手动输入部落标签报名</view>
   </view>
 
   <!-- 联赛信息 -->
-  <view class="card" wx:if="{{currentEvent}}">
-    <text class="card-title">{{currentEvent.title}}</text>
+  <view class="card" wx:if="{{event}}">
+    <text class="card-title">{{event.title}}</text>
     <view class="info-row">
       <text class="info-label">赛季</text>
-      <text class="info-value">{{currentEvent.season}}</text>
+      <text class="info-value">{{event.season}}</text>
     </view>
-    <view class="info-row" wx:if="{{currentEvent.description}}">
+    <view class="info-row" wx:if="{{event.description}}">
       <text class="info-label">说明</text>
-      <text class="info-value">{{currentEvent.description}}</text>
+      <text class="info-value">{{event.description}}</text>
     </view>
-    <view class="info-row" wx:if="{{currentEvent.clans && currentEvent.clans.length > 0}}">
+    <view class="info-row" wx:if="{{event.clans && event.clans.length > 0}}">
       <text class="info-label">联赛部落</text>
       <view class="info-clan-list">
-        <text class="info-clan-item" wx:for="{{currentEvent.clans}}" wx:key="clanTag">
+        <text class="info-clan-item" wx:for="{{event.clans}}" wx:key="clanTag">
           {{item.clanName || item.clanTag}}{{item.warLeagueName ? ' · ' + item.warLeagueName : ''}}
         </text>
       </view>
     </view>
   </view>
 
-  <!-- 降级：手动输入部落标签 -->
-  <view class="card" wx:if="{{useManualClanTag}}">
-    <text class="card-title">部落标签（手动输入）</text>
-    <input
-      class="input-field"
-      placeholder="输入部落标签，如 #ABC123"
-      placeholder-style="color: #9AA3B2;"
-      value="{{clanTag}}"
-      bindinput="onClanTagInput"
-    />
-  </view>
-
-  <!-- 玩家信息 -->
-  <view class="card">
-    <text class="card-title">玩家信息</text>
+  <!-- ===== 步骤 1：输入玩家标签 ===== -->
+  <view class="card" wx:if="{{event && step === 1}}">
+    <text class="card-title">输入玩家标签</text>
     <view class="input-group">
-      <text class="label">玩家标签 *必填</text>
-      <input
-        class="input-field"
-        placeholder="输入玩家标签，如 #XYZ789"
-        placeholder-style="color: #9AA3B2;"
-        value="{{playerTag}}"
-        bindinput="onPlayerTagInput"
-      />
+      <text class="label">玩家标签 *</text>
+      <input class="input-field" placeholder="输入玩家标签，如 #XYZ789"
+        placeholder-style="color: #9AA3B2;" value="{{playerTag}}" bindinput="onPlayerTagInput" />
     </view>
     <view class="input-group">
       <text class="label">API Token（可选，用于验证身份）</text>
-      <input
-        class="input-field"
-        placeholder="在游戏设置中复制 API Token"
-        placeholder-style="color: #9AA3B2;"
-        value="{{apiToken}}"
-        bindinput="onTokenInput"
-        password="true"
-      />
+      <input class="input-field" placeholder="在游戏设置中复制 API Token"
+        placeholder-style="color: #9AA3B2;" value="{{apiToken}}" bindinput="onTokenInput" password="true" />
     </view>
-    <view class="btn-row">
-      <button class="btn-primary" bindtap="fetchPlayerInfo" loading="{{loadingPlayer}}">
-        读取玩家资料
-      </button>
-      <button class="btn-secondary" bindtap="verifyPlayer" loading="{{loadingVerify}}" wx:if="{{apiToken}}">
-        验证身份
-      </button>
-    </view>
-  </view>
-
-  <!-- 玩家资料卡片 -->
-  <view class="card player-card" wx:if="{{playerInfo}}">
-    <text class="card-title">玩家资料</text>
-    <view class="info-row">
-      <text class="info-label">玩家名</text>
-      <text class="info-value">{{playerInfo.name}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">大本等级</text>
-      <text class="info-value th-level">TH{{playerInfo.townHallLevel}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">奖杯数</text>
-      <text class="info-value">{{playerInfo.trophies}}</text>
-    </view>
-    <view class="info-row" wx:if="{{playerInfo.clan}}">
-      <text class="info-label">所在部落</text>
-      <text class="info-value">{{playerInfo.clan.name}}</text>
-    </view>
-    <view class="info-row" wx:if="{{playerInfo.heroTotalLevel !== undefined}}">
-      <text class="info-label">英雄总级</text>
-      <text class="info-value hero-level">{{playerInfo.heroTotalLevel}}</text>
-    </view>
-    <!-- 英雄详情 -->
-    <view class="heroes-section" wx:if="{{playerInfo.heroes && playerInfo.heroes.length > 0}}">
-      <text class="label" style="margin-top: 16rpx;">英雄详情</text>
-      <view class="hero-grid">
-        <view class="hero-item" wx:for="{{playerInfo.heroes}}" wx:key="name">
-          <text class="hero-name">{{item.name}}</text>
-          <text class="hero-level">Lv.{{item.level}}</text>
-          <text class="hero-max" wx:if="{{item.maxLevel}}">/{{item.maxLevel}}</text>
-        </view>
-      </view>
-    </view>
-    <!-- 验证状态 -->
-    <view class="verify-status" wx:if="{{verified !== null}}">
-      <text class="{{verified ? 'verified' : 'unverified'}}">
-        {{verified ? '身份已验证' : '验证失败（仍可提交报名）'}}
-      </text>
-    </view>
-  </view>
-
-  <!-- 报名表单 -->
-  <view class="card">
-    <text class="card-title">报名信息</text>
-
-    <view class="input-group">
-      <text class="label">报名状态</text>
-      <view class="radio-group">
-        <view class="radio-item {{status === '报名' ? 'active' : ''}}" bindtap="setStatus" data-value="报名">
-          <text>报名</text>
-        </view>
-        <view class="radio-item {{status === '替补' ? 'active' : ''}}" bindtap="setStatus" data-value="替补">
-          <text>替补</text>
-        </view>
-        <view class="radio-item {{status === '请假' ? 'active' : ''}}" bindtap="setStatus" data-value="请假">
-          <text>请假</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="input-group">
-      <text class="label">参赛规模</text>
-      <view class="radio-group">
-        <view class="radio-item {{mode === '15v15' ? 'active' : ''}}" bindtap="setMode" data-value="15v15">
-          <text>15v15</text>
-        </view>
-        <view class="radio-item {{mode === '30v30' ? 'active' : ''}}" bindtap="setMode" data-value="30v30">
-          <text>30v30</text>
-        </view>
-        <view class="radio-item {{mode === '都可以' ? 'active' : ''}}" bindtap="setMode" data-value="都可以">
-          <text>都可以</text>
-        </view>
-        <view class="radio-item {{mode === '不参加' ? 'active' : ''}}" bindtap="setMode" data-value="不参加">
-          <text>不参加</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="input-group">
-      <text class="label">在线时间</text>
-      <input
-        class="input-field"
-        placeholder="如：晚上 8-11 点"
-        placeholder-style="color: #9AA3B2;"
-        value="{{availableTime}}"
-        bindinput="onAvailableTimeInput"
-      />
-    </view>
-
-    <view class="input-group">
-      <text class="label">英雄是否升级中</text>
-      <view class="radio-group">
-        <view class="radio-item {{heroUpgrading === '否' ? 'active' : ''}}" bindtap="setHeroUpgrading" data-value="否">
-          <text>否</text>
-        </view>
-        <view class="radio-item {{heroUpgrading === '是' ? 'active' : ''}}" bindtap="setHeroUpgrading" data-value="是">
-          <text>是</text>
-        </view>
-      </view>
-    </view>
-
-    <view class="input-group">
-      <text class="label">备注</text>
-      <textarea
-        class="input-field textarea-field"
-        placeholder="其他说明（可选）"
-        placeholder-style="color: #9AA3B2;"
-        value="{{note}}"
-        bindinput="onNoteInput"
-        auto-height
-        maxlength="200"
-      />
-    </view>
-
-    <button
-      class="btn-gold submit-btn"
-      bindtap="submitSignup"
-      loading="{{loadingSubmit}}"
-      disabled="{{!currentEvent && !useManualClanTag}}"
-    >
-      提交报名
+    <button class="btn-primary" bindtap="fetchPlayerInfo" loading="{{loadingPlayer}}">
+      读取账号资料
     </button>
   </view>
 
+  <!-- ===== 步骤 2：确认和修改资料 ===== -->
+  <block wx:if="{{event && step === 2}}">
+
+    <!-- 账号信息（可编辑） -->
+    <view class="card">
+      <view class="card-header-row">
+        <text class="card-title">账号信息</text>
+        <text class="link-btn" bindtap="refetchPlayerInfo">重新读取</text>
+      </view>
+
+      <view class="input-group">
+        <text class="label">账号名称</text>
+        <input class="input-field" value="{{playerName}}" bindinput="onPlayerNameInput" />
+      </view>
+      <view class="input-group">
+        <text class="label">玩家标签</text>
+        <view class="readonly-field">{{playerTag}}</view>
+      </view>
+      <view class="input-group">
+        <text class="label">大本等级</text>
+        <input class="input-field" type="number" value="{{townHallLevel}}" bindinput="onTownHallInput" />
+      </view>
+      <view class="info-row" wx:if="{{currentClanName}}">
+        <text class="info-label">当前部落</text>
+        <text class="info-value">{{currentClanName}}</text>
+      </view>
+    </view>
+
+    <!-- 出战王等级 -->
+    <view class="card">
+      <text class="card-title">出战王等级</text>
+      <text class="card-subtitle">可修改等级和出战状态，总级仅统计可出战英雄</text>
+      <view class="hero-edit-list">
+        <view class="hero-edit-item" wx:for="{{heroesForWar}}" wx:key="name">
+          <view class="hero-edit-name">
+            <text>{{item.nameText}}</text>
+            <text class="hero-max">/{{item.maxLevel}}</text>
+          </view>
+          <input class="hero-level-input" type="number" value="{{item.level}}"
+            bindinput="onHeroLevelInput" data-idx="{{index}}" />
+          <view class="hero-avail-toggle {{item.available ? 'avail' : 'unavail'}}"
+            bindtap="toggleHeroAvailable" data-idx="{{index}}">
+            {{item.available ? '可出战' : '升级中'}}
+          </view>
+        </view>
+      </view>
+      <view class="hero-total-row">
+        <text>全部总级：<text class="hero-total-val">{{heroTotalLevel}}</text></text>
+        <text style="margin-left: 24rpx;">可出战总级：<text class="hero-total-val">{{availableHeroTotalLevel}}</text></text>
+      </view>
+    </view>
+
+    <!-- 黑油匹配 -->
+    <view class="card">
+      <text class="card-title">黑油匹配</text>
+      <view class="radio-group">
+        <view class="radio-item {{darkElixirMatch === item ? 'active' : ''}}"
+          wx:for="{{darkElixirOptions}}" wx:key="*this"
+          bindtap="setDarkElixir" data-value="{{item}}">
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 参加联赛 -->
+    <view class="card">
+      <text class="card-title">参加联赛</text>
+      <text class="card-subtitle">选择报名意向，最终由首领分配</text>
+      <view class="clan-pref-list">
+        <view class="clan-pref-item {{preferredClanTag === item.clanTag || (!preferredClanTag && !item.clanTag && preferredClanName === item.clanName) ? 'active' : ''}}"
+          wx:for="{{preferredClanOptions}}" wx:key="clanTag"
+          bindtap="setPreferredClan"
+          data-tag="{{item.clanTag}}" data-name="{{item.clanName}}" data-league="{{item.warLeagueName}}">
+          <text class="clan-pref-name">{{item.clanName}}</text>
+          <text class="clan-pref-league" wx:if="{{item.warLeagueName}}">{{item.warLeagueName}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 备注 -->
+    <view class="card">
+      <text class="card-title">备注</text>
+      <textarea class="input-field textarea-field" placeholder="其他说明（可选）"
+        placeholder-style="color: #9AA3B2;" value="{{note}}" bindinput="onNoteInput"
+        auto-height maxlength="200" />
+    </view>
+
+    <!-- 提交 -->
+    <view class="card">
+      <button class="btn-gold submit-btn" bindtap="submitSignup" loading="{{loadingSubmit}}">
+        提交报名
+      </button>
+    </view>
+  </block>
+
+  <!-- ===== 步骤 3：提交成功 ===== -->
+  <view class="card" wx:if="{{event && step === 3 && submitResult}}">
+    <view class="result-icon">{{submitResult.created ? '🎉' : '✅'}}</view>
+    <text class="result-title">{{submitResult.created ? '报名成功' : '报名信息已更新'}}</text>
+    <view class="result-info">
+      <text class="result-player">{{submitResult.playerName}}</text>
+    </view>
+
+    <view class="result-hint" wx:if="{{!submitResult.verified}}">
+      <text>当前账号未认证，如需证明账号本人，可填写 API Token。</text>
+    </view>
+    <view class="result-hint" wx:if="{{submitResult.matchStatus === 'unassigned'}}">
+      <text>当前部落未自动匹配，首领后续会进行分配。</text>
+    </view>
+    <view class="result-hint" wx:if="{{submitResult.matchStatus === 'matched'}}">
+      <text>系统已识别当前所在部落：{{submitResult.preferredClanName || submitResult.playerName}}</text>
+    </view>
+
+    <button class="btn-primary" style="margin-top: 24rpx;" bindtap="resetForm">继续报名其他账号</button>
+  </view>
+
   <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于报名统计，不自动操作游戏账号或客户端。
+    本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于报名统计。
   </view>
 </view>

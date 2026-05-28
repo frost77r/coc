@@ -5,7 +5,7 @@
   flex: 1;
   text-align: center;
   padding: 12rpx 8rpx;
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #6B7280;
   border-radius: 10rpx;
   background: #F7F8FC;
@@ -15,6 +15,40 @@
   color: #5B5FEF;
   font-weight: 600;
 }
+.group-tab {
+  flex: 1;
+  text-align: center;
+  padding: 8rpx 8rpx;
+  font-size: 20rpx;
+  color: #9AA3B2;
+  border-radius: 8rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E1E5F0;
+}
+.group-tab.active {
+  background: #EEF0FF;
+  border-color: #5B5FEF;
+  color: #5B5FEF;
+  font-weight: 600;
+}
+
+/* 分组 */
+.group-section { margin-bottom: 16rpx; }
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 24rpx 8rpx;
+}
+.group-label {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2430;
+}
+.group-count {
+  font-size: 24rpx;
+  color: #6B7280;
+}
 
 /* 报名单项 */
 .signup-card { padding: 20rpx 24rpx; }
@@ -22,16 +56,28 @@
 .signup-name { font-size: 30rpx; font-weight: 700; color: #1F2430; }
 .signup-tags { display: flex; gap: 8rpx; }
 
+.tag {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+  font-weight: 500;
+}
+.tag-matched { background: #ECFDF5; color: #12B76A; }
+.tag-unassigned { background: #FFF7ED; color: #D97706; }
+.tag-noclan { background: #FEF2F2; color: #EF4444; }
+.tag-verified { background: #EEF0FF; color: #5B5FEF; }
+
 .signup-body { margin-top: 12rpx; }
-.signup-info-grid { display: flex; gap: 16rpx; }
-.signup-info-item { flex: 1; text-align: center; padding: 8rpx; background: #F7F8FC; border-radius: 8rpx; }
-.signup-info-label { display: block; font-size: 20rpx; color: #9AA3B2; }
-.signup-info-value { display: block; font-size: 26rpx; font-weight: 600; color: #1F2430; margin-top: 2rpx; }
+.signup-info-grid { display: flex; gap: 12rpx; }
+.signup-info-item { flex: 1; text-align: center; padding: 8rpx 4rpx; background: #F7F8FC; border-radius: 8rpx; }
+.signup-info-label { display: block; font-size: 18rpx; color: #9AA3B2; }
+.signup-info-value { display: block; font-size: 24rpx; font-weight: 600; color: #1F2430; margin-top: 2rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .th-val { color: #5B5FEF; }
 .hero-val { color: #F6B73C; }
 
 .signup-extra { margin-top: 8rpx; font-size: 24rpx; color: #6B7280; }
 .signup-extra-label { font-weight: 600; color: #1F2430; }
+.assigned-val { color: #12B76A; font-weight: 600; }
 .signup-verify { margin-top: 8rpx; }
 
 /* 审核按钮 */
@@ -56,25 +102,6 @@
   border-radius: 10rpx;
   text-align: center;
   line-height: 1.8;
-}
-
-/* 模式分配 */
-.assign-section { display: flex; align-items: center; gap: 12rpx; margin-top: 12rpx; padding-top: 12rpx; border-top: 1rpx solid #E8EAF2; }
-.assign-label { font-size: 24rpx; color: #6B7280; white-space: nowrap; }
-.assign-btns { display: flex; gap: 8rpx; }
-.assign-btn {
-  font-size: 22rpx;
-  padding: 6rpx 16rpx;
-  border: 1rpx solid #E1E5F0;
-  border-radius: 8rpx;
-  color: #6B7280;
-  background: #FFFFFF;
-}
-.assign-btn.active {
-  background: #EEF0FF;
-  border-color: #5B5FEF;
-  color: #5B5FEF;
-  font-weight: 600;
 }
 
 .loading-hint, .empty-hint { text-align: center; padding: 32rpx 0; color: #6B7280; font-size: 28rpx; }
