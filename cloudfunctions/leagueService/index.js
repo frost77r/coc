@@ -42,6 +42,8 @@ exports.main = async (event, context) => {
       case 'verifyJoinAccess': return await verifyJoinAccess(event);
       case 'regenerateJoinCode': return await regenerateJoinCode(event, openid);
       case 'fetchClanForLeague': return await fetchClanForLeague(event);
+      case 'getSignupEntryForPlayer': return await getSignupEntryForPlayer(event);
+      case 'closeExpiredLeagueSignups': return await closeExpiredLeagueSignups();
       case 'listNoteTemplates': return await listNoteTemplates(openid);
       case 'saveNoteTemplate': return await saveNoteTemplate(event, openid);
       case 'deleteNoteTemplate': return await deleteNoteTemplate(event, openid);
@@ -413,6 +415,13 @@ function getCurrentSeason() {
   return y + '-' + m;
 }
 
+// 默认报名截止：本月2日18:00（本地时间）
+function getDefaultSignupDeadline(season) {
+  const [y, m] = (season || getCurrentSeason()).split('-').map(Number);
+  const deadline = new Date(y, m - 1, 2, 18, 0, 0); // 月份从0开始
+  return deadline.toISOString();
+}
+
 async function getLeagueSetupStatus(event, openid) {
   const season = event.season || getCurrentSeason();
 
@@ -459,7 +468,7 @@ async function getLeagueSetupStatus(event, openid) {
 // ========== openMonthlyLeague ==========
 
 async function openMonthlyLeague(event, openid) {
-  const { season: inputSeason, title, description, clanTags, clans: inputClans, saveAsTemplate, templateTitle } = event;
+  const { season: inputSeason, title, description, clanTags, clans: inputClans, saveAsTemplate, templateTitle, signupDeadline } = event;
   const season = inputSeason || getCurrentSeason();
 
   if (!title || !title.trim()) return { ok: false, message: '请输入联赛名称' };
@@ -551,6 +560,7 @@ async function openMonthlyLeague(event, openid) {
     status: 'open',
     clans,
     clanTags: formattedClanTags,
+    signupDeadline: signupDeadline || getDefaultSignupDeadline(season),
     updatedAt: now
   };
 
@@ -741,6 +751,14 @@ async function verifyJoinAccess(event) {
     return { ok: false, message: '报名入口无效或已关闭' };
   }
 
+  // 检查报名截止时间
+  if (evt.signupDeadline) {
+    const deadline = new Date(evt.signupDeadline);
+    if (!isNaN(deadline.getTime()) && new Date() > deadline) {
+      return { ok: false, message: '报名已截止' };
+    }
+  }
+
   return {
     ok: true,
     event: {
@@ -751,7 +769,8 @@ async function verifyJoinAccess(event) {
       clans: evt.clans || [],
       clanTags: evt.clanTags || [],
       status: evt.status,
-      joinCode: evt.joinCode || ''
+      joinCode: evt.joinCode || '',
+      signupDeadline: evt.signupDeadline || ''
     }
   };
 }
@@ -812,4 +831,154 @@ async function fetchClanForLeague(event) {
       sourceText: '手动添加'
     }
   };
+}
+
+// ========== getSignupEntryForPlayer ==========
+// 村庄页联赛报名入口：根据玩家当前部落查询可报名的联赛事件
+// 返回：{ ok, entry: { eventId, title, season, joinCode, joinToken, alreadySignedUp, reason } }
+// reason: 'leagueStarted' (CWL已开始), 'deadlinePassed' (报名截止), 'noEvent' (无开放事件)
+
+async function getSignupEntryForPlayer(event) {
+  const { playerTag, clanTag } = event;
+  if (!clanTag) return { ok: true, entry: null, reason: 'noClan' };
+
+  const formattedClanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
+
+  // 1. 查找包含该部落的 open monthly_cwl 事件
+  let evt = null;
+  try {
+    const res = await db.collection(EVENTS_COL).where({
+      status: 'open',
+      type: 'monthly_cwl',
+      clanTags: _.in([formattedClanTag])
+    }).orderBy('createdAt', 'desc').limit(1).get();
+    if (res.data && res.data.length > 0) evt = res.data[0];
+  } catch (e) {
+    console.warn('getSignupEntryForPlayer 查询事件失败:', e.message);
+  }
+
+  if (!evt) return { ok: true, entry: null, reason: 'noEvent' };
+
+  // 2. 检查报名截止时间
+  if (evt.signupDeadline) {
+    const deadline = new Date(evt.signupDeadline);
+    if (!isNaN(deadline.getTime()) && new Date() > deadline) {
+      return {
+        ok: true,
+        entry: {
+          eventId: evt._id,
+          title: evt.title,
+          season: evt.season,
+          joinCode: evt.joinCode || '',
+          joinToken: evt.joinToken || '',
+          signupDeadline: evt.signupDeadline,
+          reason: 'deadlinePassed'
+        },
+        reason: 'deadlinePassed'
+      };
+    }
+  }
+
+  // 3. 检测 CWL 是否已开始（调用 Clash API）
+  try {
+    const encoded = encodeTag(formattedClanTag);
+    const cwlRes = await clashRequest(`/clans/${encoded}/currentwar/leaguegroup`);
+    if (cwlRes.ok && cwlRes.data && cwlRes.data.season && cwlRes.data.rounds && cwlRes.data.rounds.length > 0) {
+      return {
+        ok: true,
+        entry: {
+          eventId: evt._id,
+          title: evt.title,
+          season: evt.season,
+          joinCode: evt.joinCode || '',
+          joinToken: evt.joinToken || '',
+          signupDeadline: evt.signupDeadline || '',
+          reason: 'leagueStarted'
+        },
+        reason: 'leagueStarted'
+      };
+    }
+  } catch (e) {
+    console.warn('CWL 检测降级:', e.message);
+    // API 失败不阻止显示入口
+  }
+
+  // 4. 检查是否已报名
+  let alreadySignedUp = false;
+  if (playerTag) {
+    const formattedPlayerTag = playerTag.startsWith('#') ? playerTag.toUpperCase() : '#' + playerTag.toUpperCase();
+    try {
+      const signups = await db.collection(SIGNUPS_COL).where({
+        eventId: evt._id,
+        playerTag: formattedPlayerTag
+      }).limit(1).get();
+      alreadySignedUp = !!(signups.data && signups.data.length > 0);
+    } catch (e) {
+      console.warn('查询报名状态降级:', e.message);
+    }
+  }
+
+  return {
+    ok: true,
+    entry: {
+      eventId: evt._id,
+      title: evt.title,
+      season: evt.season,
+      joinCode: evt.joinCode || '',
+      joinToken: evt.joinToken || '',
+      signupDeadline: evt.signupDeadline || '',
+      alreadySignedUp
+    }
+  };
+}
+
+// ========== closeExpiredLeagueSignups ==========
+// 关闭报名截止的联赛事件（status 仍为 open 但 signupDeadline 已过）
+// 可由定时触发器调用
+
+async function closeExpiredLeagueSignups() {
+  const now = new Date();
+  let closedCount = 0;
+
+  try {
+    // 查找所有 open 的 monthly_cwl 事件
+    const res = await db.collection(EVENTS_COL).where({
+      status: 'open',
+      type: 'monthly_cwl'
+    }).limit(100).get();
+
+    const events = res.data || [];
+    for (const evt of events) {
+      if (evt.signupDeadline) {
+        const deadline = new Date(evt.signupDeadline);
+        if (!isNaN(deadline.getTime()) && now > deadline) {
+          // CWL 已开始检测：如果 API 返回有 rounds，则关闭
+          let shouldClose = false;
+          if (evt.clanTags && evt.clanTags.length > 0) {
+            try {
+              const encoded = encodeTag(evt.clanTags[0]);
+              const cwlRes = await clashRequest(`/clans/${encoded}/currentwar/leaguegroup`);
+              if (cwlRes.ok && cwlRes.data && cwlRes.data.rounds && cwlRes.data.rounds.length > 0) {
+                shouldClose = true;
+              }
+            } catch (e) {
+              // API 失败时不自动关闭，避免误关
+              console.warn('CWL 检测失败:', evt.clanTags[0], e.message);
+            }
+          }
+          if (shouldClose) {
+            await db.collection(EVENTS_COL).doc(evt._id).update({
+              data: { status: 'closed', updatedAt: db.serverDate() }
+            });
+            closedCount++;
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.error('closeExpiredLeagueSignups 异常:', e);
+    return { ok: false, message: '处理失败' };
+  }
+
+  return { ok: true, closedCount };
 }

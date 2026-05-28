@@ -93,6 +93,14 @@ async function submitSignup(event, openid) {
     return { ok: false, message: '当前报名已关闭' };
   }
 
+  // 检查报名截止时间
+  if (evt.signupDeadline) {
+    const deadline = new Date(evt.signupDeadline);
+    if (!isNaN(deadline.getTime()) && new Date() > deadline) {
+      return { ok: false, message: '报名已截止' };
+    }
+  }
+
   // 验证报名入口：joinToken 或 joinCode
   let accessValid = false;
   if (joinToken && evt.joinToken === joinToken) {

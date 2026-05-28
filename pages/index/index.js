@@ -203,7 +203,11 @@ Page({
     collapseBuilderBase: true,
 
     // 成就筛选
-    showIncompleteOnly: false
+    showIncompleteOnly: false,
+
+    // 联赛报名入口
+    leagueSignupEntry: null,
+    loadingLeagueSignupEntry: false
   },
 
   onShow() {
@@ -276,6 +280,7 @@ Page({
         if (listPlayer) {
           wx.setStorageSync('defaultPlayer', listPlayer);
         }
+        this.loadLeagueSignupEntry(cached.data);
         return;
       }
     }
@@ -298,6 +303,7 @@ Page({
               playerProcessed: processed,
               loadedOnce: true
             });
+            this.loadLeagueSignupEntry(cached.data);
           } else {
             this.setData({ loading: false, error: msg });
           }
@@ -322,6 +328,7 @@ Page({
           wx.setStorageSync('defaultPlayer', listPlayer);
         }
         if (showToast) wx.showToast({ title: '已刷新', icon: 'success' });
+        this.loadLeagueSignupEntry(player);
       },
       fail: () => {
         const cached = cache.getCache(cacheKey);
@@ -334,6 +341,7 @@ Page({
             playerProcessed: processed,
             loadedOnce: true
           });
+          this.loadLeagueSignupEntry(cached.data);
         } else {
           this.setData({ loading: false, error: '网络请求失败，请重试' });
         }
@@ -414,6 +422,63 @@ Page({
   // 重试
   onRetry() {
     this.loadPlayerFull();
+  },
+
+  // 加载联赛报名入口
+  loadLeagueSignupEntry(player) {
+    if (!player || !player.clan || !player.clan.tag) {
+      this.setData({ leagueSignupEntry: null, loadingLeagueSignupEntry: false });
+      return;
+    }
+
+    this.setData({ loadingLeagueSignupEntry: true });
+    wx.cloud.callFunction({
+      name: 'leagueService',
+      data: {
+        action: 'getSignupEntryForPlayer',
+        playerTag: player.tag || '',
+        clanTag: player.clan.tag
+      },
+      success: (res) => {
+        if (!res.result || !res.result.ok) {
+          this.setData({ leagueSignupEntry: null, loadingLeagueSignupEntry: false });
+          return;
+        }
+        this.setData({
+          leagueSignupEntry: res.result.entry || null,
+          loadingLeagueSignupEntry: false
+        });
+      },
+      fail: () => {
+        this.setData({ leagueSignupEntry: null, loadingLeagueSignupEntry: false });
+      }
+    });
+  },
+
+  // 跳转联赛报名
+  goLeagueSignup() {
+    const entry = this.data.leagueSignupEntry;
+    if (!entry) return;
+
+    if (entry.reason === 'leagueStarted') {
+      wx.showToast({ title: '联赛已开始，无法报名', icon: 'none' });
+      return;
+    }
+    if (entry.reason === 'deadlinePassed') {
+      wx.showToast({ title: '报名已截止', icon: 'none' });
+      return;
+    }
+    if (entry.alreadySignedUp) {
+      wx.showToast({ title: '该账号已报名', icon: 'none' });
+      return;
+    }
+
+    const joinToken = entry.joinToken || '';
+    const joinCode = entry.joinCode || '';
+    const eventId = entry.eventId || '';
+    wx.navigateTo({
+      url: `/pages/league/signup/signup?eventId=${eventId}&joinToken=${joinToken}&joinCode=${joinCode}`
+    });
   },
 
   // 折叠切换

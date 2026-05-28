@@ -104,6 +104,31 @@
     <!-- ===== 2. 主世界卡片 ===== -->
     <view class="card world-card">
       <text class="card-title">主世界</text>
+
+      <!-- 联赛报名入口 -->
+      <view class="world-signup-entry" wx:if="{{leagueSignupEntry && !leagueSignupEntry.reason}}" bindtap="goLeagueSignup">
+        <view class="world-signup-left">
+          <text class="world-signup-title">部落联赛报名</text>
+          <text class="world-signup-season">{{leagueSignupEntry.title || leagueSignupEntry.season}}</text>
+        </view>
+        <view class="world-signup-right">
+          <text class="world-signup-btn" wx:if="{{!leagueSignupEntry.alreadySignedUp}}">去报名</text>
+          <text class="world-signup-done" wx:else>已报名</text>
+        </view>
+      </view>
+      <view class="world-signup-entry signup-disabled" wx:elif="{{leagueSignupEntry && leagueSignupEntry.reason === 'deadlinePassed'}}">
+        <view class="world-signup-left">
+          <text class="world-signup-title">部落联赛报名</text>
+          <text class="world-signup-season">报名已截止</text>
+        </view>
+      </view>
+      <view class="world-signup-entry signup-disabled" wx:elif="{{leagueSignupEntry && leagueSignupEntry.reason === 'leagueStarted'}}">
+        <view class="world-signup-left">
+          <text class="world-signup-title">部落联赛进行中</text>
+          <text class="world-signup-season">{{leagueSignupEntry.title || leagueSignupEntry.season}}</text>
+        </view>
+      </view>
+
       <view class="world-stat-list">
         <view class="world-stat-item primary">
           <view class="world-stat-top">
