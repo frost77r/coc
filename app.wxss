@@ -19,7 +19,7 @@ page {
 /* ===== 容器 ===== */
 
 .container {
-  padding: 32rpx;
+  padding: 16rpx 32rpx 32rpx;
   min-height: 100vh;
   box-sizing: border-box;
 }
@@ -40,19 +40,6 @@ page {
   font-weight: 700;
   color: #1F2430;
   margin-bottom: 16rpx;
-}
-
-/* ===== 页面标题 ===== */
-
-.header {
-  text-align: center;
-  padding: 24rpx 0 16rpx;
-}
-
-.page-title {
-  font-size: 34rpx;
-  font-weight: 700;
-  color: #1F2430;
 }
 
 /* ===== 表单输入 ===== */

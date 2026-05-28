@@ -13,6 +13,7 @@ Page({
     // 部落
     clanTag: '',
     clanName: '',
+    clanLevel: 0,
     clanBadgeUrl: '',
     warLeagueNameText: '',
 
@@ -31,15 +32,20 @@ Page({
     leagueGroup: null,
     leagueRounds: [],
     leagueDisplay: null,
+    leagueSummaryText: '',
 
-    // 联赛功能按钮
-    leagueActions: [
-      { title: '部落联赛报名', iconText: '报', desc: '填写本期部落联赛报名信息', url: '/pages/league/signup/signup' },
-      { title: '活动管理', iconText: '管', desc: '首领/副首领配置部落联赛活动', url: '/pages/league/manage/events' },
-      { title: '报名名单', iconText: '名', desc: '查看和审核报名成员', url: '/pages/league/manage/signups' },
-      { title: '阵容名单', iconText: '阵', desc: '整理每轮出战阵容', url: '/pages/league/roster/roster', disabled: true },
-      { title: '战绩统计', iconText: '统', desc: '查看部落联赛战绩统计', url: '/pages/league/stats/stats', disabled: true },
-      { title: '联赛段位', iconText: '段', desc: '查看部落联赛段位信息', disabled: true }
+    // 联赛核心操作
+    primaryLeagueActions: [
+      { title: '部落联赛报名', iconText: '报', desc: '填写本期报名信息', url: '/pages/league/signup/signup' },
+      { title: '活动管理', iconText: '管', desc: '配置说明和报名规则', url: '/pages/league/manage/events' }
+    ],
+
+    // 联赛次级工具
+    secondaryLeagueActions: [
+      { title: '报名名单', iconText: '名', desc: '审核成员', url: '/pages/league/manage/signups' },
+      { title: '阵容名单', iconText: '阵', desc: '出战安排', url: '/pages/league/roster/roster', disabled: true, status: '即将上线' },
+      { title: '战绩统计', iconText: '统', desc: '数据复盘', url: '/pages/league/stats/stats', disabled: true, status: '即将上线' },
+      { title: '联赛段位', iconText: '段', desc: '段位信息', disabled: true, status: '即将上线' }
     ],
 
     // 折叠
@@ -47,12 +53,6 @@ Page({
     collapseWarMembers: true,
     collapseCwlClans: true,
     selectedRound: -1
-
-    // 开发调试用：原始 API JSON 展示，暂不对用户开放
-    // collapseRawJson: true,
-    // rawJsonWar: '',
-    // rawJsonWarLog: '',
-    // rawJsonCwl: ''
   },
 
   onShow() {
@@ -106,7 +106,6 @@ Page({
   switchTab(e) {
     const tab = e.currentTarget.dataset.tab;
     this.setData({ activeTab: tab });
-    // 切到联赛时，如果没有数据则加载
     if (tab === 'league' && !this.data.leagueGroup && !this.data.leagueLoading) {
       this.loadLeagueData();
     }
@@ -177,6 +176,7 @@ Page({
         this.setData({
           clanTag,
           clanName: clan.clanName || '',
+          clanLevel: clan.clanLevel || 0,
           clanBadgeUrl: '',
           loadedOnce: false,
           currentWar: null,
@@ -187,6 +187,7 @@ Page({
           leagueGroup: null,
           leagueDisplay: null,
           leagueRounds: [],
+          leagueSummaryText: '',
           warLoading: true,
           leagueLoading: false,
           warError: '',
@@ -204,7 +205,6 @@ Page({
 
   // ===== 部落战模块 =====
 
-  // 计算部落战统计
   calcWarStats(war) {
     if (!war || !war.clan || !war.clan.members) return null;
 
@@ -238,7 +238,6 @@ Page({
     };
   },
 
-  // 标准化部落战数据
   normalizeWarData(war) {
     if (!war) return null;
     return {
@@ -258,7 +257,6 @@ Page({
     };
   },
 
-  // 标准化战争日志
   normalizeWarLog(log) {
     if (!log || !Array.isArray(log)) return [];
     return log.map(item => ({
@@ -270,7 +268,6 @@ Page({
     }));
   },
 
-  // 加载部落战
   loadWarData(options = {}) {
     const { forceRefresh = false } = options;
     const clanTag = this.data.clanTag;
@@ -278,7 +275,6 @@ Page({
 
     this.setData({ warLoading: true, warError: '' });
 
-    // getCurrentWar（带缓存）
     const warCacheKey = cache.makeCurrentWarKey(clanTag);
     if (!forceRefresh) {
       const warCached = cache.getCache(warCacheKey);
@@ -288,8 +284,9 @@ Page({
         const warDisplay = this.normalizeWarData(war);
         const warLeagueNameText = (war.clan && war.clan.warLeague) ? translateWarLeagueName(war.clan.warLeague.name) : '';
         const clanName = (war.clan && war.clan.name) || this.data.clanName || '';
+        const clanLevel = (war.clan && war.clan.clanLevel) || this.data.clanLevel || 0;
         const clanBadgeUrl = (war.clan) ? getClanBadgeUrl(war.clan) : this.data.clanBadgeUrl || '';
-        this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanBadgeUrl });
+        this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl });
         this._loadWarLog(clanTag, forceRefresh);
         return;
       }
@@ -311,8 +308,9 @@ Page({
           cache.setCache(cacheKey, war);
           const warLeagueNameText = (war.clan && war.clan.warLeague) ? translateWarLeagueName(war.clan.warLeague.name) : '';
           const clanName = (war.clan && war.clan.name) || this.data.clanName || '';
+          const clanLevel = (war.clan && war.clan.clanLevel) || this.data.clanLevel || 0;
           const clanBadgeUrl = (war.clan) ? getClanBadgeUrl(war.clan) : this.data.clanBadgeUrl || '';
-          this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanBadgeUrl });
+          this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl });
         } else {
           const reason = res.result && res.result.reason;
           const msg = formatApiReason(reason) || (res.result && res.result.message) || '获取部落战失败';
@@ -354,7 +352,6 @@ Page({
 
   // ===== 部落联赛模块 =====
 
-  // 加载联赛数据
   loadLeagueData(options = {}) {
     const { forceRefresh = false } = options;
     const clanTag = this.data.clanTag;
@@ -368,7 +365,8 @@ Page({
       if (cached.hit && !cached.expired) {
         const group = cached.data;
         const leagueDisplay = this.normalizeLeagueGroup(group);
-        this.setData({ leagueGroup: group, leagueDisplay, leagueLoading: false });
+        const leagueSummaryText = this._buildLeagueSummary(group, leagueDisplay);
+        this.setData({ leagueGroup: group, leagueDisplay, leagueSummaryText, leagueLoading: false });
         this.parseRounds(group);
         return;
       }
@@ -385,8 +383,9 @@ Page({
         if (res.result && res.result.ok) {
           const group = res.result.data;
           const leagueDisplay = this.normalizeLeagueGroup(group);
+          const leagueSummaryText = this._buildLeagueSummary(group, leagueDisplay);
           cache.setCache(cacheKey, group);
-          this.setData({ leagueGroup: group, leagueDisplay, leagueLoading: false });
+          this.setData({ leagueGroup: group, leagueDisplay, leagueSummaryText, leagueLoading: false });
           this.parseRounds(group);
         } else {
           const reason = res.result && res.result.reason;
@@ -400,7 +399,6 @@ Page({
     });
   },
 
-  // 标准化联赛小组数据
   normalizeLeagueGroup(group) {
     if (!group) return null;
     return {
@@ -416,7 +414,15 @@ Page({
     };
   },
 
-  // 解析 rounds
+  _buildLeagueSummary(group, display) {
+    if (!group || !display) return '';
+    const parts = [];
+    if (display.season) parts.push(display.season);
+    if (display.clanCount) parts.push(display.clanCount + ' 个部落');
+    if (display.roundCount) parts.push(display.roundCount + ' 轮');
+    return parts.join(' · ');
+  },
+
   parseRounds(group) {
     if (!group || !group.rounds) {
       this.setData({ leagueRounds: [] });
@@ -434,7 +440,6 @@ Page({
     this.setData({ leagueRounds: rounds });
   },
 
-  // 展开某一轮，加载 war 详情
   onExpandRound(e) {
     const idx = e.currentTarget.dataset.index;
     if (this.data.selectedRound === idx) {
@@ -489,7 +494,6 @@ Page({
     this.setData({ leagueRounds: updatedRounds });
   },
 
-  // 标准化联赛战争数据
   normalizeLeagueWar(war) {
     if (!war) return null;
     if (war.error) return war;
@@ -497,7 +501,6 @@ Page({
     const clanMembers = (war.clan && war.clan.members) || [];
     const opponentMembers = (war.opponent && war.opponent.members) || [];
 
-    // 计算漏打
     const attacksPerMember = war.attacksPerMember || 1;
     let clanMissing = 0;
     clanMembers.forEach(m => {
@@ -537,15 +540,4 @@ Page({
     const key = e.currentTarget.dataset.key;
     this.setData({ [key]: !this.data[key] });
   }
-
-  // 开发调试用：复制完整 API JSON，暂不对用户开放
-  // onCopyJson(e) {
-  //   const type = e.currentTarget.dataset.type;
-  //   let data = '';
-  //   if (type === 'war') data = this.data.rawJsonWar;
-  //   else if (type === 'warlog') data = this.data.rawJsonWarLog;
-  //   else if (type === 'cwl') data = this.data.rawJsonCwl;
-  //   if (!data) return;
-  //   wx.setClipboardData({ data, success: () => { wx.showToast({ title: '已复制', icon: 'success' }); } });
-  // }
 });

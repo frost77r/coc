@@ -15,7 +15,10 @@
     <view class="battle-clan-info">
       <text class="battle-clan-name">{{clanName || '部落'}}</text>
       <text class="battle-clan-tag">{{clanTag}}</text>
-      <text class="battle-clan-league" wx:if="{{warLeagueNameText}}">{{warLeagueNameText}}</text>
+      <view class="battle-clan-meta">
+        <text class="battle-clan-level" wx:if="{{clanLevel}}">Lv{{clanLevel}}</text>
+        <text class="battle-clan-league" wx:if="{{warLeagueNameText}}">{{warLeagueNameText}}</text>
+      </view>
     </view>
     <view class="battle-clan-actions">
       <view class="battle-clan-btn" bindtap="onSwitchClan">
@@ -165,71 +168,121 @@
 
   <!-- ===== 部落联赛模块 ===== -->
   <view wx:if="{{activeTab === 'league'}}">
-    <!-- 联赛概览卡（含空状态） -->
-    <view class="cwl-hero-card" wx:if="{{leagueGroup}}">
-      <text class="cwl-state">{{leagueDisplay.stateText}}</text>
-      <text class="cwl-season" wx:if="{{leagueDisplay.season}}">赛季: {{leagueDisplay.season}}</text>
-      <text class="cwl-info">{{leagueDisplay.clanCount}} 个部落 · {{leagueDisplay.roundCount}} 轮</text>
-    </view>
-    <view class="empty-card" wx:elif="{{!leagueLoading && !leagueError}}">
-      <text class="empty-text">当前没有进行中的部落联赛</text>
-      <text class="empty-hint">可以先完成报名和阵容准备</text>
-      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重新获取</button>
-    </view>
-    <view class="loading-wrap" wx:elif="{{leagueLoading}}">
-      <view class="loading-spinner"></view>
-      <text class="loading-text">加载部落联赛...</text>
-    </view>
-    <view class="error-card" wx:elif="{{leagueError}}">
-      <text class="error-text">{{leagueError}}</text>
-      <button class="btn-sm btn-sm-primary" bindtap="onRefresh" style="margin-top: 16rpx;">重试</button>
+
+    <!-- 1. 联赛主视觉状态卡 -->
+    <view class="league-hero-card {{leagueGroup ? 'has-data' : 'empty'}}">
+      <view class="league-hero-main">
+        <view class="league-hero-text">
+          <text class="league-hero-title">{{leagueGroup ? '当前部落联赛' : '当前没有进行中的部落联赛'}}</text>
+          <text class="league-hero-subtitle" wx:if="{{leagueGroup}}">{{leagueSummaryText}}</text>
+          <text class="league-hero-subtitle" wx:else>可以先完成报名、名单审核和阵容准备</text>
+        </view>
+        <view class="league-hero-icon">联</view>
+      </view>
+
+      <!-- 有数据：统计行 -->
+      <view wx:if="{{leagueGroup}}" class="league-hero-stats">
+        <view class="league-stat-item">
+          <text class="league-stat-value">{{leagueDisplay.stateText}}</text>
+          <text class="league-stat-label">状态</text>
+        </view>
+        <view class="league-stat-divider"></view>
+        <view class="league-stat-item">
+          <text class="league-stat-value">{{leagueDisplay.clanCount}}</text>
+          <text class="league-stat-label">部落</text>
+        </view>
+        <view class="league-stat-divider"></view>
+        <view class="league-stat-item">
+          <text class="league-stat-value">{{leagueDisplay.roundCount}}</text>
+          <text class="league-stat-label">轮次</text>
+        </view>
+        <view class="league-stat-divider"></view>
+        <view class="league-stat-item">
+          <text class="league-stat-value">{{leagueDisplay.season || '-'}}</text>
+          <text class="league-stat-label">赛季</text>
+        </view>
+      </view>
+
+      <!-- 加载中 -->
+      <view wx:elif="{{leagueLoading}}" class="league-hero-loading">
+        <view class="loading-spinner-small"></view>
+        <text class="league-hero-loading-text">加载中...</text>
+      </view>
+
+      <!-- 错误 -->
+      <view wx:elif="{{leagueError}}" class="league-hero-error">
+        <text class="league-hero-error-text">{{leagueError}}</text>
+        <view class="league-hero-retry" bindtap="onRefresh">重新获取</view>
+      </view>
+
+      <!-- 空状态按钮 -->
+      <view wx:else class="league-hero-retry" bindtap="onRefresh">重新获取</view>
     </view>
 
-    <!-- 部落联赛工具（始终显示） -->
-    <view class="card">
-      <text class="card-title">部落联赛工具</text>
-      <view class="league-actions-grid">
-        <view class="league-action-item" wx:for="{{leagueActions}}" wx:key="title" bindtap="onLeagueActionTap" data-url="{{item.url}}" data-disabled="{{item.disabled}}">
-          <view class="league-action-icon">
-            <text class="league-action-icon-text">{{item.iconText}}</text>
+    <!-- 2. 核心操作按钮区 -->
+    <view class="section-block">
+      <view class="section-head">
+        <text class="section-title">核心操作</text>
+        <text class="section-subtitle">报名和活动配置</text>
+      </view>
+      <view class="primary-action-grid">
+        <view class="primary-action-card" wx:for="{{primaryLeagueActions}}" wx:key="title" bindtap="onLeagueActionTap" data-url="{{item.url}}" data-disabled="{{item.disabled}}">
+          <view class="action-icon-wrap">
+            <text class="action-icon-text">{{item.iconText}}</text>
           </view>
-          <view class="league-action-info">
-            <text class="league-action-title">{{item.title}}</text>
-            <text class="league-action-desc">{{item.desc}}</text>
-          </view>
-          <text wx:if="{{item.disabled}}" class="league-action-badge">即将上线</text>
+          <text class="action-card-title">{{item.title}}</text>
+          <text class="action-card-desc">{{item.desc}}</text>
+          <text class="action-card-arrow">→</text>
         </view>
       </view>
     </view>
 
-    <!-- 以下仅在有联赛数据时显示 -->
+    <!-- 3. 次级工具区 -->
+    <view class="section-block">
+      <view class="section-head">
+        <text class="section-title">联赛工具</text>
+      </view>
+      <view class="secondary-tool-grid">
+        <view class="secondary-tool-card {{item.disabled ? 'tool-disabled' : ''}}" wx:for="{{secondaryLeagueActions}}" wx:key="title" bindtap="onLeagueActionTap" data-url="{{item.url}}" data-disabled="{{item.disabled}}">
+          <view class="tool-icon-wrap">
+            <text class="tool-icon-text">{{item.iconText}}</text>
+          </view>
+          <text class="tool-card-title">{{item.title}}</text>
+          <text class="tool-card-desc">{{item.desc}}</text>
+          <text wx:if="{{item.status}}" class="tool-badge">{{item.status}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 联赛数据区（仅有数据时） -->
     <block wx:if="{{leagueGroup}}">
       <!-- 参赛部落 -->
-      <view class="card">
-        <view class="card-header" bindtap="toggleCollapse" data-key="collapseCwlClans">
-          <text class="card-title">参赛部落 ({{leagueDisplay.clanCount}})</text>
-          <text class="collapse-arrow {{collapseCwlClans ? 'collapsed' : ''}}">▼</text>
+      <view class="section-block">
+        <view class="section-head">
+          <text class="section-title">参赛部落</text>
+          <text class="section-subtitle">{{leagueDisplay.clanCount}} 个部落</text>
         </view>
-        <view wx:if="{{!collapseCwlClans}}">
-          <view class="cwl-clan-item" wx:for="{{leagueDisplay.clans}}" wx:key="tag">
-            <image class="cwl-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
-            <view class="cwl-clan-info">
-              <text class="cwl-clan-name">{{item.name}}</text>
-              <text class="cwl-clan-tag">{{item.tag}}</text>
-            </view>
-            <text class="cwl-clan-level">Lv{{item.clanLevel}}</text>
+        <scroll-view class="clan-scroll" scroll-x="true" enhanced="true" show-scrollbar="false">
+          <view class="clan-scroll-item" wx:for="{{leagueDisplay.clans}}" wx:key="tag">
+            <image class="clan-scroll-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+            <text class="clan-scroll-name">{{item.name}}</text>
+            <text class="clan-scroll-level">Lv{{item.clanLevel}}</text>
           </view>
-        </view>
+        </scroll-view>
       </view>
 
       <!-- 轮次 -->
-      <view class="card" wx:if="{{leagueRounds.length > 0}}">
-        <text class="card-title">轮次</text>
+      <view class="section-block" wx:if="{{leagueRounds.length > 0}}">
+        <view class="section-head">
+          <text class="section-title">联赛轮次</text>
+        </view>
         <view class="round-list">
           <view class="round-item" wx:for="{{leagueRounds}}" wx:key="roundIndex">
             <view class="round-header" bindtap="onExpandRound" data-index="{{index}}">
-              <text class="round-name">{{item.roundName}}</text>
-              <text class="round-count">{{item.validWarTags.length}} 场</text>
+              <view class="round-header-left">
+                <text class="round-name">{{item.roundName}}</text>
+                <text class="round-count">{{item.validWarTags.length}} 场</text>
+              </view>
               <text class="collapse-arrow {{selectedRound === index ? '' : 'collapsed'}}">▼</text>
             </view>
             <view wx:if="{{selectedRound === index}}">
@@ -271,9 +324,5 @@
         </view>
       </view>
     </block>
-  </view>
-
-  <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可。
   </view>
 </view>

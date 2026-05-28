@@ -1,158 +1,989 @@
 /* ========================================
-   对战页 - 部落战 + 联赛
+   对战页 - 部落战 + 部落联赛
+   专业小程序 UI 风格
    ======================================== */
 
-.page { min-height: 100vh; padding: 0 0 40rpx; box-sizing: border-box; }
+.page {
+  background: #F6F7FB;
+  min-height: 100vh;
+  padding-bottom: 160rpx;
+  box-sizing: border-box;
+}
 
-/* tab 栏 */
-.tab-bar { display: flex; align-items: center; background: #FFFFFF; border-bottom: 1rpx solid #E8EAF2; padding: 0 32rpx; }
-.tab-item { flex: 1; text-align: center; padding: 24rpx 0; position: relative; }
-.tab-text { font-size: 28rpx; color: #6B7280; font-weight: 500; }
-.tab-item.tab-active .tab-text { color: #5B5FEF; font-weight: 700; }
-.tab-item.tab-active::after { content: ''; position: absolute; bottom: 0; left: 30%; right: 30%; height: 4rpx; background: #5B5FEF; border-radius: 2rpx; }
+/* ===== Tab 栏 ===== */
 
-/* 当前部落卡 */
-.battle-clan-card { display: flex; align-items: center; margin: 16rpx 32rpx 0; padding: 20rpx 24rpx; background: #FFFFFF; border: 1rpx solid #E8EAF2; border-radius: 20rpx; box-shadow: 0 4rpx 16rpx rgba(20,24,40,0.04); }
-.battle-clan-badge { width: 56rpx; height: 56rpx; margin-right: 16rpx; flex-shrink: 0; }
-.battle-clan-info { flex: 1; min-width: 0; }
-.battle-clan-name { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.battle-clan-tag { display: block; font-size: 20rpx; color: #8A94A6; }
-.battle-clan-league { display: inline-block; font-size: 20rpx; color: #5B5FEF; background: #EEF0FF; padding: 2rpx 10rpx; border-radius: 6rpx; margin-top: 4rpx; }
-.battle-clan-actions { display: flex; gap: 12rpx; flex-shrink: 0; margin-left: 12rpx; }
-.battle-clan-btn { padding: 10rpx 20rpx; background: #F7F8FC; border-radius: 10rpx; }
-.battle-clan-btn-text { font-size: 22rpx; color: #5B5FEF; font-weight: 600; }
+.tab-bar {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  padding: 0 32rpx;
+  border-bottom: 1rpx solid #F0F1F5;
+}
 
-/* 加载/错误/空 */
-.loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40vh; }
-.loading-spinner { width: 64rpx; height: 64rpx; border: 6rpx solid #E8EAF2; border-top-color: #5B5FEF; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 24rpx; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.loading-text { font-size: 28rpx; color: #6B7280; }
-.error-card { margin: 32rpx; padding: 40rpx; background: #FFFFFF; border-radius: 24rpx; text-align: center; }
-.error-text { font-size: 28rpx; color: #6B7280; }
-.empty-card { margin: 32rpx; padding: 60rpx; background: #FFFFFF; border-radius: 24rpx; text-align: center; }
-.empty-text { font-size: 28rpx; color: #8A94A6; }
-.empty-hint { text-align: center; padding: 24rpx; color: #8A94A6; font-size: 26rpx; }
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 22rpx 0;
+  position: relative;
+}
 
-/* 通用卡片 */
-.card { background: #FFFFFF; border: 1rpx solid #E8EAF2; border-radius: 24rpx; padding: 28rpx; margin: 16rpx 32rpx 24rpx; box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06); }
-.card-title { font-size: 30rpx; font-weight: 700; color: #1F2430; margin-bottom: 16rpx; }
-.card-header { display: flex; align-items: center; justify-content: space-between; }
-.card-header .card-title { margin-bottom: 0; }
-.collapse-arrow { font-size: 24rpx; color: #8A94A6; transition: transform 0.2s; }
-.collapse-arrow.collapsed { transform: rotate(-90deg); }
+.tab-text {
+  font-size: 28rpx;
+  color: #8A94A6;
+  font-weight: 500;
+}
 
-/* 按钮 */
-.btn-sm { height: 56rpx; line-height: 56rpx; font-size: 24rpx; padding: 0 20rpx; border-radius: 10rpx; font-weight: 600; min-width: 0; display: inline-block; }
-.btn-sm::after { border: none; }
-.btn-sm-primary { background: #5B5FEF; color: #FFFFFF; }
-.btn-secondary { height: 72rpx; line-height: 72rpx; background: #FFFFFF; color: #5B5FEF; border: 1rpx solid #5B5FEF; border-radius: 14rpx; font-size: 26rpx; font-weight: 600; }
-.btn-secondary::after { border: none; }
+.tab-item.tab-active .tab-text {
+  color: #5B5FEF;
+  font-weight: 700;
+}
 
-/* 部落战状态卡 */
-.war-hero-card { margin: 16rpx 32rpx 0; background: linear-gradient(135deg, #F04438 0%, #DC2626 100%); border-radius: 24rpx; padding: 28rpx; color: #FFFFFF; text-align: center; }
-.war-state-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 6rpx 20rpx; border-radius: 8rpx; margin-bottom: 12rpx; }
-.war-state-text { font-size: 26rpx; font-weight: 700; }
-.war-team-size { display: block; font-size: 36rpx; font-weight: 800; margin-bottom: 8rpx; }
-.war-league-name { display: block; font-size: 22rpx; opacity: 0.8; margin-bottom: 6rpx; background: rgba(255,255,255,0.15); padding: 2rpx 12rpx; border-radius: 6rpx; }
-.war-time { display: block; font-size: 22rpx; opacity: 0.7; }
+.tab-item.tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 25%;
+  right: 25%;
+  height: 4rpx;
+  background: #5B5FEF;
+  border-radius: 2rpx;
+}
 
-/* 对阵 */
-.war-vs { display: flex; align-items: center; justify-content: space-between; }
-.war-clan { flex: 1; text-align: center; }
-.war-clan-badge { width: 64rpx; height: 64rpx; margin-bottom: 8rpx; }
-.war-clan-name { display: block; font-size: 26rpx; font-weight: 700; color: #1F2430; margin-bottom: 8rpx; }
-.war-clan-stats { display: flex; flex-direction: column; align-items: center; gap: 4rpx; }
-.war-stars { font-size: 28rpx; font-weight: 700; color: #F6B73C; }
-.war-dest { font-size: 24rpx; color: #6B7280; }
-.war-attacks { font-size: 22rpx; color: #8A94A6; }
-.war-vs-text { font-size: 32rpx; font-weight: 800; color: #F04438; padding: 0 16rpx; }
+/* ===== 当前部落卡 ===== */
 
-/* 战斗统计 */
-.stat-grid { display: flex; justify-content: space-between; }
-.stat-cell { text-align: center; flex: 1; }
-.stat-cell-num { display: block; font-size: 32rpx; font-weight: 800; color: #1F2430; margin-bottom: 4rpx; }
-.stat-cell-label { display: block; font-size: 22rpx; color: #8A94A6; }
-.stat-warn { color: #F04438; }
+.battle-clan-card {
+  display: flex;
+  align-items: center;
+  margin: 20rpx 24rpx 16rpx;
+  padding: 20rpx 22rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
+}
 
-/* 成员 */
-.war-member-item { display: flex; justify-content: space-between; align-items: center; padding: 12rpx 0; border-bottom: 1rpx solid #F7F8FC; }
-.war-member-item:last-child { border-bottom: none; }
-.war-member-left { display: flex; align-items: center; gap: 12rpx; }
-.war-member-name { font-size: 26rpx; font-weight: 600; color: #1F2430; }
-.war-member-th { font-size: 20rpx; color: #8A94A6; background: #F0F1F5; padding: 2rpx 10rpx; border-radius: 6rpx; }
-.war-member-right { display: flex; align-items: center; gap: 12rpx; }
-.war-member-stars { font-size: 24rpx; font-weight: 700; color: #F6B73C; }
-.war-member-dest { font-size: 24rpx; color: #6B7280; }
-.war-member-attacks { font-size: 22rpx; color: #8A94A6; }
+.battle-clan-badge {
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
 
-/* 战争日志 */
-.warlog-item { padding: 16rpx 0; border-bottom: 1rpx solid #F7F8FC; }
-.warlog-item:last-child { border-bottom: none; }
-.warlog-top { display: flex; align-items: center; gap: 12rpx; margin-bottom: 6rpx; }
-.warlog-result { font-size: 24rpx; font-weight: 700; padding: 4rpx 12rpx; border-radius: 6rpx; }
-.result-win { color: #12B76A; background: #E6F9F0; }
-.result-lose { color: #F04438; background: #FEE4E2; }
-.result-tie { color: #F79009; background: #FFF3D6; }
-.warlog-size { font-size: 22rpx; color: #8A94A6; }
-.warlog-date { font-size: 22rpx; color: #8A94A6; margin-left: auto; }
-.warlog-detail { display: flex; gap: 24rpx; margin-bottom: 4rpx; }
-.warlog-stars { font-size: 24rpx; color: #F6B73C; }
-.warlog-dest { font-size: 24rpx; color: #6B7280; }
-.warlog-opponent { font-size: 22rpx; color: #8A94A6; }
+.battle-clan-info {
+  flex: 1;
+  min-width: 0;
+}
 
-/* 联赛状态卡 */
-.cwl-hero-card { margin: 16rpx 32rpx 0; background: linear-gradient(135deg, #5B5FEF 0%, #7B68EE 100%); border-radius: 24rpx; padding: 28rpx; color: #FFFFFF; text-align: center; }
-.cwl-state { display: block; font-size: 32rpx; font-weight: 800; margin-bottom: 8rpx; }
-.cwl-season { font-size: 24rpx; opacity: 0.7; display: block; margin-bottom: 4rpx; }
-.cwl-info { font-size: 22rpx; opacity: 0.7; display: block; }
+.battle-clan-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2430;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-/* 部落联赛功能按钮区 */
-.league-actions-grid { display: flex; flex-wrap: wrap; gap: 16rpx; }
-.league-action-item { display: flex; align-items: center; width: calc(50% - 8rpx); background: #F7F8FC; border-radius: 16rpx; padding: 16rpx; position: relative; }
-.league-action-icon { width: 48rpx; height: 48rpx; border-radius: 12rpx; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin-right: 12rpx; flex-shrink: 0; }
-.league-action-icon-text { font-size: 20rpx; font-weight: 700; color: #5B5FEF; }
-.league-action-info { flex: 1; min-width: 0; }
-.league-action-title { display: block; font-size: 24rpx; font-weight: 600; color: #1F2430; }
-.league-action-desc { display: block; font-size: 20rpx; color: #8A94A6; margin-top: 2rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.league-action-badge { position: absolute; top: 8rpx; right: 8rpx; font-size: 18rpx; color: #F79009; background: #FFF3D6; padding: 2rpx 8rpx; border-radius: 4rpx; }
+.battle-clan-tag {
+  display: block;
+  font-size: 20rpx;
+  color: #8A94A6;
+  margin-top: 2rpx;
+}
 
-/* 参赛部落 */
-.cwl-clan-item { display: flex; align-items: center; padding: 12rpx 0; border-bottom: 1rpx solid #F7F8FC; }
-.cwl-clan-item:last-child { border-bottom: none; }
-.cwl-clan-badge { width: 40rpx; height: 40rpx; margin-right: 12rpx; flex-shrink: 0; }
-.cwl-clan-info { flex: 1; }
-.cwl-clan-name { display: block; font-size: 26rpx; font-weight: 600; color: #1F2430; }
-.cwl-clan-tag { display: block; font-size: 20rpx; color: #8A94A6; }
-.cwl-clan-level { font-size: 24rpx; color: #5B5FEF; font-weight: 600; }
+.battle-clan-meta {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 6rpx;
+}
 
-/* 轮次 */
-.round-list { margin-top: 8rpx; }
-.round-item { border-bottom: 1rpx solid #F0F1F5; }
-.round-item:last-child { border-bottom: none; }
-.round-header { display: flex; align-items: center; padding: 16rpx 0; }
-.round-name { font-size: 28rpx; font-weight: 700; color: #1F2430; flex: 1; }
-.round-count { font-size: 24rpx; color: #8A94A6; margin-right: 12rpx; }
-.round-war { padding: 12rpx 0 12rpx 16rpx; border-left: 4rpx solid #E8EAF2; margin-bottom: 12rpx; }
-.round-war-error { font-size: 24rpx; color: #8A94A6; }
-.round-war-header { display: flex; align-items: center; gap: 12rpx; margin-bottom: 8rpx; }
-.round-war-state { font-size: 22rpx; color: #5B5FEF; font-weight: 600; }
-.round-war-size { font-size: 22rpx; color: #8A94A6; }
-.round-war-vs { display: flex; align-items: center; justify-content: space-between; }
-.round-war-clan { flex: 1; display: flex; align-items: center; gap: 8rpx; }
-.round-war-badge { width: 32rpx; height: 32rpx; flex-shrink: 0; }
-.round-war-name { font-size: 24rpx; font-weight: 600; color: #1F2430; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.round-war-score { font-size: 22rpx; color: #F6B73C; flex-shrink: 0; }
-.round-war-vs-text { font-size: 22rpx; font-weight: 700; color: #F04438; padding: 0 8rpx; }
+.battle-clan-level {
+  font-size: 20rpx;
+  color: #5B5FEF;
+  background: #EEF0FF;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  font-weight: 600;
+}
 
-/* 部落联赛报名入口 */
-.cwl-signup-card { display: flex; align-items: center; }
-.cwl-signup-icon { width: 64rpx; height: 64rpx; border-radius: 16rpx; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
-.cwl-signup-icon-text { font-size: 22rpx; font-weight: 700; color: #5B5FEF; }
-.cwl-signup-info { flex: 1; }
-.cwl-signup-name { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; }
-.cwl-signup-desc { display: block; font-size: 24rpx; color: #6B7280; margin-top: 4rpx; }
+.battle-clan-league {
+  font-size: 20rpx;
+  color: #5B5FEF;
+  background: #EEF0FF;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
 
-/* 通用箭头 */
-.guide-arrow { font-size: 32rpx; color: #8A94A6; }
+.battle-clan-actions {
+  display: flex;
+  gap: 10rpx;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
 
-.disclaimer { text-align: center; font-size: 22rpx; color: #6B7280; padding: 32rpx 16rpx; line-height: 1.6; }
+.battle-clan-btn {
+  padding: 10rpx 18rpx;
+  background: #EEF0FF;
+  border-radius: 20rpx;
+}
+
+.battle-clan-btn-text {
+  font-size: 22rpx;
+  color: #5B5FEF;
+  font-weight: 600;
+}
+
+/* ===== 通用加载/错误 ===== */
+
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+}
+
+.loading-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border: 6rpx solid #E8EAF2;
+  border-top-color: #5B5FEF;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 24rpx;
+}
+
+.loading-spinner-small {
+  width: 32rpx;
+  height: 32rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  border-top-color: #FFFFFF;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #6B7280;
+}
+
+.error-card {
+  margin: 20rpx 24rpx;
+  padding: 40rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  text-align: center;
+  box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
+}
+
+.error-text {
+  font-size: 28rpx;
+  color: #6B7280;
+}
+
+.empty-card {
+  margin: 20rpx 24rpx;
+  padding: 60rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  text-align: center;
+  box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #8A94A6;
+}
+
+.empty-hint {
+  text-align: center;
+  padding: 24rpx;
+  color: #8A94A6;
+  font-size: 26rpx;
+}
+
+/* ===== 通用卡片（部落战用） ===== */
+
+.card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin: 16rpx 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2430;
+  margin-bottom: 16rpx;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-header .card-title {
+  margin-bottom: 0;
+}
+
+.collapse-arrow {
+  font-size: 22rpx;
+  color: #8A94A6;
+  transition: transform 0.2s;
+}
+
+.collapse-arrow.collapsed {
+  transform: rotate(-90deg);
+}
+
+/* ===== 按钮 ===== */
+
+.btn-sm {
+  height: 56rpx;
+  line-height: 56rpx;
+  font-size: 24rpx;
+  padding: 0 24rpx;
+  border-radius: 14rpx;
+  font-weight: 600;
+  min-width: 0;
+  display: inline-block;
+}
+
+.btn-sm::after {
+  border: none;
+}
+
+.btn-sm-primary {
+  background: #5B5FEF;
+  color: #FFFFFF;
+}
+
+/* ===== 部落战状态卡 ===== */
+
+.war-hero-card {
+  margin: 16rpx 24rpx;
+  background: linear-gradient(135deg, #F04438 0%, #DC2626 100%);
+  border-radius: 28rpx;
+  padding: 28rpx;
+  color: #FFFFFF;
+  text-align: center;
+  box-shadow: 0 12rpx 32rpx rgba(240, 68, 56, 0.25);
+}
+
+.war-state-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 6rpx 20rpx;
+  border-radius: 8rpx;
+  margin-bottom: 12rpx;
+}
+
+.war-state-text {
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.war-team-size {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 800;
+  margin-bottom: 8rpx;
+}
+
+.war-league-name {
+  display: block;
+  font-size: 22rpx;
+  opacity: 0.8;
+  margin-bottom: 6rpx;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+.war-time {
+  display: block;
+  font-size: 22rpx;
+  opacity: 0.7;
+}
+
+/* ===== 部落战对阵 ===== */
+
+.war-vs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.war-clan {
+  flex: 1;
+  text-align: center;
+}
+
+.war-clan-badge {
+  width: 64rpx;
+  height: 64rpx;
+  margin-bottom: 8rpx;
+}
+
+.war-clan-name {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #1F2430;
+  margin-bottom: 8rpx;
+}
+
+.war-clan-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.war-stars {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #F6B73C;
+}
+
+.war-dest {
+  font-size: 24rpx;
+  color: #6B7280;
+}
+
+.war-attacks {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.war-vs-text {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #F04438;
+  padding: 0 16rpx;
+}
+
+/* ===== 部落战统计 ===== */
+
+.stat-grid {
+  display: flex;
+  justify-content: space-between;
+}
+
+.stat-cell {
+  text-align: center;
+  flex: 1;
+}
+
+.stat-cell-num {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #1F2430;
+  margin-bottom: 4rpx;
+}
+
+.stat-cell-label {
+  display: block;
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.stat-warn {
+  color: #F04438;
+}
+
+/* ===== 部落战成员 ===== */
+
+.war-member-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #F7F8FC;
+}
+
+.war-member-item:last-child {
+  border-bottom: none;
+}
+
+.war-member-left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.war-member-pos {
+  font-size: 22rpx;
+  color: #8A94A6;
+  width: 32rpx;
+  text-align: center;
+}
+
+.war-member-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1F2430;
+}
+
+.war-member-th {
+  font-size: 20rpx;
+  color: #8A94A6;
+  background: #F0F1F5;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
+
+.war-member-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.war-member-stars {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #F6B73C;
+}
+
+.war-member-dest {
+  font-size: 24rpx;
+  color: #6B7280;
+}
+
+.war-member-attacks {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+/* ===== 战争日志 ===== */
+
+.warlog-item {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #F7F8FC;
+}
+
+.warlog-item:last-child {
+  border-bottom: none;
+}
+
+.warlog-top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 6rpx;
+}
+
+.warlog-result {
+  font-size: 24rpx;
+  font-weight: 700;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+.result-win {
+  color: #12B76A;
+  background: #E6F9F0;
+}
+
+.result-lose {
+  color: #F04438;
+  background: #FEE4E2;
+}
+
+.result-tie {
+  color: #F79009;
+  background: #FFF3D6;
+}
+
+.warlog-size {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.warlog-date {
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-left: auto;
+}
+
+.warlog-detail {
+  display: flex;
+  gap: 24rpx;
+  margin-bottom: 4rpx;
+}
+
+.warlog-stars {
+  font-size: 24rpx;
+  color: #F6B73C;
+}
+
+.warlog-dest {
+  font-size: 24rpx;
+  color: #6B7280;
+}
+
+.warlog-opponent {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+/* ========================================
+   部落联赛模块
+   ======================================== */
+
+/* ===== 联赛主视觉状态卡 ===== */
+
+.league-hero-card {
+  margin: 20rpx 24rpx;
+  padding: 30rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(135deg, #5B5FEF 0%, #7B61FF 100%);
+  color: #FFFFFF;
+  box-shadow: 0 16rpx 36rpx rgba(91, 95, 239, 0.25);
+}
+
+.league-hero-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.league-hero-text {
+  flex: 1;
+  min-width: 0;
+  padding-right: 20rpx;
+}
+
+.league-hero-title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.league-hero-subtitle {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.82);
+  margin-top: 8rpx;
+  line-height: 1.5;
+}
+
+.league-hero-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* 联赛统计行 */
+.league-hero-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.18);
+}
+
+.league-stat-item {
+  flex: 1;
+  text-align: center;
+}
+
+.league-stat-value {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.league-stat-label {
+  display: block;
+  font-size: 20rpx;
+  opacity: 0.7;
+  margin-top: 4rpx;
+}
+
+.league-stat-divider {
+  width: 1rpx;
+  height: 40rpx;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* 联赛加载/错误/重试 */
+.league-hero-loading {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.18);
+}
+
+.league-hero-loading-text {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.league-hero-error {
+  margin-top: 20rpx;
+}
+
+.league-hero-error-text {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.82);
+  margin-bottom: 16rpx;
+}
+
+.league-hero-retry {
+  margin-top: 24rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 26rpx;
+  text-align: center;
+  border: none;
+  padding: 0;
+}
+
+.league-hero-retry::after {
+  border: none;
+}
+
+/* ===== Section 区块 ===== */
+
+.section-block {
+  margin: 20rpx 24rpx 0;
+}
+
+.section-head {
+  margin-bottom: 14rpx;
+}
+
+.section-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1F2430;
+}
+
+.section-subtitle {
+  display: block;
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-top: 4rpx;
+}
+
+/* ===== 核心操作按钮区 ===== */
+
+.primary-action-grid {
+  display: flex;
+  gap: 18rpx;
+}
+
+.primary-action-card {
+  flex: 1;
+  min-height: 150rpx;
+  border-radius: 24rpx;
+  padding: 22rpx;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F8FF 100%);
+  border: 2rpx solid #EEF0FF;
+  box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.action-icon-wrap {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
+  background: #EEF0FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14rpx;
+}
+
+.action-icon-text {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #5B5FEF;
+}
+
+.action-card-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2430;
+  margin-bottom: 6rpx;
+}
+
+.action-card-desc {
+  display: block;
+  font-size: 22rpx;
+  color: #8A94A6;
+  line-height: 1.5;
+}
+
+.action-card-arrow {
+  position: absolute;
+  right: 20rpx;
+  bottom: 18rpx;
+  font-size: 28rpx;
+  color: #C0C4D6;
+}
+
+/* ===== 次级工具区 ===== */
+
+.secondary-tool-grid {
+  display: flex;
+  gap: 14rpx;
+  flex-wrap: wrap;
+}
+
+.secondary-tool-card {
+  width: calc(50% - 7rpx);
+  min-height: 112rpx;
+  border-radius: 20rpx;
+  padding: 18rpx;
+  background: #F8F9FF;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.secondary-tool-card.tool-disabled {
+  opacity: 0.65;
+}
+
+.tool-icon-wrap {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 12rpx;
+  background: #EEF0FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10rpx;
+}
+
+.tool-icon-text {
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #5B5FEF;
+}
+
+.tool-card-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1F2430;
+  margin-bottom: 4rpx;
+}
+
+.tool-card-desc {
+  display: block;
+  font-size: 20rpx;
+  color: #8A94A6;
+}
+
+.tool-badge {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  font-size: 20rpx;
+  color: #FF9F1A;
+  background: #FFF3DD;
+  border-radius: 999rpx;
+  padding: 4rpx 10rpx;
+  font-weight: 600;
+}
+
+/* ===== 参赛部落横向滚动 ===== */
+
+.clan-scroll {
+  display: flex;
+  white-space: nowrap;
+  padding: 4rpx 0;
+}
+
+.clan-scroll-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: 140rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.clan-scroll-badge {
+  width: 48rpx;
+  height: 48rpx;
+  margin-bottom: 8rpx;
+}
+
+.clan-scroll-name {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #1F2430;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 140rpx;
+  text-align: center;
+}
+
+.clan-scroll-level {
+  display: block;
+  font-size: 20rpx;
+  color: #8A94A6;
+  margin-top: 2rpx;
+}
+
+/* ===== 轮次 ===== */
+
+.round-list {
+  margin-top: 8rpx;
+}
+
+.round-item {
+  border-bottom: 1rpx solid #F0F1F5;
+}
+
+.round-item:last-child {
+  border-bottom: none;
+}
+
+.round-header {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+}
+
+.round-header-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.round-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2430;
+}
+
+.round-count {
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.round-empty {
+  padding: 20rpx 0;
+  text-align: center;
+}
+
+.round-empty-text {
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.round-war {
+  padding: 12rpx 0 12rpx 16rpx;
+  border-left: 4rpx solid #E8EAF2;
+  margin-bottom: 12rpx;
+}
+
+.round-war-error {
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.round-war-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.round-war-state {
+  font-size: 22rpx;
+  color: #5B5FEF;
+  font-weight: 600;
+}
+
+.round-war-size {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.round-war-vs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.round-war-clan {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.round-war-badge {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.round-war-name {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #1F2430;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-war-score {
+  font-size: 22rpx;
+  color: #F6B73C;
+  flex-shrink: 0;
+}
+
+.round-war-vs-text {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #F04438;
+  padding: 0 8rpx;
+}
+
+.round-war-missing {
+  margin-top: 6rpx;
+}
+
+.round-war-missing-text {
+  font-size: 22rpx;
+  color: #F04438;
+}
