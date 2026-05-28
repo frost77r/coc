@@ -38,6 +38,11 @@
 .me-player-tag { display: block; font-size: 22rpx; color: #6B7280; margin-top: 2rpx; }
 .me-player-th { font-size: 28rpx; font-weight: 700; color: #5B5FEF; }
 
+/* 缓存信息 */
+.cache-info { margin-bottom: 16rpx; }
+.cache-info-text { display: block; font-size: 28rpx; font-weight: 600; color: #1F2430; margin-bottom: 8rpx; }
+.cache-info-desc { display: block; font-size: 24rpx; color: #6B7280; line-height: 1.6; }
+
 /* 功能列表 */
 .me-list { margin-top: 8rpx; }
 .me-item { display: flex; align-items: center; justify-content: space-between; padding: 24rpx 0; border-bottom: 1rpx solid #F0F1F5; }

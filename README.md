@@ -57,7 +57,8 @@ coc/
 ├── utils/
 │   ├── cocFormat.js          # Clash of Clans 通用格式化工具
 │   ├── storageKeys.js        # 统一管理本地缓存 key
-│   └── navigation.js         # 底部 Tab 导航工具
+│   ├── navigation.js         # 底部 Tab 导航工具
+│   └── cache.js              # 统一本地缓存工具（30分钟 TTL）
 ├── pages/
 │   ├── index/                # 村庄页（完整玩家资料展示，Tab: 村庄）
 │   ├── village/index/        # 部落页（完整部落资料展示，Tab: 部落）
@@ -376,13 +377,13 @@ npm install
    - 填正确 Token：显示"已验证身份"
    - 点击「查看完整资料」跳转到账号页
 8. **赛事管理**（首领）：更多 → 赛事管理 → 创建赛事 → 确认创建成功
-9. **CWL 报名**（成员）：更多 → CWL 报名 → 选择赛事 → 填写表单 → 提交 → 确认提示成功
+9. **部落联赛报名**（成员）：更多 → 部落联赛报名 → 选择赛事 → 填写表单 → 提交 → 确认提示成功
 10. **后台测试**：我的 → 首领后台 → 输入管理口令 → 确认能查看报名列表
 11. **远程图片**：真机测试远程图片能显示；如果不显示，检查 `api-assets.clashofclans.com` 是否已配置合法域名
 
 ## 数据库集合说明
 
-### cwl_events（CWL 赛事）
+### cwl_events（部落联赛赛事）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -398,7 +399,7 @@ npm install
 | createdAt | date | 创建时间 |
 | updatedAt | date | 更新时间 |
 
-### cwl_signups（CWL 报名记录）
+### cwl_signups（部落联赛报名记录）
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
@@ -485,7 +486,7 @@ npm install
 | clanType | string | 部落类型 |
 | clanLevel | number | 部落等级 |
 | members | number | 成员数 |
-| warLeague | string | CWL 段位 |
+| warLeague | string | 部落联赛段位 |
 | requiredTrophies | number | 所需奖杯数 |
 | clanPoints | number | 部落积分 |
 | clanBuilderBasePoints | number | 建筑大师基地积分 |
@@ -532,6 +533,46 @@ npm install
 - 管理后台使用口令验证，口令存储在云函数环境变量 `ADMIN_CODE` 中
 - 数据库集合设置为仅云函数可读写
 - `rawPlayerSnapshot` 保存在数据库中用于调试，但不返回给前端
+
+## 本地缓存策略
+
+小程序会缓存玩家、部落、对战等接口数据，避免每次切换页面都重新请求云函数。
+
+- **默认缓存时间**：30 分钟
+- **缓存范围**：玩家完整资料、部落资料、成员列表、都城突袭、当前部落战、战争日志、部落联赛小组、联赛战争详情、用户资料
+- **缓存位置**：用户本机 `wx.setStorageSync`，不包含 API Key 和 Token
+- **缓存 key 前缀**：所有 COC 业务缓存 key 以 `coc_cache_` 开头
+
+### 缓存行为
+
+| 场景 | 行为 |
+|------|------|
+| 页面进入（缓存未过期） | 优先使用本地缓存，不请求云函数 |
+| 页面进入（缓存已过期） | 请求云函数并更新缓存 |
+| 用户点击刷新 | 强制请求云函数并更新缓存 |
+| 网络请求失败 | 降级使用过期缓存（如有） |
+| 我的页点击清除缓存 | 删除所有 `coc_cache_` 前缀的缓存 |
+
+### 缓存的接口数据
+
+| 页面 | 缓存的接口 | 缓存 key |
+|------|-----------|----------|
+| 村庄页 | `getPlayerFull` | `coc_cache_player_full_{TAG}` |
+| 部落页 | `getClan` | `coc_cache_clan_full_{TAG}` |
+| 部落页 | `getMembers` | `coc_cache_clan_members_{TAG}` |
+| 部落页 | `getCapitalRaidSeasons` | `coc_cache_capital_raid_{TAG}` |
+| 对战页 | `getCurrentWar` | `coc_cache_current_war_{TAG}` |
+| 对战页 | `getWarLog` | `coc_cache_war_log_{TAG}` |
+| 对战页 | `getLeagueGroup` | `coc_cache_league_group_{TAG}` |
+| 对战页 | `getLeagueWar` | `coc_cache_league_war_{TAG}` |
+| 我的页 | `getProfile` | `coc_cache_user_profile` |
+
+### UI 显示
+
+- **村庄页**：顶部显示"缓存数据 · X分钟前"或"最新数据 · 时间"
+- **部落页**：各模块显示更新时间和数据来源
+- **对战页**：部落战和部落联赛分别显示更新时间
+- **我的页**：缓存管理卡片，显示自动刷新时间，提供清除缓存按钮
 
 ## accountService Actions 说明
 

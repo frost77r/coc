@@ -1,6 +1,7 @@
 // utils
 const { maskOpenid } = require('../../../utils/cocFormat');
 const { DEFAULT_PLAYER, DEFAULT_CLAN, USER_PROFILE } = require('../../../utils/storageKeys');
+const cache = require('../../../utils/cache');
 
 Page({
   data: {
@@ -16,7 +17,10 @@ Page({
     clanCount: 0,
 
     // 默认账号
-    defaultPlayer: null
+    defaultPlayer: null,
+
+    // 缓存设置
+    autoRefreshText: '30分钟自动刷新'
   },
 
   onShow() {
@@ -27,27 +31,43 @@ Page({
 
   loadProfile() {
     this.setData({ loading: true });
-    wx.cloud.callFunction({
-      name: 'userService',
-      data: { action: 'getProfile' },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const profile = res.result.profile;
-          this.setData({
-            profile,
-            avatarUrl: profile.avatarUrl || '',
-            nickName: profile.nickName || '',
-            loading: false
-          });
-          wx.setStorageSync(USER_PROFILE, profile);
-        } else {
+
+    // 尝试从缓存读取 profile
+    const profileCacheKey = cache.makeUserProfileKey();
+    const cached = cache.getCache(profileCacheKey);
+    if (cached.hit && !cached.expired) {
+      const profile = cached.data;
+      this.setData({
+        profile,
+        avatarUrl: profile.avatarUrl || '',
+        nickName: profile.nickName || '',
+        loading: false
+      });
+      wx.setStorageSync(USER_PROFILE, profile);
+    } else {
+      wx.cloud.callFunction({
+        name: 'userService',
+        data: { action: 'getProfile' },
+        success: (res) => {
+          if (res.result && res.result.ok) {
+            const profile = res.result.profile;
+            cache.setCache(profileCacheKey, profile);
+            this.setData({
+              profile,
+              avatarUrl: profile.avatarUrl || '',
+              nickName: profile.nickName || '',
+              loading: false
+            });
+            wx.setStorageSync(USER_PROFILE, profile);
+          } else {
+            this.setData({ loading: false });
+          }
+        },
+        fail: () => {
           this.setData({ loading: false });
         }
-      },
-      fail: () => {
-        this.setData({ loading: false });
-      }
-    });
+      });
+    }
 
     // 获取 openid 打码
     wx.cloud.callFunction({
@@ -118,7 +138,11 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           wx.showToast({ title: '保存成功', icon: 'success' });
-          this.loadProfile();
+          // 更新 profile 缓存
+          const profileCacheKey = cache.makeUserProfileKey();
+          const updatedProfile = { ...this.data.profile, nickName: nickName.trim(), avatarUrl };
+          cache.setCache(profileCacheKey, updatedProfile);
+          this.setData({ profile: updatedProfile });
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '保存失败', icon: 'none' });
         }
@@ -136,11 +160,11 @@ Page({
   onClearCache() {
     wx.showModal({
       title: '清除缓存',
-      content: '将清除本地缓存的默认账号和部落信息，不影响云端数据。',
+      content: '将清除本地缓存的玩家、部落、对战等数据，不影响云端数据。下次进入页面将重新请求。',
       success: (res) => {
         if (res.confirm) {
-          wx.clearStorageSync();
-          wx.showToast({ title: '已清除', icon: 'success' });
+          cache.clearCocCache();
+          wx.showToast({ title: '缓存已清除', icon: 'success' });
           this.setData({ defaultPlayer: null });
         }
       }

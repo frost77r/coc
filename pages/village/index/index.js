@@ -1,6 +1,7 @@
 // utils
 const { formatRole, getClanBadgeUrl, getLeagueIcon, formatCocTime } = require('../../../utils/cocFormat');
 const { DEFAULT_CLAN, SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
+const cache = require('../../../utils/cache');
 
 Page({
   data: {
@@ -12,14 +13,23 @@ Page({
     // 部落数据
     clan: null,
     clanBadgeUrl: '',
+    clanUpdatedAt: '',
+    clanCacheAge: '',
+    clanDataSource: '',
 
     // 成员
     members: [],
     memberSort: 'trophies',
     memberSearch: '',
+    membersUpdatedAt: '',
+    membersCacheAge: '',
+    membersDataSource: '',
 
     // 都城突袭
     capitalRaids: [],
+    capitalUpdatedAt: '',
+    capitalCacheAge: '',
+    capitalDataSource: '',
 
     // 折叠
     collapseLabels: true,
@@ -99,14 +109,14 @@ Page({
     });
   },
 
-  loadClanData(clanTag) {
+  loadClanData(clanTag, options = {}) {
+    const { forceRefresh = false } = options;
     if (!clanTag) {
       this.setData({ loading: false, hasClan: false });
       return;
     }
 
     let loadedCount = 0;
-    let hasError = false;
     const totalRequests = 3;
 
     const checkDone = () => {
@@ -116,7 +126,76 @@ Page({
       }
     };
 
-    // 1. getClan
+    // 1. getClan（带缓存）
+    const clanCacheKey = cache.makeClanFullKey(clanTag);
+    if (!forceRefresh) {
+      const clanCached = cache.getCache(clanCacheKey);
+      if (clanCached.hit && !clanCached.expired) {
+        const clan = clanCached.data;
+        const jsonPreview = JSON.stringify(clan, null, 2);
+        this.setData({
+          hasClan: true,
+          clan,
+          clanBadgeUrl: getClanBadgeUrl(clan),
+          clanUpdatedAt: cache.formatCacheTime(clanCached.savedAt),
+          clanCacheAge: cache.formatAge(clanCached.ageMs),
+          clanDataSource: 'cache',
+          rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+        });
+        checkDone();
+      } else {
+        this._fetchClan(clanTag, clanCacheKey, checkDone);
+      }
+    } else {
+      this._fetchClan(clanTag, clanCacheKey, checkDone);
+    }
+
+    // 2. getMembers（带缓存）
+    const membersCacheKey = cache.makeClanMembersKey(clanTag);
+    if (!forceRefresh) {
+      const membersCached = cache.getCache(membersCacheKey);
+      if (membersCached.hit && !membersCached.expired) {
+        const members = membersCached.data;
+        const jsonPreview = JSON.stringify(members, null, 2);
+        this.setData({
+          members,
+          membersUpdatedAt: cache.formatCacheTime(membersCached.savedAt),
+          membersCacheAge: cache.formatAge(membersCached.ageMs),
+          membersDataSource: 'cache',
+          rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+        });
+        checkDone();
+      } else {
+        this._fetchMembers(clanTag, membersCacheKey, checkDone);
+      }
+    } else {
+      this._fetchMembers(clanTag, membersCacheKey, checkDone);
+    }
+
+    // 3. getCapitalRaidSeasons（带缓存）
+    const capitalCacheKey = cache.makeCapitalRaidKey(clanTag);
+    if (!forceRefresh) {
+      const capitalCached = cache.getCache(capitalCacheKey);
+      if (capitalCached.hit && !capitalCached.expired) {
+        const raids = capitalCached.data;
+        const jsonPreview = JSON.stringify(raids, null, 2);
+        this.setData({
+          capitalRaids: raids,
+          capitalUpdatedAt: cache.formatCacheTime(capitalCached.savedAt),
+          capitalCacheAge: cache.formatAge(capitalCached.ageMs),
+          capitalDataSource: 'cache',
+          rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+        });
+        checkDone();
+      } else {
+        this._fetchCapitalRaids(clanTag, capitalCacheKey, checkDone);
+      }
+    } else {
+      this._fetchCapitalRaids(clanTag, capitalCacheKey, checkDone);
+    }
+  },
+
+  _fetchClan(clanTag, cacheKey, callback) {
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getClan', tag: clanTag },
@@ -124,26 +203,29 @@ Page({
         if (res.result && res.result.ok) {
           const clan = res.result.data;
           const jsonPreview = JSON.stringify(clan, null, 2);
+          cache.setCache(cacheKey, clan);
           this.setData({
             hasClan: true,
             clan,
             clanBadgeUrl: getClanBadgeUrl(clan),
+            clanUpdatedAt: cache.formatCacheTime(Date.now()),
+            clanCacheAge: '刚刚',
+            clanDataSource: 'network',
             rawJsonClan: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
           });
         } else {
-          hasError = true;
           this.setData({ error: (res.result && res.result.message) || '获取部落信息失败' });
         }
-        checkDone();
+        callback();
       },
       fail: () => {
-        hasError = true;
         this.setData({ error: '网络请求失败' });
-        checkDone();
+        callback();
       }
     });
+  },
 
-    // 2. getMembers
+  _fetchMembers(clanTag, cacheKey, callback) {
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getMembers', tag: clanTag, limit: 50 },
@@ -151,17 +233,22 @@ Page({
         if (res.result && res.result.ok) {
           const members = res.result.data.items || [];
           const jsonPreview = JSON.stringify(members, null, 2);
+          cache.setCache(cacheKey, members);
           this.setData({
             members,
+            membersUpdatedAt: cache.formatCacheTime(Date.now()),
+            membersCacheAge: '刚刚',
+            membersDataSource: 'network',
             rawJsonMembers: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
           });
         }
-        checkDone();
+        callback();
       },
-      fail: () => { checkDone(); }
+      fail: () => { callback(); }
     });
+  },
 
-    // 3. getCapitalRaidSeasons
+  _fetchCapitalRaids(clanTag, cacheKey, callback) {
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getCapitalRaidSeasons', tag: clanTag, limit: 3 },
@@ -169,21 +256,25 @@ Page({
         if (res.result && res.result.ok) {
           const raids = res.result.data.items || [];
           const jsonPreview = JSON.stringify(raids, null, 2);
+          cache.setCache(cacheKey, raids);
           this.setData({
             capitalRaids: raids,
+            capitalUpdatedAt: cache.formatCacheTime(Date.now()),
+            capitalCacheAge: '刚刚',
+            capitalDataSource: 'network',
             rawJsonCapital: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
           });
         }
-        checkDone();
+        callback();
       },
-      fail: () => { checkDone(); }
+      fail: () => { callback(); }
     });
   },
 
   // 刷新
   onRefresh() {
     if (this.data.clanTag) {
-      this.loadClanData(this.data.clanTag);
+      this.loadClanData(this.data.clanTag, { forceRefresh: true });
     }
   },
 

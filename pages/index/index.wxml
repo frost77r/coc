@@ -36,6 +36,13 @@
       </view>
     </view>
 
+    <!-- 缓存状态 -->
+    <view class="cache-status-bar">
+      <text class="cache-status-text" wx:if="{{dataSource === 'cache'}}">缓存数据 · {{cacheAgeText}}</text>
+      <text class="cache-status-text cache-status-network" wx:elif="{{dataSource === 'network'}}">最新数据 · {{updatedAt}}</text>
+      <text class="cache-status-text cache-status-stale" wx:elif="{{dataSource === 'stale-cache'}}">缓存数据（网络请求失败）· {{cacheAgeText}}</text>
+    </view>
+
     <!-- ===== 1. 顶部玩家身份卡片 ===== -->
     <view class="player-hero-card">
       <view class="player-hero-top">

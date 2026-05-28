@@ -46,16 +46,27 @@
     </view>
   </view>
 
+  <!-- 缓存管理 -->
+  <view class="card">
+    <text class="card-title">缓存管理</text>
+    <view class="cache-info">
+      <text class="cache-info-text">自动刷新时间：{{autoRefreshText}}</text>
+      <text class="cache-info-desc">切换页面时优先使用本地缓存，超过 30 分钟后自动重新请求。也可以在页面内手动刷新。</text>
+    </view>
+    <view class="me-list">
+      <view class="me-item" bindtap="onClearCache">
+        <text class="me-item-name">清除所有缓存</text>
+        <text class="guide-arrow">></text>
+      </view>
+    </view>
+  </view>
+
   <!-- 设置 -->
   <view class="card">
     <text class="card-title">设置</text>
     <view class="me-list">
       <view class="me-item" bindtap="onResync">
         <text class="me-item-name">重新同步资料</text>
-        <text class="guide-arrow">></text>
-      </view>
-      <view class="me-item" bindtap="onClearCache">
-        <text class="me-item-name">清除本地缓存</text>
         <text class="guide-arrow">></text>
       </view>
       <view class="me-item" bindtap="goAdmin">

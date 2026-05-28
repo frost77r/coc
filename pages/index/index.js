@@ -1,4 +1,5 @@
 // ===== 工具函数 =====
+const cache = require('../../utils/cache');
 
 function isMaxed(item) {
   return item.level >= item.maxLevel;
@@ -136,6 +137,10 @@ Page({
     playerFull: null,
     playerProcessed: null,
     updatedAt: '',
+    cacheAgeText: '',
+    dataSource: '',
+    cacheExpired: false,
+    autoRefreshText: '30分钟自动刷新',
 
     // 折叠状态
     collapseHeroes: false,
@@ -187,25 +192,92 @@ Page({
     });
   },
 
-  loadPlayerFull() {
+  loadPlayerFull(options = {}) {
+    const { forceRefresh = false } = options;
     const tag = this.data.defaultPlayerTag;
     if (!tag) {
       this.setData({ loading: false });
       return;
     }
 
+    const cacheKey = cache.makePlayerFullKey(tag);
+
+    // 非强制刷新时，优先读取缓存
+    if (!forceRefresh) {
+      const cached = cache.getCache(cacheKey);
+      if (cached.hit && !cached.expired) {
+        const processed = normalizePlayerData(cached.data);
+        let jsonPreview = '';
+        try {
+          jsonPreview = JSON.stringify(cached.data, null, 2);
+          if (jsonPreview.length > 5000) {
+            jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
+          }
+        } catch (e) {
+          jsonPreview = 'JSON 序列化失败';
+        }
+
+        this.setData({
+          loading: false,
+          error: null,
+          playerFull: cached.data,
+          playerProcessed: processed,
+          updatedAt: cache.formatCacheTime(cached.savedAt),
+          cacheAgeText: cache.formatAge(cached.ageMs),
+          dataSource: 'cache',
+          cacheExpired: false,
+          rawJsonPreview: jsonPreview
+        });
+
+        // 更新默认玩家轻量缓存
+        const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
+        if (listPlayer) {
+          wx.setStorageSync('defaultPlayer', listPlayer);
+        }
+        return;
+      }
+    }
+
+    // 缓存未命中或已过期，请求云函数
     wx.cloud.callFunction({
       name: 'accountService',
       data: { action: 'getPlayerFull', playerTag: tag },
       success: (res) => {
         if (!res.result || !res.result.ok) {
           const msg = (res.result && res.result.message) || '获取玩家资料失败';
-          this.setData({ loading: false, error: msg });
+          // 网络失败时降级使用过期缓存
+          const cached = cache.getCache(cacheKey);
+          if (cached.hit) {
+            const processed = normalizePlayerData(cached.data);
+            let jsonPreview = '';
+            try {
+              jsonPreview = JSON.stringify(cached.data, null, 2);
+              if (jsonPreview.length > 5000) {
+                jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
+              }
+            } catch (e) {
+              jsonPreview = 'JSON 序列化失败';
+            }
+            this.setData({
+              loading: false,
+              error: null,
+              playerFull: cached.data,
+              playerProcessed: processed,
+              updatedAt: cache.formatCacheTime(cached.savedAt),
+              cacheAgeText: cache.formatAge(cached.ageMs),
+              dataSource: 'stale-cache',
+              cacheExpired: true,
+              rawJsonPreview: jsonPreview
+            });
+            wx.showToast({ title: '网络请求失败，已展示本地缓存数据', icon: 'none' });
+          } else {
+            this.setData({ loading: false, error: msg });
+          }
           return;
         }
+
         const player = res.result.data;
         const processed = normalizePlayerData(player);
-        const updatedAt = new Date(res.result.updatedAt).toLocaleString('zh-CN');
 
         // 生成 JSON 预览
         let jsonPreview = '';
@@ -218,30 +290,63 @@ Page({
           jsonPreview = 'JSON 序列化失败';
         }
 
+        // 写入缓存
+        cache.setCache(cacheKey, player);
+
         this.setData({
           loading: false,
           error: null,
           playerFull: player,
           playerProcessed: processed,
-          updatedAt,
+          updatedAt: cache.formatCacheTime(Date.now()),
+          cacheAgeText: '刚刚',
+          dataSource: 'network',
+          cacheExpired: false,
           rawJsonPreview: jsonPreview
         });
 
-        // 更新本地缓存
+        // 更新默认玩家轻量缓存
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
         if (listPlayer) {
           wx.setStorageSync('defaultPlayer', listPlayer);
         }
       },
       fail: () => {
-        this.setData({ loading: false, error: '网络请求失败，请重试' });
+        // 网络失败时降级使用过期缓存
+        const cached = cache.getCache(cacheKey);
+        if (cached.hit) {
+          const processed = normalizePlayerData(cached.data);
+          let jsonPreview = '';
+          try {
+            jsonPreview = JSON.stringify(cached.data, null, 2);
+            if (jsonPreview.length > 5000) {
+              jsonPreview = jsonPreview.substring(0, 5000) + '\n\n... (数据过长，已截断，点击复制查看完整数据)';
+            }
+          } catch (e) {
+            jsonPreview = 'JSON 序列化失败';
+          }
+          this.setData({
+            loading: false,
+            error: null,
+            playerFull: cached.data,
+            playerProcessed: processed,
+            updatedAt: cache.formatCacheTime(cached.savedAt),
+            cacheAgeText: cache.formatAge(cached.ageMs),
+            dataSource: 'stale-cache',
+            cacheExpired: true,
+            rawJsonPreview: jsonPreview
+          });
+          wx.showToast({ title: '网络请求失败，已展示本地缓存数据', icon: 'none' });
+        } else {
+          this.setData({ loading: false, error: '网络请求失败，请重试' });
+        }
       }
     });
   },
 
   // 刷新
   onRefresh() {
-    this.loadPlayerFull();
+    this.loadPlayerFull({ forceRefresh: true });
   },
 
   // 切换账号

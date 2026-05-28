@@ -1,6 +1,7 @@
 // utils
 const { formatWarState, formatWarResult, formatCocTime, getClanBadgeUrl, formatRole } = require('../../../utils/cocFormat');
 const { SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
+const cache = require('../../../utils/cache');
 
 Page({
   data: {
@@ -16,13 +17,22 @@ Page({
     warError: null,
     currentWar: null,
     warLog: [],
-    warStats: null, // { totalAttacks, usedAttacks, missingAttacks, destruction, stars }
+    warStats: null,
+    warUpdatedAt: '',
+    warCacheAge: '',
+    warDataSource: '',
+    warLogUpdatedAt: '',
+    warLogCacheAge: '',
+    warLogDataSource: '',
 
     // 联赛
     cwlLoading: true,
     cwlError: null,
     leagueGroup: null,
-    leagueRounds: [], // [{round, wars: [{...}]}]
+    leagueRounds: [],
+    cwlUpdatedAt: '',
+    cwlCacheAge: '',
+    cwlDataSource: '',
 
     // 折叠
     collapseWarLog: true,
@@ -85,9 +95,9 @@ Page({
   // 刷新当前模块
   onRefresh() {
     if (this.data.activeTab === 'war') {
-      this.loadWarData();
+      this.loadWarData({ forceRefresh: true });
     } else {
-      this.loadCwlData();
+      this.loadCwlData({ forceRefresh: true });
     }
   },
 
@@ -123,13 +133,60 @@ Page({
   },
 
   // 加载部落战
-  loadWarData() {
+  loadWarData(options = {}) {
+    const { forceRefresh = false } = options;
     const clanTag = this.data.clanTag;
     if (!clanTag) return;
 
     this.setData({ warLoading: true, warError: null, warStats: null });
 
-    // getCurrentWar
+    // getCurrentWar（带缓存）
+    const warCacheKey = cache.makeCurrentWarKey(clanTag);
+    if (!forceRefresh) {
+      const warCached = cache.getCache(warCacheKey);
+      if (warCached.hit && !warCached.expired) {
+        const war = warCached.data;
+        const jsonPreview = JSON.stringify(war, null, 2);
+        const warStats = this.calcWarStats(war);
+        this.setData({
+          currentWar: war,
+          warStats,
+          warUpdatedAt: cache.formatCacheTime(warCached.savedAt),
+          warCacheAge: cache.formatAge(warCached.ageMs),
+          warDataSource: 'cache',
+          rawJsonWar: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
+          warLoading: false
+        });
+      } else {
+        this._fetchCurrentWar(clanTag, warCacheKey);
+      }
+    } else {
+      this._fetchCurrentWar(clanTag, warCacheKey);
+    }
+
+    // getWarLog（带缓存）
+    const warLogCacheKey = cache.makeWarLogKey(clanTag);
+    if (!forceRefresh) {
+      const warLogCached = cache.getCache(warLogCacheKey);
+      if (warLogCached.hit && !warLogCached.expired) {
+        const log = warLogCached.data;
+        const jsonPreview = JSON.stringify(log, null, 2);
+        this.setData({
+          warLog: log,
+          warLogUpdatedAt: cache.formatCacheTime(warLogCached.savedAt),
+          warLogCacheAge: cache.formatAge(warLogCached.ageMs),
+          warLogDataSource: 'cache',
+          rawJsonWarLog: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
+        });
+      } else {
+        this._fetchWarLog(clanTag, warLogCacheKey);
+      }
+    } else {
+      this._fetchWarLog(clanTag, warLogCacheKey);
+    }
+  },
+
+  _fetchCurrentWar(clanTag, cacheKey) {
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getCurrentWar', tag: clanTag },
@@ -138,9 +195,13 @@ Page({
           const war = res.result.data;
           const jsonPreview = JSON.stringify(war, null, 2);
           const warStats = this.calcWarStats(war);
+          cache.setCache(cacheKey, war);
           this.setData({
             currentWar: war,
             warStats,
+            warUpdatedAt: cache.formatCacheTime(Date.now()),
+            warCacheAge: '刚刚',
+            warDataSource: 'network',
             rawJsonWar: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
             warLoading: false
           });
@@ -153,8 +214,9 @@ Page({
         this.setData({ warError: '网络请求失败', warLoading: false });
       }
     });
+  },
 
-    // getWarLog
+  _fetchWarLog(clanTag, cacheKey) {
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getWarLog', tag: clanTag, limit: 10 },
@@ -162,8 +224,12 @@ Page({
         if (res.result && res.result.ok) {
           const log = res.result.data.items || [];
           const jsonPreview = JSON.stringify(log, null, 2);
+          cache.setCache(cacheKey, log);
           this.setData({
             warLog: log,
+            warLogUpdatedAt: cache.formatCacheTime(Date.now()),
+            warLogCacheAge: '刚刚',
+            warLogDataSource: 'network',
             rawJsonWarLog: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview
           });
         } else if (res.result && res.result.reason === 'accessDenied.privateWarLog') {
@@ -175,12 +241,38 @@ Page({
   },
 
   // 加载联赛
-  loadCwlData() {
+  loadCwlData(options = {}) {
+    const { forceRefresh = false } = options;
     const clanTag = this.data.clanTag;
     if (!clanTag) return;
 
     this.setData({ cwlLoading: true, cwlError: null });
 
+    // getLeagueGroup（带缓存）
+    const cwlCacheKey = cache.makeLeagueGroupKey(clanTag);
+    if (!forceRefresh) {
+      const cwlCached = cache.getCache(cwlCacheKey);
+      if (cwlCached.hit && !cwlCached.expired) {
+        const group = cwlCached.data;
+        const jsonPreview = JSON.stringify(group, null, 2);
+        this.setData({
+          leagueGroup: group,
+          cwlUpdatedAt: cache.formatCacheTime(cwlCached.savedAt),
+          cwlCacheAge: cache.formatAge(cwlCached.ageMs),
+          cwlDataSource: 'cache',
+          rawJsonCwl: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
+          cwlLoading: false
+        });
+        this.parseRounds(group);
+      } else {
+        this._fetchLeagueGroup(clanTag, cwlCacheKey);
+      }
+    } else {
+      this._fetchLeagueGroup(clanTag, cwlCacheKey);
+    }
+  },
+
+  _fetchLeagueGroup(clanTag, cacheKey) {
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getLeagueGroup', tag: clanTag },
@@ -188,13 +280,15 @@ Page({
         if (res.result && res.result.ok) {
           const group = res.result.data;
           const jsonPreview = JSON.stringify(group, null, 2);
+          cache.setCache(cacheKey, group);
           this.setData({
             leagueGroup: group,
+            cwlUpdatedAt: cache.formatCacheTime(Date.now()),
+            cwlCacheAge: '刚刚',
+            cwlDataSource: 'network',
             rawJsonCwl: jsonPreview.length > 5000 ? jsonPreview.substring(0, 5000) + '\n...(截断)' : jsonPreview,
             cwlLoading: false
           });
-
-          // 解析 rounds
           this.parseRounds(group);
         } else {
           const msg = (res.result && res.result.message) || '获取联赛失败';
@@ -224,7 +318,7 @@ Page({
     this.setData({ leagueRounds: rounds });
   },
 
-  // 展开某一轮，加载 war 详情
+  // 展开某一轮，加载 war 详情（带缓存）
   onExpandRound(e) {
     const idx = e.currentTarget.dataset.index;
     if (this.data.selectedRound === idx) {
@@ -244,32 +338,46 @@ Page({
     let loaded = 0;
 
     warTags.forEach((warTag, warIdx) => {
-      wx.cloud.callFunction({
-        name: 'cocApiService',
-        data: { action: 'getLeagueWar', warTag },
-        success: (res) => {
-          if (res.result && res.result.ok) {
-            wars[warIdx] = res.result.data;
-          } else {
-            wars[warIdx] = { error: (res.result && res.result.message) || '加载失败' };
-          }
-          loaded++;
-          if (loaded >= warTags.length) {
-            const updatedRounds = [...this.data.leagueRounds];
-            updatedRounds[idx] = { ...updatedRounds[idx], wars };
-            this.setData({ leagueRounds: updatedRounds });
-          }
-        },
-        fail: () => {
-          wars[warIdx] = { error: '网络请求失败' };
-          loaded++;
-          if (loaded >= warTags.length) {
-            const updatedRounds = [...this.data.leagueRounds];
-            updatedRounds[idx] = { ...updatedRounds[idx], wars };
-            this.setData({ leagueRounds: updatedRounds });
-          }
+      // 尝试从缓存读取
+      const warCacheKey = cache.makeLeagueWarKey(warTag);
+      const cached = cache.getCache(warCacheKey);
+      if (cached.hit && !cached.expired) {
+        wars[warIdx] = cached.data;
+        loaded++;
+        if (loaded >= warTags.length) {
+          const updatedRounds = [...this.data.leagueRounds];
+          updatedRounds[idx] = { ...updatedRounds[idx], wars };
+          this.setData({ leagueRounds: updatedRounds });
         }
-      });
+      } else {
+        wx.cloud.callFunction({
+          name: 'cocApiService',
+          data: { action: 'getLeagueWar', warTag },
+          success: (res) => {
+            if (res.result && res.result.ok) {
+              wars[warIdx] = res.result.data;
+              cache.setCache(warCacheKey, res.result.data);
+            } else {
+              wars[warIdx] = { error: (res.result && res.result.message) || '加载失败' };
+            }
+            loaded++;
+            if (loaded >= warTags.length) {
+              const updatedRounds = [...this.data.leagueRounds];
+              updatedRounds[idx] = { ...updatedRounds[idx], wars };
+              this.setData({ leagueRounds: updatedRounds });
+            }
+          },
+          fail: () => {
+            wars[warIdx] = { error: '网络请求失败' };
+            loaded++;
+            if (loaded >= warTags.length) {
+              const updatedRounds = [...this.data.leagueRounds];
+              updatedRounds[idx] = { ...updatedRounds[idx], wars };
+              this.setData({ leagueRounds: updatedRounds });
+            }
+          }
+        });
+      }
     });
   },
 

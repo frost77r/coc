@@ -142,6 +142,25 @@
   font-weight: 600;
 }
 
+/* 缓存状态栏 */
+.cache-status-bar {
+  padding: 8rpx 32rpx;
+  text-align: center;
+}
+
+.cache-status-text {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.cache-status-network {
+  color: #12B76A;
+}
+
+.cache-status-stale {
+  color: #F79009;
+}
+
 /* ===== 1. 顶部玩家身份卡片 ===== */
 
 .player-hero-card {
