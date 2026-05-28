@@ -44,6 +44,7 @@
         </text>
       </view>
     </view>
+    <!-- 旧逻辑：显示联赛部落列表，当前 clanTags 为空时隐藏 -->
   </view>
 
   <!-- ===== 步骤 1：输入玩家标签 ===== -->
@@ -129,8 +130,24 @@
       </view>
     </view>
 
-    <!-- 参加联赛 -->
+    <!-- 新逻辑：固定联赛意向 -->
     <view class="card">
+      <text class="card-title">参加联赛</text>
+      <text class="card-subtitle">选择报名意向，最终由首领分配</text>
+      <view class="radio-group">
+        <view class="radio-item {{leaguePreference === item.value ? 'active' : ''}}"
+          wx:for="{{leaguePrefOptions}}" wx:key="value"
+          bindtap="onLeaguePreferenceChange" data-value="{{item.value}}">
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 旧逻辑暂时隐藏：选择具体联赛部落。
+         当前已改为固定档位：泰坦三/冠军一/大师一/大师一（混币）/听安排。
+         如需恢复，删除 wx:if="{{false}}" 并同步恢复 signup.js 中 preferredClanOptions / setPreferredClan 逻辑。
+    -->
+    <view wx:if="{{false}}" class="card">
       <text class="card-title">参加联赛</text>
       <text class="card-subtitle">选择报名意向，最终由首领分配</text>
       <view class="clan-pref-list">

@@ -66,6 +66,9 @@ async function submitSignup(event, openid) {
     playerTag: rawPlayerTag,
     manualPlayerName, manualTownHallLevel, manualHeroesForWar,
     darkElixirMatch, darkElixirMatchValue,
+    // 新逻辑：固定联赛意向
+    leaguePreference, leaguePreferenceText,
+    // 旧逻辑兼容：preferredClanName 现在保存 leaguePreferenceText
     preferredClanTag, preferredClanName, preferredWarLeagueName,
     note, token,
     resetAssigned
@@ -250,8 +253,13 @@ async function submitSignup(event, openid) {
       ? null
       : (isNaN(Number(darkElixirMatchValue)) ? null : Number(darkElixirMatchValue)),
 
+    // 新逻辑：固定联赛意向
+    leaguePreference: leaguePreference || '',
+    leaguePreferenceText: leaguePreferenceText || '',
+
+    // 旧逻辑兼容：preferredClanName 现在保存 leaguePreferenceText，方便旧名单页继续展示
     preferredClanTag: preferredClanTag || '',
-    preferredClanName: preferredClanName || '',
+    preferredClanName: leaguePreferenceText || preferredClanName || '听安排',
     preferredWarLeagueName: preferredWarLeagueName || '',
 
     currentClanTag,
@@ -303,7 +311,7 @@ async function submitSignup(event, openid) {
       playerTag: formattedPlayerTag,
       verified,
       matchStatus,
-      preferredClanName: preferredClanName || ''
+      preferredClanName: leaguePreferenceText || preferredClanName || '听安排'
     };
   } else {
     record.assignedClanTag = '';
@@ -320,7 +328,7 @@ async function submitSignup(event, openid) {
       playerTag: formattedPlayerTag,
       verified,
       matchStatus,
-      preferredClanName: preferredClanName || ''
+      preferredClanName: leaguePreferenceText || preferredClanName || '听安排'
     };
   }
 }

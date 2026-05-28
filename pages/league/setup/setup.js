@@ -43,11 +43,12 @@ Page({
     // 表单
     title: '',
     description: '',
+    // 旧逻辑：首领先选择联赛部落，当前隐藏不用
     clansForDisplay: [],
     selectedClanTags: [],
     canSubmit: false,
 
-    // 手动添加部落
+    // 旧逻辑：手动添加联赛部落，当前隐藏不用
     manualClanTag: '',
     manualClanLoading: false,
 
@@ -214,15 +215,12 @@ Page({
     let submitHintText = '';
     if (!this.data.title.trim()) {
       submitHintText = '请填写联赛名称';
-    } else if (this.data.selectedClanTags.length === 0) {
-      submitHintText = '请至少选择一个联赛部落';
     } else if (!hasDeadline) {
       submitHintText = '请选择报名截止时间';
     } else {
       submitHintText = '配置完成后，成员即可通过报名入口提交信息';
     }
     const canSubmit = !!this.data.title.trim()
-      && this.data.selectedClanTags.length > 0
       && hasDeadline
       && !this.data.submitting
       && !this.data.closingLeague;
@@ -273,6 +271,7 @@ Page({
   },
 
   // ========== 部落选择 ==========
+  // 旧逻辑：首领先选择联赛部落，当前页面已隐藏，不再调用
 
   toggleClan(e) {
     const tag = e.currentTarget.dataset.tag;
@@ -287,6 +286,7 @@ Page({
   },
 
   // ========== 手动添加部落 ==========
+  // 旧逻辑：手动添加联赛部落，当前页面已隐藏，不再调用
 
   onManualClanTagInput(e) {
     this.setData({ manualClanTag: e.detail.value });
@@ -434,14 +434,10 @@ Page({
   submitForm() {
     if (this.data.submitting) return;
 
-    const { title, description, selectedClanTags, clansForDisplay, season, currentEvent } = this.data;
+    const { title, description, season, currentEvent } = this.data;
 
     if (!title.trim()) {
       wx.showToast({ title: '请输入联赛名称', icon: 'none' });
-      return;
-    }
-    if (selectedClanTags.length === 0) {
-      wx.showToast({ title: '请至少选择一个联赛部落', icon: 'none' });
       return;
     }
     if (!this.data.signupDeadline) {
@@ -459,25 +455,17 @@ Page({
       this.updateSubmitState();
     });
 
-    const selectedClans = clansForDisplay.filter(c => c.selected).map(c => ({
-      clanTag: c.clanTag,
-      clanName: c.clanName || '',
-      clanLevel: c.clanLevel || 0,
-      warLeagueName: c.warLeagueName || '',
-      badgeUrl: c.badgeUrl || '',
-      role: c.role || '',
-      source: c.source || 'managed'
-    }));
-
+    // 旧逻辑：首领选择联赛部落，当前改为固定意向，clanTags/clans 传空
     wx.cloud.callFunction({
       name: 'leagueService',
       data: {
         action: 'openMonthlyLeague',
+        eventId: this.data.currentEvent ? this.data.currentEvent._id : '',
         season: season,
         title: title.trim(),
         description: description.trim(),
-        clanTags: selectedClanTags,
-        clans: selectedClans,
+        clanTags: [],
+        clans: [],
         signupDeadline: this.data.signupDeadline
       },
       success: (res) => {

@@ -248,8 +248,9 @@ Page({
       this.loadData();
       return;
     }
-    // 已加载过且有数据，不重复请求
+    // 已加载过且有数据，轻量刷新报名入口
     if (this.data.loadedOnce && this.data.playerProcessed && this.data.defaultPlayerTag) {
+      this.loadLeagueSignupEntry(this.data.playerFull || this.data.playerProcessed);
       return;
     }
     this.loadData();
@@ -455,18 +456,15 @@ Page({
 
   // 加载联赛报名入口
   loadLeagueSignupEntry(player) {
-    if (!player || !player.clan || !player.clan.tag) {
-      this.setData({ leagueSignupEntry: null, loadingLeagueSignupEntry: false });
-      return;
-    }
+    // 新逻辑：只要有 open 且未截止的 monthly_cwl 就显示入口，不再要求玩家在特定部落
+    const playerTag = player ? (player.tag || '') : '';
 
     this.setData({ loadingLeagueSignupEntry: true });
     wx.cloud.callFunction({
       name: 'leagueService',
       data: {
         action: 'getSignupEntryForPlayer',
-        playerTag: player.tag || '',
-        clanTag: player.clan.tag
+        playerTag: playerTag
       },
       success: (res) => {
         if (res.result && res.result.ok && res.result.visible && res.result.entry) {

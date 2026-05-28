@@ -27,6 +27,22 @@ function formatWarLeagueName(name) {
   return map[name] || name || '';
 }
 
+// 新逻辑：固定联赛意向选项
+const LEAGUE_PREF_OPTIONS = [
+  { value: 'titan3', label: '泰坦三' },
+  { value: 'champion1', label: '冠军一' },
+  { value: 'master1', label: '大师一' },
+  { value: 'master1_mixed', label: '大师一（混币）' },
+  { value: 'arrange', label: '听安排' }
+];
+
+// 旧逻辑兼容：根据 preferredClanName 反查 leaguePreference value
+function guessLeaguePrefValue(name) {
+  if (!name) return 'arrange';
+  const map = { '泰坦三': 'titan3', '冠军一': 'champion1', '大师一': 'master1', '大师一（混币）': 'master1_mixed', '听安排': 'arrange' };
+  return map[name] || 'arrange';
+}
+
 Page({
   data: {
     // 赛事
@@ -53,16 +69,30 @@ Page({
     currentClanName: '',
 
     darkElixirMatchValue: '',
+
+    // 新逻辑：固定联赛意向
+    leaguePreference: '',
+    leaguePreferenceText: '',
+    leaguePrefOptions: LEAGUE_PREF_OPTIONS,
+
+    // 旧逻辑：根据 event.clans 选择具体联赛部落，当前仅兼容旧数据保留
     preferredClanTag: '',
     preferredClanName: '',
     preferredWarLeagueName: '',
     note: '',
 
+    // 旧逻辑：preferredClanOptions 仅为兼容旧数据保留
     preferredClanOptions: [],
 
     // 加载
     loadingPlayer: false,
     loadingSubmit: false,
+
+    // 已绑定账号选择
+    boundPlayers: [],
+    loadingBoundPlayers: false,
+    showBoundPlayerPanel: false,
+    selectedBoundPlayerTag: '',
 
     // 提交结果
     submitResult: null
@@ -130,6 +160,7 @@ Page({
   },
 
   onEventLoaded(evt) {
+    // 旧逻辑：根据 event.clans 构建部落选择列表（兼容旧数据）
     const clans = evt.clans || [];
     const displayClans = clans.map(c => ({
       ...c,
@@ -146,6 +177,7 @@ Page({
     this.setData({
       event: { ...evt, clans: displayClans },
       loadingEvent: false,
+      // 旧逻辑保留
       preferredClanOptions: options
     });
   },
@@ -308,7 +340,17 @@ Page({
     this.setData({ darkElixirMatchValue: cleaned });
   },
 
-  // 参加联赛
+  // 新逻辑：固定联赛意向选择
+  onLeaguePreferenceChange(e) {
+    const value = e.detail.value;
+    const option = LEAGUE_PREF_OPTIONS.find(o => o.value === value);
+    this.setData({
+      leaguePreference: value,
+      leaguePreferenceText: option ? option.label : ''
+    });
+  },
+
+  // 旧逻辑：根据 event.clans 选择具体联赛部落，当前未使用
   setPreferredClan(e) {
     const tag = e.currentTarget.dataset.tag;
     const name = e.currentTarget.dataset.name;
@@ -360,9 +402,13 @@ Page({
       manualTownHallLevel: this.data.townHallLevel,
       manualHeroesForWar: this.data.heroesForWar,
       darkElixirMatchValue: this.data.darkElixirMatchValue ? Number(this.data.darkElixirMatchValue) : null,
-      preferredClanTag: this.data.preferredClanTag,
-      preferredClanName: this.data.preferredClanName,
-      preferredWarLeagueName: this.data.preferredWarLeagueName,
+      // 新逻辑：固定联赛意向
+      leaguePreference: this.data.leaguePreference,
+      leaguePreferenceText: this.data.leaguePreferenceText,
+      // 旧逻辑兼容：preferredClanName 现在保存 leaguePreferenceText
+      preferredClanTag: '',
+      preferredClanName: this.data.leaguePreferenceText || '听安排',
+      preferredWarLeagueName: '',
       note: this.data.note
     };
 
@@ -419,6 +465,8 @@ Page({
       currentClanTag: '',
       currentClanName: '',
       darkElixirMatchValue: '',
+      leaguePreference: '',
+      leaguePreferenceText: '',
       preferredClanTag: '',
       preferredClanName: '',
       preferredWarLeagueName: '',

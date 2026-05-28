@@ -67,8 +67,11 @@
       />
     </view>
 
-    <!-- 选择联赛部落 -->
-    <view class="card league-clan-card">
+    <!-- 旧逻辑暂时隐藏：首领先选择联赛部落。
+         当前已改为：首领只开启本月报名，成员报名时选择固定联赛意向。
+         如需恢复，删除 wx:if="{{false}}" 并同步恢复 setup.js 中 clansForDisplay / selectedClanTags / addManualClan 逻辑。
+    -->
+    <view wx:if="{{false}}" class="card league-clan-card">
       <view class="section-head">
         <view>
           <text class="card-title">联赛部落</text>
