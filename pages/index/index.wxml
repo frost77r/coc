@@ -24,9 +24,9 @@
 
   <!-- 已绑定：COC 风格资料面板 -->
   <block wx:elif="{{playerProcessed}}">
-    <!-- ===== 1. 顶部 COC 风格玩家资料面板 ===== -->
+    <!-- ===== 顶部 COC 风格玩家资料面板 ===== -->
     <view class="profile-card">
-      <!-- 玩家行：段位图标 + 名字标签 + 段位名 + 排名 -->
+      <!-- 玩家行 -->
       <view class="profile-player-row">
         <image class="profile-avatar" wx:if="{{playerProcessed.avatarIconUrl}}" src="{{playerProcessed.avatarIconUrl}}" mode="aspectFit" />
         <view class="profile-avatar-fallback" wx:else>
@@ -40,20 +40,17 @@
           <text class="profile-tag">{{playerProcessed.tag}}</text>
           <text class="profile-role">{{playerProcessed.roleText}}</text>
         </view>
-        <view class="profile-rank-area">
-          <text class="profile-rank-label">排名</text>
-          <text class="profile-rank-value">{{playerProcessed.rankText}}</text>
-        </view>
       </view>
 
-      <!-- 部落焦点区：徽章 + 部落名 + 等级 + 战争星数 + 参战状态 -->
+      <!-- 部落焦点区：徽章 + 部落名Lv + 胜利之星 + 参战状态 -->
       <view class="profile-clan-focus" wx:if="{{playerProcessed.clan}}">
         <image class="profile-clan-badge" wx:if="{{playerProcessed.clanBadgeUrl}}" src="{{playerProcessed.clanBadgeUrl}}" mode="aspectFit" />
         <view class="profile-clan-info">
-          <text class="profile-clan-name">{{playerProcessed.clan.name}}</text>
-          <view class="profile-clan-meta">
-            <text class="profile-clan-level">Lv{{playerProcessed.clan.clanLevel}}</text>
+          <view class="profile-clan-title-row">
+            <text class="profile-clan-name">{{playerProcessed.clan.name}}</text>
+            <text class="profile-clan-level-inline">Lv{{playerProcessed.clan.clanLevel}}</text>
           </view>
+          <text class="profile-war-stars-line">赢得的胜利之星：{{playerProcessed.warStarsText}}</text>
         </view>
         <view class="profile-war-pref-card {{playerProcessed.warPreferenceClass}}">
           <text class="profile-war-pref-dot"></text>
@@ -61,20 +58,32 @@
         </view>
       </view>
 
-      <!-- 操作按钮 -->
-      <view class="profile-btn-row">
-        <view class="profile-btn" bindtap="onRefresh">
-          <text class="profile-btn-icon">↻</text>
-          <text class="profile-btn-text">刷新</text>
+      <!-- 当前奖杯 / 历史最高 -->
+      <view class="profile-trophy-row">
+        <view class="profile-trophy-item">
+          <view class="profile-trophy-label-row">
+            <image class="profile-trophy-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
+            <text class="profile-trophy-label">当前奖杯</text>
+          </view>
+          <text class="profile-trophy-value">{{playerProcessed.trophiesText}}</text>
         </view>
-        <view class="profile-btn" bindtap="onSwitchAccount">
-          <text class="profile-btn-icon">⇄</text>
-          <text class="profile-btn-text">切换</text>
+        <view class="profile-trophy-divider"></view>
+        <view class="profile-trophy-item">
+          <view class="profile-trophy-label-row">
+            <image class="profile-trophy-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
+            <text class="profile-trophy-label">历史最高</text>
+          </view>
+          <text class="profile-trophy-value">{{playerProcessed.bestTrophiesPairText || playerProcessed.bestTrophiesText}}</text>
         </view>
-        <view class="profile-btn" bindtap="onAddAccount">
-          <text class="profile-btn-icon">+</text>
-          <text class="profile-btn-text">新增</text>
+      </view>
+
+      <!-- 联赛报名入口 -->
+      <view class="profile-league-signup" wx:if="{{leagueSignupEntry}}" bindtap="goLeagueSignup">
+        <view>
+          <text class="profile-league-signup-title">部落联赛报名</text>
+          <text class="profile-league-signup-desc">{{leagueSignupEntry.title || '本月联赛报名开启中'}}</text>
         </view>
+        <text class="profile-league-signup-btn">{{leagueSignupEntry.buttonText || (leagueSignupEntry.alreadySignedUp ? '修改报名' : '去报名')}}</text>
       </view>
 
       <!-- 底部数据条 -->
@@ -99,57 +108,25 @@
           <text class="profile-stat-label">防守胜利</text>
         </view>
       </view>
-    </view>
 
-    <!-- ===== 2. 主世界卡片 ===== -->
-    <view class="card world-card">
-      <text class="card-title">主世界</text>
-
-      <!-- 联赛报名入口 -->
-      <view class="world-signup-entry" wx:if="{{leagueSignupEntry}}" bindtap="goLeagueSignup">
-        <view class="world-signup-left">
-          <text class="world-signup-title">部落联赛报名</text>
-          <text class="world-signup-season">{{leagueSignupEntry.title || leagueSignupEntry.season}}</text>
+      <!-- 操作按钮 -->
+      <view class="profile-btn-row">
+        <view class="profile-btn" bindtap="onRefresh">
+          <text class="profile-btn-icon">↻</text>
+          <text class="profile-btn-text">刷新</text>
         </view>
-        <view class="world-signup-right">
-          <text class="world-signup-btn">{{leagueSignupEntry.buttonText || (leagueSignupEntry.alreadySignedUp ? '修改报名' : '去报名')}}</text>
+        <view class="profile-btn" bindtap="onSwitchAccount">
+          <text class="profile-btn-icon">⇄</text>
+          <text class="profile-btn-text">切换</text>
         </view>
-      </view>
-
-      <view class="world-stat-list">
-        <view class="world-stat-item primary">
-          <view class="world-stat-top">
-            <text class="world-stat-label">当前奖杯</text>
-            <text class="world-stat-value">{{playerProcessed.trophiesText}}</text>
-          </view>
-          <view class="world-league-row" wx:if="{{playerProcessed.leagueTierNameText}}">
-            <image class="world-league-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
-            <text class="world-league-name">{{playerProcessed.leagueTierNameText}}</text>
-          </view>
-        </view>
-
-        <view class="world-stat-item">
-          <view class="world-stat-top">
-            <text class="world-stat-label">历史最高</text>
-            <text class="world-stat-value">{{playerProcessed.bestTrophiesText}}</text>
-          </view>
-          <view class="world-league-row" wx:if="{{playerProcessed.leagueNameText}}">
-            <image class="world-league-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
-            <text class="world-league-name">{{playerProcessed.leagueNameText}}</text>
-          </view>
-        </view>
-
-        <view class="world-stat-item">
-          <view class="world-stat-top">
-            <text class="world-stat-label">战争之星</text>
-            <text class="world-stat-value">{{playerProcessed.warStarsText}}</text>
-          </view>
-          <text class="world-stat-desc">累计战争星数</text>
+        <view class="profile-btn" bindtap="onAddAccount">
+          <text class="profile-btn-icon">+</text>
+          <text class="profile-btn-text">新增</text>
         </view>
       </view>
     </view>
 
-    <!-- ===== 3. 建筑大师基地卡片 ===== -->
+    <!-- ===== 建筑大师基地卡片 ===== -->
     <view class="card" wx:if="{{playerProcessed.builderHallLevel}}">
       <text class="card-title">建筑大师基地</text>
       <view class="stat-grid">

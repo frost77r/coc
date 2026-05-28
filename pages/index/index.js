@@ -133,6 +133,16 @@ function normalizePlayerData(player) {
   // 排名（API 不返回排名，显示"暂无"）
   const rankText = player.rank ? formatNumber(player.rank) : '暂无';
 
+  // 历史最高双值：bestLegendTrophies / bestTrophies
+  let bestTrophiesPairText = '';
+  const bestLegend = player.legendStatistics && player.legendStatistics.bestSeason
+    ? player.legendStatistics.bestSeason.trophies
+    : 0;
+  const bestTrophies = player.bestTrophies || 0;
+  if (bestLegend > 0 && bestTrophies > 0 && bestLegend !== bestTrophies) {
+    bestTrophiesPairText = formatNumber(bestLegend) + '/' + formatNumber(bestTrophies);
+  }
+
   return {
     ...player,
     heroTotalLevel,
@@ -164,6 +174,7 @@ function normalizePlayerData(player) {
     // 数字格式化
     trophiesText: formatNumber(player.trophies),
     bestTrophiesText: formatNumber(player.bestTrophies),
+    bestTrophiesPairText,
     warStarsText: formatNumber(player.warStars),
     donationsText: formatNumber(player.donations),
     donationsReceivedText: formatNumber(player.donationsReceived),
