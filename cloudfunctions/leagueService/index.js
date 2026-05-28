@@ -475,6 +475,16 @@ async function openMonthlyLeague(event, openid) {
   if (!clanTags || !Array.isArray(clanTags) || clanTags.length === 0) {
     return { ok: false, message: '请至少选择一个联赛部落' };
   }
+  if (!signupDeadline) {
+    return { ok: false, message: '请选择报名截止时间' };
+  }
+  const deadlineDate = new Date(signupDeadline);
+  if (isNaN(deadlineDate.getTime())) {
+    return { ok: false, message: '报名截止时间格式不正确' };
+  }
+  if (deadlineDate <= new Date()) {
+    return { ok: false, message: '报名截止时间必须在未来' };
+  }
 
   // 校验权限：至少有一个可管理部落
   const manageableClans = await getManageableClans(openid);
@@ -560,7 +570,7 @@ async function openMonthlyLeague(event, openid) {
     status: 'open',
     clans,
     clanTags: formattedClanTags,
-    signupDeadline: signupDeadline || getDefaultSignupDeadline(season),
+    signupDeadline: deadlineDate.toISOString(),
     updatedAt: now
   };
 
@@ -631,7 +641,12 @@ async function closeMonthlyLeague(event, openid) {
   }
 
   await db.collection(EVENTS_COL).doc(eventId).update({
-    data: { status: 'closed', updatedAt: db.serverDate() }
+    data: {
+      status: 'closed',
+      closedAt: db.serverDate(),
+      closedBy: openid,
+      updatedAt: db.serverDate()
+    }
   });
   return { ok: true };
 }

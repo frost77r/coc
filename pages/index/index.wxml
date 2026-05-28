@@ -77,15 +77,6 @@
         </view>
       </view>
 
-      <!-- 联赛报名入口 -->
-      <view class="profile-league-signup" wx:if="{{leagueSignupEntry}}" bindtap="goLeagueSignup">
-        <view>
-          <text class="profile-league-signup-title">部落联赛报名</text>
-          <text class="profile-league-signup-desc">{{leagueSignupEntry.title || '本月联赛报名开启中'}}</text>
-        </view>
-        <text class="profile-league-signup-btn">{{leagueSignupEntry.buttonText || (leagueSignupEntry.alreadySignedUp ? '修改报名' : '去报名')}}</text>
-      </view>
-
       <!-- 底部数据条 -->
       <view class="profile-stats-bar">
         <view class="profile-stat-item">
@@ -123,6 +114,20 @@
           <text class="profile-btn-icon">+</text>
           <text class="profile-btn-text">新增</text>
         </view>
+      </view>
+    </view>
+
+    <!-- 联赛报名入口（独立卡片） -->
+    <view class="league-signup-card" wx:if="{{leagueSignupEntry}}" bindtap="goLeagueSignup">
+      <view class="league-signup-icon-wrap">
+        <text class="league-signup-icon">联</text>
+      </view>
+      <view class="league-signup-main">
+        <text class="league-signup-title">部落联赛报名</text>
+        <text class="league-signup-desc">{{leagueSignupEntry.title || '本月联赛报名开启中'}}</text>
+      </view>
+      <view class="league-signup-action">
+        <text>{{leagueSignupEntry.buttonText || (leagueSignupEntry.alreadySignedUp ? '修改报名' : '去报名')}}</text>
       </view>
     </view>
 

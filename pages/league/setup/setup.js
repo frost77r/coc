@@ -51,9 +51,16 @@ Page({
     showTemplatePanel: false,
     templateTitle: '',
 
+    // 报名截止时间
+    signupDeadlineDate: '',
+    signupDeadlineTime: '',
+    signupDeadline: '',
+
     // 提交
     submitting: false,
-    submitText: '开启联赛'
+    closingLeague: false,
+    submitText: '开启联赛',
+    submitHintText: '请填写联赛名称、选择部落并设置截止时间'
   },
 
   onLoad() {
@@ -126,7 +133,23 @@ Page({
             joinCode: currentEvent ? (currentEvent.joinCode || '') : '',
             joinToken: currentEvent ? (currentEvent.joinToken || '') : '',
             loading: false
-          }, () => this.updateSubmitState());
+          }, () => {
+            // 回填报名截止时间
+            if (currentEvent && currentEvent.signupDeadline) {
+              const d = new Date(currentEvent.signupDeadline);
+              if (!isNaN(d.getTime())) {
+                const pad = n => String(n).padStart(2, '0');
+                const dateStr = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+                const timeStr = pad(d.getHours()) + ':' + pad(d.getMinutes());
+                this.setData({
+                  signupDeadlineDate: dateStr,
+                  signupDeadlineTime: timeStr,
+                  signupDeadline: currentEvent.signupDeadline
+                });
+              }
+            }
+            this.updateSubmitState();
+          });
         } else {
           this.setData({ loading: false, canManage: false });
         }
@@ -139,10 +162,23 @@ Page({
   },
 
   updateSubmitState() {
+    const hasDeadline = !!this.data.signupDeadline;
+    let submitHintText = '';
+    if (!this.data.title.trim()) {
+      submitHintText = '请填写联赛名称';
+    } else if (this.data.selectedClanTags.length === 0) {
+      submitHintText = '请至少选择一个联赛部落';
+    } else if (!hasDeadline) {
+      submitHintText = '请选择报名截止时间';
+    } else {
+      submitHintText = '配置完成后，成员即可通过报名入口提交信息';
+    }
     const canSubmit = !!this.data.title.trim()
       && this.data.selectedClanTags.length > 0
-      && !this.data.submitting;
-    this.setData({ canSubmit });
+      && hasDeadline
+      && !this.data.submitting
+      && !this.data.closingLeague;
+    this.setData({ canSubmit, submitHintText });
     this.updateSubmitText();
   },
 
@@ -160,6 +196,28 @@ Page({
 
   onDescInput(e) {
     this.setData({ description: e.detail.value });
+  },
+
+  // ========== 报名截止时间 ==========
+
+  onDeadlineDateChange(e) {
+    const date = e.detail.value;
+    this.setData({ signupDeadlineDate: date }, () => this.updateSignupDeadline());
+  },
+
+  onDeadlineTimeChange(e) {
+    const time = e.detail.value;
+    this.setData({ signupDeadlineTime: time }, () => this.updateSignupDeadline());
+  },
+
+  updateSignupDeadline() {
+    const { signupDeadlineDate, signupDeadlineTime } = this.data;
+    if (signupDeadlineDate && signupDeadlineTime) {
+      const iso = new Date(signupDeadlineDate + 'T' + signupDeadlineTime + ':00').toISOString();
+      this.setData({ signupDeadline: iso }, () => this.updateSubmitState());
+    } else {
+      this.setData({ signupDeadline: '' }, () => this.updateSubmitState());
+    }
   },
 
   onTemplateTitleInput(e) {
@@ -338,6 +396,16 @@ Page({
       wx.showToast({ title: '请至少选择一个联赛部落', icon: 'none' });
       return;
     }
+    if (!this.data.signupDeadline) {
+      wx.showToast({ title: '请选择报名截止时间', icon: 'none' });
+      return;
+    }
+    // 校验截止时间必须在未来
+    const deadlineDate = new Date(this.data.signupDeadline);
+    if (isNaN(deadlineDate.getTime()) || deadlineDate <= new Date()) {
+      wx.showToast({ title: '报名截止时间必须在未来', icon: 'none' });
+      return;
+    }
 
     this.setData({ submitting: true }, () => {
       this.updateSubmitState();
@@ -361,7 +429,8 @@ Page({
         title: title.trim(),
         description: description.trim(),
         clanTags: selectedClanTags,
-        clans: selectedClans
+        clans: selectedClans,
+        signupDeadline: this.data.signupDeadline
       },
       success: (res) => {
         if (res.result && res.result.ok) {
@@ -389,6 +458,67 @@ Page({
           this.updateSubmitState();
           this.updateSubmitText();
         });
+      }
+    });
+  },
+
+  // ========== 关闭报名 ==========
+
+  confirmCloseMonthlyLeague() {
+    const evt = this.data.currentEvent;
+    if (!evt || !evt._id) {
+      wx.showToast({ title: '当前没有可关闭的报名', icon: 'none' });
+      return;
+    }
+
+    wx.showModal({
+      title: '关闭报名',
+      content: '关闭后成员将不能继续报名或修改报名信息，已有报名记录会保留。确定关闭吗？',
+      confirmText: '关闭',
+      confirmColor: '#EF4444',
+      success: (res) => {
+        if (res.confirm) {
+          this.closeMonthlyLeague();
+        }
+      }
+    });
+  },
+
+  closeMonthlyLeague() {
+    const evt = this.data.currentEvent;
+    if (!evt || !evt._id) return;
+
+    this.setData({ closingLeague: true }, () => this.updateSubmitState());
+
+    wx.cloud.callFunction({
+      name: 'leagueService',
+      data: {
+        action: 'closeMonthlyLeague',
+        eventId: evt._id
+      },
+      success: (res) => {
+        if (res.result && res.result.ok) {
+          wx.showToast({ title: '报名已关闭', icon: 'success' });
+
+          const app = getApp();
+          app.globalData.needReloadWar = true;
+          app.globalData.needReloadVillage = true;
+
+          setTimeout(() => {
+            wx.navigateBack();
+          }, 600);
+        } else {
+          wx.showToast({
+            title: (res.result && res.result.message) || '关闭失败',
+            icon: 'none'
+          });
+        }
+      },
+      fail: () => {
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+      },
+      complete: () => {
+        this.setData({ closingLeague: false }, () => this.updateSubmitState());
       }
     });
   },

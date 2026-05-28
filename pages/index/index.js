@@ -43,6 +43,24 @@ function getLeagueTierIcon(player) {
   return player.leagueTier.iconUrls.small || player.leagueTier.iconUrls.large || '';
 }
 
+// 传奇杯最佳奖杯：按优先级取多个来源
+function getLegendBestTrophies(player) {
+  if (!player || !player.legendStatistics) return 0;
+  const ls = player.legendStatistics;
+  const candidates = [
+    ls.bestSeason && ls.bestSeason.trophies,
+    ls.previousSeason && ls.previousSeason.trophies,
+    ls.currentSeason && ls.currentSeason.trophies,
+    ls.legendTrophies,
+    ls.bestTrophies
+  ];
+  for (const v of candidates) {
+    const n = Number(v || 0);
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  return 0;
+}
+
 function normalizePlayerData(player) {
   if (!player) return null;
 
@@ -135,12 +153,12 @@ function normalizePlayerData(player) {
 
   // 历史最高双值：bestLegendTrophies / bestTrophies
   let bestTrophiesPairText = '';
-  const bestLegend = player.legendStatistics && player.legendStatistics.bestSeason
-    ? player.legendStatistics.bestSeason.trophies
-    : 0;
-  const bestTrophies = player.bestTrophies || 0;
-  if (bestLegend > 0 && bestTrophies > 0 && bestLegend !== bestTrophies) {
+  const bestLegend = getLegendBestTrophies(player);
+  const bestTrophies = Number(player.bestTrophies || 0);
+  if (bestLegend > 0 && bestTrophies > 0) {
     bestTrophiesPairText = formatNumber(bestLegend) + '/' + formatNumber(bestTrophies);
+  } else if (bestTrophies > 0) {
+    bestTrophiesPairText = formatNumber(bestTrophies);
   }
 
   return {
