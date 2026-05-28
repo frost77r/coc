@@ -51,42 +51,49 @@
 
     <!-- 有部落战 -->
     <block wx:elif="{{currentWar}}">
-      <!-- 状态卡 -->
-      <view class="war-hero-card">
-        <view class="war-state-badge">
-          <text class="war-state-text">{{warDisplay.stateText}}</text>
+      <!-- 对战总览卡 -->
+      <view class="war-overview-card">
+        <view class="war-overview-top">
+          <view class="war-status-pill">{{warDisplay.stateText}}</view>
+          <text class="war-size-inline">{{warDisplay.teamSizeText}}</text>
+          <text class="war-live-text">{{warDisplay.liveText}}</text>
         </view>
-        <text class="war-team-size">{{warDisplay.teamSize}}v{{warDisplay.teamSize}}</text>
-        <text class="war-league-name" wx:if="{{warLeagueNameText}}">{{warLeagueNameText}}</text>
-        <text class="war-time" wx:if="{{warDisplay.startTimeText}}">开始: {{warDisplay.startTimeText}}</text>
-        <text class="war-time" wx:if="{{warDisplay.endTimeText}}">结束: {{warDisplay.endTimeText}}</text>
-      </view>
 
-      <!-- 对阵 -->
-      <view class="card">
-        <text class="card-title">对阵</text>
-        <view class="war-vs">
-          <!-- 我方 -->
-          <view class="war-clan">
+        <view class="war-score-board">
+          <view class="war-score-side">
             <image class="war-clan-badge" wx:if="{{warDisplay.clan.badgeUrl}}" src="{{warDisplay.clan.badgeUrl}}" mode="aspectFit" />
             <text class="war-clan-name">{{warDisplay.clan.name}}</text>
-            <view class="war-clan-stats">
-              <text class="war-stars">★ {{warDisplay.clan.stars}}</text>
-              <text class="war-dest">{{warDisplay.clan.destructionPercentage}}%</text>
-              <text class="war-attacks">攻击 {{warDisplay.clan.attacks}}</text>
+            <view class="war-main-score">
+              <text class="star-symbol">★</text>
+              <text class="war-stars">{{warDisplay.clan.stars}}</text>
+            </view>
+            <view class="war-sub-score">
+              <text>{{warDisplay.clan.destructionPercentageText}}</text>
+              <text class="dot">·</text>
+              <text>攻击 {{warDisplay.clan.attacks}}</text>
             </view>
           </view>
-          <text class="war-vs-text">VS</text>
-          <!-- 敌方 -->
-          <view class="war-clan">
+
+          <view class="war-vs-center">VS</view>
+
+          <view class="war-score-side">
             <image class="war-clan-badge" wx:if="{{warDisplay.opponent.badgeUrl}}" src="{{warDisplay.opponent.badgeUrl}}" mode="aspectFit" />
             <text class="war-clan-name">{{warDisplay.opponent.name}}</text>
-            <view class="war-clan-stats">
-              <text class="war-stars">★ {{warDisplay.opponent.stars}}</text>
-              <text class="war-dest">{{warDisplay.opponent.destructionPercentage}}%</text>
-              <text class="war-attacks">攻击 {{warDisplay.opponent.attacks}}</text>
+            <view class="war-main-score">
+              <text class="star-symbol">★</text>
+              <text class="war-stars">{{warDisplay.opponent.stars}}</text>
+            </view>
+            <view class="war-sub-score">
+              <text>{{warDisplay.opponent.destructionPercentageText}}</text>
+              <text class="dot">·</text>
+              <text>攻击 {{warDisplay.opponent.attacks}}</text>
             </view>
           </view>
+        </view>
+
+        <view class="war-time-strip" wx:if="{{warDisplay.startTimeText || warDisplay.endTimeText}}">
+          <text wx:if="{{warDisplay.startTimeText}}">开始：{{warDisplay.startTimeShortText}}</text>
+          <text wx:if="{{warDisplay.endTimeText}}">结束：{{warDisplay.endTimeShortText}}</text>
         </view>
       </view>
 

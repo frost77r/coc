@@ -240,21 +240,39 @@ Page({
 
   normalizeWarData(war) {
     if (!war) return null;
+    const ts = war.teamSize || 0;
+    const liveMap = { inWar: '进行中', preparation: '准备中', warEnded: '已结束', ended: '已结束', notInWar: '未开战' };
+    const startTimeText = formatCocTime(war.startTime);
+    const endTimeText = formatCocTime(war.endTime);
     return {
       ...war,
       stateText: formatWarState(war.state),
-      teamSize: war.teamSize || 0,
-      startTimeText: formatCocTime(war.startTime),
-      endTimeText: formatCocTime(war.endTime),
+      teamSize: ts,
+      teamSizeText: ts + 'v' + ts,
+      liveText: liveMap[war.state] || '进行中',
+      startTimeText,
+      endTimeText,
+      startTimeShortText: this._shortTime(startTimeText),
+      endTimeShortText: this._shortTime(endTimeText),
       clan: war.clan ? {
         ...war.clan,
-        badgeUrl: getClanBadgeUrl(war.clan)
+        badgeUrl: getClanBadgeUrl(war.clan),
+        destructionPercentageText: formatPercent(war.clan.destructionPercentage)
       } : null,
       opponent: war.opponent ? {
         ...war.opponent,
-        badgeUrl: getClanBadgeUrl(war.opponent)
+        badgeUrl: getClanBadgeUrl(war.opponent),
+        destructionPercentageText: formatPercent(war.opponent.destructionPercentage)
       } : null
     };
+  },
+
+  _shortTime(full) {
+    if (!full) return '';
+    // "2026/05/27 14:08:31" -> "05-27 14:08"
+    const m = full.match(/(\d{4})[\/-](\d{2})[\/-](\d{2})\s+(\d{2}:\d{2})/);
+    if (m) return m[2] + '-' + m[3] + ' ' + m[4];
+    return full;
   },
 
   normalizeWarLog(log) {
