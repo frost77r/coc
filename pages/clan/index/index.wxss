@@ -406,135 +406,243 @@
   white-space: nowrap;
 }
 
-/* ===== 部落战统计 ===== */
+/* ===== 战斗统计卡 ===== */
 
-.stat-grid {
+.war-stats-card {
+  margin: 20rpx 24rpx;
+  padding: 24rpx;
+  border-radius: 28rpx;
+  background: #FFFFFF;
+  box-shadow: 0 10rpx 28rpx rgba(32, 40, 80, 0.06);
+}
+
+.war-stats-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  margin-bottom: 22rpx;
 }
 
-.stat-cell {
-  text-align: center;
-  flex: 1;
-}
-
-.stat-cell-num {
+.war-stats-title {
   display: block;
   font-size: 32rpx;
   font-weight: 800;
-  color: #1F2430;
-  margin-bottom: 4rpx;
+  color: #1F2937;
 }
 
-.stat-cell-label {
+.war-stats-subtitle {
   display: block;
+  margin-top: 4rpx;
   font-size: 22rpx;
   color: #8A94A6;
 }
 
-.stat-warn {
-  color: #F04438;
+.war-stats-badge {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #EEF2FF;
+  color: #4F46E5;
+  font-size: 24rpx;
+  font-weight: 800;
 }
 
-/* ===== 部落战成员 ===== */
+.war-stats-main-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12rpx;
+}
 
-.war-member-item {
+.war-stat-main {
+  min-height: 110rpx;
+  border-radius: 20rpx;
+  background: #F7F8FF;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  padding: 12rpx 0;
-  border-bottom: 1rpx solid #F7F8FC;
+  justify-content: center;
 }
 
-.war-member-item:last-child {
-  border-bottom: none;
+.war-stat-main.warn {
+  background: #FFF7ED;
 }
 
-.war-member-left {
+.war-stat-num {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #1F2937;
+  line-height: 1;
+}
+
+.war-stat-main.warn .war-stat-num {
+  color: #F97316;
+}
+
+.war-stat-label {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.war-efficiency-row {
+  margin-top: 18rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(180deg, #F8FAFF 0%, #F3F5FF 100%);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12rpx;
+}
+
+.war-eff-item {
+  text-align: center;
+  min-width: 0;
+}
+
+.war-eff-label {
+  display: block;
+  font-size: 20rpx;
+  color: #8A94A6;
+  white-space: nowrap;
+}
+
+.war-eff-value {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #4F46E5;
+}
+
+/* ===== 部落战成员（卡片式） ===== */
+
+.war-member-card {
+  background: #FAFBFF;
+  border-radius: 16rpx;
+  margin-bottom: 10rpx;
+  padding: 16rpx 18rpx;
+  border-left: 6rpx solid #12B76A;
+}
+
+.war-member-card.member-warning {
+  border-left-color: #F97316;
+  background: #FFFBF5;
+}
+
+.war-member-row {
   display: flex;
   align-items: center;
   gap: 12rpx;
 }
 
-.war-member-pos {
+.member-rank {
   font-size: 22rpx;
   color: #8A94A6;
-  width: 32rpx;
+  width: 36rpx;
   text-align: center;
+  flex-shrink: 0;
+  font-weight: 700;
 }
 
-.war-member-name {
+.member-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.member-name {
   font-size: 26rpx;
   font-weight: 600;
   color: #1F2430;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.war-member-th {
+.member-th {
   font-size: 20rpx;
+  color: #8A94A6;
+  background: #F0F1F5;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  flex-shrink: 0;
+}
+
+.member-stats {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  flex-shrink: 0;
+}
+
+.member-stars {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #F6B73C;
+}
+
+.member-dest {
+  font-size: 24rpx;
+  color: #6B7280;
+  min-width: 72rpx;
+  text-align: right;
+}
+
+.member-attacks {
+  font-size: 22rpx;
   color: #8A94A6;
   background: #F0F1F5;
   padding: 2rpx 10rpx;
   border-radius: 6rpx;
 }
 
-.war-member-right {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
+.member-bar {
+  margin-top: 8rpx;
+  padding-top: 8rpx;
+  border-top: 1rpx solid rgba(249, 115, 22, 0.12);
 }
 
-.war-member-stars {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: #F6B73C;
-}
-
-.war-member-dest {
-  font-size: 24rpx;
-  color: #6B7280;
-}
-
-.war-member-attacks {
+.member-missed-text {
   font-size: 22rpx;
-  color: #8A94A6;
+  color: #F97316;
+  font-weight: 600;
 }
 
-/* ===== 战争日志 ===== */
+/* ===== 战争日志（卡片式） ===== */
 
-.warlog-item {
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid #F7F8FC;
+.warlog-card {
+  background: #FAFBFF;
+  border-radius: 16rpx;
+  padding: 16rpx 18rpx;
+  margin-bottom: 10rpx;
 }
 
-.warlog-item:last-child {
-  border-bottom: none;
-}
-
-.warlog-top {
+.warlog-row {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  margin-bottom: 6rpx;
+  margin-bottom: 8rpx;
 }
 
-.warlog-result {
-  font-size: 24rpx;
+.warlog-result-badge {
+  font-size: 22rpx;
   font-weight: 700;
-  padding: 4rpx 12rpx;
-  border-radius: 6rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
 }
 
-.result-win {
+.warlog-result-badge.result-win {
   color: #12B76A;
   background: #E6F9F0;
 }
 
-.result-lose {
+.warlog-result-badge.result-lose {
   color: #F04438;
   background: #FEE4E2;
 }
 
-.result-tie {
+.warlog-result-badge.result-tie {
   color: #F79009;
   background: #FFF3D6;
 }
@@ -550,14 +658,16 @@
   margin-left: auto;
 }
 
-.warlog-detail {
+.warlog-score-row {
   display: flex;
-  gap: 24rpx;
-  margin-bottom: 4rpx;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 8rpx;
 }
 
-.warlog-stars {
+.warlog-score {
   font-size: 24rpx;
+  font-weight: 700;
   color: #F6B73C;
 }
 
@@ -566,7 +676,19 @@
   color: #6B7280;
 }
 
-.warlog-opponent {
+.warlog-opponent-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.warlog-opponent-badge {
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+}
+
+.warlog-opponent-name {
   font-size: 22rpx;
   color: #8A94A6;
 }

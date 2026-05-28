@@ -21,6 +21,7 @@ Page({
     warLoading: false,
     warError: '',
     currentWar: null,
+    warMembers: [],
     warLog: [],
     warLogPrivate: false,
     warStats: null,
@@ -180,6 +181,7 @@ Page({
           clanBadgeUrl: '',
           loadedOnce: false,
           currentWar: null,
+          warMembers: [],
           warStats: null,
           warDisplay: null,
           warLog: [],
@@ -212,7 +214,7 @@ Page({
     const attacksPerMember = war.attacksPerMember || 1;
     const totalAttacks = members.length * attacksPerMember;
     let usedAttacks = 0;
-    let totalStars = 0;
+    let attackStarsTotal = 0;
     let totalDestruction = 0;
     let threeStarCount = 0;
 
@@ -220,7 +222,7 @@ Page({
       const attacks = m.attacks || [];
       usedAttacks += attacks.length;
       attacks.forEach(a => {
-        totalStars += a.stars || 0;
+        attackStarsTotal += a.stars || 0;
         totalDestruction += a.destructionPercentage || 0;
         if (a.stars === 3) threeStarCount++;
       });
@@ -231,10 +233,20 @@ Page({
       attacksPerMember,
       totalAttacks,
       usedAttacks,
-      missingAttacks: totalAttacks - usedAttacks,
-      totalStars,
+      remainingAttacks: Math.max(0, totalAttacks - usedAttacks),
+      missingAttacks: Math.max(0, totalAttacks - usedAttacks),
+
+      // 官方口径（和蓝色对战卡一致）
+      officialStars: (war.clan && war.clan.stars) || 0,
+      officialDestruction: (war.clan && war.clan.destructionPercentage) || 0,
+      officialDestructionText: formatPercent((war.clan && war.clan.destructionPercentage) || 0),
+      officialAttacks: (war.clan && war.clan.attacks) || usedAttacks,
+
+      // 进攻效率口径
+      attackStarsTotal,
       threeStarCount,
-      avgDestruction: usedAttacks > 0 ? (totalDestruction / usedAttacks).toFixed(1) : '0.0'
+      avgAttackDestruction: usedAttacks > 0 ? (totalDestruction / usedAttacks).toFixed(1) : '0.0',
+      avgAttackDestructionText: usedAttacks > 0 ? (totalDestruction / usedAttacks).toFixed(1) + '%' : '0.0%'
     };
   },
 
@@ -277,13 +289,54 @@ Page({
 
   normalizeWarLog(log) {
     if (!log || !Array.isArray(log)) return [];
-    return log.map(item => ({
-      ...item,
-      resultText: formatWarResult(item.result),
-      endTimeText: formatCocTime(item.endTime),
-      clan: item.clan ? { ...item.clan, badgeUrl: getClanBadgeUrl(item.clan) } : null,
-      opponent: item.opponent ? { ...item.opponent, badgeUrl: getClanBadgeUrl(item.opponent) } : null
-    }));
+    return log.map(item => {
+      const ts = item.teamSize || 0;
+      const resultClass = item.result === 'win' ? 'result-win' : (item.result === 'lose' || item.result === 'lost') ? 'result-lose' : 'result-tie';
+      const endTimeText = formatCocTime(item.endTime);
+      return {
+        ...item,
+        resultText: formatWarResult(item.result),
+        resultClass,
+        teamSizeText: ts + 'v' + ts,
+        endTimeText,
+        endTimeShortText: this._shortTime(endTimeText),
+        opponentName: (item.opponent && item.opponent.name) || '未知',
+        scoreText: ((item.clan && item.clan.stars) || 0) + ' - ' + ((item.opponent && item.opponent.stars) || 0),
+        destructionText: ((item.clan && item.clan.destructionPercentage) || 0) + '% - ' + ((item.opponent && item.opponent.destructionPercentage) || 0) + '%',
+        clan: item.clan ? { ...item.clan, badgeUrl: getClanBadgeUrl(item.clan) } : null,
+        opponent: item.opponent ? { ...item.opponent, badgeUrl: getClanBadgeUrl(item.opponent) } : null
+      };
+    });
+  },
+
+  normalizeWarMembers(war) {
+    if (!war || !war.clan || !Array.isArray(war.clan.members)) return [];
+    const maxAttackCount = war.attacksPerMember || 2;
+    return war.clan.members
+      .map(m => {
+        const attacks = m.attacks || [];
+        const attackCount = attacks.length;
+        let bestStars = 0;
+        let bestDestruction = 0;
+        attacks.forEach(a => {
+          if ((a.stars || 0) > bestStars) bestStars = a.stars || 0;
+          if ((a.destructionPercentage || 0) > bestDestruction) bestDestruction = a.destructionPercentage || 0;
+        });
+        const missed = attackCount < maxAttackCount;
+        return {
+          ...m,
+          attackCount,
+          maxAttackCount,
+          attackText: attackCount + '/' + maxAttackCount,
+          bestStars,
+          bestDestruction,
+          bestDestructionText: bestDestruction + '%',
+          missed,
+          missedText: missed ? '未打满' : '已打满',
+          statusClass: missed ? 'member-warning' : 'member-ok'
+        };
+      })
+      .sort((a, b) => (a.mapPosition || 999) - (b.mapPosition || 999));
   },
 
   loadWarData(options = {}) {
@@ -304,7 +357,7 @@ Page({
         const clanName = (war.clan && war.clan.name) || this.data.clanName || '';
         const clanLevel = (war.clan && war.clan.clanLevel) || this.data.clanLevel || 0;
         const clanBadgeUrl = (war.clan) ? getClanBadgeUrl(war.clan) : this.data.clanBadgeUrl || '';
-        this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl });
+        this.setData({ currentWar: war, warMembers: this.normalizeWarMembers(war), warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl });
         this._loadWarLog(clanTag, forceRefresh);
         return;
       }
@@ -328,7 +381,7 @@ Page({
           const clanName = (war.clan && war.clan.name) || this.data.clanName || '';
           const clanLevel = (war.clan && war.clan.clanLevel) || this.data.clanLevel || 0;
           const clanBadgeUrl = (war.clan) ? getClanBadgeUrl(war.clan) : this.data.clanBadgeUrl || '';
-          this.setData({ currentWar: war, warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl });
+          this.setData({ currentWar: war, warMembers: this.normalizeWarMembers(war), warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl });
         } else {
           const reason = res.result && res.result.reason;
           const msg = formatApiReason(reason) || (res.result && res.result.message) || '获取部落战失败';
