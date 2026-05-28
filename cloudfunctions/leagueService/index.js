@@ -835,12 +835,11 @@ async function fetchClanForLeague(event) {
 
 // ========== getSignupEntryForPlayer ==========
 // 村庄页联赛报名入口：根据玩家当前部落查询可报名的联赛事件
-// 返回：{ ok, entry: { eventId, title, season, joinCode, joinToken, alreadySignedUp, reason } }
-// reason: 'leagueStarted' (CWL已开始), 'deadlinePassed' (报名截止), 'noEvent' (无开放事件)
+// 返回：{ ok, visible, entry, reason }
 
 async function getSignupEntryForPlayer(event) {
   const { playerTag, clanTag } = event;
-  if (!clanTag) return { ok: true, entry: null, reason: 'noClan' };
+  if (!clanTag) return { ok: true, visible: false, entry: null, reason: 'noClan' };
 
   const formattedClanTag = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
 
@@ -857,25 +856,13 @@ async function getSignupEntryForPlayer(event) {
     console.warn('getSignupEntryForPlayer 查询事件失败:', e.message);
   }
 
-  if (!evt) return { ok: true, entry: null, reason: 'noEvent' };
+  if (!evt) return { ok: true, visible: false, entry: null, reason: 'noEvent' };
 
   // 2. 检查报名截止时间
   if (evt.signupDeadline) {
     const deadline = new Date(evt.signupDeadline);
     if (!isNaN(deadline.getTime()) && new Date() > deadline) {
-      return {
-        ok: true,
-        entry: {
-          eventId: evt._id,
-          title: evt.title,
-          season: evt.season,
-          joinCode: evt.joinCode || '',
-          joinToken: evt.joinToken || '',
-          signupDeadline: evt.signupDeadline,
-          reason: 'deadlinePassed'
-        },
-        reason: 'deadlinePassed'
-      };
+      return { ok: true, visible: false, entry: null, reason: 'deadlinePassed' };
     }
   }
 
@@ -884,19 +871,7 @@ async function getSignupEntryForPlayer(event) {
     const encoded = encodeTag(formattedClanTag);
     const cwlRes = await clashRequest(`/clans/${encoded}/currentwar/leaguegroup`);
     if (cwlRes.ok && cwlRes.data && cwlRes.data.season && cwlRes.data.rounds && cwlRes.data.rounds.length > 0) {
-      return {
-        ok: true,
-        entry: {
-          eventId: evt._id,
-          title: evt.title,
-          season: evt.season,
-          joinCode: evt.joinCode || '',
-          joinToken: evt.joinToken || '',
-          signupDeadline: evt.signupDeadline || '',
-          reason: 'leagueStarted'
-        },
-        reason: 'leagueStarted'
-      };
+      return { ok: true, visible: false, entry: null, reason: 'leagueStarted' };
     }
   } catch (e) {
     console.warn('CWL 检测降级:', e.message);
@@ -920,6 +895,7 @@ async function getSignupEntryForPlayer(event) {
 
   return {
     ok: true,
+    visible: true,
     entry: {
       eventId: evt._id,
       title: evt.title,
@@ -927,7 +903,8 @@ async function getSignupEntryForPlayer(event) {
       joinCode: evt.joinCode || '',
       joinToken: evt.joinToken || '',
       signupDeadline: evt.signupDeadline || '',
-      alreadySignedUp
+      alreadySignedUp,
+      buttonText: alreadySignedUp ? '修改报名' : '立即报名'
     }
   };
 }

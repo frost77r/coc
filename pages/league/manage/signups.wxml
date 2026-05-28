@@ -58,8 +58,8 @@
             <text class="signup-info-value hero-val">{{item.availableHeroTotalLevel}}</text>
           </view>
           <view class="signup-info-item">
-            <text class="signup-info-label">黑油匹配</text>
-            <text class="signup-info-value">{{item.darkElixirMatch || '-'}}</text>
+            <text class="signup-info-label">黑油匹配值</text>
+            <text class="signup-info-value">{{item.darkElixirMatchValue !== null && item.darkElixirMatchValue !== undefined ? item.darkElixirMatchValue : '未填'}}</text>
           </view>
           <view class="signup-info-item">
             <text class="signup-info-label">参加联赛</text>
@@ -118,8 +118,8 @@
               <text class="signup-info-value hero-val">{{s.availableHeroTotalLevel}}</text>
             </view>
             <view class="signup-info-item">
-              <text class="signup-info-label">黑油匹配</text>
-              <text class="signup-info-value">{{s.darkElixirMatch || '-'}}</text>
+              <text class="signup-info-label">黑油匹配值</text>
+              <text class="signup-info-value">{{s.darkElixirMatchValue !== null && s.darkElixirMatchValue !== undefined ? s.darkElixirMatchValue : '未填'}}</text>
             </view>
           </view>
           <view class="signup-extra" wx:if="{{s.preferredClanName}}">

@@ -440,14 +440,14 @@ Page({
         clanTag: player.clan.tag
       },
       success: (res) => {
-        if (!res.result || !res.result.ok) {
+        if (res.result && res.result.ok && res.result.visible && res.result.entry) {
+          this.setData({
+            leagueSignupEntry: res.result.entry,
+            loadingLeagueSignupEntry: false
+          });
+        } else {
           this.setData({ leagueSignupEntry: null, loadingLeagueSignupEntry: false });
-          return;
         }
-        this.setData({
-          leagueSignupEntry: res.result.entry || null,
-          loadingLeagueSignupEntry: false
-        });
       },
       fail: () => {
         this.setData({ leagueSignupEntry: null, loadingLeagueSignupEntry: false });
@@ -459,19 +459,6 @@ Page({
   goLeagueSignup() {
     const entry = this.data.leagueSignupEntry;
     if (!entry) return;
-
-    if (entry.reason === 'leagueStarted') {
-      wx.showToast({ title: '联赛已开始，无法报名', icon: 'none' });
-      return;
-    }
-    if (entry.reason === 'deadlinePassed') {
-      wx.showToast({ title: '报名已截止', icon: 'none' });
-      return;
-    }
-    if (entry.alreadySignedUp) {
-      wx.showToast({ title: '该账号已报名', icon: 'none' });
-      return;
-    }
 
     const joinToken = entry.joinToken || '';
     const joinCode = entry.joinCode || '';

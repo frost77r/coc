@@ -23,15 +23,11 @@ Page({
     currentClanTag: '',
     currentClanName: '',
 
-    darkElixirMatch: '听首领安排',
+    darkElixirMatchValue: '',
     preferredClanTag: '',
     preferredClanName: '',
     preferredWarLeagueName: '',
     note: '',
-
-    darkElixirOptions: [
-      '听首领安排', '可打黑三', '可打黑二', '可补黑油', '不参与黑油匹配'
-    ],
 
     preferredClanOptions: [],
 
@@ -272,9 +268,10 @@ Page({
     this.setData({ heroesForWar, heroTotalLevel, availableHeroTotalLevel });
   },
 
-  // 黑油匹配
-  setDarkElixir(e) {
-    this.setData({ darkElixirMatch: e.currentTarget.dataset.value });
+  // 黑油匹配值
+  onDarkElixirMatchValueInput(e) {
+    const cleaned = String(e.detail.value || '').replace(/[^\d]/g, '');
+    this.setData({ darkElixirMatchValue: cleaned });
   },
 
   // 参加联赛
@@ -328,7 +325,7 @@ Page({
       manualPlayerName: this.data.playerName,
       manualTownHallLevel: this.data.townHallLevel,
       manualHeroesForWar: this.data.heroesForWar,
-      darkElixirMatch: this.data.darkElixirMatch,
+      darkElixirMatchValue: this.data.darkElixirMatchValue ? Number(this.data.darkElixirMatchValue) : null,
       preferredClanTag: this.data.preferredClanTag,
       preferredClanName: this.data.preferredClanName,
       preferredWarLeagueName: this.data.preferredWarLeagueName,
@@ -387,7 +384,7 @@ Page({
       availableHeroTotalLevel: 0,
       currentClanTag: '',
       currentClanName: '',
-      darkElixirMatch: '听首领安排',
+      darkElixirMatchValue: '',
       preferredClanTag: '',
       preferredClanName: '',
       preferredWarLeagueName: '',

@@ -88,7 +88,9 @@ Page({
       ...s,
       availableHeroTotalLevel,
       matchStatus: s.matchStatus || 'unassigned',
-      darkElixirMatch: s.darkElixirMatch || '',
+      darkElixirMatchValue: s.darkElixirMatchValue !== null && s.darkElixirMatchValue !== undefined
+        ? s.darkElixirMatchValue
+        : (/^\d+$/.test(String(s.darkElixirMatch || '')) ? Number(s.darkElixirMatch) : null),
       preferredClanName: s.preferredClanName || '',
       currentClanName: s.currentClanName || '',
       assignedClanName: s.assignedClanName || '',

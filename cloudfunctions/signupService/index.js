@@ -65,7 +65,7 @@ async function submitSignup(event, openid) {
     joinToken, joinCode,
     playerTag: rawPlayerTag,
     manualPlayerName, manualTownHallLevel, manualHeroesForWar,
-    darkElixirMatch,
+    darkElixirMatch, darkElixirMatchValue,
     preferredClanTag, preferredClanName, preferredWarLeagueName,
     note, token,
     resetAssigned
@@ -246,7 +246,9 @@ async function submitSignup(event, openid) {
     heroTotalLevel,
     availableHeroTotalLevel,
 
-    darkElixirMatch: darkElixirMatch || '听首领安排',
+    darkElixirMatchValue: (darkElixirMatchValue === null || darkElixirMatchValue === undefined || darkElixirMatchValue === '')
+      ? null
+      : (isNaN(Number(darkElixirMatchValue)) ? null : Number(darkElixirMatchValue)),
 
     preferredClanTag: preferredClanTag || '',
     preferredClanName: preferredClanName || '',

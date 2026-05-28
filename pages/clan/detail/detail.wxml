@@ -1,58 +1,86 @@
 <view class="container">
 
+  <!-- 加载中 -->
   <view class="card" wx:if="{{loading}}">
     <text class="empty-text">加载中...</text>
   </view>
 
-  <view class="card" wx:if="{{clan}}">
-    <text class="card-title">{{clan.name}}</text>
-    <view class="info-row">
-      <text class="info-label">部落标签</text>
-      <text class="info-value">{{clan.tag}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">部落等级</text>
-      <text class="info-value">Lv.{{clan.clanLevel}}</text>
-    </view>
-    <view class="info-row">
-      <text class="info-label">成员数</text>
-      <text class="info-value">{{clan.members}}/50</text>
-    </view>
-    <view class="info-row" wx:if="{{clan.warLeague}}">
-      <text class="info-label">部落联赛段位</text>
-      <text class="info-value">{{clan.warLeague.name}}</text>
-    </view>
-    <view class="info-row" wx:if="{{clan.type}}">
-      <text class="info-label">类型</text>
-      <text class="info-value">{{clan.type === 'open' ? '开放' : clan.type === 'inviteOnly' ? '仅邀请' : '关闭'}}</text>
-    </view>
-    <view class="info-row" wx:if="{{clan.description}}">
-      <text class="info-label">描述</text>
-      <text class="info-value desc-val">{{clan.description}}</text>
-    </view>
-  </view>
-
-  <!-- 成员列表 -->
-  <view class="card" wx:if="{{members.length > 0}}">
-    <text class="card-title">成员列表（{{members.length}}）</text>
-    <view class="member-list">
-      <view class="member-item" wx:for="{{members}}" wx:key="tag">
-        <text class="member-rank">{{index + 1}}</text>
-        <view class="member-info">
-          <text class="member-name">{{item.name}}</text>
-          <text class="member-tag">{{item.tag}}</text>
-        </view>
-        <text class="member-th">TH{{item.townHallLevel}}</text>
-        <text class="member-role">{{item.role === 'leader' ? '首领' : item.role === 'coLeader' ? '副首领' : item.role === 'admin' ? '长老' : '成员'}}</text>
+  <!-- 顶部部落信息卡 -->
+  <view class="clan-hero-card" wx:if="{{clan}}">
+    <image class="clan-hero-badge" wx:if="{{clan.badgeUrl}}" src="{{clan.badgeUrl}}" mode="aspectFit" />
+    <view class="clan-hero-main">
+      <text class="clan-hero-name">{{clan.name}}</text>
+      <view class="clan-hero-tags">
+        <text class="clan-hero-level">Lv{{clan.clanLevel}}</text>
+        <text class="clan-hero-league" wx:if="{{clan.warLeagueNameText}}">{{clan.warLeagueNameText}}</text>
+        <text class="clan-hero-type" wx:if="{{clan.typeText}}">{{clan.typeText}}</text>
       </view>
     </view>
   </view>
 
-  <view class="card empty-card" wx:if="{{!loading && !clan}}">
-    <text class="empty-text">未找到部落信息</text>
+  <!-- 基础数据 -->
+  <view class="card clan-basic-card" wx:if="{{clan}}">
+    <view class="card-header clean">
+      <text class="card-title">基础数据</text>
+    </view>
+    <view class="clan-basic-grid">
+      <view class="clan-basic-item">
+        <text class="clan-basic-value">{{clan.members}}/50</text>
+        <text class="clan-basic-label">成员</text>
+      </view>
+      <view class="clan-basic-item">
+        <text class="clan-basic-value">Lv{{clan.clanLevel}}</text>
+        <text class="clan-basic-label">等级</text>
+      </view>
+      <view class="clan-basic-item" wx:if="{{clan.warLeagueNameText}}">
+        <text class="clan-basic-value small">{{clan.warLeagueNameText}}</text>
+        <text class="clan-basic-label">联赛段位</text>
+      </view>
+      <view class="clan-basic-item" wx:if="{{clan.requiredTrophies !== undefined}}">
+        <text class="clan-basic-value">{{clan.requiredTrophies}}</text>
+        <text class="clan-basic-label">所需奖杯</text>
+      </view>
+    </view>
+    <view class="clan-desc-card" wx:if="{{clan.description}}">
+      <text class="clan-desc-title">部落介绍</text>
+      <text class="clan-desc-text">{{clan.description}}</text>
+    </view>
   </view>
 
-  <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
+  <!-- 成员列表 -->
+  <view class="card member-card" wx:if="{{members.length > 0}}">
+    <view class="card-header clean">
+      <text class="card-title">成员列表（{{members.length}}）</text>
+    </view>
+    <view class="member-list">
+      <view class="member-item-new" wx:for="{{members}}" wx:key="tag">
+        <view class="member-avatar-wrap">
+          <image class="member-league-icon" wx:if="{{item.leagueIconUrl}}" src="{{item.leagueIconUrl}}" mode="aspectFit" />
+          <text class="member-rank-fallback" wx:else>{{index + 1}}</text>
+        </view>
+        <view class="member-main">
+          <view class="member-name-row">
+            <text class="member-name">{{item.name}}</text>
+            <text class="member-th">TH{{item.townHallLevel || '-'}}</text>
+          </view>
+          <view class="member-meta-row">
+            <text class="member-role {{item.role}}">{{item.roleText}}</text>
+            <text class="member-trophy">🏆 {{item.trophiesText}}</text>
+          </view>
+        </view>
+        <view class="member-donate">
+          <text class="member-donate-value">{{item.donationsText}}</text>
+          <text class="member-donate-label">捐</text>
+          <text class="member-donate-split">/</text>
+          <text class="member-donate-value">{{item.donationsReceivedText}}</text>
+          <text class="member-donate-label">收</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="card empty-card" wx:if="{{!loading && !clan}}">
+    <text class="empty-text">未找到部落信息</text>
   </view>
 </view>

@@ -1,3 +1,28 @@
+function formatWarLeagueName(name) {
+  const map = {
+    'Unranked': '未定级',
+    'Bronze League III': '青铜联赛 III',
+    'Bronze League II': '青铜联赛 II',
+    'Bronze League I': '青铜联赛 I',
+    'Silver League III': '白银联赛 III',
+    'Silver League II': '白银联赛 II',
+    'Silver League I': '白银联赛 I',
+    'Gold League III': '黄金联赛 III',
+    'Gold League II': '黄金联赛 II',
+    'Gold League I': '黄金联赛 I',
+    'Crystal League III': '水晶联赛 III',
+    'Crystal League II': '水晶联赛 II',
+    'Crystal League I': '水晶联赛 I',
+    'Master League III': '大师联赛 III',
+    'Master League II': '大师联赛 II',
+    'Master League I': '大师联赛 I',
+    'Champion League III': '冠军联赛 III',
+    'Champion League II': '冠军联赛 II',
+    'Champion League I': '冠军联赛 I'
+  };
+  return map[name] || name || '';
+}
+
 Page({
   data: {
     loading: true,
@@ -27,7 +52,8 @@ Page({
     templateTitle: '',
 
     // 提交
-    submitting: false
+    submitting: false,
+    submitText: '开启联赛'
   },
 
   onLoad() {
@@ -58,7 +84,8 @@ Page({
               ...c,
               source: 'managed',
               sourceText: c.role === 'leader' ? '首领' : '副首领',
-              selected: selectedSet.has(c.clanTag)
+              selected: selectedSet.has(c.clanTag),
+              warLeagueNameText: formatWarLeagueName(c.warLeagueName)
             });
           });
 
@@ -69,7 +96,8 @@ Page({
                 ...c,
                 source: c.source || 'manual',
                 sourceText: '手动添加',
-                selected: selectedSet.has(c.clanTag)
+                selected: selectedSet.has(c.clanTag),
+                warLeagueNameText: formatWarLeagueName(c.warLeagueName)
               });
             }
           });
@@ -115,6 +143,15 @@ Page({
       && this.data.selectedClanTags.length > 0
       && !this.data.submitting;
     this.setData({ canSubmit });
+    this.updateSubmitText();
+  },
+
+  updateSubmitText() {
+    let submitText = this.data.currentEvent ? '保存设置' : '开启联赛';
+    if (this.data.submitting) {
+      submitText = this.data.currentEvent ? '保存中...' : '开启中...';
+    }
+    this.setData({ submitText });
   },
 
   onTitleInput(e) {
@@ -183,7 +220,8 @@ Page({
           const clan = res.result.clan;
           const newClan = {
             ...clan,
-            selected: true
+            selected: true,
+            warLeagueNameText: formatWarLeagueName(clan.warLeagueName)
           };
           const clansForDisplay = this.data.clansForDisplay.concat([newClan]);
           const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
@@ -288,6 +326,8 @@ Page({
   // ========== 提交 ==========
 
   submitForm() {
+    if (this.data.submitting) return;
+
     const { title, description, selectedClanTags, clansForDisplay, season, currentEvent } = this.data;
 
     if (!title.trim()) {
@@ -299,7 +339,9 @@ Page({
       return;
     }
 
-    this.setData({ submitting: true });
+    this.setData({ submitting: true }, () => {
+      this.updateSubmitState();
+    });
 
     const selectedClans = clansForDisplay.filter(c => c.selected).map(c => ({
       clanTag: c.clanTag,
@@ -343,7 +385,10 @@ Page({
         wx.showToast({ title: '网络请求失败', icon: 'none' });
       },
       complete: () => {
-        this.setData({ submitting: false }, () => this.updateSubmitState());
+        this.setData({ submitting: false }, () => {
+          this.updateSubmitState();
+          this.updateSubmitText();
+        });
       }
     });
   },

@@ -116,15 +116,14 @@
       </view>
     </view>
 
-    <!-- 黑油匹配 -->
+    <!-- 黑油匹配值 -->
     <view class="card">
-      <text class="card-title">黑油匹配</text>
-      <view class="radio-group">
-        <view class="radio-item {{darkElixirMatch === item ? 'active' : ''}}"
-          wx:for="{{darkElixirOptions}}" wx:key="*this"
-          bindtap="setDarkElixir" data-value="{{item}}">
-          {{item}}
-        </view>
+      <text class="card-title">黑油匹配值</text>
+      <text class="card-subtitle">可选，填写数字即可</text>
+      <view class="input-group">
+        <input class="input-field" type="number" placeholder="请输入黑油匹配值"
+          placeholder-style="color: #9AA3B2;" value="{{darkElixirMatchValue}}"
+          bindinput="onDarkElixirMatchValueInput" />
       </view>
     </view>
 

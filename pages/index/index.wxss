@@ -525,11 +525,6 @@
   box-shadow: 0 8rpx 20rpx rgba(34, 197, 94, 0.25);
 }
 
-.world-signup-entry.signup-disabled {
-  background: linear-gradient(135deg, #94A3B8 0%, #64748B 100%);
-  box-shadow: 0 8rpx 20rpx rgba(148, 163, 184, 0.2);
-}
-
 .world-signup-left {
   display: flex;
   flex-direction: column;
@@ -556,15 +551,6 @@
   font-weight: 800;
   color: #FFFFFF;
   background: rgba(255, 255, 255, 0.2);
-  padding: 10rpx 24rpx;
-  border-radius: 999rpx;
-}
-
-.world-signup-done {
-  font-size: 24rpx;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.15);
   padding: 10rpx 24rpx;
   border-radius: 999rpx;
 }
