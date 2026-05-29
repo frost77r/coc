@@ -39,10 +39,7 @@
       </view>
     </view>
 
-    <view class="bottom-actions" wx:if="{{isAdmin}}">
-      <button class="btn-primary" bindtap="openInvitePanel">邀请成员</button>
-      <button class="btn-secondary" bindtap="openAddPanel">通过玩家标签添加</button>
-    </view>
+    <view class="fab-create" wx:if="{{isAdmin}}" bindtap="openMemberActionSheet">+</view>
   </block>
 
   <!-- 邀请成员弹窗 -->

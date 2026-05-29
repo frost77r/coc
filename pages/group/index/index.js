@@ -29,6 +29,7 @@ Page({
 
   goToDetail(e) {
     const groupId = e.currentTarget.dataset.id;
+    if (groupId) wx.setStorageSync('currentGroupId', groupId);
     wx.navigateTo({ url: '/pages/group/detail/detail?groupId=' + groupId });
   },
 
@@ -38,10 +39,5 @@ Page({
 
   goSearchGroup() {
     wx.navigateTo({ url: '/pages/group/search/search' });
-  },
-
-  roleText(role) {
-    const map = { leader: '首领', deputy: '副手', member: '成员' };
-    return map[role] || role;
   }
 });

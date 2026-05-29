@@ -31,13 +31,11 @@
       </view>
 
       <view class="empty-hint" wx:if="{{clans.length === 0}}">
-        <text>暂无部落，点击下方按钮添加</text>
+        <text>暂无部落，点击右下角添加总部或分部</text>
       </view>
     </view>
 
-    <view class="bottom-action" wx:if="{{isAdmin}}">
-      <button class="btn-primary" bindtap="openAddPanel">添加部落</button>
-    </view>
+    <button class="fab-create" wx:if="{{isAdmin}}" bindtap="openAddPanel">+</button>
   </block>
 
   <!-- 添加部落弹窗 -->

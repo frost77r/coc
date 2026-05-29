@@ -55,7 +55,7 @@
     </view>
   </view>
 
-  <view class="bottom-action">
+  <view class="submit-section">
     <button class="btn-primary" bindtap="submit" loading="{{submitting}}" disabled="{{submitting}}">
       {{isEdit ? '保存' : '创建部落组'}}
     </button>

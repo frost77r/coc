@@ -74,8 +74,30 @@ Page({
 
   // ========== 邀请成员 ==========
 
+  openMemberActionSheet() {
+    const items = this.data.myRole === 'leader'
+      ? ['邀请成员', '邀请副手', '通过标签添加']
+      : ['邀请成员', '通过标签添加'];
+
+    wx.showActionSheet({
+      itemList: items,
+      success: (res) => {
+        const text = items[res.tapIndex];
+        if (text === '邀请成员') {
+          this.setData({ inviteRole: 'member' });
+          this.openInvitePanel();
+        }
+        if (text === '邀请副手') {
+          this.setData({ inviteRole: 'deputy' });
+          this.openInvitePanel();
+        }
+        if (text === '通过标签添加') this.openAddPanel();
+      }
+    });
+  },
+
   openInvitePanel() {
-    this.setData({ showInvitePanel: true, inviteRole: 'member' });
+    this.setData({ showInvitePanel: true, inviteRole: this.data.inviteRole || 'member' });
   },
 
   closeInvitePanel() {
