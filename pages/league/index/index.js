@@ -11,6 +11,7 @@ Page({
       {
         title: '数据工具',
         items: [
+          { key: 'capital', name: '都城突袭', desc: '都城突袭周末战绩和成员统计', iconText: '都', badge: '', status: '', url: '/pages/capital/index/index', disabled: false },
           { key: 'builder', name: '建筑大师基地', desc: '查看奖杯、英雄、兵种和成就', iconText: 'BH', badge: '', status: '', url: '/pages/builder/index/index', disabled: false },
           { key: 'ranking', name: '排行榜', desc: '玩家/部落/都城排行榜', iconText: '榜', badge: '', status: '', url: '/pages/ranking/index/index', disabled: false },
           { key: 'labels', name: '标签查询', desc: '部落/玩家标签搜索', iconText: '签', badge: '', status: '', url: '/pages/labels/index/index', disabled: false },

@@ -1,0 +1,121 @@
+<view class="page">
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载都城突袭数据...</text>
+  </view>
+
+  <!-- 错误 -->
+  <view class="error-wrap" wx:elif="{{error}}">
+    <text class="error-text">{{error}}</text>
+    <button class="btn-retry" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <!-- 赛季列表 -->
+  <block wx:else>
+    <view class="season-list" wx:if="{{seasons.length > 0}}">
+      <view class="season-card" wx:for="{{seasons}}" wx:key="startTime">
+        <!-- 赛季头部 -->
+        <view class="season-header" bindtap="toggleExpand" data-index="{{index}}">
+          <view class="season-info">
+            <text class="season-date">{{item.startDate}} ~ {{item.endDate}}</text>
+            <text class="season-state state-{{item.state}}">{{item.stateText}}</text>
+          </view>
+          <view class="season-summary">
+            <text class="season-loot">{{item.totalLootText}}</text>
+            <text class="season-expand-icon">{{expandedIndex === index ? '▲' : '▼'}}</text>
+          </view>
+        </view>
+
+        <!-- 赛季概览（始终显示） -->
+        <view class="season-overview">
+          <view class="overview-item">
+            <text class="overview-value">{{item.raidsCompleted}}</text>
+            <text class="overview-label">完成突袭</text>
+          </view>
+          <view class="overview-item">
+            <text class="overview-value">{{item.totalAttacks}}</text>
+            <text class="overview-label">总进攻</text>
+          </view>
+          <view class="overview-item">
+            <text class="overview-value">{{item.enemyDistrictsDestroyed}}</text>
+            <text class="overview-label">摧毁区域</text>
+          </view>
+          <view class="overview-item">
+            <text class="overview-value">{{item.offensiveReward}}</text>
+            <text class="overview-label">进攻奖励</text>
+          </view>
+        </view>
+
+        <!-- 展开详情 -->
+        <view class="season-detail" wx:if="{{expandedIndex === index}}">
+
+          <!-- 奖励汇总 -->
+          <view class="reward-row">
+            <view class="reward-item">
+              <text class="reward-icon">⚔️</text>
+              <text class="reward-text">进攻奖励: {{item.offensiveReward}}</text>
+            </view>
+            <view class="reward-item">
+              <text class="reward-icon">🛡️</text>
+              <text class="reward-text">防守奖励: {{item.defensiveReward}}</text>
+            </view>
+          </view>
+
+          <!-- MVP -->
+          <view class="mvp-section" wx:if="{{item.mvp}}">
+            <text class="section-title">⭐ 掠夺 MVP</text>
+            <view class="mvp-card">
+              <text class="mvp-name">{{item.mvp.name}}</text>
+              <text class="mvp-loot">{{item.mvpLootText}}</text>
+            </view>
+          </view>
+
+          <!-- 成员战绩 -->
+          <view class="members-section">
+            <text class="section-title">👥 成员战绩 ({{item.members.length}}人)</text>
+            <view class="member-row header">
+              <text class="col-name">玩家</text>
+              <text class="col-attack">进攻</text>
+              <text class="col-bonus">额外</text>
+              <text class="col-loot">掠夺</text>
+            </view>
+            <view class="member-row" wx:for="{{item.membersFormatted}}" wx:for-item="m" wx:key="tag">
+              <text class="col-name">{{m.name}}</text>
+              <text class="col-attack">{{m.attacks}}/{{m.attackLimit}}</text>
+              <text class="col-bonus">+{{m.bonusAttackLimit}}</text>
+              <text class="col-loot">{{m.lootText}}</text>
+            </view>
+          </view>
+
+          <!-- 进攻日志 -->
+          <view class="attack-log" wx:if="{{item.attackLog.length > 0}}">
+            <text class="section-title">🎯 进攻日志</text>
+            <view class="log-item" wx:for="{{item.attackLog}}" wx:for-item="log" wx:key="defender.tag">
+              <view class="log-header">
+                <text class="log-defender">{{log.defender.name}}</text>
+                <text class="log-result">{{log.districtsDestroyed}}/{{log.districtCount}}区</text>
+              </view>
+              <view class="district-list">
+                <view class="district-item" wx:for="{{log.districts}}" wx:for-item="d" wx:key="id">
+                  <text class="district-name">{{d.name}}</text>
+                  <view class="district-bar">
+                    <view class="district-bar-fill" style="width: {{d.destructionPercent}}%"></view>
+                  </view>
+                  <text class="district-pct">{{d.destructionPercent}}%</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-wrap" wx:if="{{seasons.length === 0}}">
+      <text class="empty-text">暂无都城突袭记录</text>
+    </view>
+  </block>
+
+</view>

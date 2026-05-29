@@ -35,7 +35,8 @@
     "pages/labels/index/index",
     "pages/goldpass/index/index",
     "pages/search/index/index",
-    "pages/debug/index/index"
+    "pages/debug/index/index",
+    "pages/capital/index/index"
   ],
   "window": {
     "navigationBarTitleText": "",
