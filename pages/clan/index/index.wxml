@@ -92,8 +92,14 @@
         </view>
 
         <view class="war-time-strip" wx:if="{{warDisplay.startTimeText || warDisplay.endTimeText}}">
-          <text wx:if="{{warDisplay.startTimeText}}">开始：{{warDisplay.startTimeShortText}}</text>
-          <text wx:if="{{warDisplay.endTimeText}}">结束：{{warDisplay.endTimeShortText}}</text>
+          <text class="war-time-left" wx:if="{{warDisplay.startTimeText}}">开始：{{warDisplay.startTimeShortText}}</text>
+
+          <view class="war-countdown {{warCountdownClass}}" wx:if="{{warCountdownVisible}}">
+            <text class="war-countdown-label">{{warCountdownLabel}}</text>
+            <text class="war-countdown-time">{{warCountdownText}}</text>
+          </view>
+
+          <text class="war-time-right" wx:if="{{warDisplay.endTimeText}}">结束：{{warDisplay.endTimeShortText}}</text>
         </view>
       </view>
 

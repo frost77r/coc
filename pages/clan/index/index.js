@@ -1,5 +1,5 @@
 // utils
-const { formatWarState, formatWarResult, formatCocTime, getClanBadgeUrl, formatRole } = require('../../../utils/cocFormat');
+const { formatWarState, formatWarResult, formatCocTime, formatCocTimeShort, getCocTimeMs, formatDuration, getClanBadgeUrl, formatRole } = require('../../../utils/cocFormat');
 const { DEFAULT_CLAN, SELECTED_CLAN_TAG } = require('../../../utils/storageKeys');
 const cache = require('../../../utils/cache');
 const { formatApiReason, formatLeagueGroupState, formatNumber, formatPercent, translateWarLeagueName } = require('../../../utils/cocI18n');
@@ -26,6 +26,12 @@ Page({
     warLogPrivate: false,
     warStats: null,
     warDisplay: null,
+
+    // 倒计时
+    warCountdownText: '',
+    warCountdownLabel: '',
+    warCountdownClass: '',
+    warCountdownVisible: false,
 
     // 联赛
     leagueLoading: false,
@@ -65,9 +71,21 @@ Page({
       return;
     }
     if (this.data.loadedOnce && this.data.clanTag) {
+      // 恢复倒计时
+      if (this.data.activeTab === 'war' && this.data.warDisplay) {
+        this.startWarCountdown();
+      }
       return;
     }
     this.detectClan();
+  },
+
+  onHide() {
+    this.stopWarCountdown();
+  },
+
+  onUnload() {
+    this.stopWarCountdown();
   },
 
   detectClan() {
@@ -256,6 +274,23 @@ Page({
     const liveMap = { inWar: '进行中', preparation: '准备中', warEnded: '已结束', ended: '已结束', notInWar: '未开战' };
     const startTimeText = formatCocTime(war.startTime);
     const endTimeText = formatCocTime(war.endTime);
+    const startTimeShortText = formatCocTimeShort(war.startTime);
+    const endTimeShortText = formatCocTimeShort(war.endTime);
+
+    let countdownTargetMs = 0;
+    let countdownLabel = '';
+    let countdownClass = '';
+
+    if (war.state === 'preparation') {
+      countdownTargetMs = getCocTimeMs(war.startTime);
+      countdownLabel = '开战倒计时';
+      countdownClass = 'prepare';
+    } else if (war.state === 'inWar') {
+      countdownTargetMs = getCocTimeMs(war.endTime);
+      countdownLabel = '结束倒计时';
+      countdownClass = 'battle';
+    }
+
     return {
       ...war,
       stateText: formatWarState(war.state),
@@ -264,8 +299,12 @@ Page({
       liveText: liveMap[war.state] || '进行中',
       startTimeText,
       endTimeText,
-      startTimeShortText: this._shortTime(startTimeText),
-      endTimeShortText: this._shortTime(endTimeText),
+      startTimeShortText,
+      endTimeShortText,
+      countdownTargetMs,
+      countdownLabel,
+      countdownClass,
+      hasCountdown: !!countdownTargetMs,
       clan: war.clan ? {
         ...war.clan,
         badgeUrl: getClanBadgeUrl(war.clan),
@@ -307,6 +346,61 @@ Page({
         opponent: item.opponent ? { ...item.opponent, badgeUrl: getClanBadgeUrl(item.opponent) } : null
       };
     });
+  },
+
+  // ========== 倒计时 ==========
+
+  startWarCountdown() {
+    this.stopWarCountdown();
+
+    const display = this.data.warDisplay;
+    if (!display || !display.countdownTargetMs) {
+      this.setData({
+        warCountdownVisible: false,
+        warCountdownText: '',
+        warCountdownLabel: '',
+        warCountdownClass: ''
+      });
+      return;
+    }
+
+    const update = () => {
+      const left = display.countdownTargetMs - Date.now();
+
+      if (left <= 0) {
+        this.setData({
+          warCountdownVisible: true,
+          warCountdownText: '00:00:00',
+          warCountdownLabel: display.countdownLabel,
+          warCountdownClass: display.countdownClass
+        });
+        this.stopWarCountdown();
+        // 到点后刷新数据
+        setTimeout(() => {
+          if (this.data.activeTab === 'war' && this.data.clanTag) {
+            this.loadWarData({ forceRefresh: true });
+          }
+        }, 1000);
+        return;
+      }
+
+      this.setData({
+        warCountdownVisible: true,
+        warCountdownText: formatDuration(left),
+        warCountdownLabel: display.countdownLabel,
+        warCountdownClass: display.countdownClass
+      });
+    };
+
+    update();
+    this._warCountdownTimer = setInterval(update, 1000);
+  },
+
+  stopWarCountdown() {
+    if (this._warCountdownTimer) {
+      clearInterval(this._warCountdownTimer);
+      this._warCountdownTimer = null;
+    }
   },
 
   normalizeWarMembers(war) {
@@ -385,7 +479,9 @@ Page({
         const clanName = (war.clan && war.clan.name) || this.data.clanName || '';
         const clanLevel = (war.clan && war.clan.clanLevel) || this.data.clanLevel || 0;
         const clanBadgeUrl = (war.clan) ? getClanBadgeUrl(war.clan) : this.data.clanBadgeUrl || '';
-        this.setData({ currentWar: war, warMembers: this.normalizeWarMembers(war), warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl });
+        this.setData({ currentWar: war, warMembers: this.normalizeWarMembers(war), warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl }, () => {
+          this.startWarCountdown();
+        });
         this._loadWarLog(clanTag, forceRefresh);
         return;
       }
@@ -409,7 +505,9 @@ Page({
           const clanName = (war.clan && war.clan.name) || this.data.clanName || '';
           const clanLevel = (war.clan && war.clan.clanLevel) || this.data.clanLevel || 0;
           const clanBadgeUrl = (war.clan) ? getClanBadgeUrl(war.clan) : this.data.clanBadgeUrl || '';
-          this.setData({ currentWar: war, warMembers: this.normalizeWarMembers(war), warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl });
+          this.setData({ currentWar: war, warMembers: this.normalizeWarMembers(war), warStats, warDisplay, warLoading: false, loadedOnce: true, warLeagueNameText, clanName, clanLevel, clanBadgeUrl }, () => {
+            this.startWarCountdown();
+          });
         } else {
           const reason = res.result && res.result.reason;
           const msg = formatApiReason(reason) || (res.result && res.result.message) || '获取部落战失败';

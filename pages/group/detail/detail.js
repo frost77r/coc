@@ -7,7 +7,8 @@ Page({
     members: [],
     clans: [],
     isAdmin: false,
-    pendingRequestCount: 0
+    pendingRequestCount: 0,
+    leavingGroup: false
   },
 
   onLoad(options) {
@@ -98,13 +99,68 @@ Page({
           wx.showToast({ title: required ? '已开启审核' : '已关闭审核', icon: 'success' });
         } else {
           wx.showToast({ title: '设置失败', icon: 'none' });
-          // 回滚
           this.setData({ 'group.joinApprovalRequired': !required });
         }
       },
       fail: () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
         this.setData({ 'group.joinApprovalRequired': !required });
+      }
+    });
+  },
+
+  onLeaveGroup() {
+    const isLeader = this.data.myRole === 'leader';
+    const memberCount = (this.data.members || []).length;
+
+    if (isLeader && memberCount > 1) {
+      wx.showModal({
+        title: '无法退出',
+        content: '你是首领，当前部落组还有其他成员。请先转让首领或移除其他成员后再退出。',
+        showCancel: false
+      });
+      return;
+    }
+
+    let content = '退出后将无法查看该部落组数据和报名入口，确定退出吗？';
+    if (isLeader && memberCount <= 1) {
+      content = '你是该部落组唯一成员，退出后该部落组将被停用，确定退出吗？';
+    }
+
+    wx.showModal({
+      title: '确认退出部落组',
+      content,
+      confirmText: '退出',
+      confirmColor: '#EF4444',
+      success: (res) => {
+        if (res.confirm) this.doLeaveGroup();
+      }
+    });
+  },
+
+  doLeaveGroup() {
+    if (this.data.leavingGroup) return;
+    this.setData({ leavingGroup: true });
+
+    wx.cloud.callFunction({
+      name: 'groupService',
+      data: { action: 'leaveGroup', groupId: this.data.groupId },
+      success: (res) => {
+        const result = res.result || {};
+        if (!result.ok) {
+          wx.showModal({ title: '退出失败', content: result.message || '请稍后重试', showCancel: false });
+          return;
+        }
+        wx.showToast({ title: result.groupDisabled ? '已退出并停用' : '已退出', icon: 'success' });
+        setTimeout(() => {
+          wx.redirectTo({ url: '/pages/group/index/index' });
+        }, 500);
+      },
+      fail: () => {
+        wx.showModal({ title: '退出失败', content: '网络异常，请稍后重试', showCancel: false });
+      },
+      complete: () => {
+        this.setData({ leavingGroup: false });
       }
     });
   }

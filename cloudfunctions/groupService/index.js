@@ -47,6 +47,8 @@ exports.main = async (event, context) => {
       case 'listJoinRequests': return await listJoinRequests(event, openid);
       case 'handleJoinRequest': return await handleJoinRequest(event, openid);
       case 'updateGroupJoinSettings': return await updateGroupJoinSettings(event, openid);
+      // 退出
+      case 'leaveGroup': return await leaveGroup(event, openid);
       case 'health': {
         return {
           ok: true,
@@ -1174,4 +1176,41 @@ async function updateGroupJoinSettings(event, openid) {
   });
 
   return { ok: true };
+}
+
+// ========== leaveGroup ==========
+
+async function leaveGroup(event, openid) {
+  const { groupId } = event;
+  if (!groupId) return { ok: false, message: '缺少部落组 ID' };
+
+  const member = await getGroupMember(groupId, openid);
+  if (!member) return { ok: false, message: '你不是该部落组成员' };
+
+  // 统计 active 成员数量
+  const countRes = await db.collection(MEMBERS_COL).where({
+    groupId, status: 'active'
+  }).count();
+  const memberCount = countRes.total || 0;
+
+  // 首领退出限制
+  if (member.role === 'leader' && memberCount > 1) {
+    return { ok: false, message: '请先转让首领或移除其他成员后再退出' };
+  }
+
+  const now = db.serverDate();
+
+  // 标记成员为 removed
+  await db.collection(MEMBERS_COL).doc(member._id).update({
+    data: { status: 'removed', leftAt: now, updatedAt: now }
+  });
+
+  // 如果首领是唯一成员，退出后禁用部落组
+  if (member.role === 'leader' && memberCount <= 1) {
+    await db.collection(GROUPS_COL).doc(groupId).update({
+      data: { status: 'disabled', disabledAt: now, updatedAt: now }
+    });
+  }
+
+  return { ok: true, groupDisabled: member.role === 'leader' && memberCount <= 1 };
 }

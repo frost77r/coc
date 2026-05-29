@@ -117,6 +117,24 @@
       </view>
     </view>
 
+    <!-- 快捷入口卡片 -->
+    <view class="village-quick-grid">
+      <view class="village-quick-card group-card" bindtap="goGroup">
+        <view class="village-quick-icon">组</view>
+        <view class="village-quick-main">
+          <text class="village-quick-title">部落组</text>
+          <text class="village-quick-desc">成员、部落、联赛报名统一管理</text>
+        </view>
+      </view>
+      <view class="village-quick-card homeworld-card" bindtap="goHomeworld">
+        <view class="village-quick-icon">TH</view>
+        <view class="village-quick-main">
+          <text class="village-quick-title">主世界信息</text>
+          <text class="village-quick-desc">英雄、装备、兵种、法术、成就</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 联赛报名入口（独立卡片） -->
     <view class="league-signup-card" wx:if="{{leagueSignupEntry}}" bindtap="goLeagueSignup">
       <view class="league-signup-icon-wrap">

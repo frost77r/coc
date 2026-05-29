@@ -112,5 +112,16 @@
         </view>
       </view>
     </view>
+
+    <!-- 退出部落组 -->
+    <view class="card danger-card">
+      <view class="danger-head">
+        <text class="danger-title">退出部落组</text>
+        <text class="danger-desc">
+          {{myRole === 'leader' ? '首领仅在部落组只剩自己时可以退出' : '退出后将无法查看该部落组数据和报名入口'}}
+        </text>
+      </view>
+      <button class="btn-danger" bindtap="onLeaveGroup" loading="{{leavingGroup}}">退出部落组</button>
+    </view>
   </block>
 </view>

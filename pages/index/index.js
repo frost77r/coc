@@ -495,6 +495,14 @@ Page({
     });
   },
 
+  goGroup() {
+    wx.navigateTo({ url: '/pages/group/index/index' });
+  },
+
+  goHomeworld() {
+    wx.navigateTo({ url: '/pages/homeworld/index/index' });
+  },
+
   // 折叠切换
   toggleCollapse(e) {
     const key = e.currentTarget.dataset.key;

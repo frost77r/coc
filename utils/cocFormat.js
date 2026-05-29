@@ -25,11 +25,58 @@ function formatWarResult(result) {
   return map[result] || result || '未知';
 }
 
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function parseCocTime(cocTime) {
+  if (!cocTime) return null;
+  const str = String(cocTime);
+  const match = str.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/);
+  if (!match) return null;
+
+  const [, y, mo, d, h, mi, s] = match;
+  return new Date(Date.UTC(
+    Number(y),
+    Number(mo) - 1,
+    Number(d),
+    Number(h),
+    Number(mi),
+    Number(s)
+  ));
+}
+
 function formatCocTime(cocTime) {
-  if (!cocTime) return '';
-  // Clash API 时间格式: 20260528T120000.000Z
-  const s = String(cocTime).replace(/(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2}).*/, '$1-$2-$3 $4:$5:$6');
-  return s;
+  const date = parseCocTime(cocTime);
+  if (!date) return '';
+
+  // 转北京时间 UTC+8
+  const bj = new Date(date.getTime() + 8 * 60 * 60 * 1000);
+
+  return `${bj.getUTCFullYear()}-${pad2(bj.getUTCMonth() + 1)}-${pad2(bj.getUTCDate())} ${pad2(bj.getUTCHours())}:${pad2(bj.getUTCMinutes())}:${pad2(bj.getUTCSeconds())}`;
+}
+
+function formatCocTimeShort(cocTime) {
+  const date = parseCocTime(cocTime);
+  if (!date) return '';
+
+  const bj = new Date(date.getTime() + 8 * 60 * 60 * 1000);
+
+  return `${pad2(bj.getUTCMonth() + 1)}-${pad2(bj.getUTCDate())} ${pad2(bj.getUTCHours())}:${pad2(bj.getUTCMinutes())}`;
+}
+
+function getCocTimeMs(cocTime) {
+  const date = parseCocTime(cocTime);
+  return date ? date.getTime() : 0;
+}
+
+function formatDuration(ms) {
+  const safe = Math.max(0, Number(ms) || 0);
+  const totalSeconds = Math.floor(safe / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
 }
 
 function getProgress(value, target) {
@@ -75,7 +122,11 @@ module.exports = {
   formatWarPreference,
   formatWarState,
   formatWarResult,
+  parseCocTime,
   formatCocTime,
+  formatCocTimeShort,
+  getCocTimeMs,
+  formatDuration,
   getProgress,
   isMaxed,
   groupByVillage,

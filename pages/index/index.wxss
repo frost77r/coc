@@ -1002,3 +1002,59 @@
   width: 34rpx !important;
   height: 34rpx !important;
 }
+
+/* 快捷入口卡片 */
+.village-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18rpx;
+  margin: 20rpx 24rpx 20rpx;
+}
+
+.village-quick-card {
+  min-height: 190rpx;
+  border-radius: 30rpx;
+  padding: 26rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 14rpx 34rpx rgba(30, 41, 59, 0.08);
+}
+
+.village-quick-card.group-card {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
+  color: #FFFFFF;
+}
+
+.village-quick-card.homeworld-card {
+  background: linear-gradient(135deg, #334155 0%, #6366F1 100%);
+  color: #FFFFFF;
+}
+
+.village-quick-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.village-quick-title {
+  display: block;
+  margin-top: 24rpx;
+  font-size: 31rpx;
+  font-weight: 900;
+}
+
+.village-quick-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.78);
+}

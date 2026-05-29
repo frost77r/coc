@@ -1,3 +1,13 @@
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function getNextMonthSeason() {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  return next.getFullYear() + '-' + pad2(next.getMonth() + 1);
+}
+
 function formatWarLeagueName(name) {
   const map = {
     'Unranked': '未定级',
@@ -134,14 +144,14 @@ Page({
           let title = '';
           if (currentEvent) {
             title = currentEvent.title || '';
-          } else if (canManage && manageableClans.length > 0) {
-            const now = new Date();
-            const month = now.getMonth() + 1;
-            title = (manageableClans[0].clanName || '部落') + month + '月联赛';
           }
 
+          // 新建联赛默认使用下一个月
+          const nextMonthSeason = getNextMonthSeason();
+          const finalSeason = currentEvent ? (currentEvent.season || season) : nextMonthSeason;
+
           this.setData({
-            season,
+            season: finalSeason,
             canManage,
             manageableClans,
             currentEvent,
@@ -163,9 +173,8 @@ Page({
             if (currentEvent && currentEvent.signupDeadline) {
               const d = new Date(currentEvent.signupDeadline);
               if (!isNaN(d.getTime())) {
-                const pad = n => String(n).padStart(2, '0');
-                const dateStr = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-                const timeStr = pad(d.getHours()) + ':' + pad(d.getMinutes());
+                const dateStr = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+                const timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
                 this.setData({
                   signupDeadlineDate: dateStr,
                   signupDeadlineTime: timeStr,
@@ -174,9 +183,9 @@ Page({
               }
             }
             this.updateSubmitState();
-            // 没有当前事件时，获取建议月份
-            if (!currentEvent && canManage) {
-              this.loadSuggestedSeason();
+            // 新建联赛时更新默认标题
+            if (!currentEvent) {
+              this.updateDefaultTitle();
             }
           });
         } else {

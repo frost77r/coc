@@ -74,3 +74,10 @@
 .clan-type.branch { background: #F3F4F6; color: #6B7280; }
 
 .empty-hint { text-align: center; padding: 32rpx 0; color: #8A94A6; font-size: 26rpx; }
+
+.danger-card { border: 2rpx solid rgba(239, 68, 68, 0.12); background: #FFF7F7; }
+.danger-head { margin-bottom: 20rpx; }
+.danger-title { display: block; font-size: 30rpx; font-weight: 900; color: #EF4444; }
+.danger-desc { display: block; margin-top: 8rpx; font-size: 24rpx; line-height: 1.5; color: #9CA3AF; }
+.btn-danger { height: 82rpx; line-height: 82rpx; padding: 0; border-radius: 18rpx; background: #EF4444; color: #FFFFFF; font-size: 28rpx; font-weight: 900; border: none; }
+.btn-danger::after { border: none; }
