@@ -131,8 +131,11 @@
       </view>
     </view>
 
-    <!-- ===== 建筑大师基地卡片 ===== -->
-    <view class="card" wx:if="{{playerProcessed.builderHallLevel}}">
+    <!--
+      建筑大师基地卡片已移动到：更多 -> 建筑大师基地
+      村庄页不再直接展示建筑大师基地信息。
+    -->
+    <view wx:if="{{false}}" class="card">
       <text class="card-title">建筑大师基地</text>
       <view class="stat-grid">
         <view class="stat-grid-item">

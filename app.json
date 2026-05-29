@@ -23,6 +23,7 @@
     "pages/group/edit/edit",
     "pages/group/members/members",
     "pages/group/clans/clans",
+    "pages/builder/index/index",
     "pages/me/index/index",
     "pages/signup/signup",
     "pages/admin/admin"

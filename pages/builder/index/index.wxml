@@ -1,0 +1,100 @@
+<view class="page">
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载建筑大师基地...</text>
+  </view>
+
+  <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-title">读取失败</text>
+    <text class="empty-desc">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重新读取</button>
+  </view>
+
+  <view wx:elif="{{!builderData || !builderData.builderHallLevel}}" class="empty-state">
+    <text class="empty-title">暂无建筑大师基地数据</text>
+    <text class="empty-desc">当前账号暂未返回建筑大师基地信息</text>
+  </view>
+
+  <block wx:else>
+    <view class="builder-hero-card">
+      <view>
+        <text class="builder-title">建筑大师基地</text>
+        <text class="builder-subtitle">{{player.name}} · {{player.tag}}</text>
+      </view>
+      <view class="builder-bh">BH{{builderData.builderHallLevel}}</view>
+    </view>
+
+    <view class="card">
+      <text class="card-title">基础数据</text>
+      <view class="stat-grid">
+        <view class="stat-item">
+          <text class="stat-value">BH{{builderData.builderHallLevel}}</text>
+          <text class="stat-label">大本营</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{builderData.builderBaseTrophies}}</text>
+          <text class="stat-label">当前奖杯</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{builderData.bestBuilderBaseTrophies}}</text>
+          <text class="stat-label">历史最高</text>
+        </view>
+      </view>
+      <view class="info-row" wx:if="{{builderData.builderBaseLeagueName}}">
+        <text class="info-label">联赛段位</text>
+        <text class="info-value">{{builderData.builderBaseLeagueName}}</text>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{builderData.heroes.length > 0}}">
+      <text class="card-title">英雄</text>
+      <view class="level-list">
+        <view class="level-row" wx:for="{{builderData.heroes}}" wx:key="name">
+          <view class="level-left">
+            <text class="level-name">{{item.nameText}}</text>
+          </view>
+          <view class="level-right">
+            <text class="level-value {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
+            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
+            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{builderData.troops.length > 0}}">
+      <text class="card-title">兵种</text>
+      <view class="level-list">
+        <view class="level-row" wx:for="{{builderData.troops}}" wx:key="name">
+          <view class="level-left">
+            <text class="level-name">{{item.nameText}}</text>
+          </view>
+          <view class="level-right">
+            <text class="level-value {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
+            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
+            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{builderData.achievements.length > 0}}">
+      <text class="card-title">成就</text>
+      <view class="achievement-list">
+        <view class="achievement-item" wx:for="{{builderData.achievements}}" wx:key="name">
+          <view class="achievement-left">
+            <text class="achievement-name">{{item.nameText}}</text>
+            <text class="achievement-info" wx:if="{{item.info}}">{{item.info}}</text>
+            <view class="achievement-progress-wrap" wx:if="{{item.target}}">
+              <view class="achievement-progress-bar">
+                <view class="achievement-progress-fill" style="width: {{item.progress}}%"></view>
+              </view>
+              <text class="achievement-progress-text">{{item.value || 0}}/{{item.target}}</text>
+            </view>
+          </view>
+          <text class="achievement-stars">{{item.starsText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>
