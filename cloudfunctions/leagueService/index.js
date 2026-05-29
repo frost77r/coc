@@ -578,40 +578,73 @@ async function getLeagueSetupStatus(event, openid) {
   let season = event.season || getCurrentSeason();
   const { groupId } = event;
 
-  // 新逻辑：获取用户的部落组列表
-  const groupIds = await getUserGroupIds(openid);
   let myGroups = [];
   let currentGroup = null;
   let myGroupRole = '';
   let canManage = false;
+  let manageableClans = [];
 
-  if (groupIds.length > 0) {
-    try {
-      const groupRes = await db.collection(GROUPS_COL).where({
-        _id: _.in(groupIds),
-        status: 'active'
-      }).get();
-      myGroups = (groupRes.data || []).map(g => ({ groupId: g._id, name: g.name }));
-    } catch (e) {
-      console.warn('查询部落组列表失败:', e.message);
+  if (groupId) {
+    // 新逻辑：groupId 必须校验成员身份
+    const member = await getGroupMember(groupId, openid);
+    if (!member) {
+      return { ok: false, message: '你不是该部落组成员' };
     }
 
-    // 确定当前部落组
-    const targetGroupId = groupId || (myGroups.length === 1 ? myGroups[0].groupId : '');
-    if (targetGroupId) {
-      currentGroup = myGroups.find(g => g.groupId === targetGroupId) || null;
-      const member = await getGroupMember(targetGroupId, openid);
-      if (member) {
-        myGroupRole = member.role;
-        canManage = member.role === 'leader' || member.role === 'deputy';
+    myGroupRole = member.role;
+    canManage = member.role === 'leader' || member.role === 'deputy';
+
+    // 获取部落组信息
+    try {
+      const groupDoc = await db.collection(GROUPS_COL).doc(groupId).get();
+      if (!groupDoc.data || groupDoc.data.status !== 'active') {
+        return { ok: false, message: '部落组不存在或已停用' };
+      }
+      currentGroup = { groupId, name: groupDoc.data.name || '' };
+    } catch (e) {
+      return { ok: false, message: '部落组不存在' };
+    }
+
+    // 获取用户所有部落组列表
+    const groupIds = await getUserGroupIds(openid);
+    if (groupIds.length > 0) {
+      try {
+        const groupRes = await db.collection(GROUPS_COL).where({
+          _id: _.in(groupIds), status: 'active'
+        }).get();
+        myGroups = (groupRes.data || []).map(g => ({ groupId: g._id, name: g.name }));
+      } catch (e) {}
+    }
+  } else {
+    // 旧逻辑兼容：获取用户的部落组列表
+    const groupIds = await getUserGroupIds(openid);
+
+    if (groupIds.length > 0) {
+      try {
+        const groupRes = await db.collection(GROUPS_COL).where({
+          _id: _.in(groupIds), status: 'active'
+        }).get();
+        myGroups = (groupRes.data || []).map(g => ({ groupId: g._id, name: g.name }));
+      } catch (e) {}
+
+      const targetGroupId = myGroups.length === 1 ? myGroups[0].groupId : '';
+      if (targetGroupId) {
+        currentGroup = myGroups.find(g => g.groupId === targetGroupId) || null;
+        const member = await getGroupMember(targetGroupId, openid);
+        if (member) {
+          myGroupRole = member.role;
+          canManage = member.role === 'leader' || member.role === 'deputy';
+        }
       }
     }
-  }
 
-  // 旧逻辑兼容：如果没有部落组，用旧权限
-  const manageableClans = canManage ? [] : await getManageableClans(openid);
-  if (!canManage && manageableClans.length > 0) {
-    canManage = true;
+    // 旧逻辑兼容：如果没有部落组，用旧权限
+    if (!canManage) {
+      manageableClans = await getManageableClans(openid);
+      if (manageableClans.length > 0) {
+        canManage = true;
+      }
+    }
   }
 
   // 查找当前部落组下的 open monthly_cwl
@@ -636,12 +669,13 @@ async function getLeagueSetupStatus(event, openid) {
       console.warn('查询部落组 open 联赛失败:', e.message);
     }
   } else {
-    // 旧逻辑兼容：查用户创建的或管理部落相关的
+    // 旧逻辑兼容：只查有 groupId 的事件，避免旧无 groupId 数据干扰
     try {
       const ownRes = await db.collection(EVENTS_COL).where({
         _openid: openid,
         type: 'monthly_cwl',
-        status: 'open'
+        status: 'open',
+        groupId: _.exists(true)
       }).limit(20).get();
       const events = ownRes.data || [];
       events.sort((a, b) => {
@@ -678,7 +712,6 @@ async function getLeagueSetupStatus(event, openid) {
     manageableClans,
     currentEvent,
     noteTemplates,
-    // 新增：部落组信息
     myGroups,
     currentGroup,
     myGroupRole
@@ -774,6 +807,10 @@ async function openMonthlyLeague(event, openid) {
     if (eventId) {
       const doc = await db.collection(EVENTS_COL).doc(eventId).get();
       if (doc.data && doc.data.status === 'open') {
+        // 校验 eventId 对应的 groupId 是否匹配
+        if (resolvedGroupId && doc.data.groupId && doc.data.groupId !== resolvedGroupId) {
+          return { ok: false, message: '联赛不属于当前部落组' };
+        }
         existingEvent = doc.data;
       }
     } else if (resolvedGroupId) {
@@ -787,10 +824,12 @@ async function openMonthlyLeague(event, openid) {
         existingEvent = existing.data[0];
       }
     } else {
+      // 旧逻辑兼容：只查有 groupId 的事件
       const existing = await db.collection(EVENTS_COL).where({
         _openid: openid,
         type: 'monthly_cwl',
-        status: 'open'
+        status: 'open',
+        groupId: _.exists(true)
       }).limit(1).get();
       if (existing.data && existing.data.length > 0) {
         existingEvent = existing.data[0];
@@ -973,6 +1012,8 @@ async function deleteNoteTemplate(event, openid) {
 
 async function verifyJoinAccess(event) {
   const { joinToken, joinCode, eventId } = event;
+  const wxContext = cloud.getWXContext();
+  const openid = wxContext.OPENID;
 
   let evt = null;
 
@@ -1023,6 +1064,14 @@ async function verifyJoinAccess(event) {
     const deadline = new Date(evt.signupDeadline);
     if (!isNaN(deadline.getTime()) && new Date() > deadline) {
       return { ok: false, message: '报名已截止' };
+    }
+  }
+
+  // 校验 groupId 成员身份
+  if (evt.groupId && openid) {
+    const member = await getGroupMember(evt.groupId, openid);
+    if (!member) {
+      return { ok: false, message: '你不是该部落组成员，无法报名' };
     }
   }
 
@@ -1122,7 +1171,8 @@ async function getSignupEntryForPlayer(event) {
         type: 'monthly_cwl',
         groupId: _.in(userGroupIds)
       }).limit(20).get();
-      const events = (res.data || []).filter(e => !e.groupId || userGroupIds.includes(e.groupId));
+      // 只保留有 groupId 且匹配的事件，过滤掉旧无 groupId 数据
+      const events = (res.data || []).filter(e => e.groupId && userGroupIds.includes(e.groupId));
       events.sort((a, b) => {
         const at = new Date(a.updatedAt || a.createdAt || 0).getTime();
         const bt = new Date(b.updatedAt || b.createdAt || 0).getTime();
