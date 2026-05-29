@@ -1,0 +1,87 @@
+/* 当前部落战 */
+.page { padding: 0 0 40rpx; min-height: 100vh; box-sizing: border-box; }
+
+/* 加载/错误 */
+.loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; }
+.loading-spinner { width: 64rpx; height: 64rpx; border: 6rpx solid #E8EAF2; border-top-color: #5B5FEF; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 24rpx; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 28rpx; color: #6B7280; }
+.error-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; padding: 0 48rpx; }
+.error-text { font-size: 28rpx; color: #6B7280; text-align: center; margin-bottom: 24rpx; }
+.btn-retry { background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: #FFFFFF; font-size: 26rpx; padding: 14rpx 40rpx; border-radius: 12rpx; border: none; }
+.btn-retry::after { border: none; }
+
+/* 对战头部 */
+.war-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 28rpx;
+}
+.war-state-badge {
+  font-size: 22rpx;
+  font-weight: 700;
+  padding: 6rpx 18rpx;
+  border-radius: 8rpx;
+}
+.war-state-badge.state-preparation { background: #FEE2E2; color: #DC2626; }
+.war-state-badge.state-inWar { background: #D1FAE5; color: #059669; }
+.war-state-badge.state-warEnded { background: #E8EAF2; color: #6B7280; }
+.war-timer { font-size: 24rpx; color: #5B5FEF; font-weight: 600; }
+
+/* 比分条 */
+.score-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 24rpx 16rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+  border: 1rpx solid #E8EAF2;
+  box-shadow: 0 4rpx 16rpx rgba(20,24,40,0.05);
+}
+.score-side { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.score-side.our { align-items: flex-start; }
+.score-side.enemy { align-items: flex-end; }
+.score-stars { font-size: 48rpx; font-weight: 900; color: #F59E0B; }
+.score-clan { font-size: 22rpx; color: #6B7280; margin-top: 4rpx; max-width: 200rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-vs { font-size: 32rpx; font-weight: 900; color: #E8EAF2; margin: 0 16rpx; }
+
+/* 数据对比 */
+.compare-bar {
+  display: flex;
+  margin: 0 24rpx 24rpx;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  border: 1rpx solid #E8EAF2;
+  overflow: hidden;
+}
+.compare-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 20rpx 12rpx; }
+.compare-item.our { background: #EEF0FF; }
+.compare-item.enemy { background: #FEE2E2; }
+.compare-item.center { background: #F7F8FC; }
+.compare-value { font-size: 32rpx; font-weight: 900; color: #1F2430; }
+.compare-label { font-size: 18rpx; color: #8A94A6; margin-top: 4rpx; }
+
+/* 成员列表 */
+.section { margin: 0 24rpx 24rpx; }
+.section-title { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; margin-bottom: 12rpx; padding-left: 4rpx; }
+
+.member-row {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 16rpx;
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #F0F2F7;
+  font-size: 24rpx;
+}
+.member-row:first-child { border-radius: 12rpx 12rpx 0 0; }
+.member-row:last-child { border-radius: 0 0 12rpx 12rpx; border-bottom: none; }
+.member-row.header { background: #F7F8FC; font-size: 20rpx; color: #8A94A6; font-weight: 700; }
+
+.col-pos { width: 50rpx; text-align: center; color: #8A94A6; font-weight: 700; }
+.col-name { flex: 1; font-weight: 600; color: #1F2430; }
+.col-th { width: 80rpx; text-align: center; color: #6B7280; }
+.col-attack { width: 80rpx; text-align: center; color: #5B5FEF; font-weight: 600; }
+.col-star { width: 80rpx; text-align: center; color: #F59E0B; font-weight: 700; }

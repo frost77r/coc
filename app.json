@@ -36,7 +36,8 @@
     "pages/goldpass/index/index",
     "pages/search/index/index",
     "pages/debug/index/index",
-    "pages/capital/index/index"
+    "pages/capital/index/index",
+    "pages/currentwar/index/index"
   ],
   "window": {
     "navigationBarTitleText": "",

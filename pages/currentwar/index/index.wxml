@@ -1,0 +1,96 @@
+<view class="page">
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载部落战数据...</text>
+  </view>
+
+  <!-- 错误 -->
+  <view class="error-wrap" wx:elif="{{error}}">
+    <text class="error-text">{{error}}</text>
+    <button class="btn-retry" bindtap="onRetry">重新加载</button>
+  </view>
+
+  <!-- 战况 -->
+  <block wx:elif="{{war}}">
+    <!-- 对战头部 -->
+    <view class="war-header">
+      <view class="war-state-badge state-{{war.state}}">{{war.stateText}}</view>
+      <view class="war-timer" wx:if="{{remainingTime}}">⏱ {{remainingTime}}</view>
+    </view>
+
+    <!-- 比分条 -->
+    <view class="score-bar">
+      <view class="score-side our">
+        <text class="score-stars">{{war.ourStars}}</text>
+        <text class="score-clan">{{war.ourSide.name}}</text>
+      </view>
+      <view class="score-vs">VS</view>
+      <view class="score-side enemy">
+        <text class="score-clan">{{war.enemySide.name}}</text>
+        <text class="score-stars">{{war.enemyStars}}</text>
+      </view>
+    </view>
+
+    <!-- 数据对比 -->
+    <view class="compare-bar">
+      <view class="compare-item our">
+        <text class="compare-value">{{war.ourDestruction}}%</text>
+        <text class="compare-label">摧毁率</text>
+      </view>
+      <view class="compare-item center">
+        <text class="compare-value">{{war.ourAttacks}}/{{war.teamSize * (war.attacksPerMember || 2)}}</text>
+        <text class="compare-label">进攻次数</text>
+      </view>
+      <view class="compare-item enemy">
+        <text class="compare-value">{{war.enemyDestruction}}%</text>
+        <text class="compare-label">摧毁率</text>
+      </view>
+    </view>
+
+    <!-- 我方成员 -->
+    <view class="section">
+      <text class="section-title">我方成员</text>
+      <view class="member-row header">
+        <text class="col-pos">#</text>
+        <text class="col-name">玩家</text>
+        <text class="col-th">TH</text>
+        <text class="col-attack">进攻</text>
+        <text class="col-star">⭐</text>
+      </view>
+      <view class="member-row" wx:for="{{war.ourSide.members}}" wx:key="tag">
+        <text class="col-pos">{{item.mapPosition}}</text>
+        <view class="col-name">
+          <text>{{item.name}}</text>
+        </view>
+        <text class="col-th">TH{{item.townHallLevel}}</text>
+        <text class="col-attack">{{item.attackCount}}</text>
+        <text class="col-star">{{item.starsEarned}}</text>
+      </view>
+    </view>
+
+    <!-- 敌方成员 -->
+    <view class="section">
+      <text class="section-title">敌方成员</text>
+      <view class="member-row header">
+        <text class="col-pos">#</text>
+        <text class="col-name">玩家</text>
+        <text class="col-th">TH</text>
+        <text class="col-attack">进攻</text>
+        <text class="col-star">⭐</text>
+      </view>
+      <view class="member-row" wx:for="{{war.enemySide.members}}" wx:key="tag">
+        <text class="col-pos">{{item.mapPosition}}</text>
+        <view class="col-name">
+          <text>{{item.name}}</text>
+        </view>
+        <text class="col-th">TH{{item.townHallLevel}}</text>
+        <text class="col-attack">{{item.attackCount}}</text>
+        <text class="col-star">{{item.starsEarned}}</text>
+      </view>
+    </view>
+
+  </block>
+
+</view>
