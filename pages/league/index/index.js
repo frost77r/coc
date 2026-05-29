@@ -2,6 +2,13 @@ Page({
   data: {
     groups: [
       {
+        title: '部落联赛',
+        items: [
+          { key: 'roster', name: '分配人员', desc: '按联赛种类分配部落成员', iconText: '分', badge: '', status: '', url: '/pages/league/roster/roster', disabled: false },
+          { key: 'stats', name: 'CWL战绩', desc: '联赛战绩统计和详情', iconText: '战', badge: '', status: '', url: '/pages/league/stats/stats', disabled: false }
+        ]
+      },
+      {
         title: '数据工具',
         items: [
           { key: 'builder', name: '建筑大师基地', desc: '查看奖杯、英雄、兵种和成就', iconText: 'BH', badge: '', status: '', url: '/pages/builder/index/index', disabled: false },
