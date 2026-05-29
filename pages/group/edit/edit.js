@@ -125,8 +125,16 @@ Page({
       data,
       success: (res) => {
         if (res.result && res.result.ok) {
+          const newGroupId = res.result.groupId || res.result.id;
+          if (newGroupId) {
+            wx.setStorageSync('currentGroupId', newGroupId);
+          }
           wx.showToast({ title: '创建成功', icon: 'success' });
-          setTimeout(() => wx.navigateBack(), 600);
+          if (newGroupId) {
+            setTimeout(() => wx.redirectTo({ url: '/pages/group/detail/detail?groupId=' + newGroupId }), 600);
+          } else {
+            setTimeout(() => wx.navigateBack(), 600);
+          }
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '创建失败', icon: 'none' });
         }

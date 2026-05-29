@@ -703,11 +703,62 @@
   border: 2rpx solid transparent;
   font-size: 26rpx;
   color: #6B7280;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .group-select-item.active {
   border-color: #6366F1;
   background: #F1F3FF;
+  color: #6366F1;
+  font-weight: 700;
+}
+
+.group-select-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.group-select-role {
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-left: 12rpx;
+}
+
+.group-select-arrow {
+  font-size: 28rpx;
+  color: #CBD5E1;
+  margin-left: 12rpx;
+}
+
+/* 当前部落组卡片 */
+.current-group-card {
+  margin-bottom: 20rpx;
+  padding: 20rpx 28rpx;
+}
+
+.current-group-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.current-group-label {
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.current-group-name {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #1F2937;
+  flex: 1;
+}
+
+.switch-group-link {
+  font-size: 26rpx;
   color: #6366F1;
   font-weight: 700;
 }

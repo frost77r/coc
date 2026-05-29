@@ -52,6 +52,10 @@ Page({
     myGroupRole: '',
     groupId: '',
 
+    // 部落组选择
+    groupSelectVisible: false,
+    availableGroups: [],
+
     // 报名码（旧逻辑保留，页面隐藏）
     joinCode: '',
     joinToken: '',
@@ -59,12 +63,10 @@ Page({
     // 表单
     title: '',
     description: '',
-    // 旧逻辑：首领先选择联赛部落，当前隐藏不用
     clansForDisplay: [],
     selectedClanTags: [],
     canSubmit: false,
 
-    // 旧逻辑：手动添加联赛部落，当前隐藏不用
     manualClanTag: '',
     manualClanLoading: false,
 
@@ -83,27 +85,94 @@ Page({
     submitText: '开启联赛',
     submitHintText: '请填写联赛名称、选择部落并设置截止时间',
 
-    // 标题是否被用户手动修改过
     titleTouched: false,
-
-    // 错误状态
     setupError: ''
   },
 
   onLoad(options) {
-    if (!options || !options.groupId) {
-      this.setData({
-        loading: false,
-        canManage: false,
-        setupError: '缺少部落组信息，请从部落组详情页进入'
+    const groupId = options && options.groupId ? options.groupId : '';
+    if (groupId) {
+      wx.setStorageSync('currentGroupId', groupId);
+      this.setData({ groupId }, () => this.loadSetupStatus());
+      return;
+    }
+    this.resolveCurrentGroup();
+  },
+
+  // ========== 部落组自动解析 ==========
+
+  resolveCurrentGroup() {
+    this.setData({ loading: true, setupError: '' });
+
+    const cachedGroupId = wx.getStorageSync('currentGroupId');
+    if (cachedGroupId) {
+      this.setData({ groupId: cachedGroupId }, () => {
+        this.loadSetupStatus({ fallbackOnInvalidGroup: true });
       });
       return;
     }
-    this.setData({ groupId: options.groupId });
-    this.loadSetupStatus();
+
+    this.loadMyGroupsForSelect();
   },
 
-  loadSetupStatus() {
+  loadMyGroupsForSelect() {
+    wx.cloud.callFunction({
+      name: 'groupService',
+      data: { action: 'listMyGroups' },
+      success: (res) => {
+        const result = res.result || {};
+        if (!result.ok) {
+          this.showNoGroupError(result.message || '读取部落组失败');
+          return;
+        }
+
+        const groups = result.groups || [];
+        if (groups.length === 0) {
+          this.showNoGroupError('你还没有加入部落组，请先创建或加入部落组');
+          return;
+        }
+
+        if (groups.length === 1) {
+          const gid = groups[0].groupId || groups[0]._id;
+          wx.setStorageSync('currentGroupId', gid);
+          this.setData({ groupId: gid, availableGroups: groups, groupSelectVisible: false }, () => this.loadSetupStatus());
+          return;
+        }
+
+        // 多个部落组：让用户选择
+        this.setData({ loading: false, availableGroups: groups, groupSelectVisible: true, setupError: '' });
+      },
+      fail: () => {
+        this.showNoGroupError('读取部落组失败，请稍后重试');
+      }
+    });
+  },
+
+  showNoGroupError(message) {
+    this.setData({
+      loading: false, canManage: false, currentEvent: null,
+      title: '', description: '', signupDeadline: '',
+      signupDeadlineDate: '', signupDeadlineTime: '',
+      noteTemplates: [], setupError: message
+    });
+  },
+
+  selectAvailableGroup(e) {
+    const groupId = e.currentTarget.dataset.id;
+    if (!groupId) return;
+    wx.setStorageSync('currentGroupId', groupId);
+    this.setData({ groupId, groupSelectVisible: false, setupError: '' }, () => this.loadSetupStatus());
+  },
+
+  changeCurrentGroup() {
+    wx.removeStorageSync('currentGroupId');
+    this.setData({ groupId: '', currentGroup: null, currentEvent: null }, () => this.loadMyGroupsForSelect());
+  },
+
+  // ========== 加载联赛设置 ==========
+
+  loadSetupStatus(options) {
+    const opts = options || {};
     this.setData({ loading: true });
     const data = { action: 'getLeagueSetupStatus' };
     if (this.data.groupId) data.groupId = this.data.groupId;
@@ -165,18 +234,17 @@ Page({
           });
         } else {
           const msg = (res.result && res.result.message) || '加载失败';
-          this.setData({
-            loading: false,
-            canManage: false,
-            currentEvent: null,
-            title: '',
-            description: '',
-            signupDeadline: '',
-            signupDeadlineDate: '',
-            signupDeadlineTime: '',
-            noteTemplates: [],
-            setupError: msg
-          });
+          // 缓存 groupId 失效时回退到重新选择
+          if (opts.fallbackOnInvalidGroup && (
+            msg.includes('不是该部落组成员') ||
+            msg.includes('不存在') ||
+            msg.includes('停用')
+          )) {
+            wx.removeStorageSync('currentGroupId');
+            this.setData({ groupId: '' }, () => this.loadMyGroupsForSelect());
+            return;
+          }
+          this.showNoGroupError(msg);
         }
       },
       fail: () => {
@@ -223,6 +291,7 @@ Page({
   // 部落组选择
   selectGroup(e) {
     const groupId = e.currentTarget.dataset.id;
+    wx.setStorageSync('currentGroupId', groupId);
     this.setData({ groupId });
     this.loadSetupStatus();
   },

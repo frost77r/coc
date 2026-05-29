@@ -14,6 +14,8 @@ Page({
   onLoad(options) {
     if (options.groupId) {
       this.setData({ groupId: options.groupId });
+      // 进入部落组详情时设为当前部落组
+      wx.setStorageSync('currentGroupId', options.groupId);
     }
   },
 
@@ -152,6 +154,11 @@ Page({
           return;
         }
         wx.showToast({ title: result.groupDisabled ? '已退出并停用' : '已退出', icon: 'success' });
+        // 清除当前部落组缓存
+        const cachedGroupId = wx.getStorageSync('currentGroupId');
+        if (cachedGroupId === this.data.groupId) {
+          wx.removeStorageSync('currentGroupId');
+        }
         setTimeout(() => {
           wx.redirectTo({ url: '/pages/group/index/index' });
         }, 500);

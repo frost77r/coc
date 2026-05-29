@@ -1,10 +1,34 @@
 <view class="page">
 
+  <!-- 多部落组选择 -->
+  <view class="empty-state" wx:if="{{groupSelectVisible}}">
+    <view class="empty-icon">📋</view>
+    <text class="empty-title">选择部落组</text>
+    <text class="empty-desc">请选择要管理联赛报名的部落组</text>
+
+    <view class="group-select-list" style="width: 100%; margin-top: 32rpx;">
+      <view
+        class="group-select-item"
+        wx:for="{{availableGroups}}"
+        wx:key="groupId"
+        bindtap="selectAvailableGroup"
+        data-id="{{item.groupId || item._id}}"
+      >
+        <view>
+          <text class="group-select-name">{{item.name}}</text>
+          <text class="group-select-role">{{item.myRole === 'leader' ? '首领' : item.myRole === 'deputy' ? '副手' : '成员'}}</text>
+        </view>
+        <text class="group-select-arrow">›</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 错误状态 -->
-  <view class="empty-state" wx:if="{{setupError}}">
+  <view class="empty-state" wx:elif="{{setupError}}">
     <view class="empty-icon">⚠️</view>
     <text class="empty-title">{{setupError}}</text>
-    <button class="btn-primary" bindtap="goBack">返回</button>
+    <button class="btn-primary" wx:if="{{setupError.includes('部落组')}}" bindtap="goToGroupList">创建部落组</button>
+    <button class="btn-primary" wx:else bindtap="goBack">返回</button>
   </view>
 
   <!-- 加载中 -->
@@ -26,8 +50,17 @@
   <!-- 表单 -->
   <block wx:elif="{{canManage}}">
 
-    <!-- 部落组选择（多个部落组时显示） -->
-    <view class="card group-select-card" wx:if="{{myGroups.length > 1}}">
+    <!-- 当前部落组显示 + 切换 -->
+    <view class="card current-group-card" wx:if="{{currentGroup}}">
+      <view class="current-group-row">
+        <text class="current-group-label">当前部落组</text>
+        <text class="current-group-name">{{currentGroup.name}}</text>
+        <text class="switch-group-link" wx:if="{{myGroups.length > 1}}" bindtap="changeCurrentGroup">切换</text>
+      </view>
+    </view>
+
+    <!-- 部落组选择（多个部落组时显示，已在顶部选择过则隐藏） -->
+    <view class="card group-select-card" wx:if="{{myGroups.length > 1 && !currentGroup}}">
       <text class="card-title">选择部落组</text>
       <view class="group-select-list">
         <view class="group-select-item {{currentGroup && currentGroup.groupId === item.groupId ? 'active' : ''}}"
