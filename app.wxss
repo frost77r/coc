@@ -4,12 +4,11 @@
    所有页面共享此基础
    ======================================== */
 
-/* ===== 页面基础 ===== */
-
+/* ===== 设计变量 ===== */
 page {
-  background-color: #F7F8FC;
-  color: #1F2430;
+  background-color: #F5F6FA;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: #1F2430;
   font-size: 28rpx;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
