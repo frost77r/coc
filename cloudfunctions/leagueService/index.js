@@ -37,6 +37,7 @@ exports.main = async (event, context) => {
       case 'listMyManagedEvents': return await listMyManagedEvents(openid);
       case 'listEventSignups': return await listEventSignups(event, openid);
       case 'reviewSignup': return await reviewSignup(event, openid);
+      case 'assignClan': return await assignClan(event, openid);
       // 新 action：月度联赛
       case 'getLeagueSetupStatus': return await getLeagueSetupStatus(event, openid);
       case 'openMonthlyLeague': return await openMonthlyLeague(event, openid);
@@ -350,6 +351,41 @@ async function reviewSignup(event, openid) {
   if (assignedMode !== undefined) {
     updateData.assignedMode = assignedMode;
   }
+
+  await db.collection(SIGNUPS_COL).doc(signupId).update({ data: updateData });
+  return { ok: true };
+}
+
+// ========== assignClan ==========
+
+async function assignClan(event, openid) {
+  const { signupId, assignedClanTag, assignedClanName, assignedGroup } = event;
+
+  if (!signupId) return { ok: false, message: '缺少报名记录 ID' };
+
+  // 获取报名记录
+  const signupDoc = await db.collection(SIGNUPS_COL).doc(signupId).get();
+  if (!signupDoc.data) {
+    return { ok: false, message: '报名记录不存在' };
+  }
+
+  const signup = signupDoc.data;
+
+  // 校验赛事 owner
+  if (!signup.eventId) {
+    return { ok: false, message: '该报名记录不属于任何赛事' };
+  }
+
+  const eventCheck = await getEventAndCheckOwner(signup.eventId, openid);
+  if (!eventCheck.ok) return eventCheck;
+
+  // 更新分配信息
+  const updateData = {
+    assignedClanTag: assignedClanTag || '',
+    assignedClanName: assignedClanName || '',
+    assignedGroup: assignedGroup || '',
+    updatedAt: db.serverDate()
+  };
 
   await db.collection(SIGNUPS_COL).doc(signupId).update({ data: updateData });
   return { ok: true };

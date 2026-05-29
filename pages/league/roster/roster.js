@@ -204,7 +204,7 @@ Page({
     wx.cloud.callFunction({
       name: 'leagueService',
       data: {
-        action: 'reviewSignup',
+        action: 'assignClan',
         signupId,
         assignedClanTag: clanTag,
         assignedClanName: clanName
