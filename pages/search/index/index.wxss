@@ -1,0 +1,358 @@
+/* 部落搜索页面 */
+
+.page {
+  padding: 0 0 40rpx;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* ===== 搜索栏 ===== */
+
+.search-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 32rpx;
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #E8EAF2;
+}
+
+.search-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  height: 80rpx;
+  background: #F7F8FC;
+  border-radius: 16rpx;
+  padding: 0 20rpx;
+  gap: 12rpx;
+}
+
+.search-icon {
+  font-size: 28rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 80rpx;
+  font-size: 28rpx;
+  color: #1F2430;
+}
+
+.search-clear {
+  width: 44rpx;
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #E8EAF2;
+  border-radius: 50%;
+}
+
+.search-clear text {
+  font-size: 20rpx;
+  color: #6B7280;
+}
+
+.filter-toggle {
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F7F8FC;
+  border-radius: 16rpx;
+  position: relative;
+}
+
+.filter-toggle:active {
+  background: #E8EAF2;
+}
+
+.filter-icon {
+  font-size: 32rpx;
+}
+
+.filter-badge {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  width: 12rpx;
+  height: 12rpx;
+  background: #EF4444;
+  border-radius: 50%;
+}
+
+/* ===== 筛选面板 ===== */
+
+.filter-panel {
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #E8EAF2;
+  padding: 24rpx 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
+}
+
+.filter-section {
+  margin-bottom: 20rpx;
+}
+
+.filter-label {
+  font-size: 24rpx;
+  color: #6B7280;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.filter-chip {
+  padding: 10rpx 20rpx;
+  background: #F7F8FC;
+  border-radius: 10rpx;
+  font-size: 24rpx;
+  color: #6B7280;
+  border: 1rpx solid #E8EAF2;
+}
+
+.filter-chip.active {
+  background: #F0F0FF;
+  color: #5B5FEF;
+  border-color: #5B5FEF;
+  font-weight: 700;
+}
+
+.filter-input {
+  height: 72rpx;
+  background: #F7F8FC;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 26rpx;
+  color: #1F2430;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.filter-reset {
+  flex: 1;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F7F8FC;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #6B7280;
+}
+
+.filter-confirm {
+  flex: 1;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #5B5FEF;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* ===== 搜索结果 ===== */
+
+.search-results {
+  padding: 16rpx 32rpx;
+}
+
+/* 搜索提示 */
+.search-hint-icon {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+/* 部落列表 */
+.clan-list {
+  padding-top: 8rpx;
+}
+
+.clan-item {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(20, 24, 40, 0.04);
+}
+
+.clan-item:active {
+  background: #FAFBFF;
+}
+
+/* 徽章 */
+.clan-badge {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 18rpx;
+  overflow: hidden;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+  background: #F0F2F7;
+}
+
+.badge-img {
+  width: 100%;
+  height: 100%;
+}
+
+.badge-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #5B5FEF 0, #7C5CFF 100%);
+  color: #FFFFFF;
+  font-size: 36rpx;
+  font-weight: 900;
+}
+
+/* 信息 */
+.clan-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.clan-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2430;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clan-tag {
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-top: 4rpx;
+  display: block;
+}
+
+.clan-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 8rpx;
+}
+
+.clan-tag-chip {
+  font-size: 20rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+}
+
+.clan-tag-chip.level {
+  color: #5B5FEF;
+  background: #F0F0FF;
+}
+
+.clan-tag-chip.members {
+  color: #059669;
+  background: #ECFDF5;
+}
+
+.clan-tag-chip.type {
+  color: #7C3AED;
+  background: #F5F3FF;
+}
+
+.clan-tag-chip.war {
+  color: #D97706;
+  background: #FFFBEB;
+}
+
+/* 统计 */
+.clan-stats {
+  display: flex;
+  gap: 20rpx;
+  flex-shrink: 0;
+}
+
+.clan-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #1F2430;
+}
+
+.stat-label {
+  font-size: 20rpx;
+  color: #8A94A6;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 48rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1F2430;
+  margin-bottom: 12rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #8A94A6;
+  text-align: center;
+}
+
+/* 加载 */
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 48rpx;
+}
+
+.loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border: 4rpx solid #E8EAF2;
+  border-top-color: #5B5FEF;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 26rpx;
+  color: #8A94A6;
+  margin-top: 20rpx;
+}

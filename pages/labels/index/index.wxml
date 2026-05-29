@@ -1,0 +1,67 @@
+<!-- pages/labels/index/index.wxml -->
+<view class="page">
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载标签...</text>
+  </view>
+
+  <!-- 错误 -->
+  <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-title">读取失败</text>
+    <text class="empty-desc">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重新读取</button>
+  </view>
+
+  <!-- 主内容 -->
+  <block wx:else>
+    <!-- Tab 切换 -->
+    <view class="tab-bar">
+      <view
+        class="tab-item {{activeTab === item.key ? 'active' : ''}}"
+        wx:for="{{[{key:'clan',label:'部落标签'},{key:'player',label:'玩家标签'}]}}"
+        wx:key="key"
+        bindtap="switchTab"
+        data-key="{{item.key}}"
+      >
+        <text class="tab-label">{{item.label}}</text>
+        <view class="tab-indicator" wx:if="{{activeTab === item.key}}"></view>
+      </view>
+    </view>
+
+    <!-- 部落标签 -->
+    <view class="labels-grid" wx:if="{{activeTab === 'clan'}}">
+      <view class="empty-state" wx:if="{{clanLabels.length === 0}}" style="padding: 80rpx 48rpx;">
+        <text class="empty-desc">暂无部落标签数据</text>
+      </view>
+      <view class="label-card" wx:for="{{clanLabels}}" wx:key="id">
+        <view class="label-icon-wrap">
+          <image wx:if="{{item.iconUrls.small}}" class="label-icon-img" src="{{item.iconUrls.small}}" mode="aspectFit" />
+          <view wx:else class="label-icon-fallback">
+            <text>{{item.name[0]}}</text>
+          </view>
+        </view>
+        <text class="label-name">{{item.name}}</text>
+        <text class="label-id">ID: {{item.id}}</text>
+      </view>
+    </view>
+
+    <!-- 玩家标签 -->
+    <view class="labels-grid" wx:if="{{activeTab === 'player'}}">
+      <view class="empty-state" wx:if="{{playerLabels.length === 0}}" style="padding: 80rpx 48rpx;">
+        <text class="empty-desc">暂无玩家标签数据</text>
+      </view>
+      <view class="label-card" wx:for="{{playerLabels}}" wx:key="id">
+        <view class="label-icon-wrap">
+          <image wx:if="{{item.iconUrls.small}}" class="label-icon-img" src="{{item.iconUrls.small}}" mode="aspectFit" />
+          <view wx:else class="label-icon-fallback">
+            <text>{{item.name[0]}}</text>
+          </view>
+        </view>
+        <text class="label-name">{{item.name}}</text>
+        <text class="label-id">ID: {{item.id}}</text>
+      </view>
+    </view>
+  </block>
+</view>

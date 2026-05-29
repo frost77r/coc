@@ -1,0 +1,116 @@
+<!-- pages/search/index/index.wxml -->
+<view class="page">
+
+  <!-- 搜索栏 -->
+  <view class="search-header">
+    <view class="search-bar">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="输入部落名称搜索..."
+        value="{{keyword}}"
+        bindinput="onInput"
+        bindconfirm="onSearch"
+        confirm-type="search"
+        focus="{{true}}"
+      />
+      <view class="search-clear" wx:if="{{keyword}}" bindtap="onClear">
+        <text>✕</text>
+      </view>
+    </view>
+    <view class="filter-toggle" bindtap="toggleFilter">
+      <text class="filter-icon">⚙</text>
+      <view class="filter-badge" wx:if="{{warFrequency || minClanLevel || minMembers}}"></view>
+    </view>
+  </view>
+
+  <!-- 筛选面板 -->
+  <view class="filter-panel" wx:if="{{showFilter}}">
+    <view class="filter-section">
+      <text class="filter-label">战争频率</text>
+      <view class="filter-options">
+        <view
+          class="filter-chip {{warFrequency === item.value ? 'active' : ''}}"
+          wx:for="{{warFrequencyOptions}}"
+          wx:key="value"
+          bindtap="setWarFrequency"
+          data-value="{{item.value}}"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="filter-section">
+      <text class="filter-label">最低部落等级</text>
+      <input class="filter-input" type="number" placeholder="例如: 10" value="{{minClanLevel}}" bindinput="setMinLevel" />
+    </view>
+    <view class="filter-section">
+      <text class="filter-label">最少成员数</text>
+      <input class="filter-input" type="number" placeholder="例如: 30" value="{{minMembers}}" bindinput="setMinMembers" />
+    </view>
+    <view class="filter-actions">
+      <view class="filter-reset" bindtap="resetFilter"><text>重置</text></view>
+      <view class="filter-confirm" bindtap="onSearch"><text>搜索</text></view>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="search-results">
+    <!-- 加载中 -->
+    <view class="loading-wrap" wx:if="{{loading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">搜索中...</text>
+    </view>
+
+    <!-- 错误 -->
+    <view class="empty-state" wx:elif="{{error}}">
+      <text class="empty-title">搜索失败</text>
+      <text class="empty-desc">{{error}}</text>
+    </view>
+
+    <!-- 初始状态 -->
+    <view class="empty-state" wx:elif="{{!hasSearched}}">
+      <view class="search-hint-icon">🔍</view>
+      <text class="empty-title">搜索部落</text>
+      <text class="empty-desc">输入部落名称，快速找到你想要的部落</text>
+    </view>
+
+    <!-- 无结果 -->
+    <view class="empty-state" wx:elif="{{hasSearched && results.length === 0 && !loading}}">
+      <text class="empty-title">未找到相关部落</text>
+      <text class="empty-desc">试试其他关键词或放宽筛选条件</text>
+    </view>
+
+    <!-- 结果列表 -->
+    <view class="clan-list" wx:else>
+      <view class="clan-item" wx:for="{{results}}" wx:key="tag">
+        <view class="clan-badge">
+          <image wx:if="{{item.badgeUrl}}" class="badge-img" src="{{item.badgeUrl}}" mode="aspectFit" />
+          <view wx:else class="badge-placeholder">
+            <text>{{item.name[0]}}</text>
+          </view>
+        </view>
+        <view class="clan-info">
+          <text class="clan-name">{{item.name}}</text>
+          <text class="clan-tag">{{item.tag}}</text>
+          <view class="clan-tags">
+            <text class="clan-tag-chip level">Lv{{item.clanLevel}}</text>
+            <text class="clan-tag-chip members">{{item.members}}人</text>
+            <text class="clan-tag-chip type">{{item.typeText}}</text>
+            <text class="clan-tag-chip war" wx:if="{{item.warFrequencyText}}">{{item.warFrequencyText}}</text>
+          </view>
+        </view>
+        <view class="clan-stats">
+          <view class="clan-stat">
+            <text class="stat-value">{{item.clanPoints}}</text>
+            <text class="stat-label">积分</text>
+          </view>
+          <view class="clan-stat" wx:if="{{item.warWins !== undefined}}">
+            <text class="stat-value">{{item.warWins}}</text>
+            <text class="stat-label">胜场</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

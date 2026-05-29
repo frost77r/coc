@@ -1,0 +1,56 @@
+<!-- pages/goldpass/index/index.wxml -->
+<view class="page">
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载金票信息...</text>
+  </view>
+
+  <!-- 错误 -->
+  <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-title">读取失败</text>
+    <text class="empty-desc">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重新读取</button>
+  </view>
+
+  <!-- 主内容 -->
+  <block wx:elif="{{goldPass}}">
+    <!-- 金票卡片 -->
+    <view class="gp-hero-card">
+      <view class="gp-hero-icon">🎫</view>
+      <view class="gp-hero-info">
+        <text class="gp-hero-title">黄金令牌</text>
+        <text class="gp-hero-subtitle">当前赛季</text>
+      </view>
+    </view>
+
+    <!-- 倒计时卡片 -->
+    <view class="gp-countdown-card">
+      <text class="gp-countdown-label">赛季结束倒计时</text>
+      <text class="gp-countdown-value">{{countdown}}</text>
+    </view>
+
+    <!-- 时间信息 -->
+    <view class="card">
+      <text class="card-title">赛季时间</text>
+      <view class="gp-time-row">
+        <view class="gp-time-item">
+          <text class="gp-time-label">开始时间</text>
+          <text class="gp-time-value">{{startTimeText}}</text>
+        </view>
+        <view class="gp-time-divider"></view>
+        <view class="gp-time-item">
+          <text class="gp-time-label">结束时间</text>
+          <text class="gp-time-value">{{endTimeText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提示 -->
+    <view class="gp-tip-card">
+      <text class="gp-tip-icon">💡</text>
+      <text class="gp-tip-text">购买黄金令牌可解锁额外奖励，包括建筑工人药水、资源加成等。赛季结束后未完成的进度将清零。</text>
+    </view>
+  </block>
+</view>

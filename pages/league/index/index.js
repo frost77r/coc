@@ -12,17 +12,16 @@ Page({
         title: '数据工具',
         items: [
           { key: 'builder', name: '建筑大师基地', desc: '查看奖杯、英雄、兵种和成就', iconText: 'BH', badge: '', status: '', url: '/pages/builder/index/index', disabled: false },
-          { key: 'ranking', name: '排行榜', desc: '玩家/部落排名查询', iconText: '榜', badge: '即将上线', status: 'coming', url: '', disabled: true },
-          { key: 'labels', name: '标签查询', desc: '部落/玩家标签搜索', iconText: '签', badge: '即将上线', status: 'coming', url: '', disabled: true },
-          { key: 'goldpass', name: '金票赛季', desc: '当前赛季信息', iconText: '金', badge: '即将上线', status: 'coming', url: '', disabled: true },
-          { key: 'search', name: '部落搜索', desc: '按名称搜索部落', iconText: '搜', badge: '即将上线', status: 'coming', url: '', disabled: true }
+          { key: 'ranking', name: '排行榜', desc: '玩家/部落/都城排行榜', iconText: '榜', badge: '', status: '', url: '/pages/ranking/index/index', disabled: false },
+          { key: 'labels', name: '标签查询', desc: '部落/玩家标签搜索', iconText: '签', badge: '', status: '', url: '/pages/labels/index/index', disabled: false },
+          { key: 'goldpass', name: '金票赛季', desc: '当前赛季信息和倒计时', iconText: '金', badge: '', status: '', url: '/pages/goldpass/index/index', disabled: false },
+          { key: 'search', name: '部落搜索', desc: '按名称搜索部落', iconText: '搜', badge: '', status: '', url: '/pages/search/index/index', disabled: false }
         ]
       },
       {
         title: '其他',
         items: [
-          { key: 'admin', name: '管理后台', desc: '口令保护的管理功能', iconText: '管', badge: '', status: '', url: '/pages/admin/admin', disabled: false },
-          { key: 'debug', name: 'API 调试', desc: '接口调试工具', iconText: 'D', badge: '即将上线', status: 'coming', url: '', disabled: true }
+          { key: 'admin', name: '管理后台', desc: '口令保护的管理功能', iconText: '管', badge: '', status: '', url: '/pages/admin/admin', disabled: false }
         ]
       }
     ]
@@ -48,6 +47,9 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: 'COC万能助手', path: '/pages/index/index' };
+    return {
+      title: 'COC万能助手 - 部落冲突工具箱',
+      path: '/pages/index/index'
+    };
   }
 });
