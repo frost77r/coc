@@ -442,6 +442,15 @@ Page({
       return;
     }
 
+    if (!this.data.leaguePreference) {
+      wx.showToast({ title: '请选择参加联赛', icon: 'none' });
+      return;
+    }
+    if (!this.data.darkElixirMatchValue || !this.data.darkElixirMatchValue.trim()) {
+      wx.showToast({ title: '请输入匹配值', icon: 'none' });
+      return;
+    }
+
     if (!this.data.playerInfo) {
       wx.showModal({
         title: '提示',

@@ -85,6 +85,29 @@
       </view>
     </view>
 
+    <!-- 宠物 -->
+    <view class="card" wx:if="{{playerProcessed.petsByVillage.home.length > 0}}">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapsePets">
+        <text class="card-title">宠物</text>
+        <view class="card-header-right">
+          <text class="stat-summary">{{playerProcessed.petMaxCount}}/{{playerProcessed.petTotalCount}} 满级</text>
+          <text class="collapse-arrow {{collapsePets ? 'collapsed' : ''}}">▼</text>
+        </view>
+      </view>
+      <view wx:if="{{!collapsePets}}">
+        <view class="hero-item" wx:for="{{playerProcessed.petsByVillage.home}}" wx:key="name">
+          <view class="hero-item-left">
+            <text class="hero-item-name">{{item.nameText}}</text>
+          </view>
+          <view class="hero-item-right">
+            <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
+            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
+            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <!-- 法术 -->
     <view class="card">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapseSpells">

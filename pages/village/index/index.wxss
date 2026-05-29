@@ -28,7 +28,7 @@
 .hero-btn-text { font-size: 24rpx; color: #FFFFFF; font-weight: 600; }
 
 /* 顶部部落卡 */
-.clan-hero-card { margin: 0 32rpx 24rpx; background: linear-gradient(135deg, #12B76A 0%, #059669 100%); border-radius: 24rpx; padding: 32rpx; color: #FFFFFF; box-shadow: 0 12rpx 32rpx rgba(5,150,105,0.3); }
+.clan-hero-card { margin: 0 32rpx 24rpx; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 24rpx; padding: 32rpx; color: #FFFFFF; box-shadow: 0 12rpx 32rpx rgba(102,126,234,0.25); }
 .clan-hero-top { display: flex; align-items: center; margin-bottom: 24rpx; }
 .clan-hero-badge { width: 80rpx; height: 80rpx; margin-right: 20rpx; flex-shrink: 0; }
 .clan-hero-info { flex: 1; }
@@ -57,6 +57,8 @@
 .stat-grid-item { width: calc(50% - 8rpx); background: #F7F8FC; border-radius: 14rpx; padding: 16rpx; text-align: center; }
 .stat-grid-value { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; margin-bottom: 4rpx; }
 .stat-grid-label { display: block; font-size: 20rpx; color: #6B7280; }
+.stat-grid-3 { display: flex; gap: 12rpx; }
+.stat-grid-3 .stat-grid-item { flex: 1; width: auto; }
 
 /* 信息行 */
 .info-row { display: flex; justify-content: space-between; align-items: center; padding: 12rpx 0; border-bottom: 1rpx solid #F0F1F5; }

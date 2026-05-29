@@ -2,13 +2,6 @@ Page({
   data: {
     groups: [
       {
-        title: '绑定管理',
-        items: [
-          { key: 'bindPlayer', name: '绑定村庄', desc: '绑定玩家账号，查看完整资料', iconText: '村', badge: '', status: '', url: '/pages/village/bind/bind', disabled: false },
-          { key: 'bindClan', name: '绑定/关注部落', desc: '管理或关注部落', iconText: '部', badge: '', status: '', url: '/pages/clan/bind/bind', disabled: false }
-        ]
-      },
-      {
         title: '数据工具',
         items: [
           { key: 'builder', name: '建筑大师基地', desc: '查看奖杯、英雄、兵种和成就', iconText: 'BH', badge: '', status: '', url: '/pages/builder/index/index', disabled: false },

@@ -1,96 +1,119 @@
-<!-- pages/league/roster/roster.wxml -->
 <view class="page">
 
+  <!-- 加载中 -->
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
     <text class="loading-text">加载联赛数据...</text>
   </view>
 
-  <view class="empty-state" wx:elif="{{error}}">
-    <text class="empty-title">{{error}}</text>
-    <text class="empty-desc">请确保已绑定部落且当前有联赛进行</text>
-    <button class="btn-primary" bindtap="onRefresh" style="margin-top: 24rpx;">重新加载</button>
+  <!-- 错误 -->
+  <view class="error-wrap" wx:elif="{{error}}">
+    <text class="error-text">{{error}}</text>
   </view>
 
-  <block wx:elif="{{leagueGroup}}">
-    <!-- 轮次选择 -->
-    <view class="round-tabs">
-      <view
-        class="round-tab {{selectedRound === idx ? 'active' : ''}}"
-        wx:for="{{rounds}}"
-        wx:key="*this"
-        bindtap="selectRound"
-        data-idx="{{idx}}"
-      >
-        <text class="round-label">第{{idx + 1}}轮</text>
-        <text class="round-status">
-          {{item.warTags[0] === '#0' ? '未开始' : '进行中'}}
-        </text>
+  <block wx:else>
+
+    <!-- 我的分配结果（所有用户可见） -->
+    <view class="my-assign-card" wx:if="{{myAssignment}}">
+      <view class="my-assign-header">
+        <text class="my-assign-title">我的分配结果</text>
+      </view>
+      <view class="my-assign-body">
+        <text class="my-assign-clan">{{myAssignment.clanName}}</text>
+        <text class="my-assign-league" wx:if="{{myAssignment.league}}">{{myAssignment.league}}</text>
       </view>
     </view>
 
-    <!-- 战争详情 -->
-    <view class="war-section" wx:if="{{!loadingWar}}">
-      <view
-        class="war-card"
-        wx:for="{{rounds[selectedRound].warTags}}"
-        wx:for-item="warTag"
-        wx:key="*this"
-      >
-        <block wx:if="{{warTag !== '#0' && warDetails[warTag]}}">
-          <view class="war-header">
-            <view class="war-clan-info">
-              <text class="war-clan-name">{{warDetails[warTag].clan.name}}</text>
-              <text class="war-vs">VS</text>
-              <text class="war-clan-name">{{warDetails[warTag].opponent.name}}</text>
-            </view>
-            <text class="war-state {{warDetails[warTag].state === 'inWar' ? 'in-war' : ''}}">
-              {{warDetails[warTag].state === 'inWar' ? '进行中' : warDetails[warTag].state === 'warEnded' ? '已结束' : '准备中'}}
-            </text>
-          </view>
+    <!-- 未分配提示 -->
+    <view class="my-assign-card empty" wx:if="{{!myAssignment && !isLeader}}">
+      <text class="my-assign-empty">暂未分配，请等待首领安排</text>
+    </view>
 
-          <view class="war-score">
-            <view class="war-score-item">
-              <text class="score-stars">{{warDetails[warTag].clan.stars}}</text>
-              <text class="score-label">⭐</text>
-              <text class="score-pct">{{warDetails[warTag].clan.destructionPercentage}}%</text>
+    <!-- 首领操作栏 -->
+    <view class="toolbar" wx:if="{{isLeader}}">
+      <button class="btn-export" bindtap="exportExcel">📋 导出分配名单</button>
+    </view>
+
+    <!-- 按联赛种类分组 -->
+    <view class="league-groups" wx:if="{{leagueGroups.length > 0}}">
+      <view wx:for="{{leagueGroups}}" wx:key="label" class="group-section">
+        <view class="group-header">
+          <text class="group-label">{{item.label}}</text>
+          <text class="group-count">{{item.items.length}}人</text>
+        </view>
+
+        <view class="member-card" wx:for="{{item.items}}" wx:for-item="s" wx:key="_id">
+          <view class="member-header">
+            <view class="member-info">
+              <text class="member-name">{{s.playerName || '未知'}}</text>
+              <text class="member-tag">{{s.playerTag || ''}}</text>
             </view>
-            <view class="war-score-divider"></view>
-            <view class="war-score-item opponent">
-              <text class="score-stars">{{warDetails[warTag].opponent.stars}}</text>
-              <text class="score-label">⭐</text>
-              <text class="score-pct">{{warDetails[warTag].opponent.destructionPercentage}}%</text>
+            <view class="member-badges">
+              <text class="badge badge-th">TH{{s.townHallLevel}}</text>
+              <text class="badge badge-hero">王{{s.availableHeroTotalLevel}}</text>
             </view>
           </view>
 
-          <!-- 进攻记录 -->
-          <view class="attack-list" wx:if="{{warDetails[warTag].clan.members.length > 0}}">
-            <text class="section-title">进攻记录</text>
-            <view class="attack-item" wx:for="{{warDetails[warTag].clan.members}}" wx:for-item="member" wx:key="tag">
-              <view class="attack-member">
-                <text class="attack-name">{{member.name}}</text>
-                <text class="attack-th">TH{{member.townHallLevel}}</text>
-              </view>
-              <view class="attack-details">
-                <view class="attack-record" wx:for="{{member.attacks}}" wx:for-item="atk" wx:key="order">
-                  <text class="attack-stars">{{atk.stars}}⭐</text>
-                  <text class="attack-dest">{{atk.destructionPercentage}}%</text>
-                </view>
-                <text class="attack-no" wx:if="{{!member.attacks || member.attacks.length === 0}}">未进攻</text>
-              </view>
+          <view class="member-detail">
+            <view class="member-stat">
+              <text class="stat-label">匹配值</text>
+              <text class="stat-value">{{s.darkElixirMatchValue !== null && s.darkElixirMatchValue !== undefined ? s.darkElixirMatchValue : '未填'}}</text>
+            </view>
+            <view class="member-stat" wx:if="{{s.currentClanName}}">
+              <text class="stat-label">当前部落</text>
+              <text class="stat-value">{{s.currentClanName}}</text>
+            </view>
+            <view class="member-stat" wx:if="{{s.assignedClanName}}">
+              <text class="stat-label">已分配</text>
+              <text class="stat-value assigned">{{s.assignedClanName}}</text>
             </view>
           </view>
-        </block>
 
-        <view class="war-pending" wx:elif="{{warTag !== '#0'}}">
-          <text class="pending-text">战争数据加载中...</text>
+          <view class="member-note" wx:if="{{s.note}}">
+            <text>备注：{{s.note}}</text>
+          </view>
+
+          <!-- 分配按钮（仅首领可见） -->
+          <view class="member-actions" wx:if="{{isLeader}}">
+            <button class="btn-assign" bindtap="openAssign" data-item="{{s}}">
+              {{s.assignedClanName ? '重新分配' : '分配部落'}}
+            </button>
+          </view>
         </view>
       </view>
     </view>
 
-    <view class="loading-wrap" wx:if="{{loadingWar}}">
-      <view class="loading-spinner"></view>
-      <text class="loading-text">加载战争详情...</text>
+    <!-- 空状态 -->
+    <view class="empty-wrap" wx:if="{{leagueGroups.length === 0}}">
+      <text class="empty-text">暂无报名记录</text>
     </view>
+
   </block>
+
+  <!-- 分配面板 -->
+  <view class="assign-mask" wx:if="{{showAssignPanel}}" bindtap="closeAssignPanel">
+    <view class="assign-panel" catchtap="">
+      <view class="assign-panel-header">
+        <text class="assign-panel-title">分配部落</text>
+        <text class="assign-panel-close" bindtap="closeAssignPanel">✕</text>
+      </view>
+      <view class="assign-panel-body">
+        <view class="assign-target-info" wx:if="{{assignTarget}}">
+          <text class="assign-target-name">{{assignTarget.playerName}}</text>
+          <text class="assign-target-detail">TH{{assignTarget.townHallLevel}} · 可出战王{{assignTarget.availableHeroTotalLevel}}级</text>
+        </view>
+        <view class="assign-clan-list" wx:if="{{assignClanOptions.length > 0}}">
+          <view class="assign-clan-item" wx:for="{{assignClanOptions}}" wx:key="tag"
+            bindtap="selectClan" data-tag="{{item.tag}}" data-name="{{item.name}}">
+            <text class="assign-clan-name">{{item.name}}</text>
+            <text class="assign-clan-league" wx:if="{{item.league}}">{{item.league}}</text>
+          </view>
+        </view>
+        <view class="empty-hint" wx:else>
+          <text>暂无可分配的部落</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
 </view>

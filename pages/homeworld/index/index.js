@@ -32,14 +32,26 @@ function normalizePlayerData(player) {
   });
 
   const troopsByVillage = { home: [], builderBase: [] };
+  const petsByVillage = { home: [], builderBase: [] };
   (player.troops || []).forEach(t => {
     const key = t.village === 'builderBase' ? 'builderBase' : 'home';
-    troopsByVillage[key].push({
+    // 过滤超级兵种（superTroopUnlocked 或 name 包含 "Super" 的）
+    const isSuper = t.name && (t.name.includes('Super ') || t.superTroopUnlocked);
+    if (isSuper) return;
+    // 宠物单独分类（name 包含常见宠物关键词）
+    const petNames = ['L.A.S.S.I', 'Mighty Yak', 'Electro Owl', 'Unicorn', 'Frosty', 'Diggy', 'Poison Lizard', 'Phoenix', 'Spirit Fox', 'Angel', 'Archer Queen', 'Goblin'];
+    const isPet = petNames.some(p => t.name && t.name.includes(p));
+    const item = {
       ...t,
       nameText: translateItemName(t.name),
       isMaxed: isMaxed(t),
       gap: (t.maxLevel || 0) - (t.level || 0)
-    });
+    };
+    if (isPet) {
+      petsByVillage[key].push(item);
+    } else {
+      troopsByVillage[key].push(item);
+    }
   });
 
   const spellsByVillage = { home: [], builderBase: [] };
@@ -81,12 +93,20 @@ function normalizePlayerData(player) {
     }
   });
 
+  // 覆盖兵种统计（已过滤超级兵种和宠物）
+  const filteredTroopMaxCount = troopsByVillage.home.filter(isMaxed).length;
+  const filteredTroopTotalCount = troopsByVillage.home.length;
+  const petMaxCount = petsByVillage.home.filter(isMaxed).length;
+  const petTotalCount = petsByVillage.home.length;
+
   return {
     ...player,
     heroTotalLevel, heroMaxLevel,
-    troopMaxCount, troopTotalCount,
+    troopMaxCount: filteredTroopMaxCount,
+    troopTotalCount: filteredTroopTotalCount,
     spellMaxCount, spellTotalCount,
-    heroesByVillage, troopsByVillage, spellsByVillage,
+    petMaxCount, petTotalCount,
+    heroesByVillage, troopsByVillage, spellsByVillage, petsByVillage,
     achievementsByVillage, equipmentList,
     roleText: formatRole(player.role),
     warStarsText: formatNumber(player.warStars)
@@ -101,6 +121,7 @@ Page({
     collapseHeroes: false,
     collapseEquipment: false,
     collapseTroops: false,
+    collapsePets: false,
     collapseSpells: false,
     collapseAchievements: true
   },

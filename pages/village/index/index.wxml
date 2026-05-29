@@ -81,11 +81,7 @@
     <!-- 2. 基础数据 -->
     <view class="card">
       <text class="card-title">基础数据</text>
-      <view class="stat-grid">
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{clan.clanPoints}}</text>
-          <text class="stat-grid-label">部落积分</text>
-        </view>
+      <view class="stat-grid-3">
         <view class="stat-grid-item">
           <text class="stat-grid-value">{{clan.clanBuilderBasePoints}}</text>
           <text class="stat-grid-label">建筑大师积分</text>
@@ -166,26 +162,7 @@
       </view>
     </view>
 
-    <!-- 5. 标签 -->
-    <view class="card">
-      <view class="card-header" bindtap="toggleCollapse" data-key="collapseLabels">
-        <text class="card-title">部落标签</text>
-        <text class="collapse-arrow {{collapseLabels ? 'collapsed' : ''}}">▼</text>
-      </view>
-      <view wx:if="{{!collapseLabels}}">
-        <view class="empty-hint" wx:if="{{!clan.labels || clan.labels.length === 0}}">
-          <text>暂无标签</text>
-        </view>
-        <view class="label-list" wx:else>
-          <view class="label-item" wx:for="{{clan.labels}}" wx:key="id">
-            <image class="label-icon" wx:if="{{item.iconUrls && item.iconUrls.small}}" src="{{item.iconUrls.small}}" mode="aspectFit" />
-            <text class="label-name">{{item.name}}</text>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 6. 成员列表 -->
+    <!-- 5. 成员列表 -->
     <view class="card">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapseMembers">
         <text class="card-title">成员列表 ({{members.length}})</text>

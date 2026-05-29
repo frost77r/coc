@@ -105,18 +105,19 @@
     <!-- 出战王等级 -->
     <view class="card">
       <text class="card-title">出战王等级</text>
-      <text class="card-subtitle">可修改等级和出战状态，总级仅统计可出战英雄</text>
+      <text class="card-subtitle">满级英雄自动出战不可修改，总级仅统计可出战英雄</text>
       <view class="hero-edit-list">
         <view class="hero-edit-item" wx:for="{{heroesForWar}}" wx:key="name">
           <view class="hero-edit-name">
             <text>{{item.nameText}}</text>
             <text class="hero-max">/{{item.maxLevel}}</text>
           </view>
-          <input class="hero-level-input" type="number" value="{{item.level}}"
-            bindinput="onHeroLevelInput" data-idx="{{index}}" />
-          <view class="hero-avail-toggle {{item.available ? 'avail' : 'unavail'}}"
-            bindtap="toggleHeroAvailable" data-idx="{{index}}">
-            {{item.available ? '可出战' : '升级中'}}
+          <input class="hero-level-input {{item.level >= item.maxLevel ? 'maxed-hero' : ''}}" type="number" value="{{item.level}}"
+            bindinput="onHeroLevelInput" data-idx="{{index}}"
+            disabled="{{item.level >= item.maxLevel}}" />
+          <view class="hero-avail-toggle {{item.available ? 'avail' : 'unavail'}} {{item.level >= item.maxLevel ? 'maxed-hero' : ''}}"
+            bindtap="{{item.level >= item.maxLevel ? '' : 'toggleHeroAvailable'}}" data-idx="{{index}}">
+            {{item.level >= item.maxLevel ? '已满级' : (item.available ? '可出战' : '升级中')}}
           </view>
         </view>
       </view>
@@ -130,19 +131,19 @@
     <view class="card">
       <view class="card-title-row">
         <text class="card-title">匹配值</text>
-        <text class="optional-tag">可选</text>
+        <text class="required-tag">必填</text>
       </view>
       <view class="input-group">
-        <input class="input-field" type="number" placeholder="请输入匹配值"
+        <input class="input-field" type="number" placeholder="请输入匹配值（必填）"
           placeholder-style="color: #9AA3B2;" value="{{darkElixirMatchValue}}"
           bindinput="onDarkElixirMatchValueInput" />
       </view>
     </view>
 
-    <!-- 新逻辑：固定联赛意向 -->
+    <!-- 联赛意向（必选） -->
     <view class="card">
       <text class="card-title">参加联赛</text>
-      <text class="card-subtitle">选择报名意向，最终由首领分配</text>
+      <text class="card-subtitle">选择报名意向（必选），最终由首领分配</text>
       <view class="radio-group">
         <view class="radio-item {{leaguePreference === item.value ? 'active' : ''}}"
           wx:for="{{leaguePrefOptions}}" wx:key="value"
