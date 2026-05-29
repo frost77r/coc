@@ -10,7 +10,16 @@
 
 .group-header { display: flex; align-items: center; gap: 12rpx; margin-bottom: 12rpx; }
 .group-name { font-size: 36rpx; font-weight: 800; color: #1F2937; }
-.group-role-tag { padding: 4rpx 14rpx; border-radius: 10rpx; font-size: 22rpx; font-weight: 700; }
+.group-role-tag {
+  display: inline-block;
+  height: 34rpx;
+  padding: 0 14rpx;
+  border-radius: 10rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 34rpx;
+  box-sizing: border-box;
+}
 .group-role-tag.leader { background: #FEF3C7; color: #D97706; }
 .group-role-tag.deputy { background: #DBEAFE; color: #2563EB; }
 .group-role-tag.member { background: #F3F4F6; color: #6B7280; }

@@ -259,13 +259,9 @@
 }
 .fab-create:active { transform: scale(0.94); }
 .fab-plus {
-  width: 104rpx;
-  height: 104rpx;
-  line-height: 100rpx;
-  text-align: center;
   color: #FFFFFF;
-  font-size: 58rpx;
+  font-size: 56rpx;
   font-weight: 300;
   font-family: Arial, Helvetica, sans-serif;
-  transform: translateY(-1rpx);
+  line-height: 1;
 }
