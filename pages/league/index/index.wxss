@@ -1,92 +1,160 @@
 /* ========================================
-   更多页 - 功能入口
+   更多页 - 功能入口（优化版）
    ======================================== */
 
-/* 快捷入口卡片 */
-.quick-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18rpx;
-  margin: 0 32rpx 28rpx;
-}
-
-.quick-card {
-  min-height: 190rpx;
-  border-radius: 30rpx;
-  padding: 26rpx;
+.container {
+  min-height: 100vh;
+  padding: 24rpx 0 60rpx;
   box-sizing: border-box;
+}
+
+/* ===== 顶部Banner ===== */
+.header-banner {
+  margin: 8rpx 32rpx 28rpx;
+  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 50%, #A855F7 100%);
+  border-radius: 28rpx;
+  padding: 32rpx 36rpx;
+  color: #FFFFFF;
+  box-shadow: 0 12rpx 32rpx rgba(79, 70, 229, 0.3);
+}
+.header-title {
+  font-size: 36rpx;
+  font-weight: 900;
+  display: block;
+}
+.header-desc {
+  font-size: 24rpx;
+  color: rgba(255,255,255,0.75);
+  margin-top: 8rpx;
+  display: block;
+}
+
+/* ===== 分组标题 ===== */
+.group {
+  margin-bottom: 16rpx;
+}
+.group-title {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 14rpx 34rpx rgba(30,41,59,0.08);
+  align-items: center;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #374151;
+  padding: 0 32rpx;
+  margin-bottom: 12rpx;
+}
+.group-title::before {
+  content: '';
+  width: 6rpx;
+  height: 28rpx;
+  border-radius: 3rpx;
+  background: #5B5FEF;
+  margin-right: 12rpx;
 }
 
-.group-card {
-  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  color: #FFFFFF;
+/* ===== 入口卡片组 ===== */
+.card {
+  background: #FFFFFF;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 24rpx;
+  padding: 8rpx 28rpx;
+  margin: 0 32rpx 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06);
 }
 
-.homeworld-card {
-  background: linear-gradient(135deg, #334155 0%, #6366F1 100%);
-  color: #FFFFFF;
+.entry-list {
+  margin-top: 8rpx;
 }
 
-.quick-card-icon {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 20rpx;
-  background: rgba(255,255,255,0.18);
+/* ===== 入口项 ===== */
+.entry-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #F0F1F5;
+  transition: background 0.15s;
+}
+.entry-item:last-child {
+  border-bottom: none;
+}
+.entry-item:active {
+  background: #FAFBFF;
+  border-radius: 16rpx;
+}
+
+/* ===== 入口图标 ===== */
+.entry-icon {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 18rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28rpx;
-  font-weight: 900;
+  margin-right: 20rpx;
+  flex-shrink: 0;
 }
-
-.quick-card-title {
-  display: block;
-  margin-top: 24rpx;
-  font-size: 31rpx;
-  font-weight: 900;
-}
-
-.quick-card-desc {
-  display: block;
-  margin-top: 8rpx;
+.entry-icon-text {
   font-size: 22rpx;
-  line-height: 1.4;
-  color: rgba(255,255,255,0.78);
+  font-weight: 800;
+  color: #FFFFFF;
+}
+/* 紫色 - 对战 */
+.icon-purple { background: linear-gradient(135deg, #7C3AED, #A855F7); }
+/* 蓝色 - 数据 */
+.icon-blue { background: linear-gradient(135deg, #3B82F6, #6366F1); }
+/* 绿色 - 赛季 */
+.icon-green { background: linear-gradient(135deg, #10B981, #34D399); }
+/* 金色 - 查询 */
+.icon-gold { background: linear-gradient(135deg, #F59E0B, #FBBF24); }
+/* 红色 - 管理 */
+.icon-red { background: linear-gradient(135deg, #EF4444, #F87171); }
+/* 灰色 - 其他 */
+.icon-gray { background: linear-gradient(135deg, #6B7280, #9CA3AF); }
+
+/* ===== 入口信息 ===== */
+.entry-info {
+  flex: 1;
+  min-width: 0;
+}
+.entry-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.entry-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1F2430;
+}
+.entry-badge {
+  font-size: 18rpx;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #F59E0B, #F97316);
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  font-weight: 700;
+}
+.entry-badge-new {
+  background: linear-gradient(135deg, #EF4444, #F87171);
+}
+.entry-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #6B7280;
+  margin-top: 4rpx;
 }
 
-/* 普通列表 */
-.group { margin-bottom: 8rpx; }
-.group-title { display: block; font-size: 26rpx; font-weight: 600; color: #6B7280; padding: 0 32rpx; margin-bottom: 12rpx; }
+/* ===== 箭头 ===== */
+.entry-arrow {
+  font-size: 28rpx;
+  color: #C4C9D4;
+  margin-left: 12rpx;
+}
 
-.card { background: #FFFFFF; border: 1rpx solid #E8EAF2; border-radius: 24rpx; padding: 8rpx 28rpx; margin: 0 32rpx 24rpx; box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06); }
-
-.entry-list { margin-top: 8rpx; }
-.entry-item { display: flex; align-items: center; padding: 24rpx 0; border-bottom: 1rpx solid #F0F1F5; }
-.entry-item:last-child { border-bottom: none; }
-.entry-item:active { background: #FAFBFF; }
-
-.entry-icon { width: 64rpx; height: 64rpx; border-radius: 16rpx; display: flex; align-items: center; justify-content: center; margin-right: 20rpx; flex-shrink: 0; }
-.entry-icon-purple { background: #EEF0FF; }
-.entry-icon-blue { background: #E8F4FD; }
-.entry-icon-green { background: #E6F9F0; }
-.entry-icon-gold { background: #FFF3D6; }
-.entry-icon-red { background: #FEE4E2; }
-.entry-icon-text { font-size: 22rpx; font-weight: 700; color: #5B5FEF; }
-.entry-icon-blue .entry-icon-text { color: #3B82F6; }
-.entry-icon-green .entry-icon-text { color: #12B76A; }
-.entry-icon-gold .entry-icon-text { color: #F6B73C; }
-.entry-icon-red .entry-icon-text { color: #F04438; }
-
-.entry-info { flex: 1; }
-.entry-name-row { display: flex; align-items: center; gap: 12rpx; }
-.entry-name { font-size: 28rpx; font-weight: 700; color: #1F2430; }
-.entry-badge { font-size: 20rpx; color: #F79009; background: #FFF3D6; padding: 2rpx 10rpx; border-radius: 6rpx; }
-.entry-desc { display: block; font-size: 24rpx; color: #6B7280; margin-top: 4rpx; }
-
-.entry-arrow { font-size: 32rpx; color: #8A94A6; }
-
-.disclaimer { text-align: center; font-size: 22rpx; color: #6B7280; padding: 32rpx 16rpx; line-height: 1.6; }
+/* ===== 底部声明 ===== */
+.disclaimer {
+  text-align: center;
+  font-size: 22rpx;
+  color: #9CA3AF;
+  padding: 32rpx 48rpx;
+  line-height: 1.6;
+}

@@ -1,27 +1,197 @@
 <view class="container">
 
-  <view class="group" wx:for="{{groups}}" wx:key="title">
-    <text class="group-title">{{item.title}}</text>
+  <!-- 顶部Banner -->
+  <view class="header-banner">
+    <text class="header-title">工具箱</text>
+    <text class="header-desc">COC万能助手 · 数据查询与管理</text>
+  </view>
+
+  <!-- 部落对战 -->
+  <view class="group">
+    <text class="group-title">部落对战</text>
     <view class="card">
       <view class="entry-list">
-        <view class="entry-item" wx:for="{{item.items}}" wx:for-item="entry" wx:key="key" bindtap="onItemTap" data-url="{{entry.url}}" data-disabled="{{entry.disabled}}">
-          <view class="entry-icon">
-            <text class="entry-icon-text">{{entry.iconText}}</text>
-          </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/currentwar/index/index">
+          <view class="entry-icon icon-purple"><text class="entry-icon-text">战</text></view>
           <view class="entry-info">
             <view class="entry-name-row">
-              <text class="entry-name">{{entry.name}}</text>
-              <text class="entry-badge" wx:if="{{entry.badge}}">{{entry.badge}}</text>
+              <text class="entry-name">当前部落战</text>
             </view>
-            <text class="entry-desc">{{entry.desc}}</text>
+            <text class="entry-desc">实时战况和成员进攻统计</text>
           </view>
-          <text class="entry-arrow">></text>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/warlog/index/index">
+          <view class="entry-icon icon-purple"><text class="entry-icon-text">史</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">战争日志</text>
+            </view>
+            <text class="entry-desc">部落历史对战记录</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/capital/index/index">
+          <view class="entry-icon icon-purple"><text class="entry-icon-text">都</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">都城突袭</text>
+            </view>
+            <text class="entry-desc">都城突袭周末战绩和成员统计</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 部落联赛 -->
+  <view class="group">
+    <text class="group-title">部落联赛</text>
+    <view class="card">
+      <view class="entry-list">
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/league/roster/roster">
+          <view class="entry-icon icon-gold"><text class="entry-icon-text">分</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">分配人员</text>
+            </view>
+            <text class="entry-desc">按联赛种类分配部落成员</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/league/stats/stats">
+          <view class="entry-icon icon-gold"><text class="entry-icon-text">战</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">CWL战绩</text>
+            </view>
+            <text class="entry-desc">联赛战绩统计和详情</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据查询 -->
+  <view class="group">
+    <text class="group-title">数据查询</text>
+    <view class="card">
+      <view class="entry-list">
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/ranking/index/index">
+          <view class="entry-icon icon-blue"><text class="entry-icon-text">榜</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">排行榜</text>
+            </view>
+            <text class="entry-desc">玩家/部落/都城排行榜</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/search/index/index">
+          <view class="entry-icon icon-blue"><text class="entry-icon-text">搜</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">部落搜索</text>
+            </view>
+            <text class="entry-desc">按名称/标签搜索部落</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/labels/index/index">
+          <view class="entry-icon icon-blue"><text class="entry-icon-text">签</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">标签查询</text>
+            </view>
+            <text class="entry-desc">部落/玩家标签搜索</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/compare/index/index">
+          <view class="entry-icon icon-blue"><text class="entry-icon-text">比</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">玩家对比</text>
+            </view>
+            <text class="entry-desc">两个玩家数据对比</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/goldpass/index/index">
+          <view class="entry-icon icon-green"><text class="entry-icon-text">金</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">金票赛季</text>
+            </view>
+            <text class="entry-desc">当前赛季信息和倒计时</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 基地信息 -->
+  <view class="group">
+    <text class="group-title">基地信息</text>
+    <view class="card">
+      <view class="entry-list">
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/builder/index/index">
+          <view class="entry-icon icon-green"><text class="entry-icon-text">BH</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">建筑大师基地</text>
+            </view>
+            <text class="entry-desc">查看奖杯、英雄、兵种和成就</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/homeworld/index/index">
+          <view class="entry-icon icon-green"><text class="entry-icon-text">主</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">主世界英雄</text>
+            </view>
+            <text class="entry-desc">英雄、兵种、法术和宠物</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 其他 -->
+  <view class="group">
+    <text class="group-title">其他</text>
+    <view class="card">
+      <view class="entry-list">
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/admin/admin">
+          <view class="entry-icon icon-red"><text class="entry-icon-text">管</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">管理后台</text>
+            </view>
+            <text class="entry-desc">口令保护的管理功能</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/debug/index/index">
+          <view class="entry-icon icon-gray"><text class="entry-icon-text">调</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">API 调试</text>
+            </view>
+            <text class="entry-desc">调试 COC API 接口</text>
+          </view>
+          <text class="entry-arrow">›</text>
         </view>
       </view>
     </view>
   </view>
 
   <view class="disclaimer">
-    部落联赛相关功能请前往「对战 → 部落联赛」。
+    部落联赛相关功能请前往「对战 → 部落联赛」
   </view>
 </view>
