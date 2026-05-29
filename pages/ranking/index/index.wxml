@@ -1,0 +1,112 @@
+<!-- pages/ranking/index/index.wxml -->
+<view class="page">
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载地区列表...</text>
+  </view>
+
+  <!-- 错误 -->
+  <view class="empty-state" wx:elif="{{error && rankings.length === 0}}">
+    <text class="empty-title">读取失败</text>
+    <text class="empty-desc">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重新读取</button>
+  </view>
+
+  <!-- 主内容 -->
+  <block wx:else>
+    <!-- 地区选择器 -->
+    <view class="ranking-header">
+      <view class="location-selector" bindtap="toggleLocationPicker">
+        <text class="location-name">{{selectedLocationName}}</text>
+        <text class="location-arrow {{showLocationPicker ? 'open' : ''}}">▼</text>
+      </view>
+      <view class="refresh-btn" bindtap="onRefresh">
+        <text class="refresh-icon">↻</text>
+      </view>
+    </view>
+
+    <!-- 地区选择下拉 -->
+    <view class="location-picker" wx:if="{{showLocationPicker}}">
+      <scroll-view scroll-y class="location-list">
+        <view
+          class="location-item {{selectedLocationId === item.id ? 'selected' : ''}}"
+          wx:for="{{locations}}"
+          wx:key="id"
+          bindtap="selectLocation"
+          data-id="{{item.id}}"
+          data-name="{{item.name}}"
+        >
+          <text class="location-item-name">{{item.name}}</text>
+          <text class="location-item-code" wx:if="{{item.countryCode}}">{{item.countryCode}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- Tab 切换 -->
+    <view class="tab-bar">
+      <view
+        class="tab-item {{activeTab === item.key ? 'active' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        bindtap="switchTab"
+        data-key="{{item.key}}"
+      >
+        <text class="tab-label">{{item.label}}</text>
+        <view class="tab-indicator" wx:if="{{activeTab === item.key}}"></view>
+      </view>
+    </view>
+
+    <!-- 排行榜列表 -->
+    <view class="ranking-list" wx:if="{{!rankingsLoading}}">
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{rankings.length === 0}}">
+        <text class="empty-title">暂无排行数据</text>
+        <text class="empty-desc">该地区可能暂无排行榜信息</text>
+      </view>
+
+      <view class="ranking-item" wx:for="{{rankings}}" wx:key="tag">
+        <!-- 排名 -->
+        <view class="ranking-rank rank-{{item.rank <= 3 ? item.rank : 'normal'}}">
+          <text wx:if="{{item.rank <= 3}}" class="rank-medal">{{item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : '🥉'}}</text>
+          <text wx:else class="rank-number">{{item.rank}}</text>
+        </view>
+
+        <!-- 徽章/头像 -->
+        <view class="ranking-badge">
+          <image wx:if="{{item.clanBadgeUrl}}" class="badge-img" src="{{item.clanBadgeUrl}}" mode="aspectFit" />
+          <view wx:else class="badge-placeholder">
+            <text>{{item.name[0]}}</text>
+          </view>
+        </view>
+
+        <!-- 信息 -->
+        <view class="ranking-info">
+          <text class="ranking-name">{{item.name}}</text>
+          <view class="ranking-meta">
+            <text class="ranking-tag">{{item.tag}}</text>
+            <text class="ranking-level" wx:if="{{item.clanLevel}}">Lv{{item.clanLevel}}</text>
+            <text class="ranking-members" wx:if="{{item.members}}">{{item.members}}人</text>
+            <text class="ranking-exp" wx:if="{{item.expLevel}}">EXP {{item.expLevel}}</text>
+          </view>
+        </view>
+
+        <!-- 分数 -->
+        <view class="ranking-score">
+          <text class="score-value">{{item.displayPoints}}</text>
+          <text class="score-label">{{pointsLabel}}</text>
+          <view class="rank-change {{item.rankChange > 0 ? 'up' : item.rankChange < 0 ? 'down' : ''}}" wx:if="{{item.rankChange !== 0}}">
+            <text>{{item.rankChange > 0 ? '↑' : '↓'}}{{item.rankChange > 0 ? item.rankChange : -item.rankChange}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="loading-wrap" wx:if="{{rankingsLoading}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载排行榜...</text>
+    </view>
+  </block>
+</view>
