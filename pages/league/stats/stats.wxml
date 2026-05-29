@@ -1,16 +1,58 @@
-<view class="container">
+<!-- pages/league/stats/stats.wxml -->
+<view class="page">
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">统计中...</text>
+  </view>
 
-  <view class="card">
-    <view class="empty-card">
-      <view class="empty-icon-wrap">
-        <text class="empty-icon-text">战</text>
+  <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-title">{{error}}</text>
+    <button class="btn-primary" bindtap="onRefresh" style="margin-top: 24rpx;">重新加载</button>
+  </view>
+
+  <block wx:elif="{{stats}}">
+    <!-- 总览卡片 -->
+    <view class="stats-overview">
+      <view class="stat-card">
+        <text class="stat-value">{{stats.wins}}</text>
+        <text class="stat-label">胜场</text>
       </view>
-      <text class="empty-text">战绩统计功能开发中</text>
-      <text class="empty-desc">即将支持查看对战记录与统计数据</text>
+      <view class="stat-card">
+        <text class="stat-value">{{stats.losses}}</text>
+        <text class="stat-label">负场</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-value">{{stats.totalStars}}</text>
+        <text class="stat-label">总星数</text>
+      </view>
+      <view class="stat-card">
+        <text class="stat-value">{{stats.avgDestruction}}%</text>
+        <text class="stat-label">平均摧毁</text>
+      </view>
     </view>
-  </view>
 
-  <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
-  </view>
+    <!-- 成员战绩 -->
+    <view class="card">
+      <text class="card-title">成员战绩排行</text>
+      <view class="stats-header">
+        <text class="col-rank">#</text>
+        <text class="col-name">玩家</text>
+        <text class="col-attack">进攻</text>
+        <text class="col-star">⭐</text>
+        <text class="col-3star">三星</text>
+        <text class="col-dest">摧毁%</text>
+      </view>
+      <view class="stats-row" wx:for="{{stats.members}}" wx:key="tag">
+        <text class="col-rank">{{index + 1}}</text>
+        <view class="col-name">
+          <text class="member-name">{{item.name}}</text>
+          <text class="member-th">TH{{item.townHallLevel}}</text>
+        </view>
+        <text class="col-attack">{{item.attacks}}</text>
+        <text class="col-star">{{item.stars}}</text>
+        <text class="col-3star">{{item.threeStars}}</text>
+        <text class="col-dest">{{item.avgDestruction}}%</text>
+      </view>
+    </view>
+  </block>
 </view>

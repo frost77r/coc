@@ -1,16 +1,96 @@
-<view class="container">
+<!-- pages/league/roster/roster.wxml -->
+<view class="page">
 
-  <view class="card">
-    <view class="empty-card">
-      <view class="empty-icon-wrap">
-        <text class="empty-icon-text">阵</text>
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载联赛数据...</text>
+  </view>
+
+  <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-title">{{error}}</text>
+    <text class="empty-desc">请确保已绑定部落且当前有联赛进行</text>
+    <button class="btn-primary" bindtap="onRefresh" style="margin-top: 24rpx;">重新加载</button>
+  </view>
+
+  <block wx:elif="{{leagueGroup}}">
+    <!-- 轮次选择 -->
+    <view class="round-tabs">
+      <view
+        class="round-tab {{selectedRound === idx ? 'active' : ''}}"
+        wx:for="{{rounds}}"
+        wx:key="*this"
+        bindtap="selectRound"
+        data-idx="{{idx}}"
+      >
+        <text class="round-label">第{{idx + 1}}轮</text>
+        <text class="round-status">
+          {{item.warTags[0] === '#0' ? '未开始' : '进行中'}}
+        </text>
       </view>
-      <text class="empty-text">阵容整理功能开发中</text>
-      <text class="empty-desc">即将支持编排出战阵容、分配对战日</text>
     </view>
-  </view>
 
-  <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
-  </view>
+    <!-- 战争详情 -->
+    <view class="war-section" wx:if="{{!loadingWar}}">
+      <view
+        class="war-card"
+        wx:for="{{rounds[selectedRound].warTags}}"
+        wx:for-item="warTag"
+        wx:key="*this"
+      >
+        <block wx:if="{{warTag !== '#0' && warDetails[warTag]}}">
+          <view class="war-header">
+            <view class="war-clan-info">
+              <text class="war-clan-name">{{warDetails[warTag].clan.name}}</text>
+              <text class="war-vs">VS</text>
+              <text class="war-clan-name">{{warDetails[warTag].opponent.name}}</text>
+            </view>
+            <text class="war-state {{warDetails[warTag].state === 'inWar' ? 'in-war' : ''}}">
+              {{warDetails[warTag].state === 'inWar' ? '进行中' : warDetails[warTag].state === 'warEnded' ? '已结束' : '准备中'}}
+            </text>
+          </view>
+
+          <view class="war-score">
+            <view class="war-score-item">
+              <text class="score-stars">{{warDetails[warTag].clan.stars}}</text>
+              <text class="score-label">⭐</text>
+              <text class="score-pct">{{warDetails[warTag].clan.destructionPercentage}}%</text>
+            </view>
+            <view class="war-score-divider"></view>
+            <view class="war-score-item opponent">
+              <text class="score-stars">{{warDetails[warTag].opponent.stars}}</text>
+              <text class="score-label">⭐</text>
+              <text class="score-pct">{{warDetails[warTag].opponent.destructionPercentage}}%</text>
+            </view>
+          </view>
+
+          <!-- 进攻记录 -->
+          <view class="attack-list" wx:if="{{warDetails[warTag].clan.members.length > 0}}">
+            <text class="section-title">进攻记录</text>
+            <view class="attack-item" wx:for="{{warDetails[warTag].clan.members}}" wx:for-item="member" wx:key="tag">
+              <view class="attack-member">
+                <text class="attack-name">{{member.name}}</text>
+                <text class="attack-th">TH{{member.townHallLevel}}</text>
+              </view>
+              <view class="attack-details">
+                <view class="attack-record" wx:for="{{member.attacks}}" wx:for-item="atk" wx:key="order">
+                  <text class="attack-stars">{{atk.stars}}⭐</text>
+                  <text class="attack-dest">{{atk.destructionPercentage}}%</text>
+                </view>
+                <text class="attack-no" wx:if="{{!member.attacks || member.attacks.length === 0}}">未进攻</text>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <view class="war-pending" wx:elif="{{warTag !== '#0'}}">
+          <text class="pending-text">战争数据加载中...</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="loading-wrap" wx:if="{{loadingWar}}">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载战争详情...</text>
+    </view>
+  </block>
 </view>

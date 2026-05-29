@@ -50,8 +50,8 @@ Page({
     // 联赛次级工具
     secondaryLeagueActions: [
       { title: '报名名单', iconText: '名', desc: '查看已报名成员', url: '/pages/league/manage/signups' },
-      { title: '人员调整', iconText: '阵', desc: '调整报名人员和分组', url: '/pages/league/roster/roster', disabled: true, status: '即将上线' },
-      { title: '战绩统计', iconText: '统', desc: '联赛结束后统计数据', url: '/pages/league/stats/stats', disabled: true, status: '即将上线' },
+      { title: '人员调整', iconText: '阵', desc: '查看联赛阵容和进攻记录', url: '/pages/league/roster/roster', disabled: false, status: '' },
+      { title: '战绩统计', iconText: '统', desc: '联赛数据汇总统计', url: '/pages/league/stats/stats', disabled: false, status: '' },
       { title: '联赛段位', iconText: '段', desc: '查看联赛段位信息', disabled: true, status: '即将上线' }
     ],
 

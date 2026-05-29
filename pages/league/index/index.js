@@ -21,6 +21,7 @@ Page({
       {
         title: '其他',
         items: [
+          { key: 'debug', name: 'API 调试', desc: '调试 COC API 接口', iconText: '调', badge: '', status: '', url: '/pages/debug/index/index', disabled: false },
           { key: 'admin', name: '管理后台', desc: '口令保护的管理功能', iconText: '管', badge: '', status: '', url: '/pages/admin/admin', disabled: false }
         ]
       }

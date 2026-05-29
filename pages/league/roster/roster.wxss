@@ -1,6 +1,111 @@
-/* ===== 阵容整理 ===== */
-.empty-card { text-align: center; padding: 80rpx 28rpx; }
-.empty-icon-wrap { width: 80rpx; height: 80rpx; border-radius: 50%; background: #EEF0FF; display: flex; align-items: center; justify-content: center; margin: 0 auto 20rpx; }
-.empty-icon-text { font-size: 28rpx; font-weight: 700; color: #5B5FEF; }
-.empty-text { display: block; font-size: 30rpx; color: #1F2430; font-weight: 600; margin-bottom: 8rpx; }
-.empty-desc { display: block; font-size: 26rpx; color: #6B7280; font-weight: 400; }
+/* CWL 人员调整页面 */
+.page { padding: 0 0 40rpx; min-height: 100vh; box-sizing: border-box; }
+
+/* 轮次选择 */
+.round-tabs {
+  display: flex;
+  background: #FFFFFF;
+  border-bottom: 1rpx solid #E8EAF2;
+  padding: 0 16rpx;
+  overflow-x: auto;
+}
+
+.round-tab {
+  flex-shrink: 0;
+  padding: 24rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.round-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48rpx;
+  height: 6rpx;
+  background: #5B5FEF;
+  border-radius: 3rpx;
+}
+
+.round-label { font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.round-tab.active .round-label { color: #5B5FEF; }
+.round-status { font-size: 20rpx; color: #8A94A6; margin-top: 4rpx; }
+
+/* 战争卡片 */
+.war-section { padding: 16rpx 32rpx; }
+.war-card {
+  background: #FFFFFF;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(20,24,40,0.04);
+}
+
+.war-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.war-clan-info { display: flex; align-items: center; gap: 16rpx; }
+.war-clan-name { font-size: 26rpx; font-weight: 700; color: #1F2430; }
+.war-vs { font-size: 22rpx; color: #8A94A6; font-weight: 900; }
+.war-state { font-size: 22rpx; padding: 4rpx 16rpx; border-radius: 8rpx; background: #F0F2F7; color: #6B7280; }
+.war-state.in-war { background: #FEF3C7; color: #D97706; }
+
+/* 比分 */
+.war-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32rpx;
+  padding: 20rpx 0;
+  margin-bottom: 20rpx;
+  border-top: 1rpx solid #F0F2F7;
+  border-bottom: 1rpx solid #F0F2F7;
+}
+
+.war-score-item { display: flex; flex-direction: column; align-items: center; }
+.score-stars { font-size: 40rpx; font-weight: 900; color: #1F2430; }
+.score-label { font-size: 20rpx; color: #8A94A6; }
+.score-pct { font-size: 22rpx; color: #5B5FEF; font-weight: 700; margin-top: 4rpx; }
+.war-score-divider { width: 1rpx; height: 60rpx; background: #E8EAF2; }
+
+/* 进攻记录 */
+.section-title { font-size: 26rpx; font-weight: 700; color: #1F2430; margin-bottom: 12rpx; display: block; }
+.attack-item {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #F0F2F7;
+}
+
+.attack-member { width: 180rpx; flex-shrink: 0; }
+.attack-name { font-size: 24rpx; font-weight: 700; color: #1F2430; display: block; }
+.attack-th { font-size: 20rpx; color: #8A94A6; }
+
+.attack-details { flex: 1; display: flex; gap: 12rpx; flex-wrap: wrap; }
+.attack-record { display: flex; gap: 8rpx; align-items: center; }
+.attack-stars { font-size: 22rpx; color: #F59E0B; font-weight: 700; }
+.attack-dest { font-size: 20rpx; color: #6B7280; }
+.attack-no { font-size: 22rpx; color: #DC2626; }
+
+.war-pending { text-align: center; padding: 40rpx 0; }
+.pending-text { font-size: 24rpx; color: #8A94A6; }
+
+/* 空状态 */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120rpx 48rpx; }
+.empty-title { font-size: 32rpx; font-weight: 700; color: #1F2430; margin-bottom: 12rpx; }
+.empty-desc { font-size: 26rpx; color: #8A94A6; text-align: center; }
+
+/* 加载 */
+.loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120rpx 48rpx; }
+.loading-spinner { width: 48rpx; height: 48rpx; border: 4rpx solid #E8EAF2; border-top-color: #5B5FEF; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 26rpx; color: #8A94A6; margin-top: 20rpx; }

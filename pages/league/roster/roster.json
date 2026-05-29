@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": ""
+  "navigationBarTitleText": "CWL 阵容",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

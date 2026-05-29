@@ -1,6 +1,62 @@
-/* ===== 战绩统计 ===== */
-.empty-card { text-align: center; padding: 80rpx 28rpx; }
-.empty-icon-wrap { width: 80rpx; height: 80rpx; border-radius: 50%; background: #E6F9F0; display: flex; align-items: center; justify-content: center; margin: 0 auto 20rpx; }
-.empty-icon-text { font-size: 28rpx; font-weight: 700; color: #12B76A; }
-.empty-text { display: block; font-size: 30rpx; color: #1F2430; font-weight: 600; margin-bottom: 8rpx; }
-.empty-desc { display: block; font-size: 26rpx; color: #6B7280; font-weight: 400; }
+/* CWL 战绩统计 */
+.page { padding: 0 0 40rpx; min-height: 100vh; box-sizing: border-box; }
+
+.stats-overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16rpx;
+  padding: 24rpx 32rpx;
+}
+
+.stat-card {
+  background: #FFFFFF;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 16rpx;
+  padding: 24rpx 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx rgba(20,24,40,0.04);
+}
+
+.stat-value { font-size: 36rpx; font-weight: 900; color: #5B5FEF; }
+.stat-label { font-size: 20rpx; color: #8A94A6; margin-top: 8rpx; }
+
+/* 成员战绩表 */
+.stats-header {
+  display: flex;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #E8EAF2;
+  font-size: 22rpx;
+  color: #8A94A6;
+  font-weight: 700;
+}
+
+.stats-row {
+  display: flex;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #F0F2F7;
+  font-size: 24rpx;
+  color: #1F2430;
+  align-items: center;
+}
+
+.col-rank { width: 60rpx; text-align: center; font-weight: 700; }
+.col-name { flex: 1; display: flex; flex-direction: column; }
+.col-attack { width: 70rpx; text-align: center; }
+.col-star { width: 70rpx; text-align: center; color: #F59E0B; font-weight: 700; }
+.col-3star { width: 70rpx; text-align: center; color: #059669; }
+.col-dest { width: 90rpx; text-align: center; color: #5B5FEF; }
+
+.member-name { font-weight: 700; }
+.member-th { font-size: 20rpx; color: #8A94A6; }
+
+/* 空状态 */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120rpx 48rpx; }
+.empty-title { font-size: 32rpx; font-weight: 700; color: #1F2430; margin-bottom: 12rpx; }
+
+/* 加载 */
+.loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120rpx 48rpx; }
+.loading-spinner { width: 48rpx; height: 48rpx; border: 4rpx solid #E8EAF2; border-top-color: #5B5FEF; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 26rpx; color: #8A94A6; margin-top: 20rpx; }
