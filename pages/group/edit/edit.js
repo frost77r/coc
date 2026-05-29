@@ -5,7 +5,11 @@ Page({
     name: '',
     description: '',
     mainClanTag: '',
-    submitting: false
+    submitting: false,
+    // 我的部落
+    myClans: [],
+    loadingClans: false,
+    selectedMainClanTag: ''
   },
 
   onLoad(options) {
@@ -13,6 +17,8 @@ Page({
       this.setData({ groupId: options.groupId, isEdit: true });
       wx.setNavigationBarTitle({ title: '编辑部落组' });
       this.loadGroup();
+    } else {
+      this.loadMyClans();
     }
   },
 
@@ -32,6 +38,38 @@ Page({
     });
   },
 
+  loadMyClans() {
+    this.setData({ loadingClans: true });
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'listClans' },
+      success: (res) => {
+        const result = res.result || {};
+        if (result.ok) {
+          const clans = (result.clans || []).map(c => {
+            const tag = c.clanTag || c.tag || '';
+            return {
+              ...c,
+              clanTag: tag,
+              clanName: c.clanName || c.name || '未命名部落',
+              clanLevel: c.clanLevel || 0,
+              badgeUrl: c.badgeUrl || (c.badgeUrls && (c.badgeUrls.small || c.badgeUrls.medium)) || '',
+              warLeagueName: c.warLeague || c.warLeagueName || '',
+              typeText: c.type === 'managed' ? '绑定部落' : (c.type === 'follow' ? '关注部落' : '部落')
+            };
+          });
+          this.setData({ myClans: clans });
+        }
+      },
+      fail: (err) => {
+        console.error('读取我的部落失败:', err);
+      },
+      complete: () => {
+        this.setData({ loadingClans: false });
+      }
+    });
+  },
+
   onNameInput(e) {
     this.setData({ name: e.detail.value });
   },
@@ -41,7 +79,19 @@ Page({
   },
 
   onMainClanTagInput(e) {
-    this.setData({ mainClanTag: e.detail.value });
+    this.setData({
+      mainClanTag: e.detail.value,
+      selectedMainClanTag: ''
+    });
+  },
+
+  selectMainClan(e) {
+    const tag = e.currentTarget.dataset.tag;
+    if (!tag) return;
+    this.setData({
+      mainClanTag: tag,
+      selectedMainClanTag: tag
+    });
   },
 
   submit() {
@@ -54,21 +104,21 @@ Page({
     this.setData({ submitting: true });
 
     if (isEdit) {
-      // 编辑模式：目前只支持修改基本信息（通过 groupService 无 updateGroup action，先不实现编辑）
       wx.showToast({ title: '编辑功能开发中', icon: 'none' });
       this.setData({ submitting: false });
       return;
     }
 
-    // 创建模式
     const data = {
       action: 'createGroup',
       name: name.trim(),
       description: description.trim()
     };
-    if (mainClanTag.trim()) {
-      data.mainClanTag = mainClanTag.trim();
-    }
+
+    // 格式化总部标签
+    let finalTag = mainClanTag.trim().toUpperCase();
+    if (finalTag && !finalTag.startsWith('#')) finalTag = '#' + finalTag;
+    if (finalTag) data.mainClanTag = finalTag;
 
     wx.cloud.callFunction({
       name: 'groupService',
@@ -76,9 +126,7 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           wx.showToast({ title: '创建成功', icon: 'success' });
-          setTimeout(() => {
-            wx.navigateBack();
-          }, 600);
+          setTimeout(() => wx.navigateBack(), 600);
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '创建失败', icon: 'none' });
         }

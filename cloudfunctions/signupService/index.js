@@ -115,6 +115,9 @@ async function submitSignup(event, openid) {
   }
   // 新逻辑：如果赛事属于部落组，部落组成员自动有权限
   let groupMemberInfo = null;
+  if (!evt.groupId) {
+    return { ok: false, message: '旧联赛数据已失效，请从部落组报名入口进入' };
+  }
   if (evt.groupId) {
     try {
       const memberRes = await db.collection(GROUP_MEMBERS_COL).where({

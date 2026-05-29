@@ -13,9 +13,46 @@
 
   <view class="card" wx:if="{{!isEdit}}">
     <text class="card-title">总部部落标签（可选）</text>
-    <text class="card-subtitle">创建后也可以在部落管理中添加</text>
+    <text class="card-subtitle">可手动输入，也可以从绑定/关注的部落中选择</text>
+
     <input class="form-input" placeholder="如 #ABC123" placeholder-style="color: #B0B7C8;"
       value="{{mainClanTag}}" bindinput="onMainClanTagInput" />
+
+    <view class="my-clans-section">
+      <view class="section-head">
+        <text class="section-title">我的部落</text>
+        <text class="section-subtitle" wx:if="{{loadingClans}}">读取中...</text>
+        <text class="section-subtitle" wx:elif="{{myClans.length}}">点击选择作为总部</text>
+        <text class="refresh-link" bindtap="loadMyClans" wx:if="{{!loadingClans}}">刷新</text>
+      </view>
+
+      <view class="empty-clans" wx:if="{{!loadingClans && myClans.length === 0}}">
+        <text>暂无绑定或关注的部落，可先手动输入标签</text>
+      </view>
+
+      <view class="clan-option-list" wx:if="{{myClans.length}}">
+        <view
+          class="clan-option {{selectedMainClanTag === item.clanTag ? 'active' : ''}}"
+          wx:for="{{myClans}}"
+          wx:key="clanTag"
+          bindtap="selectMainClan"
+          data-tag="{{item.clanTag}}"
+        >
+          <image class="clan-badge-img" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+          <view class="clan-badge-ph" wx:else>部</view>
+
+          <view class="clan-info">
+            <view class="clan-name-row">
+              <text class="clan-name">{{item.clanName}}</text>
+              <text class="clan-level" wx:if="{{item.clanLevel}}">Lv{{item.clanLevel}}</text>
+            </view>
+            <text class="clan-meta">{{item.clanTag}}{{item.warLeagueName ? ' · ' + item.warLeagueName : ''}}</text>
+          </view>
+
+          <text class="clan-type">{{item.typeText}}</text>
+        </view>
+      </view>
+    </view>
   </view>
 
   <view class="bottom-action">

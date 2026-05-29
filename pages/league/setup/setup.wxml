@@ -1,7 +1,14 @@
 <view class="page">
 
+  <!-- 错误状态 -->
+  <view class="empty-state" wx:if="{{setupError}}">
+    <view class="empty-icon">⚠️</view>
+    <text class="empty-title">{{setupError}}</text>
+    <button class="btn-primary" bindtap="goBack">返回</button>
+  </view>
+
   <!-- 加载中 -->
-  <view class="loading-wrap" wx:if="{{loading}}">
+  <view class="loading-wrap" wx:elif="{{loading}}">
     <view class="loading-spinner"></view>
     <text class="loading-text">加载中...</text>
   </view>

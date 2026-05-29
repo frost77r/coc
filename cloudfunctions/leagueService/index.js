@@ -575,86 +575,54 @@ async function getSuggestedLeagueSeason(event) {
 }
 
 async function getLeagueSetupStatus(event, openid) {
-  let season = event.season || getCurrentSeason();
   const { groupId } = event;
 
-  let myGroups = [];
-  let currentGroup = null;
-  let myGroupRole = '';
-  let canManage = false;
-  let manageableClans = [];
-
-  if (groupId) {
-    // 新逻辑：groupId 必须校验成员身份
-    const member = await getGroupMember(groupId, openid);
-    if (!member) {
-      return { ok: false, message: '你不是该部落组成员' };
-    }
-
-    myGroupRole = member.role;
-    canManage = member.role === 'leader' || member.role === 'deputy';
-
-    // 获取部落组信息
-    try {
-      const groupDoc = await db.collection(GROUPS_COL).doc(groupId).get();
-      if (!groupDoc.data || groupDoc.data.status !== 'active') {
-        return { ok: false, message: '部落组不存在或已停用' };
-      }
-      currentGroup = { groupId, name: groupDoc.data.name || '' };
-    } catch (e) {
-      return { ok: false, message: '部落组不存在' };
-    }
-
-    // 获取用户所有部落组列表
-    const groupIds = await getUserGroupIds(openid);
-    if (groupIds.length > 0) {
-      try {
-        const groupRes = await db.collection(GROUPS_COL).where({
-          _id: _.in(groupIds), status: 'active'
-        }).get();
-        myGroups = (groupRes.data || []).map(g => ({ groupId: g._id, name: g.name }));
-      } catch (e) {}
-    }
-  } else {
-    // 旧逻辑兼容：获取用户的部落组列表
-    const groupIds = await getUserGroupIds(openid);
-
-    if (groupIds.length > 0) {
-      try {
-        const groupRes = await db.collection(GROUPS_COL).where({
-          _id: _.in(groupIds), status: 'active'
-        }).get();
-        myGroups = (groupRes.data || []).map(g => ({ groupId: g._id, name: g.name }));
-      } catch (e) {}
-
-      const targetGroupId = myGroups.length === 1 ? myGroups[0].groupId : '';
-      if (targetGroupId) {
-        currentGroup = myGroups.find(g => g.groupId === targetGroupId) || null;
-        const member = await getGroupMember(targetGroupId, openid);
-        if (member) {
-          myGroupRole = member.role;
-          canManage = member.role === 'leader' || member.role === 'deputy';
-        }
-      }
-    }
-
-    // 旧逻辑兼容：如果没有部落组，用旧权限
-    if (!canManage) {
-      manageableClans = await getManageableClans(openid);
-      if (manageableClans.length > 0) {
-        canManage = true;
-      }
-    }
+  if (!groupId) {
+    return { ok: false, message: '缺少部落组 ID，请从部落组详情页进入' };
   }
 
-  // 查找当前部落组下的 open monthly_cwl
-  let currentEvent = null;
-  const targetGroupId = groupId || (currentGroup ? currentGroup.groupId : '');
+  // 校验成员身份
+  const member = await getGroupMember(groupId, openid);
+  if (!member) {
+    return { ok: false, message: '你不是该部落组成员' };
+  }
 
-  if (targetGroupId) {
+  const myGroupRole = member.role;
+  const canManage = member.role === 'leader' || member.role === 'deputy';
+
+  // 获取部落组信息
+  let groupDoc;
+  try {
+    groupDoc = await db.collection(GROUPS_COL).doc(groupId).get();
+    if (!groupDoc.data || groupDoc.data.status !== 'active') {
+      return { ok: false, message: '部落组不存在或已停用' };
+    }
+  } catch (e) {
+    return { ok: false, message: '部落组不存在' };
+  }
+
+  const currentGroup = { groupId, name: groupDoc.data.name || '' };
+
+  // 获取用户所有部落组列表
+  let myGroups = [];
+  const groupIds = await getUserGroupIds(openid);
+  if (groupIds.length > 0) {
+    try {
+      const groupRes = await db.collection(GROUPS_COL).where({
+        _id: _.in(groupIds), status: 'active'
+      }).get();
+      myGroups = (groupRes.data || []).map(g => ({ groupId: g._id, name: g.name }));
+    } catch (e) {}
+  }
+
+  // 只有 leader/deputy 才返回当前联赛设置详情
+  let currentEvent = null;
+  let season = getCurrentSeason();
+
+  if (canManage) {
     try {
       const evtRes = await db.collection(EVENTS_COL).where({
-        groupId: targetGroupId,
+        groupId,
         type: 'monthly_cwl',
         status: 'open'
       }).limit(20).get();
@@ -664,41 +632,21 @@ async function getLeagueSetupStatus(event, openid) {
         const bt = new Date(b.updatedAt || b.createdAt || 0).getTime();
         return bt - at;
       });
-      if (events.length > 0) currentEvent = events[0];
+      if (events.length > 0) {
+        currentEvent = events[0];
+        if (currentEvent.season) season = currentEvent.season;
+      }
     } catch (e) {
       console.warn('查询部落组 open 联赛失败:', e.message);
     }
-  } else {
-    // 旧逻辑兼容：只查有 groupId 的事件，避免旧无 groupId 数据干扰
-    try {
-      const ownRes = await db.collection(EVENTS_COL).where({
-        _openid: openid,
-        type: 'monthly_cwl',
-        status: 'open',
-        groupId: _.exists(true)
-      }).limit(20).get();
-      const events = ownRes.data || [];
-      events.sort((a, b) => {
-        const at = new Date(a.updatedAt || a.createdAt || 0).getTime();
-        const bt = new Date(b.updatedAt || b.createdAt || 0).getTime();
-        return bt - at;
-      });
-      if (events.length > 0) currentEvent = events[0];
-    } catch (e) {
-      console.warn('查询当前用户 open 联赛失败:', e.message);
-    }
   }
 
-  // 如果找到了 currentEvent，season 跟随 currentEvent
-  if (currentEvent && currentEvent.season) {
-    season = currentEvent.season;
-  }
-
-  // 常用备注
+  // 常用备注按 groupId 隔离
   let noteTemplates = [];
   try {
     const ntRes = await db.collection(NOTE_COL).where({
-      _openid: openid
+      _openid: openid,
+      groupId
     }).orderBy('createdAt', 'desc').limit(20).get();
     noteTemplates = ntRes.data || [];
   } catch (e) {
@@ -709,7 +657,7 @@ async function getLeagueSetupStatus(event, openid) {
     ok: true,
     season,
     canManage,
-    manageableClans,
+    manageableClans: [],
     currentEvent,
     noteTemplates,
     myGroups,
@@ -740,25 +688,20 @@ async function openMonthlyLeague(event, openid) {
   let resolvedGroupId = groupId || '';
   let groupName = '';
   let groupMemberRole = '';
-  let manageableClans = [];
 
-  if (resolvedGroupId) {
-    const adminCheck = await requireGroupAdmin(resolvedGroupId, openid);
-    if (!adminCheck.ok) return adminCheck;
-    groupMemberRole = adminCheck.member.role;
-
-    // 获取部落组名称
-    try {
-      const groupDoc = await db.collection(GROUPS_COL).doc(resolvedGroupId).get();
-      groupName = groupDoc.data ? groupDoc.data.name || '' : '';
-    } catch (e) {}
-  } else {
-    // 旧逻辑兼容：校验权限至少有一个可管理部落
-    manageableClans = await getManageableClans(openid);
-    if (manageableClans.length === 0) {
-      return { ok: false, message: '你没有可管理的部落，请先创建或加入部落组' };
-    }
+  if (!resolvedGroupId) {
+    return { ok: false, message: '缺少部落组 ID，无法开启联赛' };
   }
+
+  const adminCheck = await requireGroupAdmin(resolvedGroupId, openid);
+  if (!adminCheck.ok) return adminCheck;
+  groupMemberRole = adminCheck.member.role;
+
+  // 获取部落组名称
+  try {
+    const groupDoc = await db.collection(GROUPS_COL).doc(resolvedGroupId).get();
+    groupName = groupDoc.data ? groupDoc.data.name || '' : '';
+  } catch (e) {}
 
   // 兼容旧逻辑：如果前端仍传 clans/clanTags，则保存；当前新流程默认 clans=[]、clanTags=[]
   let clans = [];
@@ -807,30 +750,20 @@ async function openMonthlyLeague(event, openid) {
   try {
     if (eventId) {
       const doc = await db.collection(EVENTS_COL).doc(eventId).get();
-      if (doc.data && doc.data.status === 'open') {
-        // 校验 eventId 对应的 groupId 是否匹配
-        if (resolvedGroupId && doc.data.groupId && doc.data.groupId !== resolvedGroupId) {
-          return { ok: false, message: '联赛不属于当前部落组' };
-        }
-        existingEvent = doc.data;
+      if (!doc.data || doc.data.status !== 'open') {
+        return { ok: false, message: '联赛不存在或已关闭' };
       }
-    } else if (resolvedGroupId) {
+      // 严格校验 groupId 匹配
+      if (doc.data.groupId !== resolvedGroupId) {
+        return { ok: false, message: '联赛不属于当前部落组' };
+      }
+      existingEvent = doc.data;
+    } else {
       // 按 groupId 查找已开启的联赛
       const existing = await db.collection(EVENTS_COL).where({
         groupId: resolvedGroupId,
         type: 'monthly_cwl',
         status: 'open'
-      }).limit(1).get();
-      if (existing.data && existing.data.length > 0) {
-        existingEvent = existing.data[0];
-      }
-    } else {
-      // 旧逻辑兼容：只查有 groupId 的事件
-      const existing = await db.collection(EVENTS_COL).where({
-        _openid: openid,
-        type: 'monthly_cwl',
-        status: 'open',
-        groupId: _.exists(true)
       }).limit(1).get();
       if (existing.data && existing.data.length > 0) {
         existingEvent = existing.data[0];
@@ -875,9 +808,7 @@ async function openMonthlyLeague(event, openid) {
     updated = true;
   } else {
     record._openid = openid;
-    record.createdByRole = resolvedGroupId
-      ? (groupMemberRole || '')
-      : (manageableClans[0] ? manageableClans[0].role : '');
+    record.createdByRole = groupMemberRole || '';
     record.createdAt = now;
     const result = await db.collection(EVENTS_COL).add({ data: record });
     id = result._id;
@@ -890,6 +821,7 @@ async function openMonthlyLeague(event, openid) {
       await db.collection(NOTE_COL).add({
         data: {
           _openid: openid,
+          groupId: resolvedGroupId,
           title: (templateTitle || title.trim()).substring(0, 30),
           content: description.trim(),
           isDefault: false,
@@ -948,19 +880,25 @@ async function closeMonthlyLeague(event, openid) {
 // ========== getOpenMonthlyLeague ==========
 
 async function getOpenMonthlyLeague(event) {
-  const { clanTag } = event;
-  const query = { status: 'open', type: 'monthly_cwl' };
+  const { groupId } = event;
+  const wxContext = cloud.getWXContext();
+  const openid = wxContext.OPENID;
 
-  if (clanTag) {
-    const formatted = clanTag.startsWith('#') ? clanTag : '#' + clanTag;
-    query.clanTags = _.in([formatted]);
+  if (!groupId) {
+    return { ok: true, event: null, reason: 'missingGroupId' };
   }
 
-  const result = await db.collection(EVENTS_COL)
-    .where(query)
-    .orderBy('createdAt', 'desc')
-    .limit(1)
-    .get();
+  // 校验成员身份
+  const member = await getGroupMember(groupId, openid);
+  if (!member) {
+    return { ok: false, message: '你不是该部落组成员' };
+  }
+
+  const result = await db.collection(EVENTS_COL).where({
+    groupId,
+    status: 'open',
+    type: 'monthly_cwl'
+  }).limit(1).get();
 
   return { ok: true, event: (result.data && result.data[0]) || null };
 }
@@ -979,12 +917,13 @@ async function listNoteTemplates(openid) {
 // ========== saveNoteTemplate ==========
 
 async function saveNoteTemplate(event, openid) {
-  const { title, content } = event;
+  const { title, content, groupId } = event;
   if (!content || !content.trim()) return { ok: false, message: '备注内容不能为空' };
 
   const now = db.serverDate();
   const record = {
     _openid: openid,
+    groupId: groupId || '',
     title: (title || '常用备注').substring(0, 30),
     content: content.trim(),
     isDefault: false,
@@ -1070,8 +1009,13 @@ async function verifyJoinAccess(event) {
     }
   }
 
+  // 校验 groupId 存在
+  if (!evt.groupId) {
+    return { ok: false, message: '旧报名入口已失效，请从部落组报名入口进入' };
+  }
+
   // 校验 groupId 成员身份
-  if (evt.groupId && openid) {
+  if (openid) {
     const member = await getGroupMember(evt.groupId, openid);
     if (!member) {
       return { ok: false, message: '你不是该部落组成员，无法报名' };
