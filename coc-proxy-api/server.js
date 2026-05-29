@@ -1,0 +1,267 @@
+#!/usr/bin/env node
+/**
+ * COC API 代理服务 - Express 服务器
+ * 端口: 3001
+ */
+
+const express = require('express');
+const cors = require('cors');
+const https = require('https');
+// 禁用代理，避免出口IP变化导致COC API拒绝
+delete process.env.http_proxy;
+delete process.env.https_proxy;
+delete process.env.HTTP_PROXY;
+delete process.env.HTTPS_PROXY;
+const path = require('path');
+
+const auth = require('./lib/auth');
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// COC API 配置 - 从 .apikey 文件读取（launcher.js 写入）
+const fs = require('fs');
+const KEY_FILE = path.join(__dirname, '.apikey');
+let COC_API_TOKEN = '';
+try { COC_API_TOKEN = fs.readFileSync(KEY_FILE, 'utf8').trim(); } catch(e) {}
+
+// 简单内存缓存
+const cache = new Map();
+const CACHE_TTL = 5 * 60 * 1000; // 5分钟
+
+// ========== 中间件 ==========
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    const ms = Date.now() - start;
+    console.log(`${new Date().toISOString()} ${req.method} ${req.path} ${res.statusCode} ${ms}ms`);
+  });
+  next();
+});
+
+// ========== 健康检查 ==========
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, service: 'coc-proxy-api', version: '1.0.0', uptime: process.uptime() });
+});
+
+// ========== 用户认证 ==========
+
+app.post('/api/auth/register', (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) return res.status(400).json({ ok: false, error: 'missing_fields', message: '邮箱和密码必填' });
+    if (password.length < 6) return res.status(400).json({ ok: false, error: 'weak_password', message: '密码至少6位' });
+    const user = auth.createUser(email, password);
+    res.json({ ok: true, message: '注册成功', user: { email: user.email, api_key: user.apiKey, plan: user.plan } });
+  } catch (e) {
+    if (e.message === '邮箱已被注册') return res.status(409).json({ ok: false, error: 'email_exists', message: e.message });
+    console.error('注册失败:', e);
+    res.status(500).json({ ok: false, error: 'server_error', message: '服务器错误' });
+  }
+});
+
+app.post('/api/auth/login', (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) return res.status(400).json({ ok: false, error: 'missing_fields', message: '邮箱和密码必填' });
+    const user = auth.authenticateUser(email, password);
+    if (!user) return res.status(401).json({ ok: false, error: 'invalid_credentials', message: '邮箱或密码错误' });
+    res.json({ ok: true, user: { email: user.email, api_key: user.apiKey, plan: user.plan, monthly_quota: user.monthly_quota, used_this_month: user.used_this_month } });
+  } catch (e) {
+    console.error('登录失败:', e);
+    res.status(500).json({ ok: false, error: 'server_error', message: '服务器错误' });
+  }
+});
+
+// ========== 用量查询 ==========
+app.get('/api/usage', (req, res) => {
+  try {
+    const apiKey = req.headers.authorization?.replace('Bearer ', '') || req.query.api_key;
+    if (!apiKey) return res.status(401).json({ ok: false, error: 'missing_api_key', message: '请提供 API Key' });
+    const stats = auth.getUsageStats(apiKey);
+    if (!stats) return res.status(404).json({ ok: false, error: 'invalid_api_key', message: '无效的 API Key' });
+    res.json({ ok: true, ...stats });
+  } catch (e) {
+    console.error('用量查询失败:', e);
+    res.status(500).json({ ok: false, error: 'server_error', message: '服务器错误' });
+  }
+});
+
+// ========== 套餐信息 ==========
+app.get('/api/plans', (req, res) => {
+  res.json({
+    ok: true,
+    plans: [
+      { name: 'free', display_name: '免费试用', monthly_quota: 50, price: 0, description: '每月50次免费调用' },
+      { name: 'basic', display_name: '基础版', monthly_quota: 1000, price: 10, description: '每月1000次调用，¥10/月' },
+      { name: 'pro', display_name: '专业版', monthly_quota: 5000, price: 30, description: '每月5000次调用，¥30/月' },
+      { name: 'enterprise', display_name: '企业版', monthly_quota: 30000, price: 100, description: '每月30000次调用，¥100/月' }
+    ]
+  });
+});
+
+// ========== 创建支付订单 ==========
+app.post('/api/payment/create', (req, res) => {
+  try {
+    const { api_key, plan_name } = req.body;
+    if (!api_key || !plan_name) return res.status(400).json({ ok: false, error: 'missing_fields', message: 'API Key 和套餐名必填' });
+    
+    const user = auth.getUserByApiKey(api_key);
+    if (!user) return res.status(404).json({ ok: false, error: 'invalid_api_key', message: '无效的 API Key' });
+    
+    const planPrices = { basic: 1000, pro: 3000, enterprise: 10000 };
+    const amount = planPrices[plan_name];
+    if (!amount) return res.status(400).json({ ok: false, error: 'invalid_plan', message: '无效的套餐' });
+    
+    const orderId = 'COC' + Date.now() + Math.random().toString(36).substr(2, 6).toUpperCase();
+    
+    res.json({
+      ok: true,
+      order: {
+        id: orderId,
+        plan: plan_name,
+        amount_cents: amount,
+        amount_display: `¥${(amount / 100).toFixed(2)}`,
+        status: 'pending',
+        payment_method: 'wechat_pay',
+        payment_note: `支付时请备注订单号: ${orderId}`,
+        qrcode_url: '/static/wechat-qrcode.jpg'
+      }
+    });
+  } catch (e) {
+    console.error('创建订单失败:', e);
+    res.status(500).json({ ok: false, error: 'server_error', message: '服务器错误' });
+  }
+});
+
+// ========== 管理员确认支付 ==========
+app.post('/api/payment/confirm', (req, res) => {
+  try {
+    const { admin_key, api_key, plan_name } = req.body;
+    if (admin_key !== (process.env.ADMIN_KEY || 'coc_admin_2026')) {
+      return res.status(403).json({ ok: false, error: 'unauthorized', message: '无权操作' });
+    }
+    
+    const user = auth.getUserByApiKey(api_key);
+    if (!user) return res.status(404).json({ ok: false, error: 'invalid_api_key', message: '无效的 API Key' });
+    
+    const planQuotas = { basic: 1000, pro: 5000, enterprise: 30000 };
+    const quota = planQuotas[plan_name] || 50;
+    
+    const db = auth.getDb();
+    db.prepare('UPDATE users SET plan = ?, monthly_quota = ?, used_this_month = 0, updated_at = datetime(\'now\') WHERE id = ?')
+      .run(plan_name, quota, user.id);
+    
+    res.json({ ok: true, message: `已升级用户 ${user.email} 到 ${plan_name} 套餐` });
+  } catch (e) {
+    console.error('确认支付失败:', e);
+    res.status(500).json({ ok: false, error: 'server_error', message: '服务器错误' });
+  }
+});
+
+// ========== COC API 代理（核心功能） ==========
+const rateLimiter = auth.rateLimitMiddleware();
+
+// 原生 https 请求（不走代理，跟 coc-proxy 一致）
+function cocRequest(urlPath, method, body) {
+  return new Promise((resolve, reject) => {
+    const startTime = Date.now();
+    const isPost = method === 'POST';
+    const postData = isPost ? JSON.stringify(body) : null;
+    const req = https.request({
+      hostname: 'api.clashofclans.com',
+      port: 443,
+      path: '/v1' + urlPath,
+      method: method,
+      headers: {
+        'Authorization': `Bearer ${COC_API_TOKEN}`,
+        'Accept': 'application/json',
+        ...(isPost ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) } : {})
+      },
+      timeout: 15000
+    }, (res) => {
+      let raw = '';
+      res.setEncoding('utf8');
+      res.on('data', c => raw += c);
+      res.on('end', () => {
+        const elapsed = Date.now() - startTime;
+        try {
+          const data = JSON.parse(raw);
+          resolve({ status: res.statusCode, data, elapsed });
+        } catch (e) {
+          resolve({ status: res.statusCode, raw, elapsed });
+        }
+      });
+    });
+    req.on('error', reject);
+    if (postData) req.write(postData);
+    req.end();
+  });
+}
+
+app.get('/api/proxy/*', rateLimiter, async (req, res) => {
+  try {
+    const endpoint = req.params[0];
+    const qs = new URLSearchParams(req.query).toString();
+    const urlPath = '/' + endpoint + (qs ? '?' + qs : '');
+    
+    // 缓存检查
+    const cacheKey = urlPath;
+    const cached = cache.get(cacheKey);
+    if (cached && Date.now() - cached.time < CACHE_TTL) {
+      res.set('X-Cache', 'HIT');
+      return res.json(cached.data);
+    }
+    
+    const result = await cocRequest(urlPath, 'GET');
+    
+    if (result.status >= 400) {
+      return res.status(result.status).json({
+        ok: false, error: 'coc_api_error',
+        status: result.status,
+        message: result.data?.message || result.data?.reason || '请求失败'
+      });
+    }
+    
+    cache.set(cacheKey, { data: result.data, time: Date.now() });
+    res.set('X-Cache', 'MISS');
+    res.set('X-Response-Time', `${result.elapsed}ms`);
+    res.json(result.data);
+  } catch (e) {
+    console.error('代理请求失败:', e.message);
+    res.status(502).json({ ok: false, error: 'proxy_error', message: 'COC API 请求失败' });
+  }
+});
+
+app.post('/api/proxy/*', rateLimiter, async (req, res) => {
+  try {
+    const endpoint = req.params[0];
+    const urlPath = '/' + endpoint;
+    const result = await cocRequest(urlPath, 'POST', req.body);
+    
+    if (result.status >= 400) {
+      return res.status(result.status).json({
+        ok: false, error: 'coc_api_error',
+        status: result.status,
+        message: result.data?.message || result.data?.reason || '请求失败'
+      });
+    }
+    res.json(result.data);
+  } catch (e) {
+    console.error('代理请求失败:', e.message);
+    res.status(502).json({ ok: false, error: 'proxy_error', message: 'COC API 请求失败' });
+  }
+});
+
+// ========== 静态文件 ==========
+app.use('/static', express.static(path.join(__dirname, 'public')));
+
+// ========== 启动 ==========
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`COC API 代理服务已启动: http://0.0.0.0:${PORT}`);
+  console.log(`健康检查: http://localhost:${PORT}/api/health`);
+});

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COC API - 部落冲突数据服务</title>
+<style>
+:root {
+  --bg: #0f172a; --card: #1e293b; --border: #334155;
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #3b82f6;
+  --green: #22c55e; --yellow: #eab308; --red: #ef4444;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+a { color:var(--accent); text-decoration:none; }
+
+/* 导航 */
+.nav { background:var(--card); border-bottom:1px solid var(--border); padding:0 2rem; display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:100; }
+.nav .logo { font-size:1.3rem; font-weight:700; color:var(--text); }
+.nav .logo span { color:var(--accent); }
+.nav-links a { margin-left:1.5rem; color:var(--muted); font-size:.95rem; }
+.nav-links a:hover { color:var(--text); }
+.nav .btn { margin-left:1.5rem; }
+
+/* 按钮 */
+.btn { display:inline-block; padding:.5rem 1.2rem; border-radius:8px; font-size:.9rem; font-weight:600; cursor:pointer; border:none; transition:.2s; }
+.btn-primary { background:var(--accent); color:#fff; }
+.btn-primary:hover { background:#2563eb; }
+.btn-success { background:var(--green); color:#fff; }
+.btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+.btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+
+/* Hero */
+.hero { text-align:center; padding:4rem 2rem 3rem; max-width:800px; margin:0 auto; }
+.hero h1 { font-size:2.5rem; font-weight:800; margin-bottom:1rem; }
+.hero h1 .highlight { color:var(--accent); }
+.hero p { color:var(--muted); font-size:1.15rem; margin-bottom:2rem; }
+.hero .actions { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+.hero .stats { display:flex; gap:3rem; justify-content:center; margin-top:3rem; }
+.hero .stat { text-align:center; }
+.hero .stat .num { font-size:2rem; font-weight:800; color:var(--accent); }
+.hero .stat .label { color:var(--muted); font-size:.85rem; }
+
+/* 套餐 */
+.plans { padding:3rem 2rem; max-width:1100px; margin:0 auto; }
+.plans h2 { text-align:center; font-size:1.8rem; margin-bottom:2rem; }
+.plan-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.5rem; }
+.plan-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:2rem; text-align:center; transition:.2s; position:relative; }
+.plan-card:hover { border-color:var(--accent); transform:translateY(-4px); }
+.plan-card.featured { border-color:var(--accent); box-shadow:0 0 30px rgba(59,130,246,.15); }
+.plan-card .badge { position:absolute; top:-10px; right:1rem; background:var(--accent); color:#fff; padding:2px 10px; border-radius:10px; font-size:.75rem; font-weight:600; }
+.plan-card .name { font-size:1.2rem; font-weight:700; margin-bottom:.5rem; }
+.plan-card .price { font-size:2.5rem; font-weight:800; margin:1rem 0; }
+.plan-card .price small { font-size:1rem; color:var(--muted); }
+.plan-card .quota { color:var(--muted); margin-bottom:1.5rem; }
+.plan-card ul { list-style:none; text-align:left; margin-bottom:1.5rem; }
+.plan-card ul li { padding:.4rem 0; color:var(--muted); font-size:.9rem; }
+.plan-card ul li::before { content:"✓ "; color:var(--green); font-weight:bold; }
+
+/* API 文档 */
+.docs { padding:3rem 2rem; max-width:1000px; margin:0 auto; }
+.docs h2 { text-align:center; font-size:1.8rem; margin-bottom:2rem; }
+.endpoint { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1rem; }
+.endpoint .method { display:inline-block; padding:2px 8px; border-radius:6px; font-size:.8rem; font-weight:700; margin-right:.5rem; }
+.method-GET { background:#166534; color:#86efac; }
+.method-POST { background:#1e40af; color:#93c5fd; }
+.endpoint .path { font-family:monospace; font-size:1.05rem; }
+.endpoint .desc { color:var(--muted); margin-top:.5rem; }
+.code-block { background:#0d1117; border:1px solid var(--border); border-radius:8px; padding:1rem; margin-top:1rem; overflow-x:auto; }
+.code-block code { font-family:'Fira Code', monospace; font-size:.85rem; color:#e6edf3; white-space:pre; }
+
+/* 控制台面板 */
+.console-panel { display:none; position:fixed; top:60px; right:0; width:420px; height:calc(100vh - 60px); background:var(--card); border-left:1px solid var(--border); padding:1.5rem; overflow-y:auto; z-index:99; }
+.console-panel.open { display:block; }
+.console-panel h3 { margin-bottom:1rem; }
+.form-group { margin-bottom:1rem; }
+.form-group label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:.3rem; }
+.form-group input { width:100%; padding:.6rem; background:var(--bg); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:.9rem; }
+.form-group input:focus { border-color:var(--accent); outline:none; }
+.api-key-display { background:var(--bg); padding:.8rem; border-radius:8px; font-family:monospace; font-size:.8rem; word-break:break-all; margin:.5rem 0; }
+.usage-bar { height:8px; background:var(--bg); border-radius:4px; overflow:hidden; margin:.5rem 0; }
+.usage-bar .fill { height:100%; background:var(--accent); border-radius:4px; transition:width .3s; }
+
+/* 页脚 */
+.footer { text-align:center; padding:2rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--border); margin-top:3rem; }
+
+@media(max-width:768px) {
+  .hero h1 { font-size:1.8rem; }
+  .hero .stats { gap:1.5rem; }
+  .console-panel { width:100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- 导航 -->
+<nav class="nav">
+  <div class="logo">COC<span>API</span></div>
+  <div class="nav-links">
+    <a href="#plans">套餐</a>
+    <a href="#docs">API文档</a>
+    <a href="#" class="btn btn-primary" onclick="toggleConsole()">控制台</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>部落冲突 <span class="highlight">数据 API</span></h1>
+  <p>为开发者和部落首领提供的 COC 数据服务。<br>查询玩家、部落、战争、联赛等信息，快速构建你的 COC 工具。</p>
+  <div class="actions">
+    <a href="#plans" class="btn btn-primary">开始使用</a>
+    <a href="#docs" class="btn btn-outline">查看文档</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num">20+</div><div class="label">可用接口</div></div>
+    <div class="stat"><div class="num">&lt;100ms</div><div class="label">平均响应</div></div>
+    <div class="stat"><div class="num">99.9%</div><div class="label">可用性</div></div>
+  </div>
+</section>
+
+<!-- 套餐 -->
+<section class="plans" id="plans">
+  <h2>选择套餐</h2>
+  <div class="plan-grid">
+    <div class="plan-card">
+      <div class="name">免费试用</div>
+      <div class="price">¥0<small>/月</small></div>
+      <div class="quota">每月 50 次调用</div>
+      <ul>
+        <li>所有基础接口</li>
+        <li>5分钟数据缓存</li>
+        <li>社区支持</li>
+      </ul>
+      <button class="btn btn-outline" onclick="register()">免费注册</button>
+    </div>
+    <div class="plan-card featured">
+      <div class="badge">推荐</div>
+      <div class="name">基础版</div>
+      <div class="price">¥10<small>/月</small></div>
+      <div class="quota">每月 1,000 次调用</div>
+      <ul>
+        <li>所有接口</li>
+        <li>5分钟数据缓存</li>
+        <li>邮件支持</li>
+      </ul>
+      <button class="btn btn-primary" onclick="register()">选择基础版</button>
+    </div>
+    <div class="plan-card">
+      <div class="name">专业版</div>
+      <div class="price">¥30<small>/月</small></div>
+      <div class="quota">每月 5,000 次调用</div>
+      <ul>
+        <li>所有接口</li>
+        <li>2分钟数据缓存</li>
+        <li>优先支持</li>
+        <li>批量查询</li>
+      </ul>
+      <button class="btn btn-outline" onclick="register()">选择专业版</button>
+    </div>
+    <div class="plan-card">
+      <div class="name">企业版</div>
+      <div class="price">¥100<small>/月</small></div>
+      <div class="quota">每月 30,000 次调用</div>
+      <ul>
+        <li>所有接口</li>
+        <li>实时数据</li>
+        <li>专属支持</li>
+        <li>自定义域名</li>
+        <li>SLA 保障</li>
+      </ul>
+      <button class="btn btn-outline" onclick="register()">联系销售</button>
+    </div>
+  </div>
+</section>
+
+<!-- API 文档 -->
+<section class="docs" id="docs">
+  <h2>API 文档</h2>
+  
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/players/{playerTag}</span>
+    <div class="desc">查询玩家信息（等级、大本营、英雄、兵种等）</div>
+    <div class="code-block"><code>curl -H "Authorization: Bearer YOUR_API_KEY" \
+  https://api.cochelper.com/api/proxy/players/%23ABC123</code></div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/clans/{clanTag}</span>
+    <div class="desc">查询部落信息（名称、等级、成员数、战争记录等）</div>
+    <div class="code-block"><code>curl -H "Authorization: Bearer YOUR_API_KEY" \
+  https://api.cochelper.com/api/proxy/clans/%23XYZ789</code></div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/clans/{clanTag}/currentwar</span>
+    <div class="desc">查询部落当前战争状态</div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/clans/{clanTag}/warlog</span>
+    <div class="desc">查询部落战争历史记录</div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/clans/{clanTag}/members</span>
+    <div class="desc">查询部落成员列表</div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/clanwarleagues/wars/{warTag}</span>
+    <div class="desc">查询部落联赛战争详情</div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/capitalraidseasons/{clanTag}</span>
+    <div class="desc">查询都城突袭赛季信息</div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/locations</span>
+    <div class="desc">查询所有地区列表</div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-GET">GET</span>
+    <span class="path">/api/proxy/locations/{locationId}/rankings/clans</span>
+    <div class="desc">查询地区部落排行榜</div>
+  </div>
+
+  <div class="endpoint">
+    <span class="method method-POST">POST</span>
+    <span class="path">/api/proxy/players/{playerTag}/verifytoken</span>
+    <div class="desc">验证玩家 API Token</div>
+    <div class="code-block"><code>curl -X POST \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"token":"player_token_here"}' \
+  https://api.cochelper.com/api/proxy/players/%23ABC123/verifytoken</code></div>
+  </div>
+
+  <p style="margin-top:2rem; color:var(--muted); text-align:center;">
+    完整接口列表见 <a href="/api/docs">API 参考文档</a> | 
+    所有请求需携带 <code>Authorization: Bearer YOUR_API_KEY</code>
+  </p>
+</section>
+
+<!-- 控制台面板 -->
+<div class="console-panel" id="consolePanel">
+  <h3>🔑 用户控制台</h3>
+  
+  <div id="authForms">
+    <!-- 登录/注册切换 -->
+    <div style="display:flex; gap:.5rem; margin-bottom:1rem;">
+      <button class="btn btn-primary" onclick="showAuthTab('login')" id="tabLogin">登录</button>
+      <button class="btn btn-outline" onclick="showAuthTab('register')" id="tabRegister">注册</button>
+    </div>
+
+    <!-- 注册表单 -->
+    <div id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label>邮箱</label>
+        <input type="email" id="regEmail" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="regPass" placeholder="至少6位">
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()" style="width:100%;">注册</button>
+    </div>
+
+    <!-- 登录表单 -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>邮箱</label>
+        <input type="email" id="loginEmail" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="loginPass" placeholder="密码">
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()" style="width:100%;">登录</button>
+    </div>
+  </div>
+
+  <!-- 登录后显示 -->
+  <div id="userPanel" style="display:none;">
+    <div style="margin-bottom:1rem;">
+      <label style="font-size:.85rem; color:var(--muted);">API Key</label>
+      <div class="api-key-display" id="apiKeyDisplay"></div>
+      <button class="btn btn-outline" onclick="copyApiKey()" style="width:100%; margin-top:.5rem;">复制 API Key</button>
+    </div>
+    
+    <div style="margin-bottom:1rem;">
+      <label style="font-size:.85rem; color:var(--muted);">套餐</label>
+      <div id="userPlan" style="font-size:1.1rem; font-weight:600;"></div>
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <label style="font-size:.85rem; color:var(--muted);">本月用量</label>
+      <div id="usageText" style="font-size:.9rem;"></div>
+      <div class="usage-bar"><div class="fill" id="usageBar" style="width:0%"></div></div>
+    </div>
+
+    <div style="margin-bottom:1rem;">
+      <label style="font-size:.85rem; color:var(--muted);">今日调用</label>
+      <div id="todayUsage" style="font-size:1.5rem; font-weight:700;"></div>
+    </div>
+
+    <button class="btn btn-outline" onclick="doLogout()" style="width:100%;">退出登录</button>
+  </div>
+
+  <!-- 消息提示 -->
+  <div id="msgBox" style="margin-top:1rem; padding:.8rem; border-radius:8px; display:none; font-size:.85rem;"></div>
+</div>
+
+<div class="footer">
+  © 2026 COCAPI - 部落冲突数据服务 | 非 Supercell 官方产品
+</div>
+
+<script>
+const API_BASE = '/api';
+let currentUser = null;
+
+function toggleConsole() {
+  document.getElementById('consolePanel').classList.toggle('open');
+}
+
+function showAuthTab(tab) {
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('tabLogin').className = tab === 'login' ? 'btn btn-primary' : 'btn btn-outline';
+  document.getElementById('tabRegister').className = tab === 'register' ? 'btn btn-primary' : 'btn btn-outline';
+}
+
+function showMsg(text, type) {
+  const box = document.getElementById('msgBox');
+  box.textContent = text;
+  box.style.display = 'block';
+  box.style.background = type === 'error' ? '#7f1d1d' : type === 'success' ? '#14532d' : '#1e3a5f';
+  box.style.color = '#fff';
+  setTimeout(() => { box.style.display = 'none'; }, 5000);
+}
+
+async function doRegister() {
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value;
+  try {
+    const res = await fetch(`${API_BASE}/auth/register`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showMsg(`注册成功！API Key: ${data.user.api_key}`, 'success');
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPass').value = password;
+      showAuthTab('login');
+    } else {
+      showMsg(data.message || '注册失败', 'error');
+    }
+  } catch (e) {
+    showMsg('网络错误', 'error');
+  }
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+  try {
+    const res = await fetch(`${API_BASE}/auth/login`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if (data.ok) {
+      currentUser = data.user;
+      localStorage.setItem('coc_user', JSON.stringify(currentUser));
+      showUserPanel();
+    } else {
+      showMsg(data.message || '登录失败', 'error');
+    }
+  } catch (e) {
+    showMsg('网络错误', 'error');
+  }
+}
+
+function showUserPanel() {
+  document.getElementById('authForms').style.display = 'none';
+  document.getElementById('userPanel').style.display = 'block';
+  document.getElementById('apiKeyDisplay').textContent = currentUser.api_key;
+  document.getElementById('userPlan').textContent = currentUser.plan;
+  loadUsage();
+}
+
+async function loadUsage() {
+  try {
+    const res = await fetch(`${API_BASE}/usage`, {
+      headers: { 'Authorization': `Bearer ${currentUser.api_key}` }
+    });
+    const data = await res.json();
+    if (data.ok) {
+      const pct = Math.min(100, (data.user.used_this_month / data.user.monthly_quota) * 100);
+      document.getElementById('usageText').textContent = 
+        `${data.user.used_this_month} / ${data.user.monthly_quota} (剩余 ${data.user.remaining})`;
+      document.getElementById('usageBar').style.width = pct + '%';
+      document.getElementById('todayUsage').textContent = data.today;
+    }
+  } catch(e) {}
+}
+
+function copyApiKey() {
+  navigator.clipboard.writeText(currentUser.api_key);
+  showMsg('API Key 已复制', 'success');
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem('coc_user');
+  document.getElementById('authForms').style.display = 'block';
+  document.getElementById('userPanel').style.display = 'none';
+  toggleConsole();
+}
+
+function register() {
+  toggleConsole();
+  showAuthTab('register');
+}
+
+// 自动登录
+const saved = localStorage.getItem('coc_user');
+if (saved) {
+  currentUser = JSON.parse(saved);
+  document.getElementById('authForms').style.display = 'none';
+  document.getElementById('userPanel').style.display = 'block';
+  showUserPanel();
+}
+</script>
+</body>
+</html>
