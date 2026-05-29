@@ -12,6 +12,7 @@ Page({
         title: '数据工具',
         items: [
           { key: 'currentwar', name: '当前部落战', desc: '实时战况和成员进攻统计', iconText: '战', badge: '', status: '', url: '/pages/currentwar/index/index', disabled: false },
+          { key: 'warlog', name: '战争日志', desc: '部落历史对战记录', iconText: '史', badge: '', status: '', url: '/pages/warlog/index/index', disabled: false },
           { key: 'capital', name: '都城突袭', desc: '都城突袭周末战绩和成员统计', iconText: '都', badge: '', status: '', url: '/pages/capital/index/index', disabled: false },
           { key: 'builder', name: '建筑大师基地', desc: '查看奖杯、英雄、兵种和成就', iconText: 'BH', badge: '', status: '', url: '/pages/builder/index/index', disabled: false },
           { key: 'ranking', name: '排行榜', desc: '玩家/部落/都城排行榜', iconText: '榜', badge: '', status: '', url: '/pages/ranking/index/index', disabled: false },
