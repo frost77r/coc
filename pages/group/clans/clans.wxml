@@ -35,7 +35,9 @@
       </view>
     </view>
 
-    <button class="fab-create" wx:if="{{isAdmin}}" bindtap="openAddPanel">+</button>
+    <view class="fab-create" wx:if="{{isAdmin}}" bindtap="openAddPanel">
+      <text class="fab-plus">+</text>
+    </view>
   </block>
 
   <!-- 添加部落弹窗 -->

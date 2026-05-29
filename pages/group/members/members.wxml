@@ -39,7 +39,9 @@
       </view>
     </view>
 
-    <view class="fab-create" wx:if="{{isAdmin}}" bindtap="openMemberActionSheet">+</view>
+    <view class="fab-create" wx:if="{{isAdmin}}" bindtap="openMemberActionSheet">
+      <text class="fab-plus">+</text>
+    </view>
   </block>
 
   <!-- 邀请成员弹窗 -->

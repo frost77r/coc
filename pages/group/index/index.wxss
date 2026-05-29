@@ -1,25 +1,28 @@
 .page {
   min-height: 100vh;
-  background: #F5F6FA;
-  padding: 24rpx 24rpx calc(150rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #F8FAFF 0%, #F5F6FA 42%, #F4F5F9 100%);
+  padding: 24rpx 24rpx calc(170rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
+/* 搜索框 */
 .search-card {
-  height: 88rpx;
+  height: 84rpx;
   border-radius: 24rpx;
-  background: #FFFFFF;
+  background: rgba(255,255,255,0.92);
   display: flex;
   align-items: center;
-  padding: 0 26rpx;
+  padding: 0 24rpx;
   box-sizing: border-box;
   margin-bottom: 22rpx;
-  box-shadow: 0 10rpx 30rpx rgba(30, 41, 59, 0.06);
+  border: 1rpx solid rgba(226,232,240,0.9);
+  box-shadow: 0 8rpx 24rpx rgba(30, 41, 59, 0.045);
 }
+.search-card:active { transform: scale(0.992); }
 
 .search-icon {
-  width: 42rpx;
-  height: 42rpx;
+  width: 44rpx;
+  height: 44rpx;
   border-radius: 50%;
   background: #EEF2FF;
   color: #6366F1;
@@ -27,56 +30,68 @@
   align-items: center;
   justify-content: center;
   margin-right: 16rpx;
-  font-size: 26rpx;
-  font-weight: 900;
 }
+.search-icon-text { font-size: 25rpx; line-height: 1; transform: translateY(-1rpx); }
+.search-placeholder { color: #9AA4B5; font-size: 27rpx; font-weight: 700; }
 
-.search-placeholder {
-  color: #9CA3AF;
-  font-size: 27rpx;
-  font-weight: 600;
-}
-
+/* 加载 */
 .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120rpx 0; }
 .loading-spinner { width: 48rpx; height: 48rpx; border: 4rpx solid #E5E7EB; border-top-color: #6366F1; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .loading-text { margin-top: 16rpx; color: #8A94A6; font-size: 26rpx; }
 
+/* 空状态 */
 .empty-state {
   margin-top: 180rpx;
+  padding: 0 40rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
-.empty-icon { font-size: 72rpx; margin-bottom: 24rpx; }
-.empty-title { font-size: 34rpx; font-weight: 900; color: #1F2937; }
-.empty-desc { margin-top: 12rpx; max-width: 480rpx; font-size: 25rpx; line-height: 1.6; color: #8A94A6; }
+.empty-icon-wrap {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 36rpx;
+  background: #EEF2FF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 26rpx;
+}
+.empty-icon-text { font-size: 58rpx; }
+.empty-title { font-size: 34rpx; font-weight: 900; color: #111827; }
+.empty-desc { margin-top: 12rpx; max-width: 500rpx; font-size: 25rpx; line-height: 1.6; color: #8A94A6; }
 
+/* 列表 */
 .group-list {
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 22rpx;
 }
 
+/* 卡片 */
 .group-card {
   position: relative;
   background: #FFFFFF;
   border-radius: 30rpx;
-  padding: 28rpx;
-  box-shadow: 0 12rpx 34rpx rgba(30, 41, 59, 0.07);
+  padding: 30rpx 28rpx 28rpx;
+  box-shadow: 0 14rpx 36rpx rgba(30, 41, 59, 0.065);
   overflow: hidden;
+  border: 1rpx solid rgba(226, 232, 240, 0.72);
 }
+.group-card:active { transform: scale(0.992); }
 
 .group-card::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 28rpx;
-  bottom: 28rpx;
-  width: 8rpx;
+  top: 34rpx;
+  bottom: 34rpx;
+  width: 6rpx;
   border-radius: 0 999rpx 999rpx 0;
-  background: linear-gradient(180deg, #4F46E5 0%, #7C5CFF 100%);
+  background: linear-gradient(180deg, #6366F1 0%, #8B5CF6 100%);
+  opacity: 0.88;
 }
 
 .group-card-top {
@@ -86,133 +101,171 @@
   gap: 18rpx;
 }
 
-.group-title-block {
-  flex: 1;
-  min-width: 0;
-}
+.group-title-block { flex: 1; min-width: 0; }
 
 .group-name-row {
   display: flex;
   align-items: center;
   gap: 12rpx;
+  min-height: 46rpx;
 }
 
 .group-name {
-  font-size: 34rpx;
+  font-size: 35rpx;
   font-weight: 900;
-  color: #1F2937;
-  max-width: 360rpx;
+  color: #111827;
+  max-width: 350rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 46rpx;
 }
 
 .group-role-tag {
-  padding: 6rpx 14rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58rpx;
+  height: 38rpx;
+  padding: 0 12rpx;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 900;
+  line-height: 38rpx;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 1rpx solid transparent;
 }
-.group-role-tag.leader { background: #FFF7ED; color: #F59E0B; }
-.group-role-tag.deputy { background: #EEF2FF; color: #6366F1; }
-.group-role-tag.member { background: #ECFDF5; color: #10B981; }
+.group-role-tag.leader { background: #FFF4D8; color: #D97706; border-color: rgba(245, 158, 11, 0.18); }
+.group-role-tag.deputy { background: #EEF2FF; color: #5B5FEF; border-color: rgba(99, 102, 241, 0.16); }
+.group-role-tag.member { background: #ECFDF5; color: #059669; border-color: rgba(16, 185, 129, 0.16); }
 
 .group-desc {
   display: block;
   margin-top: 12rpx;
   color: #8A94A6;
   font-size: 25rpx;
-  line-height: 1.4;
+  line-height: 1.45;
 }
-.group-desc.muted { color: #B0B7C8; }
+.group-desc.muted { color: #B6BECC; }
 
 .group-card-arrow {
   color: #CBD5E1;
-  font-size: 42rpx;
+  font-size: 44rpx;
   line-height: 1;
-  margin-top: 4rpx;
+  margin-top: 2rpx;
 }
 
+/* 底部统计 */
 .group-card-bottom {
-  margin-top: 26rpx;
+  margin-top: 24rpx;
   display: grid;
-  grid-template-columns: 110rpx 110rpx 1fr;
-  gap: 18rpx;
-  align-items: center;
+  grid-template-columns: 88rpx 88rpx minmax(0, 1fr);
+  gap: 14rpx;
+  align-items: stretch;
 }
 
 .group-stat {
   border-radius: 18rpx;
   background: #F7F8FC;
-  padding: 16rpx 10rpx;
+  padding: 14rpx 8rpx;
   text-align: center;
+  min-height: 76rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .group-stat-value {
   display: block;
-  color: #1F2937;
+  color: #111827;
   font-size: 31rpx;
   font-weight: 900;
+  line-height: 1;
 }
 .group-stat-label {
   display: block;
-  margin-top: 4rpx;
+  margin-top: 7rpx;
   color: #9CA3AF;
   font-size: 21rpx;
-  font-weight: 700;
+  font-weight: 800;
 }
 
+/* 总部部落 */
 .group-main-clan {
   min-width: 0;
   border-radius: 18rpx;
-  background: #F8FAFF;
-  padding: 14rpx 16rpx;
+  background: #F7F8FC;
+  padding: 13rpx 15rpx;
   display: flex;
   align-items: center;
+  border: 1rpx solid rgba(226, 232, 240, 0.72);
 }
+.group-main-clan.empty { opacity: 0.8; }
+
 .group-clan-badge {
-  width: 50rpx;
-  height: 50rpx;
-  margin-right: 12rpx;
+  width: 54rpx;
+  height: 54rpx;
+  margin-right: 13rpx;
   flex-shrink: 0;
 }
-.group-main-info {
-  min-width: 0;
-  flex: 1;
+.group-clan-badge-placeholder {
+  width: 54rpx;
+  height: 54rpx;
+  margin-right: 13rpx;
+  flex-shrink: 0;
+  border-radius: 16rpx;
+  background: #EEF2FF;
+  color: #6366F1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 900;
 }
+
+.group-main-info { min-width: 0; flex: 1; }
 .group-main-label {
   display: block;
   color: #8A94A6;
   font-size: 20rpx;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.1;
 }
 .group-clan-name {
   display: block;
-  margin-top: 2rpx;
-  color: #1F2937;
+  margin-top: 5rpx;
+  color: #111827;
   font-size: 24rpx;
-  font-weight: 800;
+  font-weight: 900;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* 悬浮按钮 - 用 view + line-height 居中，避免 button 默认样式撑成椭圆 */
 .fab-create {
   position: fixed;
   right: 36rpx;
-  bottom: calc(42rpx + env(safe-area-inset-bottom));
-  width: 112rpx;
-  height: 112rpx;
-  line-height: normal;
-  padding: 0;
-  border-radius: 50%;
+  bottom: calc(54rpx + env(safe-area-inset-bottom));
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 999rpx;
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  color: #FFFFFF;
-  font-size: 58rpx;
-  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 18rpx 40rpx rgba(99, 102, 241, 0.38);
-  z-index: 20;
+  box-shadow: 0 18rpx 42rpx rgba(99, 102, 241, 0.36);
+  z-index: 30;
 }
-.fab-create::after { border: none; }
+.fab-create:active { transform: scale(0.94); }
+.fab-plus {
+  width: 104rpx;
+  height: 104rpx;
+  line-height: 100rpx;
+  text-align: center;
+  color: #FFFFFF;
+  font-size: 58rpx;
+  font-weight: 300;
+  font-family: Arial, Helvetica, sans-serif;
+  transform: translateY(-1rpx);
+}
