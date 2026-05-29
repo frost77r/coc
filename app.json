@@ -38,7 +38,8 @@
     "pages/debug/index/index",
     "pages/capital/index/index",
     "pages/currentwar/index/index",
-    "pages/warlog/index/index"
+    "pages/warlog/index/index",
+    "pages/compare/index/index"
   ],
   "window": {
     "navigationBarTitleText": "",

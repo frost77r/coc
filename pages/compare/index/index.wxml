@@ -1,0 +1,111 @@
+<view class="page">
+
+  <!-- 输入区域 -->
+  <view class="input-section">
+    <view class="input-row">
+      <input class="tag-input" placeholder="玩家1标签 (如 #G0UQ9R2UP)" value="{{tag1}}" bindinput="onInput1" maxlength="20" />
+    </view>
+    <view class="input-row">
+      <input class="tag-input" placeholder="玩家2标签 (如 #ABC123)" value="{{tag2}}" bindinput="onInput2" maxlength="20" />
+    </view>
+    <view class="btn-row">
+      <button class="btn-compare" bindtap="onCompare" disabled="{{loading}}">{{loading ? '对比中...' : '开始对比'}}</button>
+      <button class="btn-clear" bindtap="clearAll">清空</button>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载玩家数据...</text>
+  </view>
+
+  <!-- 错误 -->
+  <view class="error-wrap" wx:elif="{{error}}">
+    <text class="error-text">{{error}}</text>
+  </view>
+
+  <!-- 对比结果 -->
+  <block wx:if="{{compared && player1 && player2}}">
+
+    <!-- 玩家头部 -->
+    <view class="player-headers">
+      <view class="player-header">
+        <text class="player-name">{{player1.name}}</text>
+        <text class="player-tag">{{player1.tag}}</text>
+        <text class="player-clan">{{player1.clanName}}</text>
+      </view>
+      <view class="vs-badge">VS</view>
+      <view class="player-header">
+        <text class="player-name">{{player2.name}}</text>
+        <text class="player-tag">{{player2.tag}}</text>
+        <text class="player-clan">{{player2.clanName}}</text>
+      </view>
+    </view>
+
+    <!-- 基础数据对比 -->
+    <view class="compare-card">
+      <text class="compare-title">基础数据</text>
+      <view class="compare-row">
+        <text class="compare-val {{player1.townHallLevel > player2.townHallLevel ? 'better' : player1.townHallLevel < player2.townHallLevel ? 'worse' : 'equal'}}">TH{{player1.townHallLevel}}</text>
+        <text class="compare-label">大本等级</text>
+        <text class="compare-val {{player2.townHallLevel > player1.townHallLevel ? 'better' : player2.townHallLevel < player1.townHallLevel ? 'worse' : 'equal'}}">TH{{player2.townHallLevel}}</text>
+      </view>
+      <view class="compare-row">
+        <text class="compare-val {{player1.expLevel > player2.expLevel ? 'better' : player1.expLevel < player2.expLevel ? 'worse' : 'equal'}}">{{player1.expLevel}}</text>
+        <text class="compare-label">经验等级</text>
+        <text class="compare-val {{player2.expLevel > player1.expLevel ? 'better' : player2.expLevel < player1.expLevel ? 'worse' : 'equal'}}">{{player2.expLevel}}</text>
+      </view>
+      <view class="compare-row">
+        <text class="compare-val {{player1.trophies > player2.trophies ? 'better' : player1.trophies < player2.trophies ? 'worse' : 'equal'}}">{{player1.trophiesText}}</text>
+        <text class="compare-label">当前奖杯</text>
+        <text class="compare-val {{player2.trophies > player1.trophies ? 'better' : player2.trophies < player1.trophies ? 'worse' : 'equal'}}">{{player2.trophiesText}}</text>
+      </view>
+      <view class="compare-row">
+        <text class="compare-val {{player1.bestTrophies > player2.bestTrophies ? 'better' : player1.bestTrophies < player2.bestTrophies ? 'worse' : 'equal'}}">{{player1.bestTrophiesText}}</text>
+        <text class="compare-label">最高奖杯</text>
+        <text class="compare-val {{player2.bestTrophies > player1.bestTrophies ? 'better' : player2.bestTrophies < player1.bestTrophies ? 'worse' : 'equal'}}">{{player2.bestTrophiesText}}</text>
+      </view>
+      <view class="compare-row">
+        <text class="compare-val {{player1.warStars > player2.warStars ? 'better' : player1.warStars < player2.warStars ? 'worse' : 'equal'}}">{{player1.warStarsText}}</text>
+        <text class="compare-label">战争之星</text>
+        <text class="compare-val {{player2.warStars > player1.warStars ? 'better' : player2.warStars < player1.warStars ? 'worse' : 'equal'}}">{{player2.warStarsText}}</text>
+      </view>
+    </view>
+
+    <!-- 英雄对比 -->
+    <view class="compare-card">
+      <text class="compare-title">英雄等级</text>
+      <view class="compare-row">
+        <text class="compare-val {{player1.heroTotal > player2.heroTotal ? 'better' : player1.heroTotal < player2.heroTotal ? 'worse' : 'equal'}}">{{player1.heroTotal}}</text>
+        <text class="compare-label">总等级</text>
+        <text class="compare-val {{player2.heroTotal > player1.heroTotal ? 'better' : player2.heroTotal < player1.heroTotal ? 'worse' : 'equal'}}">{{player2.heroTotal}}</text>
+      </view>
+      <view class="hero-list">
+        <view class="hero-row" wx:for="{{heroCompare}}" wx:key="nameText">
+          <text class="hero-name">{{item.nameText}}</text>
+          <text class="hero-level {{item.level1 > item.level2 ? 'better' : item.level1 < item.level2 ? 'worse' : 'equal'}}">{{item.level1}}</text>
+          <text class="hero-vs">vs</text>
+          <text class="hero-level {{item.level2 > item.level1 ? 'better' : item.level2 < item.level1 ? 'worse' : 'equal'}}">{{item.level2}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 兵种/法术满级对比 -->
+    <view class="compare-card">
+      <text class="compare-title">满级进度</text>
+      <view class="compare-row">
+        <text class="compare-val {{player1.troopMaxed > player2.troopMaxed ? 'better' : player1.troopMaxed < player2.troopMaxed ? 'worse' : 'equal'}}">{{player1.troopMaxed}}/{{player1.troopTotal}}</text>
+        <text class="compare-label">兵种满级</text>
+        <text class="compare-val {{player2.troopMaxed > player1.troopMaxed ? 'better' : player2.troopMaxed < player1.troopMaxed ? 'worse' : 'equal'}}">{{player2.troopMaxed}}/{{player2.troopTotal}}</text>
+      </view>
+      <view class="compare-row">
+        <text class="compare-val {{player1.spellMaxed > player2.spellMaxed ? 'better' : player1.spellMaxed < player2.spellMaxed ? 'worse' : 'equal'}}">{{player1.spellMaxed}}/{{player1.spellTotal}}</text>
+        <text class="compare-label">法术满级</text>
+        <text class="compare-val {{player2.spellMaxed > player1.spellMaxed ? 'better' : player2.spellMaxed < player1.spellMaxed ? 'worse' : 'equal'}}">{{player2.spellMaxed}}/{{player2.spellTotal}}</text>
+      </view>
+    </view>
+
+  </block>
+
+</view>
