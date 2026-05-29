@@ -740,6 +740,7 @@ async function openMonthlyLeague(event, openid) {
   let resolvedGroupId = groupId || '';
   let groupName = '';
   let groupMemberRole = '';
+  let manageableClans = [];
 
   if (resolvedGroupId) {
     const adminCheck = await requireGroupAdmin(resolvedGroupId, openid);
@@ -753,7 +754,7 @@ async function openMonthlyLeague(event, openid) {
     } catch (e) {}
   } else {
     // 旧逻辑兼容：校验权限至少有一个可管理部落
-    const manageableClans = await getManageableClans(openid);
+    manageableClans = await getManageableClans(openid);
     if (manageableClans.length === 0) {
       return { ok: false, message: '你没有可管理的部落，请先创建或加入部落组' };
     }
@@ -874,7 +875,9 @@ async function openMonthlyLeague(event, openid) {
     updated = true;
   } else {
     record._openid = openid;
-    record.createdByRole = manageableClans[0] ? manageableClans[0].role : '';
+    record.createdByRole = resolvedGroupId
+      ? (groupMemberRole || '')
+      : (manageableClans[0] ? manageableClans[0].role : '');
     record.createdAt = now;
     const result = await db.collection(EVENTS_COL).add({ data: record });
     id = result._id;
