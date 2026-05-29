@@ -42,5 +42,8 @@
 }
 
 .bottom-action { position: fixed; bottom: 0; left: 0; right: 0; padding: 20rpx 32rpx; padding-bottom: calc(20rpx + env(safe-area-inset-bottom)); background: #FFFFFF; box-shadow: 0 -2rpx 12rpx rgba(0,0,0,0.04); }
+.bottom-action { display: flex; flex-direction: column; gap: 12rpx; }
 .btn-primary { width: 100%; height: 88rpx; line-height: 88rpx; background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: #FFFFFF; border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
 .btn-primary::after { border: none; }
+.btn-secondary { width: 100%; height: 72rpx; line-height: 72rpx; background: #F3F4F6; color: #6B7280; border-radius: 16rpx; font-size: 26rpx; font-weight: 600; border: none; }
+.btn-secondary::after { border: none; }

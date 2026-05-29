@@ -25,12 +25,8 @@
         </view>
 
         <view class="clan-actions" wx:if="{{isAdmin}}">
-          <view class="action-btn edit" bindtap="changeType" data-id="{{item._id}}" data-type="{{item.type}}">
-            切换类型
-          </view>
-          <view class="action-btn remove" bindtap="removeClan" data-id="{{item._id}}">
-            移除
-          </view>
+          <view class="action-btn edit" bindtap="changeType" data-id="{{item._id}}" data-type="{{item.type}}">切换类型</view>
+          <view class="action-btn remove" bindtap="removeClan" data-id="{{item._id}}">移除</view>
         </view>
       </view>
 
@@ -45,8 +41,8 @@
   </block>
 
   <!-- 添加部落弹窗 -->
-  <view class="modal-mask" wx:if="{{showAddPanel}}" bindtap="closeAddPanel">
-    <view class="modal-body" catchtap="">
+  <view class="modal-mask" wx:if="{{showAddPanel}}" bindtap="{{adding ? 'noop' : 'closeAddPanel'}}">
+    <view class="modal-body" catchtap="noop">
       <text class="modal-title">添加部落</text>
 
       <view class="input-group">
@@ -66,8 +62,8 @@
       </view>
 
       <view class="modal-btns">
-        <button class="btn-modal-cancel" bindtap="closeAddPanel">取消</button>
-        <button class="btn-modal-confirm" bindtap="doAddClan" loading="{{adding}}">添加</button>
+        <button class="btn-modal-cancel" bindtap="closeAddPanel" disabled="{{adding}}">取消</button>
+        <button class="btn-modal-confirm" bindtap="doAddClan" loading="{{adding}}" disabled="{{adding}}">添加</button>
       </view>
     </view>
   </view>

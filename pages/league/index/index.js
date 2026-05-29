@@ -5,8 +5,7 @@ Page({
         title: '绑定管理',
         items: [
           { key: 'bindPlayer', name: '绑定村庄', desc: '绑定玩家账号，查看完整资料', iconText: '村', badge: '', status: '', url: '/pages/village/bind/bind', disabled: false },
-          { key: 'bindClan', name: '绑定/关注部落', desc: '管理或关注部落', iconText: '部', badge: '', status: '', url: '/pages/clan/bind/bind', disabled: false },
-          { key: 'group', name: '部落组', desc: '创建和管理部落组、成员、部落', iconText: '组', badge: '', status: '', url: '/pages/group/index/index', disabled: false }
+          { key: 'bindClan', name: '绑定/关注部落', desc: '管理或关注部落', iconText: '部', badge: '', status: '', url: '/pages/clan/bind/bind', disabled: false }
         ]
       },
       {
@@ -38,6 +37,14 @@ Page({
     if (url) {
       wx.navigateTo({ url });
     }
+  },
+
+  goGroup() {
+    wx.navigateTo({ url: '/pages/group/index/index' });
+  },
+
+  goHomeworld() {
+    wx.navigateTo({ url: '/pages/homeworld/index/index' });
   },
 
   onShareAppMessage() {

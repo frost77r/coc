@@ -5,7 +5,6 @@ Page({
     myRole: '',
     clans: [],
     isAdmin: false,
-    // 添加部落
     showAddPanel: false,
     addClanTag: '',
     addClanType: 'branch',
@@ -13,15 +12,11 @@ Page({
   },
 
   onLoad(options) {
-    if (options.groupId) {
-      this.setData({ groupId: options.groupId });
-    }
+    if (options.groupId) this.setData({ groupId: options.groupId });
   },
 
   onShow() {
-    if (this.data.groupId) {
-      this.loadClans();
-    }
+    if (this.data.groupId) this.loadClans();
   },
 
   loadClans() {
@@ -34,13 +29,9 @@ Page({
           const { myRole, clans } = res.result;
           const typeTextMap = { main: '总部', branch: '分部' };
           const isAdmin = myRole === 'leader' || myRole === 'deputy';
-
-          this.setData({
-            myRole,
-            isAdmin,
-            clans: (clans || []).map(c => ({ ...c, typeText: typeTextMap[c.type] || c.type })),
-            loading: false
-          });
+          const list = (clans || []).map(c => ({ ...c, typeText: typeTextMap[c.type] || c.type }));
+          console.log('[部落组] 部落列表:', list);
+          this.setData({ myRole, isAdmin, clans: list, loading: false });
         } else {
           this.setData({ loading: false });
         }
@@ -52,22 +43,20 @@ Page({
     });
   },
 
-  // 添加部落
   openAddPanel() {
     this.setData({ showAddPanel: true, addClanTag: '', addClanType: 'branch' });
   },
 
   closeAddPanel() {
+    if (this.data.adding) return;
     this.setData({ showAddPanel: false });
   },
 
-  onAddClanTagInput(e) {
-    this.setData({ addClanTag: e.detail.value });
-  },
+  noop() {},
 
-  onAddClanTypeChange(e) {
-    this.setData({ addClanType: e.currentTarget.dataset.type });
-  },
+  onAddClanTagInput(e) { this.setData({ addClanTag: e.detail.value }); },
+
+  onAddClanTypeChange(e) { this.setData({ addClanType: e.currentTarget.dataset.type }); },
 
   doAddClan() {
     const { addClanTag, addClanType, groupId } = this.data;
@@ -79,23 +68,20 @@ Page({
     this.setData({ adding: true });
     wx.cloud.callFunction({
       name: 'groupService',
-      data: {
-        action: 'addGroupClan',
-        groupId,
-        clanTag: addClanTag.trim(),
-        type: addClanType
-      },
+      data: { action: 'addGroupClan', groupId, clanTag: addClanTag.trim(), type: addClanType },
       success: (res) => {
+        console.log('[部落组] 添加部落返回:', res.result);
         if (res.result && res.result.ok) {
           wx.showToast({ title: '添加成功', icon: 'success' });
-          this.setData({ showAddPanel: false });
-          this.loadClans();
+          this.setData({ showAddPanel: false, addClanTag: '' });
+          setTimeout(() => this.loadClans(), 300);
         } else {
-          wx.showToast({ title: (res.result && res.result.message) || '添加失败', icon: 'none' });
+          const msg = (res.result && res.result.message) || '添加失败';
+          wx.showModal({ title: '添加失败', content: msg, showCancel: false });
         }
       },
       fail: () => {
-        wx.showToast({ title: '网络请求失败', icon: 'none' });
+        wx.showModal({ title: '添加失败', content: '网络请求失败，请检查网络后重试', showCancel: false });
       },
       complete: () => {
         this.setData({ adding: false });
@@ -103,15 +89,12 @@ Page({
     });
   },
 
-  // 修改类型
   changeType(e) {
     const { id, type } = e.currentTarget.dataset;
     const { groupId } = this.data;
-
     const options = [];
     if (type !== 'main') options.push({ value: 'main', label: '设为总部' });
     if (type !== 'branch') options.push({ value: 'branch', label: '设为分部' });
-
     if (options.length === 0) return;
 
     wx.showActionSheet({
@@ -120,12 +103,7 @@ Page({
         const selected = options[res.tapIndex];
         wx.cloud.callFunction({
           name: 'groupService',
-          data: {
-            action: 'updateGroupClanType',
-            groupId,
-            groupClanId: id,
-            type: selected.value
-          },
+          data: { action: 'updateGroupClanType', groupId, groupClanId: id, type: selected.value },
           success: (r) => {
             if (r.result && r.result.ok) {
               wx.showToast({ title: '已更新', icon: 'success' });
@@ -139,16 +117,12 @@ Page({
     });
   },
 
-  // 移除部落
   removeClan(e) {
     const clanId = e.currentTarget.dataset.id;
     const { groupId } = this.data;
-
     wx.showModal({
-      title: '移除部落',
-      content: '确定移除该部落？',
-      confirmText: '移除',
-      confirmColor: '#EF4444',
+      title: '移除部落', content: '确定移除该部落？',
+      confirmText: '移除', confirmColor: '#EF4444',
       success: (res) => {
         if (res.confirm) {
           wx.cloud.callFunction({

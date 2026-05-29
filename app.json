@@ -23,7 +23,12 @@
     "pages/group/edit/edit",
     "pages/group/members/members",
     "pages/group/clans/clans",
+    "pages/group/join/join",
+    "pages/group/profile/profile",
+    "pages/group/search/search",
+    "pages/group/requests/requests",
     "pages/builder/index/index",
+    "pages/homeworld/index/index",
     "pages/me/index/index",
     "pages/signup/signup",
     "pages/admin/admin"

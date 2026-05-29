@@ -1,0 +1,48 @@
+<view class="page">
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <view class="error-state" wx:elif="{{error}}">
+    <text class="error-title">邀请无效</text>
+    <text class="error-desc">{{error}}</text>
+  </view>
+
+  <view wx:elif="{{joined}}">
+    <view class="success-card">
+      <text class="success-icon">✓</text>
+      <text class="success-title">你已是部落组成员</text>
+      <button class="btn-primary" bindtap="goToDetail">进入部落组</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="invite-card">
+      <text class="invite-title">邀请你加入部落组</text>
+      <text class="invite-group-name">{{groupName}}</text>
+      <text class="invite-role">角色：{{inviteRoleText}}</text>
+      <text class="invite-hint">加入后可参与该部落组联赛报名</text>
+    </view>
+
+    <view class="card">
+      <text class="card-title">填写你的信息</text>
+
+      <view class="input-group">
+        <text class="label">昵称 *</text>
+        <input class="form-input" placeholder="你的昵称" placeholder-style="color: #B0B7C8;"
+          value="{{displayName}}" bindinput="onDisplayNameInput" maxlength="20" />
+      </view>
+
+      <view class="input-group">
+        <text class="label">村庄标签（可选）</text>
+        <input class="form-input" placeholder="如 #XYZ789" placeholder-style="color: #B0B7C8;"
+          value="{{playerTag}}" bindinput="onPlayerTagInput" />
+      </view>
+    </view>
+
+    <view class="bottom-action">
+      <button class="btn-primary" bindtap="doJoin" loading="{{submitting}}" disabled="{{submitting}}">加入部落组</button>
+    </view>
+  </block>
+</view>

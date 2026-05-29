@@ -1,0 +1,136 @@
+<view class="page">
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载主世界信息...</text>
+  </view>
+
+  <view class="error-wrap" wx:elif="{{error}}">
+    <text class="error-text">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重新读取</button>
+  </view>
+
+  <block wx:elif="{{playerProcessed}}">
+    <view class="hero-summary-card">
+      <view>
+        <text class="summary-title">主世界信息</text>
+        <text class="summary-subtitle">{{playerProcessed.name}} · {{playerProcessed.tag}}</text>
+      </view>
+      <view class="summary-th">TH{{playerProcessed.townHallLevel}}</view>
+    </view>
+
+    <!-- 英雄 -->
+    <view class="card">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseHeroes">
+        <text class="card-title">英雄</text>
+        <view class="card-header-right">
+          <text class="stat-summary">{{playerProcessed.heroTotalLevel}}/{{playerProcessed.heroMaxLevel}}</text>
+          <text class="collapse-arrow {{collapseHeroes ? 'collapsed' : ''}}">▼</text>
+        </view>
+      </view>
+      <view wx:if="{{!collapseHeroes}}">
+        <view class="hero-item" wx:for="{{playerProcessed.heroesByVillage.home}}" wx:key="name">
+          <view class="hero-item-left">
+            <text class="hero-item-name">{{item.nameText}}</text>
+          </view>
+          <view class="hero-item-right">
+            <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
+            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
+            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 英雄装备 -->
+    <view class="card" wx:if="{{playerProcessed.equipmentList.length > 0}}">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseEquipment">
+        <text class="card-title">英雄装备</text>
+        <text class="collapse-arrow {{collapseEquipment ? 'collapsed' : ''}}">▼</text>
+      </view>
+      <view wx:if="{{!collapseEquipment}}">
+        <view class="hero-item" wx:for="{{playerProcessed.equipmentList}}" wx:key="name">
+          <view class="hero-item-left">
+            <text class="hero-item-name">{{item.nameText}}</text>
+            <text class="hero-item-village">英雄：{{item.heroNameText}}</text>
+          </view>
+          <view class="hero-item-right">
+            <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
+            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
+            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 兵种 -->
+    <view class="card">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseTroops">
+        <text class="card-title">兵种</text>
+        <view class="card-header-right">
+          <text class="stat-summary">{{playerProcessed.troopMaxCount}}/{{playerProcessed.troopTotalCount}} 满级</text>
+          <text class="collapse-arrow {{collapseTroops ? 'collapsed' : ''}}">▼</text>
+        </view>
+      </view>
+      <view wx:if="{{!collapseTroops}}">
+        <view class="hero-item" wx:for="{{playerProcessed.troopsByVillage.home}}" wx:key="name">
+          <view class="hero-item-left">
+            <text class="hero-item-name">{{item.nameText}}</text>
+          </view>
+          <view class="hero-item-right">
+            <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
+            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
+            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 法术 -->
+    <view class="card">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseSpells">
+        <text class="card-title">法术</text>
+        <view class="card-header-right">
+          <text class="stat-summary">{{playerProcessed.spellMaxCount}}/{{playerProcessed.spellTotalCount}} 满级</text>
+          <text class="collapse-arrow {{collapseSpells ? 'collapsed' : ''}}">▼</text>
+        </view>
+      </view>
+      <view wx:if="{{!collapseSpells}}">
+        <view class="hero-item" wx:for="{{playerProcessed.spellsByVillage.home}}" wx:key="name">
+          <view class="hero-item-left">
+            <text class="hero-item-name">{{item.nameText}}</text>
+          </view>
+          <view class="hero-item-right">
+            <text class="hero-level {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
+            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
+            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 成就 -->
+    <view class="card">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseAchievements">
+        <text class="card-title">成就</text>
+        <text class="collapse-arrow {{collapseAchievements ? 'collapsed' : ''}}">▼</text>
+      </view>
+      <view wx:if="{{!collapseAchievements}}">
+        <block wx:for="{{playerProcessed.achievementsByVillage.home}}" wx:key="name">
+          <view class="achievement-item">
+            <view class="achievement-top">
+              <text class="achievement-name">{{item.nameText}}</text>
+              <text class="achievement-stars">{{item.starsText}}</text>
+            </view>
+            <text class="achievement-info" wx:if="{{item.info}}">{{item.info}}</text>
+            <view class="achievement-progress-wrap" wx:if="{{item.target}}">
+              <view class="achievement-progress-bar">
+                <view class="achievement-progress-fill" style="width: {{item.progress}}%"></view>
+              </view>
+              <text class="achievement-progress-text">{{item.value || 0}}/{{item.target}}</text>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </block>
+</view>

@@ -12,6 +12,20 @@
         <text class="group-role-tag {{myRole}}">{{myRole === 'leader' ? '首领' : myRole === 'deputy' ? '副手' : '成员'}}</text>
       </view>
       <text class="group-desc" wx:if="{{group.description}}">{{group.description}}</text>
+      <view class="group-tag-row" wx:if="{{group.groupTag}}">
+        <text class="group-tag-label">部落组标签</text>
+        <text class="group-tag-value">{{group.groupTag}}</text>
+      </view>
+      <view class="group-join-row">
+        <text class="group-join-label">加入方式</text>
+        <text class="group-join-value">{{group.joinApprovalRequired ? '需要审核' : '直接加入'}}</text>
+      </view>
+    </view>
+
+    <!-- 我的资料 -->
+    <view class="card my-profile-card" bindtap="goToProfile">
+      <text class="my-profile-text">我的部落组资料</text>
+      <text class="my-profile-arrow">›</text>
     </view>
 
     <!-- 统计 -->
@@ -39,9 +53,21 @@
           <text class="manage-text">部落管理</text>
           <text class="manage-arrow">›</text>
         </view>
-        <view class="manage-item" bindtap="goToLeagueSetup" wx:if="{{myRole === 'leader' || myRole === 'deputy'}}">
+        <view class="manage-item" bindtap="goToLeagueSetup">
           <text class="manage-text">开启联赛报名</text>
           <text class="manage-arrow">›</text>
+        </view>
+        <view class="manage-item" bindtap="goToJoinRequests">
+          <text class="manage-text">加入申请</text>
+          <text class="manage-badge" wx:if="{{pendingRequestCount}}">{{pendingRequestCount}}</text>
+          <text class="manage-arrow">›</text>
+        </view>
+        <view class="manage-item switch-item">
+          <view class="switch-info">
+            <text class="manage-text">需要审核加入</text>
+            <text class="switch-desc">开启后用户需申请才能加入</text>
+          </view>
+          <switch checked="{{group.joinApprovalRequired}}" bindchange="onJoinApprovalChange" color="#6366F1" />
         </view>
       </view>
     </view>
@@ -54,8 +80,10 @@
       </view>
       <view class="member-list-preview">
         <view class="member-item" wx:for="{{members}}" wx:key="_id">
+          <image class="member-avatar-sm" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <view class="member-avatar-sm-placeholder" wx:else>{{item.displayName ? item.displayName[0] : '?'}}</view>
           <view class="member-info">
-            <text class="member-name">{{item.playerName || '未绑定'}}</text>
+            <text class="member-name">{{item.displayName || '未设置昵称'}}</text>
             <text class="member-tag" wx:if="{{item.playerTag}}">{{item.playerTag}}</text>
           </view>
           <text class="member-role {{item.role}}">{{item.roleText}}</text>

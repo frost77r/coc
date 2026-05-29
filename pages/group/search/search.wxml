@@ -1,0 +1,46 @@
+<view class="page">
+  <view class="search-card">
+    <text class="search-title">搜索部落组</text>
+    <text class="search-desc">输入部落组标签（总部部落标签）查找并加入</text>
+    <view class="search-row">
+      <input class="search-input" placeholder="如 #ABC123" placeholder-style="color: #B0B7C8;"
+        value="{{groupTag}}" bindinput="onGroupTagInput" confirm-type="search" bindconfirm="doSearch" />
+      <button class="btn-search" bindtap="doSearch" loading="{{searching}}">搜索</button>
+    </view>
+  </view>
+
+  <view class="error-hint" wx:if="{{searchError}}">
+    <text>{{searchError}}</text>
+  </view>
+
+  <view class="result-card" wx:if="{{searchResult && searchResult.group}}">
+    <view class="result-header">
+      <image class="result-badge" wx:if="{{searchResult.group.mainClan && searchResult.group.mainClan.badgeUrl}}"
+        src="{{searchResult.group.mainClan.badgeUrl}}" mode="aspectFit" />
+      <view class="result-badge-placeholder" wx:else></view>
+      <view class="result-info">
+        <text class="result-name">{{searchResult.group.name}}</text>
+        <text class="result-tag">{{searchResult.group.groupTag}}</text>
+      </view>
+    </view>
+
+    <text class="result-desc" wx:if="{{searchResult.group.description}}">{{searchResult.group.description}}</text>
+
+    <view class="result-stats">
+      <text class="result-stat">{{searchResult.group.memberCount}} 成员</text>
+      <text class="result-stat">{{searchResult.group.clanCount}} 部落</text>
+      <text class="result-stat" wx:if="{{searchResult.group.joinApprovalRequired}}">需审核</text>
+      <text class="result-stat result-direct" wx:else>直接加入</text>
+    </view>
+
+    <view class="result-main-clan" wx:if="{{searchResult.group.mainClan}}">
+      <text class="result-main-label">总部：</text>
+      <text class="result-main-name">{{searchResult.group.mainClan.clanName}}</text>
+    </view>
+
+    <button class="btn-join" wx:if="{{searchResult.joined}}" bindtap="goToDetail">已加入，进入详情</button>
+    <button class="btn-pending" wx:elif="{{searchResult.pending}}" disabled>审核中</button>
+    <button class="btn-join" wx:elif="{{searchResult.group.joinApprovalRequired}}" bindtap="doJoin" loading="{{joining}}">申请加入</button>
+    <button class="btn-join btn-direct" wx:else bindtap="doJoin" loading="{{joining}}">直接加入</button>
+  </view>
+</view>

@@ -5,47 +5,73 @@
   </view>
 
   <block wx:else>
+    <!-- 我的资料入口 -->
+    <view class="my-profile-card" bindtap="goToProfile">
+      <text class="my-profile-text">我的部落组资料</text>
+      <text class="my-profile-arrow">›</text>
+    </view>
+
     <view class="member-list">
       <view class="member-card" wx:for="{{members}}" wx:key="_id">
         <view class="member-main">
+          <image class="member-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <view class="member-avatar-placeholder" wx:else>{{item.displayName ? item.displayName[0] : '?'}}</view>
           <view class="member-info">
             <view class="member-name-row">
-              <text class="member-name">{{item.playerName || '未绑定账号'}}</text>
+              <text class="member-name">{{item.displayName || '未设置昵称'}}</text>
               <text class="member-role-tag {{item.role}}">{{item.roleText}}</text>
             </view>
-            <text class="member-tag" wx:if="{{item.playerTag}}">{{item.playerTag}}</text>
+            <text class="member-subtitle" wx:if="{{item.playerTag}}">
+              {{item.playerTag}}{{item.playerName ? ' · ' + item.playerName : ''}}
+            </text>
+            <text class="member-subtitle member-no-bind" wx:else>未绑定村庄</text>
           </view>
         </view>
 
-        <view class="member-actions" wx:if="{{isAdmin && item._openid !== undefined}}">
-          <!-- 首领可以转让给副手 -->
+        <view class="member-actions" wx:if="{{isAdmin && item.role !== 'leader'}}">
           <view class="action-btn transfer" wx:if="{{myRole === 'leader' && item.role === 'deputy'}}"
-            bindtap="transferLeader" data-id="{{item._id}}">
-            转让首领
-          </view>
-          <!-- 可以修改角色 -->
+            bindtap="transferLeader" data-id="{{item._id}}">转让首领</view>
           <view class="action-btn edit" wx:if="{{item.canEdit}}" bindtap="changeRole"
-            data-id="{{item._id}}" data-role="{{item.role}}">
-            修改权限
-          </view>
-          <!-- 可以移除 -->
+            data-id="{{item._id}}" data-role="{{item.role}}">修改权限</view>
           <view class="action-btn remove" wx:if="{{item.canRemove}}" bindtap="removeMember"
-            data-id="{{item._id}}">
-            移除
-          </view>
+            data-id="{{item._id}}">移除</view>
         </view>
       </view>
     </view>
 
-    <view class="bottom-action" wx:if="{{isAdmin}}">
-      <button class="btn-primary" bindtap="openAddPanel">添加成员</button>
+    <view class="bottom-actions" wx:if="{{isAdmin}}">
+      <button class="btn-primary" bindtap="openInvitePanel">邀请成员</button>
+      <button class="btn-secondary" bindtap="openAddPanel">通过玩家标签添加</button>
     </view>
   </block>
 
-  <!-- 添加成员弹窗 -->
-  <view class="modal-mask" wx:if="{{showAddPanel}}" bindtap="closeAddPanel">
-    <view class="modal-body" catchtap="">
-      <text class="modal-title">添加成员</text>
+  <!-- 邀请成员弹窗 -->
+  <view class="modal-mask" wx:if="{{showInvitePanel}}" bindtap="{{inviteLoading ? 'noop' : 'closeInvitePanel'}}">
+    <view class="modal-body" catchtap="noop">
+      <text class="modal-title">邀请成员</text>
+      <text class="modal-desc">生成邀请链接，分享给微信好友即可加入部落组</text>
+
+      <view class="input-group" wx:if="{{myRole === 'leader'}}">
+        <text class="label">邀请角色</text>
+        <view class="role-options">
+          <view class="role-option {{inviteRole === 'member' ? 'active' : ''}}"
+            bindtap="onInviteRoleChange" data-role="member">成员</view>
+          <view class="role-option {{inviteRole === 'deputy' ? 'active' : ''}}"
+            bindtap="onInviteRoleChange" data-role="deputy">副手</view>
+        </view>
+      </view>
+
+      <view class="modal-btns">
+        <button class="btn-modal-cancel" bindtap="closeInvitePanel" disabled="{{inviteLoading}}">取消</button>
+        <button class="btn-modal-confirm" bindtap="doInvite" loading="{{inviteLoading}}" disabled="{{inviteLoading}}">生成邀请</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 旧方式添加弹窗 -->
+  <view class="modal-mask" wx:if="{{showAddPanel}}" bindtap="{{adding ? 'noop' : 'closeAddPanel'}}">
+    <view class="modal-body" catchtap="noop">
+      <text class="modal-title">通过玩家标签添加</text>
 
       <view class="input-group">
         <text class="label">玩家标签</text>
@@ -64,8 +90,8 @@
       </view>
 
       <view class="modal-btns">
-        <button class="btn-modal-cancel" bindtap="closeAddPanel">取消</button>
-        <button class="btn-modal-confirm" bindtap="doAddMember" loading="{{adding}}">添加</button>
+        <button class="btn-modal-cancel" bindtap="closeAddPanel" disabled="{{adding}}">取消</button>
+        <button class="btn-modal-confirm" bindtap="doAddMember" loading="{{adding}}" disabled="{{adding}}">添加</button>
       </view>
     </view>
   </view>

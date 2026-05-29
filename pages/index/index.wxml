@@ -157,6 +157,12 @@
       </view>
     </view>
 
+    <!--
+      英雄、英雄装备、兵种、法术、成就已移动到：更多 -> 主世界信息
+      村庄页只保留账号概览和报名入口。
+    -->
+    <view wx:if="{{false}}">
+
     <!-- ===== 英雄卡片 ===== -->
     <view class="card">
       <view class="card-header" bindtap="toggleCollapse" data-key="collapseHeroes">
@@ -340,6 +346,8 @@
         </block>
       </view>
     </view>
+
+    </view> <!-- end wx:if="{{false}}" for detail cards -->
 
     <!-- ===== 11. 标签卡片 ===== -->
     <!-- <view class="card">
