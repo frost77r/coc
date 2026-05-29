@@ -9,13 +9,27 @@
   <!-- 无权限 -->
   <view class="empty-state" wx:elif="{{!canManage}}">
     <view class="empty-icon">🔒</view>
-    <text class="empty-title">仅首领或副首领可以开启联赛</text>
-    <text class="empty-desc">请先在村庄页绑定并验证首领/副首领账号</text>
-    <button class="btn-primary" bindtap="goToBind">去绑定村庄</button>
+    <text class="empty-title" wx:if="{{myGroups.length === 0}}">请先创建或加入部落组</text>
+    <text class="empty-title" wx:else>仅首领或副手可以开启联赛</text>
+    <text class="empty-desc" wx:if="{{myGroups.length === 0}}">部落组是管理联赛报名的基础，请先创建或加入一个部落组</text>
+    <text class="empty-desc" wx:else>当前部落组中你的角色是成员，只有首领或副手可以开启联赛</text>
+    <button class="btn-primary" wx:if="{{myGroups.length === 0}}" bindtap="goToGroupList">创建部落组</button>
   </view>
 
   <!-- 表单 -->
   <block wx:elif="{{canManage}}">
+
+    <!-- 部落组选择（多个部落组时显示） -->
+    <view class="card group-select-card" wx:if="{{myGroups.length > 1}}">
+      <text class="card-title">选择部落组</text>
+      <view class="group-select-list">
+        <view class="group-select-item {{currentGroup && currentGroup.groupId === item.groupId ? 'active' : ''}}"
+          wx:for="{{myGroups}}" wx:key="groupId"
+          bindtap="selectGroup" data-id="{{item.groupId}}">
+          <text class="group-select-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
 
     <!-- 已开启提示 -->
     <view class="notice-card" wx:if="{{currentEvent}}">
@@ -34,8 +48,12 @@
       </view>
     </picker>
 
-    <!-- 报名码卡片 -->
-    <view class="card join-code-card" wx:if="{{joinCode}}">
+    <!--
+      旧逻辑：通过报名码/报名链接邀请成员报名。
+      当前已改为部落组成员在首页/村庄页自动看到报名入口，暂时隐藏。
+      joinCode/joinToken 后端仍会生成，保留兼容旧链接。
+    -->
+    <view wx:if="{{false}}" class="card join-code-card">
       <view class="section-head">
         <text class="card-title">报名入口</text>
       </view>

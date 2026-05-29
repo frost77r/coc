@@ -95,7 +95,10 @@ Page({
     selectedBoundPlayerTag: '',
 
     // 提交结果
-    submitResult: null
+    submitResult: null,
+
+    // 部落组
+    groupName: ''
   },
 
   onLoad(options) {
@@ -114,6 +117,9 @@ Page({
     } else {
       this.loadOpenEvent();
     }
+
+    // 加载已绑定账号
+    this.loadBoundPlayers();
   },
 
   // ========== 验证报名入口 ==========
@@ -177,8 +183,70 @@ Page({
     this.setData({
       event: { ...evt, clans: displayClans },
       loadingEvent: false,
+      groupName: evt.groupName || '',
       // 旧逻辑保留
       preferredClanOptions: options
+    });
+  },
+
+  // ========== 已绑定账号选择 ==========
+
+  loadBoundPlayers() {
+    this.setData({ loadingBoundPlayers: true });
+    wx.cloud.callFunction({
+      name: 'accountService',
+      data: { action: 'listPlayers' },
+      success: (res) => {
+        const result = res.result || {};
+        if (result.ok) {
+          const players = (result.players || []).map(p => ({
+            ...p,
+            displayName: p.playerName || p.name || p.playerTag,
+            displayTag: p.playerTag || '',
+            thText: p.townHallLevel ? 'TH' + p.townHallLevel : '',
+            clanText: p.clanName || '暂无部落',
+            verifiedText: p.verified ? '已验证' : '未验证'
+          }));
+          this.setData({ boundPlayers: players });
+        }
+      },
+      fail: (err) => {
+        console.error('读取绑定账号失败:', err);
+      },
+      complete: () => {
+        this.setData({ loadingBoundPlayers: false });
+      }
+    });
+  },
+
+  openBoundPlayerPanel() {
+    if (this.data.loadingBoundPlayers) return;
+    if (!this.data.boundPlayers || this.data.boundPlayers.length === 0) {
+      wx.showModal({
+        title: '暂无已绑定账号',
+        content: '你还没有绑定账号，可以先去村庄页新增账号，或直接手动输入玩家标签报名。',
+        confirmText: '知道了',
+        showCancel: false
+      });
+      return;
+    }
+    this.setData({ showBoundPlayerPanel: true });
+  },
+
+  closeBoundPlayerPanel() {
+    this.setData({ showBoundPlayerPanel: false });
+  },
+
+  selectBoundPlayer(e) {
+    const tag = e.currentTarget.dataset.tag;
+    if (!tag) return;
+
+    this.setData({
+      playerTag: tag,
+      selectedBoundPlayerTag: tag,
+      showBoundPlayerPanel: false
+    }, () => {
+      this.fetchPlayerInfo();
     });
   },
 
@@ -342,7 +410,7 @@ Page({
 
   // 新逻辑：固定联赛意向选择
   onLeaguePreferenceChange(e) {
-    const value = e.detail.value;
+    const value = e.currentTarget.dataset.value;
     const option = LEAGUE_PREF_OPTIONS.find(o => o.value === value);
     this.setData({
       leaguePreference: value,

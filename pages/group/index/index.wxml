@@ -1,0 +1,48 @@
+<view class="page">
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <block wx:elif="{{groups.length === 0}}">
+    <view class="empty-state">
+      <view class="empty-icon">🏠</view>
+      <text class="empty-title">还没有部落组</text>
+      <text class="empty-desc">创建一个部落组，管理你的联赛和成员</text>
+      <button class="btn-primary" bindtap="goToCreate">创建部落组</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="group-list">
+      <view class="group-card" wx:for="{{groups}}" wx:key="groupId" bindtap="goToDetail" data-id="{{item.groupId}}">
+        <view class="group-card-header">
+          <view class="group-name-row">
+            <text class="group-name">{{item.name}}</text>
+            <text class="group-role-tag {{item.myRole}}">{{item.myRole === 'leader' ? '首领' : item.myRole === 'deputy' ? '副手' : '成员'}}</text>
+          </view>
+          <text class="group-desc" wx:if="{{item.description}}">{{item.description}}</text>
+        </view>
+        <view class="group-card-body">
+          <view class="group-stat">
+            <text class="group-stat-value">{{item.memberCount}}</text>
+            <text class="group-stat-label">成员</text>
+          </view>
+          <view class="group-stat">
+            <text class="group-stat-value">{{item.clanCount}}</text>
+            <text class="group-stat-label">部落</text>
+          </view>
+          <view class="group-main-clan" wx:if="{{item.mainClan}}">
+            <image class="group-clan-badge" wx:if="{{item.mainClan.badgeUrl}}" src="{{item.mainClan.badgeUrl}}" mode="aspectFit" />
+            <text class="group-clan-name">{{item.mainClan.clanName}}</text>
+          </view>
+        </view>
+        <view class="group-card-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="bottom-action">
+      <button class="btn-primary" bindtap="goToCreate">创建部落组</button>
+    </view>
+  </block>
+</view>

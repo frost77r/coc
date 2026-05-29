@@ -683,3 +683,31 @@
 .btn-secondary::after {
   border: none;
 }
+
+/* ===== 部落组选择 ===== */
+
+.group-select-card {
+  margin-bottom: 20rpx;
+}
+
+.group-select-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.group-select-item {
+  padding: 14rpx 24rpx;
+  background: #F8FAFF;
+  border-radius: 16rpx;
+  border: 2rpx solid transparent;
+  font-size: 26rpx;
+  color: #6B7280;
+}
+
+.group-select-item.active {
+  border-color: #6366F1;
+  background: #F1F3FF;
+  color: #6366F1;
+  font-weight: 700;
+}

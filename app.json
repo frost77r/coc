@@ -18,6 +18,11 @@
     "pages/league/manage/signups",
     "pages/league/roster/roster",
     "pages/league/stats/stats",
+    "pages/group/index/index",
+    "pages/group/detail/detail",
+    "pages/group/edit/edit",
+    "pages/group/members/members",
+    "pages/group/clans/clans",
     "pages/me/index/index",
     "pages/signup/signup",
     "pages/admin/admin"

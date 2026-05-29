@@ -32,6 +32,10 @@
       <text class="info-label">赛季</text>
       <text class="info-value">{{event.season}}</text>
     </view>
+    <view class="info-row" wx:if="{{groupName}}">
+      <text class="info-label">部落组</text>
+      <text class="info-value">{{groupName}}</text>
+    </view>
     <view class="info-row" wx:if="{{event.description}}">
       <text class="info-label">说明</text>
       <text class="info-value">{{event.description}}</text>
@@ -60,9 +64,14 @@
       <input class="input-field" placeholder="在游戏设置中复制 API Token"
         placeholder-style="color: #9AA3B2;" value="{{apiToken}}" bindinput="onTokenInput" password="true" />
     </view>
-    <button class="btn-primary" bindtap="fetchPlayerInfo" loading="{{loadingPlayer}}">
-      读取账号资料
-    </button>
+    <view class="bind-account-actions">
+      <button class="btn-bound-player" bindtap="openBoundPlayerPanel" loading="{{loadingBoundPlayers}}">
+        选择已绑定账号
+      </button>
+      <button class="btn-read-player" bindtap="fetchPlayerInfo" loading="{{loadingPlayer}}">
+        读取账号资料
+      </button>
+    </view>
   </view>
 
   <!-- ===== 步骤 2：确认和修改资料 ===== -->
@@ -200,5 +209,34 @@
 
   <view class="disclaimer">
     本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于报名统计。
+  </view>
+
+  <!-- 已绑定账号弹窗 -->
+  <view class="bound-player-mask" wx:if="{{showBoundPlayerPanel}}" bindtap="closeBoundPlayerPanel">
+    <view class="bound-player-panel" catchtap="">
+      <view class="bound-player-header">
+        <text class="bound-player-title">选择已绑定账号</text>
+        <text class="bound-player-close" bindtap="closeBoundPlayerPanel">×</text>
+      </view>
+      <view class="bound-player-list">
+        <view
+          class="bound-player-item {{selectedBoundPlayerTag === item.playerTag ? 'active' : ''}}"
+          wx:for="{{boundPlayers}}" wx:key="playerTag"
+          bindtap="selectBoundPlayer" data-tag="{{item.playerTag}}">
+          <view class="bound-player-main">
+            <view class="bound-player-name-row">
+              <text class="bound-player-name">{{item.displayName}}</text>
+              <text class="bound-player-th" wx:if="{{item.thText}}">{{item.thText}}</text>
+              <text class="bound-player-default" wx:if="{{item.isDefault}}">默认</text>
+            </view>
+            <text class="bound-player-tag">{{item.displayTag}}</text>
+            <text class="bound-player-clan">{{item.clanText}}</text>
+          </view>
+          <view class="bound-player-status">
+            <text class="{{item.verified ? 'bp-verified' : 'bp-unverified'}}">{{item.verifiedText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 </view>

@@ -5,12 +5,14 @@ Page({
         title: '绑定管理',
         items: [
           { key: 'bindPlayer', name: '绑定村庄', desc: '绑定玩家账号，查看完整资料', iconText: '村', badge: '', status: '', url: '/pages/village/bind/bind', disabled: false },
-          { key: 'bindClan', name: '绑定/关注部落', desc: '管理或关注部落', iconText: '部', badge: '', status: '', url: '/pages/clan/bind/bind', disabled: false }
+          { key: 'bindClan', name: '绑定/关注部落', desc: '管理或关注部落', iconText: '部', badge: '', status: '', url: '/pages/clan/bind/bind', disabled: false },
+          { key: 'group', name: '部落组', desc: '创建和管理部落组、成员、部落', iconText: '组', badge: '', status: '', url: '/pages/group/index/index', disabled: false }
         ]
       },
       {
         title: '数据工具',
         items: [
+          { key: 'builder', name: '建筑大师基地', desc: '查看奖杯、英雄、兵种和成就', iconText: 'BH', badge: '', status: '', url: '/pages/builder/index/index', disabled: false },
           { key: 'ranking', name: '排行榜', desc: '玩家/部落排名查询', iconText: '榜', badge: '即将上线', status: 'coming', url: '', disabled: true },
           { key: 'labels', name: '标签查询', desc: '部落/玩家标签搜索', iconText: '签', badge: '即将上线', status: 'coming', url: '', disabled: true },
           { key: 'goldpass', name: '金票赛季', desc: '当前赛季信息', iconText: '金', badge: '即将上线', status: 'coming', url: '', disabled: true },

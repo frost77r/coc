@@ -238,4 +238,165 @@
 }
 
 .th-level { color: #5B5FEF; font-weight: 700; }
+
+/* ===== 已绑定账号选择 ===== */
+
+.bind-account-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 22rpx;
+}
+
+.btn-bound-player,
+.btn-read-player {
+  flex: 1;
+  height: 82rpx;
+  line-height: normal;
+  padding: 0;
+  border-radius: 20rpx;
+  font-size: 27rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-bound-player {
+  background: #F1F3FF;
+  color: #6366F1;
+}
+
+.btn-read-player {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
+  color: #FFFFFF;
+  box-shadow: 0 12rpx 26rpx rgba(99,102,241,0.22);
+}
+
+.btn-bound-player::after,
+.btn-read-player::after {
+  border: none;
+}
+
+/* ===== 已绑定账号弹窗 ===== */
+
+.bound-player-mask {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  z-index: 99;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: flex-end;
+}
+
+.bound-player-panel {
+  width: 100%;
+  max-height: 72vh;
+  background: #FFFFFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.bound-player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+
+.bound-player-title {
+  font-size: 32rpx;
+  font-weight: 900;
+  color: #1F2937;
+}
+
+.bound-player-close {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: #F3F4F6;
+  color: #6B7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38rpx;
+  font-weight: 600;
+}
+
+.bound-player-list {
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+.bound-player-item {
+  padding: 22rpx;
+  border-radius: 22rpx;
+  background: #F8FAFF;
+  border: 2rpx solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.bound-player-item.active {
+  border-color: #6366F1;
+  background: #F1F3FF;
+}
+
+.bound-player-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.bound-player-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.bound-player-name {
+  font-size: 29rpx;
+  font-weight: 900;
+  color: #1F2937;
+  max-width: 280rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bound-player-th,
+.bound-player-default {
+  padding: 4rpx 10rpx;
+  border-radius: 10rpx;
+  background: #EEF2FF;
+  color: #6366F1;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.bound-player-tag,
+.bound-player-clan {
+  display: block;
+  margin-top: 6rpx;
+  color: #8A94A6;
+  font-size: 23rpx;
+}
+
+.bound-player-status {
+  margin-left: 16rpx;
+  flex-shrink: 0;
+}
+
+.bp-verified {
+  color: #16A34A;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.bp-unverified {
+  color: #F59E0B;
+  font-size: 22rpx;
+  font-weight: 800;
+}
 .hero-level { color: #F6B73C; font-weight: 700; }

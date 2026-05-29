@@ -1,0 +1,72 @@
+<view class="page">
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <block wx:else>
+    <view class="member-list">
+      <view class="member-card" wx:for="{{members}}" wx:key="_id">
+        <view class="member-main">
+          <view class="member-info">
+            <view class="member-name-row">
+              <text class="member-name">{{item.playerName || '未绑定账号'}}</text>
+              <text class="member-role-tag {{item.role}}">{{item.roleText}}</text>
+            </view>
+            <text class="member-tag" wx:if="{{item.playerTag}}">{{item.playerTag}}</text>
+          </view>
+        </view>
+
+        <view class="member-actions" wx:if="{{isAdmin && item._openid !== undefined}}">
+          <!-- 首领可以转让给副手 -->
+          <view class="action-btn transfer" wx:if="{{myRole === 'leader' && item.role === 'deputy'}}"
+            bindtap="transferLeader" data-id="{{item._id}}">
+            转让首领
+          </view>
+          <!-- 可以修改角色 -->
+          <view class="action-btn edit" wx:if="{{item.canEdit}}" bindtap="changeRole"
+            data-id="{{item._id}}" data-role="{{item.role}}">
+            修改权限
+          </view>
+          <!-- 可以移除 -->
+          <view class="action-btn remove" wx:if="{{item.canRemove}}" bindtap="removeMember"
+            data-id="{{item._id}}">
+            移除
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-action" wx:if="{{isAdmin}}">
+      <button class="btn-primary" bindtap="openAddPanel">添加成员</button>
+    </view>
+  </block>
+
+  <!-- 添加成员弹窗 -->
+  <view class="modal-mask" wx:if="{{showAddPanel}}" bindtap="closeAddPanel">
+    <view class="modal-body" catchtap="">
+      <text class="modal-title">添加成员</text>
+
+      <view class="input-group">
+        <text class="label">玩家标签</text>
+        <input class="form-input" placeholder="如 #XYZ789" placeholder-style="color: #B0B7C8;"
+          value="{{addPlayerTag}}" bindinput="onAddPlayerTagInput" />
+      </view>
+
+      <view class="input-group" wx:if="{{myRole === 'leader'}}">
+        <text class="label">角色</text>
+        <view class="role-options">
+          <view class="role-option {{addRole === 'member' ? 'active' : ''}}"
+            bindtap="onAddRoleChange" data-role="member">成员</view>
+          <view class="role-option {{addRole === 'deputy' ? 'active' : ''}}"
+            bindtap="onAddRoleChange" data-role="deputy">副手</view>
+        </view>
+      </view>
+
+      <view class="modal-btns">
+        <button class="btn-modal-cancel" bindtap="closeAddPanel">取消</button>
+        <button class="btn-modal-confirm" bindtap="doAddMember" loading="{{adding}}">添加</button>
+      </view>
+    </view>
+  </view>
+</view>

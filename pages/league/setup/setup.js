@@ -36,7 +36,13 @@ Page({
     currentEvent: null,
     noteTemplates: [],
 
-    // 报名码
+    // 部落组
+    myGroups: [],
+    currentGroup: null,
+    myGroupRole: '',
+    groupId: '',
+
+    // 报名码（旧逻辑保留，页面隐藏）
     joinCode: '',
     joinToken: '',
 
@@ -71,18 +77,24 @@ Page({
     titleTouched: false
   },
 
-  onLoad() {
+  onLoad(options) {
+    if (options && options.groupId) {
+      this.setData({ groupId: options.groupId });
+    }
     this.loadSetupStatus();
   },
 
   loadSetupStatus() {
     this.setData({ loading: true });
+    const data = { action: 'getLeagueSetupStatus' };
+    if (this.data.groupId) data.groupId = this.data.groupId;
+
     wx.cloud.callFunction({
       name: 'leagueService',
-      data: { action: 'getLeagueSetupStatus' },
+      data,
       success: (res) => {
         if (res.result && res.result.ok) {
-          const { season, canManage, manageableClans, currentEvent, noteTemplates } = res.result;
+          const { season, canManage, manageableClans, currentEvent, noteTemplates, myGroups, currentGroup, myGroupRole } = res.result;
           const existingTags = currentEvent ? (currentEvent.clanTags || []) : manageableClans.map(c => c.clanTag);
           const selectedSet = new Set(existingTags);
 
@@ -135,6 +147,10 @@ Page({
             currentEvent,
             noteTemplates,
             clansForDisplay,
+            myGroups: myGroups || [],
+            currentGroup: currentGroup || null,
+            myGroupRole: myGroupRole || '',
+            groupId: currentGroup ? currentGroup.groupId : this.data.groupId,
             selectedClanTags,
             title,
             titleTouched: !!currentEvent,
@@ -196,6 +212,13 @@ Page({
     this.setData({ season: e.detail.value }, () => {
       this.updateDefaultTitle();
     });
+  },
+
+  // 部落组选择
+  selectGroup(e) {
+    const groupId = e.currentTarget.dataset.id;
+    this.setData({ groupId });
+    this.loadSetupStatus();
   },
 
   updateDefaultTitle() {
@@ -456,18 +479,21 @@ Page({
     });
 
     // 旧逻辑：首领选择联赛部落，当前改为固定意向，clanTags/clans 传空
+    const submitData = {
+      action: 'openMonthlyLeague',
+      eventId: this.data.currentEvent ? this.data.currentEvent._id : '',
+      season: season,
+      title: title.trim(),
+      description: description.trim(),
+      clanTags: [],
+      clans: [],
+      signupDeadline: this.data.signupDeadline
+    };
+    if (this.data.groupId) submitData.groupId = this.data.groupId;
+
     wx.cloud.callFunction({
       name: 'leagueService',
-      data: {
-        action: 'openMonthlyLeague',
-        eventId: this.data.currentEvent ? this.data.currentEvent._id : '',
-        season: season,
-        title: title.trim(),
-        description: description.trim(),
-        clanTags: [],
-        clans: [],
-        signupDeadline: this.data.signupDeadline
-      },
+      data: submitData,
       success: (res) => {
         if (res.result && res.result.ok) {
           const app = getApp();
@@ -625,5 +651,9 @@ Page({
 
   goToBind() {
     wx.navigateTo({ url: '/pages/village/bind/bind' });
+  },
+
+  goToGroupList() {
+    wx.navigateTo({ url: '/pages/group/index/index' });
   }
 });

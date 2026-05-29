@@ -10,6 +10,7 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
 const COLLECTION = 'cwl_signups';
+const GROUP_MEMBERS_COL = 'clan_group_members';
 
 function normalizeTag(tag) {
   return (tag || '').trim().toUpperCase();
@@ -111,6 +112,26 @@ async function submitSignup(event, openid) {
   }
   if (joinCode && evt.joinCode && evt.joinCode.toUpperCase() === joinCode.toUpperCase()) {
     accessValid = true;
+  }
+  // 新逻辑：如果赛事属于部落组，部落组成员自动有权限
+  let groupMemberInfo = null;
+  if (evt.groupId) {
+    try {
+      const memberRes = await db.collection(GROUP_MEMBERS_COL).where({
+        groupId: evt.groupId,
+        _openid: openid,
+        status: 'active'
+      }).limit(1).get();
+      if (memberRes.data && memberRes.data.length > 0) {
+        accessValid = true;
+        groupMemberInfo = memberRes.data[0];
+      } else {
+        return { ok: false, message: '你不是该部落组成员，无法报名' };
+      }
+    } catch (e) {
+      console.warn('校验部落组成员失败:', e.message);
+      return { ok: false, message: '校验部落组成员失败，请稍后重试' };
+    }
   }
   // 也允许首领直接操作（通过 eventId 且是事件创建者或部落管理）
   if (!accessValid) {
@@ -276,6 +297,10 @@ async function submitSignup(event, openid) {
 
     targetClanTags,
     targetClans,
+
+    // 部落组信息
+    groupId: evt.groupId || '',
+    groupRoleAtSignup: groupMemberInfo ? groupMemberInfo.role : '',
 
     updatedAt: now
   };
