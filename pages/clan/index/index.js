@@ -41,6 +41,13 @@ Page({
     leagueDisplay: null,
     leagueSummaryText: '',
 
+    // 部落组上下文（联赛入口需要）
+    currentGroupId: '',
+    currentGroup: null,
+    myGroupRole: '',
+    groupLoading: false,
+    groupError: '',
+
     // 联赛核心操作
     primaryLeagueActions: [
       { title: '开启联赛', iconText: '开', desc: '首领/副首领设置本月联赛', url: '/pages/league/setup/setup' },
@@ -68,6 +75,8 @@ Page({
       app.globalData.needReloadWar = false;
       this.setData({ loadedOnce: false });
       this.detectClan();
+      // 加载部落组上下文
+      this.resolveCurrentGroupForLeague();
       return;
     }
     if (this.data.loadedOnce && this.data.clanTag) {
@@ -75,9 +84,13 @@ Page({
       if (this.data.activeTab === 'war' && this.data.warDisplay) {
         this.startWarCountdown();
       }
+      // 每次 onShow 都刷新部落组上下文（缓存可能被其他页面修改）
+      this.resolveCurrentGroupForLeague();
       return;
     }
     this.detectClan();
+    // 加载部落组上下文（联赛入口需要 groupId）
+    this.resolveCurrentGroupForLeague();
   },
 
   onHide() {
@@ -221,6 +234,58 @@ Page({
         wx.showToast({ title: '切换失败，请重试', icon: 'none' });
       }
     });
+  },
+
+  // ===== 部落组上下文（联赛入口） =====
+
+  resolveCurrentGroupForLeague() {
+    const cachedGroupId = wx.getStorageSync('currentGroupId') || '';
+
+    this.setData({ groupLoading: true, groupError: '' });
+    wx.cloud.callFunction({
+      name: 'groupService',
+      data: { action: 'listMyGroups' },
+      success: (res) => {
+        const result = res.result || {};
+        if (!result.ok) {
+          this.setData({ currentGroupId: '', currentGroup: null, myGroupRole: '', groupLoading: false, groupError: result.message || '读取部落组失败' });
+          return;
+        }
+
+        const groups = result.groups || [];
+        if (groups.length === 0) {
+          this.setData({ currentGroupId: '', currentGroup: null, myGroupRole: '', groupLoading: false, groupError: '' });
+          return;
+        }
+
+        // 优先使用缓存的 groupId，否则取第一个
+        let target = null;
+        if (cachedGroupId) {
+          target = groups.find(g => (g.groupId || g._id) === cachedGroupId);
+        }
+        if (!target) target = groups[0];
+
+        const gid = target.groupId || target._id;
+        wx.setStorageSync('currentGroupId', gid);
+        this.setData({
+          currentGroupId: gid,
+          currentGroup: target,
+          myGroupRole: target.myRole || '',
+          groupLoading: false,
+          groupError: ''
+        });
+      },
+      fail: () => {
+        this.setData({ currentGroupId: '', currentGroup: null, myGroupRole: '', groupLoading: false, groupError: '读取部落组失败' });
+      }
+    });
+  },
+
+  buildLeagueUrl(url) {
+    const groupId = this.data.currentGroupId || wx.getStorageSync('currentGroupId') || '';
+    if (!groupId) return url;
+    const sep = url.includes('?') ? '&' : '?';
+    return url + sep + 'groupId=' + encodeURIComponent(groupId);
   },
 
   // ===== 部落战模块 =====
@@ -727,16 +792,40 @@ Page({
       wx.showToast({ title: '即将上线', icon: 'none' });
       return;
     }
+    if (!url) return;
+
+    const groupId = this.data.currentGroupId || wx.getStorageSync('currentGroupId') || '';
+
+    // 开启联赛：需要 groupId + 权限检查
     if (url === '/pages/league/setup/setup') {
-      // 开启联赛需要检查权限
+      if (!groupId) {
+        wx.showModal({
+          title: '需要部落组',
+          content: '请先创建或加入部落组，再开启联赛报名。',
+          confirmText: '去部落组',
+          success: (res) => {
+            if (res.confirm) {
+              wx.navigateTo({ url: '/pages/group/index/index' });
+            }
+          }
+        });
+        return;
+      }
+
       wx.cloud.callFunction({
         name: 'leagueService',
-        data: { action: 'getLeagueSetupStatus' },
+        data: {
+          action: 'getLeagueSetupStatus',
+          groupId
+        },
         success: (res) => {
           if (res.result && res.result.ok && res.result.canManage) {
-            wx.navigateTo({ url });
+            wx.navigateTo({ url: this.buildLeagueUrl(url) });
           } else {
-            wx.showToast({ title: '仅首领/副首领可用', icon: 'none' });
+            wx.showToast({
+              title: (res.result && res.result.message) || '仅首领/副手可用',
+              icon: 'none'
+            });
           }
         },
         fail: () => {
@@ -745,9 +834,28 @@ Page({
       });
       return;
     }
-    if (url) {
-      wx.navigateTo({ url });
+
+    // 我要报名：只要有 groupId 就跳转，不需要权限检查
+    if (url === '/pages/league/signup/signup') {
+      if (!groupId) {
+        wx.showModal({
+          title: '需要部落组',
+          content: '请先创建或加入部落组，再报名联赛。',
+          confirmText: '去部落组',
+          success: (res) => {
+            if (res.confirm) {
+              wx.navigateTo({ url: '/pages/group/index/index' });
+            }
+          }
+        });
+        return;
+      }
+      wx.navigateTo({ url: this.buildLeagueUrl(url) });
+      return;
     }
+
+    // 其他联赛页面（报名名单、分配人员、战绩统计）：带 groupId 跳转
+    wx.navigateTo({ url: this.buildLeagueUrl(url) });
   },
 
   // 折叠

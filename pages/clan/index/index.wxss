@@ -996,6 +996,10 @@
   margin-top: 4rpx;
 }
 
+.section-subtitle.group-hint {
+  color: #F59E0B;
+}
+
 /* ===== 核心操作按钮区 ===== */
 
 .primary-action-grid {

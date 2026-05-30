@@ -282,7 +282,8 @@
     <view class="section-block">
       <view class="section-head">
         <text class="section-title">核心操作</text>
-        <text class="section-subtitle">报名和活动配置</text>
+        <text class="section-subtitle" wx:if="{{currentGroupId}}">当前部落组：{{currentGroup.name || '已选择'}}</text>
+        <text class="section-subtitle group-hint" wx:elif="{{!groupLoading}}">请先创建或加入部落组</text>
       </view>
       <view class="primary-action-grid">
         <view class="primary-action-card" wx:for="{{primaryLeagueActions}}" wx:key="title" bindtap="onLeagueActionTap" data-url="{{item.url}}" data-disabled="{{item.disabled}}">
