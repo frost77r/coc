@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "排位赛战绩"
+  "navigationBarTitleText": "排位赛战绩",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }
