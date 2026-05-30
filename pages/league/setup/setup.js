@@ -265,21 +265,10 @@ Page({
   },
 
   // ========== 建议月份 ==========
+  // 当前版本使用 getNextMonthSeason 自行计算，不再调用后端
 
   loadSuggestedSeason() {
-    const clanTags = this.data.manageableClans.map(c => c.clanTag);
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'getSuggestedLeagueSeason', clanTags },
-      success: (res) => {
-        if (res.result && res.result.ok && res.result.suggestedSeason) {
-          const suggestedSeason = res.result.suggestedSeason;
-          this.setData({ season: suggestedSeason }, () => {
-            this.updateDefaultTitle();
-          });
-        }
-      }
-    });
+    // 前端已使用 getNextMonthSeason 计算默认月份，无需调用后端
   },
 
   onSeasonChange(e) {
@@ -505,7 +494,8 @@ Page({
       data: {
         action: 'saveNoteTemplate',
         title: title,
-        content: content
+        content: content,
+        groupId: this.data.groupId
       },
       success: (res) => {
         if (res.result && res.result.ok) {

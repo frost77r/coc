@@ -10,6 +10,11 @@ Page({
     event: null,
     eventId: '',
 
+    // 部落组
+    groupId: '',
+    groupSelectVisible: false,
+    availableGroups: [],
+
     // 按联赛种类分组
     leagueGroups: [],
 
@@ -25,8 +30,14 @@ Page({
     myAssignment: null
   },
 
-  onLoad() {
-    this.loadCurrentEvent();
+  onLoad(options) {
+    // 优先使用 URL groupId
+    if (options && options.groupId) {
+      wx.setStorageSync('currentGroupId', options.groupId);
+      this.setData({ groupId: options.groupId }, () => this.loadCurrentEvent());
+      return;
+    }
+    this.resolveCurrentGroup();
   },
 
   onShow() {
@@ -35,11 +46,70 @@ Page({
     }
   },
 
+  // ========== 部落组自动解析 ==========
+
+  resolveCurrentGroup() {
+    this.setData({ loading: true, error: '' });
+
+    const cachedGroupId = wx.getStorageSync('currentGroupId');
+    if (cachedGroupId) {
+      this.setData({ groupId: cachedGroupId }, () => this.loadCurrentEvent());
+      return;
+    }
+
+    this.loadMyGroupsForSelect();
+  },
+
+  loadMyGroupsForSelect() {
+    wx.cloud.callFunction({
+      name: 'groupService',
+      data: { action: 'listMyGroups' },
+      success: (res) => {
+        const result = res.result || {};
+        if (!result.ok) {
+          this.setData({ error: '读取部落组失败', loading: false });
+          return;
+        }
+
+        const groups = result.groups || [];
+        if (groups.length === 0) {
+          this.setData({ error: '请先加入部落组', loading: false });
+          return;
+        }
+
+        if (groups.length === 1) {
+          const gid = groups[0].groupId || groups[0]._id;
+          wx.setStorageSync('currentGroupId', gid);
+          this.setData({ groupId: gid, availableGroups: groups, groupSelectVisible: false }, () => this.loadCurrentEvent());
+          return;
+        }
+
+        // 多个部落组：让用户选择
+        this.setData({ loading: false, availableGroups: groups, groupSelectVisible: true });
+      },
+      fail: () => {
+        this.setData({ error: '读取部落组失败', loading: false });
+      }
+    });
+  },
+
+  selectAvailableGroup(e) {
+    const groupId = e.currentTarget.dataset.id;
+    if (!groupId) return;
+    wx.setStorageSync('currentGroupId', groupId);
+    this.setData({ groupId, groupSelectVisible: false }, () => this.loadCurrentEvent());
+  },
+
   loadCurrentEvent() {
-    this.setData({ loading: true });
+    const groupId = this.data.groupId;
+    if (!groupId) {
+      this.setData({ error: '请选择部落组', loading: false });
+      return;
+    }
+    this.setData({ loading: true, error: '' });
     wx.cloud.callFunction({
       name: 'leagueService',
-      data: { action: 'getOpenMonthlyLeague' },
+      data: { action: 'getOpenMonthlyLeague', groupId },
       success: (res) => {
         if (res.result && res.result.ok && res.result.event) {
           const event = res.result.event;

@@ -98,7 +98,12 @@ Page({
     submitResult: null,
 
     // 部落组
-    groupName: ''
+    groupName: '',
+    groupId: '',
+
+    // 部落组选择
+    groupSelectVisible: false,
+    availableGroups: []
   },
 
   onLoad(options) {
@@ -115,11 +120,77 @@ Page({
     } else if (options && options.joinCode) {
       this.verifyAccess(null, null, options.joinCode);
     } else {
-      this.loadOpenEvent();
+      // 先解析当前部落组，再加载 open 联赛
+      this.resolveCurrentGroup();
     }
 
     // 加载已绑定账号
     this.loadBoundPlayers();
+  },
+
+  // ========== 部落组自动解析 ==========
+
+  resolveCurrentGroup() {
+    this.setData({ loadingEvent: true, eventError: false });
+
+    // 优先使用 URL options.groupId
+    const pages = getCurrentPages();
+    const currentPage = pages[pages.length - 1];
+    const options = currentPage && currentPage.options ? currentPage.options : {};
+    if (options.groupId) {
+      wx.setStorageSync('currentGroupId', options.groupId);
+      this.setData({ groupId: options.groupId }, () => this.loadOpenEvent(options.groupId));
+      return;
+    }
+
+    const cachedGroupId = wx.getStorageSync('currentGroupId');
+    if (cachedGroupId) {
+      this.setData({ groupId: cachedGroupId }, () => this.loadOpenEvent(cachedGroupId));
+      return;
+    }
+
+    this.loadMyGroupsForSelect();
+  },
+
+  loadMyGroupsForSelect() {
+    wx.cloud.callFunction({
+      name: 'groupService',
+      data: { action: 'listMyGroups' },
+      success: (res) => {
+        const result = res.result || {};
+        if (!result.ok) {
+          this.setData({ event: null, loadingEvent: false, eventError: true });
+          return;
+        }
+
+        const groups = result.groups || [];
+        if (groups.length === 0) {
+          this.setData({ event: null, loadingEvent: false, eventError: true });
+          wx.showToast({ title: '请先加入部落组', icon: 'none' });
+          return;
+        }
+
+        if (groups.length === 1) {
+          const gid = groups[0].groupId || groups[0]._id;
+          wx.setStorageSync('currentGroupId', gid);
+          this.setData({ groupId: gid, availableGroups: groups, groupSelectVisible: false }, () => this.loadOpenEvent(gid));
+          return;
+        }
+
+        // 多个部落组：让用户选择
+        this.setData({ loadingEvent: false, availableGroups: groups, groupSelectVisible: true });
+      },
+      fail: () => {
+        this.setData({ event: null, loadingEvent: false, eventError: true });
+      }
+    });
+  },
+
+  selectAvailableGroup(e) {
+    const groupId = e.currentTarget.dataset.id;
+    if (!groupId) return;
+    wx.setStorageSync('currentGroupId', groupId);
+    this.setData({ groupId, groupSelectVisible: false }, () => this.loadOpenEvent(groupId));
   },
 
   // ========== 验证报名入口 ==========
@@ -147,14 +218,19 @@ Page({
     });
   },
 
-  loadOpenEvent() {
+  loadOpenEvent(groupId) {
+    const gid = groupId || this.data.groupId;
+    if (!gid) {
+      this.setData({ event: null, loadingEvent: false });
+      return;
+    }
     this.setData({ loadingEvent: true, eventError: false });
     wx.cloud.callFunction({
       name: 'leagueService',
-      data: { action: 'getOpenMonthlyLeague' },
+      data: { action: 'getOpenMonthlyLeague', groupId: gid },
       success: (res) => {
         if (res.result && res.result.ok && res.result.event) {
-          this.onEventLoaded(res.result.event);
+          this.onEventLoaded(res.result.event, gid);
         } else {
           this.setData({ event: null, loadingEvent: false });
         }
@@ -165,7 +241,7 @@ Page({
     });
   },
 
-  onEventLoaded(evt) {
+  onEventLoaded(evt, fallbackGroupId) {
     // 旧逻辑：根据 event.clans 构建部落选择列表（兼容旧数据）
     const clans = evt.clans || [];
     const displayClans = clans.map(c => ({
@@ -184,6 +260,7 @@ Page({
       event: { ...evt, clans: displayClans },
       loadingEvent: false,
       groupName: evt.groupName || '',
+      groupId: evt.groupId || fallbackGroupId || this.data.groupId,
       // 旧逻辑保留
       preferredClanOptions: options
     });
@@ -444,10 +521,6 @@ Page({
 
     if (!this.data.leaguePreference) {
       wx.showToast({ title: '请选择参加联赛', icon: 'none' });
-      return;
-    }
-    if (!this.data.darkElixirMatchValue || !this.data.darkElixirMatchValue.trim()) {
-      wx.showToast({ title: '请输入匹配值', icon: 'none' });
       return;
     }
 

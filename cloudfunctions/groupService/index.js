@@ -136,6 +136,8 @@ async function createGroup(event, openid) {
     description: (description || '').trim(),
     ownerOpenid: openid,
     status: 'active',
+    groupTag: '',
+    joinApprovalRequired: true,
     createdAt: now,
     updatedAt: now
   };
@@ -188,18 +190,21 @@ async function createGroup(event, openid) {
   });
 
   // 如果传了 mainClanTag，添加为总部
+  let resolvedGroupTag = '';
   if (mainClanTag) {
     let formattedTag = mainClanTag.trim();
     if (!formattedTag.startsWith('#')) formattedTag = '#' + formattedTag;
+    formattedTag = formattedTag.toUpperCase();
     try {
       const encoded = encodeTag(formattedTag);
       const clanRes = await clashRequest(`/clans/${encoded}`);
       if (clanRes.ok && clanRes.data) {
         const clan = clanRes.data;
+        const clanTag = clan.tag || formattedTag;
         await db.collection(CLANS_COL).add({
           data: {
             groupId,
-            clanTag: clan.tag || formattedTag,
+            clanTag: clanTag,
             clanName: clan.name || '',
             clanLevel: clan.clanLevel || 0,
             badgeUrl: clan.badgeUrls ? (clan.badgeUrls.small || clan.badgeUrls.medium || '') : '',
@@ -208,13 +213,34 @@ async function createGroup(event, openid) {
             addedBy: openid, createdAt: now, updatedAt: now
           }
         });
+        resolvedGroupTag = clanTag;
       }
     } catch (e) {
       console.warn('创建时添加总部部落失败:', e.message);
     }
   }
 
-  return { ok: true, groupId, group: { ...groupRecord, _id: groupId } };
+  // 如果总部添加成功，同步 groupTag
+  if (resolvedGroupTag) {
+    try {
+      await db.collection(GROUPS_COL).doc(groupId).update({
+        data: { groupTag: resolvedGroupTag, updatedAt: now }
+      });
+      groupRecord.groupTag = resolvedGroupTag;
+    } catch (e) {
+      console.warn('同步 groupTag 失败:', e.message);
+    }
+  }
+
+  return {
+    ok: true, groupId,
+    group: {
+      ...groupRecord,
+      _id: groupId,
+      groupTag: groupRecord.groupTag || '',
+      joinApprovalRequired: groupRecord.joinApprovalRequired !== false
+    }
+  };
 }
 
 // ========== listMyGroups ==========

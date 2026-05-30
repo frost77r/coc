@@ -17,7 +17,12 @@
     <!-- 对战头部 -->
     <view class="war-header">
       <view class="war-state-badge state-{{war.state}}">{{war.stateText}}</view>
-      <view class="war-timer" wx:if="{{remainingTime}}">⏱ {{remainingTime}}</view>
+    </view>
+
+    <!-- 倒计时 -->
+    <view class="war-countdown {{countdownClass}}" wx:if="{{countdownVisible}}">
+      <text class="countdown-label">{{countdownLabel}}</text>
+      <text class="countdown-time">{{countdownText}}</text>
     </view>
 
     <!-- 比分条 -->

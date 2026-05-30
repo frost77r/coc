@@ -364,9 +364,34 @@ async function submitSignup(event, openid) {
 // ========== getMySignups ==========
 
 async function getMySignups(event, openid) {
-  const { clanTag } = event;
+  const { groupId, eventId, playerTag } = event;
   const query = { _openid: openid };
-  if (clanTag) query.clanTag = clanTag;
+
+  if (groupId) {
+    // 校验当前用户是该 groupId 的 active 成员
+    try {
+      const memberRes = await db.collection(GROUP_MEMBERS_COL).where({
+        groupId,
+        _openid: openid,
+        status: 'active'
+      }).limit(1).get();
+      if (!memberRes.data || memberRes.data.length === 0) {
+        return { ok: false, message: '你不是该部落组成员' };
+      }
+    } catch (e) {
+      return { ok: false, message: '校验部落组成员失败' };
+    }
+    query.groupId = groupId;
+  }
+
+  if (eventId) query.eventId = eventId;
+
+  if (playerTag) {
+    let normalizedPlayerTag = playerTag.trim();
+    if (!normalizedPlayerTag.startsWith('#')) normalizedPlayerTag = '#' + normalizedPlayerTag;
+    normalizedPlayerTag = normalizedPlayerTag.toUpperCase();
+    query.playerTag = normalizedPlayerTag;
+  }
 
   const result = await db.collection(COLLECTION)
     .where(query)

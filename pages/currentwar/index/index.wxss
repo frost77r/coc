@@ -27,7 +27,40 @@
 .war-state-badge.state-preparation { background: #FEE2E2; color: #DC2626; }
 .war-state-badge.state-inWar { background: #D1FAE5; color: #059669; }
 .war-state-badge.state-warEnded { background: #E8EAF2; color: #6B7280; }
-.war-timer { font-size: 24rpx; color: #5B5FEF; font-weight: 600; }
+
+/* 倒计时 */
+.war-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 16rpx 28rpx;
+  margin: 0 24rpx 16rpx;
+  border-radius: 16rpx;
+}
+.war-countdown.prepare {
+  background: #D1FAE5;
+}
+.war-countdown.battle {
+  background: #FEE2E2;
+}
+.countdown-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1F2430;
+}
+.countdown-time {
+  font-size: 36rpx;
+  font-weight: 900;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2rpx;
+}
+.war-countdown.prepare .countdown-time {
+  color: #059669;
+}
+.war-countdown.battle .countdown-time {
+  color: #DC2626;
+}
 
 /* 比分条 */
 .score-bar {

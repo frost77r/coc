@@ -49,7 +49,7 @@ exports.main = async (event, context) => {
       case 'getSignupEntryForPlayer': return await getSignupEntryForPlayer(event);
       case 'closeExpiredLeagueSignups': return await closeExpiredLeagueSignups();
       case 'getSuggestedLeagueSeason': return await getSuggestedLeagueSeason(event);
-      case 'listNoteTemplates': return await listNoteTemplates(openid);
+      case 'listNoteTemplates': return await listNoteTemplates(event, openid);
       case 'saveNoteTemplate': return await saveNoteTemplate(event, openid);
       case 'deleteNoteTemplate': return await deleteNoteTemplate(event, openid);
       case 'health': {
@@ -118,6 +118,28 @@ async function getEventAndCheckOwner(eventId, openid) {
   }
 
   return { ok: false, message: '无权操作此赛事' };
+}
+
+/**
+ * 获取赛事并校验管理权限（首领/副手），新流程优先使用 groupId
+ */
+async function getEventAndCheckManagePermission(eventId, openid) {
+  if (!eventId) return { ok: false, message: '缺少赛事 ID' };
+
+  const doc = await db.collection(EVENTS_COL).doc(eventId).get();
+  if (!doc.data) return { ok: false, message: '赛事不存在' };
+
+  const evt = doc.data;
+
+  // 新流程：如果赛事有 groupId，校验用户是该组的 leader/deputy
+  if (evt.groupId) {
+    const adminCheck = await requireGroupAdmin(evt.groupId, openid);
+    if (!adminCheck.ok) return adminCheck;
+    return { ok: true, event: evt, member: adminCheck.member };
+  }
+
+  // 旧数据才走旧逻辑
+  return await getEventAndCheckOwner(eventId, openid);
 }
 
 // ========== 部落组权限 ==========
@@ -273,12 +295,42 @@ async function getEvent(event) {
   const { eventId } = event;
   if (!eventId) return { ok: false, message: '缺少赛事 ID' };
 
+  const wxContext = cloud.getWXContext();
+  const openid = wxContext.OPENID;
+
   const doc = await db.collection(EVENTS_COL).doc(eventId).get();
   if (!doc.data) {
     return { ok: false, message: '赛事不存在' };
   }
 
-  return { ok: true, event: doc.data };
+  const evt = doc.data;
+
+  // 如果赛事有 groupId，校验当前用户是该组的 active 成员
+  if (evt.groupId) {
+    const member = await getGroupMember(evt.groupId, openid);
+    if (!member) {
+      return { ok: false, message: '你不是该部落组成员，无法查看赛事详情' };
+    }
+    // 返回完整 event，附带用户角色信息
+    return { ok: true, event: evt, myGroupRole: member.role };
+  }
+
+  // 旧数据无 groupId：只返回公开安全字段
+  return {
+    ok: true,
+    event: {
+      _id: evt._id,
+      title: evt.title,
+      season: evt.season,
+      description: evt.description,
+      status: evt.status,
+      type: evt.type,
+      clans: evt.clans || [],
+      clanTags: evt.clanTags || [],
+      signupDeadline: evt.signupDeadline || '',
+      createdAt: evt.createdAt
+    }
+  };
 }
 
 // ========== listMyManagedEvents ==========
@@ -298,17 +350,19 @@ async function listMyManagedEvents(openid) {
 async function listEventSignups(event, openid) {
   const { eventId } = event;
 
-  const check = await getEventAndCheckOwner(eventId, openid);
+  const check = await getEventAndCheckManagePermission(eventId, openid);
   if (!check.ok) return check;
 
-  // 新逻辑：如果赛事有 groupId，校验用户是该组成员
-  if (check.event && check.event.groupId) {
-    const memberCheck = await requireGroupAdmin(check.event.groupId, openid);
-    if (!memberCheck.ok) return memberCheck;
+  const evt = check.event;
+
+  // 查询报名记录，必须带 groupId 隔离
+  const query = { eventId };
+  if (evt.groupId) {
+    query.groupId = evt.groupId;
   }
 
   const result = await db.collection(SIGNUPS_COL)
-    .where({ eventId: eventId })
+    .where(query)
     .orderBy('townHallLevel', 'desc')
     .orderBy('heroTotalLevel', 'desc')
     .limit(200)
@@ -332,13 +386,19 @@ async function reviewSignup(event, openid) {
 
   const signup = signupDoc.data;
 
-  // 校验赛事 owner
+  // 校验赛事管理权限
   if (!signup.eventId) {
     return { ok: false, message: '该报名记录不属于任何赛事' };
   }
 
-  const eventCheck = await getEventAndCheckOwner(signup.eventId, openid);
+  const eventCheck = await getEventAndCheckManagePermission(signup.eventId, openid);
   if (!eventCheck.ok) return eventCheck;
+
+  // 校验 groupId 一致性
+  const evt = eventCheck.event;
+  if (evt.groupId && signup.groupId && signup.groupId !== evt.groupId) {
+    return { ok: false, message: '报名记录不属于当前联赛' };
+  }
 
   // 更新审核状态
   const updateData = { updatedAt: db.serverDate() };
@@ -371,13 +431,19 @@ async function assignClan(event, openid) {
 
   const signup = signupDoc.data;
 
-  // 校验赛事 owner
+  // 校验赛事管理权限
   if (!signup.eventId) {
     return { ok: false, message: '该报名记录不属于任何赛事' };
   }
 
-  const eventCheck = await getEventAndCheckOwner(signup.eventId, openid);
+  const eventCheck = await getEventAndCheckManagePermission(signup.eventId, openid);
   if (!eventCheck.ok) return eventCheck;
+
+  // 校验 groupId 一致性
+  const evt = eventCheck.event;
+  if (evt.groupId && signup.groupId && signup.groupId !== evt.groupId) {
+    return { ok: false, message: '报名记录不属于当前联赛' };
+  }
 
   // 更新分配信息
   const updateData = {
@@ -525,89 +591,11 @@ function parseSeasonToDate(season) {
 }
 
 // ========== getSuggestedLeagueSeason ==========
+// 当前版本不再使用全局建议月份，避免跨组数据泄露
+// 前端已使用 getNextMonthSeason 自行计算
 
 async function getSuggestedLeagueSeason(event) {
-  const clanTags = Array.isArray(event.clanTags) ? event.clanTags : [];
-  const now = new Date();
-
-  const currentSeason = formatSeason(now);
-  let suggestedDate = new Date(now.getFullYear(), now.getMonth(), 1, 12, 0, 0);
-  let reason = 'dateWindow';
-  let leagueGroupDetected = false;
-
-  // 规则 1：如果当前日期大于当月 10 号，默认建议下月
-  if (now.getDate() > 10) {
-    suggestedDate = addMonths(suggestedDate, 1);
-  }
-
-  // 规则 2：查最新 cwl_events（不限 openid，看全局最新）
-  let latestEvent = null;
-  try {
-    const eventRes = await db.collection(EVENTS_COL)
-      .where({ type: 'monthly_cwl' })
-      .orderBy('season', 'desc')
-      .limit(1)
-      .get();
-    latestEvent = eventRes.data && eventRes.data[0] ? eventRes.data[0] : null;
-  } catch (e) {
-    console.warn('getSuggestedLeagueSeason 查询事件降级:', e.message);
-  }
-
-  if (latestEvent && latestEvent.season) {
-    const latestDate = parseSeasonToDate(latestEvent.season);
-    if (latestDate) {
-      const latestSeason = latestEvent.season;
-      const currentSuggestedSeason = formatSeason(suggestedDate);
-
-      if (latestSeason >= currentSuggestedSeason && ['closed', 'archived'].includes(latestEvent.status)) {
-        suggestedDate = addMonths(latestDate, 1);
-        reason = 'latestEventEnded';
-      }
-
-      if (latestEvent.status === 'open') {
-        suggestedDate = latestDate;
-        reason = 'openEventExists';
-      }
-    }
-  }
-
-  // 规则 3：用 currentwar/leaguegroup 辅助判断
-  for (const tag of clanTags) {
-    try {
-      const formatted = tag.startsWith('#') ? tag : '#' + tag;
-      const encoded = encodeTag(formatted);
-      const cwlRes = await clashRequest('/clans/' + encoded + '/currentwar/leaguegroup');
-      if (cwlRes.ok && cwlRes.data && cwlRes.data.season && cwlRes.data.rounds && cwlRes.data.rounds.length > 0) {
-        leagueGroupDetected = true;
-        const apiSeason = cwlRes.data.season;
-        if (/^\d{4}-\d{2}$/.test(apiSeason)) {
-          const apiDate = parseSeasonToDate(apiSeason);
-          const currentSuggested = formatSeason(suggestedDate);
-          if (apiDate && apiSeason >= currentSuggested) {
-            suggestedDate = addMonths(apiDate, 1);
-            reason = 'leagueGroupExists';
-          }
-        }
-        break;
-      }
-    } catch (e) {
-      console.warn('getSuggestedLeagueSeason leaguegroup 检测失败:', e.message);
-    }
-  }
-
-  return {
-    ok: true,
-    suggestedSeason: formatSeason(suggestedDate),
-    currentSeason,
-    reason,
-    latestEvent: latestEvent ? {
-      _id: latestEvent._id,
-      title: latestEvent.title,
-      season: latestEvent.season,
-      status: latestEvent.status
-    } : null,
-    leagueGroupDetected
-  };
+  return { ok: false, message: '当前版本不使用建议月份' };
 }
 
 async function getLeagueSetupStatus(event, openid) {
@@ -934,16 +922,27 @@ async function getOpenMonthlyLeague(event) {
     groupId,
     status: 'open',
     type: 'monthly_cwl'
-  }).limit(1).get();
+  }).limit(20).get();
 
-  return { ok: true, event: (result.data && result.data[0]) || null };
+  // 按 updatedAt 降序排序，取最新一个
+  const events = result.data || [];
+  events.sort((a, b) => {
+    const at = new Date(a.updatedAt || a.createdAt || 0).getTime();
+    const bt = new Date(b.updatedAt || b.createdAt || 0).getTime();
+    return bt - at;
+  });
+
+  return { ok: true, event: events[0] || null };
 }
 
 // ========== listNoteTemplates ==========
 
-async function listNoteTemplates(openid) {
+async function listNoteTemplates(event, openid) {
+  const { groupId } = event || {};
+  if (!groupId) return { ok: true, templates: [] };
+
   const result = await db.collection(NOTE_COL)
-    .where({ _openid: openid })
+    .where({ _openid: openid, groupId })
     .orderBy('createdAt', 'desc')
     .limit(20)
     .get();
@@ -955,11 +954,16 @@ async function listNoteTemplates(openid) {
 async function saveNoteTemplate(event, openid) {
   const { title, content, groupId } = event;
   if (!content || !content.trim()) return { ok: false, message: '备注内容不能为空' };
+  if (!groupId) return { ok: false, message: '缺少部落组 ID' };
+
+  // 校验当前用户是该 groupId 的 active 成员
+  const memberCheck = await getGroupMember(groupId, openid);
+  if (!memberCheck) return { ok: false, message: '你不是该部落组成员' };
 
   const now = db.serverDate();
   const record = {
     _openid: openid,
-    groupId: groupId || '',
+    groupId,
     title: (title || '常用备注').substring(0, 30),
     content: content.trim(),
     isDefault: false,
@@ -979,6 +983,12 @@ async function deleteNoteTemplate(event, openid) {
   const doc = await db.collection(NOTE_COL).doc(templateId).get();
   if (!doc.data || doc.data._openid !== openid) {
     return { ok: false, message: '无权删除此模板' };
+  }
+
+  // 如果模板有 groupId，校验用户仍是该 groupId 成员
+  if (doc.data.groupId) {
+    const memberCheck = await getGroupMember(doc.data.groupId, openid);
+    if (!memberCheck) return { ok: false, message: '你不是该部落组成员，无法删除' };
   }
 
   await db.collection(NOTE_COL).doc(templateId).remove();
@@ -1081,7 +1091,7 @@ async function regenerateJoinCode(event, openid) {
   const { eventId } = event;
   if (!eventId) return { ok: false, message: '缺少赛事 ID' };
 
-  const check = await getEventAndCheckOwner(eventId, openid);
+  const check = await getEventAndCheckManagePermission(eventId, openid);
   if (!check.ok) return check;
 
   const newCode = generateJoinCode();
