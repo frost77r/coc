@@ -43,6 +43,37 @@ function normalizeMembers(members) {
   }));
 }
 
+
+function onCopyJson(e) {
+  const type = e.currentTarget.dataset.type;
+  const app = getApp();
+  let data = null;
+  switch (type) {
+    case 'clan':
+      data = app.globalData.clanData;
+      break;
+    case 'members':
+      data = app.globalData.clanMembers;
+      break;
+    case 'capital':
+      data = app.globalData.capitalData;
+      break;
+  }
+  if (!data) {
+    wx.showToast({ title: '暂无数据', icon: 'none' });
+    return;
+  }
+  wx.setClipboardData({
+    data: JSON.stringify(data, null, 2),
+    success() {
+      wx.showToast({ title: '已复制到剪贴板', icon: 'success' });
+    },
+    fail() {
+      wx.showToast({ title: '复制失败', icon: 'none' });
+    }
+  });
+}
+
 Page({
   data: {
     loading: true,

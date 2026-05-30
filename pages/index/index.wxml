@@ -407,9 +407,7 @@
         <text class="card-title">原始 API 数据</text>
         <text class="collapse-arrow {{collapseRawJson ? 'collapsed' : ''}}">▼</text>
       </view>
-      <view wx:if="{{!collapseRawJson}}">
-        <button class="btn-secondary" bindtap="onCopyJson" style="margin-bottom: 16rpx;">复制完整 JSON</button>
-        <scroll-view class="json-scroll" scroll-y="true">
+      <view wx:if="{{!collapseRawJson}}">        <scroll-view class="json-scroll" scroll-y="true">
           <text class="json-text" selectable="true">{{rawJsonPreview}}</text>
         </scroll-view>
       </view>
