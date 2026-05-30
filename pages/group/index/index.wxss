@@ -122,23 +122,28 @@
 }
 
 .group-role-tag {
-  display: inline-flex;
+  flex-shrink: 0;
+  height: 34rpx;
+  min-width: 56rpx;
+  padding: 0 10rpx;
+  border-radius: 999rpx;
+  box-sizing: border-box;
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 58rpx;
-  height: 38rpx;
-  padding: 0 12rpx;
-  border-radius: 999rpx;
-  font-size: 21rpx;
-  font-weight: 900;
-  line-height: 38rpx;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  border: 1rpx solid transparent;
+  transform: translateY(1rpx);
 }
-.group-role-tag.leader { background: #FFF4D8; color: #D97706; border-color: rgba(245, 158, 11, 0.18); }
-.group-role-tag.deputy { background: #EEF2FF; color: #5B5FEF; border-color: rgba(99, 102, 241, 0.16); }
-.group-role-tag.member { background: #ECFDF5; color: #059669; border-color: rgba(16, 185, 129, 0.16); }
+.group-role-text {
+  font-size: 20rpx;
+  font-weight: 900;
+  line-height: 1;
+}
+.group-role-tag.leader { background: rgba(245, 158, 11, 0.12); border: 1rpx solid rgba(245, 158, 11, 0.18); }
+.group-role-tag.leader .group-role-text { color: #D97706; }
+.group-role-tag.deputy { background: rgba(99, 102, 241, 0.12); border: 1rpx solid rgba(99, 102, 241, 0.16); }
+.group-role-tag.deputy .group-role-text { color: #5B5FEF; }
+.group-role-tag.member { background: rgba(16, 185, 129, 0.12); border: 1rpx solid rgba(16, 185, 129, 0.16); }
+.group-role-tag.member .group-role-text { color: #059669; }
 
 .group-desc {
   display: block;

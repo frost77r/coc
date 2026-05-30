@@ -28,9 +28,11 @@
           <view class="group-title-block">
             <view class="group-name-row">
               <text class="group-name">{{item.name}}</text>
-              <text class="group-role-tag {{item.myRole}}">
-                {{item.myRole === 'leader' ? '首领' : item.myRole === 'deputy' ? '副手' : '成员'}}
-              </text>
+              <view class="group-role-tag {{item.myRole}}">
+                <text class="group-role-text">
+                  {{item.myRole === 'leader' ? '首领' : item.myRole === 'deputy' ? '副手' : '成员'}}
+                </text>
+              </view>
             </view>
             <text class="group-desc" wx:if="{{item.description}}">{{item.description}}</text>
             <text class="group-desc muted" wx:else>暂无简介</text>

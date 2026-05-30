@@ -1,90 +1,134 @@
-<view class="container">
-  <!-- 用户卡 -->
-  <view class="user-card">
-    <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-      <image class="user-avatar" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFit" />
-      <view class="user-avatar-default" wx:else>
-        <text class="avatar-text">?</text>
+<view class="page">
+  <!-- 顶部资料卡 -->
+  <view class="profile-card">
+    <view class="profile-glow glow-a"></view>
+    <view class="profile-glow glow-b"></view>
+
+    <view class="profile-top">
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image class="avatar-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill" />
+        <view class="avatar-placeholder" wx:else>
+          <text>{{nickName ? nickName[0] : '?'}}</text>
+        </view>
+      </button>
+
+      <view class="profile-info">
+        <input class="nickname-input" type="nickname" placeholder="点击设置昵称" value="{{nickName}}" bindinput="onNickInput" />
+        <text class="profile-id" wx:if="{{openidMasked}}">ID: {{openidMasked}}</text>
+        <text class="profile-id" wx:else>未获取用户 ID</text>
       </view>
-    </button>
-    <view class="user-info">
-      <input class="nick-input" type="nickname" placeholder="点击设置昵称" value="{{nickName}}" bindinput="onNickInput" />
-      <text class="openid-text" wx:if="{{openidMasked}}">ID: {{openidMasked}}</text>
+    </view>
+
+    <view class="profile-bottom">
+      <view class="profile-desc">
+        <text class="profile-desc-title">个人资料</text>
+        <text class="profile-desc-text">用于部落组成员展示</text>
+      </view>
+      <view class="profile-save" bindtap="onSaveProfile">
+        <text>保存</text>
+      </view>
     </view>
   </view>
 
-  <button class="btn-primary" bindtap="onSaveProfile" style="margin: 0 32rpx 24rpx;">保存资料</button>
-
   <!-- 我的绑定 -->
-  <view class="card">
-    <text class="card-title">我的绑定</text>
-    <view class="stat-row">
-      <view class="stat-item" bindtap="goBindPlayer">
-        <text class="stat-num">{{playerCount}}</text>
-        <text class="stat-label">绑定玩家</text>
+  <view class="section-card">
+    <view class="section-header">
+      <text class="section-title">我的绑定</text>
+      <text class="section-desc">账号与部落资料</text>
+    </view>
+
+    <view class="bind-grid">
+      <view class="bind-card" bindtap="goBindPlayer">
+        <view class="bind-icon player">村</view>
+        <view class="bind-main">
+          <text class="bind-num">{{playerCount}}</text>
+          <text class="bind-label">绑定玩家</text>
+        </view>
       </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item" bindtap="goBindClan">
-        <text class="stat-num">{{clanCount}}</text>
-        <text class="stat-label">关注部落</text>
+
+      <view class="bind-card" bindtap="goBindClan">
+        <view class="bind-icon clan">部</view>
+        <view class="bind-main">
+          <text class="bind-num">{{clanCount}}</text>
+          <text class="bind-label">关注部落</text>
+        </view>
       </view>
     </view>
   </view>
 
   <!-- 默认账号 -->
-  <view class="card" wx:if="{{defaultPlayer}}">
-    <text class="card-title">默认账号</text>
-    <view class="me-player-card">
-      <view class="me-player-avatar">
-        <text class="me-player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>
+  <view class="section-card" wx:if="{{defaultPlayer}}">
+    <view class="section-header">
+      <text class="section-title">默认账号</text>
+      <text class="section-desc">村庄页默认展示</text>
+    </view>
+
+    <view class="default-player-card">
+      <view class="player-avatar">
+        <text class="player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>
       </view>
-      <view class="me-player-info">
-        <text class="me-player-name">{{defaultPlayer.playerName || '未知'}}</text>
-        <text class="me-player-tag">{{defaultPlayer.playerTag}}</text>
+      <view class="player-info">
+        <text class="player-name">{{defaultPlayer.playerName || '未知'}}</text>
+        <text class="player-tag">{{defaultPlayer.playerTag}}</text>
       </view>
-      <text class="me-player-th">TH{{defaultPlayer.townHallLevel}}</text>
+      <view class="player-th">
+        <text>TH{{defaultPlayer.townHallLevel}}</text>
+      </view>
     </view>
   </view>
 
   <!-- 数据管理 -->
-  <view class="card">
-    <text class="card-title">数据管理</text>
-    <view class="me-list">
-      <view class="me-item" bindtap="onClearCache">
-        <text class="me-item-name">清除本地临时数据</text>
-        <text class="guide-arrow">></text>
+  <view class="section-card">
+    <view class="section-header">
+      <text class="section-title">数据管理</text>
+    </view>
+
+    <view class="menu-list">
+      <view class="menu-item" bindtap="onClearCache">
+        <view class="menu-icon clean">清</view>
+        <view class="menu-main">
+          <text class="menu-title">清除本地临时数据</text>
+          <text class="menu-desc">清理缓存，不影响云端绑定</text>
+        </view>
+        <text class="menu-arrow">›</text>
       </view>
     </view>
   </view>
 
   <!-- 设置 -->
-  <view class="card">
-    <text class="card-title">设置</text>
-    <view class="me-list">
-      <view class="me-item" bindtap="onResync">
-        <text class="me-item-name">重新同步资料</text>
-        <text class="guide-arrow">></text>
+  <view class="section-card">
+    <view class="section-header">
+      <text class="section-title">设置</text>
+    </view>
+
+    <view class="menu-list">
+      <view class="menu-item" bindtap="onResync">
+        <view class="menu-icon sync">同</view>
+        <view class="menu-main">
+          <text class="menu-title">重新同步资料</text>
+          <text class="menu-desc">重新读取账号和部落信息</text>
+        </view>
+        <text class="menu-arrow">›</text>
       </view>
-      <view class="me-item" bindtap="goAdmin">
-        <text class="me-item-name">首领后台</text>
-        <text class="guide-arrow">></text>
+
+      <view class="menu-item" bindtap="goAdmin">
+        <view class="menu-icon admin">管</view>
+        <view class="menu-main">
+          <text class="menu-title">首领后台</text>
+          <text class="menu-desc">管理工具与高级操作</text>
+        </view>
+        <text class="menu-arrow">›</text>
       </view>
     </view>
   </view>
 
   <!-- 关于 -->
-  <view class="card">
-    <text class="card-title">关于</text>
-    <view class="about-info">
-      <text class="about-name">COC万能助手</text>
-      <text class="about-version">版本 1.0.0</text>
-    </view>
+  <view class="about-card">
+    <view class="about-logo">COC</view>
+    <text class="about-name">COC万能助手</text>
+    <text class="about-version">版本 1.0.0</text>
     <text class="disclaimer-text">
       本工具为非官方玩家辅助工具，未获 Supercell 认可或关联。仅用于资料查询、报名统计和部落管理辅助，不自动操作游戏账号或客户端。所有数据来自 Clash of Clans 公开 API，数据版权归 Supercell 所有。
     </text>
-  </view>
-
-  <view class="disclaimer">
-    COC万能助手 - 非官方玩家辅助工具
   </view>
 </view>

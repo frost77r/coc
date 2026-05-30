@@ -13,7 +13,9 @@
           <view class="clan-info">
             <view class="clan-name-row">
               <text class="clan-name">{{item.clanName}}</text>
-              <text class="clan-type-tag {{item.type}}">{{item.typeText}}</text>
+              <view class="clan-type-tag {{item.type}}">
+                <text class="clan-type-text">{{item.typeText}}</text>
+              </view>
             </view>
             <text class="clan-tag">{{item.clanTag}}</text>
             <text class="clan-meta" wx:if="{{item.clanLevel || item.warLeagueName}}">
