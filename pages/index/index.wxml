@@ -414,6 +414,16 @@
     </view>
     -->
 
+    <!-- 排位赛战绩入口 -->
+    <view class="action-card" bindtap="goLeagueRecord">
+      <view class="action-card-icon">🏆</view>
+      <view class="action-card-info">
+        <text class="action-card-title">排位赛战绩</text>
+        <text class="action-card-desc">传奇杯/联赛历史战绩详情</text>
+      </view>
+      <text class="action-card-arrow">›</text>
+    </view>
+
     <!-- 免责声明 -->
     <view class="disclaimer">
       本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于资料查询、报名统计和部落管理辅助。
