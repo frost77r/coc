@@ -119,6 +119,16 @@
           </view>
           <text class="entry-arrow">›</text>
         </view>
+        <view class="entry-item" bindtap="onItemTap" data-url="/pages/leaguerecord/index/index">
+          <view class="entry-icon icon-gold"><text class="entry-icon-text">排</text></view>
+          <view class="entry-info">
+            <view class="entry-name-row">
+              <text class="entry-name">排位赛战绩</text>
+            </view>
+            <text class="entry-desc">传奇杯/联赛历史战绩</text>
+          </view>
+          <text class="entry-arrow">›</text>
+        </view>
         <view class="entry-item" bindtap="onItemTap" data-url="/pages/goldpass/index/index">
           <view class="entry-icon icon-green"><text class="entry-icon-text">金</text></view>
           <view class="entry-info">
