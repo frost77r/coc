@@ -77,6 +77,23 @@
         </view>
       </view>
 
+      <!-- 排位赛战绩入口 -->
+      <view class="league-record-card" bindtap="goLeagueRecord">
+        <view class="league-record-icon">
+          <text class="league-record-icon-text">🏆</text>
+        </view>
+        <view class="league-record-info">
+          <view class="league-record-title-row">
+            <text class="league-record-title">排位赛战绩</text>
+            <text class="league-record-badge" wx:if="{{playerProcessed.leagueNameText}}">{{playerProcessed.leagueNameText}}</text>
+          </view>
+          <text class="league-record-desc">
+            {{playerProcessed.legendStatistics ? '传奇杯/联赛历史战绩详情' : '联赛战绩详情'}}
+          </text>
+        </view>
+        <text class="league-record-arrow">›</text>
+      </view>
+
       <!-- 底部数据条 -->
       <view class="profile-stats-bar">
         <view class="profile-stat-item">

@@ -1,0 +1,150 @@
+<view class="page">
+  <!-- 加载中 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载排位赛数据中...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view class="error-wrap" wx:elif="{{error}}">
+    <view class="error-icon">!</view>
+    <text class="error-text">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重试</button>
+  </view>
+
+  <!-- 数据展示 -->
+  <block wx:elif="{{player}}">
+    <!-- 当前联赛段位卡 -->
+    <view class="league-card">
+      <view class="league-card-header">
+        <image class="league-card-icon" wx:if="{{leagueInfo.iconUrlTier}}" src="{{leagueInfo.iconUrlTier}}" mode="aspectFit" />
+        <image class="league-card-icon-fallback" wx:elif="{{leagueInfo.iconUrl}}" src="{{leagueInfo.iconUrl}}" mode="aspectFit" />
+        <view class="league-card-title-area">
+          <text class="league-card-title">{{leagueInfo.name}}</text>
+          <text class="league-card-tier" wx:if="{{leagueInfo.tierName}}">{{leagueInfo.tierName}} · 第{{leagueInfo.tier}}级</text>
+        </view>
+      </view>
+      <view class="league-card-stats">
+        <view class="league-stat">
+          <text class="league-stat-value">{{displayData.homeTrophiesText}}</text>
+          <text class="league-stat-label">当前奖杯</text>
+        </view>
+        <view class="league-stat-divider"></view>
+        <view class="league-stat">
+          <text class="league-stat-value">{{displayData.bestHomeTrophiesText}}</text>
+          <text class="league-stat-label">历史最高</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 传奇杯战绩 -->
+    <view class="section" wx:if="{{legendStats && legendStats.legendTrophies > 0}}">
+      <text class="section-title">传奇杯战绩</text>
+      <view class="card">
+        <!-- 传奇杯总奖杯 -->
+        <view class="legend-total-row">
+          <view class="legend-total-icon">👑</view>
+          <view class="legend-total-info">
+            <text class="legend-total-value">{{legendStats.legendTrophies}}</text>
+            <text class="legend-total-label">传奇杯总奖杯</text>
+          </view>
+        </view>
+
+        <!-- 赛季记录 -->
+        <view class="season-list">
+          <!-- 最佳赛季 -->
+          <view class="season-item" wx:if="{{legendStats.bestSeason}}">
+            <view class="season-badge best">最佳</view>
+            <view class="season-info">
+              <text class="season-id">{{legendStats.bestSeason.id || '未知赛季'}}</text>
+              <view class="season-detail">
+                <text class="season-trophies">{{legendStats.bestSeason.trophies}} 奖杯</text>
+                <text class="season-rank" wx:if="{{legendStats.bestSeason.rank}}"> · 排名 {{legendStats.bestSeason.rank}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 当前赛季 -->
+          <view class="season-item" wx:if="{{legendStats.currentSeason}}">
+            <view class="season-badge current">当前</view>
+            <view class="season-info">
+              <text class="season-id">{{legendStats.currentSeason.id || '未知赛季'}}</text>
+              <view class="season-detail">
+                <text class="season-trophies">{{legendStats.currentSeason.trophies}} 奖杯</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 上个赛季 -->
+          <view class="season-item" wx:if="{{legendStats.previousSeason}}">
+            <view class="season-badge previous">上季</view>
+            <view class="season-info">
+              <text class="season-id">{{legendStats.previousSeason.id || '未知赛季'}}</text>
+              <view class="season-detail">
+                <text class="season-trophies">{{legendStats.previousSeason.trophies}} 奖杯</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 建筑大师联赛 -->
+    <view class="section" wx:if="{{builderLeagueInfo && builderLeagueInfo.id > 0}}">
+      <text class="section-title">建筑大师联赛</text>
+      <view class="card">
+        <view class="builder-league-row">
+          <image class="builder-league-icon" wx:if="{{builderLeagueInfo.iconUrl}}" src="{{builderLeagueInfo.iconUrl}}" mode="aspectFit" />
+          <view class="builder-league-info">
+            <text class="builder-league-name">{{builderLeagueInfo.name}}</text>
+            <view class="builder-league-stats">
+              <text class="builder-stat">{{displayData.builderTrophiesText}} 奖杯</text>
+              <text class="builder-stat-divider">|</text>
+              <text class="builder-stat">最高 {{displayData.bestBuilderBaseTrophiesText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 综合战绩 -->
+    <view class="section">
+      <text class="section-title">综合战绩</text>
+      <view class="card">
+        <view class="stat-grid">
+          <view class="stat-grid-item">
+            <text class="stat-grid-value">{{displayData.attackWinsText}}</text>
+            <text class="stat-grid-label">进攻胜利</text>
+          </view>
+          <view class="stat-grid-item">
+            <text class="stat-grid-value">{{displayData.defenseWinsText}}</text>
+            <text class="stat-grid-label">防守胜利</text>
+          </view>
+          <view class="stat-grid-item">
+            <text class="stat-grid-value">{{displayData.warStarsText}}</text>
+            <text class="stat-grid-label">胜利之星</text>
+          </view>
+        </view>
+        <view class="stat-grid" style="margin-top: 16rpx;">
+          <view class="stat-grid-item">
+            <text class="stat-grid-value">{{displayData.donationsText}}</text>
+            <text class="stat-grid-label">捐兵数</text>
+          </view>
+          <view class="stat-grid-item">
+            <text class="stat-grid-value">{{displayData.donationsReceivedText}}</text>
+            <text class="stat-grid-label">收兵数</text>
+          </view>
+          <view class="stat-grid-item">
+            <text class="stat-grid-value">{{displayData.builderTrophiesText}}</text>
+            <text class="stat-grid-label">建筑大师奖杯</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提示 -->
+    <view class="tips">
+      <text class="tips-text">数据来自 Clash of Clans 官方 API · 非实时更新</text>
+    </view>
+  </block>
+</view>
