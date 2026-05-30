@@ -503,14 +503,6 @@ Page({
     wx.navigateTo({ url: '/pages/homeworld/index/index' });
   },
 
-  // 排位赛战绩
-  goLeagueRecord() {
-    const player = this.data.playerFull;
-    if (!player) return;
-    const tag = encodeURIComponent(player.tag || this.data.defaultPlayerTag);
-    wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${tag}` });
-  },
-
   // 折叠切换
   toggleCollapse(e) {
     const key = e.currentTarget.dataset.key;
