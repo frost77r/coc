@@ -380,6 +380,13 @@ Page({
     });
   },
 
+  // 下拉刷新
+  onPullDownRefresh() {
+    this.loadPlayerFull({ forceRefresh: true, showToast: true });
+    // 延迟停止刷新动画，等数据加载完成
+    setTimeout(() => wx.stopPullDownRefresh(), 1000);
+  },
+
   // 刷新
   onRefresh() {
     this.loadPlayerFull({ forceRefresh: true, showToast: true });

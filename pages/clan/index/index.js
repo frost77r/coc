@@ -143,6 +143,16 @@ Page({
     }
   },
 
+  // 下拉刷新
+  onPullDownRefresh() {
+    if (this.data.activeTab === 'war') {
+      this.loadWarData({ forceRefresh: true });
+    } else {
+      this.loadLeagueData({ forceRefresh: true });
+    }
+    setTimeout(() => wx.stopPullDownRefresh(), 1000);
+  },
+
   // 刷新当前模块
   onRefresh() {
     if (this.data.activeTab === 'war') {

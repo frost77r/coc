@@ -293,6 +293,14 @@ Page({
     });
   },
 
+  // 下拉刷新
+  onPullDownRefresh() {
+    if (this.data.clanTag) {
+      this.loadClanData(this.data.clanTag, { forceRefresh: true });
+    }
+    setTimeout(() => wx.stopPullDownRefresh(), 1000);
+  },
+
   // 刷新
   onRefresh() {
     if (this.data.clanTag) {
