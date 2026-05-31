@@ -24,7 +24,7 @@
         <view class="step-num">2</view>
         <view class="step-content">
           <view class="step-title">调用接口</view>
-          <view class="step-desc">请求头携带 Authorization: Bearer YOUR_A...w>
+          <view class="step-desc">请求头携带 Authorization: Bearer YOUR_API_KEY</view>
         </view>
       </view>
       <view class="step">

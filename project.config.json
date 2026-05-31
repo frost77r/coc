@@ -1,7 +1,28 @@
 {
   "description": "非官方COC玩家工具箱，支持部落查询、玩家查询、CWL报名、阵容整理和战绩统计。",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "coc-proxy-api"
+      },
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "demo-site"
+      },
+      {
+        "type": "folder",
+        "value": ".claude"
+      },
+      {
+        "type": "folder",
+        "value": ".git"
+      }
+    ],
     "include": []
   },
   "setting": {
