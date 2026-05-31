@@ -232,19 +232,20 @@ function rateLimitMiddleware() {
       });
     }
     
-    const check = checkRateLimit(apiKey);
-    
-    res.set('X-RateLimit-Limit', check.quota || 0);
-    res.set('X-RateLimit-Remaining', check.remaining || 0);
-    res.set('X-RateLimit-Reset', 'next_month');
-    
-    if (!check.allowed) {
-      return res.status(429).json({
+    // 临时不限额度：所有有效API Key都放行，只记录用量
+    const user = getUserByApiKey(apiKey);
+    if (!user) {
+      return res.status(401).json({
         ok: false,
-        error: check.reason,
-        message: check.message
+        error: 'invalid_api_key',
+        message: '无效的 API Key'
       });
     }
+    
+    // 始终放行，不检查额度
+    res.set('X-RateLimit-Limit', 'unlimited');
+    res.set('X-RateLimit-Remaining', 'unlimited');
+    res.set('X-RateLimit-Reset', 'none');
     
     // 记录调用（响应完成后）
     const startTime = Date.now();
