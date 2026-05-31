@@ -70,7 +70,7 @@ app.post('/api/auth/login', (req, res) => {
     if (!email || !password) return res.status(400).json({ ok: false, error: 'missing_fields', message: '邮箱和密码必填' });
     const user = auth.authenticateUser(email, password);
     if (!user) return res.status(401).json({ ok: false, error: 'invalid_credentials', message: '邮箱或密码错误' });
-    res.json({ ok: true, user: { email: user.email, api_key: user.apiKey, plan: user.plan, monthly_quota: user.monthly_quota, used_this_month: user.used_this_month } });
+    res.json({ ok: true, user: { email: user.email, api_key: user.api_key, plan: user.plan, monthly_quota: user.monthly_quota, used_this_month: user.used_this_month } });
   } catch (e) {
     console.error('登录失败:', e);
     res.status(500).json({ ok: false, error: 'server_error', message: '服务器错误' });
@@ -257,8 +257,42 @@ app.post('/api/proxy/*', rateLimiter, async (req, res) => {
   }
 });
 
-// ========== 静态文件 ==========
+// ========== API 端点列表 ==========
+app.get('/api/endpoints', (req, res) => {
+  res.json({
+    ok: true,
+    base_url: '/api/proxy',
+    endpoints: [
+      { path: '/players/{playerTag}', method: 'GET', desc: '查询玩家信息', params: 'playerTag: 玩家标签（如 #ABC123）' },
+      { path: '/players/{playerTag}/verifytoken', method: 'POST', desc: '验证玩家API Token', params: 'body: { "token": "玩家token" }' },
+      { path: '/players/{playerTag}/upcomingchests', method: 'GET', desc: '查询玩家宝箱循环' },
+      { path: '/clans/{clanTag}', method: 'GET', desc: '查询部落信息' },
+      { path: '/clans/{clanTag}/members', method: 'GET', desc: '查询部落成员列表' },
+      { path: '/clans/{clanTag}/currentwar', method: 'GET', desc: '查询部落当前战争' },
+      { path: '/clans/{clanTag}/warlog', method: 'GET', desc: '查询部落战争历史' },
+      { path: '/clans/{clanTag}/capitalraidseasons', method: 'GET', desc: '查询都城突袭赛季' },
+      { path: '/clans/{clanTag}/currentwar/leaguegroup', method: 'GET', desc: '查询CWL联赛组成员' },
+      { path: '/clanwarleagues/wars/{warTag}', method: 'GET', desc: '查询CWL战争详情' },
+      { path: '/locations', method: 'GET', desc: '查询所有地区' },
+      { path: '/locations/{id}/rankings/clans', method: 'GET', desc: '地区部落排行榜' },
+      { path: '/locations/{id}/rankings/players', method: 'GET', desc: '地区玩家排行榜' },
+      { path: '/locations/{id}/rankings/clans-builder-base', method: 'GET', desc: '地区建筑大师排行榜' },
+      { path: '/locations/{id}/rankings/players-builder-base', method: 'GET', desc: '地区建筑大师玩家排行榜' },
+      { path: '/leagues', method: 'GET', desc: '查询所有联赛' },
+      { path: '/leagues/{leagueId}/seasons', method: 'GET', desc: '查询联赛赛季' },
+      { path: '/leagues/{leagueId}/seasons/{seasonId}', method: 'GET', desc: '查询赛季排名' },
+      { path: '/goldpass/seasons/current', method: 'GET', desc: '查询当前金票赛季' },
+      { path: '/labels/clans', method: 'GET', desc: '查询部落标签' },
+      { path: '/labels/players', method: 'GET', desc: '查询玩家标签' }
+    ]
+  });
+});
+
+// ========== 静态文件 + 首页 ==========
 app.use('/static', express.static(path.join(__dirname, 'public')));
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 // ========== 启动 ==========
 app.listen(PORT, '0.0.0.0', () => {
