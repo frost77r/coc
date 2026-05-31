@@ -32,11 +32,34 @@
 
   <!-- ===== 部落战模块 ===== -->
   <view wx:if="{{activeTab === 'war'}}">
-    <!-- 加载中 -->
-    <view class="loading-wrap" wx:if="{{warLoading}}">
-      <view class="loading-spinner"></view>
-      <text class="loading-text">加载部落战...</text>
-    </view>
+    <!-- 加载中 - 骨架屏 -->
+    <block wx:if="{{warLoading}}">
+      <view class="skeleton-card" style="margin: 16rpx 32rpx;">
+        <view class="skeleton skeleton-line skeleton-line-medium" style="height:28rpx;width:40%;margin-bottom:20rpx;"></view>
+        <view style="display:flex;gap:16rpx;margin-bottom:20rpx;">
+          <view class="skeleton skeleton-line" style="flex:1;height:80rpx;border-radius:12rpx;"></view>
+          <view class="skeleton skeleton-line" style="flex:1;height:80rpx;border-radius:12rpx;"></view>
+        </view>
+        <view class="skeleton skeleton-line" style="height:24rpx;margin-bottom:12rpx;"></view>
+        <view class="skeleton skeleton-line skeleton-line-long" style="height:24rpx;margin-bottom:12rpx;"></view>
+        <view class="skeleton skeleton-line" style="height:24rpx;"></view>
+      </view>
+      <view class="skeleton-card" style="margin: 16rpx 32rpx;">
+        <view class="skeleton skeleton-line skeleton-line-short" style="height:28rpx;width:30%;margin-bottom:20rpx;"></view>
+        <view style="display:flex;align-items:center;margin-bottom:16rpx;">
+          <view class="skeleton skeleton-circle" style="margin-right:12rpx;"></view>
+          <view class="skeleton skeleton-line" style="flex:1;height:24rpx;"></view>
+        </view>
+        <view style="display:flex;align-items:center;margin-bottom:16rpx;">
+          <view class="skeleton skeleton-circle" style="margin-right:12rpx;"></view>
+          <view class="skeleton skeleton-line" style="flex:1;height:24rpx;"></view>
+        </view>
+        <view style="display:flex;align-items:center;">
+          <view class="skeleton skeleton-circle" style="margin-right:12rpx;"></view>
+          <view class="skeleton skeleton-line" style="flex:1;height:24rpx;"></view>
+        </view>
+      </view>
+    </block>
 
     <!-- 错误 -->
     <view class="error-card" wx:elif="{{warError}}">
