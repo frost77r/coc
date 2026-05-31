@@ -41,7 +41,8 @@
     "pages/warlog/index/index",
     "pages/compare/index/index",
     "pages/leaguerecord/index/index",
-    "pages/api-doc/index/index"
+    "pages/api-doc/index/index",
+    "pages/tools/index/index"
   ],
   "window": {
     "navigationBarTitleText": "",
