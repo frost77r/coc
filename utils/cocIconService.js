@@ -5,6 +5,7 @@
  */
 
 const fallbackManifest = require('./cocIconManifestFallback');
+const iconCacheService = require('./iconCacheService');
 
 const MANIFEST_CACHE_KEY = 'coc_icon_manifest_cache';
 const MANIFEST_VERSION_KEY = 'coc_icon_manifest_version';
@@ -27,6 +28,7 @@ function initIconManifest() {
       if (cachedManifest && cachedVersion === cachedManifest.version) {
         manifest = cachedManifest;
         initialized = true;
+        iconCacheService.syncIconCacheVersion(manifest.version);
         resolve(manifest);
         return;
       }
@@ -42,6 +44,7 @@ function initIconManifest() {
         if (res.result && res.result.ok && res.result.data) {
           manifest = res.result.data;
           initialized = true;
+          iconCacheService.syncIconCacheVersion(manifest.version);
           // 写入 wx storage 缓存
           try {
             wx.setStorageSync(MANIFEST_CACHE_KEY, manifest);
@@ -66,7 +69,7 @@ function initIconManifest() {
 function useFallback() {
   manifest = fallbackManifest;
   initialized = true;
-  // fallback 也写入 storage，版本号与本地一致
+  iconCacheService.syncIconCacheVersion(manifest.version);
   try {
     wx.setStorageSync(MANIFEST_CACHE_KEY, manifest);
     wx.setStorageSync(MANIFEST_VERSION_KEY, manifest.version || '');
@@ -201,6 +204,18 @@ function getPetIcon(name) {
   return getUnitIcon('pets', name);
 }
 
+/**
+ * 异步获取带本地缓存的图标 URL
+ * @param {string} type
+ * @param {string} name
+ * @returns {Promise<string>}
+ */
+async function getCachedIconByType(type, name) {
+  const remoteUrl = getIconByType(type, name);
+  if (!remoteUrl) return '';
+  return await iconCacheService.getCachedIconUrl(remoteUrl);
+}
+
 module.exports = {
   initIconManifest,
   clearManifestCache,
@@ -211,5 +226,6 @@ module.exports = {
   getEquipmentIcon,
   getSiegeIcon,
   getPetIcon,
-  getIconByType
+  getIconByType,
+  getCachedIconByType
 };

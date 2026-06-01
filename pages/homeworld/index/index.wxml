@@ -79,7 +79,7 @@
           >
             <view class="hero-equipment-head" bindtap="openUnitDetail" data-unit="{{hero}}">
               <view class="hero-icon-wrap">
-                <image class="hero-icon" wx:if="{{hero.iconUrl}}" src="{{hero.iconUrl}}" mode="aspectFit" />
+                <image class="hero-icon" wx:if="{{hero.iconUrl}}" src="{{hero.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" />
                 <text class="unit-fallback" wx:else>{{hero.shortName}}</text>
                 <text class="unit-level {{hero.isMax ? 'max' : ''}}">{{hero.level}}</text>
               </view>
@@ -103,7 +103,7 @@
                 data-unit="{{eq}}"
               >
                 <view class="equipment-icon-wrap">
-                  <image class="equipment-icon" wx:if="{{eq.iconUrl}}" src="{{eq.iconUrl}}" mode="aspectFit" />
+                  <image class="equipment-icon" wx:if="{{eq.iconUrl}}" src="{{eq.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" />
                   <text class="equipment-fallback" wx:else>{{eq.shortName}}</text>
                   <text class="equipment-level {{eq.isMax ? 'max' : ''}} {{eq.isMissing ? 'missing' : ''}}">{{eq.isMissing ? '-' : eq.level}}</text>
                   <text class="equipped-dot" wx:if="{{eq.isEquipped && !eq.isMissing}}">装</text>
@@ -128,7 +128,7 @@
                 data-unit="{{unit}}"
               >
                 <view class="unit-icon-wrap">
-                  <image class="unit-icon" wx:if="{{unit.iconUrl}}" src="{{unit.iconUrl}}" mode="aspectFit" />
+                  <image class="unit-icon" wx:if="{{unit.iconUrl}}" src="{{unit.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" />
                   <text class="unit-fallback" wx:else>{{unit.shortName}}</text>
                   <text class="unit-level {{unit.isMax ? 'max' : ''}}">{{unit.level}}</text>
                 </view>
@@ -156,6 +156,7 @@
                 wx:if="{{unit.iconUrl}}"
                 src="{{unit.iconUrl}}"
                 mode="aspectFit"
+                lazy-load="{{true}}"
               />
               <text class="unit-fallback" wx:else>{{unit.shortName}}</text>
               <text class="unit-level {{unit.isMax ? 'max' : ''}}">{{unit.level}}</text>

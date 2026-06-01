@@ -1,6 +1,7 @@
 const cache = require('../../../utils/cache');
 const { translateItemName, formatNumber } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
+const iconCacheService = require('../../../utils/iconCacheService');
 
 // 完整装备目录（完整槽位，不因账号缺少而缺失）
 const HERO_EQUIPMENT_CATALOG = {
@@ -393,7 +394,7 @@ Page({
       { key: 'sieges', name: '攻城' },
       { key: 'pets', name: '宠物' }
     ],
-    activeCategory: 'all'
+    activeCategory: 'heroes'
   },
 
   onLoad() {
@@ -474,21 +475,28 @@ Page({
     }
 
     const { sections, summary } = buildHomeworldSections(player);
+    const { activeCategory } = this.data;
+    const visibleSections = activeCategory === 'all'
+      ? sections
+      : sections.filter(s => s.category === activeCategory);
 
     this.setData({
       playerProcessed: player,
       sections,
-      visibleSections: sections,
+      visibleSections,
       summary,
       loading: false,
       error: ''
     });
+
+    this.preloadVisibleIcons(visibleSections);
   },
 
   setCategory(e) {
     const key = e.currentTarget.dataset.key;
     this.setData({ activeCategory: key });
     this.updateVisibleSections();
+    this.preloadVisibleIcons(this.data.visibleSections);
   },
 
   updateVisibleSections() {
@@ -500,6 +508,75 @@ Page({
         visibleSections: sections.filter(s => s.category === activeCategory)
       });
     }
+  },
+
+  collectIconUrls(sections) {
+    const urls = [];
+    sections.forEach(section => {
+      if (section.items) {
+        section.items.forEach(item => {
+          if (item.iconUrl) urls.push(item.iconUrl);
+        });
+      }
+      if (section.heroCards) {
+        section.heroCards.forEach(hero => {
+          if (hero.iconUrl) urls.push(hero.iconUrl);
+          (hero.equipmentList || []).forEach(eq => {
+            if (eq.iconUrl) urls.push(eq.iconUrl);
+          });
+        });
+      }
+      if (section.otherEquipment) {
+        section.otherEquipment.forEach(eq => {
+          if (eq.iconUrl) urls.push(eq.iconUrl);
+        });
+      }
+    });
+    return Array.from(new Set(urls));
+  },
+
+  replaceIconUrls(sections, cachedMap) {
+    return JSON.parse(JSON.stringify(sections)).map(section => {
+      if (section.items) {
+        section.items = section.items.map(item => ({
+          ...item,
+          iconUrl: cachedMap[item.iconUrl] || item.iconUrl
+        }));
+      }
+      if (section.heroCards) {
+        section.heroCards = section.heroCards.map(hero => ({
+          ...hero,
+          iconUrl: cachedMap[hero.iconUrl] || hero.iconUrl,
+          equipmentList: (hero.equipmentList || []).map(eq => ({
+            ...eq,
+            iconUrl: cachedMap[eq.iconUrl] || eq.iconUrl
+          }))
+        }));
+      }
+      if (section.otherEquipment) {
+        section.otherEquipment = section.otherEquipment.map(eq => ({
+          ...eq,
+          iconUrl: cachedMap[eq.iconUrl] || eq.iconUrl
+        }));
+      }
+      return section;
+    });
+  },
+
+  async preloadVisibleIcons(visibleSections) {
+    const urls = this.collectIconUrls(visibleSections);
+    if (urls.length === 0) return;
+
+    await iconCacheService.preloadIcons(urls);
+
+    const cachedMap = {};
+    for (const url of urls) {
+      cachedMap[url] = await iconCacheService.getCachedIconUrl(url);
+    }
+
+    const patched = this.replaceIconUrls(this.data.sections, cachedMap);
+    const patchedVisible = this.replaceIconUrls(visibleSections, cachedMap);
+    this.setData({ sections: patched, visibleSections: patchedVisible });
   },
 
   openUnitDetail(e) {
