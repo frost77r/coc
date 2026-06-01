@@ -53,6 +53,7 @@
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
+    "custom": true,
     "color": "#8A94A6",
     "selectedColor": "#5B5FEF",
     "backgroundColor": "#FFFFFF",
@@ -60,33 +61,23 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "村庄",
-        "iconPath": "images/tab/village.png",
-        "selectedIconPath": "images/tab/village-active.png"
+        "text": ""
       },
       {
         "pagePath": "pages/group/index/index",
-        "text": "部落组",
-        "iconPath": "images/tab/clan.png",
-        "selectedIconPath": "images/tab/clan-active.png"
+        "text": ""
       },
       {
         "pagePath": "pages/clan/index/index",
-        "text": "对战",
-        "iconPath": "images/tab/league.png",
-        "selectedIconPath": "images/tab/league-active.png"
+        "text": ""
       },
       {
         "pagePath": "pages/tools/index/index",
-        "text": "工具",
-        "iconPath": "images/tab/home.png",
-        "selectedIconPath": "images/tab/home-active.png"
+        "text": ""
       },
       {
         "pagePath": "pages/me/index/index",
-        "text": "我的",
-        "iconPath": "images/tab/me.png",
-        "selectedIconPath": "images/tab/me-active.png"
+        "text": ""
       }
     ]
   },

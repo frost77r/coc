@@ -240,6 +240,11 @@ Page({
   },
 
   onShow() {
+    // 设置 tabBar 选中状态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
+
     const app = getApp();
     // 绑定/切换账号后需要重新加载
     if (app.globalData.needReloadVillage) {

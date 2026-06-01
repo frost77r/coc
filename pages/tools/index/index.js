@@ -1,225 +1,131 @@
 // pages/tools/index/index.js
-// COC 实用工具集
+// 工具页 - 所有功能入口
+
+const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
 
 Page({
   data: {
-    activeTab: 'army',
-    // 军队计算器
-    armyCamps: 0,       // 兵营数量
-    armyCampLevel: 0,   // 兵营等级
-    darkBarracks: 0,    // 暗黑兵营数量
-    darkBarracksLevel: 0, // 暗黑兵营等级
-    spellFactory: 0,    // 法术工厂等级
-    darkSpellFactory: 0, // 暗黑法术工厂等级
-    heroLevels: { bk: 0, aq: 0, gw: 0, rc: 0, sl: 0 },
-    armyResult: null,
-
-    // 升级时间计算器
-    currentLevel: 1,
-    targetLevel: 10,
-    buildingType: 'townhall',
-    timeResult: null,
-
-    // 资源计算器
-    resourceType: 'gold',
-    currentAmount: 0,
-    targetLevelRes: 10,
-    resourceResult: null
-  },
-
-  onLoad() {
-    this.setData({ activeTab: 'army' });
-  },
-
-  // ===== Tab 切换 =====
-  switchTab(e) {
-    const tab = e.currentTarget.dataset.tab;
-    this.setData({ activeTab: tab });
-  },
-
-  // ===== 军队容量计算器 =====
-  onArmyInput(e) {
-    const field = e.currentTarget.dataset.field;
-    const val = parseInt(e.detail.value) || 0;
-    this.setData({ [field]: val });
-  },
-
-  onHeroInput(e) {
-    const hero = e.currentTarget.dataset.hero;
-    const val = parseInt(e.detail.value) || 0;
-    const heroLevels = { ...this.data.heroLevels };
-    heroLevels[hero] = val;
-    this.setData({ heroLevels });
-  },
-
-  calcArmy() {
-    const { armyCamps, armyCampLevel, darkBarracks, darkBarracksLevel, spellFactory, darkSpellFactory, heroLevels } = this.data;
-
-    // 兵营容量 = 数量 × 每级容量
-    const homeCampCapacity = [0, 20, 30, 35, 40, 45, 50, 55, 60, 70, 80, 100, 110, 120, 130];
-    const darkCampCapacity = [0, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85];
-    const spellCapacity = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28];
-    const darkSpellCapacity = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14];
-    const siegeCapacity = [0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5];
-
-    const homeLevel = Math.min(armyCampLevel, homeCampCapacity.length - 1);
-    const darkLevel = Math.min(darkBarracksLevel, darkCampCapacity.length - 1);
-    const spellLevel = Math.min(spellFactory, spellCapacity.length - 1);
-    const darkSpellLevel = Math.min(darkSpellFactory, darkSpellCapacity.length - 1);
-
-    const homeArmy = armyCamps * (homeCampCapacity[homeLevel] || 0);
-    const darkArmy = darkBarracks * (darkCampCapacity[darkLevel] || 0);
-    const spells = spellCapacity[spellLevel] || 0;
-    const darkSpells = darkSpellCapacity[darkSpellLevel] || 0;
-    const siegeMachines = siegeCapacity[homeLevel] || 0;
-
-    // 英雄占用容量（每个英雄占25单位）
-    const activeHeroes = Object.values(heroLevels).filter(l => l > 0).length;
-    const heroSpace = activeHeroes * 25;
-
-    const totalArmy = homeArmy + darkArmy;
-    const totalSpells = spells + darkSpells;
-    const totalSpace = totalArmy + totalSpells + siegeMachines + heroSpace;
-
-    this.setData({
-      armyResult: {
-        homeArmy,
-        darkArmy,
-        totalArmy,
-        spells,
-        darkSpells,
-        totalSpells,
-        siegeMachines,
-        heroSpace,
-        activeHeroes,
-        totalSpace
+    groups: [
+      {
+        title: '核心入口',
+        desc: '常用功能与主要业务入口',
+        items: [
+          { title: '部落页面', desc: '部落资料、成员和关注部落', icon: '部', url: '/pages/clan/index/index', openType: 'tab' },
+          { title: '部落组', desc: '成员、部落、联赛报名统一管理', icon: '组', url: '/pages/group/index/index', openType: 'tab' },
+          { title: '部落联赛报名', desc: '查看和进入联赛报名', icon: '联', url: '/pages/league/index/index' },
+          { title: '排位赛战绩', desc: '近期战报、赛季历史', icon: '排', url: '/pages/leaguerecord/index/index', needPlayerTag: true }
+        ]
+      },
+      {
+        title: '账号资料',
+        items: [
+          { title: '主世界信息', desc: '英雄、装备、兵种、法术、成就', icon: 'TH', url: '/pages/homeworld/index/index', needPlayerTag: true },
+          { title: '建筑大师基地', desc: 'BH、奖杯、英雄、兵种和成就', icon: 'BH', url: '/pages/builder/index/index', needPlayerTag: true },
+          { title: '村庄详情', desc: '完整玩家资料', icon: '村', url: '/pages/village/detail/detail', needPlayerTag: true },
+          { title: '新增账号', desc: '绑定账号或关注账号', icon: '+', url: '/pages/village/bind/bind' }
+        ]
+      },
+      {
+        title: '部落与对战',
+        items: [
+          { title: '当前部落战', desc: '准备日、战斗日、成员攻击记录', icon: '战', url: '/pages/currentwar/index/index', needClanTag: true },
+          { title: '战争日志', desc: '最近部落战记录', icon: '志', url: '/pages/warlog/index/index', needClanTag: true },
+          { title: '都城突袭', desc: '都城突袭赛季和成员贡献', icon: '都', url: '/pages/capital/index/index', needClanTag: true },
+          { title: '新增部落', desc: '管理部落或关注部落', icon: '+', url: '/pages/clan/bind/bind' }
+        ]
+      },
+      {
+        title: '查询工具',
+        items: [
+          { title: '排行榜', desc: '玩家、部落、建筑大师、都城排行', icon: '榜', url: '/pages/ranking/index/index' },
+          { title: '标签查询', desc: '玩家和部落标签', icon: '签', url: '/pages/labels/index/index' },
+          { title: '金票赛季', desc: '当前金票开始和结束时间', icon: '金', url: '/pages/goldpass/index/index' },
+          { title: '部落搜索', desc: '搜索部落或玩家标签', icon: '搜', url: '/pages/search/index/index' },
+          { title: '对比工具', desc: '账号、部落或数据对比', icon: '比', url: '/pages/compare/index/index' }
+        ]
+      },
+      {
+        title: '管理与调试',
+        items: [
+          { title: '我的绑定管理', desc: '账号和部落的删除、默认设置', icon: '绑', url: '/pages/binding/manage/manage' },
+          { title: 'API 文档', desc: '查看已接入官方 API', icon: 'API', url: '/pages/api-doc/index/index' },
+          { title: '调试页面', desc: '开发调试用', icon: '调', url: '/pages/debug/index/index' },
+          { title: '首领后台', desc: '管理工具与高级操作', icon: '管', url: '/pages/admin/admin' }
+        ]
       }
+    ],
+    defaultPlayerTag: '',
+    defaultClanTag: ''
+  },
+
+  onShow() {
+    // 设置 tabBar 选中状态
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 3 });
+    }
+    this.loadDefaults();
+  },
+
+  loadDefaults() {
+    const player = wx.getStorageSync(DEFAULT_PLAYER) || {};
+    const clan = wx.getStorageSync(DEFAULT_CLAN) || {};
+    this.setData({
+      defaultPlayerTag: player.playerTag || player.tag || '',
+      defaultClanTag: clan.clanTag || clan.tag || ''
     });
   },
 
-  // ===== 升级时间计算器 =====
-  onTimeInput(e) {
-    const field = e.currentTarget.dataset.field;
-    const val = e.detail.value;
-    if (field === 'buildingType') {
-      this.setData({ buildingType: val });
+  openTool(e) {
+    const item = e.currentTarget.dataset.item;
+    if (!item || !item.url) return;
+
+    let url = item.url;
+
+    // 需要 playerTag
+    if (item.needPlayerTag) {
+      const tag = this.data.defaultPlayerTag;
+      if (!tag) {
+        wx.showModal({
+          title: '需要账号',
+          content: '请先新增绑定账号或关注账号。',
+          confirmText: '去新增',
+          success: (res) => {
+            if (res.confirm) wx.navigateTo({ url: '/pages/village/bind/bind' });
+          }
+        });
+        return;
+      }
+      const sep = url.includes('?') ? '&' : '?';
+      url += sep + 'playerTag=' + encodeURIComponent(tag);
+    }
+
+    // 需要 clanTag
+    if (item.needClanTag) {
+      const tag = this.data.defaultClanTag;
+      if (!tag) {
+        wx.showModal({
+          title: '需要部落',
+          content: '请先新增管理部落或关注部落。',
+          confirmText: '去新增',
+          success: (res) => {
+            if (res.confirm) wx.navigateTo({ url: '/pages/clan/bind/bind' });
+          }
+        });
+        return;
+      }
+      const sep = url.includes('?') ? '&' : '?';
+      url += sep + 'clanTag=' + encodeURIComponent(tag);
+    }
+
+    // 跳转
+    if (item.openType === 'tab') {
+      wx.switchTab({ url: item.url }); // tabBar 页面用原始 url
     } else {
-      this.setData({ [field]: parseInt(val) || 0 });
+      wx.navigateTo({ url });
     }
   },
 
-  calcTime() {
-    const { currentLevel, targetLevel, buildingType } = this.data;
-    if (currentLevel >= targetLevel) {
-      this.setData({ timeResult: { error: '目标等级必须高于当前等级' } });
-      return;
-    }
-
-    // 各建筑升级时间配置（秒）
-    const buildingTimes = {
-      townhall: [0, 0, 600, 3600, 14400, 28800, 43200, 86400, 172800, 259200, 432000, 604800, 864000, 1209600, 1728000],
-      goldmine: [0, 60, 300, 600, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600],
-      elixircollector: [0, 60, 300, 600, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600],
-      darkelixirdrill: [0, 600, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600, 1728000],
-      storage: [0, 300, 600, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600, 1728000],
-      armycamp: [0, 300, 600, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000],
-      barrack: [0, 600, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600],
-      darkbarrack: [0, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600, 1728000],
-      spellfactory: [0, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600],
-      darkspellfactory: [0, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600, 1728000],
-      lab: [0, 600, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600, 1728000],
-      wall: [0, 60, 300, 600, 1200, 2400, 4800, 7200, 14400, 28800, 432000, 604800, 864000, 1209600, 1728000],
-      hero: [0, 14400, 28800, 432000, 604800, 864000, 1209600, 1728000, 2592000, 3456000, 4320000],
-      pet: [0, 28800, 432000, 604800, 864000, 1209600, 1728000, 2592000, 3456000]
-    };
-
-    const times = buildingTimes[buildingType];
-    if (!times) {
-      this.setData({ timeResult: { error: '不支持的建筑类型' } });
-      return;
-    }
-
-    let totalSeconds = 0;
-    const details = [];
-    const start = Math.max(0, currentLevel);
-    const end = Math.min(targetLevel, times.length - 1);
-
-    for (let i = start; i < end; i++) {
-      const t = times[i + 1] || 0;
-      totalSeconds += t;
-      if (t > 0) {
-        details.push({ level: i + 1, seconds: t, text: this.formatDuration(t) });
-      }
-    }
-
-    this.setData({
-      timeResult: {
-        totalSeconds,
-        totalText: this.formatDuration(totalSeconds),
-        levelCount: end - start,
-        details: details.slice(0, 20), // 最多显示20条
-        hasMore: details.length > 20,
-        buildingType
-      }
-    });
-  },
-
-  // ===== 资源计算器 =====
-  onResourceInput(e) {
-    const field = e.currentTarget.dataset.field;
-    const val = e.detail.value;
-    if (field === 'resourceType') {
-      this.setData({ resourceType: val });
-    } else {
-      this.setData({ [field]: parseInt(val) || 0 });
-    }
-  },
-
-  calcResource() {
-    const { resourceType, currentAmount, targetLevelRes } = this.data;
-    if (currentAmount >= targetLevelRes) {
-      this.setData({ resourceResult: { error: '目标数量必须大于当前数量' } });
-      return;
-    }
-
-    const diff = targetLevelRes - currentAmount;
-
-    // 资源生产效率（每小时）
-    const productionRates = {
-      gold: { base: 1000, perLevel: 200 },
-      elixir: { base: 1000, perLevel: 200 },
-      darkelixir: { base: 50, perLevel: 10 },
-      gems: { base: 0, perLevel: 0 }
-    };
-
-    const rate = productionRates[resourceType] || { base: 0, perLevel: 0 };
-    const hourlyRate = rate.base + (rate.perLevel * currentAmount);
-    const hoursNeeded = hourlyRate > 0 ? Math.ceil(diff / hourlyRate) : Infinity;
-
-    this.setData({
-      resourceResult: {
-        diff,
-        hourlyRate,
-        hoursNeeded: hoursNeeded === Infinity ? '无法计算' : hoursNeeded,
-        daysNeeded: hoursNeeded === Infinity ? '无法计算' : (hoursNeeded / 24).toFixed(1),
-        currentAmount,
-        targetLevelRes
-      }
-    });
-  },
-
-  // ===== 工具函数 =====
-  formatDuration(seconds) {
-    if (!seconds || seconds <= 0) return '0秒';
-    const d = Math.floor(seconds / 86400);
-    const h = Math.floor((seconds % 86400) / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    let result = '';
-    if (d > 0) result += d + '天';
-    if (h > 0) result += h + '小时';
-    if (m > 0) result += m + '分';
-    if (s > 0 && d === 0) result += s + '秒';
-    return result || '0秒';
+  onShareAppMessage() {
+    return { title: 'COC万能助手 - 工具', path: '/pages/tools/index/index' };
   }
 });
