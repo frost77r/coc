@@ -203,6 +203,7 @@ Page({
   // 跳转
   goBindPlayer() { wx.navigateTo({ url: '/pages/village/bind/bind' }); },
   goBindClan() { wx.navigateTo({ url: '/pages/clan/bind/bind' }); },
+  goBindingManage() { wx.navigateTo({ url: '/pages/binding/manage/manage' }); },
   goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
 
   onShareAppMessage() {

@@ -73,7 +73,7 @@ Page({
           const app = getApp();
           app.globalData.needReloadClan = true;
           app.globalData.needReloadWar = true;
-          setTimeout(() => { wx.switchTab({ url: '/pages/village/index/index' }); }, 1200);
+          setTimeout(() => { wx.switchTab({ url: '/pages/clan/index/index' }); }, 1200);
         } else {
           const msg = (res.result && res.result.message) || '操作失败';
           wx.showModal({ title: '提示', content: msg, showCancel: false });

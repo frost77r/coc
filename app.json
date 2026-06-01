@@ -41,6 +41,7 @@
     "pages/warlog/index/index",
     "pages/compare/index/index",
     "pages/leaguerecord/index/index",
+    "pages/binding/manage/manage",
     "pages/api-doc/index/index",
     "pages/tools/index/index"
   ],
@@ -64,8 +65,8 @@
         "selectedIconPath": "images/tab/village-active.png"
       },
       {
-        "pagePath": "pages/village/index/index",
-        "text": "部落",
+        "pagePath": "pages/group/index/index",
+        "text": "部落组",
         "iconPath": "images/tab/clan.png",
         "selectedIconPath": "images/tab/clan-active.png"
       },
@@ -76,8 +77,8 @@
         "selectedIconPath": "images/tab/league-active.png"
       },
       {
-        "pagePath": "pages/league/index/index",
-        "text": "更多",
+        "pagePath": "pages/tools/index/index",
+        "text": "工具",
         "iconPath": "images/tab/home.png",
         "selectedIconPath": "images/tab/home-active.png"
       },
