@@ -175,6 +175,7 @@ Page({
     loading: true,
     error: null,
     playerTag: '',
+    bindingStatus: null, // 账号绑定状态
 
     // 玩家资料
     player: null,
@@ -211,12 +212,63 @@ Page({
 
   onLoad(options) {
     const tag = options.playerTag || '';
-    this.setData({ playerTag: decodeURIComponent(tag) });
-    this.loadData();
+    const playerTag = decodeURIComponent(tag);
+    this.setData({ playerTag });
+    this.checkBindingAndLoad(playerTag);
+  },
+
+  // 检查绑定状态后加载数据
+  checkBindingAndLoad(playerTag) {
+    this.setData({ loading: true, error: null });
+
+    wx.cloud.callFunction({
+      name: 'accountService',
+      data: {
+        action: 'getPlayerBindingStatus',
+        playerTag: playerTag
+      },
+      success: (res) => {
+        const status = res.result || {};
+        this.setData({ bindingStatus: status });
+
+        if (status.isBound) {
+          // 已认证绑定，加载数据
+          this.loadData();
+        } else if (status.isFollowed) {
+          // 已关注但未认证
+          this.setData({
+            loading: false,
+            error: 'needUpgrade'
+          });
+        } else {
+          // 未添加账号
+          this.setData({
+            loading: false,
+            error: 'needBind'
+          });
+        }
+      },
+      fail: () => {
+        this.setData({
+          loading: false,
+          error: '网络请求失败'
+        });
+      }
+    });
+  },
+
+  // 去升级绑定
+  goUpgradeBind() {
+    wx.navigateTo({ url: '/pages/village/bind/bind' });
+  },
+
+  // 去绑定账号
+  goBindAccount() {
+    wx.navigateTo({ url: '/pages/village/bind/bind' });
   },
 
   onRetry() {
-    this.loadData(true);
+    this.checkBindingAndLoad(this.data.playerTag);
   },
 
   onShareAppMessage() {

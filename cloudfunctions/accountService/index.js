@@ -12,9 +12,12 @@ const PLAYER_COL = 'coc_player_bindings';
 const SETTINGS_COL = 'coc_user_settings';
 
 // ========== 返回数据清洗 ==========
-// 数据库里保留 rawPlayerSnapshot，但不传给前端
 
 function sanitizePlayerRecord(record) {
+  // 兼容老数据：没有 bindType 时根据 verified 判断
+  const bindType = record.bindType || (record.verified ? 'bind' : 'follow');
+  const canViewRankedDetail = record.verified === true && bindType === 'bind';
+
   return {
     _openid: record._openid,
     playerTag: record.playerTag,
@@ -30,6 +33,9 @@ function sanitizePlayerRecord(record) {
     heroTotalLevel: record.heroTotalLevel,
     verified: record.verified,
     verifyStatus: record.verifyStatus,
+    bindType,
+    bindTypeText: bindType === 'bind' ? '已绑定' : '关注',
+    canViewRankedDetail,
     isDefault: record.isDefault,
     updatedAt: record.updatedAt,
     lastSyncAt: record.lastSyncAt
@@ -51,6 +57,7 @@ exports.main = async (event, context) => {
       case 'removePlayer': return await removePlayer(event, openid);
       case 'syncPlayer': return await syncPlayer(event, openid);
       case 'getPlayerFull': return await getPlayerFull(event, openid);
+      case 'getPlayerBindingStatus': return await getPlayerBindingStatus(event, openid);
       case 'health': {
         return {
           ok: true,
@@ -70,8 +77,11 @@ exports.main = async (event, context) => {
 // ========== bindPlayer ==========
 
 async function bindPlayer(event, openid) {
-  let { playerTag, token } = event;
+  let { playerTag, token, bindType } = event;
   if (!playerTag) return { ok: false, message: '请输入玩家标签' };
+
+  // 规范化 bindType
+  bindType = bindType === 'bind' ? 'bind' : 'follow';
 
   if (!playerTag.startsWith('#')) playerTag = '#' + playerTag;
   const encoded = encodeTag(playerTag);
@@ -81,25 +91,36 @@ async function bindPlayer(event, openid) {
   if (!playerRes.ok) return playerRes;
   const player = playerRes.data;
 
-  // 2. 如果有 token，验证身份
+  // 2. 根据 bindType 处理验证
   let verified = false;
   let verifyStatus = '未验证';
-  if (token && token.trim()) {
+
+  if (bindType === 'bind') {
+    // 绑定账号：必须验证 Token
+    if (!token || !token.trim()) {
+      return { ok: false, message: '绑定账号需要填写 API Token' };
+    }
+
     const verifyRes = await clashRequest(`/players/${encoded}/verifytoken`, {
       method: 'POST',
       body: { token: token.trim() }
     });
+
     if (verifyRes.ok && verifyRes.data) {
       const s = verifyRes.data.status;
       if (s === 'ok' || s === 'OK' || s === 'valid') {
         verified = true;
         verifyStatus = '已验证';
       } else {
-        verifyStatus = '验证失败';
+        return { ok: false, message: 'API Token 验证失败，无法绑定账号' };
       }
     } else {
-      verifyStatus = '验证失败';
+      return { ok: false, message: 'API Token 验证失败，无法绑定账号' };
     }
+  } else {
+    // 关注账号：不需要验证
+    verified = false;
+    verifyStatus = '未验证';
   }
 
   // 3. 计算英雄总级
@@ -114,6 +135,8 @@ async function bindPlayer(event, openid) {
   const existing = await db.collection(PLAYER_COL).where({
     _openid: openid, playerTag: playerTag
   }).get();
+
+  const canViewRankedDetail = verified && bindType === 'bind';
 
   const record = {
     _openid: openid,
@@ -130,6 +153,8 @@ async function bindPlayer(event, openid) {
     heroTotalLevel,
     verified,
     verifyStatus,
+    bindType,
+    canViewRankedDetail,
     rawPlayerSnapshot: player,
     updatedAt: now,
     lastSyncAt: now
@@ -137,8 +162,15 @@ async function bindPlayer(event, openid) {
 
   let recordId;
   if (existing.data && existing.data.length > 0) {
-    await db.collection(PLAYER_COL).doc(existing.data[0]._id).update({ data: record });
-    recordId = existing.data[0]._id;
+    const existingRecord = existing.data[0];
+
+    // 防止降级：已认证绑定账号不能被关注账号覆盖
+    if (existingRecord.verified === true && existingRecord.bindType === 'bind' && bindType === 'follow') {
+      return { ok: false, message: '该账号已认证绑定，如需取消请先删除后重新添加' };
+    }
+
+    await db.collection(PLAYER_COL).doc(existingRecord._id).update({ data: record });
+    recordId = existingRecord._id;
   } else {
     record.createdAt = now;
     const count = await db.collection(PLAYER_COL).where({ _openid: openid }).count();
@@ -183,10 +215,10 @@ async function listPlayers(openid) {
 // ========== setDefaultPlayer ==========
 
 async function setDefaultPlayer(event, openid) {
-  const { playerTag } = event;
+  let { playerTag } = event;
   if (!playerTag) return { ok: false, message: '缺少 playerTag' };
+  if (!playerTag.startsWith('#')) playerTag = '#' + playerTag;
 
-  // 校验玩家账号属于当前用户
   const binding = await db.collection(PLAYER_COL).where({
     _openid: openid, playerTag: playerTag
   }).limit(1).get();
@@ -222,14 +254,20 @@ async function setDefaultPlayer(event, openid) {
 // ========== removePlayer ==========
 
 async function removePlayer(event, openid) {
-  const { playerTag } = event;
+  let { playerTag } = event;
   if (!playerTag) return { ok: false, message: '缺少 playerTag' };
+  if (!playerTag.startsWith('#')) playerTag = '#' + playerTag;
 
   await db.collection(PLAYER_COL).where({ _openid: openid, playerTag }).remove();
 
   const settings = await db.collection(SETTINGS_COL).where({ _openid: openid }).get();
   if (settings.data && settings.data.length > 0 && settings.data[0].defaultPlayerTag === playerTag) {
-    const remaining = await db.collection(PLAYER_COL).where({ _openid: openid }).limit(1).get();
+    const remaining = await db.collection(PLAYER_COL)
+      .where({ _openid: openid })
+      .orderBy('isDefault', 'desc')
+      .orderBy('updatedAt', 'desc')
+      .limit(1)
+      .get();
     const newDefault = (remaining.data && remaining.data.length > 0) ? remaining.data[0].playerTag : '';
     await db.collection(SETTINGS_COL).doc(settings.data[0]._id).update({
       data: { defaultPlayerTag: newDefault, updatedAt: db.serverDate() }
@@ -239,11 +277,52 @@ async function removePlayer(event, openid) {
   return { ok: true };
 }
 
+// ========== getPlayerBindingStatus ==========
+
+async function getPlayerBindingStatus(event, openid) {
+  let { playerTag } = event;
+  if (!playerTag) return { ok: false, message: '缺少 playerTag' };
+  if (!playerTag.startsWith('#')) playerTag = '#' + playerTag;
+
+  const res = await db.collection(PLAYER_COL).where({
+    _openid: openid,
+    playerTag
+  }).limit(1).get();
+
+  if (!res.data || res.data.length === 0) {
+    return {
+      ok: true,
+      exists: false,
+      isBound: false,
+      isFollowed: false,
+      verified: false,
+      bindType: ''
+    };
+  }
+
+  const record = res.data[0];
+  const bindType = record.bindType || (record.verified ? 'bind' : 'follow');
+  const verified = record.verified === true;
+  const isBound = bindType === 'bind' && verified;
+  const isFollowed = bindType === 'follow';
+
+  return {
+    ok: true,
+    exists: true,
+    isBound,
+    isFollowed,
+    verified,
+    bindType,
+    player: sanitizePlayerRecord(record)
+  };
+}
+
 // ========== syncPlayer ==========
 
 async function syncPlayer(event, openid) {
-  const { playerTag } = event;
+  let { playerTag } = event;
   if (!playerTag) return { ok: false, message: '缺少 playerTag' };
+  if (!playerTag.startsWith('#')) playerTag = '#' + playerTag;
 
   const encoded = encodeTag(playerTag);
   const playerRes = await clashRequest(`/players/${encoded}`);
@@ -287,12 +366,10 @@ async function syncPlayer(event, openid) {
 }
 
 // ========== getPlayerFull ==========
-// 返回 Clash API /players/{tag} 完整数据，供账号详情页使用
 
 async function getPlayerFull(event, openid) {
   let playerTag = event.playerTag;
 
-  // 如果未指定 playerTag，读取默认玩家
   if (!playerTag) {
     const settings = await db.collection(SETTINGS_COL).where({ _openid: openid }).get();
     if (!settings.data || settings.data.length === 0 || !settings.data[0].defaultPlayerTag) {
@@ -301,17 +378,17 @@ async function getPlayerFull(event, openid) {
     playerTag = settings.data[0].defaultPlayerTag;
   }
 
+  if (!playerTag.startsWith('#')) playerTag = '#' + playerTag;
+
   const encoded = encodeTag(playerTag);
   const playerRes = await clashRequest(`/players/${encoded}`);
   if (!playerRes.ok) return playerRes;
 
   const player = playerRes.data;
 
-  // 剥离敏感字段（防御性处理）
   delete player.token;
   delete player.apiToken;
 
-  // 可选：同步更新绑定记录
   try {
     const heroes = (player.heroes || []).filter(h => h.village === 'home' || !h.village).map(h => ({
       name: h.name, level: h.level, maxLevel: h.maxLevel, village: h.village
@@ -337,7 +414,6 @@ async function getPlayerFull(event, openid) {
       }
     });
   } catch (e) {
-    // 同步更新失败不影响主流程
     console.warn('getPlayerFull 同步更新绑定记录失败:', e.message);
   }
 

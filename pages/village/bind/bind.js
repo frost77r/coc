@@ -4,8 +4,19 @@ Page({
     apiToken: '',
     playerInfo: null,
     verified: null,
-    tokenProvided: false,
-    loading: false
+    loading: false,
+    // 新增：绑定类型
+    bindType: 'bind'  // bind: 绑定账号, follow: 关注账号
+  },
+
+  // 切换绑定类型
+  switchBindType(e) {
+    const type = e.currentTarget.dataset.type;
+    this.setData({
+      bindType: type,
+      playerInfo: null,
+      verified: null
+    });
   },
 
   onPlayerTagInput(e) {
@@ -24,12 +35,25 @@ Page({
     }
     if (!tag.startsWith('#')) tag = '#' + tag;
 
-    const token = this.data.apiToken.trim();
-    this.setData({ loading: true, tokenProvided: !!token });
+    const { bindType } = this.data;
+    const token = bindType === 'bind' ? this.data.apiToken.trim() : '';
+
+    // 绑定账号必须填写 Token
+    if (bindType === 'bind' && !token) {
+      wx.showToast({ title: '绑定账号需要填写 API Token', icon: 'none' });
+      return;
+    }
+
+    this.setData({ loading: true });
 
     wx.cloud.callFunction({
       name: 'accountService',
-      data: { action: 'bindPlayer', playerTag: tag, token: token },
+      data: {
+        action: 'bindPlayer',
+        playerTag: tag,
+        token: token,
+        bindType: bindType
+      },
       success: (res) => {
         if (res.result && res.result.ok) {
           const player = res.result.player;
@@ -43,14 +67,14 @@ Page({
             },
             verified: player.verified
           });
-          // 根据验证状态显示不同 toast
-          if (player.verified) {
+
+          // 根据绑定类型显示不同提示
+          if (bindType === 'bind') {
             wx.showToast({ title: '绑定并验证成功', icon: 'success' });
-          } else if (token) {
-            wx.showToast({ title: '绑定成功，Token 验证失败', icon: 'none' });
           } else {
-            wx.showToast({ title: '绑定成功，身份未验证', icon: 'success' });
+            wx.showToast({ title: '关注成功', icon: 'success' });
           }
+
           // 保存完整轻量 player 到本地缓存
           wx.setStorageSync('defaultPlayer', player);
           // 通知村庄页和对战页刷新
@@ -58,7 +82,7 @@ Page({
           app.globalData.needReloadVillage = true;
           app.globalData.needReloadWar = true;
         } else {
-          const msg = (res.result && res.result.message) || '读取失败';
+          const msg = (res.result && res.result.message) || '操作失败';
           wx.showToast({ title: msg, icon: 'none' });
         }
       },

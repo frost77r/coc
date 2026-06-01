@@ -395,8 +395,31 @@ Page({
   // 切换账号
   onSwitchAccount() {
     const currentTag = this.data.defaultPlayerTag;
-    const candidates = (this.data.playerList || []).filter(p => p.playerTag !== currentTag);
+    const players = this.data.playerList || [];
 
+    if (!players.length) {
+      wx.showToast({ title: '暂无账号', icon: 'none' });
+      return;
+    }
+
+    // 显示操作菜单：切换 + 删除
+    wx.showActionSheet({
+      itemList: ['切换账号', '删除账号'],
+      success: (menuRes) => {
+        if (menuRes.tapIndex === 0) {
+          // 切换账号
+          this._showSwitchAccountSheet(players, currentTag);
+        } else if (menuRes.tapIndex === 1) {
+          // 删除账号
+          this._showDeleteAccountSheet(players, currentTag);
+        }
+      }
+    });
+  },
+
+  // 显示切换账号列表
+  _showSwitchAccountSheet(players, currentTag) {
+    const candidates = players.filter(p => p.playerTag !== currentTag);
     if (!candidates.length) {
       wx.showToast({ title: '当前暂无可切换账号', icon: 'none' });
       return;
@@ -412,6 +435,61 @@ Page({
       success: (res) => {
         const selected = candidates[res.tapIndex];
         this._setDefaultPlayer(selected);
+      }
+    });
+  },
+
+  // 显示删除账号列表
+  _showDeleteAccountSheet(players, currentTag) {
+    wx.showActionSheet({
+      itemList: players.map(p => {
+        const name = p.playerName || p.name || '未命名';
+        const tag = p.playerTag;
+        const bindTypeText = p.bindTypeText || (p.verified ? '已绑定' : '关注');
+        return `[${bindTypeText}] ${name} · ${tag}`;
+      }),
+      success: (res) => {
+        const selected = players[res.tapIndex];
+        this._confirmDeletePlayer(selected);
+      }
+    });
+  },
+
+  // 确认删除账号
+  _confirmDeletePlayer(player) {
+    const name = player.playerName || player.playerTag || '未知账号';
+    wx.showModal({
+      title: '删除账号',
+      content: `确定删除 ${name} 吗？`,
+      confirmText: '删除',
+      confirmColor: '#EF4444',
+      success: (res) => {
+        if (res.confirm) {
+          this._doDeletePlayer(player.playerTag);
+        }
+      }
+    });
+  },
+
+  // 执行删除账号
+  _doDeletePlayer(playerTag) {
+    wx.showLoading({ title: '删除中...' });
+    wx.cloud.callFunction({
+      name: 'accountService',
+      data: { action: 'removePlayer', playerTag },
+      success: (res) => {
+        wx.hideLoading();
+        if (res.result && res.result.ok) {
+          wx.showToast({ title: '删除成功', icon: 'success' });
+          // 重新加载数据
+          this.loadData();
+        } else {
+          wx.showToast({ title: (res.result && res.result.message) || '删除失败', icon: 'none' });
+        }
+      },
+      fail: () => {
+        wx.hideLoading();
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
       }
     });
   },
@@ -515,11 +593,68 @@ Page({
     const player = this.data.playerFull || {};
     const tagRaw = player.tag || this.data.defaultPlayerTag || '';
     if (!tagRaw) {
-      wx.showToast({ title: '缺少玩家标签', icon: 'none' });
+      wx.showModal({
+        title: '需要添加账号',
+        content: '请先添加或关注玩家账号',
+        confirmText: '去添加',
+        success: (res) => {
+          if (res.confirm) {
+            wx.navigateTo({ url: '/pages/village/bind/bind' });
+          }
+        }
+      });
       return;
     }
-    const tag = encodeURIComponent(tagRaw);
-    wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${tag}` });
+
+    // 检查当前账号的绑定状态
+    this.checkPlayerBindingForRanked(tagRaw);
+  },
+
+  // 检查账号绑定状态以决定是否允许进入排位赛详情
+  checkPlayerBindingForRanked(playerTag) {
+    wx.cloud.callFunction({
+      name: 'accountService',
+      data: {
+        action: 'getPlayerBindingStatus',
+        playerTag: playerTag
+      },
+      success: (res) => {
+        const status = res.result || {};
+
+        if (status.isBound) {
+          // 已认证绑定，直接进入
+          const tag = encodeURIComponent(playerTag);
+          wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${tag}` });
+        } else if (status.isFollowed) {
+          // 已关注但未认证，提示升级
+          wx.showModal({
+            title: '需要升级为绑定账号',
+            content: '排位赛详情需要 API Token 认证。该账号当前为关注状态，请升级为绑定账号。',
+            confirmText: '去升级',
+            success: (res) => {
+              if (res.confirm) {
+                wx.navigateTo({ url: '/pages/village/bind/bind' });
+              }
+            }
+          });
+        } else if (status.exists === false) {
+          // 未添加账号
+          wx.showModal({
+            title: '需要添加账号',
+            content: '请先添加或关注玩家账号',
+            confirmText: '去添加',
+            success: (res) => {
+              if (res.confirm) {
+                wx.navigateTo({ url: '/pages/village/bind/bind' });
+              }
+            }
+          });
+        }
+      },
+      fail: () => {
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+      }
+    });
   },
 
   // 折叠切换

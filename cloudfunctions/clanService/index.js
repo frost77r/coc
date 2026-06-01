@@ -229,12 +229,33 @@ async function setDefaultClan(event, openid) {
 // ========== removeClan ==========
 
 async function removeClan(event, openid) {
-  const { clanTag } = event;
+  let { clanTag } = event;
   if (!clanTag) return { ok: false, message: '缺少 clanTag' };
+  if (!clanTag.startsWith('#')) clanTag = '#' + clanTag;
 
   await db.collection(CLAN_COL).where({
     _openid: openid, clanTag: clanTag
   }).remove();
+
+  // 如果删除的是默认部落，更新默认部落
+  const settings = await db.collection('coc_user_settings').where({ _openid: openid }).get();
+  if (settings.data && settings.data.length > 0 && settings.data[0].defaultClanTag === clanTag) {
+    const remaining = await db.collection(CLAN_COL)
+      .where({ _openid: openid })
+      .orderBy('type', 'asc')
+      .orderBy('updatedAt', 'desc')
+      .limit(1)
+      .get();
+
+    const newDefault = remaining.data && remaining.data.length > 0 ? remaining.data[0].clanTag : '';
+
+    await db.collection('coc_user_settings').doc(settings.data[0]._id).update({
+      data: {
+        defaultClanTag: newDefault,
+        updatedAt: db.serverDate()
+      }
+    });
+  }
 
   return { ok: true };
 }

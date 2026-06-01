@@ -5,7 +5,23 @@
     <text class="loading-text">加载排位赛数据中...</text>
   </view>
 
-  <!-- 错误状态 -->
+  <!-- 需要升级绑定账号 -->
+  <view class="error-wrap" wx:elif="{{error === 'needUpgrade'}}">
+    <view class="error-icon" style="background: #FEF3C7; color: #D97706;">↑</view>
+    <text class="error-title">需要升级为绑定账号</text>
+    <text class="error-text">该账号当前为关注状态，排位赛详情需要 API Token 认证。</text>
+    <button class="btn-primary" bindtap="goUpgradeBind" style="margin-top: 24rpx;">去升级绑定</button>
+  </view>
+
+  <!-- 需要绑定账号 -->
+  <view class="error-wrap" wx:elif="{{error === 'needBind'}}">
+    <view class="error-icon" style="background: #DBEAFE; color: #2563EB;">+</view>
+    <text class="error-title">需要绑定账号</text>
+    <text class="error-text">排位赛详情仅认证绑定账号可查看。</text>
+    <button class="btn-primary" bindtap="goBindAccount" style="margin-top: 24rpx;">去绑定账号</button>
+  </view>
+
+  <!-- 其他错误状态 -->
   <view class="error-wrap" wx:elif="{{error}}">
     <view class="error-icon">!</view>
     <text class="error-text">{{error}}</text>

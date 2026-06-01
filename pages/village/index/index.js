@@ -321,26 +321,107 @@ Page({
           return;
         }
         const clans = res.result.clans || [];
-        const candidates = clans.filter(c => c.clanTag !== currentTag);
-        if (!candidates.length) {
-          wx.showToast({ title: '当前暂无可切换部落', icon: 'none' });
+
+        if (!clans.length) {
+          wx.showToast({ title: '暂无部落', icon: 'none' });
           return;
         }
+
+        // 显示操作菜单：切换 + 删除
         wx.showActionSheet({
-          itemList: candidates.map(c => {
-            const name = c.clanName || '未命名部落';
-            const tag = c.clanTag || '';
-            const level = c.clanLevel ? ' · Lv' + c.clanLevel : '';
-            return name + ' ' + tag + level;
-          }),
-          success: (sheetRes) => {
-            const selected = candidates[sheetRes.tapIndex];
-            this._setDefaultClan(selected);
+          itemList: ['切换部落', '删除部落'],
+          success: (menuRes) => {
+            if (menuRes.tapIndex === 0) {
+              // 切换部落
+              this._showSwitchClanSheet(clans, currentTag);
+            } else if (menuRes.tapIndex === 1) {
+              // 删除部落
+              this._showDeleteClanSheet(clans);
+            }
           }
         });
       },
       fail: () => {
         wx.showToast({ title: '获取部落列表失败', icon: 'none' });
+      }
+    });
+  },
+
+  // 显示切换部落列表
+  _showSwitchClanSheet(clans, currentTag) {
+    const candidates = clans.filter(c => c.clanTag !== currentTag);
+    if (!candidates.length) {
+      wx.showToast({ title: '当前暂无可切换部落', icon: 'none' });
+      return;
+    }
+    wx.showActionSheet({
+      itemList: candidates.map(c => {
+        const name = c.clanName || '未命名部落';
+        const tag = c.clanTag || '';
+        const level = c.clanLevel ? ' · Lv' + c.clanLevel : '';
+        const typeText = c.type === 'manage' ? '管理' : '关注';
+        return `[${typeText}] ${name} ${tag}${level}`;
+      }),
+      success: (sheetRes) => {
+        const selected = candidates[sheetRes.tapIndex];
+        this._setDefaultClan(selected);
+      }
+    });
+  },
+
+  // 显示删除部落列表
+  _showDeleteClanSheet(clans) {
+    wx.showActionSheet({
+      itemList: clans.map(c => {
+        const name = c.clanName || '未命名部落';
+        const tag = c.clanTag || '';
+        const typeText = c.type === 'manage' ? '解除管理' : '取消关注';
+        return `${typeText}: ${name} ${tag}`;
+      }),
+      success: (res) => {
+        const selected = clans[res.tapIndex];
+        this._confirmDeleteClan(selected);
+      }
+    });
+  },
+
+  // 确认删除部落
+  _confirmDeleteClan(clan) {
+    const name = clan.clanName || clan.clanTag || '未知部落';
+    const typeText = clan.type === 'manage' ? '解除管理' : '取消关注';
+    wx.showModal({
+      title: typeText,
+      content: `确定移除 ${name} 吗？`,
+      confirmText: '删除',
+      confirmColor: '#EF4444',
+      success: (res) => {
+        if (res.confirm) {
+          this._doDeleteClan(clan.clanTag);
+        }
+      }
+    });
+  },
+
+  // 执行删除部落
+  _doDeleteClan(clanTag) {
+    wx.showLoading({ title: '删除中...' });
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'removeClan', clanTag },
+      success: (res) => {
+        wx.hideLoading();
+        if (res.result && res.result.ok) {
+          wx.showToast({ title: '删除成功', icon: 'success' });
+          // 重新加载数据
+          this.setData({ loadedOnce: false });
+          this.detectClan();
+        } else {
+          wx.showToast({ title: (res.result && res.result.message) || '删除失败', icon: 'none' });
+        }
+      },
+      fail: () => {
+        wx.hideLoading();
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
       }
     });
   },
