@@ -68,28 +68,100 @@
         <text class="section-progress">{{item.progressText}}</text>
       </view>
 
-      <view class="unit-grid">
-        <view
-          class="unit-card {{unit.isMax ? 'max' : 'normal'}}"
-          wx:for="{{item.items}}"
-          wx:for-item="unit"
-          wx:key="name"
-          bindtap="openUnitDetail"
-          data-unit="{{unit}}"
-        >
-          <view class="unit-icon-wrap">
-            <image
-              class="unit-icon"
-              wx:if="{{unit.iconUrl}}"
-              src="{{unit.iconUrl}}"
-              mode="aspectFit"
-            />
-            <text class="unit-fallback" wx:else>{{unit.shortName}}</text>
-            <text class="unit-level {{unit.isMax ? 'max' : ''}}">{{unit.level}}</text>
+      <!-- 英雄装备合并布局 -->
+      <block wx:if="{{item.layout === 'heroEquipment'}}">
+        <view class="hero-equipment-list">
+          <view
+            class="hero-equipment-card"
+            wx:for="{{item.heroCards}}"
+            wx:for-item="hero"
+            wx:key="name"
+          >
+            <view class="hero-equipment-head" bindtap="openUnitDetail" data-unit="{{hero}}">
+              <view class="hero-icon-wrap">
+                <image class="hero-icon" wx:if="{{hero.iconUrl}}" src="{{hero.iconUrl}}" mode="aspectFit" />
+                <text class="unit-fallback" wx:else>{{hero.shortName}}</text>
+                <text class="unit-level {{hero.isMax ? 'max' : ''}}">{{hero.level}}</text>
+              </view>
+              <view class="hero-info">
+                <text class="hero-name">{{hero.nameCn || hero.name}}</text>
+                <text class="hero-level-text">等级 {{hero.level}}/{{hero.maxLevel}}</text>
+              </view>
+              <view class="hero-status {{hero.isMax ? 'max' : ''}}">
+                {{hero.isMax ? '满级' : '差' + hero.diff}}
+              </view>
+            </view>
+
+            <view class="equipment-row" wx:if="{{hero.equipmentList.length}}">
+              <view
+                class="equipment-mini-card {{eq.isEquipped ? 'equipped' : ''}}"
+                wx:for="{{hero.equipmentList}}"
+                wx:for-item="eq"
+                wx:key="name"
+                catchtap="openUnitDetail"
+                data-unit="{{eq}}"
+              >
+                <view class="equipment-icon-wrap">
+                  <image class="equipment-icon" wx:if="{{eq.iconUrl}}" src="{{eq.iconUrl}}" mode="aspectFit" />
+                  <text class="equipment-fallback" wx:else>{{eq.shortName}}</text>
+                  <text class="equipment-level {{eq.isMax ? 'max' : ''}}">{{eq.level}}</text>
+                  <text class="equipped-dot" wx:if="{{eq.isEquipped}}">装</text>
+                </view>
+                <text class="equipment-name">{{eq.nameCn || eq.name}}</text>
+              </view>
+            </view>
+
+            <text class="equipment-empty" wx:else>暂无装备数据</text>
           </view>
-          <text class="unit-name">{{unit.nameCn || unit.name}}</text>
+
+          <view class="other-equipment-block" wx:if="{{item.otherEquipment.length}}">
+            <text class="other-equipment-title">其他装备</text>
+            <view class="unit-grid">
+              <view
+                class="unit-card {{unit.isMax ? 'max' : 'normal'}}"
+                wx:for="{{item.otherEquipment}}"
+                wx:for-item="unit"
+                wx:key="name"
+                catchtap="openUnitDetail"
+                data-unit="{{unit}}"
+              >
+                <view class="unit-icon-wrap">
+                  <image class="unit-icon" wx:if="{{unit.iconUrl}}" src="{{unit.iconUrl}}" mode="aspectFit" />
+                  <text class="unit-fallback" wx:else>{{unit.shortName}}</text>
+                  <text class="unit-level {{unit.isMax ? 'max' : ''}}">{{unit.level}}</text>
+                </view>
+                <text class="unit-name">{{unit.nameCn || unit.name}}</text>
+              </view>
+            </view>
+          </view>
         </view>
-      </view>
+      </block>
+
+      <!-- 通用图标宫格布局 -->
+      <block wx:else>
+        <view class="unit-grid">
+          <view
+            class="unit-card {{unit.isMax ? 'max' : 'normal'}}"
+            wx:for="{{item.items}}"
+            wx:for-item="unit"
+            wx:key="name"
+            catchtap="openUnitDetail"
+            data-unit="{{unit}}"
+          >
+            <view class="unit-icon-wrap">
+              <image
+                class="unit-icon"
+                wx:if="{{unit.iconUrl}}"
+                src="{{unit.iconUrl}}"
+                mode="aspectFit"
+              />
+              <text class="unit-fallback" wx:else>{{unit.shortName}}</text>
+              <text class="unit-level {{unit.isMax ? 'max' : ''}}">{{unit.level}}</text>
+            </view>
+            <text class="unit-name">{{unit.nameCn || unit.name}}</text>
+          </view>
+        </view>
+      </block>
     </view>
   </block>
 </view>

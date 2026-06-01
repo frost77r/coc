@@ -16,7 +16,6 @@ function initIconManifest() {
   if (initialized) return Promise.resolve(manifest);
 
   return new Promise((resolve) => {
-    // 尝试从云端获取 manifest
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getIconManifest' },
@@ -44,31 +43,77 @@ function useFallback() {
 }
 
 /**
+ * 拼接 URL，避免双斜杠
+ */
+function joinUrl(baseUrl, path) {
+  if (!path) return '';
+  if (path.indexOf('http') === 0 || path.indexOf('/') === 0) return path;
+  if (!baseUrl) return path;
+  return baseUrl.replace(/\/$/, '') + '/' + path.replace(/^\//, '');
+}
+
+/**
+ * 标准化类型名
+ */
+function normalizeType(type) {
+  const typeMap = {
+    hero: 'heroes',
+    heroes: 'heroes',
+    troop: 'troops',
+    troops: 'troops',
+    spell: 'spells',
+    spells: 'spells',
+    equipment: 'equipment',
+    siege: 'sieges',
+    sieges: 'sieges',
+    pet: 'pets',
+    pets: 'pets'
+  };
+  return typeMap[type] || type;
+}
+
+/**
+ * 获取 fallback 图标
+ */
+function getFallbackIcon(type) {
+  const m = manifest || fallbackManifest;
+  const fallback = m.fallback || {};
+  const normalizedType = normalizeType(type);
+
+  if (normalizedType === 'heroes') {
+    return joinUrl(m.baseUrl || '', fallback.hero || fallback.unit || '');
+  }
+
+  return joinUrl(m.baseUrl || '', fallback.unit || '');
+}
+
+/**
  * 获取单位图标 URL
  * @param {string} type - 类型：heroes/troops/spells/equipment/sieges/pets
  * @param {string} name - 单位英文名
- * @returns {string} 图标 URL
+ * @returns {string} 图标 URL，找不到返回空字符串
  */
 function getUnitIcon(type, name) {
   if (!manifest) {
     manifest = fallbackManifest;
   }
 
-  const typeMap = manifest[type] || {};
+  const normalizedType = normalizeType(type);
+  const typeMap = manifest[normalizedType] || {};
   const relativePath = typeMap[name];
 
   if (!relativePath) {
-    return '/images/coc/default-unit.png';
+    return getFallbackIcon(normalizedType) || '';
   }
 
-  // 如果是完整 URL，直接返回
-  if (relativePath.startsWith('http')) {
-    return relativePath;
-  }
+  return joinUrl(manifest.baseUrl || '', relativePath);
+}
 
-  // 拼接 baseUrl
-  const baseUrl = manifest.baseUrl || '';
-  return baseUrl ? baseUrl + '/' + relativePath : relativePath;
+/**
+ * 根据类型获取图标
+ */
+function getIconByType(type, name) {
+  return getUnitIcon(normalizeType(type), name);
 }
 
 /**
@@ -111,26 +156,6 @@ function getSiegeIcon(name) {
  */
 function getPetIcon(name) {
   return getUnitIcon('pets', name);
-}
-
-/**
- * 根据类型获取图标
- */
-function getIconByType(type, name) {
-  const typeMap = {
-    hero: 'heroes',
-    heroes: 'heroes',
-    troop: 'troops',
-    troops: 'troops',
-    spell: 'spells',
-    spells: 'spells',
-    equipment: 'equipment',
-    siege: 'sieges',
-    sieges: 'sieges',
-    pet: 'pets',
-    pets: 'pets'
-  };
-  return getUnitIcon(typeMap[type] || type, name);
 }
 
 module.exports = {

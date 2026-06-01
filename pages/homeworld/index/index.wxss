@@ -231,7 +231,7 @@
   height: 30rpx;
   padding: 0 6rpx;
   border-radius: 0 10rpx 0 0;
-  background: #F59E0B;
+  background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
   color: #FFFFFF;
   font-size: 20rpx;
   font-weight: 900;
@@ -241,7 +241,7 @@
 }
 
 .unit-level.max {
-  background: #22C55E;
+  background: linear-gradient(135deg, #5B5FEF 0%, #7C5CFF 100%);
 }
 
 .unit-name {
@@ -254,4 +254,187 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* 英雄装备合并布局 */
+.hero-equipment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.hero-equipment-card {
+  padding: 20rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(145deg, #F8FAFF 0%, #F2F5FF 100%);
+  border: 1rpx solid rgba(91, 95, 239, 0.08);
+}
+
+.hero-equipment-head {
+  display: flex;
+  align-items: center;
+}
+
+.hero-icon-wrap {
+  position: relative;
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hero-icon {
+  width: 86rpx;
+  height: 86rpx;
+}
+
+.hero-info {
+  flex: 1;
+  min-width: 0;
+  margin-left: 18rpx;
+}
+
+.hero-name {
+  display: block;
+  color: #26305A;
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.hero-level-text {
+  display: block;
+  margin-top: 8rpx;
+  color: #64748B;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.hero-status {
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(245, 158, 11, 0.14);
+  color: #D97706;
+  font-size: 21rpx;
+  font-weight: 900;
+}
+
+.hero-status.max {
+  background: rgba(34, 197, 94, 0.14);
+  color: #16A34A;
+}
+
+.equipment-row {
+  margin-top: 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.equipment-mini-card {
+  width: calc((100% - 48rpx) / 4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.equipment-icon-wrap {
+  position: relative;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 20rpx;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.equipment-mini-card.equipped .equipment-icon-wrap {
+  box-shadow: 0 0 0 3rpx rgba(91, 95, 239, 0.22);
+}
+
+.equipment-icon {
+  width: 70rpx;
+  height: 70rpx;
+}
+
+.equipment-fallback {
+  font-size: 20rpx;
+  font-weight: 900;
+  color: #5B5FEF;
+}
+
+.equipment-level {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  min-width: 30rpx;
+  height: 28rpx;
+  padding: 0 6rpx;
+  border-radius: 0 10rpx 0 0;
+  background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+  color: #FFFFFF;
+  font-size: 18rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equipment-level.max {
+  background: linear-gradient(135deg, #5B5FEF 0%, #7C5CFF 100%);
+}
+
+.equipped-dot {
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: 30rpx;
+  height: 28rpx;
+  padding: 0 6rpx;
+  border-radius: 0 0 0 10rpx;
+  background: #5B5FEF;
+  color: #FFFFFF;
+  font-size: 17rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equipment-name {
+  margin-top: 8rpx;
+  max-width: 100%;
+  color: #64748B;
+  font-size: 18rpx;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.equipment-empty {
+  display: block;
+  margin-top: 16rpx;
+  color: #94A3B8;
+  font-size: 22rpx;
+}
+
+.other-equipment-block {
+  margin-top: 8rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(148, 163, 184, 0.18);
+}
+
+.other-equipment-title {
+  display: block;
+  margin-bottom: 18rpx;
+  color: #26305A;
+  font-size: 26rpx;
+  font-weight: 900;
 }

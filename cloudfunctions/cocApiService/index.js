@@ -2,9 +2,12 @@
 // 统一代理 Clash of Clans API
 
 const cloud = require('wx-server-sdk');
+const https = require('https');
 const { encodeTag, buildQuery, buildPath, clashRequest } = require('./clashClient');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+
+const ICON_MANIFEST_URL = 'https://636f-coc-d8gwox6bb6b09df4d-1437340589.tcb.qcloud.la/coc-icons/v1/manifest.json';
 
 const ACTIONS = [
   'getPlayer',
@@ -24,6 +27,7 @@ const ACTIONS = [
   'getBuilderBaseLeagues', 'getBuilderBaseLeague',
   'getClanLabels', 'getPlayerLabels',
   'getGoldPassSeason',
+  'getIconManifest',
   'health'
 ];
 
@@ -258,6 +262,10 @@ exports.main = async (event, context) => {
 
       // ========== 健康检查 ==========
 
+      case 'getIconManifest': {
+        return await getIconManifest();
+      }
+
       case 'health': {
         return {
           ok: true,
@@ -276,3 +284,31 @@ exports.main = async (event, context) => {
     return { ok: false, message: '服务异常，请稍后重试' };
   }
 };
+
+// ========== 获取图标 manifest ==========
+
+function httpGetJson(url) {
+  return new Promise((resolve, reject) => {
+    https.get(url, (res) => {
+      let data = '';
+      res.on('data', chunk => { data += chunk; });
+      res.on('end', () => {
+        try {
+          resolve(JSON.parse(data));
+        } catch (e) {
+          reject(new Error('JSON 解析失败'));
+        }
+      });
+    }).on('error', reject);
+  });
+}
+
+async function getIconManifest() {
+  try {
+    const manifest = await httpGetJson(ICON_MANIFEST_URL);
+    return { ok: true, data: manifest };
+  } catch (err) {
+    console.warn('getIconManifest failed:', err.message);
+    return { ok: false, message: err.message || '读取图标配置失败' };
+  }
+}
