@@ -8,7 +8,11 @@ Page({
     defaultClanTag: ''
   },
 
-  onLoad() {
+  onLoad(options) {
+    const tab = options.tab;
+    if (tab === 'player' || tab === 'clan') {
+      this.setData({ activeTab: tab });
+    }
     this.loadData();
   },
 

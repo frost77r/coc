@@ -207,7 +207,11 @@ Page({
   // 跳转
   goBindPlayer() { wx.navigateTo({ url: '/pages/village/bind/bind' }); },
   goBindClan() { wx.navigateTo({ url: '/pages/clan/bind/bind' }); },
-  goBindingManage() { wx.navigateTo({ url: '/pages/binding/manage/manage' }); },
+  goBindingManage(e) {
+    const tab = e && e.currentTarget && e.currentTarget.dataset ? e.currentTarget.dataset.tab : '';
+    const url = tab ? `/pages/binding/manage/manage?tab=${tab}` : '/pages/binding/manage/manage';
+    wx.navigateTo({ url });
+  },
   goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
 
   onShareAppMessage() {

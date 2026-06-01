@@ -38,7 +38,7 @@
     </view>
 
     <view class="bind-grid">
-      <view class="bind-card" bindtap="goBindPlayer">
+      <view class="bind-card" bindtap="goBindingManage" data-tab="player">
         <view class="bind-icon player">村</view>
         <view class="bind-main">
           <text class="bind-num">{{playerCount}}</text>
@@ -46,7 +46,7 @@
         </view>
       </view>
 
-      <view class="bind-card" bindtap="goBindClan">
+      <view class="bind-card" bindtap="goBindingManage" data-tab="clan">
         <view class="bind-icon clan">部</view>
         <view class="bind-main">
           <text class="bind-num">{{clanCount}}</text>
