@@ -5,7 +5,7 @@
  */
 
 module.exports = {
-  version: 'heroes-equipment-2026-06-01-v2',
+  version: 'heroes-equipment-pets-2026-06-01-v1',
   baseUrl: '',
   fallback: {
     hero: '',
@@ -64,5 +64,18 @@ module.exports = {
     'Lavaloon Puppet': ''
   },
   sieges: {},
-  pets: {}
+  pets: {
+    'L.A.S.S.I': '',
+    'Mighty Yak': '',
+    'Electro Owl': '',
+    'Unicorn': '',
+    'Phoenix': '',
+    'Poison Lizard': '',
+    'Diggy': '',
+    'Frosty': '',
+    'Spirit Fox': '',
+    'Angry Jelly': '',
+    'Sneezy': '',
+    'Greedy Raven': ''
+  }
 };

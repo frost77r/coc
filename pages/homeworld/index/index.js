@@ -30,7 +30,6 @@ const HERO_EQUIPMENT_CATALOG = {
     'Rage Gem',
     'Fireball',
     'Heroic Torch',
-    'Meteor Staff',
     'Lavaloon Puppet'
   ],
   'Royal Champion': [
@@ -47,6 +46,7 @@ const HERO_EQUIPMENT_CATALOG = {
     'Dark Orb',
     'Metal Pants',
     'Noble Iron',
+    'Meteor Staff',
     'Dark Crown'
   ],
   'Dragon Duke': [
@@ -78,6 +78,7 @@ const HERO_EQUIPMENT_OWNER_MAP = {
   'Frozen Arrow': 'Archer Queen',
   'Magic Mirror': 'Archer Queen',
   'Action Figure': 'Archer Queen',
+  'Frost Flake': 'Archer Queen',
 
   // Grand Warden
   'Eternal Tome': 'Grand Warden',
@@ -86,7 +87,6 @@ const HERO_EQUIPMENT_OWNER_MAP = {
   'Rage Gem': 'Grand Warden',
   'Fireball': 'Grand Warden',
   'Heroic Torch': 'Grand Warden',
-  'Meteor Staff': 'Grand Warden',
   'Lavaloon Puppet': 'Grand Warden',
 
   // Royal Champion
@@ -96,13 +96,13 @@ const HERO_EQUIPMENT_OWNER_MAP = {
   'Haste Vial': 'Royal Champion',
   'Rocket Spear': 'Royal Champion',
   'Electro Boots': 'Royal Champion',
-  'Frost Flake': 'Royal Champion',
 
   // Minion Prince
   'Henchmen Puppet': 'Minion Prince',
   'Dark Orb': 'Minion Prince',
   'Metal Pants': 'Minion Prince',
   'Noble Iron': 'Minion Prince',
+  'Meteor Staff': 'Minion Prince',
   'Dark Crown': 'Minion Prince',
 
   // Dragon Duke
@@ -341,7 +341,7 @@ function buildHomeworldSections(player) {
 
   // 宠物
   const pets = (player.troops || [])
-    .filter(t => petNames.includes(t.name))
+    .filter(t => t.village === 'home' && petNames.includes(t.name))
     .map(t => normalizeUnit(t, 'pet'));
 
   if (pets.length > 0) {
