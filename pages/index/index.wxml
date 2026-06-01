@@ -72,6 +72,14 @@
           <text class="profile-tag">{{playerProcessed.tag}}</text>
           <text class="profile-role">{{playerProcessed.roleText}}</text>
         </view>
+        <!-- 联赛报名入口（右上角） -->
+        <view
+          class="league-entry-mini"
+          wx:if="{{leagueSignupEntry}}"
+          bindtap="goLeagueSignup"
+        >
+          <text>联赛报名</text>
+        </view>
       </view>
 
       <!-- 部落焦点区：徽章 + 部落名Lv + 胜利之星 + 参战状态 -->
@@ -164,20 +172,6 @@
           <text class="village-quick-title">主世界信息</text>
           <text class="village-quick-desc">英雄、装备、兵种、法术、成就</text>
         </view>
-      </view>
-    </view>
-
-    <!-- 联赛报名入口（独立卡片） -->
-    <view class="league-signup-card" wx:if="{{leagueSignupEntry}}" bindtap="goLeagueSignup">
-      <view class="league-signup-icon-wrap">
-        <text class="league-signup-icon">联</text>
-      </view>
-      <view class="league-signup-main">
-        <text class="league-signup-title">部落联赛报名</text>
-        <text class="league-signup-desc">{{leagueSignupEntry.title || '本月联赛报名开启中'}}</text>
-      </view>
-      <view class="league-signup-action">
-        <text>{{leagueSignupEntry.buttonText || (leagueSignupEntry.alreadySignedUp ? '修改报名' : '去报名')}}</text>
       </view>
     </view>
 
