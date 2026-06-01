@@ -1,11 +1,12 @@
 /* ========================================
-   排位赛战绩页
+   排位赛详情页
    ======================================== */
 
 .page {
   min-height: 100vh;
   padding: 0 0 60rpx;
   box-sizing: border-box;
+  background: linear-gradient(180deg, #F3F4F6 0%, #F8F9FA 100%);
 }
 
 /* ===== 加载/错误 ===== */
@@ -49,107 +50,298 @@
   padding: 16rpx 48rpx; font-size: 28rpx; font-weight: 700;
 }
 
-/* ===== 联赛段位卡 ===== */
+/* ===== 顶部玩家概览卡 ===== */
 
-.league-card {
+.ranked-hero-card {
   margin: 24rpx 32rpx;
-  background: linear-gradient(145deg, #2D3250 0%, #3B3F6A 50%, #4A4E7A 100%);
+  background: linear-gradient(145deg, #2D3250 0%, #3B3F6A 50%, #5B5FEF 100%);
   border-radius: 28rpx;
   padding: 32rpx;
   color: #FFFFFF;
   box-shadow: 0 16rpx 40rpx rgba(45, 50, 80, 0.35);
 }
-.league-card-header {
+.ranked-hero-row {
   display: flex;
   align-items: center;
   margin-bottom: 24rpx;
 }
-.league-card-icon {
-  width: 80rpx; height: 80rpx; margin-right: 20rpx; flex-shrink: 0;
+.ranked-hero-icon {
+  width: 80rpx;
+  height: 80rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
 }
-.league-card-icon-fallback {
-  width: 64rpx; height: 64rpx; margin-right: 20rpx; flex-shrink: 0;
-  border-radius: 12rpx; background: rgba(255,255,255,0.15);
-}
-.league-card-title-area { flex: 1; }
-.league-card-title { display: block; font-size: 32rpx; font-weight: 800; }
-.league-card-tier { display: block; font-size: 24rpx; color: rgba(255,255,255,0.7); margin-top: 4rpx; }
+.ranked-hero-info { flex: 1; }
+.ranked-hero-name { display: block; font-size: 32rpx; font-weight: 800; }
+.ranked-hero-tag { display: block; font-size: 24rpx; color: rgba(255,255,255,0.6); margin-top: 4rpx; }
 
-.league-card-stats {
+.ranked-hero-stats {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   padding-top: 20rpx;
   border-top: 1rpx solid rgba(255,255,255,0.15);
 }
-.league-stat { flex: 1; text-align: center; }
-.league-stat-value { display: block; font-size: 36rpx; font-weight: 800; }
-.league-stat-label { display: block; font-size: 22rpx; color: rgba(255,255,255,0.6); margin-top: 4rpx; }
-.league-stat-divider { width: 1rpx; height: 48rpx; background: rgba(255,255,255,0.2); }
+.ranked-stat { flex: 1; text-align: center; }
+.ranked-stat-value { display: block; font-size: 32rpx; font-weight: 800; }
+.ranked-stat-label { display: block; font-size: 22rpx; color: rgba(255,255,255,0.6); margin-top: 4rpx; }
+.ranked-stat-tier { font-size: 26rpx; }
+.ranked-stat-divider { width: 1rpx; height: 48rpx; background: rgba(255,255,255,0.2); }
 
-/* ===== 分组 ===== */
+/* ===== Tab 栏 ===== */
 
-.section { margin-bottom: 8rpx; }
-.section-title {
-  display: block; font-size: 26rpx; font-weight: 700; color: #374151;
-  padding: 0 32rpx; margin-bottom: 12rpx;
-}
-
-.card {
-  background: #FFFFFF; border: 1rpx solid #E8EAF2; border-radius: 24rpx;
-  padding: 28rpx; margin: 0 32rpx 24rpx;
+.ranked-tab-bar {
+  display: flex;
+  background: #FFFFFF;
+  margin: 24rpx 32rpx;
+  border-radius: 20rpx;
+  padding: 8rpx;
   box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06);
 }
-
-/* ===== 传奇杯 ===== */
-
-.legend-total-row {
-  display: flex; align-items: center; margin-bottom: 24rpx;
-  padding-bottom: 20rpx; border-bottom: 1rpx solid #F0F1F5;
+.ranked-tab {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 16rpx;
+  transition: all 0.3s;
 }
-.legend-total-icon { font-size: 48rpx; margin-right: 20rpx; }
-.legend-total-value { display: block; font-size: 40rpx; font-weight: 900; color: #1F2430; }
-.legend-total-label { display: block; font-size: 24rpx; color: #6B7280; margin-top: 4rpx; }
+.ranked-tab-active {
+  background: #5B5FEF;
+}
+.ranked-tab-text {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #6B7280;
+}
+.ranked-tab-active .ranked-tab-text {
+  color: #FFFFFF;
+}
 
-.season-list { margin-top: 8rpx; }
-.season-item {
-  display: flex; align-items: center; padding: 16rpx 0;
+/* ===== Section ===== */
+
+.ranked-section {
+  padding: 0 32rpx;
+}
+
+.ranked-loading {
+  text-align: center;
+  padding: 48rpx 0;
+  color: #6B7280;
+  font-size: 26rpx;
+}
+
+/* ===== 统计卡 ===== */
+
+.ranked-summary-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06);
+}
+.ranked-summary-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 20rpx;
+}
+.ranked-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+}
+.ranked-summary-item { text-align: center; padding: 12rpx 0; }
+.ranked-summary-value { display: block; font-size: 32rpx; font-weight: 800; color: #1F2430; }
+.ranked-summary-label { display: block; font-size: 22rpx; color: #6B7280; margin-top: 4rpx; }
+.ranked-summary-value.ranked-attack { color: #10B981; }
+.ranked-summary-value.ranked-defense { color: #F04438; }
+.ranked-summary-value.ranked-tier { color: #5B5FEF; }
+
+/* ===== 方向筛选 ===== */
+
+.ranked-filter-bar {
+  display: flex;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 8rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(20,24,40,0.04);
+}
+.ranked-filter {
+  flex: 1;
+  text-align: center;
+  padding: 12rpx 0;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+}
+.ranked-filter-active {
+  background: #F3F4F6;
+}
+.ranked-filter-text { font-size: 24rpx; font-weight: 600; color: #6B7280; }
+.ranked-filter-attack { color: #10B981; }
+.ranked-filter-defense { color: #F04438; }
+.ranked-filter-active .ranked-filter-text { color: #1F2430; }
+
+/* ===== 战报列表 ===== */
+
+.ranked-logs-list { margin-bottom: 24rpx; }
+
+.ranked-log-card {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06);
+}
+.ranked-log-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+.ranked-log-direction {
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  margin-right: 16rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+.ranked-log-direction.attack { background: #ECFDF5; color: #10B981; }
+.ranked-log-direction.defense { background: #FEF2F2; color: #F04438; }
+.ranked-log-direction-text { font-size: 22rpx; font-weight: 700; }
+
+.ranked-log-stars { flex: 1; display: flex; align-items: center; }
+.ranked-star { font-size: 28rpx; color: #E8EAF2; margin-right: 4rpx; }
+.ranked-star-filled { color: #F6B73C; }
+
+.ranked-log-destruction {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #374151;
+}
+
+.ranked-log-body { padding-top: 12rpx; border-top: 1rpx solid #F0F1F5; }
+.ranked-log-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-bottom: 8rpx;
+}
+.ranked-resource-item { font-size: 24rpx; color: #6B7280; }
+.ranked-log-opponent { margin-top: 8rpx; }
+.ranked-log-opponent-tag { font-size: 22rpx; color: #9CA3AF; }
+
+/* ===== 赛季历史列表 ===== */
+
+.ranked-history-list { margin-bottom: 24rpx; }
+
+.ranked-history-card {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06);
+}
+.ranked-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+  padding-bottom: 12rpx;
   border-bottom: 1rpx solid #F0F1F5;
 }
-.season-item:last-child { border-bottom: none; }
-.season-badge {
-  font-size: 20rpx; font-weight: 700; padding: 4rpx 12rpx;
-  border-radius: 8rpx; margin-right: 16rpx; flex-shrink: 0;
+.ranked-history-season { font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.ranked-history-tier { font-size: 26rpx; font-weight: 600; color: #5B5FEF; }
+
+.ranked-history-body { }
+.ranked-history-row {
+  display: flex;
+  justify-content: space-between;
 }
-.season-badge.best { background: #FFF3D6; color: #F6B73C; }
-.season-badge.current { background: #EEF0FF; color: #5B5FEF; }
-.season-badge.previous { background: #F0F1F5; color: #6B7280; }
-.season-info { flex: 1; }
-.season-id { display: block; font-size: 26rpx; font-weight: 700; color: #1F2430; }
-.season-detail { display: flex; align-items: center; margin-top: 4rpx; }
-.season-trophies { font-size: 24rpx; color: #5B5FEF; font-weight: 600; }
-.season-rank { font-size: 22rpx; color: #6B7280; }
+.ranked-history-stat { flex: 1; text-align: center; }
+.ranked-history-stat-label { display: block; font-size: 22rpx; color: #6B7280; }
+.ranked-history-stat-value { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; margin-top: 4rpx; }
+.ranked-history-stat-value.ranked-attack { color: #10B981; }
+.ranked-history-stat-value.ranked-defense { color: #F04438; }
+.ranked-history-stat-value.ranked-tier { color: #5B5FEF; }
 
-/* ===== 建筑大师联赛 ===== */
+/* ===== 账号验证卡 ===== */
 
-.builder-league-row { display: flex; align-items: center; }
-.builder-league-icon { width: 64rpx; height: 64rpx; margin-right: 20rpx; flex-shrink: 0; }
-.builder-league-info { flex: 1; }
-.builder-league-name { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; }
-.builder-league-stats { display: flex; align-items: center; margin-top: 6rpx; }
-.builder-stat { font-size: 24rpx; color: #6B7280; }
-.builder-stat-divider { font-size: 24rpx; color: #C4C9D4; margin: 0 12rpx; }
-
-/* ===== 综合战绩网格 ===== */
-
-.stat-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16rpx;
+.ranked-verify-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 28rpx;
+  margin-top: 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06);
 }
-.stat-grid-item { text-align: center; padding: 16rpx 0; }
-.stat-grid-value { display: block; font-size: 32rpx; font-weight: 800; color: #1F2430; }
-.stat-grid-label { display: block; font-size: 22rpx; color: #6B7280; margin-top: 4rpx; }
+.ranked-verify-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 12rpx;
+}
+.ranked-verify-desc {
+  font-size: 24rpx;
+  color: #6B7280;
+  line-height: 1.6;
+  margin-bottom: 20rpx;
+}
+.ranked-verify-note {
+  display: block;
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 8rpx;
+}
+.ranked-verify-input {
+  background: #F9FAFB;
+  border: 1rpx solid #E8EAF2;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  font-size: 28rpx;
+  margin-bottom: 20rpx;
+}
+.ranked-verify-btn {
+  width: 100%;
+  background: #5B5FEF;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12rpx;
+  padding: 16rpx 0;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+.ranked-verify-btn-disabled {
+  background: #E8EAF2;
+  color: #9CA3AF;
+}
 
-/* ===== 提示 ===== */
+.ranked-verify-result {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+}
+.ranked-verify-success { background: #ECFDF5; }
+.ranked-verify-fail { background: #FEF2F2; }
+.ranked-verify-result-icon { font-size: 32rpx; margin-right: 16rpx; }
+.ranked-verify-success .ranked-verify-result-icon { color: #10B981; }
+.ranked-verify-fail .ranked-verify-result-icon { color: #F04438; }
+.ranked-verify-result-info { flex: 1; }
+.ranked-verify-result-text { display: block; font-size: 26rpx; font-weight: 700; color: #1F2430; }
+.ranked-verify-result-detail { display: block; font-size: 24rpx; color: #6B7280; margin-top: 4rpx; }
 
-.tips { text-align: center; padding: 32rpx; }
-.tips-text { font-size: 22rpx; color: #9CA3AF; }
+/* ===== 空状态 ===== */
+
+.ranked-empty {
+  text-align: center;
+  padding: 48rpx 0;
+}
+.ranked-empty-text { font-size: 26rpx; color: #9CA3AF; }
+
+/* ===== 说明文案 ===== */
+
+.ranked-disclaimer {
+  text-align: center;
+  padding: 24rpx 0;
+}
+.ranked-disclaimer-text { font-size: 22rpx; color: #9CA3AF; line-height: 1.5; }

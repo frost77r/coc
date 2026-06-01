@@ -7,7 +7,11 @@ const { encodeTag, buildQuery, buildPath, clashRequest } = require('./clashClien
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const ACTIONS = [
-  'getPlayer', 'verifyToken', 'getClan', 'getMembers', 'searchClans',
+  'getPlayer',
+  'verifyToken',
+  'getPlayerBattleLog',
+  'getPlayerLeagueHistory',
+  'getClan', 'getMembers', 'searchClans',
   'getWarLog', 'getCurrentWar', 'getLeagueGroup', 'getLeagueWar',
   'getCapitalRaidSeasons',
   'getLocations', 'getLocation',
@@ -35,6 +39,20 @@ exports.main = async (event, context) => {
         const { tag } = event;
         if (!tag) return { ok: false, message: '缺少玩家标签' };
         return await clashRequest(`/players/${encodeTag(tag)}`);
+      }
+
+      case 'getPlayerBattleLog': {
+        const { tag, playerTag } = event;
+        const targetTag = tag || playerTag;
+        if (!targetTag) return { ok: false, message: '缺少玩家标签' };
+        return await clashRequest(`/players/${encodeTag(targetTag)}/battlelog`);
+      }
+
+      case 'getPlayerLeagueHistory': {
+        const { tag, playerTag } = event;
+        const targetTag = tag || playerTag;
+        if (!targetTag) return { ok: false, message: '缺少玩家标签' };
+        return await clashRequest(`/players/${encodeTag(targetTag)}/leaguehistory`);
       }
 
       case 'verifyToken': {

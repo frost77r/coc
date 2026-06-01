@@ -512,9 +512,13 @@ Page({
 
   // 排位赛战绩
   goLeagueRecord() {
-    const player = this.data.playerFull;
-    if (!player) return;
-    const tag = encodeURIComponent(player.tag || this.data.defaultPlayerTag);
+    const player = this.data.playerFull || {};
+    const tagRaw = player.tag || this.data.defaultPlayerTag || '';
+    if (!tagRaw) {
+      wx.showToast({ title: '缺少玩家标签', icon: 'none' });
+      return;
+    }
+    const tag = encodeURIComponent(tagRaw);
     wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${tag}` });
   },
 

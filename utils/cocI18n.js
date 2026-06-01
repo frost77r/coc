@@ -305,6 +305,51 @@ function translateLeagueTierName(name) {
 
 // ===== 字段名翻译 =====
 
+function translateBattleType(type) {
+  const map = {
+    ranked: '排位赛',
+    homeVillage: '主世界',
+    builderBase: '建筑大师'
+  };
+  return map[type] || type || '其他';
+}
+
+function translateResourceName(name) {
+  const map = {
+    Gold: '金币',
+    Elixir: '圣水',
+    DarkElixir: '黑油',
+    Diamonds: '宝石',
+    CommonOre: '蓝矿',
+    RareOre: '紫矿',
+    EpicOre: '星矿',
+    EventTokens: '活动币',
+    ClanEventResource: '部落活动资源'
+  };
+  return map[name] || name;
+}
+
+function formatLeagueSeason(leagueSeasonId) {
+  if (!leagueSeasonId) return '未知赛季';
+  try {
+    const d = new Date(Number(leagueSeasonId) * 1000);
+    const y = d.getFullYear();
+    const m = d.getMonth() + 1;
+    return `${y}年${m}月赛季`;
+  } catch (e) {
+    return `赛季 ${leagueSeasonId}`;
+  }
+}
+
+function translateLeagueTierId(id) {
+  const map = {
+    105000031: '雷龙联赛 31',
+    105000032: '雷龙联赛 32',
+    105000033: '雷龙联赛 33'
+  };
+  return map[id] || `段位 ${id}`;
+}
+
 function translateFieldName(key) {
   const map = {
     tag: '标签',
@@ -593,5 +638,9 @@ module.exports = {
   translateBuilderBaseLeagueName,
   translateLeagueTierName,
   translateCapitalLeagueName,
-  translateAchievementName
+  translateAchievementName,
+  translateBattleType,
+  translateResourceName,
+  formatLeagueSeason,
+  translateLeagueTierId
 };
