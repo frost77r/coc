@@ -345,3 +345,16 @@
   padding: 24rpx 0;
 }
 .ranked-disclaimer-text { font-size: 22rpx; color: #9CA3AF; line-height: 1.5; }
+
+/* ===== 接口错误提示 ===== */
+
+.ranked-error-card {
+  background: #FEF2F2;
+  border: 1rpx solid #FECACA;
+  color: #B42318;
+  border-radius: 18rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 24rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+}

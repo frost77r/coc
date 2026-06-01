@@ -84,7 +84,7 @@
                 <text class="ranked-summary-label">防守</text>
               </view>
               <view class="ranked-summary-item">
-                <text class="ranked-summary-value">{{battleSummary.avgDestruction}}%</text>
+                <text class="ranked-summary-value">{{battleSummary.avgDestructionText}}%</text>
                 <text class="ranked-summary-label">平均摧毁率</text>
               </view>
               <view class="ranked-summary-item">
@@ -122,20 +122,22 @@
                   <text class="ranked-log-direction-text">{{item.directionText}}</text>
                 </view>
                 <view class="ranked-log-stars">
-                  <text class="ranked-star {{starIdx < item.stars ? 'ranked-star-filled' : ''}}"
-                        wx:for="{{3}}" wx:for-index="starIdx" wx:for-item="starIdx" wx:key="starIdx">
-                    {{starIdx < item.stars ? '★' : '☆'}}
+                  <text class="ranked-star {{star.filled ? 'ranked-star-filled' : ''}}"
+                        wx:for="{{item.starsArray}}"
+                        wx:for-item="star"
+                        wx:key="index">
+                    {{star.text}}
                   </text>
                 </view>
                 <view class="ranked-log-destruction">
-                  <text>{{item.destructionPercentage.toFixed(1)}}%</text>
+                  <text>{{item.destructionText}}%</text>
                 </view>
               </view>
               <view class="ranked-log-body">
                 <view class="ranked-log-resources" wx:if="{{item.gold > 0 || item.elixir > 0 || item.darkElixir > 0}}">
-                  <text class="ranked-resource-item" wx:if="{{item.gold > 0}}">金币 {{item.gold}}</text>
-                  <text class="ranked-resource-item" wx:if="{{item.elixir > 0}}">圣水 {{item.elixir}}</text>
-                  <text class="ranked-resource-item" wx:if="{{item.darkElixir > 0}}">黑油 {{item.darkElixir}}</text>
+                  <text class="ranked-resource-item" wx:if="{{item.gold > 0}}">金币 {{item.goldText}}</text>
+                  <text class="ranked-resource-item" wx:if="{{item.elixir > 0}}">圣水 {{item.elixirText}}</text>
+                  <text class="ranked-resource-item" wx:if="{{item.darkElixir > 0}}">黑油 {{item.darkElixirText}}</text>
                 </view>
                 <view class="ranked-log-opponent" wx:if="{{item.opponentPlayerTag}}">
                   <text class="ranked-log-opponent-tag">对手：{{item.opponentPlayerTag}}</text>
@@ -144,8 +146,13 @@
             </view>
           </view>
 
+          <!-- 接口失败提示 -->
+          <view class="ranked-error-card" wx:if="{{battleError}}">
+            <text>{{battleError}}</text>
+          </view>
+
           <!-- 无战报 -->
-          <view class="ranked-empty" wx:else>
+          <view class="ranked-empty" wx:elif="{{!battleError && filteredLogs.length === 0}}">
             <text class="ranked-empty-text">暂无排位赛战报</text>
           </view>
 
@@ -177,23 +184,23 @@
                 <text class="ranked-summary-label">赛季数</text>
               </view>
               <view class="ranked-summary-item">
-                <text class="ranked-summary-value ranked-tier">{{historySummary.bestPlacement > 0 ? historySummary.bestPlacement : '-'}}</text>
+                <text class="ranked-summary-value ranked-tier">{{historySummary.bestPlacementText}}</text>
                 <text class="ranked-summary-label">最佳排名</text>
               </view>
               <view class="ranked-summary-item">
-                <text class="ranked-summary-value">{{historySummary.maxTrophies}}</text>
+                <text class="ranked-summary-value">{{historySummary.maxTrophiesText}}</text>
                 <text class="ranked-summary-label">最高奖杯</text>
               </view>
               <view class="ranked-summary-item">
-                <text class="ranked-summary-value ranked-attack">{{historySummary.totalAttackWins}}</text>
+                <text class="ranked-summary-value ranked-attack">{{historySummary.totalAttackWinsText}}</text>
                 <text class="ranked-summary-label">总进攻胜</text>
               </view>
               <view class="ranked-summary-item">
-                <text class="ranked-summary-value ranked-defense">{{historySummary.totalDefenseLosses}}</text>
+                <text class="ranked-summary-value ranked-defense">{{historySummary.totalDefenseLossesText}}</text>
                 <text class="ranked-summary-label">总防守负</text>
               </view>
               <view class="ranked-summary-item">
-                <text class="ranked-summary-value ranked-defense">{{historySummary.totalDefenseStars}}</text>
+                <text class="ranked-summary-value ranked-defense">{{historySummary.totalDefenseStarsText}}</text>
                 <text class="ranked-summary-label">总防守星</text>
               </view>
             </view>
@@ -239,8 +246,13 @@
             </view>
           </view>
 
+          <!-- 接口失败提示 -->
+          <view class="ranked-error-card" wx:if="{{historyError}}">
+            <text>{{historyError}}</text>
+          </view>
+
           <!-- 无历史 -->
-          <view class="ranked-empty" wx:else>
+          <view class="ranked-empty" wx:elif="{{!historyError && leagueHistory.length === 0}}">
             <text class="ranked-empty-text">暂无赛季历史</text>
           </view>
 
@@ -261,7 +273,7 @@
           <view class="ranked-verify-title">API Token 验证</view>
           <view class="ranked-verify-desc">
             <text>在游戏内获取 API Token 后，粘贴到下方进行验证。</text>
-            <text class="ranked-verify-note">Token 不会被保存或上传，仅用于一次性验证。</text>
+            <text class="ranked-verify-note">Token 不会保存，仅会通过云函数提交给官方接口进行本次验证。</text>
           </view>
           <input class="ranked-verify-input"
                  placeholder="请输入游戏内 API Token"

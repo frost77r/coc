@@ -56,10 +56,11 @@ exports.main = async (event, context) => {
       }
 
       case 'verifyToken': {
-        const { tag, token } = event;
-        if (!tag) return { ok: false, message: '缺少玩家标签' };
+        const { tag, playerTag, token } = event;
+        const targetTag = tag || playerTag;
+        if (!targetTag) return { ok: false, message: '缺少玩家标签' };
         if (!token) return { ok: false, message: '缺少 Token' };
-        return await clashRequest(`/players/${encodeTag(tag)}/verifytoken`, {
+        return await clashRequest(`/players/${encodeTag(targetTag)}/verifytoken`, {
           method: 'POST',
           body: { token }
         });
