@@ -6,7 +6,7 @@ const {
   translateLeagueTierId,
   translateLeagueName,
   translateLeagueTierName
-} = require('../../utils/cocI18n');
+} = require('../../../utils/cocI18n');
 
 // 获取资源数量
 function getResourceAmount(list, name) {
