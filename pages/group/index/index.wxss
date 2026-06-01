@@ -1,7 +1,7 @@
 .page {
   min-height: 100vh;
   background: linear-gradient(180deg, #F8FAFF 0%, #F5F6FA 42%, #F4F5F9 100%);
-  padding: 24rpx 24rpx calc(170rpx + env(safe-area-inset-bottom));
+  padding: 24rpx 24rpx calc(130rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -33,6 +33,96 @@
 }
 .search-icon-text { font-size: 25rpx; line-height: 1; transform: translateY(-1rpx); }
 .search-placeholder { color: #9AA4B5; font-size: 27rpx; font-weight: 700; }
+
+/* 操作栏 */
+.group-action-bar {
+  display: flex;
+  gap: 18rpx;
+  margin-bottom: 24rpx;
+}
+
+.group-action-btn {
+  flex: 1;
+  min-height: 120rpx;
+  border-radius: 26rpx;
+  padding: 22rpx 20rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 12rpx 32rpx rgba(30, 41, 59, 0.06);
+  border: 1rpx solid rgba(226, 232, 240, 0.75);
+}
+
+.group-action-btn:active {
+  transform: scale(0.985);
+}
+
+.group-action-btn.primary {
+  background: linear-gradient(145deg, #5B5FEF 0%, #7C5CFF 100%);
+  border-color: transparent;
+  box-shadow: 0 16rpx 38rpx rgba(91, 95, 239, 0.22);
+}
+
+.group-action-btn.secondary {
+  background: linear-gradient(145deg, #FFFFFF 0%, #F5F7FF 100%);
+}
+
+.group-action-icon {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 26rpx;
+  font-weight: 900;
+}
+
+.group-action-btn.primary .group-action-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+.group-action-btn.secondary .group-action-icon {
+  background: rgba(91, 95, 239, 0.12);
+  color: #5B5FEF;
+}
+
+.group-action-main {
+  min-width: 0;
+  margin-left: 16rpx;
+}
+
+.group-action-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.group-action-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  line-height: 1.3;
+}
+
+.group-action-btn.primary .group-action-title {
+  color: #FFFFFF;
+}
+
+.group-action-btn.primary .group-action-desc {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.group-action-btn.secondary .group-action-title {
+  color: #26305A;
+}
+
+.group-action-btn.secondary .group-action-desc {
+  color: #94A3B8;
+}
 
 /* 加载 */
 .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120rpx 0; }
@@ -245,28 +335,4 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* 悬浮按钮 - 用 view + line-height 居中，避免 button 默认样式撑成椭圆 */
-.fab-create {
-  position: fixed;
-  right: 36rpx;
-  bottom: calc(54rpx + env(safe-area-inset-bottom));
-  width: 104rpx;
-  height: 104rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 18rpx 42rpx rgba(99, 102, 241, 0.36);
-  z-index: 30;
-}
-.fab-create:active { transform: scale(0.94); }
-.fab-plus {
-  color: #FFFFFF;
-  font-size: 56rpx;
-  font-weight: 300;
-  font-family: Arial, Helvetica, sans-serif;
-  line-height: 1;
 }

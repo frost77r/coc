@@ -6,6 +6,25 @@
     <text class="search-placeholder">搜索部落组标签或名称</text>
   </view>
 
+  <!-- 操作栏 -->
+  <view class="group-action-bar">
+    <view class="group-action-btn primary" bindtap="goToCreate">
+      <view class="group-action-icon">＋</view>
+      <view class="group-action-main">
+        <text class="group-action-title">创建部落组</text>
+        <text class="group-action-desc">建立成员和联赛管理空间</text>
+      </view>
+    </view>
+
+    <view class="group-action-btn secondary" bindtap="goSearchGroup">
+      <view class="group-action-icon">⌕</view>
+      <view class="group-action-main">
+        <text class="group-action-title">搜索加入</text>
+        <text class="group-action-desc">通过总部标签加入</text>
+      </view>
+    </view>
+  </view>
+
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
     <text class="loading-text">加载中...</text>
@@ -17,7 +36,7 @@
         <text class="empty-icon-text">🏠</text>
       </view>
       <text class="empty-title">还没有部落组</text>
-      <text class="empty-desc">点击右下角创建部落组，或通过顶部搜索加入已有部落组</text>
+      <text class="empty-desc">你可以创建自己的部落组，或通过总部标签搜索加入已有部落组</text>
     </view>
   </block>
 
@@ -67,8 +86,4 @@
       </view>
     </view>
   </block>
-
-  <view class="fab-create" bindtap="goToCreate">
-    <text class="fab-plus">+</text>
-  </view>
 </view>
