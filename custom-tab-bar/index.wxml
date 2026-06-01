@@ -1,5 +1,4 @@
 <view class="tab-bar">
-  <image class="tab-bar-bg" src="/images/coc/tab_bg.jpg" mode="aspectFill" />
   <view class="tab-bar-content">
     <view
       wx:for="{{list}}"
