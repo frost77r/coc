@@ -157,39 +157,23 @@
       </view>
     </view>
 
-    <!-- 快捷入口卡片 -->
-    <view class="village-quick-grid">
-      <view class="village-quick-card group-card" bindtap="goGroup">
-        <view class="village-quick-icon">组</view>
-        <view class="village-quick-main">
-          <text class="village-quick-title">部落组</text>
-          <text class="village-quick-desc">成员、部落、联赛报名统一管理</text>
+    <!-- 主页入口 -->
+    <view class="home-entry-grid compact">
+      <view class="home-entry-card world" bindtap="goHomeworld">
+        <view class="entry-icon">TH</view>
+        <view class="entry-main">
+          <text class="entry-title">主世界信息</text>
+          <text class="entry-desc">英雄、装备、兵种、法术</text>
         </view>
       </view>
-      <view class="village-quick-card homeworld-card" bindtap="goHomeworld">
-        <view class="village-quick-icon">TH</view>
-        <view class="village-quick-main">
-          <text class="village-quick-title">主世界信息</text>
-          <text class="village-quick-desc">英雄、装备、兵种、法术、成就</text>
-        </view>
-      </view>
-    </view>
 
-    <!-- 排位赛战绩入口 -->
-    <view class="action-card ranked-card" bindtap="goLeagueRecord">
-      <view class="action-card-icon ranked-icon">⚔</view>
-      <view class="action-card-info">
-        <view class="action-card-title-row">
-          <text class="action-card-title">排位赛详情</text>
-          <text class="action-card-badge" wx:if="{{playerProcessed.leagueTierNameText || playerProcessed.leagueNameText}}">
-            {{playerProcessed.leagueTierNameText || playerProcessed.leagueNameText}}
-          </text>
+      <view class="home-entry-card record" bindtap="goLeagueRecord">
+        <view class="entry-icon">战</view>
+        <view class="entry-main">
+          <text class="entry-title">战绩详情</text>
+          <text class="entry-desc">近期战报、赛季历史</text>
         </view>
-        <text class="action-card-desc">
-          近期战报 · 赛季历史 · {{playerProcessed.trophiesText}} 奖杯
-        </text>
       </view>
-      <text class="action-card-arrow">›</text>
     </view>
 
     <!-- 免责声明 -->

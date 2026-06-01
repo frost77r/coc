@@ -3,10 +3,13 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 140rpx;
+  height: 120rpx;
   z-index: 999;
-  background-color: #FFFFFF;
-  border-top: 1rpx solid rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(36rpx);
+  -webkit-backdrop-filter: blur(36rpx);
+  border-top: 1rpx solid rgba(148, 163, 184, 0.18);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .tab-bar-content {
@@ -14,12 +17,12 @@
   justify-content: space-around;
   align-items: center;
   height: 100%;
-  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .tab-item {
   flex: 1;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   height: 100%;
@@ -27,26 +30,26 @@
 }
 
 .tab-icon {
-  width: 160rpx;
-  height: 160rpx;
-  opacity: 0.5;
+  width: 120rpx;
+  height: 120rpx;
+  opacity: 0.45;
   transition: all 0.2s;
 }
 
 .tab-item.active .tab-icon {
   opacity: 1;
-  filter: drop-shadow(0 4rpx 8rpx rgba(91, 95, 239, 0.3));
+  filter: drop-shadow(0 4rpx 8rpx rgba(109, 93, 251, 0.3));
 }
 
 /* 选中态底部指示器 */
 .tab-item.active::after {
   content: '';
   position: absolute;
-  bottom: 16rpx;
+  bottom: 8rpx;
   left: 50%;
   transform: translateX(-50%);
-  width: 40rpx;
+  width: 36rpx;
   height: 6rpx;
   border-radius: 3rpx;
-  background: linear-gradient(90deg, #5B5FEF, #7C5CFF);
+  background: #6D5DFB;
 }

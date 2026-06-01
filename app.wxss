@@ -6,8 +6,8 @@
 
 /* ===== 设计变量 ===== */
 page {
-  /* 全局背景 */
-  background: linear-gradient(180deg, #F7F9FE 0%, #EEF3FB 100%);
+  /* 全局背景 - 浅冷色 */
+  background: linear-gradient(180deg, #F8FAFF 0%, #EEF2FF 100%);
   color: #1F2937;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 28rpx;
@@ -15,35 +15,32 @@ page {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* 颜色变量 */
+  /* 颜色变量 - 冰霜电竞蓝紫风 */
   --surface: #FFFFFF;
   --surface-soft: #F8FAFF;
 
-  --text-main: #1F2937;
-  --text-sub: #64748B;
-  --text-muted: #94A3B8;
+  --text-main: #FFFFFF;
+  --text-sub: #C9D2FF;
+  --text-muted: #AEB8E8;
 
-  --primary: #5B5FEF;
-  --primary-2: #7C5CFF;
-  --primary-soft: rgba(91, 95, 239, 0.12);
+  --primary: #6D5DFB;
+  --primary-2: #7C3AED;
+  --primary-soft: rgba(109, 93, 251, 0.12);
 
-  --ice: #67E8F9;
-  --ice-soft: rgba(103, 232, 249, 0.14);
-
-  --success: #22C55E;
-  --success-2: #16A34A;
-  --success-soft: rgba(34, 197, 94, 0.16);
+  --success: #20C997;
+  --success-2: #13B86F;
+  --success-soft: rgba(32, 201, 151, 0.16);
 
   --warning: #F59E0B;
   --danger: #EF4444;
 
-  --dark-start: #26305A;
-  --dark-mid: #343B6D;
-  --dark-end: #4F57C8;
+  --dark-start: #25315F;
+  --dark-mid: #3D46A3;
+  --dark-end: #5B5FEA;
 
-  --dark-panel: rgba(255, 255, 255, 0.11);
-  --dark-panel-2: rgba(255, 255, 255, 0.08);
-  --dark-border: rgba(255, 255, 255, 0.12);
+  --dark-panel: rgba(255, 255, 255, 0.10);
+  --dark-panel-2: rgba(255, 255, 255, 0.14);
+  --dark-border: rgba(255, 255, 255, 0.08);
 }
 
 /* ===== 容器 ===== */
