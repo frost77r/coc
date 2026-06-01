@@ -5,7 +5,7 @@
  */
 
 module.exports = {
-  version: 'heroes-equipment-2026-06-01-v1',
+  version: 'heroes-equipment-2026-06-01-v2',
   baseUrl: '',
   fallback: {
     hero: '',
@@ -32,6 +32,7 @@ module.exports = {
     'Magic Mirror': '',
     'Electro Boots': '',
     'Action Figure': '',
+    'Frost Flake': '',
     'Meteor Staff': '',
     'Stick Horse': '',
     'Rocket Backpack': '',
@@ -55,9 +56,11 @@ module.exports = {
     'Dark Orb': '',
     'Metal Pants': '',
     'Noble Iron': '',
+    'Dark Crown': '',
     'Fire Heart': '',
     'Stun Blaster': '',
     'Flame Blower': '',
+    'Electro Fangs': '',
     'Lavaloon Puppet': ''
   },
   sieges: {},

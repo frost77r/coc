@@ -418,6 +418,44 @@
   text-overflow: ellipsis;
 }
 
+.hero-equipment-meta {
+  display: block;
+  margin-top: 4rpx;
+  color: #94A3B8;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.equipment-state {
+  margin-top: 4rpx;
+  font-size: 17rpx;
+  font-weight: 700;
+}
+
+.equipment-state.missing {
+  color: #94A3B8;
+}
+
+.equipment-mini-card.missing {
+  opacity: 0.42;
+}
+
+.equipment-mini-card.missing .equipment-icon-wrap {
+  filter: grayscale(100%);
+  background: #EEF2F7;
+  box-shadow: none;
+}
+
+.equipment-mini-card.missing .equipment-icon {
+  filter: grayscale(100%);
+}
+
+.equipment-level.missing {
+  background: #CBD5E1;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
 .equipment-empty {
   display: block;
   margin-top: 16rpx;

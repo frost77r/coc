@@ -1,21 +1,40 @@
 /**
  * COC 图标服务
  * 统一管理单位图标，支持远程 manifest 和本地 fallback
+ * 支持 wx storage 缓存 + 版本号校验自动刷新
  */
 
 const fallbackManifest = require('./cocIconManifestFallback');
+
+const MANIFEST_CACHE_KEY = 'coc_icon_manifest_cache';
+const MANIFEST_VERSION_KEY = 'coc_icon_manifest_version';
 
 let manifest = null;
 let initialized = false;
 
 /**
  * 初始化图标 manifest
- * 优先从云端获取，失败时使用本地 fallback
+ * 优先级：内存 → wx storage（版本校验）→ 云端 → 本地 fallback
  */
 function initIconManifest() {
   if (initialized) return Promise.resolve(manifest);
 
   return new Promise((resolve) => {
+    // 1. 尝试从 wx storage 读取缓存
+    try {
+      const cachedVersion = wx.getStorageSync(MANIFEST_VERSION_KEY);
+      const cachedManifest = wx.getStorageSync(MANIFEST_CACHE_KEY);
+      if (cachedManifest && cachedVersion === cachedManifest.version) {
+        manifest = cachedManifest;
+        initialized = true;
+        resolve(manifest);
+        return;
+      }
+    } catch (e) {
+      // storage 读取失败，继续走云端
+    }
+
+    // 2. 从云端获取
     wx.cloud.callFunction({
       name: 'cocApiService',
       data: { action: 'getIconManifest' },
@@ -23,6 +42,13 @@ function initIconManifest() {
         if (res.result && res.result.ok && res.result.data) {
           manifest = res.result.data;
           initialized = true;
+          // 写入 wx storage 缓存
+          try {
+            wx.setStorageSync(MANIFEST_CACHE_KEY, manifest);
+            wx.setStorageSync(MANIFEST_VERSION_KEY, manifest.version || '');
+          } catch (e) {
+            // storage 写入失败不影响使用
+          }
           resolve(manifest);
         } else {
           useFallback();
@@ -40,6 +66,23 @@ function initIconManifest() {
 function useFallback() {
   manifest = fallbackManifest;
   initialized = true;
+  // fallback 也写入 storage，版本号与本地一致
+  try {
+    wx.setStorageSync(MANIFEST_CACHE_KEY, manifest);
+    wx.setStorageSync(MANIFEST_VERSION_KEY, manifest.version || '');
+  } catch (e) {}
+}
+
+/**
+ * 清除图标 manifest 缓存（开发调试用）
+ */
+function clearManifestCache() {
+  manifest = null;
+  initialized = false;
+  try {
+    wx.removeStorageSync(MANIFEST_CACHE_KEY);
+    wx.removeStorageSync(MANIFEST_VERSION_KEY);
+  } catch (e) {}
 }
 
 /**
@@ -160,6 +203,7 @@ function getPetIcon(name) {
 
 module.exports = {
   initIconManifest,
+  clearManifestCache,
   getUnitIcon,
   getHeroIcon,
   getTroopIcon,

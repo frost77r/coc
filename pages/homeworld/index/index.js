@@ -2,6 +2,62 @@ const cache = require('../../../utils/cache');
 const { translateItemName, formatNumber } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 
+// 完整装备目录（完整槽位，不因账号缺少而缺失）
+const HERO_EQUIPMENT_CATALOG = {
+  'Barbarian King': [
+    'Barbarian Puppet',
+    'Rage Vial',
+    'Earthquake Boots',
+    'Vampstache',
+    'Giant Gauntlet',
+    'Spiky Ball',
+    'Snake Bracelet',
+    'Stick Horse'
+  ],
+  'Archer Queen': [
+    'Archer Puppet',
+    'Invisibility Vial',
+    'Giant Arrow',
+    'Healer Puppet',
+    'Frozen Arrow',
+    'Magic Mirror',
+    'Action Figure'
+  ],
+  'Grand Warden': [
+    'Eternal Tome',
+    'Life Gem',
+    'Healing Tome',
+    'Rage Gem',
+    'Fireball',
+    'Heroic Torch',
+    'Meteor Staff',
+    'Lavaloon Puppet'
+  ],
+  'Royal Champion': [
+    'Seeking Shield',
+    'Royal Gem',
+    'Hog Rider Puppet',
+    'Haste Vial',
+    'Rocket Spear',
+    'Electro Boots',
+    'Frost Flake'
+  ],
+  'Minion Prince': [
+    'Henchmen Puppet',
+    'Dark Orb',
+    'Metal Pants',
+    'Noble Iron',
+    'Dark Crown'
+  ],
+  'Dragon Duke': [
+    'Fire Heart',
+    'Stun Blaster',
+    'Flame Blower',
+    'Rocket Backpack',
+    'Electro Fangs'
+  ]
+};
+
 // 英雄装备归属映射
 const HERO_EQUIPMENT_OWNER_MAP = {
   // Barbarian King
@@ -31,6 +87,7 @@ const HERO_EQUIPMENT_OWNER_MAP = {
   'Fireball': 'Grand Warden',
   'Heroic Torch': 'Grand Warden',
   'Meteor Staff': 'Grand Warden',
+  'Lavaloon Puppet': 'Grand Warden',
 
   // Royal Champion
   'Seeking Shield': 'Royal Champion',
@@ -39,18 +96,21 @@ const HERO_EQUIPMENT_OWNER_MAP = {
   'Haste Vial': 'Royal Champion',
   'Rocket Spear': 'Royal Champion',
   'Electro Boots': 'Royal Champion',
+  'Frost Flake': 'Royal Champion',
 
   // Minion Prince
   'Henchmen Puppet': 'Minion Prince',
   'Dark Orb': 'Minion Prince',
   'Metal Pants': 'Minion Prince',
   'Noble Iron': 'Minion Prince',
+  'Dark Crown': 'Minion Prince',
 
   // Dragon Duke
   'Fire Heart': 'Dragon Duke',
   'Stun Blaster': 'Dragon Duke',
   'Flame Blower': 'Dragon Duke',
-  'Rocket Backpack': 'Dragon Duke'
+  'Rocket Backpack': 'Dragon Duke',
+  'Electro Fangs': 'Dragon Duke'
 };
 
 // 英雄排序
@@ -104,36 +164,20 @@ function getEquippedEquipmentSet(player) {
   return set;
 }
 
-// 构建英雄装备组合数据
+// 构建英雄装备组合数据（以完整装备目录为准，缺装备也占槽位）
 function buildHeroEquipmentGroups(player) {
   const homeHeroes = (player.heroes || [])
     .filter(h => h.village === 'home' || !h.village);
 
-  const allEquipment = (player.heroEquipment || [])
+  const ownedEquipmentList = (player.heroEquipment || [])
     .filter(eq => eq.village === 'home' || !eq.village);
 
+  const ownedEquipmentMap = {};
+  ownedEquipmentList.forEach(eq => {
+    if (eq && eq.name) ownedEquipmentMap[eq.name] = eq;
+  });
+
   const equippedSet = getEquippedEquipmentSet(player);
-
-  const equipmentByHero = {};
-  homeHeroes.forEach(hero => {
-    equipmentByHero[hero.name] = [];
-  });
-
-  const otherEquipment = [];
-
-  allEquipment.forEach(eq => {
-    const owner = HERO_EQUIPMENT_OWNER_MAP[eq.name] || '';
-    const normalized = normalizeUnit(eq, 'equipment');
-
-    normalized.ownerHeroName = owner;
-    normalized.isEquipped = !!equippedSet[owner + '::' + eq.name];
-
-    if (owner && equipmentByHero[owner]) {
-      equipmentByHero[owner].push(normalized);
-    } else {
-      otherEquipment.push(normalized);
-    }
-  });
 
   const sortedHeroes = homeHeroes.slice().sort((a, b) => {
     const ai = HERO_ORDER.indexOf(a.name);
@@ -141,21 +185,73 @@ function buildHeroEquipmentGroups(player) {
     return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
   });
 
-  return {
-    heroCards: sortedHeroes.map(hero => {
-      const heroUnit = normalizeUnit(hero, 'hero');
-      const equipmentList = equipmentByHero[hero.name] || [];
-      const maxEquipmentCount = equipmentList.filter(eq => eq.isMax).length;
+  const heroCards = sortedHeroes.map(hero => {
+    const heroUnit = normalizeUnit(hero, 'hero');
+    const catalogNames = HERO_EQUIPMENT_CATALOG[hero.name] || [];
 
-      return {
-        ...heroUnit,
-        equipmentList,
-        equipmentProgressText: equipmentList.length
-          ? `${maxEquipmentCount}/${equipmentList.length} 满级`
-          : '暂无装备',
-        equippedCount: equipmentList.filter(eq => eq.isEquipped).length
+    const equipmentList = catalogNames.map(name => {
+      const owned = ownedEquipmentMap[name];
+      const base = owned || {
+        name,
+        level: 0,
+        maxLevel: 0,
+        village: 'home'
       };
-    }),
+
+      const normalized = normalizeUnit(base, 'equipment');
+
+      normalized.ownerHeroName = hero.name;
+      normalized.isOwned = !!owned;
+      normalized.isMissing = !owned;
+      normalized.isEquipped = !!equippedSet[hero.name + '::' + name];
+
+      if (!owned) {
+        normalized.level = 0;
+        normalized.maxLevel = 0;
+        normalized.isMax = false;
+        normalized.diff = 0;
+        normalized.levelText = '未解锁';
+      } else {
+        normalized.levelText = String(normalized.level);
+      }
+
+      return normalized;
+    });
+
+    const ownedCount = equipmentList.filter(eq => eq.isOwned).length;
+    const maxEquipmentCount = equipmentList.filter(eq => eq.isOwned && eq.isMax).length;
+
+    return {
+      ...heroUnit,
+      equipmentList,
+      equipmentProgressText: ownedCount > 0
+        ? `${maxEquipmentCount}/${ownedCount} 满级`
+        : '暂无装备',
+      ownedEquipmentCount: ownedCount,
+      totalEquipmentCount: equipmentList.length,
+      equippedCount: equipmentList.filter(eq => eq.isEquipped).length
+    };
+  });
+
+  const catalogSet = {};
+  Object.keys(HERO_EQUIPMENT_CATALOG).forEach(heroName => {
+    HERO_EQUIPMENT_CATALOG[heroName].forEach(name => {
+      catalogSet[name] = true;
+    });
+  });
+
+  const otherEquipment = ownedEquipmentList
+    .filter(eq => !catalogSet[eq.name])
+    .map(eq => {
+      const normalized = normalizeUnit(eq, 'equipment');
+      normalized.isOwned = true;
+      normalized.isMissing = false;
+      normalized.ownerHeroName = HERO_EQUIPMENT_OWNER_MAP[eq.name] || '';
+      return normalized;
+    });
+
+  return {
+    heroCards,
     otherEquipment
   };
 }
@@ -410,13 +506,19 @@ Page({
     const unit = e.currentTarget.dataset.unit;
     if (!unit) return;
 
-    let content = `当前等级：${unit.level}\n最高等级：${unit.maxLevel || '-'}\n状态：${unit.isMax ? '满级 ✓' : '差 ' + unit.diff + ' 级'}`;
+    let content = '';
 
-    if (unit.type === 'equipment') {
-      if (unit.ownerHeroName) {
-        content += `\n所属英雄：${translateItemName(unit.ownerHeroName)}`;
+    if (unit.type === 'equipment' && unit.isMissing) {
+      content = `所属英雄：${translateItemName(unit.ownerHeroName)}\n状态：未拥有\n等级：-`;
+    } else {
+      content = `当前等级：${unit.level}\n最高等级：${unit.maxLevel || '-'}\n状态：${unit.isMax ? '满级 ✓' : '差 ' + unit.diff + ' 级'}`;
+
+      if (unit.type === 'equipment') {
+        if (unit.ownerHeroName) {
+          content += `\n所属英雄：${translateItemName(unit.ownerHeroName)}`;
+        }
+        content += `\n装备状态：${unit.isEquipped ? '已装备' : '未装备'}`;
       }
-      content += `\n装备状态：${unit.isEquipped ? '已装备' : '未装备'}`;
     }
 
     wx.showModal({

@@ -86,6 +86,7 @@
               <view class="hero-info">
                 <text class="hero-name">{{hero.nameCn || hero.name}}</text>
                 <text class="hero-level-text">等级 {{hero.level}}/{{hero.maxLevel}}</text>
+                <text class="hero-equipment-meta">已拥有 {{hero.ownedEquipmentCount}} / 全部 {{hero.totalEquipmentCount}}</text>
               </view>
               <view class="hero-status {{hero.isMax ? 'max' : ''}}">
                 {{hero.isMax ? '满级' : '差' + hero.diff}}
@@ -94,7 +95,7 @@
 
             <view class="equipment-row" wx:if="{{hero.equipmentList.length}}">
               <view
-                class="equipment-mini-card {{eq.isEquipped ? 'equipped' : ''}}"
+                class="equipment-mini-card {{eq.isEquipped ? 'equipped' : ''}} {{eq.isMissing ? 'missing' : ''}}"
                 wx:for="{{hero.equipmentList}}"
                 wx:for-item="eq"
                 wx:key="name"
@@ -104,10 +105,11 @@
                 <view class="equipment-icon-wrap">
                   <image class="equipment-icon" wx:if="{{eq.iconUrl}}" src="{{eq.iconUrl}}" mode="aspectFit" />
                   <text class="equipment-fallback" wx:else>{{eq.shortName}}</text>
-                  <text class="equipment-level {{eq.isMax ? 'max' : ''}}">{{eq.level}}</text>
-                  <text class="equipped-dot" wx:if="{{eq.isEquipped}}">装</text>
+                  <text class="equipment-level {{eq.isMax ? 'max' : ''}} {{eq.isMissing ? 'missing' : ''}}">{{eq.isMissing ? '-' : eq.level}}</text>
+                  <text class="equipped-dot" wx:if="{{eq.isEquipped && !eq.isMissing}}">装</text>
                 </view>
                 <text class="equipment-name">{{eq.nameCn || eq.name}}</text>
+                <text class="equipment-state missing" wx:if="{{eq.isMissing}}">未拥有</text>
               </view>
             </view>
 
