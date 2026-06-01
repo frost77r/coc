@@ -176,6 +176,25 @@
       </view>
     </view>
 
+    <!-- 部落详情入口 -->
+    <view class="clan-detail-entry" bindtap="goClanDetail">
+      <view class="clan-detail-left">
+        <view class="clan-detail-icon">部</view>
+        <view class="clan-detail-main">
+          <view class="clan-detail-title-row">
+            <text class="clan-detail-title">部落详情</text>
+            <text class="clan-detail-badge" wx:if="{{playerFull.clan.level}}">
+              Lv{{playerFull.clan.level}}
+            </text>
+          </view>
+          <text class="clan-detail-desc">
+            {{playerFull.clan.name || '查看当前部落资料、成员和对战'}}
+          </text>
+        </view>
+      </view>
+      <text class="clan-detail-arrow">›</text>
+    </view>
+
     <!-- 免责声明 -->
     <view class="disclaimer">
       本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于资料查询、报名统计和部落管理辅助。

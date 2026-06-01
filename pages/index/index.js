@@ -524,6 +524,25 @@ Page({
     wx.navigateTo({ url: '/pages/homeworld/index/index' });
   },
 
+  // 部落详情
+  goClanDetail() {
+    const player = this.data.playerFull || {};
+    const clanTag = (player.clan && player.clan.tag) || '';
+
+    if (!clanTag) {
+      wx.showToast({
+        title: '当前账号暂无部落信息',
+        icon: 'none'
+      });
+      return;
+    }
+
+    const tag = encodeURIComponent(clanTag);
+    wx.navigateTo({
+      url: `/pages/clan/detail/detail?tag=${tag}`
+    });
+  },
+
   // 排位赛详情
   goLeagueRecord() {
     const playerTag = this.data.defaultPlayerTag;
