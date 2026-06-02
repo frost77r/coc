@@ -461,6 +461,7 @@ function translateItemName(name) {
     'Bowler': '巨石投手',
     'Ice Golem': '冰石人',
     'Headhunter': '猎手',
+    'Apprentice Warden': '学徒守护者',
 
     // 超级兵
     'Super Barbarian': '超级野蛮人',

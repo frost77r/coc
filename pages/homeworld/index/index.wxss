@@ -24,9 +24,7 @@
   animation: spin 0.8s linear infinite;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
 .loading-text {
   margin-top: 16rpx;
@@ -61,9 +59,7 @@
   padding: 0 48rpx;
 }
 
-.btn-primary::after {
-  border: none;
-}
+.btn-primary::after { border: none; }
 
 /* 顶部 Hero 卡 */
 .hero-card {
@@ -75,9 +71,7 @@
   margin-bottom: 22rpx;
 }
 
-.hero-main {
-  margin-bottom: 20rpx;
-}
+.hero-main { margin-bottom: 20rpx; }
 
 .hero-title {
   display: block;
@@ -110,9 +104,7 @@
   border-top: 1rpx solid rgba(255, 255, 255, 0.12);
 }
 
-.hero-stat {
-  text-align: center;
-}
+.hero-stat { text-align: center; }
 
 .hero-stat-value {
   display: block;
@@ -186,7 +178,7 @@
   font-weight: 900;
 }
 
-/* 图标宫格 */
+/* ===== 图标宫格 ===== */
 .unit-grid {
   display: flex;
   flex-wrap: wrap;
@@ -212,10 +204,7 @@
   overflow: hidden;
 }
 
-.unit-icon {
-  width: 78rpx;
-  height: 78rpx;
-}
+.unit-icon { width: 78rpx; height: 78rpx; }
 
 .unit-fallback {
   font-size: 24rpx;
@@ -256,7 +245,34 @@
   text-overflow: ellipsis;
 }
 
-/* 英雄装备合并布局 */
+.unit-state {
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  font-weight: 700;
+}
+
+.unit-state.missing { color: #94A3B8; }
+
+/* ===== unit-card 缺失状态 ===== */
+.unit-card.missing {
+  opacity: 0.48;
+}
+
+.unit-card.missing .unit-icon-wrap {
+  background: #EEF2F7;
+}
+
+.unit-card.missing .unit-icon,
+.unit-card.missing .unit-fallback {
+  filter: grayscale(100%);
+}
+
+.unit-level.missing {
+  background: #CBD5E1;
+  box-shadow: none;
+}
+
+/* ===== 英雄装备合并布局 ===== */
 .hero-equipment-list {
   display: flex;
   flex-direction: column;
@@ -287,10 +303,7 @@
   overflow: hidden;
 }
 
-.hero-icon {
-  width: 86rpx;
-  height: 86rpx;
-}
+.hero-icon { width: 86rpx; height: 86rpx; }
 
 .hero-info {
   flex: 1;
@@ -320,6 +333,7 @@
   color: #D97706;
   font-size: 21rpx;
   font-weight: 900;
+  flex-shrink: 0;
 }
 
 .hero-status.max {
@@ -327,6 +341,32 @@
   color: #16A34A;
 }
 
+.hero-status.missing {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94A3B8;
+}
+
+/* ===== hero-equipment-card 缺失状态 ===== */
+.hero-equipment-card.missing {
+  opacity: 0.48;
+  background: #F8F9FB;
+}
+
+.hero-equipment-card.missing .hero-icon-wrap {
+  background: #EEF2F7;
+}
+
+.hero-equipment-card.missing .hero-icon,
+.hero-equipment-card.missing .unit-fallback {
+  filter: grayscale(100%);
+}
+
+.hero-equipment-card.missing .unit-level.missing {
+  background: #CBD5E1;
+  box-shadow: none;
+}
+
+/* ===== 装备行 ===== */
 .equipment-row {
   margin-top: 20rpx;
   display: flex;
@@ -357,10 +397,7 @@
   box-shadow: 0 0 0 3rpx rgba(91, 95, 239, 0.22);
 }
 
-.equipment-icon {
-  width: 70rpx;
-  height: 70rpx;
-}
+.equipment-icon { width: 70rpx; height: 70rpx; }
 
 .equipment-fallback {
   font-size: 20rpx;
@@ -432,21 +469,20 @@
   font-weight: 700;
 }
 
-.equipment-state.missing {
-  color: #94A3B8;
-}
+.equipment-state.missing { color: #94A3B8; }
 
+/* ===== equipment-mini-card 缺失状态 ===== */
 .equipment-mini-card.missing {
-  opacity: 0.42;
+  opacity: 0.48;
 }
 
 .equipment-mini-card.missing .equipment-icon-wrap {
-  filter: grayscale(100%);
   background: #EEF2F7;
   box-shadow: none;
 }
 
-.equipment-mini-card.missing .equipment-icon {
+.equipment-mini-card.missing .equipment-icon,
+.equipment-mini-card.missing .equipment-fallback {
   filter: grayscale(100%);
 }
 
@@ -461,18 +497,4 @@
   margin-top: 16rpx;
   color: #94A3B8;
   font-size: 22rpx;
-}
-
-.other-equipment-block {
-  margin-top: 8rpx;
-  padding-top: 20rpx;
-  border-top: 1rpx solid rgba(148, 163, 184, 0.18);
-}
-
-.other-equipment-title {
-  display: block;
-  margin-bottom: 18rpx;
-  color: #26305A;
-  font-size: 26rpx;
-  font-weight: 900;
 }

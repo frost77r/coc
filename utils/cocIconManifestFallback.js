@@ -5,7 +5,7 @@
  */
 
 module.exports = {
-  version: 'heroes-equipment-pets-spells-2026-06-01-v1',
+  version: 'heroes-equipment-pets-spells-sieges-troops-2026-06-01-v2',
   baseUrl: '',
   fallback: {
     hero: '',
@@ -19,7 +19,39 @@ module.exports = {
     'Minion Prince': '',
     'Dragon Duke': ''
   },
-  troops: {},
+  troops: {
+    'Barbarian': '',
+    'Archer': '',
+    'Goblin': '',
+    'Giant': '',
+    'Wall Breaker': '',
+    'Balloon': '',
+    'Wizard': '',
+    'Healer': '',
+    'Dragon': '',
+    'P.E.K.K.A': '',
+    'Minion': '',
+    'Hog Rider': '',
+    'Valkyrie': '',
+    'Golem': '',
+    'Witch': '',
+    'Lava Hound': '',
+    'Bowler': '',
+    'Baby Dragon': '',
+    'Miner': '',
+    'Yeti': '',
+    'Ice Golem': '',
+    'Electro Dragon': '',
+    'Dragon Rider': '',
+    'Headhunter': '',
+    'Electro Titan': '',
+    'Apprentice Warden': '',
+    'Root Rider': '',
+    'Druid': '',
+    'Thrower': '',
+    'Furnace': '',
+    'Meteor Golem': ''
+  },
   spells: {
     'Lightning Spell': '',
     'Healing Spell': '',
@@ -82,16 +114,16 @@ module.exports = {
     'Lavaloon Puppet': ''
   },
   sieges: {
-  'Wall Wrecker': '',
-  'Battle Blimp': '',
-  'Stone Slammer': '',
-  'Siege Barracks': '',
-  'Log Launcher': '',
-  'Flame Flinger': '',
-  'Battle Drill': '',
-  'Troop Launcher': '',
-  'Sky Wagon': ''
-},
+    'Wall Wrecker': '',
+    'Battle Blimp': '',
+    'Stone Slammer': '',
+    'Siege Barracks': '',
+    'Log Launcher': '',
+    'Flame Flinger': '',
+    'Battle Drill': '',
+    'Troop Launcher': '',
+    'Sky Wagon': ''
+  },
   pets: {
     'L.A.S.S.I': '',
     'Mighty Yak': '',
