@@ -5,7 +5,7 @@
  */
 
 module.exports = {
-  version: 'heroes-equipment-pets-2026-06-01-v1',
+  version: 'heroes-equipment-pets-spells-2026-06-01-v1',
   baseUrl: '',
   fallback: {
     hero: '',
@@ -20,7 +20,25 @@ module.exports = {
     'Dragon Duke': ''
   },
   troops: {},
-  spells: {},
+  spells: {
+    'Lightning Spell': '',
+    'Healing Spell': '',
+    'Rage Spell': '',
+    'Jump Spell': '',
+    'Freeze Spell': '',
+    'Poison Spell': '',
+    'Earthquake Spell': '',
+    'Haste Spell': '',
+    'Clone Spell': '',
+    'Skeleton Spell': '',
+    'Bat Spell': '',
+    'Invisibility Spell': '',
+    'Recall Spell': '',
+    'Overgrowth Spell': '',
+    'Revive Spell': '',
+    'Ice Block Spell': '',
+    'Totem Spell': ''
+  },
   equipment: {
     'Giant Gauntlet': '',
     'Rocket Spear': '',
@@ -63,7 +81,17 @@ module.exports = {
     'Electro Fangs': '',
     'Lavaloon Puppet': ''
   },
-  sieges: {},
+  sieges: {
+  'Wall Wrecker': '',
+  'Battle Blimp': '',
+  'Stone Slammer': '',
+  'Siege Barracks': '',
+  'Log Launcher': '',
+  'Flame Flinger': '',
+  'Battle Drill': '',
+  'Troop Launcher': '',
+  'Sky Wagon': ''
+},
   pets: {
     'L.A.S.S.I': '',
     'Mighty Yak': '',
