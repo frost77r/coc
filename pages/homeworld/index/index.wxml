@@ -15,13 +15,15 @@
   <block wx:elif="{{playerProcessed}}">
     <!-- 顶部 Hero 卡 -->
     <view class="hero-card">
-      <view class="hero-main">
-        <text class="hero-title">主世界信息</text>
-        <text class="hero-subtitle">{{playerProcessed.name}} · {{playerProcessed.tag}}</text>
-      </view>
-      <view class="th-badge">
-        <image class="th-badge-icon" wx:if="{{townHallIconUrl}}" src="{{townHallIconUrl}}" mode="aspectFit" />
-        <text class="th-badge-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
+      <view class="hero-top-row">
+        <view class="th-badge">
+          <image class="th-badge-icon" wx:if="{{townHallIconUrl}}" src="{{townHallIconUrl}}" mode="aspectFit" />
+          <text class="th-badge-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
+        </view>
+        <view class="hero-info">
+          <text class="hero-name">{{playerProcessed.name}}</text>
+          <text class="hero-tag">{{playerProcessed.tag}}</text>
+        </view>
       </view>
 
       <view class="hero-stat-grid">
@@ -82,7 +84,7 @@
           >
             <view class="hero-equipment-head" bindtap="openUnitDetail" data-unit="{{hero}}">
               <view class="hero-icon-wrap">
-                <image class="hero-icon" wx:if="{{hero.iconUrl}}" src="{{hero.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" />
+                <image class="hero-icon" wx:if="{{hero.iconUrl && !hero.iconError}}" src="{{hero.iconUrl}}" mode="aspectFit" lazy-load="{{false}}" binderror="onIconError" data-hero-name="{{hero.name}}" />
                 <text class="unit-fallback" wx:else>{{hero.shortName}}</text>
                 <text class="unit-level {{hero.isMax ? 'max' : ''}} {{hero.isMissing ? 'missing' : ''}}">{{hero.isMissing ? '-' : hero.level}}</text>
               </view>
@@ -107,7 +109,7 @@
                 data-unit="{{eq}}"
               >
                 <view class="equipment-icon-wrap">
-                  <image class="equipment-icon" wx:if="{{eq.iconUrl}}" src="{{eq.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" />
+                  <image class="equipment-icon" wx:if="{{eq.iconUrl && !eq.iconError}}" src="{{eq.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" binderror="onIconError" data-equipment-name="{{eq.name}}" />
                   <text class="equipment-fallback" wx:else>{{eq.shortName}}</text>
                   <text class="equipment-level {{eq.isMax ? 'max' : ''}} {{eq.isMissing ? 'missing' : ''}}">{{eq.isMissing ? '-' : eq.level}}</text>
                   <text class="equipped-dot" wx:if="{{eq.isEquipped && !eq.isMissing}}">装</text>
@@ -134,7 +136,7 @@
             data-unit="{{unit}}"
           >
             <view class="unit-icon-wrap">
-              <image class="unit-icon" wx:if="{{unit.iconUrl}}" src="{{unit.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" />
+              <image class="unit-icon" wx:if="{{unit.iconUrl && !unit.iconError}}" src="{{unit.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" binderror="onIconError" data-unit-name="{{unit.name}}" />
               <text class="unit-fallback" wx:else>{{unit.shortName}}</text>
               <text class="unit-level {{unit.isMax ? 'max' : ''}} {{unit.isMissing ? 'missing' : ''}}">{{unit.isMissing ? '-' : unit.level}}</text>
             </view>

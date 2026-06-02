@@ -6,12 +6,8 @@ const iconCacheService = require('../../../utils/iconCacheService');
 // ========== 完整目录 ==========
 
 const HOME_HERO_NAMES = [
-  'Barbarian King',
-  'Archer Queen',
-  'Grand Warden',
-  'Royal Champion',
-  'Minion Prince',
-  'Dragon Duke'
+  'Barbarian King', 'Archer Queen', 'Grand Warden',
+  'Royal Champion', 'Minion Prince', 'Dragon Duke'
 ];
 
 const HERO_EQUIPMENT_CATALOG = {
@@ -88,20 +84,10 @@ function normalizeUnit(unit, type) {
   if (type === 'hero') shortName = nameCn.substring(0, 1);
 
   const iconUrl = iconService.getIconByType(type, name);
-  if (!iconUrl) {
-    console.warn('[homeworld icon missing]', type, name);
-  }
 
   return {
-    name,
-    nameCn,
-    shortName,
-    level,
-    maxLevel,
-    isMax,
-    diff,
-    iconUrl,
-    type
+    name, nameCn, shortName, level, maxLevel, isMax, diff,
+    iconUrl, iconError: false, type
   };
 }
 
@@ -115,27 +101,19 @@ function buildOwnedMap(list) {
 
 function buildCatalogUnits(catalogNames, ownedList, type) {
   const ownedMap = buildOwnedMap(ownedList);
-
   return catalogNames.map(name => {
     const owned = ownedMap[name];
     const base = owned || { name, level: 0, maxLevel: 0, village: 'home' };
     const unit = normalizeUnit(base, type);
-
     unit.isOwned = !!owned;
     unit.isMissing = !owned;
-
     if (!owned) {
-      unit.level = 0;
-      unit.maxLevel = 0;
-      unit.isMax = false;
-      unit.diff = 0;
-      unit.levelText = '-';
-      unit.statusText = '未解锁';
+      unit.level = 0; unit.maxLevel = 0; unit.isMax = false; unit.diff = 0;
+      unit.levelText = '-'; unit.statusText = '未解锁';
     } else {
       unit.levelText = String(unit.level);
       unit.statusText = unit.isMax ? '满级' : `差${unit.diff}`;
     }
-
     return unit;
   });
 }
@@ -170,17 +148,11 @@ function buildHeroEquipmentGroups(player) {
   const heroCards = sortedHeroNames.map(heroName => {
     const ownedHero = ownedHeroesMap[heroName];
     const heroUnit = normalizeUnit(ownedHero || { name: heroName }, 'hero');
-
     heroUnit.isOwned = !!ownedHero;
     heroUnit.isMissing = !ownedHero;
-
     if (!ownedHero) {
-      heroUnit.level = 0;
-      heroUnit.maxLevel = 0;
-      heroUnit.isMax = false;
-      heroUnit.diff = 0;
-      heroUnit.levelText = '-';
-      heroUnit.statusText = '未解锁';
+      heroUnit.level = 0; heroUnit.maxLevel = 0; heroUnit.isMax = false; heroUnit.diff = 0;
+      heroUnit.levelText = '-'; heroUnit.statusText = '未解锁';
     } else {
       heroUnit.levelText = String(heroUnit.level);
       heroUnit.statusText = heroUnit.isMax ? '满级' : `差${heroUnit.diff}`;
@@ -191,24 +163,17 @@ function buildHeroEquipmentGroups(player) {
       const owned = ownedEquipmentMap[eqName];
       const base = owned || { name: eqName, level: 0, maxLevel: 0, village: 'home' };
       const normalized = normalizeUnit(base, 'equipment');
-
       normalized.ownerHeroName = heroName;
       normalized.isOwned = !!owned;
       normalized.isMissing = !owned;
       normalized.isEquipped = !!equippedSet[heroName + '::' + eqName];
-
       if (!owned) {
-        normalized.level = 0;
-        normalized.maxLevel = 0;
-        normalized.isMax = false;
-        normalized.diff = 0;
-        normalized.levelText = '-';
-        normalized.statusText = '未拥有';
+        normalized.level = 0; normalized.maxLevel = 0; normalized.isMax = false; normalized.diff = 0;
+        normalized.levelText = '-'; normalized.statusText = '未拥有';
       } else {
         normalized.levelText = String(normalized.level);
         normalized.statusText = normalized.isMax ? '满级' : `差${normalized.diff}`;
       }
-
       return normalized;
     });
 
@@ -216,8 +181,7 @@ function buildHeroEquipmentGroups(player) {
     const maxCount = equipmentList.filter(eq => eq.isOwned && eq.isMax).length;
 
     return {
-      ...heroUnit,
-      equipmentList,
+      ...heroUnit, equipmentList,
       equipmentProgressText: `${maxCount}/${ownedCount} 满级`,
       ownedEquipmentCount: ownedCount,
       totalEquipmentCount: catalogNames.length,
@@ -232,113 +196,91 @@ function buildHeroEquipmentGroups(player) {
 
 function buildHomeworldSections(player) {
   if (!player) return { sections: [], summary: {} };
-
   const sections = [];
 
-  // --- 英雄 / 装备 ---
+  // 英雄 / 装备
   const heroCards = buildHeroEquipmentGroups(player);
   if (heroCards.length > 0) {
     const heroLevelTotal = heroCards.reduce((sum, h) => sum + h.level, 0);
     const heroMaxTotal = heroCards.reduce((sum, h) => sum + (h.maxLevel || 0), 0);
     const heroOwnedCount = heroCards.filter(h => h.isOwned).length;
     const heroMaxCount = heroCards.filter(h => h.isOwned && h.isMax).length;
-
     sections.push({
-      key: 'heroes',
-      title: '英雄 / 装备',
+      key: 'heroes', title: '英雄 / 装备',
       desc: `${heroOwnedCount}/${heroCards.length} 已解锁`,
-      heroCards,
-      progressText: `${heroMaxCount}/${heroOwnedCount} 满级`,
-      category: 'heroes',
-      layout: 'heroEquipment'
+      heroCards, progressText: `${heroMaxCount}/${heroOwnedCount} 满级`,
+      category: 'heroes', layout: 'heroEquipment'
     });
   }
 
-  // --- 兵种 ---
+  // 兵种
   const ownedTroops = (player.troops || [])
     .filter(t => (t.village === 'home' || !t.village) && HOME_TROOP_NAMES.includes(t.name));
   const troops = buildCatalogUnits(HOME_TROOP_NAMES, ownedTroops, 'troop');
-  const troopOwned = troops.filter(t => t.isOwned).length;
-  const troopMax = troops.filter(t => t.isOwned && t.isMax).length;
-
   sections.push({
-    key: 'troops',
-    title: '兵种',
-    desc: `${troopOwned}/${troops.length} 已解锁`,
-    items: troops,
-    progressText: `${troopMax}/${troopOwned} 满级`,
+    key: 'troops', title: '兵种',
+    desc: `${troops.filter(t => t.isOwned).length}/${troops.length} 已解锁`,
+    items: troops, progressText: `${troops.filter(t => t.isOwned && t.isMax).length}/${troops.filter(t => t.isOwned).length} 满级`,
     category: 'troops'
   });
 
-  // --- 法术 ---
+  // 法术
   const ownedSpells = (player.spells || [])
     .filter(s => (s.village === 'home' || !s.village) && HOME_SPELL_NAMES.includes(s.name));
   const spells = buildCatalogUnits(HOME_SPELL_NAMES, ownedSpells, 'spell');
-  const spellOwned = spells.filter(s => s.isOwned).length;
-  const spellMax = spells.filter(s => s.isOwned && s.isMax).length;
-
   sections.push({
-    key: 'spells',
-    title: '法术',
-    desc: `${spellOwned}/${spells.length} 已解锁`,
-    items: spells,
-    progressText: `${spellMax}/${spellOwned} 满级`,
+    key: 'spells', title: '法术',
+    desc: `${spells.filter(s => s.isOwned).length}/${spells.length} 已解锁`,
+    items: spells, progressText: `${spells.filter(s => s.isOwned && s.isMax).length}/${spells.filter(s => s.isOwned).length} 满级`,
     category: 'spells'
   });
 
-  // --- 攻城器械 ---
+  // 攻城
   const ownedSieges = (player.troops || [])
     .filter(t => (t.village === 'home' || !t.village) && HOME_SIEGE_NAMES.includes(t.name));
   const sieges = buildCatalogUnits(HOME_SIEGE_NAMES, ownedSieges, 'siege');
-  const siegeOwned = sieges.filter(s => s.isOwned).length;
-  const siegeMax = sieges.filter(s => s.isOwned && s.isMax).length;
-
   sections.push({
-    key: 'sieges',
-    title: '攻城器械',
-    desc: `${siegeOwned}/${sieges.length} 已解锁`,
-    items: sieges,
-    progressText: `${siegeMax}/${siegeOwned} 满级`,
+    key: 'sieges', title: '攻城器械',
+    desc: `${sieges.filter(s => s.isOwned).length}/${sieges.length} 已解锁`,
+    items: sieges, progressText: `${sieges.filter(s => s.isOwned && s.isMax).length}/${sieges.filter(s => s.isOwned).length} 满级`,
     category: 'sieges'
   });
 
-  // --- 宠物 ---
+  // 宠物
   const ownedPets = (player.troops || [])
     .filter(t => (t.village === 'home' || !t.village) && HOME_PET_NAMES.includes(t.name));
   const pets = buildCatalogUnits(HOME_PET_NAMES, ownedPets, 'pet');
-  const petOwned = pets.filter(p => p.isOwned).length;
-  const petMax = pets.filter(p => p.isOwned && p.isMax).length;
-
   sections.push({
-    key: 'pets',
-    title: '宠物',
-    desc: `${petOwned}/${pets.length} 已解锁`,
-    items: pets,
-    progressText: `${petMax}/${petOwned} 满级`,
+    key: 'pets', title: '宠物',
+    desc: `${pets.filter(p => p.isOwned).length}/${pets.length} 已解锁`,
+    items: pets, progressText: `${pets.filter(p => p.isOwned && p.isMax).length}/${pets.filter(p => p.isOwned).length} 满级`,
     category: 'pets'
   });
 
-  // --- 汇总 ---
+  // 汇总
   const heroTotalLevel = heroCards.reduce((sum, h) => sum + h.level, 0);
   const heroMaxLevel = heroCards.reduce((sum, h) => sum + (h.maxLevel || 0), 0);
   const heroOwnedCount = heroCards.filter(h => h.isOwned).length;
-
-  // 装备统计：计算所有英雄的装备总数和已拥有数
-  let totalEquipmentCount = 0;
-  let ownedEquipmentCount = 0;
+  let totalEquipmentCount = 0, ownedEquipmentCount = 0;
   heroCards.forEach(hero => {
     totalEquipmentCount += hero.totalEquipmentCount;
     ownedEquipmentCount += hero.ownedEquipmentCount;
   });
 
-  const summary = {
-    heroLevelText: `${heroTotalLevel}/${heroMaxLevel}`,
-    equipmentText: `${ownedEquipmentCount}/${totalEquipmentCount}`,
-    troopMaxText: `${troopMax}/${troopOwned}`,
-    spellMaxText: `${spellMax}/${spellOwned}`
-  };
+  const troopOwned = troops.filter(t => t.isOwned).length;
+  const troopMax = troops.filter(t => t.isOwned && t.isMax).length;
+  const spellOwned = spells.filter(s => s.isOwned).length;
+  const spellMax = spells.filter(s => s.isOwned && s.isMax).length;
 
-  return { sections, summary };
+  return {
+    sections,
+    summary: {
+      heroLevelText: `${heroTotalLevel}/${heroMaxLevel}`,
+      equipmentText: `${ownedEquipmentCount}/${totalEquipmentCount}`,
+      troopMaxText: `${troopMax}/${troopOwned}`,
+      spellMaxText: `${spellMax}/${spellOwned}`
+    }
+  };
 }
 
 // ========== 页面 ==========
@@ -362,8 +304,9 @@ Page({
     activeCategory: 'heroes'
   },
 
+  iconPreloadToken: 0,
+
   onLoad() {
-    // 监听 manifest 更新事件，自动重建 sections
     if (iconService.onManifestUpdated) {
       this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
         if (this.data.playerProcessed) {
@@ -383,10 +326,8 @@ Page({
 
   async loadData() {
     this.setData({ loading: true, error: '' });
-
     try {
       await iconService.initIconManifest({ backgroundRefresh: true });
-      console.info('[homeworld icon manifest]', iconService.getManifestDebugInfo && iconService.getManifestDebugInfo());
     } catch (err) {
       console.warn('[homeworld] init icon manifest failed:', err);
     }
@@ -420,7 +361,6 @@ Page({
       this.applyPlayer(cached.data);
       return;
     }
-
     wx.cloud.callFunction({
       name: 'accountService',
       data: { action: 'getPlayerFull', playerTag },
@@ -431,20 +371,14 @@ Page({
           this.applyPlayer(result.data);
         } else {
           const expired = cache.getCache(cacheKey);
-          if (expired.hit) {
-            this.applyPlayer(expired.data);
-          } else {
-            this.setData({ error: result.message || '读取失败', loading: false });
-          }
+          if (expired.hit) this.applyPlayer(expired.data);
+          else this.setData({ error: result.message || '读取失败', loading: false });
         }
       },
       fail: () => {
         const expired = cache.getCache(cacheKey);
-        if (expired.hit) {
-          this.applyPlayer(expired.data);
-        } else {
-          this.setData({ error: '网络请求失败', loading: false });
-        }
+        if (expired.hit) this.applyPlayer(expired.data);
+        else this.setData({ error: '网络请求失败', loading: false });
       }
     });
   },
@@ -454,7 +388,6 @@ Page({
       this.setData({ error: '玩家数据为空', loading: false });
       return;
     }
-
     const { sections, summary } = buildHomeworldSections(player);
     const { activeCategory } = this.data;
     const visibleSections = activeCategory === 'all'
@@ -464,32 +397,27 @@ Page({
     this.setData({
       playerProcessed: player,
       townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
-      sections,
-      visibleSections,
-      summary,
-      loading: false,
-      error: ''
+      sections, visibleSections, summary,
+      loading: false, error: ''
     });
 
     this.preloadVisibleIcons(visibleSections);
+
+    // 空闲预加载其他分类
+    const otherCategories = ['troops', 'spells', 'sieges', 'pets'];
+    otherCategories.forEach((cat, i) => {
+      setTimeout(() => this.preloadCategoryIcons(cat), 1200 + i * 1200);
+    });
   },
 
   setCategory(e) {
     const key = e.currentTarget.dataset.key;
-    this.setData({ activeCategory: key });
-    this.updateVisibleSections();
-    this.preloadVisibleIcons(this.data.visibleSections);
-  },
+    const visibleSections = key === 'all'
+      ? this.data.sections
+      : this.data.sections.filter(s => s.category === key);
 
-  updateVisibleSections() {
-    const { activeCategory, sections } = this.data;
-    if (activeCategory === 'all') {
-      this.setData({ visibleSections: sections });
-    } else {
-      this.setData({
-        visibleSections: sections.filter(s => s.category === activeCategory)
-      });
-    }
+    this.setData({ activeCategory: key, visibleSections });
+    this.preloadVisibleIcons(visibleSections);
   },
 
   collectIconUrls(sections) {
@@ -529,6 +457,7 @@ Page({
   },
 
   async preloadVisibleIcons(visibleSections) {
+    const token = ++this.iconPreloadToken;
     try {
       const urls = this.collectIconUrls(visibleSections);
       if (urls.length === 0) return;
@@ -537,10 +466,15 @@ Page({
       const opts = { version: manifestVersion };
 
       await iconCacheService.preloadIcons(urls, opts);
+
+      if (token !== this.iconPreloadToken) return;
+
       const cachedMap = {};
       for (const url of urls) {
         cachedMap[url] = await iconCacheService.getCachedIconUrl(url, opts);
       }
+
+      if (token !== this.iconPreloadToken) return;
 
       const patched = this.replaceIconUrls(this.data.sections, cachedMap);
       const patchedVisible = this.replaceIconUrls(visibleSections, cachedMap);
@@ -550,10 +484,28 @@ Page({
     }
   },
 
+  // 仅预加载分类图标，不更新 visibleSections
+  async preloadCategoryIcons(categoryKey) {
+    try {
+      const sections = this.data.sections.filter(s => s.category === categoryKey);
+      const urls = this.collectIconUrls(sections);
+      if (urls.length === 0) return;
+
+      const manifestVersion = iconService.getManifestVersion ? iconService.getManifestVersion() : '';
+      await iconCacheService.preloadIcons(urls, { version: manifestVersion });
+    } catch (e) {
+      // 静默失败
+    }
+  },
+
+  onIconError(e) {
+    const { unitName, heroName, equipmentName } = e.currentTarget.dataset;
+    console.warn('[homeworld image error]', unitName || heroName || equipmentName);
+  },
+
   openUnitDetail(e) {
     const unit = e.currentTarget.dataset.unit;
     if (!unit) return;
-
     if (unit.isMissing) {
       let content = `状态：未解锁\n等级：-`;
       if (unit.type === 'equipment' && unit.ownerHeroName) {
@@ -562,31 +514,21 @@ Page({
       wx.showModal({ title: unit.nameCn || unit.name, content, showCancel: false });
       return;
     }
-
     let content = `当前等级：${unit.level}\n最高等级：${unit.maxLevel || '-'}\n状态：${unit.isMax ? '满级 ✓' : '差 ' + unit.diff + ' 级'}`;
-
     if (unit.type === 'equipment') {
-      if (unit.ownerHeroName) {
-        content += `\n所属英雄：${translateItemName(unit.ownerHeroName)}`;
-      }
+      if (unit.ownerHeroName) content += `\n所属英雄：${translateItemName(unit.ownerHeroName)}`;
       content += `\n装备状态：${unit.isEquipped ? '已装备' : '未装备'}`;
     }
-
     wx.showModal({ title: unit.nameCn || unit.name, content, showCancel: false });
   },
 
-  onRetry() {
-    this.loadData();
-  },
+  onRetry() { this.loadData(); },
 
   async onPullDownRefresh() {
     try {
       await iconService.forceRefreshManifest();
-      if (this.data.playerProcessed) {
-        this.applyPlayer(this.data.playerProcessed);
-      } else {
-        await this.loadData();
-      }
+      if (this.data.playerProcessed) this.applyPlayer(this.data.playerProcessed);
+      else await this.loadData();
     } catch (e) {
       console.warn('[homeworld] force refresh manifest failed:', e);
     } finally {
@@ -595,9 +537,6 @@ Page({
   },
 
   onShareAppMessage() {
-    return {
-      title: 'COC万能助手 - 主世界信息',
-      path: '/pages/homeworld/index/index'
-    };
+    return { title: 'COC万能助手 - 主世界信息', path: '/pages/homeworld/index/index' };
   }
 });
