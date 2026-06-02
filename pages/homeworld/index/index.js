@@ -363,14 +363,30 @@ Page({
   },
 
   onLoad() {
+    // 监听 manifest 更新事件，自动重建 sections
+    if (iconService.onManifestUpdated) {
+      this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
+        if (this.data.playerProcessed) {
+          this.applyPlayer(this.data.playerProcessed);
+        }
+      });
+    }
     this.loadData();
+  },
+
+  onUnload() {
+    if (this.offIconManifestUpdated) {
+      this.offIconManifestUpdated();
+      this.offIconManifestUpdated = null;
+    }
   },
 
   async loadData() {
     this.setData({ loading: true, error: '' });
 
     try {
-      await iconService.initIconManifest();
+      await iconService.initIconManifest({ backgroundRefresh: true });
+      console.info('[homeworld icon manifest]', iconService.getManifestDebugInfo && iconService.getManifestDebugInfo());
     } catch (err) {
       console.warn('[homeworld] init icon manifest failed:', err);
     }
@@ -561,6 +577,21 @@ Page({
 
   onRetry() {
     this.loadData();
+  },
+
+  async onPullDownRefresh() {
+    try {
+      await iconService.forceRefreshManifest();
+      if (this.data.playerProcessed) {
+        this.applyPlayer(this.data.playerProcessed);
+      } else {
+        await this.loadData();
+      }
+    } catch (e) {
+      console.warn('[homeworld] force refresh manifest failed:', e);
+    } finally {
+      wx.stopPullDownRefresh();
+    }
   },
 
   onShareAppMessage() {

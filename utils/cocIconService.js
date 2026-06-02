@@ -1,7 +1,7 @@
 /**
  * COC 图标服务
  * 统一管理单位图标，支持远程 manifest 和本地 fallback
- * 支持 wx storage 缓存 + 版本号校验 + 后台自动刷新
+ * 支持 wx storage 缓存 + 版本号校验 + 后台自动刷新 + 事件通知
  */
 
 const fallbackManifest = require('./cocIconManifestFallback');
@@ -12,10 +12,28 @@ const MANIFEST_VERSION_KEY = 'coc_icon_manifest_version';
 
 let manifest = null;
 let initialized = false;
+let manifestSource = ''; // 'remote' | 'storage' | 'fallback'
 
-/**
- * 从云端拉取 manifest
- */
+// ========== 事件机制 ==========
+const listeners = [];
+
+function onManifestUpdated(fn) {
+  if (typeof fn !== 'function') return function noop() {};
+  listeners.push(fn);
+  return function off() {
+    const idx = listeners.indexOf(fn);
+    if (idx >= 0) listeners.splice(idx, 1);
+  };
+}
+
+function notifyManifestUpdated(oldVersion, newVersion) {
+  listeners.slice().forEach(fn => {
+    try { fn({ oldVersion, newVersion, manifest }); } catch (e) {}
+  });
+}
+
+// ========== 核心函数 ==========
+
 function fetchRemoteManifest() {
   return new Promise((resolve, reject) => {
     wx.cloud.callFunction({
@@ -34,11 +52,27 @@ function fetchRemoteManifest() {
   });
 }
 
-/**
- * 后台静默刷新 manifest
- * - 不阻塞当前页面
- * - 仅在云端 version 不同时更新本地缓存
- */
+function applyRemoteManifest(remoteManifest) {
+  const oldVersion = (manifest && manifest.version) || '';
+  const newVersion = remoteManifest.version || '';
+
+  manifest = remoteManifest;
+  initialized = true;
+  manifestSource = 'remote';
+
+  try {
+    wx.setStorageSync(MANIFEST_CACHE_KEY, remoteManifest);
+    wx.setStorageSync(MANIFEST_VERSION_KEY, newVersion);
+  } catch (e) {}
+
+  iconCacheService.syncIconCacheVersion(newVersion);
+
+  if (newVersion && newVersion !== oldVersion) {
+    console.info('[icon manifest] updated:', oldVersion, '->', newVersion);
+    notifyManifestUpdated(oldVersion, newVersion);
+  }
+}
+
 async function refreshManifestInBackground() {
   try {
     const remoteManifest = await fetchRemoteManifest();
@@ -46,35 +80,25 @@ async function refreshManifestInBackground() {
     const currentVersion = (manifest && manifest.version) || '';
 
     if (remoteVersion && remoteVersion !== currentVersion) {
-      manifest = remoteManifest;
-      initialized = true;
-
-      try {
-        wx.setStorageSync(MANIFEST_CACHE_KEY, remoteManifest);
-        wx.setStorageSync(MANIFEST_VERSION_KEY, remoteVersion);
-      } catch (e) {}
-
-      iconCacheService.syncIconCacheVersion(remoteVersion);
-
-      console.info('[icon manifest] updated:', currentVersion, '->', remoteVersion);
-
-      // 通知 app 全局版本变更
-      if (typeof getApp === 'function') {
-        const app = getApp();
-        app.globalData = app.globalData || {};
-        app.globalData.iconManifestVersion = remoteVersion;
-      }
+      applyRemoteManifest(remoteManifest);
     }
   } catch (err) {
     console.warn('[icon manifest] background refresh failed:', err);
   }
 }
 
+function useFallback() {
+  manifest = fallbackManifest;
+  initialized = true;
+  manifestSource = 'fallback';
+  // fallback 不写入 storage，避免污染后续云端拉取
+}
+
 /**
  * 初始化图标 manifest
  * @param {Object} options
- * @param {boolean} options.forceRefresh - 强制从云端拉取，忽略本地缓存
- * @param {boolean} options.backgroundRefresh - 是否后台检查云端更新（默认 true）
+ * @param {boolean} options.forceRefresh - 强制从云端拉取
+ * @param {boolean} options.backgroundRefresh - 后台检查云端更新（默认 true）
  */
 function initIconManifest(options = {}) {
   const forceRefresh = !!options.forceRefresh;
@@ -84,19 +108,14 @@ function initIconManifest(options = {}) {
   if (forceRefresh) {
     manifest = null;
     initialized = false;
+    manifestSource = '';
     try {
       wx.removeStorageSync(MANIFEST_CACHE_KEY);
       wx.removeStorageSync(MANIFEST_VERSION_KEY);
     } catch (e) {}
 
     return fetchRemoteManifest().then(remoteManifest => {
-      manifest = remoteManifest;
-      initialized = true;
-      iconCacheService.syncIconCacheVersion(manifest.version);
-      try {
-        wx.setStorageSync(MANIFEST_CACHE_KEY, manifest);
-        wx.setStorageSync(MANIFEST_VERSION_KEY, manifest.version || '');
-      } catch (e) {}
+      applyRemoteManifest(remoteManifest);
       return manifest;
     }).catch(() => {
       useFallback();
@@ -104,23 +123,35 @@ function initIconManifest(options = {}) {
     });
   }
 
-  // 非 forceRefresh：先用缓存快速首屏
-  if (initialized) return Promise.resolve(manifest);
+  // 如果当前用的是 fallback，必须重新尝试拉云端
+  if (initialized && manifestSource === 'fallback') {
+    return fetchRemoteManifest().then(remoteManifest => {
+      applyRemoteManifest(remoteManifest);
+      return manifest;
+    }).catch(() => manifest);
+  }
 
+  // 已初始化且非 fallback：先用缓存，后台刷新
+  if (initialized) {
+    if (backgroundRefresh) {
+      refreshManifestInBackground();
+    }
+    return Promise.resolve(manifest);
+  }
+
+  // 首次初始化
   return new Promise((resolve) => {
     // 1. 尝试从 wx storage 读取缓存
-    let hasCache = false;
     try {
       const cachedVersion = wx.getStorageSync(MANIFEST_VERSION_KEY);
       const cachedManifest = wx.getStorageSync(MANIFEST_CACHE_KEY);
       if (cachedManifest && cachedVersion === cachedManifest.version) {
         manifest = cachedManifest;
         initialized = true;
+        manifestSource = 'storage';
         iconCacheService.syncIconCacheVersion(manifest.version);
         resolve(manifest);
-        hasCache = true;
 
-        // 后台检查云端是否有新版本
         if (backgroundRefresh) {
           refreshManifestInBackground();
         }
@@ -130,13 +161,7 @@ function initIconManifest(options = {}) {
 
     // 2. 无缓存，从云端获取
     fetchRemoteManifest().then(remoteManifest => {
-      manifest = remoteManifest;
-      initialized = true;
-      iconCacheService.syncIconCacheVersion(manifest.version);
-      try {
-        wx.setStorageSync(MANIFEST_CACHE_KEY, manifest);
-        wx.setStorageSync(MANIFEST_VERSION_KEY, manifest.version || '');
-      } catch (e) {}
+      applyRemoteManifest(remoteManifest);
       resolve(manifest);
     }).catch(() => {
       useFallback();
@@ -145,21 +170,10 @@ function initIconManifest(options = {}) {
   });
 }
 
-function useFallback() {
-  manifest = fallbackManifest;
-  initialized = true;
-  iconCacheService.syncIconCacheVersion(manifest.version);
-  // fallback 不写入 storage，避免污染后续云端拉取
-}
-
-/**
- * 清除图标 manifest 缓存
- * @param {Object} options
- * @param {boolean} options.clearIcons - 是否同时清理图片缓存
- */
 function clearManifestCache(options = {}) {
   manifest = null;
   initialized = false;
+  manifestSource = '';
   try {
     wx.removeStorageSync(MANIFEST_CACHE_KEY);
     wx.removeStorageSync(MANIFEST_VERSION_KEY);
@@ -170,24 +184,27 @@ function clearManifestCache(options = {}) {
   }
 }
 
-/**
- * 强制刷新 manifest + 清理图片缓存（开发调试用）
- */
 async function forceRefreshManifest() {
   clearManifestCache({ clearIcons: true });
   return await initIconManifest({ forceRefresh: true });
 }
 
-/**
- * 获取当前 manifest 版本号
- */
 function getManifestVersion() {
   return (manifest && manifest.version) || '';
 }
 
-/**
- * 拼接 URL，避免双斜杠
- */
+function getManifestDebugInfo() {
+  return {
+    initialized,
+    source: manifestSource,
+    version: (manifest && manifest.version) || '',
+    baseUrl: (manifest && manifest.baseUrl) || '',
+    types: manifest ? Object.keys(manifest).filter(k => typeof manifest[k] === 'object') : []
+  };
+}
+
+// ========== URL / 类型 ==========
+
 function joinUrl(baseUrl, path) {
   if (!path) return '';
   if (path.indexOf('http') === 0 || path.indexOf('/') === 0) return path;
@@ -195,53 +212,33 @@ function joinUrl(baseUrl, path) {
   return baseUrl.replace(/\/$/, '') + '/' + path.replace(/^\//, '');
 }
 
-/**
- * 标准化类型名
- */
 function normalizeType(type) {
   const typeMap = {
-    hero: 'heroes',
-    heroes: 'heroes',
-    troop: 'troops',
-    troops: 'troops',
-    spell: 'spells',
-    spells: 'spells',
+    hero: 'heroes', heroes: 'heroes',
+    troop: 'troops', troops: 'troops',
+    spell: 'spells', spells: 'spells',
     equipment: 'equipment',
-    siege: 'sieges',
-    sieges: 'sieges',
-    pet: 'pets',
-    pets: 'pets',
-    townhall: 'townhalls',
-    townhalls: 'townhalls',
-    th: 'townhalls'
+    siege: 'sieges', sieges: 'sieges',
+    pet: 'pets', pets: 'pets',
+    townhall: 'townhalls', townhalls: 'townhalls', th: 'townhalls'
   };
   return typeMap[type] || type;
 }
 
-/**
- * 获取 fallback 图标
- */
 function getFallbackIcon(type) {
   const m = manifest || fallbackManifest;
   const fallback = m.fallback || {};
   const normalizedType = normalizeType(type);
-
   if (normalizedType === 'heroes') {
     return joinUrl(m.baseUrl || '', fallback.hero || fallback.unit || '');
   }
-
   return joinUrl(m.baseUrl || '', fallback.unit || '');
 }
 
-/**
- * 获取单位图标 URL
- * @param {string} type - 类型：heroes/troops/spells/equipment/sieges/pets/townhalls
- * @param {string} name - 单位英文名
- * @returns {string} 图标 URL，找不到返回空字符串
- */
 function getUnitIcon(type, name) {
   if (!manifest) {
     manifest = fallbackManifest;
+    manifestSource = manifestSource || 'fallback';
   }
 
   const normalizedType = normalizeType(type);
@@ -255,9 +252,6 @@ function getUnitIcon(type, name) {
   return joinUrl(manifest.baseUrl || '', relativePath);
 }
 
-/**
- * 根据类型获取图标
- */
 function getIconByType(type, name) {
   return getUnitIcon(normalizeType(type), name);
 }
@@ -269,19 +263,12 @@ function getEquipmentIcon(name) { return getUnitIcon('equipment', name); }
 function getSiegeIcon(name) { return getUnitIcon('sieges', name); }
 function getPetIcon(name) { return getUnitIcon('pets', name); }
 
-/**
- * 获取大本营图标
- * @param {number|string} level - 大本营等级 1-18
- */
 function getTownHallIcon(level) {
   const key = String(level || '').trim();
   if (!key) return '';
   return getUnitIcon('townhalls', key);
 }
 
-/**
- * 异步获取带本地缓存的图标 URL
- */
 async function getCachedIconByType(type, name) {
   const remoteUrl = getIconByType(type, name);
   if (!remoteUrl) return '';
@@ -295,6 +282,8 @@ module.exports = {
   clearManifestCache,
   forceRefreshManifest,
   getManifestVersion,
+  getManifestDebugInfo,
+  onManifestUpdated,
   getUnitIcon,
   getHeroIcon,
   getTroopIcon,
