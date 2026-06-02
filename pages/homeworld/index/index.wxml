@@ -13,35 +13,34 @@
 
   <!-- 内容 -->
   <block wx:elif="{{playerProcessed}}">
-    <!-- 顶部 Hero 卡 -->
-    <view class="hero-card">
-      <view class="hero-top-row">
-        <view class="th-badge">
-          <image class="th-badge-icon" wx:if="{{townHallIconUrl}}" src="{{townHallIconUrl}}" mode="aspectFit" />
-          <text class="th-badge-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
+    <!-- 顶部资料卡 -->
+    <view class="hw-profile-card" wx:if="{{topProfile}}">
+      <view class="hw-profile-top">
+        <view class="hw-profile-left">
+          <view class="hw-profile-name-row">
+            <view class="hw-exp-badge">
+              <image class="hw-exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit" />
+              <text class="hw-exp-text">{{topProfile.expLevel}}</text>
+            </view>
+            <text class="hw-profile-name">{{topProfile.name}}</text>
+          </view>
+          <text class="hw-profile-tag">{{topProfile.tag}}</text>
+          <view class="hw-townhall-wrap">
+            <image wx:if="{{topProfile.townHallIconUrl}}" class="hw-townhall-icon" src="{{topProfile.townHallIconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
+            <text wx:else class="hw-townhall-fallback">TH{{topProfile.townHallLevel}}</text>
+          </view>
         </view>
-        <view class="hero-info">
-          <text class="hero-name">{{playerProcessed.name}}</text>
-          <text class="hero-tag">{{playerProcessed.tag}}</text>
-        </view>
-      </view>
-
-      <view class="hero-stat-grid">
-        <view class="hero-stat">
-          <text class="hero-stat-value">{{summary.heroLevelText}}</text>
-          <text class="hero-stat-label">英雄</text>
-        </view>
-        <view class="hero-stat">
-          <text class="hero-stat-value">{{summary.equipmentText}}</text>
-          <text class="hero-stat-label">装备</text>
-        </view>
-        <view class="hero-stat">
-          <text class="hero-stat-value">{{summary.troopMaxText}}</text>
-          <text class="hero-stat-label">兵种</text>
-        </view>
-        <view class="hero-stat">
-          <text class="hero-stat-value">{{summary.spellMaxText}}</text>
-          <text class="hero-stat-label">法术</text>
+        <view class="hw-profile-right">
+          <view class="hw-league-row {{item.iconUrl ? 'has-icon' : ''}}" wx:for="{{topProfile.rightStats}}" wx:key="key">
+            <view class="hw-league-row-main">
+              <view class="hw-league-label-wrap">
+                <image wx:if="{{item.iconUrl}}" class="hw-league-small-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
+                <text class="hw-league-label">{{item.label}}</text>
+              </view>
+              <text class="hw-league-value">{{item.value}}</text>
+            </view>
+            <text class="hw-league-sub">{{item.sub}}</text>
+          </view>
         </view>
       </view>
     </view>

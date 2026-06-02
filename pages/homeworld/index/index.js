@@ -2,6 +2,7 @@ const cache = require('../../../utils/cache');
 const { translateItemName, formatNumber } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 const iconCacheService = require('../../../utils/iconCacheService');
+const leagueStats = require('../../../utils/cocLeagueStats');
 
 // ========== 完整目录 ==========
 
@@ -290,6 +291,7 @@ Page({
     loading: true,
     error: '',
     playerProcessed: null,
+    topProfile: null,
     sections: [],
     visibleSections: [],
     summary: {},
@@ -402,12 +404,77 @@ Page({
     });
 
     this.preloadVisibleIcons(visibleSections);
+    this.loadLeagueHistoryAndBuildTopProfile(player);
 
     // 空闲预加载其他分类
     const otherCategories = ['troops', 'spells', 'sieges', 'pets'];
     otherCategories.forEach((cat, i) => {
       setTimeout(() => this.preloadCategoryIcons(cat), 1200 + i * 1200);
     });
+  },
+
+  async loadLeagueHistoryAndBuildTopProfile(player) {
+    const playerTag = player.tag || '';
+    let leagueHistory = { items: [] };
+
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'cocApiService',
+        data: { action: 'getPlayerLeagueHistory', playerTag }
+      });
+      const result = res.result || {};
+      if (result.ok && result.data) {
+        leagueHistory = result.data;
+      }
+    } catch (err) {
+      console.warn('[homeworld] load league history failed:', err);
+    }
+
+    const topSummary = leagueStats.buildTopLeagueSummary(player, leagueHistory);
+
+    const townHallLevel = player.townHallLevel || 0;
+    const townHallIconUrl = iconService.getTownHallIcon
+      ? iconService.getTownHallIcon(townHallLevel) : '';
+
+    const leagueTierIconUrl =
+      player.leagueTier &&
+      player.leagueTier.iconUrls &&
+      (player.leagueTier.iconUrls.tiny || player.leagueTier.iconUrls.small || player.leagueTier.iconUrls.large) || '';
+
+    const topProfile = {
+      name: player.name || '未知玩家',
+      tag: player.tag || '',
+      expLevel: player.expLevel || 0,
+      townHallLevel,
+      townHallIconUrl,
+      leagueTierName: topSummary.tierName || '',
+      leagueTierIconUrl,
+      rightStats: [
+        {
+          key: 'current',
+          label: '当前赛季',
+          value: topSummary.currentSeasonText,
+          sub: topSummary.tierName || '当前段位',
+          iconUrl: leagueTierIconUrl
+        },
+        {
+          key: 'newBest',
+          label: '新赛季最佳',
+          value: topSummary.bestNewSeasonText,
+          sub: topSummary.bestNewLeagueTierId ? `段位ID ${topSummary.bestNewLeagueTierId}` : '新排位历史',
+          iconUrl: ''
+        },
+        {
+          key: 'oldBest',
+          label: '旧赛季最佳',
+          value: topSummary.oldBestText,
+          sub: topSummary.oldBestRank ? `排名 ${topSummary.oldBestRank}` : '旧杯数历史',
+          iconUrl: ''
+        }
+      ]
+    };
+
+    this.setData({ topProfile });
   },
 
   setCategory(e) {
