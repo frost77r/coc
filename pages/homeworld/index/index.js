@@ -330,6 +330,12 @@ Page({
       this.preloadTimers.forEach(t => clearTimeout(t));
       this.preloadTimers = null;
     }
+    // 清空页面级缓存
+    this.leagueHistoryCache = {};
+    // 终止未完成的图标预加载
+    this.iconPreloadToken++;
+    // 清理过期图标缓存
+    iconCacheService.forceCleanup();
   },
 
   // ========== 图标 manifest 后台初始化 ==========
@@ -529,23 +535,21 @@ Page({
           iconUrl: leagueTierIconUrl,
           title: '当前段位',
           primary: translateLeagueTierName(topSummary.tierName || (player.leagueTier && player.leagueTier.name)) || '暂无',
-          value: formatNumber(player.trophies || 0)
+          value: topSummary.currentSeasonText || formatNumber(player.trophies || 0)
         },
         {
           key: 'newBest',
           iconUrl: leagueTierIconUrl,
           title: '历史最佳',
           value: topSummary.bestNewSeasonText || '暂无',
-          primary: topSummary.bestNewPlacement
-      ? `第 ${formatNumber(topSummary.bestNewPlacement)} 名`
-      : '',
-    value: topSummary.bestNewSeasonText || '暂无'
+          primary: topSummary.bestNewPlacement ? `第 ${formatNumber(topSummary.bestNewPlacement)} 名` : ''
         },
         {
           key: 'oldBest',
           iconUrl: oldLeagueIconUrl,
-          title: '历史最佳',
-          value: formatNumber(player.bestTrophies || 0)
+          title: '旧赛季最佳',
+          primary: topSummary.oldBestRank ? `第 ${formatNumber(topSummary.oldBestRank)} 名` : '',
+          value: topSummary.oldBestText || formatNumber(player.bestTrophies || 0)
         }
       ]
     };
@@ -691,14 +695,16 @@ Page({
     try {
       await iconService.forceRefreshManifest();
 
+      // 清理过期图标缓存
+      iconCacheService.forceCleanup();
+
       const player = this.data.playerProcessed;
       if (player && player.tag) {
-        // 清除 leagueHistory 缓存，强制重新请求
-        if (this.leagueHistoryCache) {
-          delete this.leagueHistoryCache[player.tag];
-        }
+        // 清除当前账号的 leagueHistory 缓存
+        this.leagueHistoryCache = {};
         await this.loadPlayerFull(player.tag, { forceRefresh: true });
       } else {
+        this.leagueHistoryCache = {};
         await this.loadData({ keepOld: true, forceRefresh: true });
       }
     } catch (e) {
