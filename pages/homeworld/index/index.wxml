@@ -76,13 +76,21 @@
       wx:for="{{visibleSections}}"
       wx:key="key"
     >
-      <view class="section-head">
+      <view class="section-head" bindtap="toggleSectionCollapse" data-key="{{item.key}}">
         <view>
           <text class="section-title">{{item.title}}</text>
           <text class="section-desc">{{item.desc}}</text>
         </view>
-        <text class="section-progress">{{item.progressText}}</text>
+        <view class="section-head-right">
+          <text class="section-progress">{{item.progressText}}</text>
+          <view wx:if="{{activeCategory === 'all'}}" class="collapse-btn">
+            <text class="collapse-btn-text">{{collapsedSections[item.key] ? '展开' : '收起'}}</text>
+          </view>
+        </view>
       </view>
+
+      <!-- 折叠条件：全部标签下且已收起则不渲染内容 -->
+      <view wx:if="{{!(activeCategory === 'all' && collapsedSections[item.key])}}">
 
       <!-- 英雄装备合并布局 -->
       <block wx:if="{{item.layout === 'heroEquipment'}}">
@@ -156,6 +164,8 @@
           </view>
         </view>
       </block>
+
+      </view><!-- 折叠条件结束 -->
     </view>
   </block>
 </view>

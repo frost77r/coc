@@ -4,6 +4,12 @@ const iconService = require('../../../utils/cocIconService');
 const iconCacheService = require('../../../utils/iconCacheService');
 const leagueStats = require('../../../utils/cocLeagueStats');
 
+// ========== 云函数封装 ==========
+
+function callCloud(name, data) {
+  return wx.cloud.callFunction({ name, data });
+}
+
 // ========== 完整目录 ==========
 
 const HOME_HERO_NAMES = [
@@ -199,7 +205,6 @@ function buildHomeworldSections(player) {
   if (!player) return { sections: [], summary: {} };
   const sections = [];
 
-  // 英雄 / 装备
   const heroCards = buildHeroEquipmentGroups(player);
   if (heroCards.length > 0) {
     const heroLevelTotal = heroCards.reduce((sum, h) => sum + h.level, 0);
@@ -214,7 +219,6 @@ function buildHomeworldSections(player) {
     });
   }
 
-  // 兵种
   const ownedTroops = (player.troops || [])
     .filter(t => (t.village === 'home' || !t.village) && HOME_TROOP_NAMES.includes(t.name));
   const troops = buildCatalogUnits(HOME_TROOP_NAMES, ownedTroops, 'troop');
@@ -225,7 +229,6 @@ function buildHomeworldSections(player) {
     category: 'troops'
   });
 
-  // 法术
   const ownedSpells = (player.spells || [])
     .filter(s => (s.village === 'home' || !s.village) && HOME_SPELL_NAMES.includes(s.name));
   const spells = buildCatalogUnits(HOME_SPELL_NAMES, ownedSpells, 'spell');
@@ -236,7 +239,6 @@ function buildHomeworldSections(player) {
     category: 'spells'
   });
 
-  // 攻城
   const ownedSieges = (player.troops || [])
     .filter(t => (t.village === 'home' || !t.village) && HOME_SIEGE_NAMES.includes(t.name));
   const sieges = buildCatalogUnits(HOME_SIEGE_NAMES, ownedSieges, 'siege');
@@ -247,7 +249,6 @@ function buildHomeworldSections(player) {
     category: 'sieges'
   });
 
-  // 宠物
   const ownedPets = (player.troops || [])
     .filter(t => (t.village === 'home' || !t.village) && HOME_PET_NAMES.includes(t.name));
   const pets = buildCatalogUnits(HOME_PET_NAMES, ownedPets, 'pet');
@@ -258,7 +259,6 @@ function buildHomeworldSections(player) {
     category: 'pets'
   });
 
-  // 汇总
   const heroTotalLevel = heroCards.reduce((sum, h) => sum + h.level, 0);
   const heroMaxLevel = heroCards.reduce((sum, h) => sum + (h.maxLevel || 0), 0);
   const heroOwnedCount = heroCards.filter(h => h.isOwned).length;
@@ -295,6 +295,7 @@ Page({
     sections: [],
     visibleSections: [],
     summary: {},
+    collapsedSections: {},
     categories: [
       { key: 'all', name: '全部' },
       { key: 'heroes', name: '英雄' },
@@ -303,17 +304,18 @@ Page({
       { key: 'sieges', name: '攻城' },
       { key: 'pets', name: '宠物' }
     ],
-    activeCategory: 'heroes'
+    activeCategory: 'all'
   },
 
   iconPreloadToken: 0,
+  iconManifestPromise: null,
+  preloadTimers: [],
+  leagueHistoryCache: {},
 
   onLoad() {
     if (iconService.onManifestUpdated) {
       this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
-        if (this.data.playerProcessed) {
-          this.applyPlayer(this.data.playerProcessed);
-        }
+        this.refreshIconsOnly();
       });
     }
     this.loadData();
@@ -324,114 +326,177 @@ Page({
       this.offIconManifestUpdated();
       this.offIconManifestUpdated = null;
     }
+    if (this.preloadTimers) {
+      this.preloadTimers.forEach(t => clearTimeout(t));
+      this.preloadTimers = null;
+    }
   },
 
-  async loadData() {
-    this.setData({ loading: true, error: '' });
-    try {
-      await iconService.initIconManifest({ backgroundRefresh: true });
-    } catch (err) {
+  // ========== 图标 manifest 后台初始化 ==========
+
+  ensureIconManifestInBackground() {
+    if (this.iconManifestPromise) return this.iconManifestPromise;
+
+    this.iconManifestPromise = iconService.initIconManifest({
+      backgroundRefresh: true
+    }).catch(err => {
       console.warn('[homeworld] init icon manifest failed:', err);
+    }).finally(() => {
+      this.iconManifestPromise = null;
+    });
+
+    return this.iconManifestPromise;
+  },
+
+  // ========== 数据加载 ==========
+
+  async loadData(options = {}) {
+    const keepOld = options.keepOld === true;
+
+    if (!keepOld && !this.data.playerProcessed) {
+      this.setData({ loading: true, error: '' });
+    } else {
+      this.setData({ error: '' });
     }
 
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
-      success: (res) => {
-        const result = res.result || {};
-        if (!result.ok || !result.players || result.players.length === 0) {
-          this.setData({ error: '请先绑定玩家账号', loading: false });
-          return;
-        }
-        const defaultTag = result.defaultPlayerTag || result.players[0].playerTag;
-        if (!defaultTag) {
-          this.setData({ error: '请先绑定玩家账号', loading: false });
-          return;
-        }
-        this.loadPlayerFull(defaultTag);
-      },
-      fail: () => {
-        this.setData({ error: '网络请求失败', loading: false });
+    this.ensureIconManifestInBackground();
+
+    try {
+      const res = await callCloud('accountService', { action: 'listPlayers' });
+      const result = res.result || {};
+      if (!result.ok || !result.players || result.players.length === 0) {
+        this.setData({ error: '请先绑定玩家账号', loading: false });
+        return;
       }
-    });
+      const defaultTag = result.defaultPlayerTag || result.players[0].playerTag;
+      if (!defaultTag) {
+        this.setData({ error: '请先绑定玩家账号', loading: false });
+        return;
+      }
+      await this.loadPlayerFull(defaultTag, options);
+    } catch (err) {
+      console.warn('[homeworld] loadData failed:', err);
+      this.setData({ error: '网络请求失败', loading: false });
+    }
   },
 
-  loadPlayerFull(playerTag) {
+  async loadPlayerFull(playerTag, options = {}) {
     const cacheKey = cache.makePlayerFullKey(playerTag);
     const cached = cache.getCache(cacheKey);
-    if (cached.hit && !cached.expired) {
-      this.applyPlayer(cached.data);
+
+    if (!options.forceRefresh && cached.hit && !cached.expired) {
+      await this.applyPlayer(cached.data);
       return;
     }
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'getPlayerFull', playerTag },
-      success: (res) => {
-        const result = res.result || {};
-        if (result.ok && result.data) {
-          cache.setCache(cacheKey, result.data);
-          this.applyPlayer(result.data);
-        } else {
-          const expired = cache.getCache(cacheKey);
-          if (expired.hit) this.applyPlayer(expired.data);
-          else this.setData({ error: result.message || '读取失败', loading: false });
-        }
-      },
-      fail: () => {
-        const expired = cache.getCache(cacheKey);
-        if (expired.hit) this.applyPlayer(expired.data);
-        else this.setData({ error: '网络请求失败', loading: false });
+
+    try {
+      const res = await callCloud('accountService', {
+        action: 'getPlayerFull', playerTag
+      });
+      const result = res.result || {};
+      if (result.ok && result.data) {
+        cache.setCache(cacheKey, result.data);
+        await this.applyPlayer(result.data);
+        return;
       }
-    });
+      const expired = cache.getCache(cacheKey);
+      if (expired.hit) {
+        await this.applyPlayer(expired.data);
+        return;
+      }
+      this.setData({ error: result.message || '读取失败', loading: false });
+    } catch (err) {
+      console.warn('[homeworld] loadPlayerFull failed:', err);
+      const expired = cache.getCache(cacheKey);
+      if (expired.hit) {
+        await this.applyPlayer(expired.data);
+        return;
+      }
+      this.setData({ error: '网络请求失败', loading: false });
+    }
   },
 
-  applyPlayer(player) {
+  // ========== 核心：applyPlayer ==========
+
+  async applyPlayer(player) {
     if (!player) {
       this.setData({ error: '玩家数据为空', loading: false });
       return;
     }
+
     const { sections, summary } = buildHomeworldSections(player);
-    const { activeCategory } = this.data;
-    const visibleSections = activeCategory === 'all'
-      ? sections
-      : sections.filter(s => s.category === activeCategory);
+    const activeCategory = this.data.activeCategory || 'all';
+    const visibleSections = this.getVisibleSections(sections, activeCategory);
+
+    let leagueHistory = { items: [] };
+    try {
+      leagueHistory = await this.fetchLeagueHistory(player.tag || '');
+    } catch (err) {
+      console.warn('[homeworld] league history ignored:', err);
+    }
+
+    const topProfile = this.buildTopProfile(player, leagueHistory);
 
     this.setData({
       playerProcessed: player,
-      townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
-      sections, visibleSections, summary,
+      sections, visibleSections, summary, topProfile,
       loading: false, error: ''
     });
 
     this.preloadVisibleIcons(visibleSections);
-    this.loadLeagueHistoryAndBuildTopProfile(player);
-
-    // 空闲预加载其他分类
-    const otherCategories = ['troops', 'spells', 'sieges', 'pets'];
-    otherCategories.forEach((cat, i) => {
-      setTimeout(() => this.preloadCategoryIcons(cat), 1200 + i * 1200);
-    });
+    this.schedulePreloadOtherCategoryIcons();
   },
 
-  async loadLeagueHistoryAndBuildTopProfile(player) {
-    const playerTag = player.tag || '';
-    let leagueHistory = { items: [] };
+  // ========== leagueHistory 缓存 ==========
+
+  async fetchLeagueHistory(playerTag) {
+    if (!playerTag) return { items: [] };
+
+    if (this.leagueHistoryCache && this.leagueHistoryCache[playerTag]) {
+      return this.leagueHistoryCache[playerTag];
+    }
 
     try {
-      const res = await wx.cloud.callFunction({
-        name: 'cocApiService',
-        data: { action: 'getPlayerLeagueHistory', playerTag }
+      const res = await callCloud('cocApiService', {
+        action: 'getPlayerLeagueHistory', playerTag
       });
       const result = res.result || {};
       if (result.ok && result.data) {
-        leagueHistory = result.data;
+        this.leagueHistoryCache = this.leagueHistoryCache || {};
+        this.leagueHistoryCache[playerTag] = result.data;
+        return result.data;
       }
     } catch (err) {
-      console.warn('[homeworld] load league history failed:', err);
+      console.warn('[homeworld] fetch league history failed:', err);
     }
 
-    const topSummary = leagueStats.buildTopLeagueSummary(player, leagueHistory);
+    return { items: [] };
+  },
 
+  // ========== 仅刷新图标（manifest 更新后） ==========
+
+  refreshIconsOnly() {
+    const player = this.data.playerProcessed;
+    const old = this.data.topProfile;
+    if (!player || !old) return;
+
+    const iconProfile = this.buildTopProfile(player, { items: [] });
+
+    const nextRows = (old.rightLeagueRows || []).map(row => {
+      const iconRow = (iconProfile.rightLeagueRows || []).find(r => r.key === row.key);
+      return iconRow ? { ...row, iconUrl: iconRow.iconUrl } : row;
+    });
+
+    this.setData({
+      topProfile: { ...old, townHallIconUrl: iconProfile.townHallIconUrl, rightLeagueRows: nextRows }
+    });
+
+    this.preloadVisibleIcons(this.data.visibleSections);
+  },
+
+  // ========== 顶部资料卡 ==========
+
+  buildTopProfile(player, leagueHistory) {
     const townHallLevel = player.townHallLevel || 0;
     const townHallIconUrl = iconService.getTownHallIcon
       ? iconService.getTownHallIcon(townHallLevel) : '';
@@ -449,7 +514,9 @@ Page({
     const roleText = formatRole(player.role);
     const validRoleText = roleText && roleText !== '未知' ? roleText : '';
 
-    const topProfile = {
+    const topSummary = leagueStats.buildTopLeagueSummary(player, leagueHistory || { items: [] });
+
+    return {
       name: player.name || '未知玩家',
       tag: player.tag || '',
       expLevel: player.expLevel || 0,
@@ -461,39 +528,52 @@ Page({
           key: 'current',
           iconUrl: leagueTierIconUrl,
           title: '当前段位',
-          primary: translateLeagueTierName(topSummary.tierName) || '暂无',
+          primary: translateLeagueTierName(topSummary.tierName || (player.leagueTier && player.leagueTier.name)) || '暂无',
+          value: topSummary.currentSeasonText || '暂无'
         },
         {
           key: 'newBest',
           iconUrl: leagueTierIconUrl,
           title: '历史最佳',
-          primary: topSummary.bestNewPlacement ? `第 ${topSummary.bestNewPlacement} 名` : '新排位历史',
           value: topSummary.bestNewSeasonText || '暂无',
-          desc: ''
+          primary: topSummary.bestNewPlacement
+      ? `第 ${formatNumber(topSummary.bestNewPlacement)} 名`
+      : '',
+    value: topSummary.bestNewSeasonText || '暂无'
         },
         {
           key: 'oldBest',
           iconUrl: oldLeagueIconUrl,
           title: '历史最佳',
-          primary: topSummary.oldBestRank ? `第 ${topSummary.oldBestRank} 名` : '',
-          value: topSummary.oldBestText || '暂无',
-          desc: ''
+          value: formatNumber(player.bestTrophies || 0)
         }
       ]
     };
+  },
 
-    this.setData({ topProfile });
+  // ========== 分类切换 ==========
+
+  getVisibleSections(sections, category) {
+    if (category === 'all') return sections;
+    return sections.filter(s => s.category === category);
   },
 
   setCategory(e) {
     const key = e.currentTarget.dataset.key;
-    const visibleSections = key === 'all'
-      ? this.data.sections
-      : this.data.sections.filter(s => s.category === key);
-
+    const visibleSections = this.getVisibleSections(this.data.sections, key);
     this.setData({ activeCategory: key, visibleSections });
     this.preloadVisibleIcons(visibleSections);
   },
+
+  toggleSectionCollapse(e) {
+    if (this.data.activeCategory !== 'all') return;
+    const key = e.currentTarget.dataset.key;
+    this.setData({
+      [`collapsedSections.${key}`]: !this.data.collapsedSections[key]
+    });
+  },
+
+  // ========== 图标预加载 ==========
 
   collectIconUrls(sections) {
     const urls = [];
@@ -541,37 +621,45 @@ Page({
       const opts = { version: manifestVersion };
 
       await iconCacheService.preloadIcons(urls, opts);
-
       if (token !== this.iconPreloadToken) return;
 
       const cachedMap = {};
       for (const url of urls) {
         cachedMap[url] = await iconCacheService.getCachedIconUrl(url, opts);
       }
-
       if (token !== this.iconPreloadToken) return;
 
-      const patched = this.replaceIconUrls(this.data.sections, cachedMap);
       const patchedVisible = this.replaceIconUrls(visibleSections, cachedMap);
-      this.setData({ sections: patched, visibleSections: patchedVisible });
+      this.setData({ visibleSections: patchedVisible });
     } catch (err) {
       console.warn('[homeworld] preload icons failed:', err);
     }
   },
 
-  // 仅预加载分类图标，不更新 visibleSections
   async preloadCategoryIcons(categoryKey) {
     try {
       const sections = this.data.sections.filter(s => s.category === categoryKey);
       const urls = this.collectIconUrls(sections);
       if (urls.length === 0) return;
-
       const manifestVersion = iconService.getManifestVersion ? iconService.getManifestVersion() : '';
       await iconCacheService.preloadIcons(urls, { version: manifestVersion });
-    } catch (e) {
-      // 静默失败
-    }
+    } catch (e) {}
   },
+
+  schedulePreloadOtherCategoryIcons() {
+    if (this.preloadTimers) {
+      this.preloadTimers.forEach(t => clearTimeout(t));
+    }
+    this.preloadTimers = [];
+
+    const otherCategories = ['troops', 'spells', 'sieges', 'pets'];
+    otherCategories.forEach((cat, i) => {
+      const timer = setTimeout(() => this.preloadCategoryIcons(cat), 1200 + i * 1200);
+      this.preloadTimers.push(timer);
+    });
+  },
+
+  // ========== 事件 ==========
 
   onIconError(e) {
     const { unitName, heroName, equipmentName } = e.currentTarget.dataset;
@@ -602,10 +690,19 @@ Page({
   async onPullDownRefresh() {
     try {
       await iconService.forceRefreshManifest();
-      if (this.data.playerProcessed) this.applyPlayer(this.data.playerProcessed);
-      else await this.loadData();
+
+      const player = this.data.playerProcessed;
+      if (player && player.tag) {
+        // 清除 leagueHistory 缓存，强制重新请求
+        if (this.leagueHistoryCache) {
+          delete this.leagueHistoryCache[player.tag];
+        }
+        await this.loadPlayerFull(player.tag, { forceRefresh: true });
+      } else {
+        await this.loadData({ keepOld: true, forceRefresh: true });
+      }
     } catch (e) {
-      console.warn('[homeworld] force refresh manifest failed:', e);
+      console.warn('[homeworld] pull refresh failed:', e);
     } finally {
       wx.stopPullDownRefresh();
     }
