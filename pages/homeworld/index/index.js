@@ -323,9 +323,17 @@ function buildHomeworldSections(player) {
   const heroMaxLevel = heroCards.reduce((sum, h) => sum + (h.maxLevel || 0), 0);
   const heroOwnedCount = heroCards.filter(h => h.isOwned).length;
 
+  // 装备统计：计算所有英雄的装备总数和已拥有数
+  let totalEquipmentCount = 0;
+  let ownedEquipmentCount = 0;
+  heroCards.forEach(hero => {
+    totalEquipmentCount += hero.totalEquipmentCount;
+    ownedEquipmentCount += hero.ownedEquipmentCount;
+  });
+
   const summary = {
     heroLevelText: `${heroTotalLevel}/${heroMaxLevel}`,
-    equipmentText: `${heroOwnedCount}/${heroCards.length}`,
+    equipmentText: `${ownedEquipmentCount}/${totalEquipmentCount}`,
     troopMaxText: `${troopMax}/${troopOwned}`,
     spellMaxText: `${spellMax}/${spellOwned}`
   };
@@ -509,10 +517,13 @@ Page({
       const urls = this.collectIconUrls(visibleSections);
       if (urls.length === 0) return;
 
-      await iconCacheService.preloadIcons(urls);
+      const manifestVersion = iconService.getManifestVersion ? iconService.getManifestVersion() : '';
+      const opts = { version: manifestVersion };
+
+      await iconCacheService.preloadIcons(urls, opts);
       const cachedMap = {};
       for (const url of urls) {
-        cachedMap[url] = await iconCacheService.getCachedIconUrl(url);
+        cachedMap[url] = await iconCacheService.getCachedIconUrl(url, opts);
       }
 
       const patched = this.replaceIconUrls(this.data.sections, cachedMap);
