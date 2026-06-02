@@ -1,5 +1,5 @@
 const cache = require('../../../utils/cache');
-const { translateItemName, formatNumber, formatRole } = require('../../../utils/cocI18n');
+const { translateItemName, formatNumber, formatRole, translateLeagueTierName } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 const iconCacheService = require('../../../utils/iconCacheService');
 const leagueStats = require('../../../utils/cocLeagueStats');
@@ -461,25 +461,23 @@ Page({
           key: 'current',
           iconUrl: leagueTierIconUrl,
           title: '当前段位',
-          primary: topSummary.tierName || '暂无',
-          value: topSummary.currentSeasonText || '暂无',
-          desc: topSummary.currentSeasonText ? '当前赛季杯数' : '暂无当前赛季记录'
+          primary: translateLeagueTierName(topSummary.tierName) || '暂无',
         },
         {
           key: 'newBest',
           iconUrl: leagueTierIconUrl,
-          title: '新赛季最佳',
+          title: '历史最佳',
           primary: topSummary.bestNewPlacement ? `第 ${topSummary.bestNewPlacement} 名` : '新排位历史',
           value: topSummary.bestNewSeasonText || '暂无',
-          desc: topSummary.bestNewLeagueTierId ? `段位ID ${topSummary.bestNewLeagueTierId}` : '新排位历史'
+          desc: ''
         },
         {
           key: 'oldBest',
           iconUrl: oldLeagueIconUrl,
-          title: '旧赛季最佳',
-          primary: topSummary.oldBestRank ? `第 ${topSummary.oldBestRank} 名` : '旧杯数历史',
+          title: '历史最佳',
+          primary: topSummary.oldBestRank ? `第 ${topSummary.oldBestRank} 名` : '',
           value: topSummary.oldBestText || '暂无',
-          desc: topSummary.oldBestRank ? `第 ${topSummary.oldBestRank} 名` : '旧杯数历史'
+          desc: ''
         }
       ]
     };

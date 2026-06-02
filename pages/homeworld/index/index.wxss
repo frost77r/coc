@@ -73,7 +73,7 @@
 
 .hw-profile-header {
   width: 100%;
-  margin-bottom: 22rpx;
+  margin-bottom: 2rpx;
 }
 
 .hw-profile-name-row {

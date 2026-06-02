@@ -49,7 +49,7 @@
                 <text class="hw-rank-title">{{item.title}}</text>
                 <text class="hw-rank-value">{{item.value}}</text>
               </view>
-              <text class="hw-rank-primary">{{item.primary}}</text>
+              <text class="hw-rank-primary" wx:if="{{item.primary}}">{{item.primary}}</text>
               <text class="hw-rank-desc">{{item.desc}}</text>
             </view>
           </view>
