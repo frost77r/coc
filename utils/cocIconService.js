@@ -113,7 +113,10 @@ function normalizeType(type) {
     siege: 'sieges',
     sieges: 'sieges',
     pet: 'pets',
-    pets: 'pets'
+    pets: 'pets',
+    townhall: 'townhalls',
+    townhalls: 'townhalls',
+    th: 'townhalls'
   };
   return typeMap[type] || type;
 }
@@ -205,6 +208,16 @@ function getPetIcon(name) {
 }
 
 /**
+ * 获取大本营图标
+ * @param {number|string} level - 大本营等级 1-18
+ */
+function getTownHallIcon(level) {
+  const key = String(level || '').trim();
+  if (!key) return '';
+  return getUnitIcon('townhalls', key);
+}
+
+/**
  * 异步获取带本地缓存的图标 URL
  * @param {string} type
  * @param {string} name
@@ -226,6 +239,7 @@ module.exports = {
   getEquipmentIcon,
   getSiegeIcon,
   getPetIcon,
+  getTownHallIcon,
   getIconByType,
   getCachedIconByType
 };

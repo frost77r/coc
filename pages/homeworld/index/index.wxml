@@ -19,7 +19,10 @@
         <text class="hero-title">主世界信息</text>
         <text class="hero-subtitle">{{playerProcessed.name}} · {{playerProcessed.tag}}</text>
       </view>
-      <view class="th-badge">TH{{playerProcessed.townHallLevel}}</view>
+      <view class="th-badge">
+        <image class="th-badge-icon" wx:if="{{townHallIconUrl}}" src="{{townHallIconUrl}}" mode="aspectFit" />
+        <text class="th-badge-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
+      </view>
 
       <view class="hero-stat-grid">
         <view class="hero-stat">

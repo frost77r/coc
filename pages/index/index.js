@@ -5,6 +5,7 @@ const {
   translateLeagueName, translateLeagueTierName, translateBuilderBaseLeagueName,
   translateAchievementName, formatNumber
 } = require('../../utils/cocI18n');
+const iconService = require('../../utils/cocIconService');
 
 function isMaxed(item) {
   return item.level >= item.maxLevel;
@@ -199,7 +200,9 @@ function normalizePlayerData(player) {
     clanCapitalContributionsText: formatNumber(player.clanCapitalContributions),
     attackWinsText: formatNumber(player.attackWins),
     defenseWinsText: formatNumber(player.defenseWins),
-    rankText
+    rankText,
+    // 大本营图标
+    townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel)
   };
 }
 

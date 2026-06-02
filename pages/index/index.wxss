@@ -203,6 +203,30 @@
   flex-shrink: 0;
 }
 
+.th-badge-inline {
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.th-badge-icon {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.th-badge-text {
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #6366F1;
+  background: rgba(99, 102, 241, 0.15);
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  flex-shrink: 0;
+}
+
 .profile-tag {
   display: block;
   font-size: 22rpx;

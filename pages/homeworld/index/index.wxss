@@ -87,7 +87,8 @@
 }
 
 .th-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: 10rpx 20rpx;
   border-radius: 16rpx;
   background: rgba(255, 255, 255, 0.14);
@@ -95,6 +96,16 @@
   font-size: 28rpx;
   font-weight: 900;
   margin-bottom: 24rpx;
+}
+
+.th-badge-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 8rpx;
+}
+
+.th-badge-text {
+  color: #FFFFFF;
 }
 
 .hero-stat-grid {

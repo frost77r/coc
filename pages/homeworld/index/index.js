@@ -21,7 +21,7 @@ const HERO_EQUIPMENT_CATALOG = {
   ],
   'Archer Queen': [
     'Archer Puppet', 'Invisibility Vial', 'Giant Arrow', 'Healer Puppet',
-    'Frozen Arrow', 'Magic Mirror', 'Action Figure'
+    'Frozen Arrow', 'Magic Mirror', 'Action Figure', 'Frost Flake'
   ],
   'Grand Warden': [
     'Eternal Tome', 'Life Gem', 'Healing Tome', 'Rage Gem',
@@ -29,7 +29,7 @@ const HERO_EQUIPMENT_CATALOG = {
   ],
   'Royal Champion': [
     'Seeking Shield', 'Royal Gem', 'Hog Rider Puppet', 'Haste Vial',
-    'Rocket Spear', 'Electro Boots', 'Frost Flake'
+    'Rocket Spear', 'Electro Boots'
   ],
   'Minion Prince': [
     'Henchmen Puppet', 'Dark Orb', 'Metal Pants', 'Noble Iron',
@@ -87,6 +87,11 @@ function normalizeUnit(unit, type) {
   let shortName = nameCn.substring(0, 2);
   if (type === 'hero') shortName = nameCn.substring(0, 1);
 
+  const iconUrl = iconService.getIconByType(type, name);
+  if (!iconUrl) {
+    console.warn('[homeworld icon missing]', type, name);
+  }
+
   return {
     name,
     nameCn,
@@ -95,7 +100,7 @@ function normalizeUnit(unit, type) {
     maxLevel,
     isMax,
     diff,
-    iconUrl: iconService.getIconByType(type, name),
+    iconUrl,
     type
   };
 }
@@ -434,6 +439,7 @@ Page({
 
     this.setData({
       playerProcessed: player,
+      townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
       sections,
       visibleSections,
       summary,
@@ -499,18 +505,22 @@ Page({
   },
 
   async preloadVisibleIcons(visibleSections) {
-    const urls = this.collectIconUrls(visibleSections);
-    if (urls.length === 0) return;
+    try {
+      const urls = this.collectIconUrls(visibleSections);
+      if (urls.length === 0) return;
 
-    await iconCacheService.preloadIcons(urls);
-    const cachedMap = {};
-    for (const url of urls) {
-      cachedMap[url] = await iconCacheService.getCachedIconUrl(url);
+      await iconCacheService.preloadIcons(urls);
+      const cachedMap = {};
+      for (const url of urls) {
+        cachedMap[url] = await iconCacheService.getCachedIconUrl(url);
+      }
+
+      const patched = this.replaceIconUrls(this.data.sections, cachedMap);
+      const patchedVisible = this.replaceIconUrls(visibleSections, cachedMap);
+      this.setData({ sections: patched, visibleSections: patchedVisible });
+    } catch (err) {
+      console.warn('[homeworld] preload icons failed:', err);
     }
-
-    const patched = this.replaceIconUrls(this.data.sections, cachedMap);
-    const patchedVisible = this.replaceIconUrls(visibleSections, cachedMap);
-    this.setData({ sections: patched, visibleSections: patchedVisible });
   },
 
   openUnitDetail(e) {

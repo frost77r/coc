@@ -5,7 +5,7 @@
  */
 
 module.exports = {
-  version: 'heroes-equipment-pets-spells-sieges-troops-2026-06-01-v2',
+  version: 'coc-icons-2026-06-01-v3',
   baseUrl: '',
   fallback: {
     hero: '',
@@ -137,5 +137,25 @@ module.exports = {
     'Angry Jelly': '',
     'Sneezy': '',
     'Greedy Raven': ''
+  },
+  townhalls: {
+    '1': '',
+    '2': '',
+    '3': '',
+    '4': '',
+    '5': '',
+    '6': '',
+    '7': '',
+    '8': '',
+    '9': '',
+    '10': '',
+    '11': '',
+    '12': '',
+    '13': '',
+    '14': '',
+    '15': '',
+    '16': '',
+    '17': '',
+    '18': ''
   }
 };

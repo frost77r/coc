@@ -68,6 +68,10 @@
           <view class="profile-name-row">
             <text class="profile-name">{{playerProcessed.name}}</text>
             <text class="profile-verified" wx:if="{{playerProcessed.verified}}">已验证</text>
+            <view class="th-badge-inline" wx:if="{{playerProcessed.townHallIconUrl}}">
+              <image class="th-badge-icon" src="{{playerProcessed.townHallIconUrl}}" mode="aspectFit" />
+            </view>
+            <text class="th-badge-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
           </view>
           <text class="profile-tag">{{playerProcessed.tag}}</text>
           <text class="profile-role">{{playerProcessed.roleText}}</text>
