@@ -15,31 +15,38 @@
   <block wx:elif="{{playerProcessed}}">
     <!-- 顶部资料卡 -->
     <view class="hw-profile-card" wx:if="{{topProfile}}">
-      <view class="hw-profile-top">
-        <view class="hw-profile-left">
-          <view class="hw-profile-name-row">
-            <view class="hw-exp-badge">
-              <image class="hw-exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit" />
-              <text class="hw-exp-text">{{topProfile.expLevel}}</text>
-            </view>
-            <text class="hw-profile-name">{{topProfile.name}}</text>
+      <view class="hw-profile-left">
+        <view class="hw-player-head">
+          <view class="hw-exp-badge">
+            <image class="hw-exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit" />
+            <text class="hw-exp-text">{{topProfile.expLevel}}</text>
           </view>
-          <text class="hw-profile-tag">{{topProfile.tag}}</text>
-          <view class="hw-townhall-wrap">
-            <image wx:if="{{topProfile.townHallIconUrl}}" class="hw-townhall-icon" src="{{topProfile.townHallIconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
-            <text wx:else class="hw-townhall-fallback">TH{{topProfile.townHallLevel}}</text>
+          <view class="hw-player-texts">
+            <text class="hw-player-name">{{topProfile.name}}</text>
+            <text class="hw-player-tag">{{topProfile.tag}}</text>
           </view>
         </view>
-        <view class="hw-profile-right">
-          <view class="hw-league-row {{item.iconUrl ? 'has-icon' : ''}}" wx:for="{{topProfile.rightStats}}" wx:key="key">
-            <view class="hw-league-row-main">
-              <view class="hw-league-label-wrap">
-                <image wx:if="{{item.iconUrl}}" class="hw-league-small-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
-                <text class="hw-league-label">{{item.label}}</text>
-              </view>
-              <text class="hw-league-value">{{item.value}}</text>
+        <view class="hw-townhall-wrap">
+          <image wx:if="{{topProfile.townHallIconUrl}}" class="hw-townhall-icon" src="{{topProfile.townHallIconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
+          <text wx:else class="hw-townhall-fallback">TH{{topProfile.townHallLevel}}</text>
+        </view>
+      </view>
+
+      <view class="hw-profile-divider"></view>
+
+      <view class="hw-profile-right">
+        <view class="hw-rank-row" wx:for="{{topProfile.rightLeagueRows}}" wx:key="key">
+          <view class="hw-rank-icon-wrap">
+            <image wx:if="{{item.iconUrl}}" class="hw-rank-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
+            <text wx:else class="hw-rank-icon-fallback">杯</text>
+          </view>
+          <view class="hw-rank-content">
+            <view class="hw-rank-title-row">
+              <text class="hw-rank-title">{{item.title}}</text>
+              <text class="hw-rank-value">{{item.value}}</text>
             </view>
-            <text class="hw-league-sub">{{item.sub}}</text>
+            <text class="hw-rank-primary">{{item.primary}}</text>
+            <text class="hw-rank-desc">{{item.desc}}</text>
           </view>
         </view>
       </view>

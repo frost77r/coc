@@ -1,5 +1,5 @@
 const cache = require('../../../utils/cache');
-const { translateItemName, formatNumber } = require('../../../utils/cocI18n');
+const { translateItemName, formatNumber, formatRole } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 const iconCacheService = require('../../../utils/iconCacheService');
 const leagueStats = require('../../../utils/cocLeagueStats');
@@ -441,35 +441,45 @@ Page({
       player.leagueTier.iconUrls &&
       (player.leagueTier.iconUrls.tiny || player.leagueTier.iconUrls.small || player.leagueTier.iconUrls.large) || '';
 
+    const oldLeagueIconUrl =
+      player.league &&
+      player.league.iconUrls &&
+      (player.league.iconUrls.tiny || player.league.iconUrls.small || player.league.iconUrls.medium) || leagueTierIconUrl || '';
+
+    const roleText = formatRole(player.role);
+    const validRoleText = roleText && roleText !== '未知' ? roleText : '';
+
     const topProfile = {
       name: player.name || '未知玩家',
       tag: player.tag || '',
       expLevel: player.expLevel || 0,
+      roleText: validRoleText,
       townHallLevel,
       townHallIconUrl,
-      leagueTierName: topSummary.tierName || '',
-      leagueTierIconUrl,
-      rightStats: [
+      rightLeagueRows: [
         {
           key: 'current',
-          label: '当前赛季',
-          value: topSummary.currentSeasonText,
-          sub: topSummary.tierName || '当前段位',
-          iconUrl: leagueTierIconUrl
+          iconUrl: leagueTierIconUrl,
+          title: '当前段位',
+          primary: topSummary.tierName || '暂无',
+          value: topSummary.currentSeasonText || '暂无',
+          desc: topSummary.currentSeasonText ? '当前赛季杯数' : '暂无当前赛季记录'
         },
         {
           key: 'newBest',
-          label: '新赛季最佳',
-          value: topSummary.bestNewSeasonText,
-          sub: topSummary.bestNewLeagueTierId ? `段位ID ${topSummary.bestNewLeagueTierId}` : '新排位历史',
-          iconUrl: ''
+          iconUrl: leagueTierIconUrl,
+          title: '新赛季最佳',
+          primary: topSummary.bestNewPlacement ? `第 ${topSummary.bestNewPlacement} 名` : '新排位历史',
+          value: topSummary.bestNewSeasonText || '暂无',
+          desc: topSummary.bestNewLeagueTierId ? `段位ID ${topSummary.bestNewLeagueTierId}` : '新排位历史'
         },
         {
           key: 'oldBest',
-          label: '旧赛季最佳',
-          value: topSummary.oldBestText,
-          sub: topSummary.oldBestRank ? `排名 ${topSummary.oldBestRank}` : '旧杯数历史',
-          iconUrl: ''
+          iconUrl: oldLeagueIconUrl,
+          title: '旧赛季最佳',
+          primary: topSummary.oldBestRank ? `第 ${topSummary.oldBestRank} 名` : '旧杯数历史',
+          value: topSummary.oldBestText || '暂无',
+          desc: topSummary.oldBestRank ? `第 ${topSummary.oldBestRank} 名` : '旧杯数历史'
         }
       ]
     };
