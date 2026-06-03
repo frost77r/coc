@@ -116,38 +116,84 @@
                     
                     <view class="ranked-log-action" wx:if="{{item.armyShareCode}}">
                       <view class="army-details" wx:if="{{item.armyDetails && (item.armyDetails.heroes.length > 0 || item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0)}}">
-                        <view class="army-list">
-                          <!-- 英雄、装备、宠物 -->
-                          <view class="hero-item" wx:for="{{item.armyDetails.heroes}}" wx:for-item="hero" wx:key="id">
-                            <view class="hero-icon-wrapper">
-                              <image class="army-icon" src="{{hero.iconUrl}}" mode="aspectFit"></image>
-                              <image wx:if="{{hero.pet}}" class="pet-icon-mini" src="{{hero.pet.iconUrl}}" mode="aspectFit"></image>
+                        <scroll-view class="army-scroll" scroll-x="true" enable-flex="true">
+                          <view class="army-grid">
+                            <!-- 英雄区域列（2行） -->
+                            <view class="army-grid-col" wx:for="{{item.armyDetails.heroCols}}" wx:for-item="col" wx:key="index">
+                              <view class="hero-col" wx:if="{{col.top}}">
+                                <view class="hero-icon-wrapper">
+                                  <image class="army-icon" src="{{col.top.iconUrl}}" mode="aspectFit"></image>
+                                  <image wx:if="{{col.top.pet}}" class="pet-icon-mini" src="{{col.top.pet.iconUrl}}" mode="aspectFit"></image>
+                                </view>
+                                <view class="equip-icons" wx:if="{{col.top.equipment.length > 0}}">
+                                  <view class="equip-wrapper" wx:for="{{col.top.equipment}}" wx:for-item="equip" wx:key="id">
+                                    <image class="equip-icon-mini" src="{{equip.iconUrl}}" mode="aspectFit"></image>
+                                  </view>
+                                </view>
+                              </view>
+                              <view class="hero-col" wx:if="{{col.bottom}}">
+                                <view class="hero-icon-wrapper">
+                                  <image class="army-icon" src="{{col.bottom.iconUrl}}" mode="aspectFit"></image>
+                                  <image wx:if="{{col.bottom.pet}}" class="pet-icon-mini" src="{{col.bottom.pet.iconUrl}}" mode="aspectFit"></image>
+                                </view>
+                                <view class="equip-icons" wx:if="{{col.bottom.equipment.length > 0}}">
+                                  <view class="equip-wrapper" wx:for="{{col.bottom.equipment}}" wx:for-item="equip" wx:key="id">
+                                    <image class="equip-icon-mini" src="{{equip.iconUrl}}" mode="aspectFit"></image>
+                                  </view>
+                                </view>
+                              </view>
                             </view>
-                            <view class="equip-icons" wx:if="{{hero.equipment.length > 0}}">
-                              <image class="equip-icon-mini" wx:for="{{hero.equipment}}" wx:for-item="equip" wx:key="id" src="{{equip.iconUrl}}" mode="aspectFit"></image>
+                            
+                            <!-- 分割线 -->
+                            <view class="army-grid-divider" wx:if="{{item.armyDetails.heroCols.length > 0 && item.armyDetails.troopCols.length > 0}}"></view>
+
+                            <!-- 部队区域列（2行） -->
+                            <view class="army-grid-col" wx:for="{{item.armyDetails.troopCols}}" wx:for-item="col" wx:key="index">
+                              <view class="army-item" wx:if="{{col.top}}">
+                                <image class="army-icon" src="{{col.top.iconUrl}}" mode="aspectFit"></image>
+                                <text class="army-count">x{{col.top.count}}</text>
+                              </view>
+                              <view class="army-item-empty" wx:else></view>
+                              <view class="army-item" wx:if="{{col.bottom}}">
+                                <image class="army-icon" src="{{col.bottom.iconUrl}}" mode="aspectFit"></image>
+                                <text class="army-count">x{{col.bottom.count}}</text>
+                              </view>
                             </view>
+
+                            <!-- 分割线 -->
+                            <view class="army-grid-divider" wx:if="{{item.armyDetails.troopCols.length > 0 && item.armyDetails.spellCols.length > 0}}"></view>
+
+                            <!-- 法术区域列（2行） -->
+                            <view class="army-grid-col" wx:for="{{item.armyDetails.spellCols}}" wx:for-item="col" wx:key="index">
+                              <view class="army-item" wx:if="{{col.top}}">
+                                <image class="army-icon" src="{{col.top.iconUrl}}" mode="aspectFit"></image>
+                                <text class="army-count">x{{col.top.count}}</text>
+                              </view>
+                              <view class="army-item-empty" wx:else></view>
+                              <view class="army-item" wx:if="{{col.bottom}}">
+                                <image class="army-icon" src="{{col.bottom.iconUrl}}" mode="aspectFit"></image>
+                                <text class="army-count">x{{col.bottom.count}}</text>
+                              </view>
+                            </view>
+
+                            <!-- 分割线 -->
+                            <view class="army-grid-divider" wx:if="{{item.armyDetails.spellCols.length > 0 && item.armyDetails.ccCols.length > 0}}"></view>
+
+                            <!-- 攻城与援军区域列（2行） -->
+                            <view class="army-grid-col" wx:for="{{item.armyDetails.ccCols}}" wx:for-item="col" wx:key="index">
+                              <view class="army-item" wx:if="{{col.top}}">
+                                <image class="army-icon" src="{{col.top.iconUrl}}" mode="aspectFit"></image>
+                                <text class="army-count">x{{col.top.count}}</text>
+                              </view>
+                              <view class="army-item-empty" wx:else></view>
+                              <view class="army-item" wx:if="{{col.bottom}}">
+                                <image class="army-icon" src="{{col.bottom.iconUrl}}" mode="aspectFit"></image>
+                                <text class="army-count">x{{col.bottom.count}}</text>
+                              </view>
+                            </view>
+                            
                           </view>
-                          <!-- 主力部队 -->
-                          <view class="army-item" wx:for="{{item.armyDetails.troops}}" wx:for-item="troop" wx:key="id">
-                            <image class="army-icon" src="{{troop.iconUrl}}" mode="aspectFit"></image>
-                            <text class="army-count">x{{troop.count}}</text>
-                          </view>
-                          <!-- 主力法术 -->
-                          <view class="army-item spell-item" wx:for="{{item.armyDetails.spells}}" wx:for-item="spell" wx:key="id">
-                            <image class="army-icon" src="{{spell.iconUrl}}" mode="aspectFit"></image>
-                            <text class="army-count">x{{spell.count}}</text>
-                          </view>
-                          <!-- 援军部队 -->
-                          <view class="army-item cc-item" wx:for="{{item.armyDetails.clanCastleTroops}}" wx:for-item="ccTroop" wx:key="id">
-                            <image class="army-icon" src="{{ccTroop.iconUrl}}" mode="aspectFit"></image>
-                            <text class="army-count">x{{ccTroop.count}}</text>
-                          </view>
-                          <!-- 援军法术 -->
-                          <view class="army-item cc-spell-item" wx:for="{{item.armyDetails.clanCastleSpells}}" wx:for-item="ccSpell" wx:key="id">
-                            <image class="army-icon" src="{{ccSpell.iconUrl}}" mode="aspectFit"></image>
-                            <text class="army-count">x{{ccSpell.count}}</text>
-                          </view>
-                        </view>
+                        </scroll-view>
                       </view>
                     </view>
                   </view>

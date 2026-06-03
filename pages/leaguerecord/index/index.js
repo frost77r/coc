@@ -50,7 +50,24 @@ function normalizeBattleLogItem(item, index) {
     directionText: item.attack ? '进攻' : '防守',
     directionClass: item.attack ? 'attack' : 'defense',
     armyShareCode: item.armyShareCode || '',
-    armyDetails: parseArmyShareCode(item.armyShareCode || ''),
+    armyDetails: (() => {
+      const details = parseArmyShareCode(item.armyShareCode || '');
+      
+      const makeCols = (items) => {
+        const cols = [];
+        for (let i = 0; i < items.length; i += 2) {
+          cols.push({ top: items[i], bottom: items[i + 1] || null });
+        }
+        return cols;
+      };
+
+      details.heroCols = makeCols(details.heroes);
+      details.troopCols = makeCols(details.troops);
+      details.spellCols = makeCols(details.spells);
+      details.ccCols = makeCols([...details.clanCastleTroops, ...details.clanCastleSpells]);
+
+      return details;
+    })(),
     opponentPlayerTag: item.opponentPlayerTag || '',
     stars,
     starsArray: makeStarsArray(stars),
