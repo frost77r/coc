@@ -1,11 +1,13 @@
 <view class="page">
   <!-- Tab 栏 -->
-  <view class="tab-bar">
-    <view class="tab {{activeTab === 'player' ? 'tab-active' : ''}}" data-tab="player" bindtap="switchTab">
-      <text class="tab-text">玩家账号</text>
-    </view>
-    <view class="tab {{activeTab === 'clan' ? 'tab-active' : ''}}" data-tab="clan" bindtap="switchTab">
-      <text class="tab-text">部落</text>
+  <view class="manage-tabs-wrap">
+    <view class="bind-tabs">
+      <view class="bind-tab {{activeTab === 'player' ? 'active' : ''}}" data-tab="player" bindtap="switchTab">
+        <text>玩家账号</text>
+      </view>
+      <view class="bind-tab {{activeTab === 'clan' ? 'active' : ''}}" data-tab="clan" bindtap="switchTab">
+        <text>部落</text>
+      </view>
     </view>
   </view>
 
@@ -19,21 +21,19 @@
   <block wx:elif="{{activeTab === 'player'}}">
     <!-- 新增按钮 -->
     <view class="add-btn-wrap">
-      <button class="btn-add" bindtap="goAddPlayer">+ 添加账号</button>
+      <button class="btn-primary submit-btn" bindtap="goAddPlayer">+ 添加账号</button>
     </view>
 
     <!-- 空状态 -->
     <view class="empty-wrap" wx:if="{{players.length === 0}}">
-      <view class="empty-icon">
-        <text>?</text>
-      </view>
+      <view class="empty-icon">?</view>
       <text class="empty-title">还没有添加账号</text>
       <text class="empty-desc">添加玩家账号后可查看资料和排位赛详情</text>
     </view>
 
     <!-- 账号列表 -->
     <view class="card-list" wx:else>
-      <view class="binding-card" wx:for="{{players}}" wx:key="playerTag">
+      <view class="binding-card card" wx:for="{{players}}" wx:key="playerTag">
         <!-- 标签栏 -->
         <view class="card-tags">
           <view class="tag {{item.bindTypeClass}}">{{item.bindTypeText}}</view>
@@ -79,21 +79,19 @@
   <block wx:elif="{{activeTab === 'clan'}}">
     <!-- 新增按钮 -->
     <view class="add-btn-wrap">
-      <button class="btn-add" bindtap="goAddClan">+ 添加部落</button>
+      <button class="btn-primary submit-btn" bindtap="goAddClan">+ 添加部落</button>
     </view>
 
     <!-- 空状态 -->
     <view class="empty-wrap" wx:if="{{clans.length === 0}}">
-      <view class="empty-icon">
-        <text>?</text>
-      </view>
+      <view class="empty-icon">?</view>
       <text class="empty-title">还没有添加部落</text>
       <text class="empty-desc">添加管理部落或关注部落</text>
     </view>
 
     <!-- 部落列表 -->
     <view class="card-list" wx:else>
-      <view class="binding-card" wx:for="{{clans}}" wx:key="clanTag">
+      <view class="binding-card card" wx:for="{{clans}}" wx:key="clanTag">
         <!-- 标签栏 -->
         <view class="card-tags">
           <view class="tag {{item.typeClass}}">{{item.typeText}}</view>
@@ -103,7 +101,7 @@
         <!-- 信息区 -->
         <view class="card-info">
           <view class="card-avatar clan">
-            <text class="avatar-text" wx:if="{{item.badgeUrl}}">{{item.badgeUrl}}</text>
+            <image class="clan-icon" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit"></image>
             <text class="avatar-text" wx:else>部</text>
           </view>
           <view class="card-main">

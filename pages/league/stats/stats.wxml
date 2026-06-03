@@ -1,57 +1,81 @@
 <!-- pages/league/stats/stats.wxml -->
-<view class="page">
+<view class="container">
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">统计中...</text>
+    <text class="loading-text">加载战绩中...</text>
   </view>
 
   <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-icon">!</text>
     <text class="empty-title">{{error}}</text>
     <button class="btn-primary" bindtap="onRefresh" style="margin-top: 24rpx;">重新加载</button>
   </view>
 
   <block wx:elif="{{stats}}">
-    <!-- 总览卡片 -->
-    <view class="stats-overview">
-      <view class="stat-card">
-        <text class="stat-value">{{stats.wins}}</text>
-        <text class="stat-label">胜场</text>
-      </view>
-      <view class="stat-card">
-        <text class="stat-value">{{stats.losses}}</text>
-        <text class="stat-label">负场</text>
-      </view>
-      <view class="stat-card">
-        <text class="stat-value">{{stats.totalStars}}</text>
-        <text class="stat-label">总星数</text>
-      </view>
-      <view class="stat-card">
-        <text class="stat-value">{{stats.avgDestruction}}%</text>
-        <text class="stat-label">平均摧毁</text>
+    <!-- 顶部数据看板 -->
+    <view class="dashboard-header">
+      <view class="dashboard-title">CWL 联赛总览</view>
+      <view class="stats-grid">
+        <view class="stat-box">
+          <view class="stat-icon bg-green">胜</view>
+          <view class="stat-info">
+            <text class="stat-value text-green">{{stats.wins}}</text>
+            <text class="stat-label">胜场</text>
+          </view>
+        </view>
+        <view class="stat-box">
+          <view class="stat-icon bg-red">负</view>
+          <view class="stat-info">
+            <text class="stat-value text-red">{{stats.losses}}</text>
+            <text class="stat-label">负场</text>
+          </view>
+        </view>
+        <view class="stat-box">
+          <view class="stat-icon bg-gold">★</view>
+          <view class="stat-info">
+            <text class="stat-value text-gold">{{stats.totalStars}}</text>
+            <text class="stat-label">总星数</text>
+          </view>
+        </view>
+        <view class="stat-box">
+          <view class="stat-icon bg-purple">%</view>
+          <view class="stat-info">
+            <text class="stat-value text-purple">{{stats.avgDestruction}}%</text>
+            <text class="stat-label">平均摧毁</text>
+          </view>
+        </view>
       </view>
     </view>
 
-    <!-- 成员战绩 -->
-    <view class="card">
-      <text class="card-title">成员战绩排行</text>
-      <view class="stats-header">
+    <!-- 成员战绩排行 -->
+    <view class="card table-card">
+      <view class="card-header">
+        <text class="card-title">成员战绩排行</text>
+      </view>
+      
+      <view class="table-header">
         <text class="col-rank">#</text>
         <text class="col-name">玩家</text>
         <text class="col-attack">进攻</text>
         <text class="col-star">⭐</text>
-        <text class="col-3star">三星</text>
-        <text class="col-dest">摧毁%</text>
+        <text class="col-3star">3星</text>
+        <text class="col-dest">摧毁</text>
       </view>
-      <view class="stats-row" wx:for="{{stats.members}}" wx:key="tag">
-        <text class="col-rank">{{index + 1}}</text>
-        <view class="col-name">
-          <text class="member-name">{{item.name}}</text>
-          <text class="member-th">TH{{item.townHallLevel}}</text>
+      
+      <view class="table-body">
+        <view class="table-row" wx:for="{{stats.members}}" wx:key="tag">
+          <view class="col-rank">
+            <view class="rank-badge {{index < 3 ? 'top-' + (index + 1) : ''}}">{{index + 1}}</view>
+          </view>
+          <view class="col-name">
+            <text class="member-name">{{item.name}}</text>
+            <text class="member-th">TH{{item.townHallLevel}}</text>
+          </view>
+          <text class="col-attack font-num">{{item.attacks}}</text>
+          <text class="col-star font-num text-gold">{{item.stars}}</text>
+          <text class="col-3star font-num text-green">{{item.threeStars}}</text>
+          <text class="col-dest font-num text-purple">{{item.avgDestruction}}%</text>
         </view>
-        <text class="col-attack">{{item.attacks}}</text>
-        <text class="col-star">{{item.stars}}</text>
-        <text class="col-3star">{{item.threeStars}}</text>
-        <text class="col-dest">{{item.avgDestruction}}%</text>
       </view>
     </view>
   </block>

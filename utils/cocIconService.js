@@ -206,9 +206,7 @@ function getManifestDebugInfo() {
 // ========== URL / 类型 ==========
 
 function joinUrl(baseUrl, path) {
-  if (!path) return '';
-  if (path.indexOf('http') === 0 || path.indexOf('/') === 0) return path;
-  if (!baseUrl) return path;
+  if (!baseUrl || !path) return '';
   return baseUrl.replace(/\/$/, '') + '/' + path.replace(/^\//, '');
 }
 
@@ -242,18 +240,21 @@ function getUnitIcon(type, name) {
   }
 
   const normalizedType = normalizeType(type);
-  const typeMap = manifest[normalizedType] || {};
-  const relativePath = typeMap[name];
-
-  if (!relativePath) {
+  const path = manifest[normalizedType] && manifest[normalizedType][name];
+  
+  if (!path) {
+    if (normalizedType === 'troops' || normalizedType === 'sieges') return manifest.fallback?.unit || '';
+    if (normalizedType === 'heroes') return manifest.fallback?.hero || '';
+    if (normalizedType === 'equipment') return manifest.fallback?.equipment || '';
     return '';
   }
-
-  return joinUrl(manifest.baseUrl || '', relativePath);
+  
+  if (/^https?:\/\//.test(path) || /^cloud:\/\//.test(path)) return path;
+  return joinUrl(manifest.baseUrl || '', path);
 }
 
 function getIconByType(type, name) {
-  return getUnitIcon(normalizeType(type), name);
+  return getUnitIcon(type, name);
 }
 
 function getHeroIcon(name) { return getUnitIcon('heroes', name); }

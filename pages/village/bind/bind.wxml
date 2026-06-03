@@ -1,55 +1,56 @@
 <view class="container">
 
-  <!-- 绑定类型选择 -->
+  <!-- 绑定类型选择与输入 -->
   <view class="card">
-    <text class="card-title">添加账号</text>
-    <view class="bind-type-tabs">
-      <view class="bind-type-tab {{bindType === 'bind' ? 'active' : ''}}" data-type="bind" bindtap="switchBindType">
-        <text class="bind-type-tab-text">绑定账号</text>
+    <view class="page-title">添加游戏账号</view>
+
+    <!-- 绑定类型选择 -->
+    <view class="bind-tabs">
+      <view class="bind-tab {{bindType === 'bind' ? 'active' : ''}}" data-type="bind" bindtap="switchBindType">
+        <text>绑定账号</text>
       </view>
-      <view class="bind-type-tab {{bindType === 'follow' ? 'active' : ''}}" data-type="follow" bindtap="switchBindType">
-        <text class="bind-type-tab-text">关注账号</text>
+      <view class="bind-tab {{bindType === 'follow' ? 'active' : ''}}" data-type="follow" bindtap="switchBindType">
+        <text>关注账号</text>
       </view>
     </view>
 
     <!-- 说明文字 -->
-    <view class="bind-type-desc">
-      <block wx:if="{{bindType === 'bind'}}">
-        <text class="desc-text">绑定账号需要验证 API Token，验证成功后可查看排位赛详情、用于本人报名。</text>
-      </block>
-      <block wx:else>
-        <text class="desc-text">关注账号无需认证，只能查看公开资料，不能查看排位赛详情。</text>
-      </block>
+    <view class="bind-desc">
+      <view class="desc-icon">i</view>
+      <text wx:if="{{bindType === 'bind'}}">绑定账号需要验证 API Token，验证成功后可查看排位赛详情、用于本人报名等操作。</text>
+      <text wx:else>关注账号无需认证，只能查看公开资料，不能查看排位赛详情。</text>
     </view>
 
     <!-- 玩家标签输入 -->
-    <view class="input-group">
-      <text class="label">玩家标签 *必填</text>
-      <input
-        class="input-field"
-        placeholder="输入玩家标签，如 #XYZ789"
-        placeholder-style="color: #9AA3B2;"
-        value="{{playerTag}}"
-        bindinput="onPlayerTagInput"
-      />
-    </view>
+    <view class="input-section">
+      <view class="input-group">
+        <text class="label">玩家标签 <text class="required">*必填</text></text>
+        <input
+          class="input-field custom-input"
+          placeholder="输入玩家标签，如 #XYZ789"
+          placeholder-class="placeholder-style"
+          value="{{playerTag}}"
+          bindinput="onPlayerTagInput"
+        />
+      </view>
 
-    <!-- API Token 输入（仅绑定模式显示） -->
-    <view class="input-group" wx:if="{{bindType === 'bind'}}">
-      <text class="label">API Token *必填</text>
-      <input
-        class="input-field"
-        placeholder="在游戏设置中复制 API Token"
-        placeholder-style="color: #9AA3B2;"
-        value="{{apiToken}}"
-        bindinput="onTokenInput"
-        password="true"
-      />
+      <!-- API Token 输入（仅绑定模式显示） -->
+      <view class="input-group" wx:if="{{bindType === 'bind'}}">
+        <text class="label">API Token <text class="required">*必填</text></text>
+        <input
+          class="input-field custom-input"
+          placeholder="在游戏设置中复制 API Token"
+          placeholder-class="placeholder-style"
+          value="{{apiToken}}"
+          bindinput="onTokenInput"
+          password="true"
+        />
+      </view>
     </view>
 
     <!-- 提交按钮 -->
-    <button class="btn-primary" bindtap="fetchPlayer" loading="{{loading}}">
-      {{bindType === 'bind' ? '绑定账号' : '关注账号'}}
+    <button class="btn-primary submit-btn" bindtap="fetchPlayer" loading="{{loading}}">
+      {{bindType === 'bind' ? '立即绑定' : '添加关注'}}
     </button>
   </view>
 
@@ -76,17 +77,17 @@
       <text class="info-label">英雄总级</text>
       <text class="info-value hero-level">{{playerInfo.heroTotalLevel}}</text>
     </view>
+    
     <view class="verify-status" wx:if="{{verified !== null}}">
       <text class="{{verified ? 'verified' : 'unverified'}}">
-        {{verified ? '已验证身份' : '未验证身份'}}
+        {{verified ? '身份已验证' : '未验证身份'}}
       </text>
     </view>
-    <button class="btn-gold" bindtap="doBind" style="margin-top: 24rpx;">
-      完成
-    </button>
-    <button class="btn-secondary" bindtap="goFullProfile" style="margin-top: 16rpx;">
-      查看完整村庄资料
-    </button>
+    
+    <view class="action-buttons">
+      <button class="btn-gold" bindtap="doBind">完成添加</button>
+      <button class="btn-secondary" bindtap="goFullProfile">查看完整村庄资料</button>
+    </view>
   </view>
 
   <view class="disclaimer">

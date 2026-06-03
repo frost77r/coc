@@ -2,40 +2,34 @@
 
 .page {
   min-height: 100vh;
-  background: #F5F5F5;
   padding-bottom: 40rpx;
 }
 
 /* Tab 栏 */
-.tab-bar {
-  display: flex;
-  background: #FFFFFF;
+.manage-tabs-wrap {
   padding: 16rpx 32rpx;
-  gap: 16rpx;
-  border-bottom: 1rpx solid #E8E8E8;
+  background: #FFFFFF;
 }
-
-.tab {
+.bind-tabs {
+  display: flex;
+  background: #F3F4F6;
+  border-radius: 16rpx;
+  padding: 8rpx;
+}
+.bind-tab {
   flex: 1;
   text-align: center;
   padding: 16rpx 0;
   border-radius: 12rpx;
-  background: #F5F5F5;
-  transition: all 0.3s;
-}
-
-.tab-active {
-  background: #5B5FEF;
-}
-
-.tab-text {
   font-size: 28rpx;
   font-weight: 600;
-  color: #666;
+  color: #6B7280;
+  transition: all 0.3s ease;
 }
-
-.tab-active .tab-text {
-  color: #FFFFFF;
+.bind-tab.active {
+  background: #FFFFFF;
+  color: #5B5FEF;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
 }
 
 /* 加载中 */
@@ -71,24 +65,6 @@
   padding: 24rpx 32rpx;
 }
 
-.btn-add {
-  width: 100%;
-  height: 88rpx;
-  background: #5B5FEF;
-  color: #FFFFFF;
-  font-size: 30rpx;
-  font-weight: 600;
-  border-radius: 16rpx;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-add::after {
-  border: none;
-}
-
 /* 空状态 */
 .empty-wrap {
   display: flex;
@@ -107,11 +83,9 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 24rpx;
-}
-
-.empty-icon text {
   font-size: 48rpx;
   color: #999;
+  font-weight: bold;
 }
 
 .empty-title {
@@ -129,22 +103,19 @@
 
 /* 卡片列表 */
 .card-list {
-  padding: 0 24rpx;
+  padding: 0 32rpx;
 }
 
 .binding-card {
-  background: #FFFFFF;
-  border-radius: 20rpx;
-  padding: 24rpx;
-  margin-bottom: 20rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  margin-bottom: 24rpx;
+  padding: 32rpx;
 }
 
 /* 标签栏 */
 .card-tags {
   display: flex;
   gap: 12rpx;
-  margin-bottom: 20rpx;
+  margin-bottom: 24rpx;
 }
 
 .tag {
@@ -177,27 +148,33 @@
 /* 信息区 */
 .card-info {
   display: flex;
-  gap: 20rpx;
-  margin-bottom: 20rpx;
+  gap: 24rpx;
+  margin-bottom: 24rpx;
+  align-items: flex-start;
 }
 
 .card-avatar {
-  width: 88rpx;
-  height: 88rpx;
+  width: 96rpx;
+  height: 96rpx;
   border-radius: 50%;
   background: #5B5FEF;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .card-avatar.clan {
-  background: #F59E0B;
+  background: #F3F4F6; /* Transparent/grey bg for clan badge */
+}
+.clan-icon {
+  width: 100%;
+  height: 100%;
 }
 
 .avatar-text {
-  font-size: 32rpx;
+  font-size: 36rpx;
   font-weight: 700;
   color: #FFFFFF;
 }
@@ -205,14 +182,17 @@
 .card-main {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .card-name {
   display: block;
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #1F2937;
-  margin-bottom: 6rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #1F2430;
+  margin-bottom: 8rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -221,8 +201,8 @@
 .card-tag {
   display: block;
   font-size: 26rpx;
-  color: #6B7280;
-  margin-bottom: 12rpx;
+  color: #9CA3AF;
+  margin-bottom: 16rpx;
 }
 
 .card-meta {
@@ -233,30 +213,30 @@
 
 .meta-item {
   font-size: 24rpx;
-  color: #9CA3AF;
+  color: #6B7280;
 }
 
 /* 操作栏 */
 .card-actions {
   display: flex;
   gap: 16rpx;
-  padding-top: 20rpx;
-  border-top: 1rpx solid #F3F4F6;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #F0F1F5;
 }
 
 .action-btn {
   flex: 1;
-  height: 64rpx;
+  height: 72rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 12rpx;
-  background: #F9FAFB;
+  background: #F8FAFC;
   transition: all 0.2s;
 }
 
 .action-btn:active {
-  background: #E5E7EB;
+  background: #F1F5F9;
 }
 
 .action-btn.disabled {
@@ -277,6 +257,6 @@
 
 .action-text {
   font-size: 26rpx;
-  font-weight: 600;
+  font-weight: 700;
   color: #374151;
 }

@@ -7,6 +7,7 @@ const {
   translateLeagueName,
   translateLeagueTierName
 } = require('../../../utils/cocI18n');
+const { parseArmyShareCode } = require('../../../utils/cocArmy');
 
 // 安全获取资源数量
 function getResourceAmount(list, name) {
@@ -49,6 +50,7 @@ function normalizeBattleLogItem(item, index) {
     directionText: item.attack ? '进攻' : '防守',
     directionClass: item.attack ? 'attack' : 'defense',
     armyShareCode: item.armyShareCode || '',
+    armyDetails: parseArmyShareCode(item.armyShareCode || ''),
     opponentPlayerTag: item.opponentPlayerTag || '',
     stars,
     starsArray: makeStarsArray(stars),

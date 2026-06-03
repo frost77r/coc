@@ -118,8 +118,39 @@
                     </view>
                     
                     <view class="ranked-log-action" wx:if="{{item.armyShareCode}}">
-                      <view class="btn-share-army" data-code="{{item.armyShareCode}}" bindtap="copyArmyCode">
-                        <text>复制配兵</text>
+                      <view class="army-details" wx:if="{{item.armyDetails && (item.armyDetails.heroes.length > 0 || item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0)}}">
+                        <view class="army-list">
+                          <!-- 英雄、装备、宠物 -->
+                          <view class="hero-item" wx:for="{{item.armyDetails.heroes}}" wx:for-item="hero" wx:key="id">
+                            <view class="hero-icon-wrapper">
+                              <image class="army-icon" src="{{hero.iconUrl}}" mode="aspectFit"></image>
+                              <image wx:if="{{hero.pet}}" class="pet-icon-mini" src="{{hero.pet.iconUrl}}" mode="aspectFit"></image>
+                            </view>
+                            <view class="equip-icons" wx:if="{{hero.equipment.length > 0}}">
+                              <image class="equip-icon-mini" wx:for="{{hero.equipment}}" wx:for-item="equip" wx:key="id" src="{{equip.iconUrl}}" mode="aspectFit"></image>
+                            </view>
+                          </view>
+                          <!-- 主力部队 -->
+                          <view class="army-item" wx:for="{{item.armyDetails.troops}}" wx:for-item="troop" wx:key="id">
+                            <image class="army-icon" src="{{troop.iconUrl}}" mode="aspectFit"></image>
+                            <text class="army-count">x{{troop.count}}</text>
+                          </view>
+                          <!-- 主力法术 -->
+                          <view class="army-item spell-item" wx:for="{{item.armyDetails.spells}}" wx:for-item="spell" wx:key="id">
+                            <image class="army-icon" src="{{spell.iconUrl}}" mode="aspectFit"></image>
+                            <text class="army-count">x{{spell.count}}</text>
+                          </view>
+                          <!-- 援军部队 -->
+                          <view class="army-item cc-item" wx:for="{{item.armyDetails.clanCastleTroops}}" wx:for-item="ccTroop" wx:key="id">
+                            <image class="army-icon" src="{{ccTroop.iconUrl}}" mode="aspectFit"></image>
+                            <text class="army-count">x{{ccTroop.count}}</text>
+                          </view>
+                          <!-- 援军法术 -->
+                          <view class="army-item cc-spell-item" wx:for="{{item.armyDetails.clanCastleSpells}}" wx:for-item="ccSpell" wx:key="id">
+                            <image class="army-icon" src="{{ccSpell.iconUrl}}" mode="aspectFit"></image>
+                            <text class="army-count">x{{ccSpell.count}}</text>
+                          </view>
+                        </view>
                       </view>
                     </view>
                   </view>
@@ -146,6 +177,13 @@
                       </view>
                       <view class="ranked-resource-line ranked-resource-item-dark" wx:if="{{item.darkElixir > 0}}">
                         <text>黑油 {{item.darkElixirText}}</text>
+                      </view>
+                    </view>
+
+                    <!-- 复制配兵代码 -->
+                    <view class="btn-share-army-wrap" wx:if="{{item.armyShareCode}}">
+                      <view class="btn-share-army" data-code="{{item.armyShareCode}}" bindtap="copyArmyCode">
+                        <text>复制配兵</text>
                       </view>
                     </view>
                   </view>
