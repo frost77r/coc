@@ -367,6 +367,13 @@ Page({
 
     this.ensureIconManifestInBackground();
 
+    const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
+    const localDefaultPlayer = wx.getStorageSync(DEFAULT_PLAYER);
+    if (!options.forceRefresh && localDefaultPlayer && localDefaultPlayer.playerTag) {
+      await this.loadPlayerFull(localDefaultPlayer.playerTag, options);
+      if (this.data.playerProcessed) return;
+    }
+
     try {
       const res = await callCloud('accountService', { action: 'listPlayers' });
       const result = res.result || {};
@@ -379,10 +386,17 @@ Page({
         this.setData({ error: '请先绑定玩家账号', loading: false });
         return;
       }
+
+      // 同步到本地缓存
+      const defaultPlayerInfo = result.players.find(p => p.playerTag === defaultTag) || result.players[0];
+      wx.setStorageSync(DEFAULT_PLAYER, defaultPlayerInfo);
+
       await this.loadPlayerFull(defaultTag, options);
     } catch (err) {
       console.warn('[homeworld] loadData failed:', err);
-      this.setData({ error: '网络请求失败', loading: false });
+      if (!this.data.playerProcessed) {
+        this.setData({ error: '网络请求失败', loading: false });
+      }
     }
   },
 

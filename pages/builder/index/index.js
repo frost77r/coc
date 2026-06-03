@@ -16,6 +16,15 @@ Page({
   loadBuilderData() {
     this.setData({ loading: true, error: '' });
 
+    // 优先从本地读取 defaultPlayer 缓存加速渲染
+    const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
+    const localDefaultPlayer = wx.getStorageSync(DEFAULT_PLAYER);
+    if (localDefaultPlayer && localDefaultPlayer.playerTag) {
+      this.loadPlayerFull(localDefaultPlayer.playerTag);
+      // 如果直接命中缓存并且应用成功，则无需再调用 listPlayers 阻塞页面
+      if (this.data.player) return;
+    }
+
     // 获取默认玩家标签
     wx.cloud.callFunction({
       name: 'accountService',
@@ -31,10 +40,17 @@ Page({
           this.setData({ error: '请先绑定玩家账号', loading: false });
           return;
         }
+
+        // 更新本地缓存
+        const defaultPlayerInfo = result.players.find(p => p.playerTag === defaultTag) || result.players[0];
+        wx.setStorageSync(DEFAULT_PLAYER, defaultPlayerInfo);
+
         this.loadPlayerFull(defaultTag);
       },
       fail: () => {
-        this.setData({ error: '网络请求失败', loading: false });
+        if (!this.data.player) {
+          this.setData({ error: '网络请求失败', loading: false });
+        }
       }
     });
   },

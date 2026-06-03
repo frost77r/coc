@@ -489,6 +489,22 @@ Page({
     });
   },
 
+  // 复制配兵链接
+  copyArmyCode(e) {
+    const code = e.currentTarget.dataset.code;
+    if (!code) {
+      wx.showToast({ title: '无配兵代码', icon: 'none' });
+      return;
+    }
+    const link = `https://link.clashofclans.com/cn?action=CopyArmy&army=${code}`;
+    wx.setClipboardData({
+      data: link,
+      success: () => {
+        wx.showToast({ title: '配兵链接已复制', icon: 'success' });
+      }
+    });
+  },
+
   // Token 验证
   onTokenInput(e) {
     this.setData({ tokenInput: e.detail.value });

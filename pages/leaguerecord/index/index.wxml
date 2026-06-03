@@ -151,12 +151,19 @@
               </view>
               <view class="ranked-log-body">
                 <view class="ranked-log-resources" wx:if="{{item.gold > 0 || item.elixir > 0 || item.darkElixir > 0}}">
-                  <text class="ranked-resource-item" wx:if="{{item.gold > 0}}">金币 {{item.goldText}}</text>
-                  <text class="ranked-resource-item" wx:if="{{item.elixir > 0}}">圣水 {{item.elixirText}}</text>
-                  <text class="ranked-resource-item" wx:if="{{item.darkElixir > 0}}">黑油 {{item.darkElixirText}}</text>
+                  <text class="ranked-resource-item ranked-resource-item-gold" wx:if="{{item.gold > 0}}">金币 {{item.goldText}}</text>
+                  <text class="ranked-resource-item ranked-resource-item-elixir" wx:if="{{item.elixir > 0}}">圣水 {{item.elixirText}}</text>
+                  <text class="ranked-resource-item ranked-resource-item-dark" wx:if="{{item.darkElixir > 0}}">黑油 {{item.darkElixirText}}</text>
                 </view>
                 <view class="ranked-log-opponent" wx:if="{{item.opponentPlayerTag}}">
                   <text class="ranked-log-opponent-tag">对手：{{item.opponentPlayerTag}}</text>
+                </view>
+                
+                <!-- 复制配兵代码 -->
+                <view class="ranked-log-action" wx:if="{{item.armyShareCode}}">
+                  <view class="btn-share-army" data-code="{{item.armyShareCode}}" bindtap="copyArmyCode">
+                    <text>复制配兵</text>
+                  </view>
                 </view>
               </view>
             </view>
@@ -293,6 +300,7 @@
           </view>
           <input class="ranked-verify-input"
                  placeholder="请输入游戏内 API Token"
+                 placeholder-class="ranked-verify-input-placeholder"
                  value="{{tokenInput}}"
                  bindinput="onTokenInput"
                  type="text" />
