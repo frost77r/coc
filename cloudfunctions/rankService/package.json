@@ -9,7 +9,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "wx-server-sdk": "~2.6.3",
-    "axios": "^1.6.0"
+    "axios": "^1.17.0",
+    "clash-of-clans-data": "^0.16.0",
+    "wx-server-sdk": "~2.6.3"
   }
 }

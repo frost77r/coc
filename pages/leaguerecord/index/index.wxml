@@ -22,8 +22,15 @@
         <image class="ranked-hero-icon" wx:if="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}"
                src="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}" mode="aspectFit" />
         <view class="ranked-hero-info">
-          <text class="ranked-hero-name">{{playerProcessed.name}}</text>
-          <text class="ranked-hero-tag">{{playerProcessed.tag}}</text>
+          <view class="ranked-hero-header">
+            <text class="ranked-hero-name">{{playerProcessed.name}}</text>
+          </view>
+          <view class="ranked-hero-subheader">
+            <text class="ranked-hero-tag">{{playerProcessed.tag}}</text>
+            <view class="btn-season-history" data-key="{{activeTab === 'history' ? 'battlelog' : 'history'}}" bindtap="switchTab">
+              <text>{{activeTab === 'history' ? '返回排位战' : '赛季历史 ❯'}}</text>
+            </view>
+          </view>
         </view>
       </view>
       <view class="ranked-hero-stats">
@@ -42,18 +49,27 @@
           <text class="ranked-stat-label">当前段位</text>
         </view>
       </view>
-    </view>
 
-    <!-- Tab 栏 -->
-    <view class="ranked-tab-bar">
-      <view class="ranked-tab {{activeTab === 'battlelog' ? 'ranked-tab-active' : ''}}"
-            data-key="battlelog" bindtap="switchTab">
-        <text class="ranked-tab-text">排位战</text>
-      </view>
-      <view class="ranked-tab {{activeTab === 'history' ? 'ranked-tab-active' : ''}}"
-            data-key="history" bindtap="switchTab">
-        <text class="ranked-tab-text">赛季历史</text>
-      </view>
+      <!-- 合并排位赛统计（仅在排位战页面显示） -->
+      <block wx:if="{{activeTab === 'battlelog' && battleSummary}}">
+        <view class="summary-divider"></view>
+        <view class="ranked-hero-stats summary-row">
+          <view class="ranked-stat">
+            <text class="ranked-stat-value ranked-attack">{{battleSummary.attackCount}}</text>
+            <text class="ranked-stat-label">进攻</text>
+          </view>
+          <view class="ranked-stat-divider"></view>
+          <view class="ranked-stat">
+            <text class="ranked-stat-value ranked-defense">{{battleSummary.defenseCount}}</text>
+            <text class="ranked-stat-label">防守</text>
+          </view>
+          <view class="ranked-stat-divider"></view>
+          <view class="ranked-stat">
+            <text class="ranked-stat-value">{{battleSummary.avgDestructionText}}%</text>
+            <text class="ranked-stat-label">平均摧毁率</text>
+          </view>
+        </view>
+      </block>
     </view>
 
     <!-- Tab 内容：近期战报 -->
@@ -65,25 +81,6 @@
         </view>
 
         <block wx:else>
-          <!-- 战报统计 -->
-          <view class="ranked-summary-card" wx:if="{{battleSummary}}">
-            <view class="ranked-summary-title">排位赛统计</view>
-            <view class="ranked-summary-grid">
-              <view class="ranked-summary-item">
-                <text class="ranked-summary-value ranked-attack">{{battleSummary.attackCount}}</text>
-                <text class="ranked-summary-label">进攻</text>
-              </view>
-              <view class="ranked-summary-item">
-                <text class="ranked-summary-value ranked-defense">{{battleSummary.defenseCount}}</text>
-                <text class="ranked-summary-label">防守</text>
-              </view>
-              <view class="ranked-summary-item">
-                <text class="ranked-summary-value">{{battleSummary.avgDestructionText}}%</text>
-                <text class="ranked-summary-label">平均摧毁率</text>
-              </view>
-            </view>
-          </view>
-
           <!-- 战报与筛选容器 -->
           <view class="ranked-logs-container">
             <!-- 方向筛选 -->
