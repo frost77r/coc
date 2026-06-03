@@ -191,6 +191,7 @@ function normalizePlayerData(player) {
     warPreferenceText: formatWarPreference(player.warPreference),
     warPreferenceClass: player.warPreference === 'in' ? 'war-in' : 'war-out',
     // 数字格式化
+    hasLegendData: !!player.legendStatistics,
     trophiesText: formatNumber(player.trophies),
     bestTrophiesText: formatNumber(player.bestTrophies),
     bestTrophiesPairText,

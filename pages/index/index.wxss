@@ -150,29 +150,35 @@
   transform: scale(0.97);
 }
 
-.profile-avatar {
-  width: 88rpx;
-  height: 88rpx;
+.profile-exp-badge {
+  position: relative;
+  width: 110rpx;
+  height: 110rpx;
   margin-right: 20rpx;
   flex-shrink: 0;
-  border-radius: 12rpx;
-}
-
-.profile-avatar-fallback {
-  width: 88rpx;
-  height: 88rpx;
-  margin-right: 20rpx;
-  flex-shrink: 0;
-  border-radius: 12rpx;
-  background: rgba(255, 255, 255, 0.15);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.profile-avatar-text {
-  font-size: 40rpx;
-  font-weight: 800;
+.profile-exp-bg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.profile-exp-text {
+  position: relative;
+  z-index: 2;
+  font-size: 36rpx;
+  line-height: 1;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.8);
+  margin-top: -10rpx;
 }
 
 .profile-player-info {
@@ -407,6 +413,29 @@
   max-height: 34rpx;
   flex-shrink: 0;
   display: block;
+}
+
+.profile-trophy-current-row {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+}
+
+.profile-trophy-icon-large {
+  width: 84rpx;
+  height: 84rpx;
+  min-width: 84rpx;
+  max-width: 84rpx;
+  min-height: 84rpx;
+  max-height: 84rpx;
+  flex-shrink: 0;
+  display: block;
+}
+
+.profile-trophy-value-large {
+  color: #FFFFFF;
+  font-size: 34rpx;
+  font-weight: 900;
 }
 
 .profile-trophy-label {
