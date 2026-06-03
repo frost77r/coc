@@ -242,18 +242,27 @@ Page({
     leagueSignupEntry: null,
     loadingLeagueSignupEntry: false
   },
+  onLoad() {
+    // 监听 manifest 更新
+    if (iconService.onManifestUpdated) {
+      this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
+        if (this.data.playerFull) {
+          const processed = normalizePlayerData(this.data.playerFull);
+          this.setData({ playerProcessed: processed });
+        }
+      });
+    }
 
-  async loadCachedIcons(player) {
-    if (!player || !player.townHallLevel) return;
-    try {
-      const url = await iconService.getCachedIconByType('townhalls', player.townHallLevel);
-      if (url && this.data.playerProcessed && this.data.playerProcessed.tag === player.tag) {
-        this.setData({
-          'playerProcessed.townHallIconUrl': url
-        });
-      }
-    } catch (e) {
-      console.warn('Failed to load cached town hall icon', e);
+    // 独立请求/初始化图标 manifest，确保大本营等图标能正常解析
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(err => {
+      console.warn('[index] init icon manifest failed:', err);
+    });
+  },
+
+  onUnload() {
+    if (this.offIconManifestUpdated) {
+      this.offIconManifestUpdated();
+      this.offIconManifestUpdated = null;
     }
   },
 
@@ -328,8 +337,6 @@ Page({
           playerFull: cached.data,
           playerProcessed: processed,
           loadedOnce: true
-        }, () => {
-          this.loadCachedIcons(cached.data);
         });
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
         if (listPlayer) {
@@ -360,8 +367,6 @@ Page({
               playerFull: cached.data,
               playerProcessed: processed,
               loadedOnce: true
-            }, () => {
-              this.loadCachedIcons(cached.data);
             });
             this.loadLeagueSignupEntry(cached.data);
           } else {
@@ -381,8 +386,6 @@ Page({
           playerFull: player,
           playerProcessed: processed,
           loadedOnce: true
-        }, () => {
-          this.loadCachedIcons(player);
         });
 
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
@@ -402,8 +405,6 @@ Page({
             playerFull: cached.data,
             playerProcessed: processed,
             loadedOnce: true
-          }, () => {
-            this.loadCachedIcons(cached.data);
           });
           this.loadLeagueSignupEntry(cached.data);
         } else {
