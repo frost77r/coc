@@ -24,7 +24,7 @@ const HERO_EQUIPMENT_CATALOG = {
   ],
   'Archer Queen': [
     'Archer Puppet', 'Invisibility Vial', 'Giant Arrow', 'Healer Puppet',
-    'Frozen Arrow', 'Magic Mirror', 'Action Figure', 'Frost Flake'
+    'Frozen Arrow', 'Magic Mirror', 'Action Figure'
   ],
   'Grand Warden': [
     'Eternal Tome', 'Life Gem', 'Healing Tome', 'Rage Gem',
@@ -32,7 +32,7 @@ const HERO_EQUIPMENT_CATALOG = {
   ],
   'Royal Champion': [
     'Seeking Shield', 'Royal Gem', 'Hog Rider Puppet', 'Haste Vial',
-    'Rocket Spear', 'Electro Boots'
+    'Rocket Spear', 'Electro Boots', 'Frost Flake'
   ],
   'Minion Prince': [
     'Henchmen Puppet', 'Dark Orb', 'Metal Pants', 'Noble Iron',
