@@ -535,7 +535,7 @@ Page({
           iconUrl: leagueTierIconUrl,
           title: '当前段位',
           primary: translateLeagueTierName(topSummary.tierName || (player.leagueTier && player.leagueTier.name)) || '暂无',
-          value: topSummary.currentSeasonText || formatNumber(player.trophies || 0)
+          value: formatNumber(player.trophies || 0)
         },
         {
           key: 'newBest',
