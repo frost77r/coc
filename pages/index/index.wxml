@@ -177,20 +177,15 @@
 
     <!-- 主页入口 -->
     <view class="home-entry-grid compact">
-      <view class="home-entry-card world" bindtap="goHomeworld">
-        <view class="entry-icon">TH</view>
-        <view class="entry-main">
-          <text class="entry-title">主世界信息</text>
-          <text class="entry-desc">英雄、装备、兵种、法术</text>
-        </view>
+      <view class="home-entry-card world" bindtap="goHomeworld" style="align-items: center; justify-content: center;">
+        <view class="entry-card-tag">主世界</view>
+        <image wx:if="{{playerProcessed.townHallIconUrl}}" src="{{playerProcessed.townHallIconUrl}}" mode="aspectFit" style="width: 200rpx; height: 200rpx;" />
+        <text wx:else style="font-size: 48rpx; font-weight: 900; color: #7C3AED;">TH</text>
       </view>
 
-      <view class="home-entry-card record" bindtap="goLeagueRecord">
-        <view class="entry-icon">战</view>
-        <view class="entry-main">
-          <text class="entry-title">战绩详情</text>
-          <text class="entry-desc">近期战报、赛季历史</text>
-        </view>
+      <view class="home-entry-card record" bindtap="goLeagueRecord" style="align-items: center; justify-content: center;">
+        <view class="entry-card-tag">排位详情</view>
+        <image src="/images/coc/battle.png" mode="aspectFit" style="width: 200rpx; height: 200rpx;" />
       </view>
     </view>
 

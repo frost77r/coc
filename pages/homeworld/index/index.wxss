@@ -394,7 +394,7 @@
   height: 30rpx;
   padding: 0 6rpx;
   border-radius: 0 10rpx 0 0;
-  background: linear-gradient(135deg, #5B5FEF 0%, #7C5CFF 100%);
+  background: linear-gradient(135deg, #000000 0%, #0e0a1d 100%);
   color: #FFFFFF;
   font-size: 20rpx;
   font-weight: 900;
@@ -587,7 +587,7 @@
   height: 28rpx;
   padding: 0 6rpx;
   border-radius: 0 10rpx 0 0;
-  background: linear-gradient(135deg, #5B5FEF 0%, #7C5CFF 100%);
+  background: linear-gradient(135deg, #000000 0%, #000000 100%);
   color: #FFFFFF;
   font-size: 18rpx;
   font-weight: 900;

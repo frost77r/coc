@@ -243,6 +243,20 @@ Page({
     loadingLeagueSignupEntry: false
   },
 
+  async loadCachedIcons(player) {
+    if (!player || !player.townHallLevel) return;
+    try {
+      const url = await iconService.getCachedIconByType('townhalls', player.townHallLevel);
+      if (url && this.data.playerProcessed && this.data.playerProcessed.tag === player.tag) {
+        this.setData({
+          'playerProcessed.townHallIconUrl': url
+        });
+      }
+    } catch (e) {
+      console.warn('Failed to load cached town hall icon', e);
+    }
+  },
+
   onShow() {
     // 设置 tabBar 选中状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
@@ -314,6 +328,8 @@ Page({
           playerFull: cached.data,
           playerProcessed: processed,
           loadedOnce: true
+        }, () => {
+          this.loadCachedIcons(cached.data);
         });
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
         if (listPlayer) {
@@ -322,6 +338,9 @@ Page({
         this.loadLeagueSignupEntry(cached.data);
         return;
       }
+    } else {
+      // 强制刷新时，先清空缓存确保完全重新拉取数据
+      cache.removeCache(cacheKey);
     }
 
     // 缓存未命中或已过期，请求云函数
@@ -341,6 +360,8 @@ Page({
               playerFull: cached.data,
               playerProcessed: processed,
               loadedOnce: true
+            }, () => {
+              this.loadCachedIcons(cached.data);
             });
             this.loadLeagueSignupEntry(cached.data);
           } else {
@@ -360,6 +381,8 @@ Page({
           playerFull: player,
           playerProcessed: processed,
           loadedOnce: true
+        }, () => {
+          this.loadCachedIcons(player);
         });
 
         const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
@@ -379,6 +402,8 @@ Page({
             playerFull: cached.data,
             playerProcessed: processed,
             loadedOnce: true
+          }, () => {
+            this.loadCachedIcons(cached.data);
           });
           this.loadLeagueSignupEntry(cached.data);
         } else {

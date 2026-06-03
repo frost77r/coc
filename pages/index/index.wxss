@@ -1271,7 +1271,7 @@
   margin-left: 12rpx;
 }
 
-/* ===== 主页入口卡片 ===== */
+/* 主页入口卡片 */
 
 .home-entry-grid.compact {
   display: flex;
@@ -1297,46 +1297,31 @@
   transform: scale(0.98);
 }
 
+.entry-card-tag {
+  position: absolute;
+  top: 20rpx;
+  left: 24rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.15);
+  padding: 4rpx 14rpx;
+  border-radius: 12rpx;
+  z-index: 10;
+}
+
 /* 主世界信息卡 */
 .home-entry-card.world {
-  background: linear-gradient(135deg, #1A2352 0%, #35418F 100%);
-  color: #FFFFFF;
-  box-shadow: 0 24rpx 48rpx rgba(26, 35, 82, 0.2);
-  border: 2rpx solid rgba(255, 255, 255, 0.1);
-}
-
-.home-entry-card.world .entry-icon {
-  background: rgba(255, 255, 255, 0.16);
-  color: #FFFFFF;
-}
-
-.home-entry-card.world .entry-title {
-  color: #FFFFFF;
-}
-
-.home-entry-card.world .entry-desc {
-  color: rgba(255, 255, 255, 0.74);
+  background: linear-gradient(145deg, #1A2352 0%, #35418F 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16rpx 36rpx rgba(26, 35, 82, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
 }
 
 /* 战绩详情卡 */
 .home-entry-card.record {
-  background: linear-gradient(135deg, #FFFFFF 0%, #F5F7FF 100%);
-  color: #1A2352;
-  border: 2rpx solid #E5E9FF;
-  box-shadow: 0 24rpx 48rpx rgba(26, 35, 82, 0.08);
-}
-
-.home-entry-card.record .entry-icon {
-  background: rgba(99, 102, 241, 0.22);
-  color: #6366F1;
-}
-
-.home-entry-card.record .entry-title {
-  color: #1E293B;
-}
-
-.home-entry-card.record .entry-desc {
-  color: #64748B;
+  background: linear-gradient(145deg, #281C52 0%, #5A3982 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16rpx 36rpx rgba(40, 28, 82, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
 }
 
 /* 通用样式 */
