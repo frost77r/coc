@@ -111,11 +111,12 @@
 .profile-card {
   position: relative;
   margin: 0 32rpx 24rpx;
-  background: linear-gradient(135deg, #25315F 0%, #3D46A3 55%, #5B5FEA 100%);
+  background: linear-gradient(145deg, #1A2352 0%, #35418F 50%, #4C50DF 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
   border-radius: 40rpx;
   padding: 32rpx;
   color: #FFFFFF;
-  box-shadow: 0 24rpx 56rpx rgba(37, 49, 95, 0.22);
+  box-shadow: 0 32rpx 64rpx rgba(26, 35, 82, 0.25), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.1);
 }
 
 /* 玩家行 */
@@ -233,18 +234,33 @@
   flex-shrink: 0;
 }
 
+.profile-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 6rpx;
+}
+
 .profile-tag {
-  display: block;
   font-size: 22rpx;
   color: #C9D2FF;
-  margin-top: 4rpx;
 }
 
 .profile-role {
-  display: block;
-  font-size: 22rpx;
+  font-size: 20rpx;
   color: #AEB8E8;
-  margin-top: 2rpx;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+}
+
+.profile-th-simple {
+  font-size: 20rpx;
+  color: #FACC15;
+  background: rgba(250, 204, 21, 0.15);
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  font-weight: 800;
 }
 
 .profile-rank-area {
@@ -270,11 +286,54 @@
 .profile-clan-focus {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.10);
-  border: 1rpx solid rgba(255, 255, 255, 0.08);
-  border-radius: 16rpx;
-  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+  border-radius: 20rpx;
+  padding: 20rpx 24rpx;
   margin-bottom: 0;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.04);
+}
+
+.profile-clan-focus:active {
+  background: rgba(255, 255, 255, 0.12);
+  transform: scale(0.98);
+}
+
+.profile-clan-icon-empty {
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.profile-clan-action {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 8rpx 16rpx 8rpx 20rpx;
+  border-radius: 30rpx;
+  margin-left: 12rpx;
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 700;
+  gap: 6rpx;
+}
+
+.profile-clan-action .action-arrow {
+  font-size: 26rpx;
+  opacity: 0.8;
+  margin-top: -2rpx;
 }
 
 .profile-clan-badge {
@@ -385,12 +444,16 @@
 
 /* 当前奖杯 / 历史最高行 */
 .profile-trophy-row {
-  margin-top: 18rpx;
-  padding: 18rpx 20rpx;
-  border-radius: 20rpx;
-  background: rgba(255, 255, 255, 0.10);
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: center;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.04);
 }
 
 .profile-trophy-item {
@@ -546,10 +609,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6rpx;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 12rpx;
-  padding: 14rpx 0;
+  gap: 8rpx;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  padding: 16rpx 0;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
 }
 
 .profile-btn:active {
@@ -581,10 +648,14 @@
 .profile-stats-bar {
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.10);
-  border: 1rpx solid rgba(255, 255, 255, 0.08);
-  border-radius: 14rpx;
-  padding: 16rpx 0;
+  margin-top: 20rpx;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1rpx solid rgba(255, 255, 255, 0.12);
+  border-radius: 24rpx;
+  padding: 20rpx 0;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.04);
 }
 
 .profile-stat-item {
@@ -1096,8 +1167,8 @@
 .village-quick-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 18rpx;
-  margin: 20rpx 24rpx 20rpx;
+  gap: 24rpx;
+  margin: 24rpx 32rpx 24rpx;
 }
 
 .village-quick-card {
@@ -1204,8 +1275,8 @@
 
 .home-entry-grid.compact {
   display: flex;
-  gap: 20rpx;
-  margin: 22rpx 24rpx 0;
+  gap: 24rpx;
+  margin: 24rpx 32rpx 0;
 }
 
 .home-entry-card {
@@ -1228,9 +1299,10 @@
 
 /* 主世界信息卡 */
 .home-entry-card.world {
-  background: linear-gradient(135deg, #6D5DFB 0%, #7C3AED 100%);
+  background: linear-gradient(135deg, #1A2352 0%, #35418F 100%);
   color: #FFFFFF;
-  box-shadow: 0 16rpx 38rpx rgba(109, 93, 251, 0.24);
+  box-shadow: 0 24rpx 48rpx rgba(26, 35, 82, 0.2);
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
 }
 
 .home-entry-card.world .entry-icon {
@@ -1248,10 +1320,10 @@
 
 /* 战绩详情卡 */
 .home-entry-card.record {
-  background: linear-gradient(135deg, #DDE2FF 0%, #C7CEFF 100%);
-  color: #243056;
-  border: 1rpx solid #BFC8FF;
-  box-shadow: 0 16rpx 38rpx rgba(99, 102, 241, 0.14);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F5F7FF 100%);
+  color: #1A2352;
+  border: 2rpx solid #E5E9FF;
+  box-shadow: 0 24rpx 48rpx rgba(26, 35, 82, 0.08);
 }
 
 .home-entry-card.record .entry-icon {
@@ -1295,13 +1367,13 @@
 /* ===== 部落详情入口卡 ===== */
 
 .clan-detail-entry {
-  margin: 18rpx 24rpx 0;
-  min-height: 132rpx;
-  padding: 24rpx 26rpx;
-  border-radius: 28rpx;
-  background: linear-gradient(145deg, #FFFFFF 0%, #EEF6FF 100%);
-  border: 1rpx solid rgba(59, 130, 246, 0.12);
-  box-shadow: 0 14rpx 36rpx rgba(31, 41, 55, 0.07);
+  margin: 24rpx 32rpx 0;
+  min-height: 140rpx;
+  padding: 24rpx 28rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%);
+  border: 2rpx solid #E5E9FF;
+  box-shadow: 0 24rpx 48rpx rgba(26, 35, 82, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;

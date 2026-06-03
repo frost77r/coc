@@ -69,8 +69,11 @@
             <text class="profile-name">{{playerProcessed.name}}</text>
             <text class="profile-verified" wx:if="{{playerProcessed.verified}}">已验证</text>
           </view>
-          <text class="profile-tag">{{playerProcessed.tag}}</text>
-          <text class="profile-role">{{playerProcessed.roleText}}</text>
+          <text class="profile-tag" style="display: block; margin-top: 4rpx;">{{playerProcessed.tag}}</text>
+          <view class="profile-meta-row" style="margin-top: 8rpx;">
+            <text class="profile-role" wx:if="{{playerProcessed.roleText}}">{{playerProcessed.roleText}}</text>
+            <text class="profile-th-simple" wx:if="{{playerProcessed.townHallLevel}}">TH{{playerProcessed.townHallLevel}}</text>
+          </view>
         </view>
         <!-- 联赛报名入口（右上角） -->
         <view
@@ -82,8 +85,8 @@
         </view>
       </view>
 
-      <!-- 部落焦点区：徽章 + 部落名Lv + 胜利之星 + 参战状态 -->
-      <view class="profile-clan-focus" wx:if="{{playerProcessed.clan}}">
+      <!-- 部落焦点区：合并了部落详情入口 -->
+      <view class="profile-clan-focus" wx:if="{{playerProcessed.clan}}" bindtap="goClanDetail">
         <image class="profile-clan-badge" wx:if="{{playerProcessed.clanBadgeUrl}}" src="{{playerProcessed.clanBadgeUrl}}" mode="aspectFit" />
         <view class="profile-clan-info">
           <view class="profile-clan-title-row">
@@ -95,6 +98,21 @@
         <view class="profile-war-pref-card {{playerProcessed.warPreferenceClass}}">
           <text class="profile-war-pref-dot"></text>
           <text class="profile-war-pref-text">{{playerProcessed.warPreferenceText}}</text>
+        </view>
+        <view class="profile-clan-action">
+          <text>详情</text>
+          <text class="action-arrow">›</text>
+        </view>
+      </view>
+      <view class="profile-clan-focus empty" wx:else bindtap="goClanDetail">
+        <view class="profile-clan-icon-empty">部</view>
+        <view class="profile-clan-info">
+          <text class="profile-clan-name" style="color: rgba(255,255,255,0.8);">暂无部落</text>
+          <text class="profile-war-stars-line">加入部落以解锁更多功能</text>
+        </view>
+        <view class="profile-clan-action">
+          <text>详情</text>
+          <text class="action-arrow">›</text>
         </view>
       </view>
 
@@ -176,24 +194,7 @@
       </view>
     </view>
 
-    <!-- 部落详情入口 -->
-    <view class="clan-detail-entry" bindtap="goClanDetail">
-      <view class="clan-detail-left">
-        <view class="clan-detail-icon">部</view>
-        <view class="clan-detail-main">
-          <view class="clan-detail-title-row">
-            <text class="clan-detail-title">部落详情</text>
-            <text class="clan-detail-badge" wx:if="{{playerFull.clan.level}}">
-              Lv{{playerFull.clan.level}}
-            </text>
-          </view>
-          <text class="clan-detail-desc">
-            {{playerFull.clan.name || '查看当前部落资料、成员和对战'}}
-          </text>
-        </view>
-      </view>
-      <text class="clan-detail-arrow">›</text>
-    </view>
+
 
     <!-- 免责声明 -->
     <view class="disclaimer">
