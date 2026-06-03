@@ -24,7 +24,7 @@ Page({
     if (url.indexOf('/pages/leaguerecord/index/index') !== -1) {
       const tag = this.data.playerTag;
       if (!tag) {
-        wx.showToast({ title: '请先绑定玩家账号', icon: 'none' });
+        wx.showToast({ title: '请先添加玩家账号', icon: 'none' });
         return;
       }
       wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${encodeURIComponent(tag)}` });

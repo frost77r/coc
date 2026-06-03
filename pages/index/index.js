@@ -597,29 +597,9 @@ Page({
       return;
     }
 
-    // 检查是否有权限查看排位赛详情
-    const canViewRanked = currentPlayer.canViewRankedDetail === true;
-
-    if (canViewRanked) {
-      // 已认证绑定，直接进入
-      const tag = encodeURIComponent(playerTag);
-      wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${tag}` });
-    } else {
-      // 无权限，根据状态提示
-      const isFollowed = currentPlayer.bindType === 'follow';
-      wx.showModal({
-        title: isFollowed ? '需要升级为绑定账号' : '需要认证绑定账号',
-        content: isFollowed
-          ? '排位赛详情需要 API Token 认证。该账号当前为关注状态，请升级为绑定账号。'
-          : '排位赛详情需要先绑定并验证 API Token。关注账号只能查看公开资料。',
-        confirmText: isFollowed ? '去升级' : '去绑定',
-        success: (res) => {
-          if (res.confirm) {
-            wx.navigateTo({ url: '/pages/village/bind/bind' });
-          }
-        }
-      });
-    }
+    // 已认证绑定，直接进入
+    const tag = encodeURIComponent(playerTag);
+    wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${tag}` });
   },
 
   // 折叠切换

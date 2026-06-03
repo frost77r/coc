@@ -64,6 +64,9 @@ function normalizeBattleLogItem(item, index) {
     availableGold: getResourceAmount(item.availableLoot, 'Gold'),
     availableElixir: getResourceAmount(item.availableLoot, 'Elixir'),
     availableDarkElixir: getResourceAmount(item.availableLoot, 'DarkElixir'),
+    opponentName: item.opponentName || '未知玩家',
+    opponentClanName: item.opponentClanName || '未知部落',
+    opponentClanIcon: item.opponentClanIcon || '',
     raw: item
   };
 }
@@ -194,7 +197,7 @@ Page({
     rankedLogs: [],
     filteredLogs: [],
     battleSummary: null,
-    directionFilter: 'all',
+    directionFilter: 'attack',
     battleLoading: false,
     battleError: '',
 
@@ -214,61 +217,11 @@ Page({
     const tag = options.playerTag || '';
     const playerTag = decodeURIComponent(tag);
     this.setData({ playerTag });
-    this.checkBindingAndLoad(playerTag);
-  },
-
-  // 检查绑定状态后加载数据
-  checkBindingAndLoad(playerTag) {
-    this.setData({ loading: true, error: null });
-
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: {
-        action: 'getPlayerBindingStatus',
-        playerTag: playerTag
-      },
-      success: (res) => {
-        const status = res.result || {};
-        this.setData({ bindingStatus: status });
-
-        if (status.isBound) {
-          // 已认证绑定，加载数据
-          this.loadData();
-        } else if (status.isFollowed) {
-          // 已关注但未认证
-          this.setData({
-            loading: false,
-            error: 'needUpgrade'
-          });
-        } else {
-          // 未添加账号
-          this.setData({
-            loading: false,
-            error: 'needBind'
-          });
-        }
-      },
-      fail: () => {
-        this.setData({
-          loading: false,
-          error: '网络请求失败'
-        });
-      }
-    });
-  },
-
-  // 去升级绑定
-  goUpgradeBind() {
-    wx.navigateTo({ url: '/pages/village/bind/bind' });
-  },
-
-  // 去绑定账号
-  goBindAccount() {
-    wx.navigateTo({ url: '/pages/village/bind/bind' });
+    this.loadData();
   },
 
   onRetry() {
-    this.checkBindingAndLoad(this.data.playerTag);
+    this.loadData();
   },
 
   onShareAppMessage() {
@@ -345,13 +298,13 @@ Page({
 
   loadBattleLog() {
     const tag = this.data.playerTag;
-    this.setData({ battleLoading: true });
+    this.setData({ battleLoading: true, battleLogs: [], rankedLogs: [], filteredLogs: [] });
 
     return new Promise((resolve) => {
       wx.cloud.callFunction({
-        name: 'cocApiService',
+        name: 'rankService',
         data: {
-          action: 'getPlayerBattleLog',
+          action: 'syncRankLogs',
           playerTag: tag
         },
         success: (res) => {
@@ -361,17 +314,25 @@ Page({
             this.setData({
               battleLoading: false,
               battleError: result.message || '读取近期战报失败',
-              battleLogs: [],
-              rankedLogs: [],
-              filteredLogs: [],
               battleSummary: null
             });
             resolve([]);
             return;
           }
 
-          const items = result.data && Array.isArray(result.data.items) ? result.data.items : [];
-          const logs = items.map(normalizeBattleLogItem);
+          // res.result.data 包含 enrichedLogs (有 rankData, logId, timestamp)
+          const items = result.data && Array.isArray(result.data) ? result.data.map(log => log.rankData) : [];
+          
+          const currentPlayerLeagueIcon = this.data.playerProcessed 
+            ? (this.data.playerProcessed.leagueTierIconUrl || this.data.playerProcessed.leagueIconUrl) 
+            : '';
+
+          const logs = items.map((item, index) => {
+            const normalized = normalizeBattleLogItem(item, index);
+            normalized.opponentLeagueIcon = currentPlayerLeagueIcon;
+            return normalized;
+          });
+
           const rankedLogs = logs.filter(item => item.battleType === 'ranked');
           const battleSummary = computeBattleSummary(rankedLogs);
 
@@ -477,15 +438,14 @@ Page({
     const list = Array.isArray(logs) ? logs : [];
     if (filter === 'attack') return list.filter(log => log.attack);
     if (filter === 'defense') return list.filter(log => !log.attack);
-    return list;
+    return [...list];
   },
 
   filterDirection(e) {
-    const filter = e.currentTarget.dataset.filter || 'all';
-    const filtered = this.applyDirectionFilter(this.data.rankedLogs, filter);
+    const filter = e.currentTarget.dataset.filter;
     this.setData({
       directionFilter: filter,
-      filteredLogs: filtered
+      filteredLogs: this.applyDirectionFilter(this.data.rankedLogs, filter)
     });
   },
 

@@ -87,8 +87,8 @@ Page({
       if (!tag) {
         wx.showModal({
           title: '需要账号',
-          content: '请先新增绑定账号或关注账号。',
-          confirmText: '去新增',
+          content: '请先添加玩家账号。',
+          confirmText: '去添加',
           success: (res) => {
             if (res.confirm) wx.navigateTo({ url: '/pages/village/bind/bind' });
           }
