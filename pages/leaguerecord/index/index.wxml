@@ -68,10 +68,6 @@
             data-key="history" bindtap="switchTab">
         <text class="ranked-tab-text">赛季历史</text>
       </view>
-      <view class="ranked-tab {{activeTab === 'verify' ? 'ranked-tab-active' : ''}}"
-            data-key="verify" bindtap="switchTab">
-        <text class="ranked-tab-text">账号验证</text>
-      </view>
     </view>
 
     <!-- Tab 内容：近期战报 -->
@@ -289,38 +285,6 @@
       </view>
     </block>
 
-    <!-- Tab 内容：账号验证 -->
-    <block wx:if="{{activeTab === 'verify'}}">
-      <view class="ranked-section">
-        <view class="ranked-verify-card">
-          <view class="ranked-verify-title">API Token 验证</view>
-          <view class="ranked-verify-desc">
-            <text>在游戏内获取 API Token 后，粘贴到下方进行验证。</text>
-            <text class="ranked-verify-note">Token 不会保存，仅会通过云函数提交给官方接口进行本次验证。</text>
-          </view>
-          <input class="ranked-verify-input"
-                 placeholder="请输入游戏内 API Token"
-                 placeholder-class="ranked-verify-input-placeholder"
-                 value="{{tokenInput}}"
-                 bindinput="onTokenInput"
-                 type="text" />
-          <button class="ranked-verify-btn {{verifying ? 'ranked-verify-btn-disabled' : ''}}"
-                  bindtap="verifyPlayerToken"
-                  disabled="{{verifying}}">
-            {{verifying ? '验证中...' : '验证账号'}}
-          </button>
 
-          <!-- 验证结果 -->
-          <view class="ranked-verify-result {{verifyResult.status === 'ok' ? 'ranked-verify-success' : 'ranked-verify-fail'}}"
-                wx:if="{{verifyResult}}">
-            <text class="ranked-verify-result-icon">{{verifyResult.status === 'ok' ? '✓' : '✗'}}</text>
-            <view class="ranked-verify-result-info">
-              <text class="ranked-verify-result-text">{{verifyResult.status === 'ok' ? '验证成功' : '验证失败'}}</text>
-              <text class="ranked-verify-result-detail" wx:if="{{verifyResult.message}}">{{verifyResult.message}}</text>
-            </view>
-          </view>
-        </view>
-      </view>
-    </block>
   </block>
 </view>

@@ -505,44 +505,7 @@ Page({
     });
   },
 
-  // Token 验证
-  onTokenInput(e) {
-    this.setData({ tokenInput: e.detail.value });
-  },
 
-  verifyPlayerToken() {
-    const token = (this.data.tokenInput || '').trim();
-    if (!token) {
-      wx.showToast({ title: '请输入 API Token', icon: 'none' });
-      return;
-    }
-
-    this.setData({ verifying: true, verifyResult: null });
-
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: {
-        action: 'verifyToken',
-        playerTag: this.data.playerTag,
-        tag: this.data.playerTag,
-        token
-      },
-      success: (res) => {
-        const result = res.result || {};
-        this.setData({
-          verifying: false,
-          tokenInput: '',
-          verifyResult: result.ok ? result.data : { status: 'error', message: result.message || '验证失败' }
-        });
-      },
-      fail: () => {
-        this.setData({
-          verifying: false,
-          verifyResult: { status: 'error', message: '网络请求失败' }
-        });
-      }
-    });
-  },
 
   formatNumber
 });
