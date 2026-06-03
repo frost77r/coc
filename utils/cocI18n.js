@@ -342,6 +342,30 @@ function formatLeagueSeason(leagueSeasonId) {
 }
 
 function translateLeagueTierId(id) {
+  const numId = Number(id);
+  if (!isNaN(numId) && numId >= 105000001 && numId <= 105000036) {
+    const tier = numId - 105000000;
+    let name = '';
+    if (tier <= 3) name = '骷髅';
+    else if (tier <= 6) name = '野蛮人';
+    else if (tier <= 9) name = '弓箭手';
+    else if (tier <= 12) name = '法师';
+    else if (tier <= 15) name = '武神';
+    else if (tier <= 18) name = '女巫';
+    else if (tier <= 21) name = '戈仑石人';
+    else if (tier <= 24) name = '皮卡超人';
+    else if (tier <= 27) name = '泰坦';
+    else if (tier <= 30) name = '巨龙';
+    else if (tier <= 33) name = '雷龙';
+    else if (tier <= 36) name = '传奇';
+
+    if (name === '传奇') {
+      return `${name}联赛`;
+    } else {
+      return `${name}联赛 ${tier}`;
+    }
+  }
+
   const map = {
     105000031: '雷龙联赛 31',
     105000032: '雷龙联赛 32',

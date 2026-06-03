@@ -346,7 +346,8 @@ Page({
           });
           resolve(logs);
         },
-        fail: () => {
+        fail: (err) => {
+          console.error('云函数调用彻底失败:', err);
           this.setData({
             battleLoading: false,
             battleError: '网络请求失败，无法读取近期战报'
