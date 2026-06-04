@@ -216,7 +216,7 @@ Page({
     rankedLogs: [],
     filteredLogs: [],
     battleSummary: null,
-    directionFilter: 'attack',
+    directionFilter: 'defense',
     battleLoading: false,
     battleError: '',
 
@@ -352,7 +352,7 @@ Page({
             return normalized;
           });
 
-          const rankedLogs = logs.filter(item => item.battleType === 'ranked');
+          const rankedLogs = logs.filter(item => item.battleType === 'ranked').reverse();
           const battleSummary = computeBattleSummary(rankedLogs);
 
           this.setData({

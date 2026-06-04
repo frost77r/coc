@@ -53,31 +53,41 @@
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "custom": true,
+    "custom": false,
     "color": "#8A94A6",
-    "selectedColor": "#5B5FEF",
+    "selectedColor": "#6D5DFB",
     "backgroundColor": "#FFFFFF",
-    "borderStyle": "black",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": ""
+        "text": "首领",
+        "iconPath": "images/tabbar/village.png",
+        "selectedIconPath": "images/tabbar/village-active.png"
       },
       {
         "pagePath": "pages/group/index/index",
-        "text": ""
+        "text": "联盟",
+        "iconPath": "images/tabbar/group.png",
+        "selectedIconPath": "images/tabbar/group-active.png"
       },
       {
         "pagePath": "pages/clan/index/index",
-        "text": ""
+        "text": "部落",
+        "iconPath": "images/tabbar/clan.png",
+        "selectedIconPath": "images/tabbar/clan-active.png"
       },
       {
         "pagePath": "pages/tools/index/index",
-        "text": ""
+        "text": "工具",
+        "iconPath": "images/tabbar/tools.png",
+        "selectedIconPath": "images/tabbar/tools-active.png"
       },
       {
         "pagePath": "pages/me/index/index",
-        "text": ""
+        "text": "我的",
+        "iconPath": "images/tabbar/me.png",
+        "selectedIconPath": "images/tabbar/me-active.png"
       }
     ]
   },
