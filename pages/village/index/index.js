@@ -101,6 +101,14 @@ Page({
     collapseMembers: true
   },
 
+  onLoad(options) {
+    if (options.clanTag) {
+      const tag = decodeURIComponent(options.clanTag);
+      this.setData({ clanTag: tag });
+      wx.setStorageSync(SELECTED_CLAN_TAG, tag);
+    }
+  },
+
   onShow() {
     const app = getApp();
     if (app.globalData.needReloadClan) {

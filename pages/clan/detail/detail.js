@@ -7,9 +7,10 @@ Page({
   },
 
   onLoad(options) {
-    if (options.tag) {
-      const tag = decodeURIComponent(options.tag);
-      this.loadClan(tag);
+    const tag = options.tag || options.clanTag;
+    if (tag) {
+      const decodedTag = decodeURIComponent(tag);
+      this.loadClan(decodedTag);
     }
   },
 
@@ -38,12 +39,13 @@ Page({
 
             this.setData({
               clan,
+              clanBadgeUrl: clan.badgeUrl,
               members,
               loading: false
             });
           } else {
             // fallback: 调用 getMembers
-            this.setData({ clan });
+            this.setData({ clan, clanBadgeUrl: clan.badgeUrl });
             this.loadMembers(tag);
           }
         } else {
@@ -134,6 +136,7 @@ function normalizeClanData(clan) {
     warLeagueNameText: clan.warLeague && clan.warLeague.name ? clan.warLeague.name : '未排名',
     typeText: formatClanType(clan.type),
     warFrequencyText: formatWarFrequency(clan.warFrequency),
+    locationName: clan.location && clan.location.name ? clan.location.name : '',
     membersText: formatNumber(clan.members || 0),
     pointsText: formatNumber(clan.clanPoints || 0),
     versusPointsText: formatNumber(clan.clanBuilderBasePoints || 0),
@@ -142,29 +145,30 @@ function normalizeClanData(clan) {
   };
 }
 
-// 获取成员当前联赛图标
-function getLeagueIconUrl(member) {
-  const iconUrls = member && member.league && member.league.iconUrls
-    ? member.league.iconUrls
-    : null;
-
-  if (!iconUrls) return '';
-
-  // 优先 medium，其次 small，其次 tiny
-  return iconUrls.medium || iconUrls.small || iconUrls.tiny || '';
+// 成员头像：优先 leagueTier，其次 league
+function getMemberAvatarIcon(member) {
+  if (member.leagueTier && member.leagueTier.iconUrls) {
+    return member.leagueTier.iconUrls.large || member.leagueTier.iconUrls.small || '';
+  }
+  if (member.league && member.league.iconUrls) {
+    return member.league.iconUrls.medium || member.league.iconUrls.small || member.league.iconUrls.tiny || '';
+  }
+  return '';
 }
 
 function normalizeMemberData(member) {
-  const leagueIconUrl = getLeagueIconUrl(member);
+  const avatarIconUrl = getMemberAvatarIcon(member);
   const leagueName = member.league && member.league.name ? member.league.name : '';
+  const leagueTierName = member.leagueTier && member.leagueTier.name ? member.leagueTier.name : '';
 
   return {
     ...member,
     rankNo: 0,
     roleText: formatRole(member.role),
-    leagueIconUrl,
-    hasLeagueIcon: !!leagueIconUrl,
+    avatarIconUrl,
+    hasLeagueIcon: !!avatarIconUrl,
     leagueNameText: leagueName,
+    leagueTierNameText: leagueTierName,
     trophiesText: formatNumber(member.trophies || 0),
     donationsText: formatNumber(member.donations || 0),
     donationsReceivedText: formatNumber(member.donationsReceived || 0)

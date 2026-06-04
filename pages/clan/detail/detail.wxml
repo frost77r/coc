@@ -13,98 +13,134 @@
     <text class="empty-text">{{error}}</text>
   </view>
 
-  <!-- 顶部部落信息卡 -->
-  <view class="clan-hero-card" wx:if="{{clan}}">
-    <image class="clan-hero-badge" wx:if="{{clan.badgeUrl}}" src="{{clan.badgeUrl}}" mode="aspectFit" />
-    <view class="clan-hero-main">
-      <text class="clan-hero-name">{{clan.name}}</text>
-      <view class="clan-hero-tags">
-        <text class="clan-hero-level">Lv{{clan.clanLevel}}</text>
-        <text class="clan-hero-league" wx:if="{{clan.warLeagueNameText}}">{{clan.warLeagueNameText}}</text>
-        <text class="clan-hero-type" wx:if="{{clan.typeText}}">{{clan.typeText}}</text>
+  <!-- 部落详情内容 -->
+  <block wx:elif="{{clan}}">
+    <!-- 1. 顶部部落卡 (同步 village/index 样式) -->
+    <view class="clan-hero-card">
+      <view class="clan-hero-top">
+        <image class="clan-hero-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
+        <view class="clan-hero-info">
+          <text class="clan-hero-name">{{clan.name}}</text>
+          <text class="clan-hero-tag">{{clan.tag}}</text>
+        </view>
       </view>
+      <view class="clan-hero-stats">
+        <view class="clan-stat">
+          <text class="clan-stat-value">Lv{{clan.clanLevel}}</text>
+          <text class="clan-stat-label">等级</text>
+        </view>
+        <view class="clan-stat-divider"></view>
+        <view class="clan-stat">
+          <text class="clan-stat-value">{{clan.members}}/50</text>
+          <text class="clan-stat-label">成员</text>
+        </view>
+        <view class="clan-stat-divider"></view>
+        <view class="clan-stat">
+          <text class="clan-stat-value">{{clan.pointsText}}</text>
+          <text class="clan-stat-label">积分</text>
+        </view>
+      </view>
+      <view class="clan-hero-extra">
+        <view class="extra-item" wx:if="{{clan.type}}">
+          <text class="extra-text">{{clan.typeText}}</text>
+        </view>
+        <view class="extra-item" wx:if="{{clan.locationName}}">
+          <text class="extra-text">{{clan.locationName}}</text>
+        </view>
+        <view class="extra-item" wx:if="{{clan.warLeagueNameText}}">
+          <text class="extra-text">{{clan.warLeagueNameText}}</text>
+        </view>
+      </view>
+      <text class="clan-desc" wx:if="{{clan.description}}">{{clan.description}}</text>
     </view>
-  </view>
 
-  <!-- 基础数据 -->
-  <view class="card clan-basic-card" wx:if="{{clan}}">
-    <view class="card-header clean">
+    <!-- 2. 基础数据 (同步 village/index 样式) -->
+    <view class="card">
       <text class="card-title">基础数据</text>
-    </view>
-    <view class="clan-basic-grid">
-      <view class="clan-basic-item">
-        <text class="clan-basic-value">{{clan.membersText}}/50</text>
-        <text class="clan-basic-label">成员</text>
-      </view>
-      <view class="clan-basic-item">
-        <text class="clan-basic-value">Lv{{clan.clanLevel}}</text>
-        <text class="clan-basic-label">等级</text>
-      </view>
-      <view class="clan-basic-item">
-        <text class="clan-basic-value small">{{clan.warLeagueNameText}}</text>
-        <text class="clan-basic-label">联赛段位</text>
-      </view>
-      <view class="clan-basic-item">
-        <text class="clan-basic-value">{{clan.requiredTrophiesText}}</text>
-        <text class="clan-basic-label">所需奖杯</text>
-      </view>
-      <view class="clan-basic-item">
-        <text class="clan-basic-value">{{clan.pointsText}}</text>
-        <text class="clan-basic-label">部落积分</text>
-      </view>
-      <view class="clan-basic-item">
-        <text class="clan-basic-value">{{clan.warWinsText}}</text>
-        <text class="clan-basic-label">战争胜利</text>
+      <view class="stat-grid-3">
+        <view class="stat-grid-item">
+          <text class="stat-grid-value">{{clan.versusPointsText}}</text>
+          <text class="stat-grid-label">建筑大师积分</text>
+        </view>
+        <view class="stat-grid-item">
+          <text class="stat-grid-value">{{clan.requiredTrophiesText}}</text>
+          <text class="stat-grid-label">所需奖杯</text>
+        </view>
+        <view class="stat-grid-item" wx:if="{{clan.requiredTownhallLevel}}">
+          <text class="stat-grid-value">TH{{clan.requiredTownhallLevel}}</text>
+          <text class="stat-grid-label">最低大本</text>
+        </view>
       </view>
     </view>
-    <view class="clan-desc-card" wx:if="{{clan.description}}">
-      <text class="clan-desc-title">部落介绍</text>
-      <text class="clan-desc-text">{{clan.description}}</text>
-    </view>
-  </view>
 
-  <!-- 成员列表 -->
-  <view class="card member-card" wx:if="{{members.length > 0}}">
-    <view class="card-header clean">
-      <text class="card-title">成员列表（{{members.length}}）</text>
+    <!-- 3. 战争数据 -->
+    <view class="card">
+      <text class="card-title">战争数据</text>
+      <view class="info-row" wx:if="{{clan.warFrequency}}">
+        <text class="info-label">战争频率</text>
+        <text class="info-value">{{clan.warFrequencyText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">胜负平</text>
+        <text class="info-value">{{clan.warWins}}胜 / {{clan.warTies || 0}}平 / {{clan.warLosses || 0}}负</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">连胜</text>
+        <text class="info-value">{{clan.warWinStreak || 0}}</text>
+      </view>
+      <view class="info-row" wx:if="{{clan.warLeague}}">
+        <text class="info-label">联赛段位</text>
+        <text class="info-value">{{clan.warLeagueNameText}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">战争日志</text>
+        <text class="info-value">{{clan.isWarLogPublic ? '公开' : '未公开'}}</text>
+      </view>
     </view>
-    <view class="member-list">
-      <view class="member-item-new" wx:for="{{members}}" wx:key="tag">
-        <view class="member-avatar-wrap {{item.hasLeagueIcon ? 'has-icon' : 'no-icon'}}">
-          <image
-            class="member-league-icon"
-            wx:if="{{item.hasLeagueIcon}}"
-            src="{{item.leagueIconUrl}}"
-            mode="aspectFit"
-          />
-          <view class="member-rank-fallback" wx:else>
-            <text class="member-rank-no">#{{item.rankNo}}</text>
+
+    <!-- 4. 成员列表 -->
+    <view class="card member-card" wx:if="{{members.length > 0}}">
+      <view class="card-header clean">
+        <text class="card-title">成员列表（{{members.length}}）</text>
+      </view>
+      <view class="member-list">
+        <view class="member-item-new" wx:for="{{members}}" wx:key="tag">
+          <view class="member-avatar-wrap {{item.hasLeagueIcon ? 'has-icon' : 'no-icon'}}">
+            <image
+              class="member-league-icon"
+              wx:if="{{item.hasLeagueIcon}}"
+              src="{{item.avatarIconUrl}}"
+              mode="aspectFit"
+            />
+            <view class="member-rank-fallback" wx:else>
+              <text class="member-rank-no">#{{item.rankNo}}</text>
+            </view>
           </view>
-        </view>
-        <view class="member-main">
-          <view class="member-name-row">
-            <text class="member-name">{{item.name}}</text>
-            <text class="member-th">TH{{item.townHallLevel || '-'}}</text>
+          <view class="member-main">
+            <view class="member-name-row">
+              <text class="member-name">{{item.name}}</text>
+              <text class="member-th">TH{{item.townHallLevel || '-'}}</text>
+            </view>
+            <view class="member-meta-row">
+              <text class="member-role {{item.role}}">{{item.roleText}}</text>
+              <text class="member-league-name" wx:if="{{item.leagueNameText || item.leagueTierNameText}}">{{item.leagueTierNameText || item.leagueNameText}}</text>
+              <text class="member-trophy">🏆 {{item.trophiesText}}</text>
+            </view>
           </view>
-          <view class="member-meta-row">
-            <text class="member-role {{item.role}}">{{item.roleText}}</text>
-            <text class="member-league-name" wx:if="{{item.leagueNameText}}">{{item.leagueNameText}}</text>
-            <text class="member-trophy">🏆 {{item.trophiesText}}</text>
-          </view>
-        </view>
-        <view class="member-donate">
-          <view class="donate-line">
-            <text class="donate-num">{{item.donationsText}}</text>
-            <text class="donate-label">捐</text>
-          </view>
-          <view class="donate-line muted">
-            <text class="donate-num">{{item.donationsReceivedText}}</text>
-            <text class="donate-label">收</text>
+          <view class="member-donate">
+            <view class="donate-line">
+              <text class="donate-num">{{item.donationsText}}</text>
+              <text class="donate-label">捐</text>
+            </view>
+            <view class="donate-line muted">
+              <text class="donate-num">{{item.donationsReceivedText}}</text>
+              <text class="donate-label">收</text>
+            </view>
           </view>
         </view>
       </view>
     </view>
-  </view>
+  </block>
 
   <!-- 空状态 -->
   <view class="card empty-card" wx:if="{{!loading && !clan && !error}}">

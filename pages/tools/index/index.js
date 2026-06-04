@@ -28,6 +28,7 @@ Page({
       {
         title: '部落与对战',
         items: [
+          { title: '部落资料', desc: '查看部落完整资料与成员列表', icon: '详', url: '/pages/village/index/index', needClanTag: true },
           { title: '当前部落战', desc: '准备日、战斗日、成员攻击记录', icon: '战', url: '/pages/currentwar/index/index', needClanTag: true },
           { title: '战争日志', desc: '最近部落战记录', icon: '志', url: '/pages/warlog/index/index', needClanTag: true },
           { title: '都城突袭', desc: '都城突袭赛季和成员贡献', icon: '都', url: '/pages/capital/index/index', needClanTag: true },
@@ -69,9 +70,18 @@ Page({
   loadDefaults() {
     const player = wx.getStorageSync(DEFAULT_PLAYER) || {};
     const clan = wx.getStorageSync(DEFAULT_CLAN) || {};
+    
+    const playerTag = player.playerTag || player.tag || '';
+    let clanTag = clan.clanTag || clan.tag || '';
+    
+    // 如果没有显式设置默认部落，则尝试从默认账号信息中获取部落标签
+    if (!clanTag && player.clanTag) {
+      clanTag = player.clanTag;
+    }
+
     this.setData({
-      defaultPlayerTag: player.playerTag || player.tag || '',
-      defaultClanTag: clan.clanTag || clan.tag || ''
+      defaultPlayerTag: playerTag,
+      defaultClanTag: clanTag
     });
   },
 
