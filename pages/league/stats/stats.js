@@ -67,8 +67,14 @@ Page({
 
   countdownTimer: null,
 
-  onLoad() {
-    this.detectClan();
+  onLoad(options) {
+    if (options && options.tag) {
+       const clanTag = decodeURIComponent(options.tag);
+       this.setData({ clanTag });
+       this.loadLeagueGroup(clanTag);
+    } else {
+       this.detectClan();
+    }
   },
 
   onHide() {

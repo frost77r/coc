@@ -128,15 +128,87 @@ function formatWarFrequency(freq) {
 
 const ROLE_ORDER = { leader: 0, coLeader: 1, admin: 2, member: 3 };
 
+const LEAGUE_MAP = {
+  'Unranked': '未排名',
+  'Bronze League III': '铜杯 III',
+  'Bronze League II': '铜杯 II',
+  'Bronze League I': '铜杯 I',
+  'Silver League III': '银杯 III',
+  'Silver League II': '银杯 II',
+  'Silver League I': '银杯 I',
+  'Gold League III': '金杯 III',
+  'Gold League II': '金杯 II',
+  'Gold League I': '金杯 I',
+  'Crystal League III': '水晶杯 III',
+  'Crystal League II': '水晶杯 II',
+  'Crystal League I': '水晶杯 I',
+  'Master League III': '大师杯 III',
+  'Master League II': '大师杯 II',
+  'Master League I': '大师杯 I',
+  'Champion League III': '冠军杯 III',
+  'Champion League II': '冠军杯 II',
+  'Champion League I': '冠军杯 I',
+  'Titan League III': '泰坦杯 III',
+  'Titan League II': '泰坦杯 II',
+  'Titan League I': '泰坦杯 I',
+  'Legend League': '传奇杯'
+};
+
+function formatLeagueName(name) {
+  if (!name) return '未排名';
+  return LEAGUE_MAP[name] || name;
+}
+
+const LOCATION_MAP = {
+  'International': '国际',
+  'China': '中国',
+  'Japan': '日本',
+  'South Korea': '韩国',
+  'United States': '美国',
+  'United Kingdom': '英国',
+  'Germany': '德国',
+  'France': '法国',
+  'Italy': '意大利',
+  'Spain': '西班牙',
+  'Russia': '俄罗斯',
+  'Brazil': '巴西',
+  'India': '印度',
+  'Canada': '加拿大',
+  'Australia': '澳大利亚',
+  'Vietnam': '越南',
+  'Indonesia': '印度尼西亚',
+  'Philippines': '菲律宾',
+  'Thailand': '泰国',
+  'Malaysia': '马来西亚',
+  'Singapore': '新加坡',
+  'Taiwan': '中国台湾',
+  'Hong Kong': '中国香港',
+  'Macau': '中国澳门',
+  'Cuba': '古巴',
+  'Mexico': '墨西哥',
+  'Argentina': '阿根廷',
+  'Colombia': '哥伦比亚',
+  'Egypt': '埃及',
+  'Turkey': '土耳其',
+  'Iran': '伊朗',
+  'Saudi Arabia': '沙特阿拉伯',
+  'United Arab Emirates': '阿联酋'
+};
+
+function formatLocationName(name) {
+  if (!name) return '';
+  return LOCATION_MAP[name] || name;
+}
+
 function normalizeClanData(clan) {
   if (!clan) return null;
   return {
     ...clan,
     badgeUrl: getClanBadgeUrl(clan),
-    warLeagueNameText: clan.warLeague && clan.warLeague.name ? clan.warLeague.name : '未排名',
+    warLeagueNameText: clan.warLeague && clan.warLeague.name ? formatLeagueName(clan.warLeague.name) : '未排名',
     typeText: formatClanType(clan.type),
     warFrequencyText: formatWarFrequency(clan.warFrequency),
-    locationName: clan.location && clan.location.name ? clan.location.name : '',
+    locationName: clan.location && clan.location.name ? formatLocationName(clan.location.name) : '',
     membersText: formatNumber(clan.members || 0),
     pointsText: formatNumber(clan.clanPoints || 0),
     versusPointsText: formatNumber(clan.clanBuilderBasePoints || 0),
@@ -158,8 +230,8 @@ function getMemberAvatarIcon(member) {
 
 function normalizeMemberData(member) {
   const avatarIconUrl = getMemberAvatarIcon(member);
-  const leagueName = member.league && member.league.name ? member.league.name : '';
-  const leagueTierName = member.leagueTier && member.leagueTier.name ? member.leagueTier.name : '';
+  const leagueName = member.league && member.league.name ? formatLeagueName(member.league.name) : '未排名';
+  const leagueTierName = member.leagueTier && member.leagueTier.name ? formatLeagueName(member.leagueTier.name) : '';
 
   return {
     ...member,

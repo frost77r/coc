@@ -213,20 +213,21 @@
 
 .group-role-tag {
   flex-shrink: 0;
-  height: 34rpx;
-  min-width: 56rpx;
-  padding: 0 10rpx;
+  height: 36rpx;
+  min-width: 60rpx;
+  padding: 0 14rpx;
   border-radius: 999rpx;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: translateY(1rpx);
+  /* Removed transform: translateY(1rpx); for perfect alignment */
 }
 .group-role-text {
   font-size: 20rpx;
-  font-weight: 900;
-  line-height: 1;
+  font-weight: 800;
+  line-height: 20rpx; /* Matches font-size exactly for flex centering */
+  margin-top: -20rpx; /* Micro adjustment for vertical centering of Chinese characters */
 }
 .group-role-tag.leader { background: rgba(245, 158, 11, 0.12); border: 1rpx solid rgba(245, 158, 11, 0.18); }
 .group-role-tag.leader .group-role-text { color: #D97706; }

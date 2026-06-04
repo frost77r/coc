@@ -50,53 +50,59 @@
         <view class="extra-item" wx:if="{{clan.warLeagueNameText}}">
           <text class="extra-text">{{clan.warLeagueNameText}}</text>
         </view>
+        <view class="extra-item">
+          <text class="extra-text">{{clan.isWarLogPublic ? '公开战绩' : '隐藏战绩'}}</text>
+        </view>
       </view>
       <text class="clan-desc" wx:if="{{clan.description}}">{{clan.description}}</text>
+
+      <!-- 分割线 -->
+      <view class="clan-stat-divider-horizontal"></view>
+
+      <!-- 基础要求 -->
+      <view class="clan-hero-sub">
+        <view class="sub-stat">
+          <text class="sub-stat-val">{{clan.versusPointsText || '-'}}</text>
+          <text class="sub-stat-lbl">建筑大师积分</text>
+        </view>
+        <view class="sub-stat">
+          <text class="sub-stat-val">{{clan.requiredTrophiesText || '-'}}</text>
+          <text class="sub-stat-lbl">所需奖杯</text>
+        </view>
+        <view class="sub-stat">
+          <text class="sub-stat-val">{{clan.requiredTownhallLevel ? 'TH' + clan.requiredTownhallLevel : '-'}}</text>
+          <text class="sub-stat-lbl">最低大本</text>
+        </view>
+      </view>
+
+      <!-- 战争概况卡片 -->
+      <view class="clan-hero-war">
+        <view class="war-header">
+          <text class="war-title">部落战表现</text>
+          <text class="war-freq">{{clan.warFrequencyText || '未知频率'}}</text>
+        </view>
+        <view class="war-stats-row">
+          <view class="war-stat-item">
+            <text class="war-stat-val green">{{clan.warWins}}</text>
+            <text class="war-stat-lbl">胜</text>
+          </view>
+          <view class="war-stat-item">
+            <text class="war-stat-val gray">{{clan.warTies || 0}}</text>
+            <text class="war-stat-lbl">平</text>
+          </view>
+          <view class="war-stat-item">
+            <text class="war-stat-val red">{{clan.warLosses || 0}}</text>
+            <text class="war-stat-lbl">负</text>
+          </view>
+          <view class="war-stat-divider"></view>
+          <view class="war-stat-item">
+            <text class="war-stat-val fire">{{clan.warWinStreak || 0}}</text>
+            <text class="war-stat-lbl">连胜</text>
+          </view>
+        </view>
+      </view>
     </view>
 
-    <!-- 2. 基础数据 (同步 village/index 样式) -->
-    <view class="card">
-      <text class="card-title">基础数据</text>
-      <view class="stat-grid-3">
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{clan.versusPointsText}}</text>
-          <text class="stat-grid-label">建筑大师积分</text>
-        </view>
-        <view class="stat-grid-item">
-          <text class="stat-grid-value">{{clan.requiredTrophiesText}}</text>
-          <text class="stat-grid-label">所需奖杯</text>
-        </view>
-        <view class="stat-grid-item" wx:if="{{clan.requiredTownhallLevel}}">
-          <text class="stat-grid-value">TH{{clan.requiredTownhallLevel}}</text>
-          <text class="stat-grid-label">最低大本</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 3. 战争数据 -->
-    <view class="card">
-      <text class="card-title">战争数据</text>
-      <view class="info-row" wx:if="{{clan.warFrequency}}">
-        <text class="info-label">战争频率</text>
-        <text class="info-value">{{clan.warFrequencyText}}</text>
-      </view>
-      <view class="info-row">
-        <text class="info-label">胜负平</text>
-        <text class="info-value">{{clan.warWins}}胜 / {{clan.warTies || 0}}平 / {{clan.warLosses || 0}}负</text>
-      </view>
-      <view class="info-row">
-        <text class="info-label">连胜</text>
-        <text class="info-value">{{clan.warWinStreak || 0}}</text>
-      </view>
-      <view class="info-row" wx:if="{{clan.warLeague}}">
-        <text class="info-label">联赛段位</text>
-        <text class="info-value">{{clan.warLeagueNameText}}</text>
-      </view>
-      <view class="info-row">
-        <text class="info-label">战争日志</text>
-        <text class="info-value">{{clan.isWarLogPublic ? '公开' : '未公开'}}</text>
-      </view>
-    </view>
 
     <!-- 4. 成员列表 -->
     <view class="card member-card" wx:if="{{members.length > 0}}">

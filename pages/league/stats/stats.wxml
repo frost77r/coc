@@ -147,7 +147,7 @@
                    <view class="table-body">
                       <view class="table-row" wx:for="{{match.ourSide.processedMembers}}" wx:key="tag">
                          <view class="col-rank">
-                           <text class="font-num" style="color:#6B7280;">{{item.mapPosition}}</text>
+                           <text class="font-num" style="color:#6B7280;">{{item.displayPos}}</text>
                          </view>
                          <view class="col-name">
                            <text class="member-name">{{item.name}}</text>
