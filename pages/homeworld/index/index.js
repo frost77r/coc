@@ -1,5 +1,5 @@
 const cache = require('../../../utils/cache');
-const { translateItemName, formatNumber, formatRole, translateLeagueTierName } = require('../../../utils/cocI18n');
+const { translateItemName, formatNumber, formatRole, translateLeagueTierName, translateLeagueTierId } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 const iconCacheService = require('../../../utils/iconCacheService');
 const leagueStats = require('../../../utils/cocLeagueStats');
@@ -548,7 +548,7 @@ Page({
           key: 'current',
           iconUrl: leagueTierIconUrl,
           title: '当前段位',
-          primary: translateLeagueTierName(topSummary.tierName || (player.leagueTier && player.leagueTier.name)) || '暂无',
+          primary: (topSummary.tierId || (player.leagueTier && player.leagueTier.id)) ? translateLeagueTierId(topSummary.tierId || player.leagueTier.id) : (translateLeagueTierName(topSummary.tierName || (player.leagueTier && player.leagueTier.name)) || '暂无'),
           value: formatNumber(player.trophies || 0)
         },
         {

@@ -72,6 +72,7 @@ function buildTopLeagueSummary(player, leagueHistory) {
   const oldBestTrophies = old.bestLegendTrophies || old.bestTrophies || null;
 
   return {
+    tierId: current.tierId || null,
     tierName: current.tierName || '',
     tierIconUrl: current.tierIconUrl || '',
     currentSeasonTrophies,

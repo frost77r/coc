@@ -2,7 +2,7 @@
 const cache = require('../../utils/cache');
 const {
   formatRole, formatWarPreference, formatVillage, translateItemName,
-  translateLeagueName, translateLeagueTierName, translateBuilderBaseLeagueName,
+  translateLeagueName, translateLeagueTierName, translateLeagueTierId, translateBuilderBaseLeagueName,
   translateAchievementName, formatNumber
 } = require('../../utils/cocI18n');
 const iconService = require('../../utils/cocIconService');
@@ -185,7 +185,7 @@ function normalizePlayerData(player) {
     leagueTierIconUrl: getLeagueTierIcon(player),
     // 联赛名中文
     leagueNameText: translateLeagueName(player.league && player.league.name),
-    leagueTierNameText: translateLeagueTierName(player.leagueTier && player.leagueTier.name),
+    leagueTierNameText: (player.leagueTier && player.leagueTier.id) ? translateLeagueTierId(player.leagueTier.id) : translateLeagueTierName(player.leagueTier && player.leagueTier.name),
     builderBaseLeagueNameText: translateBuilderBaseLeagueName(player.builderBaseLeague && player.builderBaseLeague.name),
     roleText: formatRole(player.role),
     warPreferenceText: formatWarPreference(player.warPreference),

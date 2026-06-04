@@ -360,7 +360,13 @@ function translateLeagueTierId(id) {
     else if (tier <= 36) name = '传奇';
 
     if (name === '传奇') {
-      return `${name}联赛`;
+      const romanMap = {
+        1: 'III',
+        2: 'II',
+        0: 'I'
+      };
+      const subTier = romanMap[tier % 3];
+      return `${name}联赛 ${subTier}`;
     } else {
       return `${name}联赛 ${tier}`;
     }

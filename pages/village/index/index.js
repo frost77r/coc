@@ -4,7 +4,7 @@ const { DEFAULT_CLAN, SELECTED_CLAN_TAG } = require('../../../utils/storageKeys'
 const cache = require('../../../utils/cache');
 const {
   formatClanType, formatWarFrequency, formatBoolean, formatApiReason,
-  translateWarLeagueName, translateLeagueName, translateLeagueTierName,
+  translateWarLeagueName, translateLeagueName, translateLeagueTierName, translateLeagueTierId,
   translateCapitalLeagueName, formatCapitalRaidState
 } = require('../../../utils/cocI18n');
 
@@ -39,7 +39,7 @@ function normalizeMembers(members) {
     avatarIconUrl: getMemberAvatarIcon(m),
     roleText: formatRole(m.role),
     leagueNameText: translateLeagueName(m.league && m.league.name),
-    leagueTierNameText: translateLeagueTierName(m.leagueTier && m.leagueTier.name)
+    leagueTierNameText: (m.leagueTier && m.leagueTier.id) ? translateLeagueTierId(m.leagueTier.id) : translateLeagueTierName(m.leagueTier && m.leagueTier.name)
   }));
 }
 

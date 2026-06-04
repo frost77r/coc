@@ -441,7 +441,7 @@ Page({
       bestTrophies: Number(player.bestTrophies) || 0,
       bestTrophiesText: formatNumber(player.bestTrophies || 0),
       leagueNameText: translateLeagueName(league.name),
-      leagueTierNameText: translateLeagueTierName(leagueTier.name),
+      leagueTierNameText: (leagueTier && leagueTier.id) ? translateLeagueTierId(leagueTier.id) : translateLeagueTierName(leagueTier.name),
       leagueIconUrl: league.iconUrls ? (league.iconUrls.medium || league.iconUrls.small || league.iconUrls.tiny || '') : '',
       leagueTierIconUrl: leagueTier.iconUrls ? (leagueTier.iconUrls.large || leagueTier.iconUrls.small || '') : ''
     };
