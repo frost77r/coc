@@ -240,7 +240,10 @@ Page({
 
     // 联赛报名入口
     leagueSignupEntry: null,
-    loadingLeagueSignupEntry: false
+    loadingLeagueSignupEntry: false,
+
+    // 战争状态: 'none' | 'war' | 'cwl'
+    clanWarStatus: 'none'
   },
   onLoad() {
     // 监听 manifest 更新
@@ -343,6 +346,7 @@ Page({
           wx.setStorageSync('defaultPlayer', listPlayer);
         }
         this.loadLeagueSignupEntry(cached.data);
+        this.loadClanWarStatus(cached.data.clan ? cached.data.clan.tag : '');
         return;
       }
     } else {
@@ -369,6 +373,7 @@ Page({
               loadedOnce: true
             });
             this.loadLeagueSignupEntry(cached.data);
+            this.loadClanWarStatus(cached.data.clan ? cached.data.clan.tag : '');
           } else {
             this.setData({ loading: false, error: msg });
           }
@@ -394,6 +399,7 @@ Page({
         }
         if (showToast) wx.showToast({ title: '已刷新', icon: 'success' });
         this.loadLeagueSignupEntry(player);
+        this.loadClanWarStatus(player.clan ? player.clan.tag : '');
       },
       fail: () => {
         const cached = cache.getCache(cacheKey);
@@ -407,6 +413,7 @@ Page({
             loadedOnce: true
           });
           this.loadLeagueSignupEntry(cached.data);
+          this.loadClanWarStatus(cached.data.clan ? cached.data.clan.tag : '');
         } else {
           this.setData({ loading: false, error: '网络请求失败，请重试' });
         }
@@ -533,6 +540,64 @@ Page({
     });
   },
 
+  // 获取部落战状态
+  loadClanWarStatus(clanTag) {
+    if (!clanTag) {
+      this.setData({ clanWarStatus: 'none' });
+      return;
+    }
+    
+    // 优先查询当前战争状态
+    wx.cloud.callFunction({
+      name: 'cocApiService',
+      data: { action: 'getCurrentWar', tag: clanTag },
+      success: (warRes) => {
+        let isWar = false;
+        if (warRes.result && warRes.result.ok && warRes.result.data && warRes.result.data.state && warRes.result.data.state !== 'notInWar') {
+          isWar = true;
+        }
+        
+        // 查询CWL状态
+        wx.cloud.callFunction({
+          name: 'cocApiService',
+          data: { action: 'getLeagueGroup', tag: clanTag },
+          success: (cwlRes) => {
+            let isCwl = false;
+            if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
+              isCwl = true;
+            }
+            
+            if (isCwl) {
+               this.setData({ clanWarStatus: 'cwl' });
+            } else if (isWar) {
+               this.setData({ clanWarStatus: 'war' });
+            } else {
+               this.setData({ clanWarStatus: 'none' });
+            }
+          },
+          fail: () => {
+             this.setData({ clanWarStatus: isWar ? 'war' : 'none' });
+          }
+        });
+      },
+      fail: () => {
+         // 降级只查联赛
+         wx.cloud.callFunction({
+           name: 'cocApiService',
+           data: { action: 'getLeagueGroup', tag: clanTag },
+           success: (cwlRes) => {
+             if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
+               this.setData({ clanWarStatus: 'cwl' });
+             } else {
+               this.setData({ clanWarStatus: 'none' });
+             }
+           },
+           fail: () => this.setData({ clanWarStatus: 'none' })
+         });
+      }
+    });
+  },
+
   // 跳转联赛报名
   goLeagueSignup() {
     const entry = this.data.leagueSignupEntry;
@@ -571,6 +636,29 @@ Page({
     wx.navigateTo({
       url: `/pages/clan/detail/detail?tag=${tag}`
     });
+  },
+
+  // 跳转到部落战状态页
+  goClanWarStatus() {
+    const status = this.data.clanWarStatus;
+    if (status === 'none') {
+      wx.showToast({ title: '当前未处于部落战或联赛状态', icon: 'none' });
+      return;
+    }
+    
+    // 确保 clanTag 已经存入 storage 供下一页使用
+    const player = this.data.playerProcessed;
+    if (player && player.clan) {
+      wx.setStorageSync('selectedClanTag', player.clan.tag);
+    }
+    
+    if (status === 'cwl') {
+      // 联赛跳转到战绩页面（仅查看详情，无操作）
+      wx.navigateTo({ url: '/pages/league/stats/stats' });
+    } else if (status === 'war') {
+      // 普通部落战跳转到战况页面
+      wx.navigateTo({ url: '/pages/currentwar/index/index' });
+    }
   },
 
   // 排位赛详情

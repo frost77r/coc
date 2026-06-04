@@ -4,7 +4,7 @@
 
 .page {
   min-height: 100vh;
-  padding: 0 0 40rpx;
+  padding: 0 0 calc(240rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -1322,6 +1322,27 @@
   background: linear-gradient(145deg, #281C52 0%, #5A3982 100%);
   border: 2rpx solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 16rpx 36rpx rgba(40, 28, 82, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
+}
+
+/* 部落战状态卡 (战火深红) */
+.home-entry-card.war-status {
+  background: linear-gradient(145deg, #451224 0%, #9F1239 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16rpx 36rpx rgba(159, 18, 57, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
+}
+
+/* 联赛状态卡 (荣耀暗金) */
+.home-entry-card.cwl-status {
+  background: linear-gradient(145deg, #42280A 0%, #D97706 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16rpx 36rpx rgba(217, 119, 6, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
+}
+
+/* 无部落战状态卡 (静谧深灰) */
+.home-entry-card.none-status {
+  background: linear-gradient(145deg, #1F2937 0%, #374151 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 16rpx 36rpx rgba(31, 41, 55, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
 }
 
 /* 通用样式 */

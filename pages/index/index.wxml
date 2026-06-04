@@ -189,6 +189,18 @@
       </view>
     </view>
 
+    <!-- 部落战状态卡片（单独换行） -->
+    <view class="home-entry-grid compact">
+      <view class="home-entry-card {{clanWarStatus === 'cwl' ? 'cwl-status' : clanWarStatus === 'war' ? 'war-status' : 'none-status'}}" bindtap="goClanWarStatus" style="align-items: center; justify-content: center;">
+        <view class="entry-card-tag">
+          {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
+        </view>
+        <image src="/images/coc/clan-war.png" mode="aspectFit" style="width: 200rpx; height: 200rpx; transform: scale(1.8); {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
+      </view>
+      <!-- 占位，使用完全相同的结构确保两张卡片宽度完全一致 -->
+      <view class="home-entry-card" style="visibility: hidden; background: transparent; border: none; box-shadow: none;"></view>
+    </view>
+
 
 
     <!-- 免责声明 -->

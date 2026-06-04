@@ -25,9 +25,51 @@ const KEY_FILE = path.join(__dirname, '.apikey');
 let COC_API_TOKEN = '';
 try { COC_API_TOKEN = fs.readFileSync(KEY_FILE, 'utf8').trim(); } catch(e) {}
 
+// ========== COC API 请求速率限制 (Rate Limiting) ==========
+// 保护官方 API 令牌不被封禁，控制在 30-40 次/秒以内
+const outgoingRateLimiter = {
+  queue: [],
+  processing: false,
+  timestamps: [],
+  MAX_RPS: 30, // 每秒最大请求数
+
+  async acquire() {
+    return new Promise(resolve => {
+      this.queue.push(resolve);
+      this.processQueue();
+    });
+  },
+
+  async processQueue() {
+    if (this.processing) return;
+    this.processing = true;
+
+    while (this.queue.length > 0) {
+      const now = Date.now();
+      // 清理超过 1 秒的时间戳
+      while (this.timestamps.length > 0 && this.timestamps[0] <= now - 1000) {
+        this.timestamps.shift();
+      }
+
+      if (this.timestamps.length < this.MAX_RPS) {
+        this.timestamps.push(Date.now());
+        const resolve = this.queue.shift();
+        resolve();
+      } else {
+        // 如果超限，等待最老的请求超过 1 秒
+        const oldest = this.timestamps[0];
+        const waitTime = 1000 - (now - oldest);
+        await new Promise(r => setTimeout(r, waitTime + 5));
+      }
+    }
+    
+    this.processing = false;
+  }
+};
+
 // 简单内存缓存
 const cache = new Map();
-const CACHE_TTL = 5 * 60 * 1000; // 5分钟
+// 默认缓存时间现在改为动态获取，或者根据端点决定
 
 // ========== 中间件 ==========
 app.use(cors());
@@ -167,7 +209,9 @@ app.post('/api/payment/confirm', (req, res) => {
 const rateLimiter = auth.rateLimitMiddleware();
 
 // 原生 https 请求（不走代理，跟 coc-proxy 一致）
-function cocRequest(urlPath, method, body) {
+async function cocRequest(urlPath, method, body) {
+  await outgoingRateLimiter.acquire(); // 在发起请求前，获取令牌以控制速率
+
   return new Promise((resolve, reject) => {
     const startTime = Date.now();
     const isPost = method === 'POST';
@@ -191,9 +235,9 @@ function cocRequest(urlPath, method, body) {
         const elapsed = Date.now() - startTime;
         try {
           const data = JSON.parse(raw);
-          resolve({ status: res.statusCode, data, elapsed });
+          resolve({ status: res.statusCode, data, elapsed, headers: res.headers });
         } catch (e) {
-          resolve({ status: res.statusCode, raw, elapsed });
+          resolve({ status: res.statusCode, raw, elapsed, headers: res.headers });
         }
       });
     });
@@ -201,6 +245,25 @@ function cocRequest(urlPath, method, body) {
     if (postData) req.write(postData);
     req.end();
   });
+}
+
+// 获取动态缓存时间的辅助函数
+function getCacheTtl(urlPath, headers) {
+  // 1. 优先使用响应头中的 cache-control: max-age
+  if (headers && headers['cache-control']) {
+    const match = headers['cache-control'].match(/max-age=(\d+)/);
+    if (match && match[1]) {
+      return parseInt(match[1], 10) * 1000;
+    }
+  }
+  
+  // 2. 退回使用默认规则
+  if (urlPath.includes('/currentwar')) return 120 * 1000;
+  if (urlPath.startsWith('/clanwarleagues/')) return 600 * 1000;
+  if (urlPath.startsWith('/clans/')) return 120 * 1000;
+  if (urlPath.startsWith('/players/')) return 60 * 1000;
+  
+  return 60 * 1000; // 默认1分钟
 }
 
 app.get('/api/proxy/*', rateLimiter, async (req, res) => {
@@ -212,8 +275,10 @@ app.get('/api/proxy/*', rateLimiter, async (req, res) => {
     // 缓存检查
     const cacheKey = urlPath;
     const cached = cache.get(cacheKey);
-    if (cached && Date.now() - cached.time < CACHE_TTL) {
+    const now = Date.now();
+    if (cached && now < cached.expires) {
       res.set('X-Cache', 'HIT');
+      res.set('Cache-Control', `max-age=${Math.floor((cached.expires - now) / 1000)}`);
       return res.json(cached.data);
     }
     
@@ -227,8 +292,11 @@ app.get('/api/proxy/*', rateLimiter, async (req, res) => {
       });
     }
     
-    cache.set(cacheKey, { data: result.data, time: Date.now() });
+    const ttl = getCacheTtl(urlPath, result.headers);
+    cache.set(cacheKey, { data: result.data, expires: Date.now() + ttl });
+    
     res.set('X-Cache', 'MISS');
+    res.set('Cache-Control', `max-age=${Math.floor(ttl / 1000)}`);
     res.set('X-Response-Time', `${result.elapsed}ms`);
     res.json(result.data);
   } catch (e) {
