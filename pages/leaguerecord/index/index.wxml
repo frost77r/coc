@@ -83,7 +83,7 @@
         <block wx:else>
           <!-- 战报与筛选容器 -->
           <view class="ranked-logs-container">
-            <!-- 方向筛选 -->
+            <!-- 方向筛选 (恢复原始顺序：进攻在前，防守在后) -->
             <view class="ranked-filter-bar">
               <view class="ranked-filter {{directionFilter === 'attack' ? 'ranked-filter-active' : ''}}"
                     data-filter="attack" bindtap="filterDirection">

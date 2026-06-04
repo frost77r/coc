@@ -216,7 +216,7 @@ Page({
     rankedLogs: [],
     filteredLogs: [],
     battleSummary: null,
-    directionFilter: 'defense',
+    directionFilter: 'attack',
     battleLoading: false,
     battleError: '',
 
