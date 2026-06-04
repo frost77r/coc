@@ -1,101 +1,180 @@
 <view class="page">
-
-  <!-- 加载中 -->
-  <view class="loading-wrap" wx:if="{{loading}}">
+  <view class="loading-wrap" wx:if="{{loading || warLoading}}">
     <view class="loading-spinner"></view>
     <text class="loading-text">加载部落战数据...</text>
   </view>
-
-  <!-- 错误 -->
-  <view class="error-wrap" wx:elif="{{error}}">
-    <text class="error-text">{{error}}</text>
+  <view class="error-wrap" wx:elif="{{error || warError}}">
+    <text class="error-text">{{error || warError}}</text>
     <button class="btn-retry" bindtap="onRetry">重新加载</button>
   </view>
+  <block wx:elif="{{currentWar}}">
+    <!-- 对战总览卡 -->
+    <view class="war-overview-card">
+      <view class="war-overview-top">
+        <view class="war-status-pill">{{warDisplay.stateText}}</view>
+        <text class="war-size-inline">{{warDisplay.teamSizeText}}</text>
+        <text class="war-live-text">{{warDisplay.liveText}}</text>
+      </view>
 
-  <!-- 战况 -->
-  <block wx:elif="{{war}}">
-    <!-- 对战头部 -->
-    <view class="war-header">
-      <view class="war-state-badge state-{{war.state}}">{{war.stateText}}</view>
+      <view class="war-score-board">
+        <view class="war-score-side">
+          <image class="war-clan-badge" wx:if="{{warDisplay.clan.badgeUrl}}" src="{{warDisplay.clan.badgeUrl}}" mode="aspectFit" />
+          <text class="war-clan-name">{{warDisplay.clan.name}}</text>
+          <view class="war-main-score">
+            <text class="star-symbol">★</text>
+            <text class="war-stars">{{warDisplay.clan.stars}}</text>
+          </view>
+          <view class="war-sub-score">
+            <text>{{warDisplay.clan.destructionPercentageText}}</text>
+            <text class="dot">·</text>
+            <text>攻击 {{warDisplay.clan.attacks}}</text>
+          </view>
+        </view>
+
+        <view class="war-vs-center">VS</view>
+
+        <view class="war-score-side">
+          <image class="war-clan-badge" wx:if="{{warDisplay.opponent.badgeUrl}}" src="{{warDisplay.opponent.badgeUrl}}" mode="aspectFit" />
+          <text class="war-clan-name">{{warDisplay.opponent.name}}</text>
+          <view class="war-main-score">
+            <text class="star-symbol">★</text>
+            <text class="war-stars">{{warDisplay.opponent.stars}}</text>
+          </view>
+          <view class="war-sub-score">
+            <text>{{warDisplay.opponent.destructionPercentageText}}</text>
+            <text class="dot">·</text>
+            <text>攻击 {{warDisplay.opponent.attacks}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="war-time-strip" wx:if="{{warDisplay.startTimeText || warDisplay.endTimeText}}">
+        <text class="war-time-left" wx:if="{{warDisplay.startTimeText}}">开始：{{warDisplay.startTimeShortText}}</text>
+
+        <view class="war-countdown {{warCountdownClass}}" wx:if="{{warCountdownVisible}}">
+          <text class="war-countdown-label">{{warCountdownLabel}}</text>
+          <text class="war-countdown-time">{{warCountdownText}}</text>
+        </view>
+
+        <text class="war-time-right" wx:if="{{warDisplay.endTimeText}}">结束：{{warDisplay.endTimeShortText}}</text>
+      </view>
     </view>
 
-    <!-- 倒计时 -->
-    <view class="war-countdown {{countdownClass}}" wx:if="{{countdownVisible}}">
-      <text class="countdown-label">{{countdownLabel}}</text>
-      <text class="countdown-time">{{countdownText}}</text>
-    </view>
+    <!-- 战斗统计 -->
+    <view class="war-stats-card" wx:if="{{warStats}}">
+      <view class="war-stats-header">
+        <view>
+          <text class="war-stats-title">战斗统计</text>
+        </view>
+        <view class="war-stats-badge">{{warStats.usedAttacks}}/{{warStats.totalAttacks}}</view>
+      </view>
 
-    <!-- 比分条 -->
-    <view class="score-bar">
-      <view class="score-side our">
-        <text class="score-stars">{{war.ourStars}}</text>
-        <text class="score-clan">{{war.ourSide.name}}</text>
-      </view>
-      <view class="score-vs">VS</view>
-      <view class="score-side enemy">
-        <text class="score-clan">{{war.enemySide.name}}</text>
-        <text class="score-stars">{{war.enemyStars}}</text>
-      </view>
-    </view>
-
-    <!-- 数据对比 -->
-    <view class="compare-bar">
-      <view class="compare-item our">
-        <text class="compare-value">{{war.ourDestruction}}%</text>
-        <text class="compare-label">摧毁率</text>
-      </view>
-      <view class="compare-item center">
-        <text class="compare-value">{{war.ourAttacks}}/{{war.teamSize * (war.attacksPerMember || 2)}}</text>
-        <text class="compare-label">进攻次数</text>
-      </view>
-      <view class="compare-item enemy">
-        <text class="compare-value">{{war.enemyDestruction}}%</text>
-        <text class="compare-label">摧毁率</text>
+      <view class="war-stats-main-grid">
+        <view class="war-stat-main">
+          <text class="war-stat-num">{{warStats.officialStars}}</text>
+          <text class="war-stat-label">当前星数</text>
+        </view>
+        <view class="war-stat-main">
+          <text class="war-stat-num">{{warStats.officialDestructionText}}</text>
+          <text class="war-stat-label">当前摧毁</text>
+        </view>
+        <view class="war-stat-main">
+          <text class="war-stat-num">{{warStats.usedAttacks}}/{{warStats.totalAttacks}}</text>
+          <text class="war-stat-label">已用攻击</text>
+        </view>
+        <view class="war-stat-main {{warStats.remainingAttacks > 0 ? 'warn' : ''}}">
+          <text class="war-stat-num">{{warStats.remainingAttacks}}</text>
+          <text class="war-stat-label">剩余攻击</text>
+        </view>
       </view>
     </view>
 
     <!-- 我方成员 -->
-    <view class="section">
-      <text class="section-title">我方成员</text>
-      <view class="member-row header">
-        <text class="col-pos">#</text>
-        <text class="col-name">玩家</text>
-        <text class="col-th">TH</text>
-        <text class="col-attack">进攻</text>
-        <text class="col-star">⭐</text>
+    <view class="card" wx:if="{{warMembers.our.length > 0}}">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseWarMembers">
+        <text class="card-title">我方成员 ({{warMembers.our.length}})</text>
+        <text class="collapse-arrow {{collapseWarMembers ? 'collapsed' : ''}}">▼</text>
       </view>
-      <view class="member-row" wx:for="{{war.ourSide.members}}" wx:key="tag">
-        <text class="col-pos">{{item.mapPosition}}</text>
-        <view class="col-name">
-          <text>{{item.name}}</text>
+      <view wx:if="{{!collapseWarMembers}}">
+        <view class="war-member-row compact {{item.statusClass}}" wx:for="{{warMembers.our}}" wx:key="tag">
+          <view class="member-head">
+            <view class="member-left">
+              <view class="member-rank">{{item.mapPosition}}</view>
+              <view class="member-info">
+                <view class="member-name-line">
+                  <text class="member-name">{{item.name}}</text>
+                  <text class="member-th">TH{{item.townhallLevel || '-'}}</text>
+                </view>
+              </view>
+            </view>
+            <view class="member-summary">
+              <text class="member-attack-count">{{item.attackText}}</text>
+              <text class="member-best" wx:if="{{item.attackCount > 0}}">最佳 <text class="star-text {{item.bestStarClass}}">★{{item.bestStars}}</text> · {{item.bestDestructionText}}</text>
+            </view>
+          </view>
+
+          <view class="member-attack-list compact" wx:if="{{item.attackDetails.length > 0}}">
+            <view class="member-attack-line" wx:for="{{item.attackDetails}}" wx:for-item="attack" wx:key="index">
+              <view class="attack-left">
+                <text class="attack-index">第{{attack.index}}攻</text>
+                <text class="attack-target-name">{{attack.defenderMapPosition ? '#' + attack.defenderMapPosition + ' ' : ''}}{{attack.defenderName}}<text wx:if="{{attack.durationText}}" class="attack-duration-inline"> · {{attack.durationText}}</text></text>
+              </view>
+              <view class="attack-right">
+                <text class="attack-destruction">{{attack.destructionText}}</text>
+                <view class="attack-stars">
+                  <text wx:for="{{attack.starsArray}}" wx:for-item="star" wx:key="index" class="attack-star-icon {{star.lit ? 'lit' : 'dim'}}">★</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <view class="member-no-attack compact" wx:elif="{{item.attackCount === 0}}">暂无进攻记录</view>
         </view>
-        <text class="col-th">TH{{item.townHallLevel}}</text>
-        <text class="col-attack">{{item.attackCount}}</text>
-        <text class="col-star">{{item.starsEarned}}</text>
       </view>
     </view>
 
     <!-- 敌方成员 -->
-    <view class="section">
-      <text class="section-title">敌方成员</text>
-      <view class="member-row header">
-        <text class="col-pos">#</text>
-        <text class="col-name">玩家</text>
-        <text class="col-th">TH</text>
-        <text class="col-attack">进攻</text>
-        <text class="col-star">⭐</text>
+    <view class="card" wx:if="{{warMembers.enemy.length > 0}}">
+      <view class="card-header" bindtap="toggleCollapse" data-key="collapseEnemyMembers">
+        <text class="card-title">敌方成员 ({{warMembers.enemy.length}})</text>
+        <text class="collapse-arrow {{collapseEnemyMembers ? 'collapsed' : ''}}">▼</text>
       </view>
-      <view class="member-row" wx:for="{{war.enemySide.members}}" wx:key="tag">
-        <text class="col-pos">{{item.mapPosition}}</text>
-        <view class="col-name">
-          <text>{{item.name}}</text>
+      <view wx:if="{{!collapseEnemyMembers}}">
+        <view class="war-member-row compact {{item.statusClass}}" wx:for="{{warMembers.enemy}}" wx:key="tag">
+          <view class="member-head">
+            <view class="member-left">
+              <view class="member-rank">{{item.mapPosition}}</view>
+              <view class="member-info">
+                <view class="member-name-line">
+                  <text class="member-name">{{item.name}}</text>
+                  <text class="member-th">TH{{item.townhallLevel || '-'}}</text>
+                </view>
+              </view>
+            </view>
+            <view class="member-summary">
+              <text class="member-attack-count">{{item.attackText}}</text>
+              <text class="member-best" wx:if="{{item.attackCount > 0}}">最佳 <text class="star-text {{item.bestStarClass}}">★{{item.bestStars}}</text> · {{item.bestDestructionText}}</text>
+            </view>
+          </view>
+
+          <view class="member-attack-list compact" wx:if="{{item.attackDetails.length > 0}}">
+            <view class="member-attack-line" wx:for="{{item.attackDetails}}" wx:for-item="attack" wx:key="index">
+              <view class="attack-left">
+                <text class="attack-index">第{{attack.index}}攻</text>
+                <text class="attack-target-name">{{attack.defenderMapPosition ? '#' + attack.defenderMapPosition + ' ' : ''}}{{attack.defenderName}}<text wx:if="{{attack.durationText}}" class="attack-duration-inline"> · {{attack.durationText}}</text></text>
+              </view>
+              <view class="attack-right">
+                <text class="attack-destruction">{{attack.destructionText}}</text>
+                <view class="attack-stars">
+                  <text wx:for="{{attack.starsArray}}" wx:for-item="star" wx:key="index" class="attack-star-icon {{star.lit ? 'lit' : 'dim'}}">★</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <view class="member-no-attack compact" wx:elif="{{item.attackCount === 0}}">暂无进攻记录</view>
         </view>
-        <text class="col-th">TH{{item.townHallLevel}}</text>
-        <text class="col-attack">{{item.attackCount}}</text>
-        <text class="col-star">{{item.starsEarned}}</text>
       </view>
     </view>
-
   </block>
-
 </view>

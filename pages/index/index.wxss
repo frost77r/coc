@@ -1345,6 +1345,13 @@
   box-shadow: 0 16rpx 36rpx rgba(31, 41, 55, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
 }
 
+/* 绑定管理卡 (清新深蓝) */
+.home-entry-card.binding {
+  background: linear-gradient(145deg, #1E1B4B 0%, #4338CA 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16rpx 36rpx rgba(30, 27, 75, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
+}
+
 /* 通用样式 */
 .entry-icon {
   width: 64rpx;

@@ -619,7 +619,12 @@ Page({
     wx.navigateTo({ url: '/pages/homeworld/index/index' });
   },
 
-  // 部落详情
+  // 跳转到绑定管理页
+  goBindingManage() {
+    wx.navigateTo({ url: '/pages/binding/manage/manage' });
+  },
+
+  // 跳转到部落详情
   goClanDetail() {
     const player = this.data.playerFull || {};
     const clanTag = (player.clan && player.clan.tag) || '';

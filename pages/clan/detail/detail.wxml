@@ -101,15 +101,25 @@
           </view>
         </view>
       </view>
+      <!-- 对战状态入口卡片 -->
+      <view class="home-entry-grid compact" wx:if="{{clanWarStatus && clanWarStatus !== 'none'}}" style="margin-top: 24rpx;">
+        <view class="home-entry-card {{clanWarStatus === 'cwl' ? 'cwl-status' : clanWarStatus === 'war' ? 'war-status' : 'none-status'}}" bindtap="goClanWarStatus" style="align-items: center; justify-content: center;">
+          <view class="entry-card-tag">
+            {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
+          </view>
+          <image src="/images/coc/clan-war.png" mode="aspectFit" style="width: 200rpx; height: 200rpx; transform: scale(1.8); {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
+        </view>
+      </view>
     </view>
 
 
     <!-- 4. 成员列表 -->
     <view class="card member-card" wx:if="{{members.length > 0}}">
-      <view class="card-header clean">
+      <view class="card-header clean" bindtap="toggleMembersCollapse">
         <text class="card-title">成员列表（{{members.length}}）</text>
+        <text class="collapse-arrow {{collapseMembers ? 'collapsed' : ''}}">▼</text>
       </view>
-      <view class="member-list">
+      <view class="member-list" wx:if="{{!collapseMembers}}">
         <view class="member-item-new" wx:for="{{members}}" wx:key="tag">
           <view class="member-avatar-wrap {{item.hasLeagueIcon ? 'has-icon' : 'no-icon'}}">
             <image

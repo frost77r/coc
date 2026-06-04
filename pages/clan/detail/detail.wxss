@@ -1,4 +1,4 @@
-/* 部落详情页 - 冰霜深蓝游戏工具风 */
+/* 闁劏鎯ょ拠锔藉剰妞?- 閸愪即婀濆ǎ杈憫濞撳憡鍨欏銉ュ徔妞?*/
 
 .container {
   min-height: 100vh;
@@ -9,7 +9,7 @@
   box-sizing: border-box;
 }
 
-/* 加载中 */
+/* 閸旂姾娴囨稉?*/
 .loading-wrap {
   display: flex;
   flex-direction: column;
@@ -37,7 +37,7 @@
   color: #64748B;
 }
 
-/* 卡片基础 */
+/* 閸楋紕澧栭崺铏诡攨 */
 .card {
   margin-bottom: 22rpx;
   padding: 28rpx;
@@ -49,6 +49,9 @@
 
 .card-header.clean {
   margin-bottom: 20rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .card-title {
@@ -63,7 +66,7 @@
   margin-bottom: 0;
 }
 
-/* 顶部 Hero (同步 village/index) */
+/* 妞ゅ爼鍎?Hero (閸氬本顒?village/index) */
 .clan-hero-card {
   margin-bottom: 22rpx;
   padding: 24rpx;
@@ -274,7 +277,7 @@
   margin: 0 16rpx;
 }
 
-/* 统计网格 (同步 village/index) */
+/* 缂佺喕顓哥純鎴炵壐 (閸氬本顒?village/index) */
 .stat-grid-3 {
   display: flex;
   gap: 16rpx;
@@ -311,7 +314,7 @@
   font-weight: 700;
 }
 
-/* 信息行 */
+/* 娣団剝浼呯悰?*/
 .info-row {
   display: flex;
   justify-content: space-between;
@@ -336,7 +339,7 @@
   font-weight: 900;
 }
 
-/* 成员列表 */
+/* 閹存劕鎲抽崚妤勩€?*/
 .member-list {
   margin-top: 18rpx;
 }
@@ -507,7 +510,7 @@
   font-weight: 800;
 }
 
-/* 空状态 */
+/* 缁岃櫣濮搁幀?*/
 .empty-card {
   display: flex;
   align-items: center;
@@ -519,3 +522,69 @@
   font-size: 28rpx;
   color: #64748B;
 }
+.home-entry-card {
+  flex: 1;
+  min-height: 178rpx;
+  border-radius: 28rpx;
+  padding: 28rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+}
+
+.home-entry-card:active {
+  opacity: 0.92;
+  transform: scale(0.98);
+}
+
+.entry-card-tag {
+  position: absolute;
+  top: 20rpx;
+  left: 24rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.15);
+  padding: 4rpx 14rpx;
+  border-radius: 12rpx;
+  z-index: 10;
+}
+
+/* 閮ㄨ惤鎴樼姸鎬佸崱 (鎴樼伀娣辩孩) */
+.home-entry-card.war-status {
+  background: linear-gradient(145deg, #451224 0%, #9F1239 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16rpx 36rpx rgba(159, 18, 57, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
+}
+
+/* 鑱旇禌鐘舵€佸崱 (鑽ｈ€€鏆楅噾) */
+.home-entry-card.cwl-status {
+  background: linear-gradient(145deg, #42280A 0%, #D97706 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16rpx 36rpx rgba(217, 119, 6, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
+}
+
+/* 鏃犻儴钀芥垬鐘舵€佸崱 (闈欒哀娣辩伆) */
+.home-entry-card.none-status {
+  background: linear-gradient(145deg, #1F2937 0%, #374151 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 16rpx 36rpx rgba(31, 41, 55, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
+}
+
+.home-entry-grid {
+  display: flex;
+  gap: 24rpx;
+}
+
+.collapse-arrow {
+  font-size: 24rpx;
+  color: #9CA3AF;
+  transition: transform 0.3s ease;
+}
+.collapse-arrow.collapsed {
+  transform: rotate(-90deg);
+}
+
