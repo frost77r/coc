@@ -12,21 +12,33 @@ function generateMap() {
   });
   
   // Inject Super Troops which are missing from clash-of-clans-data
+  // Only inject verified non-colliding ones
   const superTroops = {
-    19: 'Super Barbarian',
-    20: 'Super Archer',
-    21: 'Super Wall Breaker',
-    30: 'Ice Hound',
-    31: 'Super Bowler',
+    26: 'Super Barbarian',
+    27: 'Super Archer',
+    55: 'Sneaky Goblin',
+    29: 'Super Giant',
+    28: 'Super Wall Breaker',
+    147: 'Super Yeti',
+    64: 'Super Valkyrie',
+    83: 'Super Wizard',
+    63: 'Inferno Dragon',
+    84: 'Super Minion',
+    66: 'Super Witch',
+    76: 'Ice Hound',
+    80: 'Super Bowler',
+    98: 'Super Hog Rider',
+    56: 'Super Miner',
     57: 'Rocket Balloon',
-    64: 'Super Minion',
-    72: 'Super Hog Rider',
-    74: 'Super Wizard',
     81: 'Super Dragon'
   };
   Object.keys(superTroops).forEach(id => {
     const name = superTroops[id];
-    troopMap[id] = { fullId: parseInt(id) + 4000000, name: name, iconKey: name.toLowerCase().replace(/ /g, '-') };
+    const fullId = parseInt(id) + 4000000;
+    // 只有当该 ID 不存在时才注入，避免覆盖普通兵种 (如 Root Rider 110)
+    if (!troopMap[id]) {
+      troopMap[id] = { fullId, name: name, iconKey: name.toLowerCase().replace(/ /g, '-') };
+    }
   });
 
   const spellMap = {};
@@ -93,10 +105,17 @@ function generateMap() {
     equipment: equipMap
   };
 
-  const outputPath = path.join(__dirname, '..', 'army-id-map.latest.js');
-  const fileContent = 'module.exports = ' + JSON.stringify(out, null, 2) + ';';
-  fs.writeFileSync(outputPath, fileContent);
-  console.log(`Successfully generated ${outputPath}`);
+  // 写入 JS 文件
+  const outputPathJs = path.join(__dirname, '..', 'army-id-map.latest.js');
+  const fileContentJs = 'module.exports = ' + JSON.stringify(out, null, 2) + ';';
+  fs.writeFileSync(outputPathJs, fileContentJs);
+  console.log(`Successfully generated ${outputPathJs}`);
+
+  // 写入 JSON 文件
+  const outputPathJson = path.join(__dirname, '..', 'army-id-map.latest.json');
+  const fileContentJson = JSON.stringify(out, null, 2);
+  fs.writeFileSync(outputPathJson, fileContentJson);
+  console.log(`Successfully generated ${outputPathJson}`);
 }
 
 generateMap();

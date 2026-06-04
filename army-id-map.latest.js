@@ -1,5 +1,5 @@
 module.exports = {
-  "version": "2026-06-03",
+  "version": "2026-06-04",
   "troops": {
     "0": {
       "fullId": 4000000,
@@ -81,21 +81,6 @@ module.exports = {
       "name": "Lava Hound",
       "iconKey": "lava-hound"
     },
-    "19": {
-      "fullId": 4000019,
-      "name": "Super Barbarian",
-      "iconKey": "super-barbarian"
-    },
-    "20": {
-      "fullId": 4000020,
-      "name": "Super Archer",
-      "iconKey": "super-archer"
-    },
-    "21": {
-      "fullId": 4000021,
-      "name": "Super Wall Breaker",
-      "iconKey": "super-wall-breaker"
-    },
     "22": {
       "fullId": 4000022,
       "name": "Bowler",
@@ -111,20 +96,40 @@ module.exports = {
       "name": "Miner",
       "iconKey": "miner"
     },
-    "30": {
-      "fullId": 4000030,
-      "name": "Ice Hound",
-      "iconKey": "ice-hound"
+    "26": {
+      "fullId": 4000026,
+      "name": "Super Barbarian",
+      "iconKey": "super-barbarian"
     },
-    "31": {
-      "fullId": 4000031,
-      "name": "Super Bowler",
-      "iconKey": "super-bowler"
+    "27": {
+      "fullId": 4000027,
+      "name": "Super Archer",
+      "iconKey": "super-archer"
+    },
+    "28": {
+      "fullId": 4000028,
+      "name": "Super Wall Breaker",
+      "iconKey": "super-wall-breaker"
+    },
+    "29": {
+      "fullId": 4000029,
+      "name": "Super Giant",
+      "iconKey": "super-giant"
     },
     "53": {
       "fullId": 4000053,
       "name": "Yeti",
       "iconKey": "yeti"
+    },
+    "55": {
+      "fullId": 4000055,
+      "name": "Sneaky Goblin",
+      "iconKey": "sneaky-goblin"
+    },
+    "56": {
+      "fullId": 4000056,
+      "name": "Super Miner",
+      "iconKey": "super-miner"
     },
     "57": {
       "fullId": 4000057,
@@ -141,25 +146,35 @@ module.exports = {
       "name": "Electro Dragon",
       "iconKey": "electro-dragon"
     },
+    "63": {
+      "fullId": 4000063,
+      "name": "Inferno Dragon",
+      "iconKey": "inferno-dragon"
+    },
     "64": {
       "fullId": 4000064,
-      "name": "Super Minion",
-      "iconKey": "super-minion"
+      "name": "Super Valkyrie",
+      "iconKey": "super-valkyrie"
     },
     "65": {
       "fullId": 4000065,
       "name": "Dragon Rider",
       "iconKey": "dragon-rider"
     },
-    "72": {
-      "fullId": 4000072,
-      "name": "Super Hog Rider",
-      "iconKey": "super-hog-rider"
+    "66": {
+      "fullId": 4000066,
+      "name": "Super Witch",
+      "iconKey": "super-witch"
     },
-    "74": {
-      "fullId": 4000074,
-      "name": "Super Wizard",
-      "iconKey": "super-wizard"
+    "76": {
+      "fullId": 4000076,
+      "name": "Ice Hound",
+      "iconKey": "ice-hound"
+    },
+    "80": {
+      "fullId": 4000080,
+      "name": "Super Bowler",
+      "iconKey": "super-bowler"
     },
     "81": {
       "fullId": 4000081,
@@ -171,6 +186,16 @@ module.exports = {
       "name": "Headhunter",
       "iconKey": "headhunter"
     },
+    "83": {
+      "fullId": 4000083,
+      "name": "Super Wizard",
+      "iconKey": "super-wizard"
+    },
+    "84": {
+      "fullId": 4000084,
+      "name": "Super Minion",
+      "iconKey": "super-minion"
+    },
     "95": {
       "fullId": 4000095,
       "name": "Electro Titan",
@@ -180,6 +205,11 @@ module.exports = {
       "fullId": 4000097,
       "name": "Apprentice Warden",
       "iconKey": "apprentice-warden"
+    },
+    "98": {
+      "fullId": 4000098,
+      "name": "Super Hog Rider",
+      "iconKey": "super-hog-rider"
     },
     "110": {
       "fullId": 4000110,
@@ -195,6 +225,11 @@ module.exports = {
       "fullId": 4000132,
       "name": "Thrower",
       "iconKey": "thrower"
+    },
+    "147": {
+      "fullId": 4000147,
+      "name": "Super Yeti",
+      "iconKey": "super-yeti"
     },
     "150": {
       "fullId": 4000150,
