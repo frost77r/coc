@@ -53,7 +53,7 @@
 /* ===== 顶部玩家概览卡 ===== */
 /* 同步村庄页面的“深色渐变入口卡片”风格 */
 .ranked-hero-card {
-  margin: 24rpx 32rpx;
+  margin: 8rpx 32rpx;
   background: linear-gradient(145deg, #2D3250 0%, #3B3F6A 50%, #5B5FEF 100%);
   border-radius: 28rpx;
   padding: 32rpx;
@@ -205,23 +205,29 @@
 
 .ranked-log-card {
   padding: 18rpx;
-  border-bottom: 1rpx solid #F0F1F5;
+  border-bottom: 1rpx solid #000000;
   background: #FFFFFF;
 }
 .ranked-log-card.attack {
-  background: rgba(16, 185, 129, 0.04);
+  background: rgba(16, 185, 129, 0.12);
 }
 .ranked-log-card.defense {
-  background: rgba(240, 68, 56, 0.04);
+  background: rgba(240, 68, 56, 0.12);
 }
 .ranked-log-card:last-child {
   border-bottom: none;
 }
 .ranked-log-layout {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
 }
-.ranked-log-left {
+.ranked-log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rpx;
+}
+.ranked-log-opponent {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -229,12 +235,6 @@
   justify-content: flex-start;
   align-items: flex-start;
   padding-right: 24rpx;
-}
-.ranked-log-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
 }
 
 /* 顶部星数和摧毁率 */
@@ -259,20 +259,27 @@
   line-height: 1;
 }
 
-/* 资源按列排布 */
-.ranked-log-resources-stack {
+/* 资源和复制按钮底部 */
+.ranked-log-footer {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8rpx;
-  margin-bottom: 12rpx;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rpx;
+  padding-top: 1rpx;
+  border-top: 1rpx solid rgba(0,0,0,0.05);
+}
+.ranked-log-resources-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
 }
 .ranked-resource-line { font-size: 24rpx; color: #6B7280; }
 .ranked-resource-item-gold { color: #D97706; font-weight: 600; }
 .ranked-resource-item-elixir { color: #C026D3; font-weight: 600; }
 .ranked-resource-item-dark { color: #4B5563; font-weight: 600; }
 
-.ranked-log-opponent { margin-bottom: 12rpx; }
+.ranked-log-opponent { margin-bottom: 1rpx; }
 
 /* 左侧对手信息 */
 .opponent-player-row {
@@ -324,7 +331,7 @@
   justify-content: flex-start;
 }
 .btn-share-army-wrap {
-  margin-top: 16rpx;
+  margin-top: 0rpx;
   display: flex;
   justify-content: flex-end;
 }
@@ -343,102 +350,76 @@
 }
 
 /* ===== 配兵详情 ===== */
-.ranked-log-action {
+.ranked-log-army {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
 }
 
 .army-details {
   background: #f8f9fc;
   border-radius: 16rpx;
-  padding: 12rpx 12rpx 20rpx 12rpx;
+  padding: 12rpx;
   width: 100%;
   box-sizing: border-box;
 }
 
-.army-scroll {
-  width: 100%;
-  white-space: nowrap;
-}
-
-.army-grid {
-  display: inline-flex;
+.army-heroes-row {
+  display: flex;
+  flex-wrap: wrap;
   gap: 12rpx;
   align-items: flex-start;
-  padding-bottom: 8rpx;
 }
 
-.army-grid-col {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 8rpx;
-  justify-content: flex-start;
-}
-
-.army-grid-divider {
-  width: 2rpx;
+.army-grid-divider-horizontal {
+  height: 2rpx;
   background: rgba(0,0,0,0.06);
-  margin: 0 4rpx;
-  align-self: stretch;
+  margin: 3rpx 1rpx;
+}
+
+.army-troops-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
 }
 
 .hero-col {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
   background: #FFFFFF;
   border-radius: 16rpx;
-  padding: 8rpx 8rpx 16rpx 8rpx;
+  padding: 8rpx;
   box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.03);
 }
 
-.army-item {
+.army-troop-mini {
   position: relative;
-  width: 76rpx;
-  height: 76rpx;
-  border-radius: 14rpx;
-  display: inline-flex;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 12rpx;
+  display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   background: rgba(0, 0, 0, 0.03);
 }
 
-.army-item-empty {
-  width: 76rpx;
-  height: 76rpx;
+.army-icon-mini-img {
+  width: 44rpx;
+  height: 44rpx;
 }
 
-.army-icon {
-  width: 68rpx;
-  height: 68rpx;
-}
-
-.army-level {
+.army-count-mini {
   position: absolute;
-  bottom: 2rpx;
-  left: 4rpx;
+  bottom: -4rpx;
+  right: -4rpx;
   font-size: 18rpx;
   font-weight: 800;
   color: #fff;
-  text-shadow: 1rpx 1rpx 2rpx rgba(0, 0, 0, 0.8), -1rpx -1rpx 2rpx rgba(0, 0, 0, 0.8);
-  line-height: 1;
-}
-
-.army-count {
-  position: absolute;
-  bottom: -6rpx;
-  right: -6rpx;
-  font-size: 20rpx;
-  font-weight: 800;
-  color: #fff;
   background: rgba(0, 0, 0, 0.6);
-  padding: 2rpx 8rpx;
-  border-radius: 8rpx;
+  padding: 0 6rpx;
+  border-radius: 6rpx;
   line-height: 1.2;
 }
+
 
 .hero-icon-wrapper {
   position: relative;
@@ -449,6 +430,11 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.03);
+}
+
+.army-icon {
+  width: 68rpx;
+  height: 68rpx;
 }
 
 .pet-icon-mini {
