@@ -165,10 +165,14 @@
   overflow: hidden;
 }
 
+.card-avatar.has-icon {
+  background: transparent;
+}
+
 .card-avatar.clan {
   background: #F3F4F6; /* Transparent/grey bg for clan badge */
 }
-.clan-icon {
+.clan-icon, .league-icon {
   width: 100%;
   height: 100%;
 }

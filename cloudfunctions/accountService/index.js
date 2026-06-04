@@ -18,6 +18,18 @@ function sanitizePlayerRecord(record) {
   const bindType = record.bindType || (record.verified ? 'bind' : 'follow');
   const canViewRankedDetail = record.verified === true && bindType === 'bind';
 
+  const snapshot = record.rawPlayerSnapshot || {};
+  
+  // 优先取段位图标 (League Tier)， fallback 到基础联赛图标 (League)
+  const leagueTierIcon = (snapshot.leagueTier && snapshot.leagueTier.iconUrls) 
+    ? (snapshot.leagueTier.iconUrls.small || snapshot.leagueTier.iconUrls.large) 
+    : '';
+  const leagueIcon = (snapshot.league && snapshot.league.iconUrls) 
+    ? (snapshot.league.iconUrls.small || snapshot.league.iconUrls.tiny) 
+    : '';
+    
+  const leagueIconUrl = leagueTierIcon || leagueIcon;
+
   return {
     _openid: record._openid,
     playerTag: record.playerTag,
@@ -38,7 +50,8 @@ function sanitizePlayerRecord(record) {
     canViewRankedDetail,
     isDefault: record.isDefault,
     updatedAt: record.updatedAt,
-    lastSyncAt: record.lastSyncAt
+    lastSyncAt: record.lastSyncAt,
+    leagueIconUrl
   };
 }
 

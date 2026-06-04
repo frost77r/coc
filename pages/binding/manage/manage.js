@@ -32,12 +32,24 @@ Page({
       data: { action: 'listPlayers' },
       success: (res) => {
         if (res.result && res.result.ok) {
-          const players = (res.result.players || []).map(p => ({
-            ...p,
-            bindTypeText: p.bindTypeText || (p.verified ? '已认证' : '关注'),
-            bindTypeClass: p.bindType === 'bind' && p.verified ? 'bound' : 'follow',
-            isDefault: p.playerTag === res.result.defaultPlayerTag
-          }));
+          const players = (res.result.players || []).map(p => {
+            let leagueIconUrl = p.leagueIconUrl;
+            if (!leagueIconUrl && p.rawPlayerSnapshot) {
+              const snapshot = p.rawPlayerSnapshot;
+              if (snapshot.leagueTier && snapshot.leagueTier.iconUrls) {
+                leagueIconUrl = snapshot.leagueTier.iconUrls.small || snapshot.leagueTier.iconUrls.large || '';
+              } else if (snapshot.league && snapshot.league.iconUrls) {
+                leagueIconUrl = snapshot.league.iconUrls.small || snapshot.league.iconUrls.tiny || '';
+              }
+            }
+            return {
+              ...p,
+              leagueIconUrl,
+              bindTypeText: p.bindTypeText || (p.verified ? '已认证' : '关注'),
+              bindTypeClass: p.bindType === 'bind' && p.verified ? 'bound' : 'follow',
+              isDefault: p.playerTag === res.result.defaultPlayerTag
+            };
+          });
           
           // 排序逻辑：默认账号 > 已认证绑定 > 关注
           players.sort((a, b) => {
