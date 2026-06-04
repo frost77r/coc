@@ -40,10 +40,20 @@
 
         <view class="hw-profile-rank">
           <view class="hw-rank-row" wx:for="{{topProfile.rightLeagueRows}}" wx:key="key">
-            <view class="hw-rank-icon-wrap">
-              <image wx:if="{{item.iconUrl}}" class="hw-rank-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
-              <text wx:else class="hw-rank-icon-fallback">杯</text>
-            </view>
+            <!-- 图标容器：oldBest 如果没图标则完全不显示（不走 fallback），其他则走 fallback -->
+            <block wx:if="{{item.key === 'oldBest'}}">
+              <view class="hw-rank-icon-wrap" wx:if="{{item.iconUrl}}">
+                <image class="hw-rank-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
+              </view>
+              <view wx:else style="width: 66rpx; flex-shrink: 0;"></view> <!-- 占位保持对齐: 54rpx + 12rpx margin -->
+            </block>
+            <block wx:else>
+              <view class="hw-rank-icon-wrap">
+                <image wx:if="{{item.iconUrl}}" class="hw-rank-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="{{false}}" />
+                <text wx:else class="hw-rank-icon-fallback">杯</text>
+              </view>
+            </block>
+
             <view class="hw-rank-content">
               <view class="hw-rank-title-row">
                 <text class="hw-rank-title">{{item.title}}</text>

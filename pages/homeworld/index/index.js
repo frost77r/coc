@@ -529,7 +529,7 @@ Page({
     const oldLeagueIconUrl =
       player.league &&
       player.league.iconUrls &&
-      (player.league.iconUrls.tiny || player.league.iconUrls.small || player.league.iconUrls.medium) || leagueTierIconUrl || '';
+      (player.league.iconUrls.tiny || player.league.iconUrls.small || player.league.iconUrls.medium) || '';
 
     const roleText = formatRole(player.role);
     const validRoleText = roleText && roleText !== '未知' ? roleText : '';
