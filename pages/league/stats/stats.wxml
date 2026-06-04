@@ -12,71 +12,293 @@
   </view>
 
   <block wx:elif="{{stats}}">
-    <!-- 顶部数据看板 -->
-    <view class="dashboard-header">
-      <view class="dashboard-title">CWL 联赛总览</view>
-      <view class="stats-grid">
-        <view class="stat-box">
-          <view class="stat-icon bg-green">胜</view>
-          <view class="stat-info">
-            <text class="stat-value text-green">{{stats.wins}}</text>
-            <text class="stat-label">胜场</text>
-          </view>
+    
+    <!-- 顶部动态 Banner -->
+    <view class="league-banner">
+      <view class="banner-bg"></view>
+      <view class="banner-content">
+        <view class="banner-main">
+          <text class="season-title">{{seasonFormatted}}</text>
         </view>
-        <view class="stat-box">
-          <view class="stat-icon bg-red">负</view>
-          <view class="stat-info">
-            <text class="stat-value text-red">{{stats.losses}}</text>
-            <text class="stat-label">负场</text>
-          </view>
-        </view>
-        <view class="stat-box">
-          <view class="stat-icon bg-gold">★</view>
-          <view class="stat-info">
-            <text class="stat-value text-gold">{{stats.totalStars}}</text>
-            <text class="stat-label">总星数</text>
-          </view>
-        </view>
-        <view class="stat-box">
-          <view class="stat-icon bg-purple">%</view>
-          <view class="stat-info">
-            <text class="stat-value text-purple">{{stats.avgDestruction}}%</text>
-            <text class="stat-label">平均摧毁</text>
-          </view>
+        <view class="status-badge {{statusClass}}">
+           <view class="pulse-dot" wx:if="{{statusClass === 'in-war'}}"></view>
+           <text>{{statusText}}</text>
         </view>
       </view>
     </view>
 
-    <!-- 成员战绩排行 -->
-    <view class="card table-card">
-      <view class="card-header">
-        <text class="card-title">成员战绩排行</text>
-      </view>
-      
-      <view class="table-header">
-        <text class="col-rank">#</text>
-        <text class="col-name">玩家</text>
-        <text class="col-attack">进攻</text>
-        <text class="col-star">⭐</text>
-        <text class="col-3star">3星</text>
-        <text class="col-dest">摧毁</text>
-      </view>
-      
-      <view class="table-body">
-        <view class="table-row" wx:for="{{stats.members}}" wx:key="tag">
-          <view class="col-rank">
-            <view class="rank-badge {{index < 3 ? 'top-' + (index + 1) : ''}}">{{index + 1}}</view>
-          </view>
-          <view class="col-name">
-            <text class="member-name">{{item.name}}</text>
-            <text class="member-th">TH{{item.townHallLevel}}</text>
-          </view>
-          <text class="col-attack font-num">{{item.attacks}}</text>
-          <text class="col-star font-num text-gold">{{item.stars}}</text>
-          <text class="col-3star font-num text-green">{{item.threeStars}}</text>
-          <text class="col-dest font-num text-purple">{{item.avgDestruction}}%</text>
-        </view>
-      </view>
+    <!-- 顶部 Tab 栏 -->
+    <view class="tabs-header">
+      <view class="tab-item {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-idx="0">对战详情</view>
+      <view class="tab-item {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-idx="1">部落排名</view>
+      <view class="tab-item {{currentTab === 2 ? 'active' : ''}}" bindtap="switchTab" data-idx="2">成员战绩</view>
+      <view class="tab-item {{currentTab === 3 ? 'active' : ''}}" bindtap="switchTab" data-idx="3">对战赛程</view>
     </view>
+
+    <!-- 内容区域 -->
+    <swiper class="tab-content" current="{{currentTab}}" bindchange="onSwiperChange">
+      
+      <!-- 对战详情 (0) -->
+      <swiper-item>
+        <scroll-view scroll-y class="scroll-area">
+          <scroll-view scroll-x class="round-selector">
+             <view class="round-item {{currentRound === index ? 'active' : ''}}" 
+                   wx:for="{{stats.roundsMatches}}" wx:key="round"
+                   bindtap="switchRound" data-idx="{{index}}">
+               第{{index + 1}}场
+             </view>
+          </scroll-view>
+          
+          <block wx:for="{{stats.roundsMatches[currentRound].matches}}" wx:key="uniqueId" wx:for-item="match">
+             <view wx:if="{{match.isMyWar}}">
+                
+                <!-- 对战总览卡 (Live VS Card 替换为部落战同款) -->
+                <view class="war-overview-card">
+                  <view class="war-overview-top">
+                    <view class="war-status-pill">{{match.state === 'inWar' ? '战斗日' : (match.state === 'preparation' ? '准备日' : '已结束')}}</view>
+                    <text class="war-size-inline">{{match.teamSize}}v{{match.teamSize}}</text>
+                    <text class="war-live-text">{{match.state === 'inWar' ? '战斗中' : (match.state === 'preparation' ? '准备中' : '已结束')}}</text>
+                  </view>
+
+                  <view class="war-score-board">
+                    <view class="war-score-side">
+                      <image class="war-clan-badge" wx:if="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}" src="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}" mode="aspectFit" />
+                      <text class="war-clan-name">{{match.ourSide.name}}</text>
+                      <view class="war-main-score">
+                        <text class="star-symbol">★</text>
+                        <text class="war-stars">{{match.ourSide.stars || 0}}</text>
+                      </view>
+                      <view class="war-sub-score">
+                        <text>{{match.ourSide.destructionPercentage || '0.00'}}%</text>
+                        <text class="dot">·</text>
+                        <text>攻击 {{match.ourSide.attacks || 0}}</text>
+                      </view>
+                    </view>
+
+                    <view class="war-vs-center">VS</view>
+
+                    <view class="war-score-side">
+                      <image class="war-clan-badge" wx:if="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}" src="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}" mode="aspectFit" />
+                      <text class="war-clan-name">{{match.enemySide.name}}</text>
+                      <view class="war-main-score">
+                        <text class="star-symbol">★</text>
+                        <text class="war-stars">{{match.enemySide.stars || 0}}</text>
+                      </view>
+                      <view class="war-sub-score">
+                        <text>{{match.enemySide.destructionPercentage || '0.00'}}%</text>
+                        <text class="dot">·</text>
+                        <text>攻击 {{match.enemySide.attacks || 0}}</text>
+                      </view>
+                    </view>
+                  </view>
+
+                  <view class="war-time-strip" wx:if="{{match.startTimeFormatted || match.endTimeFormatted}}">
+                    <text class="war-time-left" wx:if="{{match.startTimeFormatted}}">开始：{{match.startTimeFormatted}}</text>
+
+                    <view class="war-countdown {{countdownClass}}" wx:if="{{countdownVisible}}">
+                      <text class="war-countdown-label">{{countdownLabel}}</text>
+                      <text class="war-countdown-time">{{countdownText}}</text>
+                    </view>
+
+                    <text class="war-time-right" wx:if="{{match.endTimeFormatted}}">结束：{{match.endTimeFormatted}}</text>
+                  </view>
+                </view>
+
+                <!-- 战斗统计 (部落战同款) -->
+                <view class="war-stats-card">
+                  <view class="war-stats-header">
+                    <view>
+                      <text class="war-stats-title">战斗统计</text>
+                    </view>
+                    <view class="war-stats-badge">{{match.ourSide.attacks || 0}}/{{match.teamSize}}</view>
+                  </view>
+
+                  <view class="war-stats-main-grid">
+                    <view class="war-stat-main">
+                      <text class="war-stat-num">{{match.ourSide.stars || 0}}</text>
+                      <text class="war-stat-label">当前星数</text>
+                    </view>
+                    <view class="war-stat-main">
+                      <text class="war-stat-num">{{match.ourSide.destructionPercentage || '0.00'}}%</text>
+                      <text class="war-stat-label">当前摧毁</text>
+                    </view>
+                    <view class="war-stat-main">
+                      <text class="war-stat-num">{{match.ourSide.attacks || 0}}/{{match.teamSize}}</text>
+                      <text class="war-stat-label">已用攻击</text>
+                    </view>
+                    <view class="war-stat-main warn">
+                      <text class="war-stat-num">{{match.teamSize - (match.ourSide.attacks || 0)}}</text>
+                      <text class="war-stat-label">剩余攻击</text>
+                    </view>
+                  </view>
+                </view>
+
+                <view class="card table-card">
+                   <view class="card-header" style="display:flex; justify-content: space-between; align-items:center; padding: 2rpx 32rpx; border-bottom: 1rpx solid #F0F1F5;">
+                      <text class="card-title" style="font-size: 30rpx; font-weight: 800; color: #1F2430;">进攻明细</text>
+                   </view>
+                   <view class="table-header">
+                     <text class="col-rank">#</text>
+                     <text class="col-name">我方玩家</text>
+                     <text class="col-target">目标</text>
+                     <text class="col-star">⭐</text>
+                     <text class="col-dest">摧毁</text>
+                   </view>
+                   <view class="table-body">
+                      <view class="table-row" wx:for="{{match.ourSide.processedMembers}}" wx:key="tag">
+                         <view class="col-rank">
+                           <text class="font-num" style="color:#6B7280;">{{item.mapPosition}}</text>
+                         </view>
+                         <view class="col-name">
+                           <text class="member-name">{{item.name}}</text>
+                           <text class="member-th">TH{{item.townHallLevel}}</text>
+                         </view>
+                         <view class="col-target">
+                            <text wx:if="{{item.hasAttacked}}" class="target-badge">打 #{{item.defPos}}</text>
+                            <text wx:else class="target-badge none">-</text>
+                         </view>
+                         <text class="col-star font-num {{item.hasAttacked ? 'text-gold' : 'text-muted'}}">{{item.hasAttacked ? item.attackStars : '-'}}</text>
+                         <text class="col-dest font-num {{item.hasAttacked ? 'text-purple' : 'text-muted'}}">{{item.hasAttacked ? item.attackDest + '%' : '-'}}</text>
+                      </view>
+                      <view class="empty-tips" wx:if="{{match.ourSide.processedMembers.length === 0}}">
+                        暂无成员数据
+                      </view>
+                   </view>
+                </view>
+             </view>
+          </block>
+        </scroll-view>
+      </swiper-item>
+
+      <!-- 部落排名 (1) -->
+      <swiper-item>
+        <scroll-view scroll-y class="scroll-area">
+          <view class="card standings-card">
+            <view class="table-header">
+              <text class="col-rank">#</text>
+              <text class="col-name">部落</text>
+              <text class="col-wl">胜/负</text>
+              <text class="col-score">★ 星数</text>
+              <text class="col-total">总分</text>
+            </view>
+            <view class="table-body">
+              <view class="table-row {{item.tag === clanTag ? 'my-clan' : ''}}" wx:for="{{stats.clanStandings}}" wx:key="tag">
+                <view class="col-rank">
+                  <view class="rank-badge {{index < 2 ? 'top-tier' : (index > 5 ? 'bottom-tier' : '')}}">{{index + 1}}</view>
+                </view>
+                <view class="col-name">
+                  <image class="clan-badge" src="{{item.badgeUrls.small}}" mode="aspectFit"></image>
+                  <view class="clan-info">
+                    <text class="clan-name">{{item.name}}</text>
+                    <view class="clan-tags">
+                      <text class="clan-tag-item level">Lv.{{item.clanLevel}}</text>
+                      <text class="clan-tag-item th">均本 {{item.avgTh}}</text>
+                    </view>
+                  </view>
+                </view>
+                <text class="col-wl font-num">{{item.wins}}-{{item.losses}}</text>
+                <text class="col-score font-num text-gold">{{item.stars}}</text>
+                <text class="col-total font-num text-purple">{{item.totalScore}}</text>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </swiper-item>
+
+      <!-- 成员战绩 (2) -->
+      <swiper-item>
+        <scroll-view scroll-y class="scroll-area">
+          <view class="card table-card">
+            <view class="table-header">
+              <text class="col-rank">#</text>
+              <text class="col-name">玩家</text>
+              <text class="col-attack">进攻</text>
+              <text class="col-star">⭐</text>
+              <text class="col-3star">3星</text>
+              <text class="col-dest">摧毁</text>
+            </view>
+            <view class="table-body">
+              <view class="table-row" wx:for="{{stats.members}}" wx:key="tag">
+                <view class="col-rank">
+                  <view class="rank-badge {{index < 3 ? 'top-' + (index + 1) : ''}}">{{index + 1}}</view>
+                </view>
+                <view class="col-name">
+                  <text class="member-name">{{item.name}}</text>
+                  <text class="member-th">TH{{item.townHallLevel}}</text>
+                </view>
+                <text class="col-attack font-num">{{item.attacks}}</text>
+                <text class="col-star font-num text-gold">{{item.stars}}</text>
+                <text class="col-3star font-num text-green">{{item.threeStars}}</text>
+                <text class="col-dest font-num text-purple">{{item.avgDestruction}}%</text>
+              </view>
+              
+              <view class="empty-tips" wx:if="{{stats.members.length === 0}}">
+                暂无成员战绩
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </swiper-item>
+
+      <!-- 对战赛程 (3) -->
+      <swiper-item>
+        <scroll-view scroll-y class="scroll-area">
+          <!-- 轮次选择器 -->
+          <scroll-view scroll-x class="round-selector">
+             <view class="round-item {{currentRound === index ? 'active' : ''}}" 
+                   wx:for="{{stats.roundsMatches}}" wx:key="round"
+                   bindtap="switchRound" data-idx="{{index}}">
+               第 {{index + 1}} 场
+             </view>
+          </scroll-view>
+          
+          <!-- 当前轮次比赛列表 -->
+          <view class="matches-list">
+            <view class="match-card" wx:for="{{stats.roundsMatches[currentRound].matches}}" wx:key="uniqueId">
+              <view class="match-status {{item.state === 'warEnded' ? 'ended' : (item.state === 'inWar' ? 'in-progress' : 'prep')}}">
+                <view class="pulse-dot" wx:if="{{item.state === 'inWar'}}"></view>
+                {{item.state === 'warEnded' ? '已结束' : (item.state === 'inWar' ? '对战中' : '准备日')}}
+              </view>
+              <view class="match-teams">
+                <!-- 左侧部落 -->
+                <view class="team-side left {{item.clan.tag === clanTag ? 'my-team' : ''}}">
+                   <image class="team-badge" src="{{item.clan.badgeUrls.small}}" mode="aspectFit"></image>
+                   <text class="team-name">{{item.clan.name}}</text>
+                   <view class="team-stats" wx:if="{{item.state !== 'preparation'}}">
+                     <text class="stars text-gold">⭐ {{item.clan.stars || 0}}</text>
+                     <text class="dest text-purple">{{item.clan.destructionPercentage ? item.clan.destructionPercentage + '%' : '0%'}}</text>
+                   </view>
+                </view>
+                
+                <!-- VS / 分数 -->
+                <view class="vs-center">
+                   <text class="vs-text" wx:if="{{item.state === 'preparation'}}">VS</text>
+                   <view class="score-board" wx:else>
+                     <text class="score {{item.clan.stars > item.opponent.stars || (item.clan.stars == item.opponent.stars && item.clan.destructionPercentage > item.opponent.destructionPercentage) ? 'win' : ''}}">{{item.clan.stars || 0}}</text>
+                     <text class="score-divider">:</text>
+                     <text class="score {{item.opponent.stars > item.clan.stars || (item.opponent.stars == item.clan.stars && item.opponent.destructionPercentage > item.clan.destructionPercentage) ? 'win' : ''}}">{{item.opponent.stars || 0}}</text>
+                   </view>
+                </view>
+                
+                <!-- 右侧部落 -->
+                <view class="team-side right {{item.opponent.tag === clanTag ? 'my-team' : ''}}">
+                   <image class="team-badge" src="{{item.opponent.badgeUrls.small}}" mode="aspectFit"></image>
+                   <text class="team-name">{{item.opponent.name}}</text>
+                   <view class="team-stats" wx:if="{{item.state !== 'preparation'}}">
+                     <text class="stars text-gold">⭐ {{item.opponent.stars || 0}}</text>
+                     <text class="dest text-purple">{{item.opponent.destructionPercentage ? item.opponent.destructionPercentage + '%' : '0%'}}</text>
+                   </view>
+                </view>
+              </view>
+            </view>
+            
+            <view class="empty-tips" wx:if="{{stats.roundsMatches[currentRound].matches.length === 0}}">
+              暂无本场比赛数据
+            </view>
+          </view>
+        </scroll-view>
+      </swiper-item>
+
+    </swiper>
   </block>
 </view>

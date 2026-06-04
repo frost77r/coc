@@ -85,8 +85,7 @@ function normalizeBattleLogItem(item, index) {
     availableDarkElixir: getResourceAmount(item.availableLoot, 'DarkElixir'),
     opponentName: item.opponentName || '未知玩家',
     opponentClanName: item.opponentClanName || '未知部落',
-    opponentClanIcon: item.opponentClanIcon || '',
-    raw: item
+    opponentClanIcon: item.opponentClanIcon || ''
   };
 }
 
@@ -216,6 +215,8 @@ Page({
     rankedLogs: [],
     filteredLogs: [],
     battleSummary: null,
+    rankBattleOverview: null,
+    rankBattleLoading: false,
     directionFilter: 'attack',
     battleLoading: false,
     battleError: '',
@@ -275,6 +276,8 @@ Page({
       this.loadPlayer(),
       this.loadBattleLog(),
       this.loadLeagueHistory()
+      // 暂时注释掉排位大盘数据
+      // this.loadRankBattleOverviewAsync(refresh)
     ]).then((results) => {
       const playerFailed = results[0].status === 'rejected';
 
@@ -451,6 +454,57 @@ Page({
   switchTab(e) {
     const key = e.currentTarget.dataset.key;
     this.setData({ activeTab: key });
+  },
+
+  loadRankBattleOverview(e) {
+    let forceRefresh = false;
+    if (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.force === 'true') {
+      forceRefresh = true;
+    }
+    this.loadRankBattleOverviewAsync(forceRefresh);
+  },
+
+  loadRankBattleOverviewAsync(forceRefresh = false) {
+    return new Promise((resolve) => {
+      if (this.data.rankBattleLoading) {
+        resolve();
+        return;
+      }
+      this.setData({ rankBattleLoading: true });
+      
+      if (forceRefresh) {
+        wx.showLoading({ title: '刷新战况...' });
+      }
+
+      wx.cloud.callFunction({
+        name: "leagueBattleService",
+        data: {
+          action: "getPlayerRankBattleOverview",
+          playerTag: this.data.playerTag,
+          forceRefresh
+        },
+        success: (res) => {
+          if (forceRefresh) wx.hideLoading(); // 先关闭 loading，再弹 toast
+          if (res.result && res.result.ok && res.result.data) {
+            this.setData({ rankBattleOverview: res.result.data });
+            if (forceRefresh) wx.showToast({ title: '刷新成功', icon: 'success' });
+          } else {
+            if (forceRefresh) wx.showToast({ title: '刷新失败', icon: 'none' });
+          }
+          resolve();
+        },
+        fail: () => {
+          if (forceRefresh) {
+            wx.hideLoading();
+            wx.showToast({ title: '网络请求失败', icon: 'none' });
+          }
+          resolve();
+        },
+        complete: () => {
+          this.setData({ rankBattleLoading: false });
+        }
+      });
+    });
   },
 
   // 方向筛选

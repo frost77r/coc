@@ -56,6 +56,107 @@
     </view>
   </view>
 
+  <!-- 个人排位战况 -->
+  <view class="card">
+    <view style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24rpx;">
+      <text class="card-title" style="margin-bottom: 0;">个人排位战况</text>
+      <view class="btn-refresh" bindtap="refreshRankBattle" style="font-size: 24rpx; color: #5B5FEF; font-weight: 600; padding: 8rpx 16rpx; background: #EEF2FF; border-radius: 8rpx;">刷新战况</view>
+    </view>
+    <view class="desc-text" style="font-size: 24rpx; color: #6B7280; margin-bottom: 24rpx;">传奇联赛 1 显示今日战况；其他段位显示当前赛季/第三方已收集到的排位战况。</view>
+
+    <!-- Tabs -->
+    <view class="tab-header" style="display: flex; gap: 32rpx; border-bottom: 2rpx solid #E5E7EB; margin-bottom: 24rpx;">
+      <view class="tab-item {{rankBattleTab === 'legend' ? 'active' : ''}}" bindtap="switchRankBattleTab" data-tab="legend" style="padding-bottom: 16rpx; font-size: 28rpx; font-weight: 600; color: {{rankBattleTab === 'legend' ? '#5B5FEF' : '#6B7280'}}; border-bottom: {{rankBattleTab === 'legend' ? '4rpx solid #5B5FEF' : '4rpx solid transparent'}};">传奇 1 今日</view>
+      <view class="tab-item {{rankBattleTab === 'other' ? 'active' : ''}}" bindtap="switchRankBattleTab" data-tab="other" style="padding-bottom: 16rpx; font-size: 28rpx; font-weight: 600; color: {{rankBattleTab === 'other' ? '#5B5FEF' : '#6B7280'}}; border-bottom: {{rankBattleTab === 'other' ? '4rpx solid #5B5FEF' : '4rpx solid transparent'}};">其他段位赛季</view>
+    </view>
+
+    <!-- Legend Tab -->
+    <block wx:if="{{rankBattleTab === 'legend'}}">
+      <view class="player-list" wx:if="{{rankBattleOverview.legendOnePlayers && rankBattleOverview.legendOnePlayers.length > 0}}">
+        <view class="player-item" wx:for="{{rankBattleOverview.legendOnePlayers}}" wx:key="playerTag" style="padding: 24rpx 0; border-bottom: 2rpx solid #F3F4F6;">
+          <view style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <view style="flex: 1;">
+              <text style="font-size: 28rpx; font-weight: 600; color: #111827;">{{item.playerName}}</text>
+              <text style="font-size: 22rpx; color: #6B7280; margin-left: 12rpx;">{{item.playerTag}}</text>
+              <view style="font-size: 24rpx; color: #4B5563; margin-top: 8rpx;">当前奖杯: <text style="font-weight: 700; color: #F59E0B;">{{item.trophies}}</text></view>
+            </view>
+            <view style="text-align: right;">
+              <text wx:if="{{item.sourceScope === 'today'}}" style="font-size: 22rpx; color: #10B981; background: #D1FAE5; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">今日数据</text>
+              <text wx:elif="{{item.sourceScope === 'latest_day'}}" style="font-size: 22rpx; color: #F59E0B; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">最后活跃: {{item.summary.date}}</text>
+              <text wx:elif="{{item.sourceScope === 'empty'}}" style="font-size: 22rpx; color: #6B7280; background: #F3F4F6; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">暂无数据</text>
+              <text wx:if="{{item.stale}}" style="font-size: 22rpx; color: #F59E0B; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600; margin-left: 8rpx;">缓存</text>
+            </view>
+          </view>
+          <view wx:if="{{item.sourceScope === 'today' || item.sourceScope === 'latest_day'}}" style="display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 16rpx;">
+            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 12rpx; border-radius: 8rpx; text-align: center;">
+              <view style="font-size: 22rpx; color: #6B7280;">攻/防次数</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: #374151;">{{item.summary.attackCount}} / {{item.summary.defenseCount}}</view>
+            </view>
+            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 12rpx; border-radius: 8rpx; text-align: center;">
+              <view style="font-size: 22rpx; color: #6B7280;">攻/防星数</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: #374151;">+{{item.summary.attackStars}} / -{{item.summary.defenseStars}}</view>
+            </view>
+            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 12rpx; border-radius: 8rpx; text-align: center;">
+              <view style="font-size: 22rpx; color: #6B7280;">净星数</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: {{item.summary.netStars > 0 ? '#10B981' : item.summary.netStars < 0 ? '#EF4444' : '#374151'}};">{{item.summary.netStars > 0 ? '+' : ''}}{{item.summary.netStars}}</view>
+            </view>
+            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 12rpx; border-radius: 8rpx; text-align: center;">
+              <view style="font-size: 22rpx; color: #6B7280;">平均摧毁率</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: #374151;">{{item.summary.attackDestructionAvg}}%</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else style="text-align: center; padding: 32rpx 0; color: #9CA3AF; font-size: 28rpx;">
+        暂无传奇 1 玩家或暂无数据
+      </view>
+    </block>
+
+    <!-- Other Ranked Tab -->
+    <block wx:if="{{rankBattleTab === 'other'}}">
+      <view class="player-list" wx:if="{{rankBattleOverview.otherRankedPlayers && rankBattleOverview.otherRankedPlayers.length > 0}}">
+        <view class="player-item" wx:for="{{rankBattleOverview.otherRankedPlayers}}" wx:key="playerTag" style="padding: 24rpx 0; border-bottom: 2rpx solid #F3F4F6;">
+          <view style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <view style="flex: 1;">
+              <text style="font-size: 28rpx; font-weight: 600; color: #111827;">{{item.playerName}}</text>
+              <text style="font-size: 22rpx; color: #6B7280; margin-left: 12rpx;">{{item.playerTag}}</text>
+              <view style="font-size: 24rpx; color: #4B5563; margin-top: 8rpx;">段位: <text style="font-weight: 600; color: #374151;">{{item.leagueTierName || item.leagueName || '未知'}}</text></view>
+            </view>
+            <view style="text-align: right;">
+              <text wx:if="{{item.sourceScope === 'currentSeason'}}" style="font-size: 22rpx; color: #5B5FEF; background: #EEF2FF; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">精确赛季</text>
+              <text wx:elif="{{item.sourceScope === 'latest_day'}}" style="font-size: 22rpx; color: #F59E0B; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">最后活跃: {{item.summary.date}}</text>
+              <text wx:elif="{{item.sourceScope === 'third_party_current_or_recent'}}" style="font-size: 22rpx; color: #F59E0B; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">第三方统计</text>
+              <text wx:elif="{{item.sourceScope === 'empty'}}" style="font-size: 22rpx; color: #6B7280; background: #F3F4F6; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">暂无数据</text>
+              <text wx:if="{{item.stale}}" style="font-size: 22rpx; color: #F59E0B; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600; margin-left: 8rpx;">缓存</text>
+            </view>
+          </view>
+          
+          <view wx:if="{{item.sourceScope === 'third_party_current_or_recent'}}" style="font-size: 22rpx; color: #9CA3AF; margin-top: 12rpx; font-style: italic;">
+            *第三方近期/当前统计，非官方精确赛季日志
+          </view>
+
+          <view wx:if="{{item.sourceScope !== 'empty'}}" style="display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 16rpx;">
+            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 12rpx; border-radius: 8rpx; text-align: center;">
+              <view style="font-size: 22rpx; color: #6B7280;">攻/防次数</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: #374151;">{{item.summary.attackCount}} / {{item.summary.defenseCount}}</view>
+            </view>
+            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 12rpx; border-radius: 8rpx; text-align: center;">
+              <view style="font-size: 22rpx; color: #6B7280;">净星数</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: {{item.summary.netStars > 0 ? '#10B981' : item.summary.netStars < 0 ? '#EF4444' : '#374151'}};">{{item.summary.netStars > 0 ? '+' : ''}}{{item.summary.netStars}}</view>
+            </view>
+            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 12rpx; border-radius: 8rpx; text-align: center;">
+              <view style="font-size: 22rpx; color: #6B7280;">奖杯变化</view>
+              <view style="font-size: 26rpx; font-weight: 700; color: {{item.summary.trophyChange > 0 ? '#10B981' : item.summary.trophyChange < 0 ? '#EF4444' : '#374151'}};">{{item.summary.trophyChange > 0 ? '+' : ''}}{{item.summary.trophyChange}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else style="text-align: center; padding: 32rpx 0; color: #9CA3AF; font-size: 28rpx;">
+        暂无其他段位玩家或暂无数据
+      </view>
+    </block>
+  </view>
+
   <!-- 操作按钮 -->
   <view class="card">
     <text class="card-title">操作</text>

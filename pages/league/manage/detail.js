@@ -3,7 +3,10 @@ Page({
     event: null,
     eventId: '',
     signupStats: { total: 0, pending: 0, approved: 0, rejected: 0 },
-    loading: false
+    loading: false,
+    rankBattleOverview: {},
+    rankBattleTab: 'legend',
+    rankBattleLoading: false
   },
 
   onLoad(options) {
@@ -59,8 +62,51 @@ Page({
       },
       complete: () => {
         this.setData({ loading: false });
+        this.loadRankBattleOverview(false);
       }
     });
+  },
+
+  loadRankBattleOverview(forceRefresh = false) {
+    if (this.data.rankBattleLoading) return;
+    this.setData({ rankBattleLoading: true });
+    
+    if (forceRefresh) {
+      wx.showLoading({ title: '刷新战况...' });
+    }
+
+    wx.cloud.callFunction({
+      name: "leagueBattleService",
+      data: {
+        action: "getLeagueRankBattleOverview",
+        eventId: this.data.eventId,
+        forceRefresh
+      },
+      success: (res) => {
+        if (res.result && res.result.ok) {
+          this.setData({ rankBattleOverview: res.result });
+          if (forceRefresh) wx.showToast({ title: '刷新成功', icon: 'success' });
+        } else {
+          if (forceRefresh) wx.showToast({ title: '刷新失败', icon: 'none' });
+        }
+      },
+      fail: () => {
+        if (forceRefresh) wx.showToast({ title: '网络请求失败', icon: 'none' });
+      },
+      complete: () => {
+        this.setData({ rankBattleLoading: false });
+        if (forceRefresh) wx.hideLoading();
+      }
+    });
+  },
+
+  switchRankBattleTab(e) {
+    const tab = e.currentTarget.dataset.tab;
+    this.setData({ rankBattleTab: tab });
+  },
+
+  refreshRankBattle() {
+    this.loadRankBattleOverview(true);
   },
 
   closeEvent() {

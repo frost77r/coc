@@ -1,7 +1,49 @@
 // pages/league/stats/stats.js
-// CWL 战绩统计 - 联赛结束后的数据汇总
+// 联赛战绩统计 - 联赛结束后的数据汇总
 
-const { formatNumber } = require('../../../utils/cocI18n');
+/**
+ * 解析 COC 时间格式 20240101T120000.000Z 或标准 ISO 格式为毫秒时间戳
+ */
+function parseCocTimeMs(cocTime) {
+  if (!cocTime) return 0;
+  const str = String(cocTime);
+  // 如果包含连字符，可能已经是标准 ISO 格式，直接解析
+  if (str.includes('-')) {
+    const ms = Date.parse(str);
+    if (!isNaN(ms)) return ms;
+  }
+  // 否则尝试解析 COC 专有格式 YYYYMMDDTHHMMSS
+  const match = str.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/);
+  if (!match) return 0;
+  const [, y, mo, d, h, mi, s] = match;
+  return Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
+}
+
+/**
+ * 格式化时间戳为 MM-DD HH:mm (北京时间 UTC+8)
+ */
+function formatShortDate(cocTime) {
+  const ms = parseCocTimeMs(cocTime);
+  if (!ms) return '';
+  // 转换为北京时间 (UTC+8)
+  const d = new Date(ms + 8 * 3600 * 1000);
+  const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${mo}-${dd} ${hh}:${mm}`;
+}
+
+/**
+ * 格式化毫秒为 HH:mm:ss
+ */
+function formatDuration(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(total / 3600)).padStart(2, '0');
+  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+  const s = String(total % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
 
 Page({
   data: {
@@ -9,11 +51,39 @@ Page({
     error: '',
     clanTag: '',
     leagueGroup: null,
-    stats: null
+    stats: null,
+    currentTab: 0,
+    currentRound: 0,
+    seasonFormatted: '',
+    statusText: '',
+    statusClass: '',
+    
+    // 倒计时相关
+    countdownVisible: false,
+    countdownText: '',
+    countdownLabel: '',
+    countdownClass: ''
   },
+
+  countdownTimer: null,
 
   onLoad() {
     this.detectClan();
+  },
+
+  onHide() {
+    this.clearCountdownTimer();
+  },
+
+  onUnload() {
+    this.clearCountdownTimer();
+  },
+
+  clearCountdownTimer() {
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
+    }
   },
 
   detectClan() {
@@ -27,6 +97,7 @@ Page({
           if (result.ok && result.players && result.players.length > 0) {
             const player = result.players[0];
             if (player.clanTag) {
+              this.setData({ clanTag: player.clanTag });
               this.loadLeagueGroup(player.clanTag);
             } else {
               this.setData({ error: '请先绑定部落', loading: false });
@@ -38,6 +109,7 @@ Page({
         fail: () => { this.setData({ error: '网络请求失败', loading: false }); }
       });
     } else {
+      this.setData({ clanTag });
       this.loadLeagueGroup(clanTag);
     }
   },
@@ -54,9 +126,25 @@ Page({
           return;
         }
         const group = result.data;
-        this.setData({ leagueGroup: group, loading: false });
+        
+        let seasonFormatted = group.season || '';
+        if (seasonFormatted.includes('-')) {
+          const [year, month] = seasonFormatted.split('-');
+          seasonFormatted = `${year}年${parseInt(month)}月赛季`;
+        }
+
+        let statusText = '未知';
+        let statusClass = 'unknown';
+        if (group.state === 'inWar') { statusText = '对战中'; statusClass = 'in-war'; }
+        else if (group.state === 'preparation') { statusText = '准备日'; statusClass = 'prep'; }
+        else if (group.state === 'ended') { statusText = '已结束'; statusClass = 'ended'; }
+
+        this.setData({ leagueGroup: group, seasonFormatted, statusText, statusClass });
+
         if (group.rounds && group.rounds.length > 0) {
           this.loadAllWarStats(group);
+        } else {
+          this.setData({ loading: false });
         }
       },
       fail: () => { this.setData({ error: '网络请求失败', loading: false }); }
@@ -71,7 +159,10 @@ Page({
       });
     });
 
-    if (allWarTags.length === 0) return;
+    if (allWarTags.length === 0) {
+      this.setData({ loading: false });
+      return;
+    }
 
     const promises = allWarTags.map(warTag =>
       new Promise((resolve) => {
@@ -85,63 +176,295 @@ Page({
     );
 
     Promise.all(promises).then(results => {
-      const memberStats = {};
-      let totalStars = 0;
-      let totalDestruction = 0;
-      let totalAttacks = 0;
-      let wins = 0;
-      let losses = 0;
+      const clanData = {};
+      (group.clans || []).forEach(c => {
+        let totalTh = 0;
+        let thCount = 0;
+        (c.members || []).forEach(m => {
+           if (m.townHallLevel) {
+               totalTh += m.townHallLevel;
+               thCount++;
+           }
+        });
+        const avgTh = thCount > 0 ? (totalTh / thCount).toFixed(1) : '0.0';
 
+        clanData[c.tag] = {
+          ...c,
+          wins: 0,
+          losses: 0,
+          ties: 0,
+          stars: 0,
+          destruction: 0,
+          attacks: 0,
+          totalScore: 0,
+          avgTh
+        };
+      });
+
+      const roundsMatches = [];
+      let activeRoundIndex = 0;
+
+      group.rounds.forEach((round, roundIndex) => {
+         const matches = [];
+         let hasInProgress = false;
+
+         (round.warTags || []).forEach(warTag => {
+            if (warTag === '#0') return;
+            const warRes = results.find(r => r.warTag === warTag);
+            if (warRes && warRes.result.ok && warRes.result.data) {
+                const war = warRes.result.data;
+                if (war.clan && war.clan.destructionPercentage) war.clan.destructionPercentage = parseFloat(war.clan.destructionPercentage.toFixed(2));
+                if (war.opponent && war.opponent.destructionPercentage) war.opponent.destructionPercentage = parseFloat(war.opponent.destructionPercentage.toFixed(2));
+                
+                war.uniqueId = (war.clan ? war.clan.tag : '') + '-' + (war.opponent ? war.opponent.tag : '');
+                
+                // --- 追加：处理本局我方成员攻击详情 ---
+                const myClanTag = this.data.clanTag;
+                if (war.clan && war.opponent && (war.clan.tag === myClanTag || war.opponent.tag === myClanTag)) {
+                    let ourSide = war.clan.tag === myClanTag ? war.clan : war.opponent;
+                    let enemySide = war.clan.tag === myClanTag ? war.opponent : war.clan;
+                    
+                    // CWL中API返回的mapPosition往往是整个赛季名单的序号，并非单场1-15
+                    // 需要按原来的mapPosition排序后重新赋1-15的序号
+                    const sortedEnemyMembers = (enemySide.members || []).slice().sort((a, b) => a.mapPosition - b.mapPosition);
+                    const enemyPosMap = {};
+                    sortedEnemyMembers.forEach((m, index) => {
+                        enemyPosMap[m.tag] = index + 1; // 重新分配1-15
+                    });
+                    
+                    const sortedOurMembers = (ourSide.members || []).slice().sort((a, b) => a.mapPosition - b.mapPosition);
+                    
+                    ourSide.processedMembers = sortedOurMembers.map((m, index) => {
+                        const attack = (m.attacks && m.attacks.length > 0) ? m.attacks[0] : null;
+                        return {
+                            ...m,
+                            displayPos: index + 1, // 重新分配1-15
+                            hasAttacked: !!attack,
+                            attackStars: attack ? attack.stars : 0,
+                            attackDest: attack ? attack.destructionPercentage : 0,
+                            defPos: attack ? (enemyPosMap[attack.defenderTag] || '?') : null
+                        };
+                    });
+                    
+                    war.isMyWar = true;
+                    war.ourSide = ourSide;
+                    war.enemySide = enemySide;
+                    
+                    // 提前格式化好时间，避免在 setupCountdown 中直接修改对象而不触发视图更新
+                    if (war.startTime) war.startTimeFormatted = formatShortDate(war.startTime);
+                    if (war.endTime) war.endTimeFormatted = formatShortDate(war.endTime);
+                }
+                // ------------------------------------
+
+                matches.push(war);
+
+                if (war.state === 'inWar') hasInProgress = true;
+
+                if (war.state === 'warEnded' && war.clan && war.opponent) {
+                    const c1 = war.clan;
+                    const c2 = war.opponent;
+                    if(clanData[c1.tag]) {
+                        clanData[c1.tag].stars += c1.stars || 0;
+                        clanData[c1.tag].destruction += c1.destructionPercentage || 0;
+                        clanData[c1.tag].attacks += c1.attacks || 0;
+                    }
+                    if(clanData[c2.tag]) {
+                        clanData[c2.tag].stars += c2.stars || 0;
+                        clanData[c2.tag].destruction += c2.destructionPercentage || 0;
+                        clanData[c2.tag].attacks += c2.attacks || 0;
+                    }
+                    
+                    const s1 = c1.stars || 0;
+                    const s2 = c2.stars || 0;
+                    const d1 = c1.destructionPercentage || 0;
+                    const d2 = c2.destructionPercentage || 0;
+                    let c1Win = false, c2Win = false;
+                    
+                    if (s1 > s2) c1Win = true;
+                    else if (s1 < s2) c2Win = true;
+                    else if (d1 > d2) c1Win = true;
+                    else if (d1 < d2) c2Win = true;
+                    
+                    if (c1Win) {
+                        if(clanData[c1.tag]) { clanData[c1.tag].wins++; clanData[c1.tag].totalScore += 10; }
+                        if(clanData[c2.tag]) clanData[c2.tag].losses++;
+                    } else if (c2Win) {
+                        if(clanData[c2.tag]) { clanData[c2.tag].wins++; clanData[c2.tag].totalScore += 10; }
+                        if(clanData[c1.tag]) clanData[c1.tag].losses++;
+                    } else {
+                        if(clanData[c1.tag]) clanData[c1.tag].ties++;
+                        if(clanData[c2.tag]) clanData[c2.tag].ties++;
+                    }
+                }
+            }
+         });
+         roundsMatches.push({ round: roundIndex + 1, matches });
+         if (hasInProgress) {
+           activeRoundIndex = roundIndex;
+         }
+      });
+
+      if (activeRoundIndex === 0) {
+        for (let i = roundsMatches.length - 1; i >= 0; i--) {
+          if (roundsMatches[i].matches.some(m => m.state === 'warEnded')) {
+            activeRoundIndex = i;
+            break;
+          }
+        }
+      }
+
+      Object.values(clanData).forEach(c => {
+         c.totalScore += c.stars;
+         c.avgDest = (c.wins + c.losses + c.ties) > 0 ? (c.destruction / (c.wins + c.losses + c.ties)).toFixed(2) : 0;
+      });
+      
+      const clanStandings = Object.values(clanData).sort((a, b) => {
+          if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+          return b.destruction - a.destruction;
+      });
+
+      const myClanTag = this.data.clanTag;
+      const memberStats = {};
       results.forEach(({ result }) => {
         if (!result.ok || !result.data) return;
         const war = result.data;
-
-        // 判断输赢
-        if (war.state === 'warEnded') {
-          const myStars = (war.clan || {}).stars || 0;
-          const oppStars = (war.opponent || {}).stars || 0;
-          if (myStars > oppStars) wins++;
-          else if (myStars < oppStars) losses++;
+        if (!war.clan || !war.opponent) return;
+        const myClanData = war.clan.tag === myClanTag ? war.clan : (war.opponent.tag === myClanTag ? war.opponent : null);
+        
+        if (myClanData && myClanData.members) {
+            myClanData.members.forEach(m => {
+              if (!memberStats[m.tag]) {
+                memberStats[m.tag] = {
+                  tag: m.tag, name: m.name,
+                  townHallLevel: m.townHallLevel,
+                  attacks: 0, stars: 0, destruction: 0, threeStars: 0
+                };
+              }
+              (m.attacks || []).forEach(a => {
+                memberStats[m.tag].attacks++;
+                memberStats[m.tag].stars += a.stars || 0;
+                memberStats[m.tag].destruction += a.destructionPercentage || 0;
+                if (a.stars === 3) memberStats[m.tag].threeStars++;
+              });
+            });
         }
-
-        // 统计我方成员
-        const members = (war.clan || {}).members || [];
-        members.forEach(m => {
-          if (!memberStats[m.tag]) {
-            memberStats[m.tag] = {
-              tag: m.tag, name: m.name,
-              townHallLevel: m.townHallLevel,
-              attacks: 0, stars: 0, destruction: 0, threeStars: 0
-            };
-          }
-          (m.attacks || []).forEach(a => {
-            memberStats[m.tag].attacks++;
-            memberStats[m.tag].stars += a.stars || 0;
-            memberStats[m.tag].destruction += a.destructionPercentage || 0;
-            if (a.stars === 3) memberStats[m.tag].threeStars++;
-            totalStars += a.stars || 0;
-            totalDestruction += a.destructionPercentage || 0;
-            totalAttacks++;
-          });
-        });
       });
 
       const sortedMembers = Object.values(memberStats).map(m => ({
         ...m,
         avgDestruction: m.attacks > 0 ? Math.round(m.destruction / m.attacks) : 0
-      })).sort((a, b) => b.stars - a.stars);
+      })).sort((a, b) => {
+         if (b.stars !== a.stars) return b.stars - a.stars;
+         return b.avgDestruction - a.avgDestruction;
+      });
 
       this.setData({
         stats: {
-          members: sortedMembers,
-          totalStars,
-          totalAttacks,
-          totalDestruction,
-          wins,
-          losses,
-          avgDestruction: totalAttacks > 0 ? Math.round(totalDestruction / totalAttacks) : 0
-        }
+          clanStandings,
+          roundsMatches,
+          members: sortedMembers
+        },
+        currentRound: activeRoundIndex,
+        loading: false
+      }, () => {
+         this.updateLiveWarCard();
       });
+    });
+  },
+  
+  updateLiveWarCard() {
+      const { stats, currentRound } = this.data;
+      if (!stats || !stats.roundsMatches[currentRound]) return;
+      
+      const matchIndex = stats.roundsMatches[currentRound].matches.findIndex(m => m.isMyWar);
+      if (matchIndex !== -1) {
+         const match = stats.roundsMatches[currentRound].matches[matchIndex];
+         
+         // 强制重新格式化时间并通过 setData 刷新视图，确保不论什么状态都能显示
+         let st = match.startTimeFormatted;
+         let et = match.endTimeFormatted;
+         if (!st && match.startTime) st = formatShortDate(match.startTime);
+         if (!et && match.endTime) et = formatShortDate(match.endTime);
+         
+         const updates = {};
+         updates[`stats.roundsMatches[${currentRound}].matches[${matchIndex}].startTimeFormatted`] = st || '-';
+         updates[`stats.roundsMatches[${currentRound}].matches[${matchIndex}].endTimeFormatted`] = et || '-';
+         this.setData(updates);
+         
+         this.setupCountdown(match);
+      } else {
+         this.clearCountdownTimer();
+      }
+  },
+
+  setupCountdown(war) {
+    this.clearCountdownTimer();
+    
+    // We handle the text formatting in updateLiveWarCard via setData.
+    // Here we just handle the countdown timer logic.
+
+    if (war.state === 'preparation') {
+      const targetMs = parseCocTimeMs(war.startTime);
+      if (targetMs > 0) {
+        this.setData({
+          countdownVisible: true,
+          countdownLabel: '开战倒计时',
+          countdownClass: 'prepare'
+        });
+        this.startCountdown(targetMs);
+      }
+    } else if (war.state === 'inWar') {
+      const targetMs = parseCocTimeMs(war.endTime);
+      if (targetMs > 0) {
+        this.setData({
+          countdownVisible: true,
+          countdownLabel: '结束倒计时',
+          countdownClass: 'battle'
+        });
+        this.startCountdown(targetMs);
+      }
+    } else {
+      this.setData({
+        countdownVisible: false,
+        countdownText: '',
+        countdownLabel: '',
+        countdownClass: ''
+      });
+    }
+  },
+
+  startCountdown(targetMs) {
+    const tick = () => {
+      const now = Date.now();
+      const diff = targetMs - now;
+
+      if (diff <= 0) {
+        this.clearCountdownTimer();
+        this.setData({ countdownText: '00:00:00' });
+        // Optionally refresh here if needed, but for league stats pulling all data is heavy
+        return;
+      }
+
+      this.setData({ countdownText: formatDuration(diff) });
+    };
+
+    tick();
+    this.countdownTimer = setInterval(tick, 1000);
+  },
+
+  switchTab(e) {
+    const idx = parseInt(e.currentTarget.dataset.idx);
+    this.setData({ currentTab: idx });
+  },
+
+  onSwiperChange(e) {
+    this.setData({ currentTab: e.detail.current });
+  },
+
+  switchRound(e) {
+    const idx = parseInt(e.currentTarget.dataset.idx);
+    this.setData({ currentRound: idx }, () => {
+        this.updateLiveWarCard();
     });
   },
 
