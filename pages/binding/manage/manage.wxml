@@ -19,10 +19,6 @@
 
   <!-- 玩家账号 Tab -->
   <block wx:elif="{{activeTab === 'player'}}">
-    <!-- 新增按钮 -->
-    <view class="add-btn-wrap">
-      <button class="btn-primary submit-btn" bindtap="goAddPlayer">+ 添加账号</button>
-    </view>
 
     <!-- 空状态 -->
     <view class="empty-wrap" wx:if="{{players.length === 0}}">
@@ -77,10 +73,6 @@
 
   <!-- 部落 Tab -->
   <block wx:elif="{{activeTab === 'clan'}}">
-    <!-- 新增按钮 -->
-    <view class="add-btn-wrap">
-      <button class="btn-primary submit-btn" bindtap="goAddClan">+ 添加部落</button>
-    </view>
 
     <!-- 空状态 -->
     <view class="empty-wrap" wx:if="{{clans.length === 0}}">
@@ -137,4 +129,13 @@
       </view>
     </view>
   </block>
+
+  <!-- 右下角悬浮添加按钮 -->
+  <view class="fab-btn" bindtap="goAddPlayer" wx:if="{{activeTab === 'player' && !loading}}">
+    <text class="fab-icon">+</text>
+  </view>
+  <view class="fab-btn" bindtap="goAddClan" wx:if="{{activeTab === 'clan' && !loading}}">
+    <text class="fab-icon">+</text>
+  </view>
+
 </view>

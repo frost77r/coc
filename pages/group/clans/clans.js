@@ -8,7 +8,9 @@ Page({
     showAddPanel: false,
     addClanTag: '',
     addClanType: 'branch',
-    adding: false
+    adding: false,
+    myClans: [],
+    loadingMyClans: false
   },
 
   onLoad(options) {
@@ -44,7 +46,32 @@ Page({
   },
 
   openAddPanel() {
-    this.setData({ showAddPanel: true, addClanTag: '', addClanType: 'branch' });
+    this.setData({ showAddPanel: true, addClanTag: '', addClanType: 'branch', myClans: [] });
+    this.loadMyClans();
+  },
+
+  loadMyClans() {
+    this.setData({ loadingMyClans: true });
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'listClans' },
+      success: (res) => {
+        if (res.result && res.result.ok) {
+          // 过滤掉已经在大名单里的部落
+          const existingTags = this.data.clans.map(c => c.clanTag);
+          const list = (res.result.clans || []).filter(c => !existingTags.includes(c.clanTag));
+          this.setData({ myClans: list });
+        }
+      },
+      complete: () => {
+        this.setData({ loadingMyClans: false });
+      }
+    });
+  },
+
+  selectMyClan(e) {
+    const { tag } = e.currentTarget.dataset;
+    this.setData({ addClanTag: tag });
   },
 
   closeAddPanel() {

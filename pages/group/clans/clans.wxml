@@ -53,6 +53,19 @@
           value="{{addClanTag}}" bindinput="onAddClanTagInput" />
       </view>
 
+      <!-- 快捷选择我的部落 -->
+      <view class="quick-select-wrap" wx:if="{{myClans.length > 0}}">
+        <text class="quick-label">快捷选择：</text>
+        <scroll-view scroll-x class="quick-list">
+          <view class="quick-item {{addClanTag === item.clanTag ? 'active' : ''}}" 
+            wx:for="{{myClans}}" wx:key="clanTag"
+            bindtap="selectMyClan" data-tag="{{item.clanTag}}">
+            <image class="quick-badge" src="{{item.badgeUrl}}" mode="aspectFit" />
+            <text class="quick-name">{{item.clanName}}</text>
+          </view>
+        </scroll-view>
+      </view>
+
       <view class="input-group">
         <text class="label">类型</text>
         <view class="type-options">

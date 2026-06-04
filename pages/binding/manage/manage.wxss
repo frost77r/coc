@@ -257,6 +257,35 @@
 
 .action-text {
   font-size: 26rpx;
-  font-weight: 700;
-  color: #374151;
+  font-weight: 600;
+  color: #4B5563;
+}
+
+/* 浮动添加按钮 */
+.fab-btn {
+  position: fixed;
+  right: 48rpx;
+  bottom: 64rpx;
+  width: 112rpx;
+  height: 112rpx;
+  background: linear-gradient(135deg, #5B5FEF 0%, #4338CA 100%);
+  border-radius: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 32rpx rgba(91, 95, 239, 0.4);
+  z-index: 100;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.fab-btn:active {
+  transform: scale(0.92);
+}
+
+.fab-icon {
+  font-size: 64rpx;
+  color: #FFFFFF;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -8rpx;
 }
