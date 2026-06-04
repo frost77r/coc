@@ -2,7 +2,7 @@
   <!-- 加载中 -->
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">加载排位赛数据中...</text>
+    <text class="loading-text" user-select="true">加载排位赛数据中...</text>
   </view>
 
   <!-- 删除了原有的绑定要求UI -->
@@ -28,7 +28,7 @@
           <view class="ranked-hero-subheader">
             <text class="ranked-hero-tag">{{playerProcessed.tag}}</text>
             <view class="btn-season-history" data-key="{{activeTab === 'history' ? 'battlelog' : 'history'}}" bindtap="switchTab">
-              <text>{{activeTab === 'history' ? '返回排位战' : '赛季历史 ❯'}}</text>
+              <text user-select="true">{{activeTab === 'history' ? '返回排位战' : '赛季历史 ❯'}}</text>
             </view>
           </view>
         </view>

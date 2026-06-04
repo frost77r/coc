@@ -1,7 +1,7 @@
 <view class="page">
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">加载中...</text>
+    <text class="loading-text" user-select="true">加载中...</text>
   </view>
 
   <block wx:else>
@@ -24,7 +24,7 @@
             <text class="member-subtitle" wx:if="{{item.playerTag}}">
               {{item.playerTag}}{{item.playerName ? ' · ' + item.playerName : ''}}
             </text>
-            <text class="member-subtitle member-no-bind" wx:else>未绑定村庄</text>
+            <text class="member-subtitle member-no-bind" wx:else user-select="true">未绑定村庄</text>
           </view>
         </view>
 

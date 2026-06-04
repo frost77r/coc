@@ -2,7 +2,7 @@
 <view class="container">
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">加载战绩中...</text>
+    <text class="loading-text" user-select="true">加载战绩中...</text>
   </view>
 
   <view class="empty-state" wx:elif="{{error}}">
@@ -70,7 +70,7 @@
                       </view>
                       <view class="war-sub-score">
                         <text>{{match.ourSide.destructionPercentage || '0.00'}}%</text>
-                        <text class="dot">·</text>
+                        <text class="dot" user-select="true">·</text>
                         <text>攻击 {{match.ourSide.attacks || 0}}</text>
                       </view>
                     </view>
@@ -86,7 +86,7 @@
                       </view>
                       <view class="war-sub-score">
                         <text>{{match.enemySide.destructionPercentage || '0.00'}}%</text>
-                        <text class="dot">·</text>
+                        <text class="dot" user-select="true">·</text>
                         <text>攻击 {{match.enemySide.attacks || 0}}</text>
                       </view>
                     </view>
@@ -120,7 +120,7 @@
                     </view>
                     <view class="war-stat-main">
                       <text class="war-stat-num">{{match.ourSide.destructionPercentage || '0.00'}}%</text>
-                      <text class="war-stat-label">当前摧毁</text>
+                      <text class="war-stat-label" user-select="true">当前摧毁</text>
                     </view>
                     <view class="war-stat-main">
                       <text class="war-stat-num">{{match.ourSide.attacks || 0}}/{{match.teamSize}}</text>
@@ -191,7 +191,7 @@
                   <view class="clan-info">
                     <text class="clan-name">{{item.name}}</text>
                     <view class="clan-tags">
-                      <text class="clan-tag-item level">Lv.{{item.clanLevel}}</text>
+                      <text class="clan-tag-item level" user-select="true">Lv.{{item.clanLevel}}</text>
                       <text class="clan-tag-item th">均本 {{item.avgTh}}</text>
                     </view>
                   </view>
@@ -265,17 +265,17 @@
                    <image class="team-badge" src="{{item.clan.badgeUrls.small}}" mode="aspectFit"></image>
                    <text class="team-name">{{item.clan.name}}</text>
                    <view class="team-stats" wx:if="{{item.state !== 'preparation'}}">
-                     <text class="stars text-gold">⭐ {{item.clan.stars || 0}}</text>
+                     <text class="stars text-gold" user-select="true">⭐ {{item.clan.stars || 0}}</text>
                      <text class="dest text-purple">{{item.clan.destructionPercentage ? item.clan.destructionPercentage + '%' : '0%'}}</text>
                    </view>
                 </view>
                 
                 <!-- VS / 分数 -->
                 <view class="vs-center">
-                   <text class="vs-text" wx:if="{{item.state === 'preparation'}}">VS</text>
+                   <text class="vs-text" wx:if="{{item.state === 'preparation'}}" user-select="true">VS</text>
                    <view class="score-board" wx:else>
                      <text class="score {{item.clan.stars > item.opponent.stars || (item.clan.stars == item.opponent.stars && item.clan.destructionPercentage > item.opponent.destructionPercentage) ? 'win' : ''}}">{{item.clan.stars || 0}}</text>
-                     <text class="score-divider">:</text>
+                     <text class="score-divider" user-select="true">:</text>
                      <text class="score {{item.opponent.stars > item.clan.stars || (item.opponent.stars == item.clan.stars && item.opponent.destructionPercentage > item.clan.destructionPercentage) ? 'win' : ''}}">{{item.opponent.stars || 0}}</text>
                    </view>
                 </view>
@@ -283,7 +283,7 @@
                 <!-- 右侧部落 -->
                 <view class="team-side right {{item.opponent.tag === clanTag ? 'my-team' : ''}}">
                    <image class="team-badge" src="{{item.opponent.badgeUrls.small}}" mode="aspectFit"></image>
-                   <text class="team-name">{{item.opponent.name}}</text>
+                   <text class="team-name" user-select="true">{{item.opponent.name}}</text>
                    <view class="team-stats" wx:if="{{item.state !== 'preparation'}}">
                      <text class="stars text-gold">⭐ {{item.opponent.stars || 0}}</text>
                      <text class="dest text-purple">{{item.opponent.destructionPercentage ? item.opponent.destructionPercentage + '%' : '0%'}}</text>

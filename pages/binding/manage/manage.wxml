@@ -3,7 +3,7 @@
   <view class="manage-tabs-wrap">
     <view class="bind-tabs">
       <view class="bind-tab {{activeTab === 'player' ? 'active' : ''}}" data-tab="player" bindtap="switchTab">
-        <text>玩家账号</text>
+        <text user-select="true">玩家账号</text>
       </view>
       <view class="bind-tab {{activeTab === 'clan' ? 'active' : ''}}" data-tab="clan" bindtap="switchTab">
         <text>部落</text>
@@ -45,7 +45,7 @@
             <text class="card-name">{{item.playerName || '未知'}}</text>
             <text class="card-tag">{{item.playerTag}}</text>
             <view class="card-meta">
-              <text class="meta-item" wx:if="{{item.townHallLevel}}">TH{{item.townHallLevel}}</text>
+              <text class="meta-item" wx:if="{{item.townHallLevel}}" user-select="true">TH{{item.townHallLevel}}</text>
               <text class="meta-item" wx:if="{{item.trophies}}">🏆 {{item.trophies}}</text>
               <text class="meta-item" wx:if="{{item.clanName}}">{{item.clanName}}</text>
             </view>
@@ -61,7 +61,7 @@
             <text class="action-text">设为默认</text>
           </view>
           <view class="action-btn" bindtap="refreshPlayer" data-tag="{{item.playerTag}}">
-            <text class="action-text">刷新</text>
+            <text class="action-text" user-select="true">刷新</text>
           </view>
           <view class="action-btn danger" bindtap="confirmDeletePlayer" data-tag="{{item.playerTag}}" data-name="{{item.playerName}}">
             <text class="action-text">删除</text>
@@ -77,7 +77,7 @@
     <!-- 空状态 -->
     <view class="empty-wrap" wx:if="{{clans.length === 0}}">
       <view class="empty-icon">?</view>
-      <text class="empty-title">还没有添加部落</text>
+      <text class="empty-title" user-select="true">还没有添加部落</text>
       <text class="empty-desc">添加管理部落或关注部落</text>
     </view>
 
@@ -91,7 +91,7 @@
         </view>
 
         <!-- 信息区 -->
-        <view class="card-info">
+        <view class="card-info" bindtap="goClanDetail" data-tag="{{item.clanTag}}">
           <view class="card-avatar clan">
             <image class="clan-icon" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit"></image>
             <text class="avatar-text" wx:else>部</text>
@@ -100,7 +100,7 @@
             <text class="card-name">{{item.clanName || '未知部落'}}</text>
             <text class="card-tag">{{item.clanTag}}</text>
             <view class="card-meta">
-              <text class="meta-item" wx:if="{{item.clanLevel}}">Lv{{item.clanLevel}}</text>
+              <text class="meta-item" wx:if="{{item.clanLevel}}" user-select="true">Lv{{item.clanLevel}}</text>
               <text class="meta-item" wx:if="{{item.members}}">👥 {{item.members}}</text>
               <text class="meta-item" wx:if="{{item.warLeague}}">{{item.warLeague}}</text>
             </view>
@@ -116,7 +116,7 @@
             <text class="action-text">设为默认</text>
           </view>
           <view class="action-btn" bindtap="refreshClan" data-tag="{{item.clanTag}}">
-            <text class="action-text">刷新</text>
+            <text class="action-text" user-select="true">刷新</text>
           </view>
           <view class="action-btn danger"
                 bindtap="confirmDeleteClan"

@@ -2,7 +2,7 @@
   <!-- 顶部 tab -->
   <view class="tab-bar">
     <view class="tab-item {{activeTab === 'war' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="war">
-      <text class="tab-text">部落战</text>
+      <text class="tab-text" user-select="true">部落战</text>
     </view>
     <view class="tab-item {{activeTab === 'league' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="league">
       <text class="tab-text">部落联赛</text>
@@ -14,9 +14,9 @@
     <image class="battle-clan-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
     <view class="battle-clan-info">
       <text class="battle-clan-name">{{clanName || '部落'}}</text>
-      <text class="battle-clan-tag">{{clanTag}}</text>
+      <text class="battle-clan-tag" user-select="true">{{clanTag}}</text>
       <view class="battle-clan-meta">
-        <text class="battle-clan-level" wx:if="{{clanLevel}}">Lv{{clanLevel}}</text>
+        <text class="battle-clan-level" wx:if="{{clanLevel}}" user-select="true">Lv{{clanLevel}}</text>
         <text class="battle-clan-league" wx:if="{{warLeagueNameText}}">{{warLeagueNameText}}</text>
       </view>
     </view>
@@ -92,7 +92,7 @@
             </view>
             <view class="war-sub-score">
               <text>{{warDisplay.clan.destructionPercentageText}}</text>
-              <text class="dot">·</text>
+              <text class="dot" user-select="true">·</text>
               <text>攻击 {{warDisplay.clan.attacks}}</text>
             </view>
           </view>
@@ -108,7 +108,7 @@
             </view>
             <view class="war-sub-score">
               <text>{{warDisplay.opponent.destructionPercentageText}}</text>
-              <text class="dot">·</text>
+              <text class="dot" user-select="true">·</text>
               <text>攻击 {{warDisplay.opponent.attacks}}</text>
             </view>
           </view>
@@ -366,7 +366,7 @@
                 <text class="round-name">{{item.roundName}}</text>
                 <text class="round-count">{{item.validWarTags.length}} 场</text>
               </view>
-              <text class="collapse-arrow {{selectedRound === index ? '' : 'collapsed'}}">▼</text>
+              <text class="collapse-arrow {{selectedRound === index ? '' : 'collapsed'}}" user-select="true">▼</text>
             </view>
             <view wx:if="{{selectedRound === index}}">
               <!-- 无战争 -->
@@ -376,7 +376,7 @@
               <!-- 战争列表 -->
               <view class="round-war" wx:for="{{item.wars}}" wx:for-item="war" wx:for-index="warIdx" wx:key="warIdx">
                 <block wx:if="{{war.error}}">
-                  <text class="round-war-error">{{war.error}}</text>
+                  <text class="round-war-error" user-select="true">{{war.error}}</text>
                 </block>
                 <block wx:elif="{{war}}">
                   <view class="round-war-header">
@@ -389,7 +389,7 @@
                       <text class="round-war-name">{{war.clan ? war.clan.name : '?'}}</text>
                       <text class="round-war-score">★{{war.clan ? war.clan.stars : 0}} {{war.clan ? war.clan.destructionPercentage : 0}}%</text>
                     </view>
-                    <text class="round-war-vs-text">VS</text>
+                    <text class="round-war-vs-text" user-select="true">VS</text>
                     <view class="round-war-clan">
                       <image class="round-war-badge" wx:if="{{war.opponent && war.opponent.badgeUrl}}" src="{{war.opponent.badgeUrl}}" mode="aspectFit" />
                       <text class="round-war-name">{{war.opponent ? war.opponent.name : '?'}}</text>

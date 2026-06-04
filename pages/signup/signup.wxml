@@ -3,7 +3,7 @@
 
   <!-- 部落标签 -->
   <view class="card">
-    <text class="card-title">部落标签</text>
+    <text class="card-title" user-select="true">部落标签</text>
     <input
       class="input-field"
       placeholder="输入部落标签，如 #ABC123"
@@ -17,7 +17,7 @@
   <view class="card">
     <text class="card-title">玩家信息</text>
     <view class="input-group">
-      <text class="label">玩家标签 *必填</text>
+      <text class="label" user-select="true">玩家标签 *必填</text>
       <input
         class="input-field"
         placeholder="输入玩家标签，如 #XYZ789"
@@ -49,7 +49,7 @@
 
   <!-- 玩家资料卡片 -->
   <view class="card player-card" wx:if="{{playerInfo}}">
-    <text class="card-title">玩家资料</text>
+    <text class="card-title" user-select="true">玩家资料</text>
     <view class="info-row">
       <text class="info-label">玩家名</text>
       <text class="info-value">{{playerInfo.name}}</text>
@@ -59,7 +59,7 @@
       <text class="info-value">{{playerInfo.tag}}</text>
     </view>
     <view class="info-row">
-      <text class="info-label">大本等级</text>
+      <text class="info-label" user-select="true">大本等级</text>
       <text class="info-value th-level">TH{{playerInfo.townHallLevel}}</text>
     </view>
     <view class="info-row">

@@ -2,7 +2,7 @@
 
   <!-- 加载中 -->
   <view class="card" wx:if="{{loading}}">
-    <text class="empty-text">加载中...</text>
+    <text class="empty-text" user-select="true">加载中...</text>
   </view>
 
   <!-- 玩家详情 -->

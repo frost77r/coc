@@ -8,7 +8,7 @@
   <!-- 无开放联赛 / 报名码输入 -->
   <view class="card" wx:elif="{{!event && eventError}}">
     <view class="empty-hint">
-      <text>报名入口无效或已关闭</text>
+      <text user-select="true">报名入口无效或已关闭</text>
       <text class="empty-sub">请向首领获取正确的报名链接或报名码</text>
     </view>
     <view class="join-code-section">
@@ -53,7 +53,7 @@
 
   <!-- ===== 步骤 1：输入玩家标签 ===== -->
   <view class="card" wx:if="{{event && step === 1}}">
-    <text class="card-title">输入玩家标签</text>
+    <text class="card-title" user-select="true">输入玩家标签</text>
     <view class="input-group">
       <text class="label">玩家标签 *</text>
       <input class="input-field" placeholder="输入玩家标签，如 #XYZ789"
@@ -80,7 +80,7 @@
     <!-- 账号信息（可编辑） -->
     <view class="card">
       <view class="card-header-row">
-        <text class="card-title">账号信息</text>
+        <text class="card-title" user-select="true">账号信息</text>
         <text class="link-btn" bindtap="refetchPlayerInfo">重新读取</text>
       </view>
 
@@ -97,7 +97,7 @@
         <input class="input-field" type="number" value="{{townHallLevel}}" bindinput="onTownHallInput" />
       </view>
       <view class="info-row" wx:if="{{currentClanName}}">
-        <text class="info-label">当前部落</text>
+        <text class="info-label" user-select="true">当前部落</text>
         <text class="info-value">{{currentClanName}}</text>
       </view>
     </view>
@@ -166,7 +166,7 @@
           bindtap="setPreferredClan"
           data-tag="{{item.clanTag}}" data-name="{{item.clanName}}" data-league="{{item.warLeagueNameText || item.warLeagueName}}">
           <text class="clan-pref-name">{{item.clanName}}</text>
-          <text class="clan-pref-league" wx:if="{{item.warLeagueNameText || item.warLeagueName}}">{{item.warLeagueNameText || item.warLeagueName}}</text>
+          <text class="clan-pref-league" wx:if="{{item.warLeagueNameText || item.warLeagueName}}" user-select="true">{{item.warLeagueNameText || item.warLeagueName}}</text>
         </view>
       </view>
     </view>
@@ -227,7 +227,7 @@
           <view class="bound-player-main">
             <view class="bound-player-name-row">
               <text class="bound-player-name">{{item.displayName}}</text>
-              <text class="bound-player-th" wx:if="{{item.thText}}">{{item.thText}}</text>
+              <text class="bound-player-th" wx:if="{{item.thText}}" user-select="true">{{item.thText}}</text>
               <text class="bound-player-default" wx:if="{{item.isDefault}}">默认</text>
             </view>
             <text class="bound-player-tag">{{item.displayTag}}</text>

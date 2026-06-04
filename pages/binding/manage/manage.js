@@ -38,6 +38,16 @@ Page({
             bindTypeClass: p.bindType === 'bind' && p.verified ? 'bound' : 'follow',
             isDefault: p.playerTag === res.result.defaultPlayerTag
           }));
+          
+          // 排序逻辑：默认账号 > 已认证绑定 > 关注
+          players.sort((a, b) => {
+            if (a.isDefault) return -1;
+            if (b.isDefault) return 1;
+            if (a.bindType === 'bind' && b.bindType !== 'bind') return -1;
+            if (a.bindType !== 'bind' && b.bindType === 'bind') return 1;
+            return (b.updatedAt || 0) - (a.updatedAt || 0);
+          });
+
           this.setData({
             players,
             defaultPlayerTag: res.result.defaultPlayerTag || '',
@@ -63,6 +73,16 @@ Page({
             typeClass: c.type === 'manage' ? 'manage' : 'follow',
             isDefault: c.clanTag === res.result.defaultClanTag
           }));
+
+          // 排序逻辑：默认部落 > 管理 > 关注
+          clans.sort((a, b) => {
+            if (a.isDefault) return -1;
+            if (b.isDefault) return 1;
+            if (a.type === 'manage' && b.type !== 'manage') return -1;
+            if (a.type !== 'manage' && b.type === 'manage') return 1;
+            return 0;
+          });
+
           this.setData({
             clans,
             defaultClanTag: res.result.defaultClanTag || ''
@@ -245,6 +265,16 @@ Page({
         wx.showToast({ title: '网络请求失败', icon: 'none' });
       }
     });
+  },
+
+  // 跳转部落详情
+  goClanDetail(e) {
+    const { tag } = e.currentTarget.dataset;
+    if (tag) {
+      wx.navigateTo({
+        url: `/pages/clan/detail/detail?tag=${encodeURIComponent(tag)}`
+      });
+    }
   },
 
   // 跳转新增账号

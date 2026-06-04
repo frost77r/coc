@@ -1,50 +1,62 @@
 // pages/currentwar/index/index.js
 // 当前部落战 - 实时战况
 
-const { formatWarState, formatWarResult, formatCocTime, formatCocTimeShort, getCocTimeMs, formatDuration, getClanBadgeUrl, formatRole } = require('../../../utils/cocFormat');
-const { formatPercent, translateWarLeagueName } = require('../../../utils/cocI18n');
-const cache = require('../../../utils/cache');
+/**
+ * 解析 COC 时间格式 20240101T120000.000Z 为毫秒时间戳
+ */
+function parseCocTimeMs(cocTime) {
+  const match = String(cocTime || '').match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/);
+  if (!match) return 0;
+  const [, y, mo, d, h, mi, s] = match;
+  return Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
+}
+
+/**
+ * 格式化毫秒为 HH:mm:ss
+ */
+function formatDuration(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(total / 3600)).padStart(2, '0');
+  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+  const s = String(total % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
 
 Page({
   data: {
     loading: true,
     error: '',
     clanTag: '',
-
-    // 战况数据 (和 clan/index 保持一致的结构)
-    currentWar: null,
-    warMembers: [],
-    warLog: [], // currentwar页可以不加载 log
-    warStats: null,
-    warDisplay: null,
+    war: null,
+    ourSide: null,
+    enemySide: null,
 
     // 倒计时
-    warCountdownText: '',
-    warCountdownLabel: '',
-    warCountdownClass: '',
-    warCountdownVisible: false,
-    
-    // 折叠状态
-    collapseWarMembers: false,
-    collapseEnemyMembers: false
+    countdownVisible: false,
+    countdownText: '',
+    countdownLabel: '',
+    countdownClass: ''
   },
+
+  // timer 不放入 data，避免 setData 序列化
+  countdownTimer: null,
 
   onLoad() {
     this.detectClan();
   },
 
   onHide() {
-    this.stopWarCountdown();
+    this.clearCountdownTimer();
   },
 
   onUnload() {
-    this.stopWarCountdown();
+    this.clearCountdownTimer();
   },
 
-  toggleCollapse(e) {
-    const key = e.currentTarget.dataset.key;
-    if (key) {
-      this.setData({ [key]: !this.data[key] });
+  clearCountdownTimer() {
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
     }
   },
 
@@ -87,21 +99,7 @@ Page({
             this.setData({ error: '当前没有进行中的部落战', loading: false });
             return;
           }
-          
-          const warStats = this.calcWarStats(war);
-          const warDisplay = this.normalizeWarData(war);
-          const warMembers = this.normalizeWarMembers(war);
-          
-          this.setData({ 
-            currentWar: war, 
-            warMembers, 
-            warStats, 
-            warDisplay, 
-            loading: false 
-          }, () => {
-            this.startWarCountdown();
-          });
-
+          this.processWarData(war);
         } else {
           this.setData({ error: (result && result.message) || '暂无部落战数据', loading: false });
         }
@@ -110,187 +108,122 @@ Page({
     });
   },
 
-  calcWarStats(war) {
-    if (!war || !war.clan) return null;
-    const ts = war.teamSize || 0;
-    const attacksPerMember = war.attacksPerMember || 2;
-    const totalAttacks = ts * attacksPerMember;
-    const usedAttacks = war.clan.attacks || 0;
-    const remainingAttacks = totalAttacks - usedAttacks;
+  processWarData(war) {
+    const ourSide = war.clan || {};
+    const enemySide = war.opponent || {};
 
-    return {
-      officialStars: war.clan.stars || 0,
-      officialDestruction: war.clan.destructionPercentage || 0,
-      officialDestructionText: formatPercent(war.clan.destructionPercentage),
-      totalAttacks,
-      usedAttacks,
-      remainingAttacks
+    // 处理我方成员
+    const ourMembers = (ourSide.members || []).map(m => {
+      const attacks = m.attacks || [];
+      const bestOpp = m.bestOpponentAttack || null;
+      return {
+        ...m,
+        attacks,
+        attackCount: attacks.length,
+        starsEarned: attacks.reduce((s, a) => s + (a.stars || 0), 0),
+        bestOppDef: bestOpp ? {
+          name: '敌方',
+          stars: bestOpp.stars,
+          destruction: bestOpp.destructionPercentage
+        } : null
+      };
+    });
+
+    // 处理敌方成员
+    const enemyMembers = (enemySide.members || []).map(m => {
+      const attacks = m.attacks || [];
+      return {
+        ...m,
+        attacks,
+        attackCount: attacks.length,
+        starsEarned: attacks.reduce((s, a) => s + (a.stars || 0), 0)
+      };
+    });
+
+    const processedWar = {
+      ...war,
+      stateText: this.translateState(war.state),
+      ourSide: { ...ourSide, members: ourMembers },
+      enemySide: { ...enemySide, members: enemyMembers },
+      ourDestruction: ourSide.destructionPercentage || 0,
+      enemyDestruction: enemySide.destructionPercentage || 0,
+      ourStars: ourSide.stars || 0,
+      enemyStars: enemySide.stars || 0,
+      ourAttacks: ourSide.attacks || 0,
+      enemyAttacks: enemySide.attacks || 0
     };
+
+    this.setData({ war: processedWar, loading: false });
+
+    // 根据 war.state 设置倒计时
+    this.setupCountdown(war);
   },
 
-  normalizeWarData(war) {
-    if (!war) return null;
-    const ts = war.teamSize || 0;
-    const liveMap = { inWar: '进行中', preparation: '准备中', warEnded: '已结束', ended: '已结束', notInWar: '未开战' };
-    const startTimeText = formatCocTime(war.startTime);
-    const endTimeText = formatCocTime(war.endTime);
-    const startTimeShortText = formatCocTimeShort(war.startTime);
-    const endTimeShortText = formatCocTimeShort(war.endTime);
-
-    let countdownTargetMs = 0;
-    let countdownLabel = '';
-    let countdownClass = '';
+  setupCountdown(war) {
+    this.clearCountdownTimer();
 
     if (war.state === 'preparation') {
-      countdownTargetMs = getCocTimeMs(war.startTime);
-      countdownLabel = '开战倒计时';
-      countdownClass = 'prepare';
-    } else if (war.state === 'inWar') {
-      countdownTargetMs = getCocTimeMs(war.endTime);
-      countdownLabel = '结束倒计时';
-      countdownClass = 'battle';
-    }
-
-    return {
-      state: war.state,
-      stateText: formatWarState(war.state),
-      liveText: liveMap[war.state] || '未知状态',
-      teamSizeText: ts + 'v' + ts,
-      startTimeText,
-      endTimeText,
-      startTimeShortText,
-      endTimeShortText,
-      countdownTargetMs,
-      countdownLabel,
-      countdownClass,
-      hasCountdown: !!countdownTargetMs,
-      clan: war.clan ? {
-        ...war.clan,
-        badgeUrl: getClanBadgeUrl(war.clan),
-        destructionPercentageText: formatPercent(war.clan.destructionPercentage)
-      } : null,
-      opponent: war.opponent ? {
-        ...war.opponent,
-        badgeUrl: getClanBadgeUrl(war.opponent),
-        destructionPercentageText: formatPercent(war.opponent.destructionPercentage)
-      } : null
-    };
-  },
-
-  _processMembers(sideMembers, opponentMembers, maxAttackCount) {
-    if (!Array.isArray(sideMembers)) return [];
-    const opponentMap = {};
-    (opponentMembers || []).forEach(o => { opponentMap[o.tag] = o; });
-
-    return sideMembers
-      .map(m => {
-        const attacks = m.attacks || [];
-        const attackCount = attacks.length;
-        let bestStars = 0;
-        let bestDestruction = 0;
-        attacks.forEach(a => {
-          if ((a.stars || 0) > bestStars) bestStars = a.stars || 0;
-          if ((a.destructionPercentage || 0) > bestDestruction) bestDestruction = a.destructionPercentage || 0;
-        });
-
-        const sorted = attacks.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
-        const attackDetails = sorted.map((a, index) => {
-          const defender = opponentMap[a.defenderTag] || {};
-          const s = a.stars || 0;
-          const starsArray = [0, 1, 2].map(i => ({ lit: i < s }));
-          return {
-            index: index + 1,
-            attackerTag: a.attackerTag,
-            defenderTag: a.defenderTag,
-            defenderName: defender.name || a.defenderTag || '未知目标',
-            defenderMapPosition: defender.mapPosition || '',
-            stars: s,
-            starsArray,
-            destructionPercentage: a.destructionPercentage || 0,
-            destructionText: (a.destructionPercentage || 0) + '%',
-            duration: a.duration || 0,
-            durationText: a.duration ? a.duration + '秒' : ''
-          };
-        });
-
-        const missed = attackCount < maxAttackCount;
-        return {
-          ...m,
-          attackCount,
-          maxAttackCount,
-          attackText: attackCount + '/' + maxAttackCount,
-          attackDetails,
-          noAttackText: attackCount === 0 ? '暂无进攻记录' : '',
-          bestStars,
-          bestStarClass: 'star-' + bestStars,
-          bestDestruction,
-          bestDestructionText: bestDestruction + '%',
-          missed,
-          missedText: missed ? '未打满' : '已打满',
-          statusClass: missed ? 'member-warning' : 'member-ok'
-        };
-      })
-      .sort((a, b) => (a.mapPosition || 999) - (b.mapPosition || 999));
-  },
-
-  normalizeWarMembers(war) {
-    if (!war) return { our: [], enemy: [] };
-    const maxAttackCount = war.attacksPerMember || 2;
-    const our = this._processMembers((war.clan && war.clan.members) || [], (war.opponent && war.opponent.members) || [], maxAttackCount);
-    const enemy = this._processMembers((war.opponent && war.opponent.members) || [], (war.clan && war.clan.members) || [], maxAttackCount);
-    return { our, enemy };
-  },
-
-  startWarCountdown() {
-    this.stopWarCountdown();
-
-    const display = this.data.warDisplay;
-    if (!display || !display.countdownTargetMs) {
-      this.setData({
-        warCountdownVisible: false,
-        warCountdownText: '',
-        warCountdownLabel: '',
-        warCountdownClass: ''
-      });
-      return;
-    }
-
-    const update = () => {
-      const left = display.countdownTargetMs - Date.now();
-
-      if (left <= 0) {
+      // 准备日：开战倒计时 → startTime
+      const targetMs = parseCocTimeMs(war.startTime);
+      if (targetMs > 0) {
         this.setData({
-          warCountdownVisible: true,
-          warCountdownText: '00:00:00',
-          warCountdownLabel: display.countdownLabel,
-          warCountdownClass: display.countdownClass
+          countdownVisible: true,
+          countdownLabel: '开战倒计时',
+          countdownClass: 'prepare'
         });
-        this.stopWarCountdown();
-        setTimeout(() => {
-          if (this.data.clanTag) {
-            this.loadCurrentWar(this.data.clanTag);
-          }
-        }, 1000);
+        this.startCountdown(targetMs);
+      }
+    } else if (war.state === 'inWar') {
+      // 战斗日：结束倒计时 → endTime
+      const targetMs = parseCocTimeMs(war.endTime);
+      if (targetMs > 0) {
+        this.setData({
+          countdownVisible: true,
+          countdownLabel: '结束倒计时',
+          countdownClass: 'battle'
+        });
+        this.startCountdown(targetMs);
+      }
+    } else {
+      // warEnded：不显示倒计时
+      this.setData({
+        countdownVisible: false,
+        countdownText: '',
+        countdownLabel: '',
+        countdownClass: ''
+      });
+    }
+  },
+
+  startCountdown(targetMs) {
+    const tick = () => {
+      const now = Date.now();
+      const diff = targetMs - now;
+
+      if (diff <= 0) {
+        this.clearCountdownTimer();
+        this.setData({ countdownText: '00:00:00' });
+        // 倒计时归零后刷新一次
+        if (this.data.clanTag) {
+          this.loadCurrentWar(this.data.clanTag);
+        }
         return;
       }
 
-      this.setData({
-        warCountdownVisible: true,
-        warCountdownText: formatDuration(left),
-        warCountdownLabel: display.countdownLabel,
-        warCountdownClass: display.countdownClass
-      });
+      this.setData({ countdownText: formatDuration(diff) });
     };
 
-    update();
-    this._warCountdownTimer = setInterval(update, 1000);
+    tick();
+    this.countdownTimer = setInterval(tick, 1000);
   },
 
-  stopWarCountdown() {
-    if (this._warCountdownTimer) {
-      clearInterval(this._warCountdownTimer);
-      this._warCountdownTimer = null;
-    }
+  translateState(state) {
+    const map = {
+      'preparation': '准备阶段',
+      'inWar': '战斗中',
+      'warEnded': '已结束'
+    };
+    return map[state] || state;
   },
 
   onRefresh() {

@@ -33,7 +33,7 @@
   <!-- 无部落引导 -->
   <view class="empty-wrap" wx:elif="{{!hasClan}}">
     <view class="empty-icon-wrap">
-      <text class="empty-icon-text">?</text>
+      <text class="empty-icon-text" user-select="true">?</text>
     </view>
     <text class="empty-title">还没有关注部落</text>
     <text class="empty-desc">绑定或关注一个部落后，可以查看完整的部落信息、成员列表和都城数据。</text>
@@ -60,7 +60,7 @@
       </view>
       <view class="clan-hero-stats">
         <view class="clan-stat">
-          <text class="clan-stat-value">Lv{{clan.clanLevel}}</text>
+          <text class="clan-stat-value" user-select="true">Lv{{clan.clanLevel}}</text>
           <text class="clan-stat-label">等级</text>
         </view>
         <view class="clan-stat-divider"></view>

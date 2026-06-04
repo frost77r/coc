@@ -2,7 +2,7 @@
 
   <!-- 赛事信息 -->
   <view class="card">
-    <text class="card-title">赛事信息</text>
+    <text class="card-title" user-select="true">赛事信息</text>
     <view class="info-row">
       <text class="info-label">状态</text>
       <text class="info-value">
@@ -12,11 +12,11 @@
       </text>
     </view>
     <view class="info-row">
-      <text class="info-label">部落</text>
+      <text class="info-label" user-select="true">部落</text>
       <text class="info-value">{{event.clanName || event.clanTag}}</text>
     </view>
     <view class="info-row">
-      <text class="info-label">赛季</text>
+      <text class="info-label" user-select="true">赛季</text>
       <text class="info-value">{{event.season}}</text>
     </view>
     <view class="info-row">
@@ -78,7 +78,7 @@
             <view style="flex: 1;">
               <text style="font-size: 28rpx; font-weight: 600; color: #111827;">{{item.playerName}}</text>
               <text style="font-size: 22rpx; color: #6B7280; margin-left: 12rpx;">{{item.playerTag}}</text>
-              <view style="font-size: 24rpx; color: #4B5563; margin-top: 8rpx;">当前奖杯: <text style="font-weight: 700; color: #F59E0B;">{{item.trophies}}</text></view>
+              <view style="font-size: 24rpx; color: #4B5563; margin-top: 8rpx;">当前奖杯: <text style="font-weight: 700; color: #F59E0B;" user-select="true">{{item.trophies}}</text></view>
             </view>
             <view style="text-align: right;">
               <text wx:if="{{item.sourceScope === 'today'}}" style="font-size: 22rpx; color: #10B981; background: #D1FAE5; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">今日数据</text>

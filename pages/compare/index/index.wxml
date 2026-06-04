@@ -17,7 +17,7 @@
   <!-- 加载中 -->
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">加载玩家数据...</text>
+    <text class="loading-text" user-select="true">加载玩家数据...</text>
   </view>
 
   <!-- 错误 -->
@@ -33,7 +33,7 @@
       <view class="player-header">
         <text class="player-name">{{player1.name}}</text>
         <text class="player-tag">{{player1.tag}}</text>
-        <text class="player-clan">{{player1.clanName}}</text>
+        <text class="player-clan" user-select="true">{{player1.clanName}}</text>
       </view>
       <view class="vs-badge">VS</view>
       <view class="player-header">

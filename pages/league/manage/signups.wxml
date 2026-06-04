@@ -14,7 +14,7 @@
   <view wx:if="{{!loading && leagueGroups.length > 0}}">
     <view wx:for="{{leagueGroups}}" wx:key="label" class="group-section">
       <view class="group-header">
-        <text class="group-label">{{item.label}}</text>
+        <text class="group-label" user-select="true">{{item.label}}</text>
         <text class="group-count">{{item.items.length}}人</text>
       </view>
 

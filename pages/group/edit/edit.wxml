@@ -1,6 +1,6 @@
 <view class="page">
   <view class="card">
-    <text class="card-title">部落组名称</text>
+    <text class="card-title" user-select="true">部落组名称</text>
     <input class="form-input" placeholder="输入名称，如 花醉霜寒" placeholder-style="color: #B0B7C8;"
       value="{{name}}" bindinput="onNameInput" maxlength="20" />
   </view>
@@ -21,7 +21,7 @@
     <view class="my-clans-section">
       <view class="section-head">
         <text class="section-title">我的部落</text>
-        <text class="section-subtitle" wx:if="{{loadingClans}}">读取中...</text>
+        <text class="section-subtitle" wx:if="{{loadingClans}}" user-select="true">读取中...</text>
         <text class="section-subtitle" wx:elif="{{myClans.length}}">点击选择作为总部</text>
         <text class="refresh-link" bindtap="loadMyClans" wx:if="{{!loadingClans}}">刷新</text>
       </view>
@@ -44,7 +44,7 @@
           <view class="clan-info">
             <view class="clan-name-row">
               <text class="clan-name">{{item.clanName}}</text>
-              <text class="clan-level" wx:if="{{item.clanLevel}}">Lv{{item.clanLevel}}</text>
+              <text class="clan-level" wx:if="{{item.clanLevel}}" user-select="true">Lv{{item.clanLevel}}</text>
             </view>
             <text class="clan-meta">{{item.clanTag}}{{item.warLeagueName ? ' · ' + item.warLeagueName : ''}}</text>
           </view>

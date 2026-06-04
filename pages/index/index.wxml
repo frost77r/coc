@@ -38,7 +38,7 @@
   <!-- 错误状态 -->
   <view class="error-wrap" wx:elif="{{error}}">
     <view class="error-icon">!</view>
-    <text class="error-text">{{error}}</text>
+    <text class="error-text" user-select="true">{{error}}</text>
     <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重试</button>
   </view>
 

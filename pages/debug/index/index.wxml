@@ -3,7 +3,7 @@
 
   <!-- 接口选择 -->
   <view class="card">
-    <text class="card-title">选择接口</text>
+    <text class="card-title" user-select="true">选择接口</text>
     <view class="preset-grid">
       <view
         class="preset-chip {{selectedPreset === idx ? 'active' : ''}}"
@@ -30,7 +30,7 @@
 
   <!-- 额外参数 -->
   <view class="card">
-    <text class="card-title">额外参数（JSON 格式）</text>
+    <text class="card-title" user-select="true">额外参数（JSON 格式）</text>
     <input
       class="param-input"
       placeholder='例如: "limit": 10, "name": "关键词"'

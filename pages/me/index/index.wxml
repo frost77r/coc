@@ -8,7 +8,7 @@
       <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
         <image class="avatar-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill" />
         <view class="avatar-placeholder" wx:else>
-          <text>{{nickName ? nickName[0] : '?'}}</text>
+          <text user-select="true">{{nickName ? nickName[0] : '?'}}</text>
         </view>
       </button>
 

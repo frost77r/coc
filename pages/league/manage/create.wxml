@@ -2,7 +2,7 @@
 
   <!-- 部落信息 -->
   <view class="card">
-    <text class="card-title">部落信息</text>
+    <text class="card-title" user-select="true">部落信息</text>
     <view class="input-group">
       <text class="label">部落标签 *</text>
       <input

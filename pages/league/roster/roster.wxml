@@ -3,7 +3,7 @@
   <!-- 加载中 -->
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">加载联赛数据...</text>
+    <text class="loading-text" user-select="true">加载联赛数据...</text>
   </view>
 
   <!-- 错误 -->
@@ -49,7 +49,7 @@
               <text class="member-tag">{{s.playerTag || ''}}</text>
             </view>
             <view class="member-badges">
-              <text class="badge badge-th">TH{{s.townHallLevel}}</text>
+              <text class="badge badge-th" user-select="true">TH{{s.townHallLevel}}</text>
               <text class="badge badge-hero">王{{s.availableHeroTotalLevel}}</text>
             </view>
           </view>

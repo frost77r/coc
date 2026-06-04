@@ -20,13 +20,13 @@
       data-id="{{item._id}}"
     >
       <view class="event-header">
-        <text class="event-title">{{item.title}}</text>
+        <text class="event-title" user-select="true">{{item.title}}</text>
         <text class="tag {{item.status === 'open' ? 'tag-signup' : item.status === 'closed' ? 'tag-substitute' : 'tag-leave'}}">
           {{item.status === 'open' ? '报名中' : item.status === 'closed' ? '已关闭' : '已归档'}}
         </text>
       </view>
       <view class="event-meta">
-        <text class="event-meta-item">{{item.clanName || item.clanTag}}</text>
+        <text class="event-meta-item" user-select="true">{{item.clanName || item.clanTag}}</text>
         <text class="event-meta-sep">·</text>
         <text class="event-meta-item">{{item.season}}</text>
       </view>

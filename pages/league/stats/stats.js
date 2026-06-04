@@ -184,16 +184,20 @@ Page({
     Promise.all(promises).then(results => {
       const clanData = {};
       (group.clans || []).forEach(c => {
-        let totalTh = 0;
-        let thCount = 0;
-        (c.members || []).forEach(m => {
-           if (m.townHallLevel) {
-               totalTh += m.townHallLevel;
-               thCount++;
-           }
-        });
-        const avgTh = thCount > 0 ? (totalTh / thCount).toFixed(1) : '0.0';
-
+          let totalTh = 0;
+          let thCount = 0;
+          (c.members || []).forEach(m => {
+            const th = m.townHallLevel || m.townhallLevel;
+            if (th) {
+                totalTh += th;
+                thCount++;
+            }
+          });
+          
+          c.avgTh = thCount > 0 ? (totalTh / thCount).toFixed(1) : '-';
+          
+          c.membersText = c.members ? c.members.length : 0;
+          
         clanData[c.tag] = {
           ...c,
           wins: 0,
@@ -202,8 +206,7 @@ Page({
           stars: 0,
           destruction: 0,
           attacks: 0,
-          totalScore: 0,
-          avgTh
+          totalScore: 0
         };
       });
 
@@ -342,7 +345,7 @@ Page({
               if (!memberStats[m.tag]) {
                 memberStats[m.tag] = {
                   tag: m.tag, name: m.name,
-                  townHallLevel: m.townHallLevel,
+                  townHallLevel: m.townHallLevel || m.townhallLevel,
                   attacks: 0, stars: 0, destruction: 0, threeStars: 0
                 };
               }

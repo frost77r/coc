@@ -3,7 +3,7 @@
 
   <!-- 管理口令 -->
   <view class="card" wx:if="{{!authenticated}}">
-    <text class="card-title">管理口令</text>
+    <text class="card-title" user-select="true">管理口令</text>
     <input
       class="input-field"
       placeholder="输入管理口令"
@@ -40,7 +40,7 @@
     <view class="card" wx:if="{{records.length > 0}}">
       <text class="card-title">筛选</text>
       <view class="filter-group">
-        <text class="label">报名状态</text>
+        <text class="label" user-select="true">报名状态</text>
         <view class="radio-group">
           <view class="radio-item {{statusFilter === '' ? 'active' : ''}}" bindtap="setStatusFilter" data-value="">
             <text>全部</text>
@@ -129,7 +129,7 @@
           </view>
           <view class="record-body">
             <view class="record-row">
-              <text class="record-label">大本</text>
+              <text class="record-label" user-select="true">大本</text>
               <text class="record-val th-val">TH{{item.townHallLevel}}</text>
               <text class="record-label">英雄总级</text>
               <text class="record-val hero-val">{{item.heroTotalLevel}}</text>

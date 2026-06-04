@@ -2,7 +2,7 @@
 
   <!-- 部落标签输入 -->
   <view class="card">
-    <text class="card-title">部落信息</text>
+    <text class="card-title" user-select="true">部落信息</text>
     <view class="input-group">
       <text class="label">部落标签 *必填</text>
       <input
@@ -22,7 +22,7 @@
   <view class="card" wx:if="{{clanInfo}}">
     <text class="card-title">部落预览</text>
     <view class="info-row">
-      <text class="info-label">部落名</text>
+      <text class="info-label" user-select="true">部落名</text>
       <text class="info-value">{{clanInfo.name}}</text>
     </view>
     <view class="info-row">

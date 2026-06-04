@@ -1,7 +1,7 @@
 <view class="page">
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">加载中...</text>
+    <text class="loading-text" user-select="true">加载中...</text>
   </view>
 
   <view class="empty-state" wx:elif="{{requests.length === 0}}">

@@ -7,7 +7,7 @@
     <!-- 绑定类型选择 -->
     <view class="bind-tabs">
       <view class="bind-tab {{bindType === 'bind' ? 'active' : ''}}" data-type="bind" bindtap="switchBindType">
-        <text>绑定账号</text>
+        <text user-select="true">绑定账号</text>
       </view>
       <view class="bind-tab {{bindType === 'follow' ? 'active' : ''}}" data-type="follow" bindtap="switchBindType">
         <text>关注账号</text>
