@@ -1,0 +1,113 @@
+<view class="container">
+  <!-- 顶部分类 Tab -->
+  <view class="main-tabs">
+    <view class="main-tab {{targetType === 'player' ? 'active' : ''}}" data-target="player" bindtap="switchTargetType">添加账号</view>
+    <view class="main-tab {{targetType === 'clan' ? 'active' : ''}}" data-target="clan" bindtap="switchTargetType">添加部落</view>
+  </view>
+
+  <!-- ================= 账号部分 ================= -->
+  <block wx:if="{{targetType === 'player'}}">
+    <view class="card">
+      <!-- 绑定类型 Tab -->
+      <view class="bind-tabs">
+        <view class="bind-tab {{bindType === 'bind' ? 'active' : ''}}" data-type="bind" bindtap="switchBindType">
+          <text>绑定账号</text>
+        </view>
+        <view class="bind-tab {{bindType === 'follow' ? 'active' : ''}}" data-type="follow" bindtap="switchBindType">
+          <text>关注账号</text>
+        </view>
+      </view>
+
+      <view class="input-section">
+        <view class="input-group">
+          <text class="label">玩家标签 <text class="required">*必填</text></text>
+          <input class="input-field" placeholder="输入玩家标签，如 #XYZ789" placeholder-class="placeholder-style" value="{{playerTag}}" bindinput="onPlayerTagInput" />
+        </view>
+        <view class="input-group" wx:if="{{bindType === 'bind'}}">
+          <text class="label">API Token <text class="required">*必填</text></text>
+          <input class="input-field" placeholder="在游戏设置中复制 API Token" placeholder-class="placeholder-style" value="{{apiToken}}" bindinput="onTokenInput" password="true" />
+        </view>
+      </view>
+
+      <button class="btn-primary submit-btn" bindtap="fetchPlayer" loading="{{loading}}">
+        {{bindType === 'bind' ? '立即绑定' : '添加关注'}}
+      </button>
+    </view>
+
+    <!-- 玩家预览 -->
+    <view class="card" wx:if="{{playerInfo}}">
+      <text class="card-title">玩家预览</text>
+      <view class="info-row">
+        <text class="info-label">玩家名</text>
+        <text class="info-value">{{playerInfo.name}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">大本等级</text>
+        <text class="info-value th-level">TH{{playerInfo.townHallLevel}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">奖杯数</text>
+        <text class="info-value">{{playerInfo.trophies}}</text>
+      </view>
+      <view class="info-row" wx:if="{{playerInfo.clan}}">
+        <text class="info-label">所在部落</text>
+        <text class="info-value">{{playerInfo.clan.name}}</text>
+      </view>
+      <view class="verify-status" wx:if="{{verified !== null}}">
+        <text class="{{verified ? 'verified' : 'unverified'}}">{{verified ? '✓ 身份已验证' : '未验证身份'}}</text>
+      </view>
+      <view class="action-buttons">
+        <button class="btn-gold" bindtap="doBind">前往首领页</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- ================= 部落部分 ================= -->
+  <block wx:if="{{targetType === 'clan'}}">
+    <view class="card">
+      <view class="input-group">
+        <text class="label">部落标签 <text class="required">*必填</text></text>
+        <input class="input-field" placeholder="输入部落标签，如 #ABC123" placeholder-class="placeholder-style" value="{{clanTag}}" bindinput="onClanTagInput" />
+      </view>
+      <button class="btn-primary submit-btn" bindtap="fetchClan" loading="{{loadingFetch}}">
+        读取部落信息
+      </button>
+    </view>
+
+    <block wx:if="{{clanInfo}}">
+      <view class="card">
+        <text class="card-title">部落预览</text>
+        <view class="info-row">
+          <text class="info-label">部落名</text>
+          <text class="info-value">{{clanInfo.name}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">部落等级</text>
+          <text class="info-value">Lv.{{clanInfo.clanLevel}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">成员数</text>
+          <text class="info-value">{{clanInfo.members}}/50</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <text class="card-title">绑定类型</text>
+        <view class="radio-group">
+          <view class="radio-item {{clanBindType === 'follow' ? 'active' : ''}}" bindtap="setClanBindType" data-value="follow"><text>关注部落</text></view>
+          <view class="radio-item {{clanBindType === 'manage' ? 'active' : ''}}" bindtap="setClanBindType" data-value="manage"><text>管理部落</text></view>
+        </view>
+        <view class="hint-text" wx:if="{{clanBindType === 'manage'}}">
+          <text class="hint-text-content">管理部落需要你是该部落的首领或副首领，且已绑定并验证玩家账号</text>
+        </view>
+        <button class="btn-gold submit-btn" bindtap="doBindClan" loading="{{loadingBind}}" style="margin-top: 24rpx;">
+          {{clanBindType === 'manage' ? '绑定管理' : '关注部落'}}
+        </button>
+      </view>
+    </block>
+  </block>
+
+  <view class="disclaimer">
+    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
+  </view>
+</view>

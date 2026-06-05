@@ -7,15 +7,23 @@ Page({
     loading: true,
     error: '',
     player: null,
-    builderData: null
+    builderData: null,
+    playerTag: ''
   },
 
-  onLoad() {
-    this.loadBuilderData();
+  onLoad(options) {
+    let playerTag = options.playerTag ? decodeURIComponent(options.playerTag) : '';
+    this.setData({ playerTag });
+    this.loadBuilderData(playerTag);
   },
 
-  loadBuilderData() {
+  loadBuilderData(playerTag) {
     this.setData({ loading: true, error: '' });
+
+    if (playerTag) {
+      this.loadPlayerFull(playerTag);
+      return;
+    }
 
     // 优先从本地读取 defaultPlayer 缓存加速渲染
     const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
@@ -175,7 +183,7 @@ Page({
   },
 
   onRetry() {
-    this.loadBuilderData();
+    this.loadBuilderData(this.data.playerTag);
   },
 
   copyTag(e) {

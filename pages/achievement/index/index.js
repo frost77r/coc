@@ -1,4 +1,4 @@
-const { translateAchievementName } = require('../../../utils/cocI18n');
+const { translateAchievementName, translateAchievementInfo } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
 
 Page({
@@ -16,7 +16,7 @@ Page({
   },
 
   onLoad(options) {
-    let playerTag = options.playerTag;
+    let playerTag = options.playerTag ? decodeURIComponent(options.playerTag) : null;
     
     // 如果没有传playerTag，尝试使用默认账号
     if (!playerTag) {
@@ -67,7 +67,7 @@ Page({
       achievementsByVillage[key].push({
         ...a,
         nameText: translateAchievementName(a.name),
-        starsText: a.stars > 0 ? '★'.repeat(a.stars) + '☆'.repeat(Math.max(0, 3 - a.stars)) : '☆☆☆',
+        infoText: translateAchievementInfo(a.name, a.info),
         progress: a.target ? Math.min(Math.round((a.value || 0) / a.target * 100), 100) : 0
       });
     });
@@ -75,7 +75,10 @@ Page({
     this.setData({
       player: {
         name: playerData.name,
-        tag: playerData.tag
+        tag: playerData.tag,
+        expLevel: playerData.expLevel,
+        leagueIcon: playerData.league?.iconUrls?.small || playerData.league?.iconUrls?.tiny || '',
+        builderBaseLeagueIcon: playerData.builderBaseLeague?.iconUrls?.small || playerData.builderBaseLeague?.iconUrls?.tiny || ''
       },
       achievements: achievementsByVillage
     });

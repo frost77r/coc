@@ -489,12 +489,12 @@ Page({
 
   // 新增账号
   onAddAccount() {
-    wx.navigateTo({ url: '/pages/village/bind/bind' });
+    wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
   },
 
   // 去绑定
   goBindVillage() {
-    wx.navigateTo({ url: '/pages/village/bind/bind' });
+    wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
   },
 
   // 重试
@@ -694,7 +694,7 @@ Page({
         confirmText: '去添加',
         success: (res) => {
           if (res.confirm) {
-            wx.navigateTo({ url: '/pages/village/bind/bind' });
+            wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
           }
         }
       });

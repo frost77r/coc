@@ -719,7 +719,7 @@ Page({
   },
 
   goToBind() {
-    wx.navigateTo({ url: '/pages/village/bind/bind' });
+    wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
   },
 
   goToGroupList() {

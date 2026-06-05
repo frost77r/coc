@@ -54,16 +54,9 @@
         </view>
       </view>
     </view>
-
-    <!-- 统一管理入口 -->
-    <view class="manage-entry" bindtap="goBindingManage">
-      <view class="manage-entry-main">
-        <text class="manage-entry-title">我的绑定管理</text>
-        <text class="manage-entry-desc">切换、删除、设置默认账号和部落</text>
-      </view>
-      <text class="manage-entry-arrow">›</text>
-    </view>
   </view>
+
+
 
   <!-- 默认账号 -->
   <view class="section-card" wx:if="{{defaultPlayer}}">

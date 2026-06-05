@@ -1,61 +1,64 @@
 <view class="page">
-  <view class="hero-section">
-    <text class="hero-title">成就</text>
-    <text class="hero-desc">玩家主世界与建筑大师基地成就进度</text>
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text" user-select="true">加载成就数据...</text>
   </view>
 
-  <view class="card">
-    <view class="player-info">
-      <view class="player-name-row">
-        <text class="player-name">{{player.name}}</text>
-      </view>
-      <text class="player-tag">{{player.tag}}</text>
-    </view>
-  </view>
-
-  <view class="tab-header">
-    <view class="tab-item {{currentTab === 'home' ? 'active' : ''}}" bindtap="switchTab" data-tab="home">主世界</view>
-    <view class="tab-item {{currentTab === 'builderBase' ? 'active' : ''}}" bindtap="switchTab" data-tab="builderBase">建筑大师基地</view>
-  </view>
-
-  <!-- 主世界成就 -->
-  <view class="card" wx:if="{{currentTab === 'home'}}">
-    <view class="achievement-list">
-      <view class="achievement-item" wx:for="{{achievements.home}}" wx:key="name">
-        <view class="achievement-left">
-          <text class="achievement-name">{{item.nameText}}</text>
-          <text class="achievement-info" wx:if="{{item.info}}">{{item.info}}</text>
-          <view class="achievement-progress-wrap" wx:if="{{item.target}}">
-            <view class="achievement-progress-bar">
-              <view class="achievement-progress-fill" style="width: {{item.progress}}%"></view>
-            </view>
-            <text class="achievement-progress-text">{{item.value || 0}}/{{item.target}}</text>
-          </view>
+  <block wx:else>
+    <view class="header-container">
+      
+      <view class="player-card">
+        <view class="player-avatar">
+          <image class="exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit"></image>
+          <text class="avatar-text">{{player.expLevel || 1}}</text>
         </view>
-        <text class="achievement-stars">{{item.starsText}}</text>
-      </view>
-      <view wx:if="{{achievements.home.length === 0}}" class="empty-text">暂无成就</view>
-    </view>
-  </view>
-
-  <!-- 建筑大师基地成就 -->
-  <view class="card" wx:if="{{currentTab === 'builderBase'}}">
-    <view class="achievement-list">
-      <view class="achievement-item" wx:for="{{achievements.builderBase}}" wx:key="name">
-        <view class="achievement-left">
-          <text class="achievement-name">{{item.nameText}}</text>
-          <text class="achievement-info" wx:if="{{item.info}}">{{item.info}}</text>
-          <view class="achievement-progress-wrap" wx:if="{{item.target}}">
-            <view class="achievement-progress-bar">
-              <view class="achievement-progress-fill" style="width: {{item.progress}}%"></view>
-            </view>
-            <text class="achievement-progress-text">{{item.value || 0}}/{{item.target}}</text>
-          </view>
+        <view class="player-info">
+          <text class="player-name">{{player.name}}</text>
+          <text class="player-tag">{{player.tag}}</text>
         </view>
-        <text class="achievement-stars">{{item.starsText}}</text>
       </view>
-      <view wx:if="{{achievements.builderBase.length === 0}}" class="empty-text">暂无成就</view>
     </view>
-  </view>
 
+    <view class="tab-container">
+      <view class="tab-item {{currentTab === 'home' ? 'active' : ''}}" bindtap="switchTab" data-tab="home">
+        <text>主世界</text>
+      </view>
+      <view class="tab-item {{currentTab === 'builderBase' ? 'active' : ''}}" bindtap="switchTab" data-tab="builderBase">
+        <text>建筑大师基地</text>
+      </view>
+    </view>
+
+    <view class="content-container">
+      <view class="achievement-list">
+        <block wx:for="{{achievements[currentTab]}}" wx:key="name">
+          <view class="achievement-card {{item.progress === 100 ? 'completed' : ''}}">
+            <view class="achievement-header">
+              <text class="achievement-name">{{item.nameText}}</text>
+            </view>
+            
+            <text class="achievement-info" wx:if="{{item.infoText}}">{{item.infoText}}</text>
+            
+            <view class="progress-section" wx:if="{{item.target}}">
+              <view class="progress-row">
+                <text class="progress-text">{{item.value || 0}} / {{item.target}}</text>
+                <view class="progress-bar-wrap">
+                  <view class="progress-bar-bg">
+                    <view class="progress-bar-fill" style="width: {{item.progress}}%"></view>
+                  </view>
+                </view>
+                <view class="stars-container">
+                  <text class="star {{item.stars > 0 ? 'active' : ''}}">★</text>
+                  <text class="star {{item.stars > 1 ? 'active' : ''}}">★</text>
+                  <text class="star {{item.stars > 2 ? 'active' : ''}}">★</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </block>
+        <view wx:if="{{achievements[currentTab].length === 0}}" class="empty-state">
+          <text>暂无成就数据</text>
+        </view>
+      </view>
+    </view>
+  </block>
 </view>

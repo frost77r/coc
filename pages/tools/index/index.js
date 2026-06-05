@@ -16,15 +16,15 @@ Page({
       {
         title: '账号资料',
         items: [
-          { title: '绑定管理', desc: '管理绑定的账号与关注的部落', icon: '绑', url: '/pages/binding/manage/index' },
+          { title: '我的绑定管理', desc: '管理绑定的账号与关注的部落', icon: '绑', url: '/pages/binding/manage/manage' },
           { title: '游戏成就', desc: '主世界与建筑大师基地成就进度', icon: '★', url: '/pages/achievement/index/index', needPlayerTag: true },
-          { title: '新增账号', desc: '绑定账号或关注账号', icon: '+', url: '/pages/village/bind/bind' }
+          { title: '新增账号或部落', desc: '绑定账号或关注部落', icon: '+', url: '/pages/binding/add/index' }
         ]
       },
       {
         title: '部落与对战',
         items: [
-          { title: '新增部落', desc: '管理部落或关注部落', icon: '+', url: '/pages/clan/bind/bind' }
+          { title: '当前战争', desc: '查看部落当前战争状态', icon: '战', url: '/pages/currentwar/index/index', needClanTag: true }
         ]
       },
       {
@@ -89,7 +89,7 @@ Page({
           content: '请先添加玩家账号。',
           confirmText: '去添加',
           success: (res) => {
-            if (res.confirm) wx.navigateTo({ url: '/pages/village/bind/bind' });
+            if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
           }
         });
         return;
@@ -107,7 +107,7 @@ Page({
           content: '请先新增管理部落或关注部落。',
           confirmText: '去新增',
           success: (res) => {
-            if (res.confirm) wx.navigateTo({ url: '/pages/clan/bind/bind' });
+            if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=clan' });
           }
         });
         return;

@@ -315,12 +315,12 @@ Page({
 
   // 跳转新增账号
   goAddPlayer() {
-    wx.navigateTo({ url: '/pages/village/bind/bind' });
+    wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
   },
 
   // 跳转新增部落
   goAddClan() {
-    wx.navigateTo({ url: '/pages/clan/bind/bind' });
+    wx.navigateTo({ url: '/pages/binding/add/index?type=clan' });
   },
 
   onShareAppMessage() {

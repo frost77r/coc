@@ -646,9 +646,52 @@ function translateAchievementName(name) {
     'Anti-Artillery': '反炮兵',
     'Shattered and Scattered': '粉碎与分散',
     'Sharing is Caring': '分享即关爱',
-    'Siege Sharer': '攻城分享者'
+    'Siege Sharer': '攻城分享者',
+    'Heroic Heist': '英雄猎手',
+    'Treasurer': '财务总管',
+    'Not So Blind This Time': '这次不再盲目'
   };
   return map[name] || name;
+}
+
+// ===== 成就描述翻译 =====
+
+function translateAchievementInfo(name, info) {
+  const map = {
+    'Bigger Coffers': '升级储金罐以存储更多金币',
+    'Get those Goblins!': '在单人模式中获得胜利',
+    'Bigger & Better': '升级大本营',
+    'Dragon Slayer': '在单人模式中击败巨龙',
+    'X-Bow Exterminator': '在联机模式中摧毁X连弩',
+    'X-Bow ounter': '在联机模式中摧毁X连弩',
+    'Firefighter': '在联机模式中摧毁地狱之塔',
+    'War Hero': '在部落对战中为部落赢得星星',
+    'Sweet Victory!': '在联机模式中赢得奖杯',
+    'Unbreakable': '成功防御敌人的攻击',
+    'Friend in Need': '向部落成员捐赠兵种',
+    'Empire Builder': '重建部落城堡',
+    'Wall Buster': '在联机模式中摧毁城墙',
+    'Humiliator': '在联机模式中摧毁大本营',
+    'League All-Star': '加入联赛并获得奖杯',
+    'Keep Your Account Safe!': '绑定Supercell ID保护账号安全',
+    'Master Engineering': '解锁建筑大师基地等级',
+    'Next Generation Model': '在建筑大师基地中解锁兵种',
+    'Un-Build-It': '在联机模式中摧毁建筑大师大本营',
+    'Un-Build It': '在联机模式中摧毁建筑大师大本营',
+    'Champion Builder': '在建筑大师基地赢得奖杯',
+    'High Gear': '改装主世界建筑',
+    'Hidden Treasures': '在建筑大师基地清除障碍物',
+    'Games Champion': '在部落竞赛中获得积分',
+    'Dragon Ride': '在联机模式中摧毁巨龙',
+    'Anti-Artillery': '在联机模式中摧毁天鹰火炮',
+    'Shattered and Scattered': '在联机模式中摧毁投石炮',
+    'Sharing is Caring': '捐赠法术给部落成员',
+    'Siege Sharer': '捐赠攻城机器给部落成员',
+    'Heroic Heist': '在联机模式中掠夺暗黑重油',
+    'Treasurer': '从部落城堡收集战利品',
+    'Not So Blind This Time': '在联机模式中摧毁法术塔'
+  };
+  return map[name] || info;
 }
 
 module.exports = {
@@ -674,6 +717,7 @@ module.exports = {
   translateLeagueTierName,
   translateCapitalLeagueName,
   translateAchievementName,
+  translateAchievementInfo,
   translateBattleType,
   translateResourceName,
   formatLeagueSeason,

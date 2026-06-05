@@ -2,6 +2,7 @@
 const { maskOpenid } = require('../../../utils/cocFormat');
 const { DEFAULT_PLAYER, DEFAULT_CLAN, USER_PROFILE } = require('../../../utils/storageKeys');
 const cache = require('../../../utils/cache');
+const iconService = require('../../../utils/cocIconService');
 
 Page({
   data: {
@@ -119,6 +120,10 @@ Page({
         if (snap.leagueTier && snap.leagueTier.iconUrls) player.leagueIconUrl = snap.leagueTier.iconUrls.small || snap.leagueTier.iconUrls.large;
         else if (snap.league && snap.league.iconUrls) player.leagueIconUrl = snap.league.iconUrls.small || snap.league.iconUrls.tiny;
       }
+      // Load builder hall icon
+      if (player.builderHallLevel) {
+        player.bhIcon = iconService.getIconByType('building', 'bh' + player.builderHallLevel);
+      }
       this.setData({ defaultPlayer: player });
     }
   },
@@ -215,8 +220,16 @@ Page({
   },
 
   // 跳转
-  goBindPlayer() { wx.navigateTo({ url: '/pages/village/bind/bind' }); },
-  goBindClan() { wx.navigateTo({ url: '/pages/clan/bind/bind' }); },
+  goBindPlayer() { wx.navigateTo({ url: '/pages/binding/add/index?type=player' }); },
+  goBindClan() { wx.navigateTo({ url: '/pages/binding/add/index?type=clan' }); },
+  goBuilderBase() {
+    const tag = this.data.defaultPlayer && this.data.defaultPlayer.playerTag;
+    if (tag) {
+      wx.navigateTo({ url: '/pages/builder/index/index?playerTag=' + encodeURIComponent(tag) });
+    } else {
+      wx.navigateTo({ url: '/pages/builder/index/index' });
+    }
+  },
   goBindingManage(e) {
     const tab = e && e.currentTarget && e.currentTarget.dataset ? e.currentTarget.dataset.tab : '';
     const url = tab ? `/pages/binding/manage/manage?tab=${tab}` : '/pages/binding/manage/manage';

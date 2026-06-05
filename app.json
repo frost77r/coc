@@ -2,9 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/player/detail/detail",
-    "pages/village/bind/bind",
     "pages/clan/index/index",
-    "pages/clan/bind/bind",
     "pages/clan/detail/detail",
     "pages/clan/manage/manage",
     "pages/league/index/index",
@@ -40,6 +38,7 @@
     "pages/homeworld/index/index",
     "pages/leaguerecord/index/index",
     "pages/binding/manage/manage",
+    "pages/binding/add/index",
     "pages/currentwar/index/index"
   ],
   "window": {
