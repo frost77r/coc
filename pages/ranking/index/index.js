@@ -3,6 +3,7 @@
 
 const { formatNumber } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
+const { getCache, setCache } = require('../../../utils/cache');
 
 const POINTS_LABEL_MAP = {
   clan: '部落积分',
@@ -36,6 +37,9 @@ Page({
       { key: 'capital', label: '都城' }
     ],
     rankings: [],
+    allRankings: [],
+    page: 1,
+    hasMore: false,
     rankingsLoading: false,
     showLocationPicker: false,
     pointsLabel: '部落积分'
@@ -58,7 +62,7 @@ Page({
 
     wx.cloud.callFunction({
       name: 'cocApiService',
-      data: { action: 'getLocations', limit: 100 },
+      data: { action: 'getLocations', limit: 300 }, // 获取更多地区
       success: (res) => {
         const result = res.result || {};
         if (!result.ok || !result.data) {
@@ -67,19 +71,38 @@ Page({
         }
 
         const items = result.data.items || [];
-        const sorted = items.sort((a, b) => {
+        
+        // 过滤掉原本可能包含的 global，然后手动在最前面添加
+        const filteredItems = items.filter(l => l.id !== 'global' && l.id !== '32000006');
+        
+        const sorted = filteredItems.sort((a, b) => {
           if (!a.isCountry && b.isCountry) return 1;
           if (a.isCountry && !b.isCountry) return -1;
           return (a.name || '').localeCompare(b.name || '');
         });
 
+        // 插入全球作为第一项
+        sorted.unshift({
+          id: 'global',
+          name: '全球',
+          isCountry: false,
+          countryCode: '🌍'
+        });
+
         this.setData({ locations: sorted, loading: false });
 
+        // 默认选中中国
         const china = sorted.find(l => l.countryCode === 'CN');
         if (china) {
           this.setData({
             selectedLocationId: china.id,
             selectedLocationName: china.name
+          });
+        } else {
+          // 如果没找到中国，默认全球
+          this.setData({
+            selectedLocationId: 'global',
+            selectedLocationName: '全球'
           });
         }
 
@@ -111,15 +134,13 @@ Page({
   switchTab(e) {
     const { key } = e.currentTarget.dataset;
     const pointsLabel = POINTS_LABEL_MAP[key] || '';
-    this.setData({ activeTab: key, rankings: [], pointsLabel });
+    this.setData({ activeTab: key, rankings: [], allRankings: [], page: 1, hasMore: false, pointsLabel });
     this.loadRankings();
   },
 
-  loadRankings() {
+  loadRankings(force = false) {
     const { selectedLocationId, activeTab } = this.data;
     if (!selectedLocationId) return;
-
-    this.setData({ rankingsLoading: true, error: '' });
 
     const actionMap = {
       clan: 'getClanRankings',
@@ -133,9 +154,28 @@ Page({
     const pointsField = POINTS_FIELD_MAP[activeTab];
     if (!action) return;
 
+    const cacheKey = `coc_ranking_${action}_${selectedLocationId}`;
+    if (!force) {
+      const cached = getCache(cacheKey);
+      if (cached.hit && !cached.expired && cached.data && cached.data.length > 0) {
+        const items = cached.data;
+        this.setData({ 
+          allRankings: items,
+          rankings: items.slice(0, 50),
+          page: 1,
+          hasMore: items.length > 50,
+          rankingsLoading: false, 
+          error: '' 
+        });
+        return;
+      }
+    }
+
+    this.setData({ rankingsLoading: true, error: '' });
+
     wx.cloud.callFunction({
       name: 'cocApiService',
-      data: { action, locationId: selectedLocationId, limit: 50 },
+      data: { action, locationId: selectedLocationId, limit: 200 },
       success: (res) => {
         const result = res.result || {};
         if (!result.ok || !result.data) {
@@ -153,11 +193,11 @@ Page({
             
           let avatarUrl = '';
           if (item.badgeUrls) {
-            avatarUrl = item.badgeUrls.small || item.badgeUrls.medium || '';
+            avatarUrl = item.badgeUrls.small || item.badgeUrls.medium || item.badgeUrls.large || '';
           } else if (item.leagueTier && item.leagueTier.iconUrls) {
-            avatarUrl = item.leagueTier.iconUrls.small || item.leagueTier.iconUrls.tiny || '';
+            avatarUrl = item.leagueTier.iconUrls.tiny || item.leagueTier.iconUrls.small || item.leagueTier.iconUrls.medium || item.leagueTier.iconUrls.large || '';
           } else if (item.league && item.league.iconUrls) {
-            avatarUrl = item.league.iconUrls.small || item.league.iconUrls.tiny || '';
+            avatarUrl = item.league.iconUrls.tiny || item.league.iconUrls.small || item.league.iconUrls.medium || item.league.iconUrls.large || '';
           } else if (item.builderBaseLeague && item.builderBaseLeague.name) {
             const color = item.builderBaseLeague.name.split(' ')[0].toLowerCase();
             avatarUrl = iconService.getIconByType('building', color);
@@ -171,7 +211,14 @@ Page({
           };
         });
 
-        this.setData({ rankings: items, rankingsLoading: false });
+        setCache(cacheKey, items, 15 * 60 * 1000); // 缓存 15 分钟
+        this.setData({ 
+          allRankings: items,
+          rankings: items.slice(0, 50),
+          page: 1,
+          hasMore: items.length > 50,
+          rankingsLoading: false 
+        });
       },
       fail: () => {
         this.setData({ error: '网络请求失败', rankingsLoading: false });
@@ -180,7 +227,7 @@ Page({
   },
 
   onRefresh() {
-    this.loadRankings();
+    this.loadRankings(true);
   },
 
   onRetry() {
@@ -188,8 +235,27 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadRankings();
+    this.loadRankings(true);
     wx.stopPullDownRefresh();
+  },
+
+  onReachBottom() {
+    const { allRankings, page, hasMore } = this.data;
+    if (!hasMore) return;
+    
+    // 显示加载动画（因为是内存截取，速度很快，可直接 setData）
+    wx.showNavigationBarLoading();
+    
+    const nextPage = page + 1;
+    const nextRankings = allRankings.slice(0, nextPage * 50);
+    
+    this.setData({
+      rankings: nextRankings,
+      page: nextPage,
+      hasMore: allRankings.length > nextPage * 50
+    }, () => {
+      wx.hideNavigationBarLoading();
+    });
   },
 
   copyTag(e) {
