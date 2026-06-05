@@ -28,7 +28,6 @@ Page({
     secondaryLeagueActions: [
       { title: '报名名单', iconText: '名', desc: '查看已报名成员', url: '/pages/league/manage/signups' },
       { title: '分配人员', iconText: '阵', desc: '按联赛种类分配部落', url: '/pages/league/roster/roster', disabled: false, status: '' },
-      { title: '战绩统计', iconText: '统', desc: '联赛数据汇总统计', url: '/pages/league/stats/stats', disabled: false, status: '' },
       { title: '联赛段位', iconText: '段', desc: '查看联赛段位信息', disabled: true, status: '即将上线' }
     ]
   },

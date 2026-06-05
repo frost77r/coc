@@ -10,28 +10,20 @@ Page({
         title: '核心入口',
         desc: '常用功能与主要业务入口',
         items: [
-          { title: '部落页面', desc: '部落资料、成员和关注部落', icon: '部', url: '/pages/clan/index/index', openType: 'tab' },
-          { title: '部落组', desc: '成员、部落、联赛报名统一管理', icon: '组', url: '/pages/group/index/index', openType: 'tab' },
-          { title: '部落联赛报名', desc: '查看和进入联赛报名', icon: '联', url: '/pages/league/index/index' },
-          { title: '排位赛战绩', desc: '近期战报、赛季历史', icon: '排', url: '/pages/leaguerecord/index/index', needPlayerTag: true }
+          { title: '部落联赛报名', desc: '查看和进入联赛报名', icon: '联', url: '/pages/league/index/index' }
         ]
       },
       {
         title: '账号资料',
         items: [
-          { title: '主世界信息', desc: '英雄、装备、兵种、法术、成就', icon: 'TH', url: '/pages/homeworld/index/index', needPlayerTag: true },
-          { title: '建筑大师基地', desc: 'BH、奖杯、英雄、兵种和成就', icon: 'BH', url: '/pages/builder/index/index', needPlayerTag: true },
-          { title: '村庄详情', desc: '完整玩家资料', icon: '村', url: '/pages/village/detail/detail', needPlayerTag: true },
+          { title: '建筑大师基地', desc: 'BH、奖杯、英雄、兵种', icon: 'BH', url: '/pages/builder/index/index', needPlayerTag: true },
+          { title: '游戏成就', desc: '主世界与建筑大师基地成就进度', icon: '★', url: '/pages/achievement/index/index', needPlayerTag: true },
           { title: '新增账号', desc: '绑定账号或关注账号', icon: '+', url: '/pages/village/bind/bind' }
         ]
       },
       {
         title: '部落与对战',
         items: [
-          { title: '部落资料', desc: '查看部落完整资料与成员列表', icon: '详', url: '/pages/village/index/index', needClanTag: true },
-          { title: '当前部落战', desc: '准备日、战斗日、成员攻击记录', icon: '战', url: '/pages/currentwar/index/index', needClanTag: true },
-          { title: '战争日志', desc: '最近部落战记录', icon: '志', url: '/pages/warlog/index/index', needClanTag: true },
-          { title: '都城突袭', desc: '都城突袭赛季和成员贡献', icon: '都', url: '/pages/capital/index/index', needClanTag: true },
           { title: '新增部落', desc: '管理部落或关注部落', icon: '+', url: '/pages/clan/bind/bind' }
         ]
       },
@@ -48,9 +40,6 @@ Page({
       {
         title: '管理与调试',
         items: [
-          { title: '我的绑定管理', desc: '账号和部落的删除、默认设置', icon: '绑', url: '/pages/binding/manage/manage' },
-          { title: 'API 文档', desc: '查看已接入官方 API', icon: 'API', url: '/pages/api-doc/index/index' },
-          { title: '调试页面', desc: '开发调试用', icon: '调', url: '/pages/debug/index/index' },
           { title: '首领后台', desc: '管理工具与高级操作', icon: '管', url: '/pages/admin/admin' }
         ]
       }

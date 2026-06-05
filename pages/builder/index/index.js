@@ -124,23 +124,13 @@ Page({
         gap: (h.maxLevel || 0) - (h.level || 0)
       }));
 
-    const achievements = (player.achievements || [])
-      .filter(a => a.village === 'builderBase')
-      .map(a => ({
-        ...a,
-        nameText: translateAchievementName(a.name),
-        starsText: a.stars > 0 ? '★'.repeat(a.stars) + '☆'.repeat(Math.max(0, 3 - a.stars)) : '☆☆☆',
-        progress: a.target ? Math.min(Math.round((a.value || 0) / a.target * 100), 100) : 0
-      }));
-
     const builderData = {
       builderHallLevel,
       builderBaseTrophies: formatNumber(player.builderBaseTrophies || 0),
       bestBuilderBaseTrophies: formatNumber(player.bestBuilderBaseTrophies || 0),
       builderBaseLeagueName: translateBuilderBaseLeagueName(player.builderBaseLeague && player.builderBaseLeague.name),
       troops,
-      heroes,
-      achievements
+      heroes
     };
 
     this.setData({

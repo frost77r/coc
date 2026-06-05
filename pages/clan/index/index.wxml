@@ -1,24 +1,5 @@
 <view class="page">
-  <!-- 当前部落卡 -->
-  <view class="battle-clan-card" wx:if="{{clanTag}}">
-    <image class="battle-clan-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
-    <view class="battle-clan-info">
-      <text class="battle-clan-name">{{clanName || '部落'}}</text>
-      <view class="battle-clan-meta">
-        <text class="battle-clan-tag" user-select="true">{{clanTag}}</text>
-        <text class="battle-clan-level" wx:if="{{clanLevel}}" user-select="true">Lv{{clanLevel}}</text>
-        <text class="battle-clan-league" wx:if="{{warLeagueNameText}}">{{warLeagueNameText}}</text>
-      </view>
-    </view>
-    <view class="battle-clan-actions">
-      <view class="battle-clan-btn" bindtap="onSwitchClan">
-        <text class="battle-clan-btn-text">切换</text>
-      </view>
-      <view class="battle-clan-btn" bindtap="onRefresh">
-        <text class="battle-clan-btn-text">刷新</text>
-      </view>
-    </view>
-  </view>
+
 
   <!-- 核心操作按钮区 -->
   <view class="section-block">

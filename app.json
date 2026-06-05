@@ -2,9 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/player/detail/detail",
-    "pages/village/index/index",
     "pages/village/bind/bind",
-    "pages/village/detail/detail",
     "pages/clan/index/index",
     "pages/clan/bind/bind",
     "pages/clan/detail/detail",
@@ -28,7 +26,7 @@
     "pages/group/search/search",
     "pages/group/requests/requests",
     "pages/builder/index/index",
-    "pages/homeworld/index/index",
+
     "pages/me/index/index",
     "pages/signup/signup",
     "pages/admin/admin",
@@ -36,15 +34,13 @@
     "pages/labels/index/index",
     "pages/goldpass/index/index",
     "pages/search/index/index",
-    "pages/debug/index/index",
-    "pages/capital/index/index",
-    "pages/currentwar/index/index",
-    "pages/warlog/index/index",
     "pages/compare/index/index",
+    "pages/tools/index/index",
+    "pages/achievement/index/index",
+    "pages/homeworld/index/index",
     "pages/leaguerecord/index/index",
     "pages/binding/manage/manage",
-    "pages/api-doc/index/index",
-    "pages/tools/index/index"
+    "pages/currentwar/index/index"
   ],
   "window": {
     "navigationBarTitleText": "",

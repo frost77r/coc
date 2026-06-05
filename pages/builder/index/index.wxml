@@ -77,24 +77,5 @@
         </view>
       </view>
     </view>
-
-    <view class="card" wx:if="{{builderData.achievements.length > 0}}">
-      <text class="card-title">成就</text>
-      <view class="achievement-list">
-        <view class="achievement-item" wx:for="{{builderData.achievements}}" wx:key="name">
-          <view class="achievement-left">
-            <text class="achievement-name">{{item.nameText}}</text>
-            <text class="achievement-info" wx:if="{{item.info}}">{{item.info}}</text>
-            <view class="achievement-progress-wrap" wx:if="{{item.target}}">
-              <view class="achievement-progress-bar">
-                <view class="achievement-progress-fill" style="width: {{item.progress}}%"></view>
-              </view>
-              <text class="achievement-progress-text">{{item.value || 0}}/{{item.target}}</text>
-            </view>
-          </view>
-          <text class="achievement-stars">{{item.starsText}}</text>
-        </view>
-      </view>
-    </view>
   </block>
 </view>

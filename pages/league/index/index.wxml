@@ -154,7 +154,7 @@
             <view class="entry-name-row">
               <text class="entry-name">建筑大师基地</text>
             </view>
-            <text class="entry-desc">查看奖杯、英雄、兵种和成就</text>
+            <text class="entry-desc">查看奖杯、英雄和兵种</text>
           </view>
           <text class="entry-arrow">›</text>
         </view>

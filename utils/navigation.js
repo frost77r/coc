@@ -6,7 +6,7 @@ const { SELECTED_CLAN_TAG } = require('./storageKeys');
 
 // Tab 路径常量
 const TAB_VILLAGE = '/pages/index/index';
-const TAB_CLAN = '/pages/village/index/index';
+const TAB_CLAN = '/pages/clan/index/index';
 const TAB_WAR = '/pages/clan/index/index';
 const TAB_MORE = '/pages/league/index/index';
 const TAB_ME = '/pages/me/index/index';

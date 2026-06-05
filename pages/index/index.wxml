@@ -48,7 +48,7 @@
       <text class="empty-icon-text">?</text>
     </view>
     <text class="empty-title">还没有添加账号</text>
-    <text class="empty-desc">添加玩家账号后，可查看完整玩家资料、英雄、兵种、法术、成就和联赛信息。</text>
+    <text class="empty-desc">添加玩家账号后，可查看完整玩家资料、英雄、兵种、法术和联赛信息。</text>
     <view class="empty-btns">
       <button class="btn-primary" bindtap="onAddAccount" style="margin-bottom: 16rpx;">绑定/关注账号</button>
     </view>

@@ -118,17 +118,7 @@ function normalizePlayerData(player) {
     });
   });
 
-  const achievementsByVillage = { home: [], builderBase: [] };
-  (player.achievements || []).forEach(a => {
-    const key = a.village === 'builderBase' ? 'builderBase' : 'home';
-    achievementsByVillage[key].push({
-      ...a,
-      nameText: translateAchievementName(a.name),
-      villageText: formatVillage(a.village || 'home'),
-      progress: getProgress(a.value || 0, a.target || 0),
-      starsText: a.stars > 0 ? '★'.repeat(a.stars) + '☆'.repeat(Math.max(0, 3 - a.stars)) : '☆☆☆'
-    });
-  });
+
 
   // 装备
   const equipmentList = [];
@@ -174,7 +164,7 @@ function normalizePlayerData(player) {
     heroesByVillage,
     troopsByVillage,
     spellsByVillage,
-    achievementsByVillage,
+
     equipmentList,
     // 头像：优先赛季段位图标
     avatarIconUrl: getPlayerAvatarIcon(player),
@@ -235,8 +225,7 @@ Page({
     collapsePlayerHouse: true,
     collapseBuilderBase: true,
 
-    // 成就筛选
-    showIncompleteOnly: false,
+
 
     // 联赛报名入口
     leagueSignupEntry: null,

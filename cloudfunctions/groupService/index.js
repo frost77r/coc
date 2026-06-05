@@ -944,11 +944,11 @@ async function updateMyGroupProfile(event, openid) {
 
 async function searchGroupByTag(event, openid) {
   let { groupTag } = event;
-  if (!groupTag || !groupTag.trim()) return { ok: false, message: '请输入部落组标签' };
+  if (!groupTag || !groupTag.trim()) return { ok: false, message: '请输入搜索内容' };
 
-  groupTag = groupTag.trim();
+  let rawInput = groupTag.trim();
+  groupTag = rawInput.toUpperCase();
   if (!groupTag.startsWith('#')) groupTag = '#' + groupTag;
-  groupTag = groupTag.toUpperCase();
 
   let group = null;
 
@@ -970,6 +970,21 @@ async function searchGroupByTag(event, openid) {
         const groupId = clanRes.data[0].groupId;
         const groupDoc = await db.collection(GROUPS_COL).doc(groupId).get();
         if (groupDoc.data && groupDoc.data.status === 'active') group = groupDoc.data;
+      }
+    } catch (e) {}
+  }
+
+  // 还是查不到，尝试按照名称模糊搜索
+  if (!group) {
+    try {
+      // 移除可能手动输入的 # 用于名称搜索
+      let nameQuery = rawInput.replace(/^#/, '');
+      if (nameQuery) {
+        const nameRes = await db.collection(GROUPS_COL).where({
+          name: db.RegExp({ regexp: nameQuery, options: 'i' }),
+          status: 'active'
+        }).limit(1).get();
+        if (nameRes.data && nameRes.data.length > 0) group = nameRes.data[0];
       }
     } catch (e) {}
   }
