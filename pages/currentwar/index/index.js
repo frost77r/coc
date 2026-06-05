@@ -136,25 +136,33 @@ Page({
     const ourSide = war.clan || {};
     const enemySide = war.opponent || {};
 
-    const ourMemberMap = {};
-    (ourSide.members || []).forEach(m => ourMemberMap[m.tag] = m);
-    
-    const enemyMemberMap = {};
-    (enemySide.members || []).forEach(m => enemyMemberMap[m.tag] = m);
+    const sortedOurMembers = (ourSide.members || []).slice().sort((a, b) => a.mapPosition - b.mapPosition);
+    const sortedEnemyMembers = (enemySide.members || []).slice().sort((a, b) => a.mapPosition - b.mapPosition);
+
+    const ourPosMap = {};
+    sortedOurMembers.forEach((m, index) => {
+        ourPosMap[m.tag] = index + 1; // 重新分配位次
+    });
+
+    const enemyPosMap = {};
+    sortedEnemyMembers.forEach((m, index) => {
+        enemyPosMap[m.tag] = index + 1; // 重新分配位次
+    });
 
     // 处理我方成员
-    const ourMembers = (ourSide.members || []).map(m => {
+    const ourMembers = sortedOurMembers.map((m, index) => {
       const attacks = (m.attacks || []).map(a => {
-        const def = enemyMemberMap[a.defenderTag];
+        const def = sortedEnemyMembers.find(em => em.tag === a.defenderTag);
         return {
           ...a,
           defenderName: def ? def.name : '未知',
-          defenderMapPosition: def ? def.mapPosition : '?'
+          defenderMapPosition: def ? enemyPosMap[a.defenderTag] : '?'
         };
       });
       const bestOpp = m.bestOpponentAttack || null;
       return {
         ...m,
+        mapPosition: index + 1, // 覆盖为从1开始的正向位次
         attacks,
         attackCount: attacks.length,
         starsEarned: attacks.reduce((s, a) => s + (a.stars || 0), 0),
@@ -167,17 +175,18 @@ Page({
     });
 
     // 处理敌方成员
-    const enemyMembers = (enemySide.members || []).map(m => {
+    const enemyMembers = sortedEnemyMembers.map((m, index) => {
       const attacks = (m.attacks || []).map(a => {
-        const def = ourMemberMap[a.defenderTag];
+        const def = sortedOurMembers.find(om => om.tag === a.defenderTag);
         return {
           ...a,
           defenderName: def ? def.name : '未知',
-          defenderMapPosition: def ? def.mapPosition : '?'
+          defenderMapPosition: def ? ourPosMap[a.defenderTag] : '?'
         };
       });
       return {
         ...m,
+        mapPosition: index + 1, // 覆盖为从1开始的正向位次
         attacks,
         attackCount: attacks.length,
         starsEarned: attacks.reduce((s, a) => s + (a.stars || 0), 0)

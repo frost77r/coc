@@ -262,8 +262,18 @@ Page({
                     
                     const sortedOurMembers = (ourSide.members || []).slice().sort((a, b) => a.mapPosition - b.mapPosition);
                     
+                    const ourPosMap = {};
+                    sortedOurMembers.forEach((m, index) => {
+                        ourPosMap[m.tag] = index + 1; // 重新分配1-15
+                    });
+                    
                     ourSide.processedMembers = sortedOurMembers.map((m, index) => {
                         const attack = (m.attacks && m.attacks.length > 0) ? m.attacks[0] : null;
+                        let defName = '未知';
+                        if (attack) {
+                            const enemyM = sortedEnemyMembers.find(em => em.tag === attack.defenderTag);
+                            if (enemyM) defName = enemyM.name;
+                        }
                         return {
                             ...m,
                             townhallLevel: m.townhallLevel || m.townHallLevel,
@@ -272,13 +282,36 @@ Page({
                             hasAttacked: !!attack,
                             attackStars: attack ? attack.stars : 0,
                             attackDest: attack ? attack.destructionPercentage : 0,
-                            defPos: attack ? (enemyPosMap[attack.defenderTag] || '?') : null
+                            defPos: attack ? (enemyPosMap[attack.defenderTag] || '?') : null,
+                            defName
+                        };
+                    });
+                    
+                    enemySide.processedMembers = sortedEnemyMembers.map((m, index) => {
+                        const attack = (m.attacks && m.attacks.length > 0) ? m.attacks[0] : null;
+                        let defName = '未知';
+                        if (attack) {
+                            const ourM = sortedOurMembers.find(om => om.tag === attack.defenderTag);
+                            if (ourM) defName = ourM.name;
+                        }
+                        return {
+                            ...m,
+                            townhallLevel: m.townhallLevel || m.townHallLevel,
+                            townHallLevel: m.townhallLevel || m.townHallLevel,
+                            displayPos: index + 1, // 重新分配1-15
+                            hasAttacked: !!attack,
+                            attackStars: attack ? attack.stars : 0,
+                            attackDest: attack ? attack.destructionPercentage : 0,
+                            defPos: attack ? (ourPosMap[attack.defenderTag] || '?') : null,
+                            defName
                         };
                     });
                     
                     war.isMyWar = true;
                     war.ourSide = ourSide;
                     war.enemySide = enemySide;
+                    war.collapseOur = true;
+                    war.collapseEnemy = true;
                     
                     // 提前格式化好时间，避免在 setupCountdown 中直接修改对象而不触发视图更新
                     if (war.startTime) war.startTimeFormatted = formatShortDate(war.startTime);
@@ -603,5 +636,28 @@ Page({
         wx.showToast({ title: '切换失败，请重试', icon: 'none' });
       }
     });
+  },
+
+  // 添加折叠/展开功能
+  toggleOurCollapse(e) {
+    const idx = e.currentTarget.dataset.idx;
+    const stats = this.data.stats;
+    const currentRound = this.data.currentRound;
+    if (stats && stats.roundsMatches[currentRound] && stats.roundsMatches[currentRound].matches[idx]) {
+      const match = stats.roundsMatches[currentRound].matches[idx];
+      match.collapseOur = !match.collapseOur;
+      this.setData({ stats });
+    }
+  },
+
+  toggleEnemyCollapse(e) {
+    const idx = e.currentTarget.dataset.idx;
+    const stats = this.data.stats;
+    const currentRound = this.data.currentRound;
+    if (stats && stats.roundsMatches[currentRound] && stats.roundsMatches[currentRound].matches[idx]) {
+      const match = stats.roundsMatches[currentRound].matches[idx];
+      match.collapseEnemy = !match.collapseEnemy;
+      this.setData({ stats });
+    }
   }
 });

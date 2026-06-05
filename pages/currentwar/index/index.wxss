@@ -268,7 +268,7 @@
 /* ===== 对战总览卡（紧凑战报面板） ===== */
 
 .war-overview-card {
-  margin: 20rpx 24rpx;
+  margin: 12rpx 24rpx;
   padding: 22rpx 24rpx 20rpx;
   border-radius: 28rpx;
   background: linear-gradient(135deg, #2563EB 0%, #4F46E5 52%, #6D5DF6 100%);
@@ -450,7 +450,7 @@
 /* ===== 战斗统计卡 ===== */
 
 .war-stats-card {
-  margin: 20rpx 24rpx;
+  margin: 0rpx 24rpx;
   padding: 24rpx;
   border-radius: 28rpx;
   background: #FFFFFF;

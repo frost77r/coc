@@ -32,20 +32,6 @@
 
   <block wx:elif="{{stats}}">
     
-    <!-- 顶部动态 Banner -->
-    <view class="league-banner">
-      <view class="banner-bg"></view>
-      <view class="banner-content">
-        <view class="banner-main">
-          <text class="season-title">{{seasonFormatted}}</text>
-        </view>
-        <view class="status-badge {{statusClass}}">
-           <view class="pulse-dot" wx:if="{{statusClass === 'in-war'}}"></view>
-           <text>{{statusText}}</text>
-        </view>
-      </view>
-    </view>
-
     <!-- 顶部 Tab 栏 -->
     <view class="tabs-header">
       <view class="tab-item {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-idx="0">对战详情</view>
@@ -152,34 +138,97 @@
                   </view>
                 </view>
 
-                <view class="card table-card">
-                   <view class="card-header" style="display:flex; justify-content: space-between; align-items:center; padding: 2rpx 32rpx; border-bottom: 1rpx solid #F0F1F5;">
-                      <text class="card-title" style="font-size: 30rpx; font-weight: 800; color: #1F2430;">进攻明细</text>
+                <!-- 我方成员 -->
+                <view class="card table-card" style="padding: 12rpx; background: transparent; border: none; box-shadow: none; margin-bottom: 0;">
+                   <view class="card-header clean" bindtap="toggleOurCollapse" data-idx="{{index}}" style="margin-bottom: 0rpx; display: flex; justify-content: space-between; align-items: center; padding: 16rpx 24rpx; background: linear-gradient(90deg, rgba(238,242,255,0.7) 0%, rgba(255,255,255,0) 100%); border-left: 6rpx solid #5B5FEF; border-radius: 12rpx;">
+                      <text class="card-title" style="font-size: 30rpx; font-weight: 800; color: #1F2430;">我方成员（{{match.ourSide.processedMembers.length}}）</text>
+                      <text class="collapse-arrow {{match.collapseOur ? 'collapsed' : ''}}" style="font-size: 24rpx; color: #64748B; transition: transform 0.3s; transform: {{match.collapseOur ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
                    </view>
-                   <view class="table-header">
-                     <text class="col-rank">#</text>
-                     <text class="col-name">我方玩家</text>
-                     <text class="col-target">目标</text>
-                     <text class="col-star">⭐</text>
-                     <text class="col-dest">摧毁</text>
-                   </view>
-                   <view class="table-body">
-                      <view class="table-row" wx:for="{{match.ourSide.processedMembers}}" wx:key="tag">
-                         <view class="col-rank">
-                           <text class="font-num" style="color:#6B7280;">{{item.displayPos}}</text>
-                         </view>
-                         <view class="col-name">
-                           <text class="member-name">{{item.name}}</text>
-                           <text class="member-th">TH{{item.townhallLevel || item.townHallLevel || '-'}}</text>
-                         </view>
-                         <view class="col-target">
-                            <text wx:if="{{item.hasAttacked}}" class="target-badge">打 #{{item.defPos}}</text>
-                            <text wx:else class="target-badge none">-</text>
-                         </view>
-                         <text class="col-star font-num {{item.hasAttacked ? 'text-gold' : 'text-muted'}}">{{item.hasAttacked ? item.attackStars : '-'}}</text>
-                         <text class="col-dest font-num {{item.hasAttacked ? 'text-purple' : 'text-muted'}}">{{item.hasAttacked ? item.attackDest + '%' : '-'}}</text>
+                   <view class="member-list" wx:if="{{!match.collapseOur}}">
+                      <view class="war-member-row compact {{item.hasAttacked ? '' : 'member-warning'}}" wx:for="{{match.ourSide.processedMembers}}" wx:key="tag">
+                        <view class="member-head">
+                          <view class="member-left">
+                            <view class="member-rank">{{item.displayPos}}</view>
+                            <view class="member-info">
+                              <view class="member-name-line">
+                                <text class="member-name">{{item.name}}</text>
+                                <text class="member-th">TH{{item.townhallLevel || item.townHallLevel || '-'}}</text>
+                              </view>
+                            </view>
+                          </view>
+                          <view class="member-summary">
+                            <text class="member-attack-count">{{item.hasAttacked ? 1 : 0}}/1</text>
+                          </view>
+                        </view>
+                        <view class="member-attack-list compact" wx:if="{{item.hasAttacked}}">
+                          <view class="member-attack-line">
+                            <view class="attack-left">
+                              <text class="attack-index">第1攻</text>
+                              <text class="attack-target-name">进攻 #{{item.defPos}} {{item.defName}}</text>
+                            </view>
+                            <view class="attack-right">
+                              <text class="attack-destruction">{{item.attackDest}}%</text>
+                              <view class="attack-stars">
+                                <text class="attack-star-icon {{item.attackStars > 0 ? 'lit' : 'dim'}}">★</text>
+                                <text class="attack-star-icon {{item.attackStars > 1 ? 'lit' : 'dim'}}">★</text>
+                                <text class="attack-star-icon {{item.attackStars > 2 ? 'lit' : 'dim'}}">★</text>
+                              </view>
+                            </view>
+                          </view>
+                        </view>
+                        <view class="member-no-attack compact" wx:else>
+                          <text class="no-attack-text">该成员尚未进攻</text>
+                        </view>
                       </view>
                       <view class="empty-tips" wx:if="{{match.ourSide.processedMembers.length === 0}}">
+                        暂无成员数据
+                      </view>
+                   </view>
+                </view>
+
+                <!-- 敌方成员 -->
+                <view class="card table-card" style="padding: 12rpx; background: transparent; border: none; box-shadow: none;">
+                   <view class="card-header clean" bindtap="toggleEnemyCollapse" data-idx="{{index}}" style="margin-bottom: 20rpx; display: flex; justify-content: space-between; align-items: center; padding: 16rpx 24rpx; background: linear-gradient(90deg, rgba(254,242,242,0.7) 0%, rgba(255,255,255,0) 100%); border-left: 6rpx solid #EF4444; border-radius: 12rpx;">
+                      <text class="card-title" style="font-size: 30rpx; font-weight: 800; color: #1F2430;">敌方成员（{{match.enemySide.processedMembers.length}}）</text>
+                      <text class="collapse-arrow {{match.collapseEnemy ? 'collapsed' : ''}}" style="font-size: 24rpx; color: #64748B; transition: transform 0.3s; transform: {{match.collapseEnemy ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
+                   </view>
+                   <view class="member-list" wx:if="{{!match.collapseEnemy}}">
+                      <view class="war-member-row compact {{item.hasAttacked ? '' : 'member-warning'}}" wx:for="{{match.enemySide.processedMembers}}" wx:key="tag">
+                        <view class="member-head">
+                          <view class="member-left">
+                            <view class="member-rank">{{item.displayPos}}</view>
+                            <view class="member-info">
+                              <view class="member-name-line">
+                                <text class="member-name">{{item.name}}</text>
+                                <text class="member-th">TH{{item.townhallLevel || item.townHallLevel || '-'}}</text>
+                              </view>
+                            </view>
+                          </view>
+                          <view class="member-summary">
+                            <text class="member-attack-count">{{item.hasAttacked ? 1 : 0}}/1</text>
+                          </view>
+                        </view>
+                        <view class="member-attack-list compact" wx:if="{{item.hasAttacked}}">
+                          <view class="member-attack-line">
+                            <view class="attack-left">
+                              <text class="attack-index">第1攻</text>
+                              <text class="attack-target-name">进攻 #{{item.defPos}} {{item.defName}}</text>
+                            </view>
+                            <view class="attack-right">
+                              <text class="attack-destruction">{{item.attackDest}}%</text>
+                              <view class="attack-stars">
+                                <text class="attack-star-icon {{item.attackStars > 0 ? 'lit' : 'dim'}}">★</text>
+                                <text class="attack-star-icon {{item.attackStars > 1 ? 'lit' : 'dim'}}">★</text>
+                                <text class="attack-star-icon {{item.attackStars > 2 ? 'lit' : 'dim'}}">★</text>
+                              </view>
+                            </view>
+                          </view>
+                        </view>
+                        <view class="member-no-attack compact" wx:else>
+                          <text class="no-attack-text">该成员尚未进攻</text>
+                        </view>
+                      </view>
+                      <view class="empty-tips" wx:if="{{match.enemySide.processedMembers.length === 0}}">
                         暂无成员数据
                       </view>
                    </view>
