@@ -16,7 +16,7 @@ Page({
       {
         title: '账号资料',
         items: [
-          { title: '建筑大师基地', desc: 'BH、奖杯、英雄、兵种', icon: 'BH', url: '/pages/builder/index/index', needPlayerTag: true },
+          { title: '绑定管理', desc: '管理绑定的账号与关注的部落', icon: '绑', url: '/pages/binding/manage/index' },
           { title: '游戏成就', desc: '主世界与建筑大师基地成就进度', icon: '★', url: '/pages/achievement/index/index', needPlayerTag: true },
           { title: '新增账号', desc: '绑定账号或关注账号', icon: '+', url: '/pages/village/bind/bind' }
         ]

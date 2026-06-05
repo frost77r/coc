@@ -38,13 +38,14 @@ Page({
   fetchPlayerInfo(playerTag) {
     this.setData({ loading: true });
     wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getPlayer', tag: playerTag },
+      name: 'accountService',
+      data: { action: 'getPlayerFull', playerTag },
       success: (res) => {
-        if (res.result && res.result.ok && res.result.data) {
-          this.processAchievements(res.result.data);
+        const result = res.result || {};
+        if (result.ok && result.data) {
+          this.processAchievements(result.data);
         } else {
-          wx.showToast({ title: '获取成就失败', icon: 'none' });
+          wx.showToast({ title: result.message || '获取成就失败', icon: 'none' });
         }
       },
       fail: () => {

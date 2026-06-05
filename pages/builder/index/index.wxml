@@ -16,64 +16,94 @@
   </view>
 
   <block wx:else>
-    <view class="builder-hero-card">
-      <view>
-        <text class="builder-title">建筑大师基地</text>
-        <text class="builder-subtitle">{{player.name}} · {{player.tag}}</text>
+    <!-- 顶部资料卡 -->
+    <view class="hw-profile-card">
+      <view class="hw-profile-header">
+        <view class="hw-profile-name-row">
+          <view class="hw-exp-badge">
+            <image class="hw-exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit" />
+            <text class="hw-exp-text">{{player.expLevel}}</text>
+          </view>
+          <view class="hw-profile-texts">
+            <text class="hw-profile-name">{{player.name}}</text>
+            <text class="hw-profile-tag" style="display: inline-block; padding: 4rpx 16rpx; background: rgba(255,255,255,0.15); border-radius: 8rpx; margin-top: 8rpx; width: max-content;" bindlongpress="copyTag" data-tag="{{player.tag}}">{{player.tag}}</text>
+          </view>
+        </view>
       </view>
-      <view class="builder-bh">BH{{builderData.builderHallLevel}}</view>
-    </view>
 
-    <view class="card">
-      <text class="card-title">基础数据</text>
-      <view class="stat-grid">
-        <view class="stat-item">
-          <text class="stat-value">BH{{builderData.builderHallLevel}}</text>
-          <text class="stat-label">大本营</text>
+      <view class="hw-profile-body">
+        <view class="hw-profile-th">
+          <view class="hw-townhall-wrap">
+            <image wx:if="{{builderData.bhIcon}}" class="hw-townhall-icon" src="{{builderData.bhIcon}}" mode="aspectFit" lazy-load="false" />
+            <text wx:else class="hw-townhall-fallback">BH{{builderData.builderHallLevel}}</text>
+          </view>
         </view>
-        <view class="stat-item">
-          <text class="stat-value">{{builderData.builderBaseTrophies}}</text>
-          <text class="stat-label">当前奖杯</text>
+
+        <view class="hw-profile-rank">
+          <view class="hw-rank-row">
+            <view class="hw-rank-icon-wrap">
+              <image class="hw-rank-icon" wx:if="{{builderData.leagueIcon}}" src="{{builderData.leagueIcon}}" mode="aspectFit" />
+              <text wx:else class="hw-rank-icon-fallback">杯</text>
+            </view>
+            <view class="hw-rank-content">
+              <view class="hw-rank-title-row">
+                <text class="hw-rank-title">当前奖杯</text>
+                <text class="hw-rank-value">{{builderData.builderBaseTrophies}}</text>
+              </view>
+              <text class="hw-rank-primary">{{builderData.builderBaseLeagueName || '未定级'}}</text>
+            </view>
+          </view>
+
+          <view class="hw-rank-row">
+            <view class="hw-rank-icon-wrap">
+              <image class="hw-rank-icon" wx:if="{{builderData.leagueIcon}}" src="{{builderData.leagueIcon}}" mode="aspectFit" />
+              <text wx:else class="hw-rank-icon-fallback">高</text>
+            </view>
+            <view class="hw-rank-content">
+              <view class="hw-rank-title-row">
+                <text class="hw-rank-title">历史最高</text>
+                <text class="hw-rank-value">{{builderData.bestBuilderBaseTrophies}}</text>
+              </view>
+            </view>
+          </view>
         </view>
-        <view class="stat-item">
-          <text class="stat-value">{{builderData.bestBuilderBaseTrophies}}</text>
-          <text class="stat-label">历史最高</text>
-        </view>
-      </view>
-      <view class="info-row" wx:if="{{builderData.builderBaseLeagueName}}">
-        <text class="info-label">联赛段位</text>
-        <text class="info-value">{{builderData.builderBaseLeagueName}}</text>
       </view>
     </view>
 
     <view class="card" wx:if="{{builderData.heroes.length > 0}}">
       <text class="card-title">英雄</text>
-      <view class="level-list">
-        <view class="level-row" wx:for="{{builderData.heroes}}" wx:key="name">
-          <view class="level-left">
-            <text class="level-name">{{item.nameText}}</text>
+      <view class="unit-grid">
+        <view
+          class="unit-card {{item.isMaxed ? 'max' : 'normal'}}"
+          wx:for="{{builderData.heroes}}"
+          wx:key="name"
+        >
+          <view class="unit-icon-wrap">
+            <image class="unit-icon" wx:if="{{item.iconUrl}}" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="true" />
+            <text class="unit-fallback" wx:else>{{item.shortName || item.name[0]}}</text>
+            <text class="unit-level {{item.isMaxed ? 'max' : ''}}">{{item.level}}</text>
           </view>
-          <view class="level-right">
-            <text class="level-value {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
-            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
-            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
-          </view>
+          <text class="unit-name">{{item.nameText}}</text>
+          <text class="unit-state" wx:if="{{item.isMaxed}}">满级</text>
         </view>
       </view>
     </view>
 
     <view class="card" wx:if="{{builderData.troops.length > 0}}">
       <text class="card-title">兵种</text>
-      <view class="level-list">
-        <view class="level-row" wx:for="{{builderData.troops}}" wx:key="name">
-          <view class="level-left">
-            <text class="level-name">{{item.nameText}}</text>
+      <view class="unit-grid">
+        <view
+          class="unit-card {{item.isMaxed ? 'max' : 'normal'}}"
+          wx:for="{{builderData.troops}}"
+          wx:key="name"
+        >
+          <view class="unit-icon-wrap">
+            <image class="unit-icon" wx:if="{{item.iconUrl}}" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="true" />
+            <text class="unit-fallback" wx:else>{{item.shortName || item.name[0]}}</text>
+            <text class="unit-level {{item.isMaxed ? 'max' : ''}}">{{item.level}}</text>
           </view>
-          <view class="level-right">
-            <text class="level-value {{item.isMaxed ? 'maxed' : ''}}">{{item.level}}/{{item.maxLevel}}</text>
-            <text class="maxed-tag" wx:if="{{item.isMaxed}}">满级</text>
-            <text class="gap-tag" wx:elif="{{item.gap > 0}}">差{{item.gap}}</text>
-          </view>
+          <text class="unit-name">{{item.nameText}}</text>
+          <text class="unit-state" wx:if="{{item.isMaxed}}">满级</text>
         </view>
       </view>
     </view>

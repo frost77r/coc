@@ -1356,6 +1356,13 @@
   box-shadow: 0 16rpx 36rpx rgba(30, 27, 75, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
 }
 
+/* 建筑大师基地卡 (深邃靛蓝) */
+.home-entry-card.builder {
+  background: linear-gradient(145deg, #1E3A8A 0%, #3B82F6 100%);
+  border: 2rpx solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 16rpx 36rpx rgba(30, 58, 138, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
+}
+
 /* 通用样式 */
 .entry-icon {
   width: 64rpx;

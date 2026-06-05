@@ -193,7 +193,8 @@ function normalizePlayerData(player) {
     defenseWinsText: formatNumber(player.defenseWins),
     rankText,
     // 大本营图标
-    townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel)
+    townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
+    builderHallIconUrl: player.builderHallLevel ? iconService.getIconByType('building', 'bh' + player.builderHallLevel) : null
   };
 }
 
@@ -629,7 +630,16 @@ Page({
 
   // 跳转到绑定管理页
   goBindingManage() {
-    wx.navigateTo({ url: '/pages/binding/manage/manage' });
+    wx.navigateTo({ url: '/pages/binding/manage/index' });
+  },
+
+  goBuilderBase() {
+    const playerTag = this.data.playerProcessed && this.data.playerProcessed.tag;
+    if (playerTag) {
+      wx.navigateTo({ url: `/pages/builder/index/index?playerTag=${encodeURIComponent(playerTag)}` });
+    } else {
+      wx.showToast({ title: '没有找到账号信息', icon: 'none' });
+    }
   },
 
   // 跳转到部落详情

@@ -1,5 +1,6 @@
 const cache = require('../../../utils/cache');
 const { translateItemName, translateAchievementName, translateBuilderBaseLeagueName, formatNumber } = require('../../../utils/cocI18n');
+const iconService = require('../../../utils/cocIconService');
 
 Page({
   data: {
@@ -106,11 +107,29 @@ Page({
       return;
     }
 
+    const BUILDER_ICON_MAP = {
+      'Raged Barbarian': 'barbarian2',
+      'Sneaky Archer': 'archer2',
+      'Boxer Giant': 'giant2',
+      'Beta Minion': 'gargoyle2',
+      'Bomber': 'bomber2',
+      'Baby Dragon': 'babydragon',
+      'Cannon Cart': 'moving-cannon',
+      'Night Witch': 'dark-witch',
+      'Drop Ship': 'balloon2',
+      'Power P.E.K.K.A': 'pekka2',
+      'Hog Glider': 'hog-glider',
+      'Electrofire Wizard': 'electrofire-wizard',
+      'Battle Machine': 'warmachine',
+      'Battle Copter': 'battle-copter'
+    };
+
     const troops = (player.troops || [])
       .filter(t => t.village === 'builderBase')
       .map(t => ({
         ...t,
         nameText: translateItemName(t.name),
+        iconUrl: iconService.getIconByType('building', BUILDER_ICON_MAP[t.name] || t.name),
         isMaxed: t.level >= t.maxLevel,
         gap: (t.maxLevel || 0) - (t.level || 0)
       }));
@@ -120,15 +139,25 @@ Page({
       .map(h => ({
         ...h,
         nameText: translateItemName(h.name),
+        iconUrl: iconService.getIconByType('building', BUILDER_ICON_MAP[h.name] || h.name),
         isMaxed: h.level >= h.maxLevel,
         gap: (h.maxLevel || 0) - (h.level || 0)
       }));
 
+    const rawLeagueName = player.builderBaseLeague && player.builderBaseLeague.name;
+    let leagueIcon = '';
+    if (rawLeagueName) {
+      const color = rawLeagueName.split(' ')[0].toLowerCase();
+      leagueIcon = iconService.getIconByType('building', color);
+    }
+
     const builderData = {
       builderHallLevel,
+      bhIcon: iconService.getIconByType('building', 'bh' + builderHallLevel),
       builderBaseTrophies: formatNumber(player.builderBaseTrophies || 0),
       bestBuilderBaseTrophies: formatNumber(player.bestBuilderBaseTrophies || 0),
-      builderBaseLeagueName: translateBuilderBaseLeagueName(player.builderBaseLeague && player.builderBaseLeague.name),
+      builderBaseLeagueName: translateBuilderBaseLeagueName(rawLeagueName),
+      leagueIcon,
       troops,
       heroes
     };
@@ -136,7 +165,8 @@ Page({
     this.setData({
       player: {
         name: player.name,
-        tag: player.tag
+        tag: player.tag,
+        expLevel: player.expLevel
       },
       builderData,
       loading: false,
@@ -146,5 +176,15 @@ Page({
 
   onRetry() {
     this.loadBuilderData();
+  },
+
+  copyTag(e) {
+    const tag = e.currentTarget.dataset.tag;
+    if (tag) {
+      wx.setClipboardData({
+        data: tag,
+        success: () => wx.showToast({ title: '已复制标签', icon: 'success' })
+      });
+    }
   }
 });

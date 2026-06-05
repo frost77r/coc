@@ -218,7 +218,8 @@ function normalizeType(type) {
     equipment: 'equipment',
     siege: 'sieges', sieges: 'sieges',
     pet: 'pets', pets: 'pets',
-    townhall: 'townhalls', townhalls: 'townhalls', th: 'townhalls'
+    townhall: 'townhalls', townhalls: 'townhalls', th: 'townhalls',
+    building: 'building', buildings: 'building'
   };
   return typeMap[type] || type;
 }
