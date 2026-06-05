@@ -358,10 +358,26 @@ Page({
                         if(clanData[c1.tag]) clanData[c1.tag].ties++;
                         if(clanData[c2.tag]) clanData[c2.tag].ties++;
                     }
+                    
+                    if (war.isMyWar) {
+                        if ((war.clan.tag === myClanTag && c1Win) || (war.opponent.tag === myClanTag && c2Win)) {
+                            war.resultType = 'win';
+                        } else if ((war.clan.tag === myClanTag && c2Win) || (war.opponent.tag === myClanTag && c1Win)) {
+                            war.resultType = 'loss';
+                        } else {
+                            war.resultType = 'tie';
+                        }
+                    }
                 }
             }
          });
-         roundsMatches.push({ round: roundIndex + 1, matches });
+         // 获取当前round属于我方的战绩，用于顶部按钮变色
+         const myWar = matches.find(m => m.isMyWar);
+         let roundResult = '';
+         if (myWar && myWar.state === 'warEnded') {
+             roundResult = myWar.resultType || '';
+         }
+         roundsMatches.push({ round: roundIndex + 1, matches, roundResult });
          if (hasInProgress) {
            activeRoundIndex = roundIndex;
          }

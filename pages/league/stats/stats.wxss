@@ -250,6 +250,36 @@ page {
   box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.22);
 }
 
+.war-overview-card.result-win {
+  background: linear-gradient(135deg, #059669 0%, #10B981 52%, #34D399 100%);
+  box-shadow: 0 16rpx 34rpx rgba(16, 185, 129, 0.22);
+}
+
+.war-overview-card.result-loss {
+  background: linear-gradient(135deg, #DC2626 0%, #EF4444 52%, #F87171 100%);
+  box-shadow: 0 16rpx 34rpx rgba(239, 68, 68, 0.22);
+}
+
+.round-item.result-win {
+  color: #059669;
+  background: #ECFDF5;
+}
+.round-item.active.result-win {
+  background: #059669;
+  color: #FFFFFF;
+  box-shadow: 0 6rpx 16rpx rgba(5, 150, 105, 0.3);
+}
+
+.round-item.result-loss {
+  color: #DC2626;
+  background: #FEF2F2;
+}
+.round-item.active.result-loss {
+  background: #DC2626;
+  color: #FFFFFF;
+  box-shadow: 0 6rpx 16rpx rgba(220, 38, 38, 0.3);
+}
+
 /* 顶部状态栏 */
 .war-overview-top {
   display: flex;

@@ -47,7 +47,7 @@
       <swiper-item>
         <scroll-view scroll-y class="scroll-area">
           <scroll-view scroll-x class="round-selector">
-             <view class="round-item {{currentRound === index ? 'active' : ''}}" 
+             <view class="round-item {{currentRound === index ? 'active' : ''}} {{item.roundResult === 'win' ? 'result-win' : (item.roundResult === 'loss' ? 'result-loss' : '')}}" 
                    wx:for="{{stats.roundsMatches}}" wx:key="round"
                    bindtap="switchRound" data-idx="{{index}}">
                第{{index + 1}}场
@@ -58,9 +58,9 @@
              <view wx:if="{{match.isMyWar}}">
                 
                 <!-- 对战总览卡 (Live VS Card 替换为部落战同款) -->
-                <view class="war-overview-card">
+                <view class="war-overview-card {{match.resultType === 'win' ? 'result-win' : (match.resultType === 'loss' ? 'result-loss' : '')}}">
                   <view class="war-overview-top">
-                    <view class="war-status-pill">{{match.state === 'inWar' ? '战斗日' : (match.state === 'preparation' ? '准备日' : '已结束')}}</view>
+                    <view class="war-status-pill {{match.resultType === 'win' ? 'win' : (match.resultType === 'loss' ? 'loss' : '')}}">{{match.state === 'inWar' ? '战斗日' : (match.state === 'preparation' ? '准备日' : (match.resultType === 'win' ? '胜利' : (match.resultType === 'loss' ? '战败' : '平局')))}}</view>
                     <text class="war-size-inline">{{match.teamSize}}v{{match.teamSize}}</text>
                     <text class="war-live-text">{{match.state === 'inWar' ? '战斗中' : (match.state === 'preparation' ? '准备中' : '已结束')}}</text>
                   </view>
