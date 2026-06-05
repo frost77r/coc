@@ -6,15 +6,18 @@
 
   <block wx:else>
     <view class="header-container">
-      
       <view class="player-card">
-        <view class="player-avatar">
-          <image class="exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit"></image>
-          <text class="avatar-text">{{player.expLevel || 1}}</text>
-        </view>
-        <view class="player-info">
-          <text class="player-name">{{player.name}}</text>
-          <text class="player-tag">{{player.tag}}</text>
+        <view class="profile-glow glow-a"></view>
+        <view class="profile-glow glow-b"></view>
+        <view class="player-card-content">
+          <view class="player-avatar">
+            <image class="exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit"></image>
+            <text class="avatar-text">{{player.expLevel || 1}}</text>
+          </view>
+          <view class="player-info">
+            <text class="player-name">{{player.name}}</text>
+            <text class="player-tag" catchlongpress="copyTag" data-tag="{{player.tag}}">{{player.tag}}</text>
+          </view>
         </view>
       </view>
     </view>
