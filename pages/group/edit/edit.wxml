@@ -1,3 +1,4 @@
+<page-meta page-style="{{themeStyle}}"></page-meta>
 <view class="page">
   <view class="card">
     <text class="card-title" user-select="true">部落组名称</text>

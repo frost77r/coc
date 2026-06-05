@@ -23,17 +23,17 @@
 }
 .link-btn {
   font-size: 24rpx;
-  color: #5B5FEF;
+  color: var(--primary);
   font-weight: 500;
 }
 
 /* 只读字段 */
 .readonly-field {
   padding: 16rpx 20rpx;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 10rpx;
   font-size: 28rpx;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 /* 英雄编辑 */
@@ -47,7 +47,7 @@
   display: flex;
   align-items: center;
   gap: 12rpx;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 10rpx;
   padding: 12rpx 16rpx;
 }
@@ -55,7 +55,7 @@
   flex: 1;
   font-size: 26rpx;
   font-weight: 600;
-  color: #1F2430;
+  color: var(--text-main);
 }
 .hero-max {
   font-size: 22rpx;
@@ -67,9 +67,9 @@
   text-align: center;
   font-size: 28rpx;
   font-weight: 700;
-  color: #5B5FEF;
-  background: #FFFFFF;
-  border: 1rpx solid #E1E5F0;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1rpx solid var(--border-color);
   border-radius: 8rpx;
   padding: 8rpx 0;
 }
@@ -91,7 +91,7 @@
 .hero-total-row {
   margin-top: 16rpx;
   font-size: 24rpx;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 .hero-total-val {
   font-weight: 700;
@@ -106,18 +106,18 @@
   margin-top: 8rpx;
 }
 .radio-item {
-  background: #FFFFFF;
-  border: 1rpx solid #E1E5F0;
+  background: var(--surface);
+  border: 1rpx solid var(--border-color);
   border-radius: 12rpx;
   padding: 12rpx 20rpx;
   font-size: 26rpx;
-  color: #6B7280;
+  color: var(--text-sub);
   font-weight: 400;
 }
 .radio-item.active {
-  background: #EEF0FF;
-  border-color: #5B5FEF;
-  color: #5B5FEF;
+  background: var(--surface-soft);
+  border-color: var(--primary);
+  color: var(--primary);
   font-weight: 600;
 }
 
@@ -130,24 +130,24 @@
 }
 .clan-pref-item {
   padding: 16rpx 20rpx;
-  border: 1rpx solid #E1E5F0;
+  border: 1rpx solid var(--border-color);
   border-radius: 12rpx;
-  background: #FFFFFF;
+  background: var(--surface);
 }
 .clan-pref-item.active {
-  background: #EEF0FF;
-  border-color: #5B5FEF;
+  background: var(--surface-soft);
+  border-color: var(--primary);
 }
 .clan-pref-name {
   display: block;
   font-size: 28rpx;
   font-weight: 600;
-  color: #1F2430;
+  color: var(--text-main);
 }
 .clan-pref-league {
   display: block;
   font-size: 22rpx;
-  color: #6B7280;
+  color: var(--text-sub);
   margin-top: 4rpx;
 }
 
@@ -169,7 +169,7 @@
   margin-left: 12rpx;
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
-  background: #F1F3FF;
+  background: var(--surface-soft);
   color: #6366F1;
   font-size: 22rpx;
   font-weight: 800;
@@ -191,7 +191,7 @@
   text-align: center;
   font-size: 34rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
 }
 .result-info {
   text-align: center;
@@ -200,7 +200,7 @@
 .result-player {
   font-size: 30rpx;
   font-weight: 600;
-  color: #5B5FEF;
+  color: var(--primary);
 }
 .result-hint {
   margin-top: 16rpx;
@@ -215,7 +215,7 @@
 .loading-hint, .empty-hint {
   text-align: center;
   padding: 32rpx 0;
-  color: #6B7280;
+  color: var(--text-sub);
   font-size: 28rpx;
 }
 .empty-sub {
@@ -233,11 +233,11 @@
 .info-clan-item {
   display: block;
   font-size: 26rpx;
-  color: #1F2430;
+  color: var(--text-main);
   font-weight: 600;
 }
 
-.th-level { color: #5B5FEF; font-weight: 700; }
+.th-level { color: var(--primary); font-weight: 700; }
 
 /* ===== 已绑定账号选择 ===== */
 
@@ -262,13 +262,13 @@
 }
 
 .btn-bound-player {
-  background: #F1F3FF;
+  background: var(--surface-soft);
   color: #6366F1;
 }
 
 .btn-read-player {
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   box-shadow: 0 12rpx 26rpx rgba(99,102,241,0.22);
 }
 
@@ -291,7 +291,7 @@
 .bound-player-panel {
   width: 100%;
   max-height: 72vh;
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 32rpx 32rpx 0 0;
   padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
@@ -307,15 +307,15 @@
 .bound-player-title {
   font-size: 32rpx;
   font-weight: 900;
-  color: #1F2937;
+  color: var(--text-main);
 }
 
 .bound-player-close {
   width: 56rpx;
   height: 56rpx;
   border-radius: 50%;
-  background: #F3F4F6;
-  color: #6B7280;
+  background: var(--surface-soft);
+  color: var(--text-sub);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -331,7 +331,7 @@
 .bound-player-item {
   padding: 22rpx;
   border-radius: 22rpx;
-  background: #F8FAFF;
+  background: var(--surface-soft);
   border: 2rpx solid transparent;
   display: flex;
   align-items: center;
@@ -341,7 +341,7 @@
 
 .bound-player-item.active {
   border-color: #6366F1;
-  background: #F1F3FF;
+  background: var(--surface-soft);
 }
 
 .bound-player-main {
@@ -358,7 +358,7 @@
 .bound-player-name {
   font-size: 29rpx;
   font-weight: 900;
-  color: #1F2937;
+  color: var(--text-main);
   max-width: 280rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -369,7 +369,7 @@
 .bound-player-default {
   padding: 4rpx 10rpx;
   border-radius: 10rpx;
-  background: #EEF2FF;
+  background: var(--surface-soft);
   color: #6366F1;
   font-size: 20rpx;
   font-weight: 800;
@@ -379,7 +379,7 @@
 .bound-player-clan {
   display: block;
   margin-top: 6rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   font-size: 23rpx;
 }
 

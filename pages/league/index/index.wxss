@@ -14,7 +14,7 @@
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 50%, #A855F7 100%);
   border-radius: 28rpx;
   padding: 32rpx 36rpx;
-  color: #FFFFFF;
+  color: var(--surface);
   box-shadow: 0 12rpx 32rpx rgba(79, 70, 229, 0.3);
 }
 .header-title {
@@ -47,14 +47,14 @@
   width: 6rpx;
   height: 28rpx;
   border-radius: 3rpx;
-  background: #5B5FEF;
+  background: var(--primary);
   margin-right: 12rpx;
 }
 
 /* ===== 入口卡片组 ===== */
 .card {
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
+  background: var(--surface);
+  border: 1rpx solid var(--border-color);
   border-radius: 24rpx;
   padding: 8rpx 28rpx;
   margin: 0 32rpx 24rpx;
@@ -70,14 +70,14 @@
   display: flex;
   align-items: center;
   padding: 24rpx 0;
-  border-bottom: 1rpx solid #F0F1F5;
+  border-bottom: 1rpx solid var(--border-color);
   transition: background 0.15s;
 }
 .entry-item:last-child {
   border-bottom: none;
 }
 .entry-item:active {
-  background: #FAFBFF;
+  background: var(--surface-soft);
   border-radius: 16rpx;
 }
 
@@ -95,10 +95,10 @@
 .entry-icon-text {
   font-size: 22rpx;
   font-weight: 800;
-  color: #FFFFFF;
+  color: var(--surface);
 }
 /* 紫色 - 对战 */
-.icon-purple { background: linear-gradient(135deg, #7C3AED, #A855F7); }
+.icon-purple { background: linear-gradient(135deg, var(--primary-2), #A855F7); }
 /* 蓝色 - 数据 */
 .icon-blue { background: linear-gradient(135deg, #3B82F6, #6366F1); }
 /* 绿色 - 赛季 */
@@ -108,7 +108,7 @@
 /* 红色 - 管理 */
 .icon-red { background: linear-gradient(135deg, #EF4444, #F87171); }
 /* 灰色 - 其他 */
-.icon-gray { background: linear-gradient(135deg, #6B7280, #9CA3AF); }
+.icon-gray { background: linear-gradient(135deg, var(--text-sub), var(--text-muted)); }
 
 /* ===== 入口信息 ===== */
 .entry-info {
@@ -123,11 +123,11 @@
 .entry-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
 }
 .entry-badge {
   font-size: 18rpx;
-  color: #FFFFFF;
+  color: var(--surface);
   background: linear-gradient(135deg, #F59E0B, #F97316);
   padding: 2rpx 10rpx;
   border-radius: 8rpx;
@@ -139,7 +139,7 @@
 .entry-desc {
   display: block;
   font-size: 24rpx;
-  color: #6B7280;
+  color: var(--text-sub);
   margin-top: 4rpx;
 }
 
@@ -154,7 +154,7 @@
 .disclaimer {
   text-align: center;
   font-size: 22rpx;
-  color: #9CA3AF;
+  color: var(--text-muted);
   padding: 32rpx 48rpx;
   line-height: 1.6;
 }

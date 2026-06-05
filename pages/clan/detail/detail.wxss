@@ -21,8 +21,8 @@
 .loading-spinner {
   width: 64rpx;
   height: 64rpx;
-  border: 6rpx solid #E8EAF2;
-  border-top-color: #5B5FEF;
+  border: 6rpx solid var(--border-color);
+  border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin-bottom: 24rpx;
@@ -34,7 +34,7 @@
 
 .loading-text {
   font-size: 28rpx;
-  color: #64748B;
+  color: var(--text-sub);
 }
 
 /* 卡片基础 */
@@ -44,7 +44,7 @@
   border-radius: 30rpx;
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 14rpx 38rpx rgba(31, 41, 55, 0.07);
-  border: 1rpx solid rgba(91, 95, 239, 0.06);
+  border: 1rpx solid var(--primary-soft);
 }
 
 .card-header.clean {
@@ -54,7 +54,7 @@
   align-items: center;
   padding: 16rpx 24rpx;
   background: linear-gradient(90deg, rgba(238,242,255,0.7) 0%, rgba(255,255,255,0) 100%);
-  border-left: 6rpx solid #5B5FEF;
+  border-left: 6rpx solid var(--primary);
   border-radius: 12rpx;
 }
 
@@ -105,7 +105,7 @@
 
 /* 无部落战状态卡 (静谧深灰) */
 .home-entry-card.none-status {
-  background: linear-gradient(145deg, #1F2937 0%, #374151 100%);
+  background: linear-gradient(145deg, var(--text-main) 0%, #374151 100%);
   border: 2rpx solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 16rpx 36rpx rgba(31, 41, 55, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
 }
@@ -117,7 +117,7 @@
 
 .collapse-arrow {
   font-size: 24rpx;
-  color: #9CA3AF;
+  color: var(--text-muted);
   transition: transform 0.3s ease;
 }
 .collapse-arrow.collapsed {
@@ -142,7 +142,7 @@
   padding: 24rpx;
   border-radius: 24rpx;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   box-shadow: 0 18rpx 48rpx rgba(102, 126, 234, 0.25);
   position: relative;
   overflow: hidden;
@@ -274,7 +274,7 @@
   display: block;
   font-size: 28rpx;
   font-weight: 800;
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .sub-stat-lbl {
@@ -358,8 +358,8 @@
 
 .stat-grid-item {
   flex: 1;
-  background: linear-gradient(145deg, #F8FAFF 0%, #F2F5FF 100%);
-  border: 1rpx solid rgba(91, 95, 239, 0.06);
+  background: linear-gradient(145deg, var(--surface-soft) 0%, #F2F5FF 100%);
+  border: 1rpx solid var(--primary-soft);
   border-radius: 24rpx;
   padding: 20rpx 12rpx;
   text-align: center;
@@ -382,7 +382,7 @@
 .stat-grid-label {
   display: block;
   font-size: 20rpx;
-  color: #94A3B8;
+  color: var(--text-muted);
   font-weight: 700;
 }
 
@@ -400,7 +400,7 @@
 }
 
 .info-label {
-  color: #64748B;
+  color: var(--text-sub);
   font-size: 26rpx;
   font-weight: 700;
 }
@@ -422,8 +422,8 @@
   padding: 18rpx;
   margin-bottom: 14rpx;
   border-radius: 24rpx;
-  background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%);
-  border: 1rpx solid rgba(91, 95, 239, 0.06);
+  background: linear-gradient(145deg, var(--surface) 0%, var(--surface-soft) 100%);
+  border: 1rpx solid var(--primary-soft);
   box-shadow: 0 8rpx 22rpx rgba(31, 41, 55, 0.04);
 }
 
@@ -435,7 +435,7 @@
   width: 78rpx;
   height: 78rpx;
   border-radius: 22rpx;
-  background: rgba(91, 95, 239, 0.08);
+  background: var(--primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -456,8 +456,8 @@
   width: 100%;
   height: 100%;
   border-radius: 22rpx;
-  background: linear-gradient(145deg, rgba(91, 95, 239, 0.12), rgba(124, 92, 255, 0.08));
-  color: #5B5FEF;
+  background: linear-gradient(145deg, var(--primary-soft), rgba(124, 92, 255, 0.08));
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -484,7 +484,7 @@
   max-width: 270rpx;
   font-size: 28rpx;
   font-weight: 900;
-  color: #1F2937;
+  color: var(--text-main);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -493,8 +493,8 @@
 .member-th {
   padding: 5rpx 11rpx;
   border-radius: 10rpx;
-  background: rgba(91, 95, 239, 0.10);
-  color: #5B5FEF;
+  background: var(--primary-soft);
+  color: var(--primary);
   font-size: 20rpx;
   font-weight: 900;
   flex-shrink: 0;
@@ -511,8 +511,8 @@
 .member-role {
   padding: 4rpx 10rpx;
   border-radius: 999rpx;
-  background: #F1F3FA;
-  color: #64748B;
+  background: var(--surface-soft);
+  color: var(--text-sub);
   font-size: 20rpx;
   font-weight: 800;
 }
@@ -523,8 +523,8 @@
 }
 
 .member-role.coLeader {
-  background: rgba(91, 95, 239, 0.12);
-  color: #5B5FEF;
+  background: var(--primary-soft);
+  color: var(--primary);
 }
 
 .member-role.admin {
@@ -547,7 +547,7 @@
 
 .member-trophy {
   font-size: 22rpx;
-  color: #94A3B8;
+  color: var(--text-muted);
   font-weight: 700;
 }
 
@@ -567,7 +567,7 @@
 }
 
 .donate-line.muted .donate-num {
-  color: #64748B;
+  color: var(--text-sub);
 }
 
 .donate-num {
@@ -577,7 +577,7 @@
 }
 
 .donate-label {
-  color: #94A3B8;
+  color: var(--text-muted);
   font-size: 20rpx;
   font-weight: 800;
 }
@@ -592,13 +592,13 @@
 
 .empty-text {
   font-size: 28rpx;
-  color: #64748B;
+  color: var(--text-sub);
 }
 
 /* ===== 战争日志（卡片式） ===== */
 
 .warlog-card {
-  background: #FAFBFF;
+  background: var(--surface-soft);
   border-radius: 16rpx;
   padding: 16rpx 18rpx;
   margin-bottom: 10rpx;
@@ -635,12 +635,12 @@
 
 .warlog-size {
   font-size: 22rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
 }
 
 .warlog-date {
   font-size: 22rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   margin-left: auto;
 }
 
@@ -659,7 +659,7 @@
 
 .warlog-dest {
   font-size: 24rpx;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 .warlog-opponent-row {
@@ -676,13 +676,13 @@
 
 .warlog-opponent-name {
   font-size: 22rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
 }
 
 .empty-hint {
   display: block;
   font-size: 24rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   text-align: center;
   padding: 30rpx 0;
 }
@@ -690,9 +690,9 @@
 /* 赛季卡片 */
 .season-card {
   margin: 10rpx 0 20rpx;
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 20rpx;
-  border: 1rpx solid #E8EAF2;
+  border: 1rpx solid var(--border-color);
   box-shadow: 0 4rpx 16rpx rgba(20,24,40,0.05);
   overflow: hidden;
 }
@@ -706,7 +706,7 @@
   background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
 }
 .season-info { flex: 1; }
-.season-date { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.season-date { display: block; font-size: 28rpx; font-weight: 700; color: var(--text-main); }
 .season-state { display: inline-block; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 8rpx; margin-top: 6rpx; font-weight: 600; }
 .season-state.state-ended { background: #D1FAE5; color: #059669; }
 .season-state.state-ongoing { background: #DBEAFE; color: #2563EB; }
@@ -723,20 +723,20 @@
   border-bottom: 1rpx solid #F0F2F7;
 }
 .overview-item { display: flex; flex-direction: column; align-items: center; }
-.overview-value { font-size: 32rpx; font-weight: 900; color: #5B5FEF; }
-.overview-label { font-size: 18rpx; color: #8A94A6; margin-top: 4rpx; }
+.overview-value { font-size: 32rpx; font-weight: 900; color: var(--primary); }
+.overview-label { font-size: 18rpx; color: var(--text-sub); margin-top: 4rpx; }
 
 /* 展开详情 */
 .season-detail { padding: 24rpx 28rpx; }
 
 /* 奖励 */
 .reward-row { display: flex; gap: 16rpx; margin-bottom: 24rpx; }
-.reward-item { flex: 1; display: flex; align-items: center; gap: 8rpx; background: #F7F8FC; border-radius: 12rpx; padding: 16rpx; }
+.reward-item { flex: 1; display: flex; align-items: center; gap: 8rpx; background: var(--surface-soft); border-radius: 12rpx; padding: 16rpx; }
 .reward-icon { font-size: 28rpx; }
-.reward-text { font-size: 22rpx; color: #1F2430; font-weight: 600; }
+.reward-text { font-size: 22rpx; color: var(--text-main); font-weight: 600; }
 
 /* 区块标题 */
-.section-title { display: block; font-size: 26rpx; font-weight: 700; color: #1F2430; margin-bottom: 12rpx; }
+.section-title { display: block; font-size: 26rpx; font-weight: 700; color: var(--text-main); margin-bottom: 12rpx; }
 
 /* MVP */
 .mvp-section { margin-bottom: 24rpx; }
@@ -748,7 +748,7 @@
   border-radius: 12rpx;
   padding: 16rpx 20rpx;
 }
-.mvp-name { font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.mvp-name { font-size: 28rpx; font-weight: 700; color: var(--text-main); }
 .mvp-loot { font-size: 28rpx; font-weight: 900; color: #B45309; }
 
 /* 成员战绩 */
@@ -760,8 +760,8 @@
   border-bottom: 1rpx solid #F0F2F7;
   font-size: 24rpx;
 }
-.member-row.header { font-size: 20rpx; color: #8A94A6; font-weight: 700; border-bottom: 2rpx solid #E8EAF2; }
-.col-name { flex: 1; font-weight: 600; color: #1F2430; }
-.col-attack { width: 100rpx; text-align: center; color: #5B5FEF; }
+.member-row.header { font-size: 20rpx; color: var(--text-sub); font-weight: 700; border-bottom: 2rpx solid var(--border-color); }
+.col-name { flex: 1; font-weight: 600; color: var(--text-main); }
+.col-attack { width: 100rpx; text-align: center; color: var(--primary); }
 .col-bonus { width: 80rpx; text-align: center; color: #059669; }
 .col-loot { width: 120rpx; text-align: right; color: #B45309; font-weight: 600; }

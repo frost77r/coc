@@ -1,15 +1,15 @@
-.page { min-height: 100vh; background: #F7F8FC; padding: 24rpx; box-sizing: border-box; }
+.page { min-height: 100vh; background: var(--surface-soft); padding: 24rpx; box-sizing: border-box; }
 
 .loading-wrap { display: flex; flex-direction: column; align-items: center; padding: 120rpx 0; }
-.loading-spinner { width: 48rpx; height: 48rpx; border: 4rpx solid #E5E7EB; border-top-color: #6366F1; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.loading-spinner { width: 48rpx; height: 48rpx; border: 4rpx solid var(--border-color); border-top-color: #6366F1; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.loading-text { margin-top: 16rpx; color: #8A94A6; font-size: 26rpx; }
+.loading-text { margin-top: 16rpx; color: var(--text-sub); font-size: 26rpx; }
 
-.card { background: #FFFFFF; border-radius: 24rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
-.card-title { font-size: 28rpx; font-weight: 700; color: #1F2937; margin-bottom: 16rpx; display: block; }
+.card { background: var(--surface); border-radius: 24rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
+.card-title { font-size: 28rpx; font-weight: 700; color: var(--text-main); margin-bottom: 16rpx; display: block; }
 
 .group-header { display: flex; align-items: center; gap: 12rpx; margin-bottom: 12rpx; }
-.group-name { font-size: 36rpx; font-weight: 800; color: #1F2937; }
+.group-name { font-size: 36rpx; font-weight: 800; color: var(--text-main); }
 .group-role-tag {
   display: inline-block;
   height: 34rpx;
@@ -22,30 +22,30 @@
 }
 .group-role-tag.leader { background: #FEF3C7; color: #D97706; }
 .group-role-tag.deputy { background: #DBEAFE; color: #2563EB; }
-.group-role-tag.member { background: #F3F4F6; color: #6B7280; }
-.group-desc { font-size: 26rpx; color: #6B7280; margin-bottom: 12rpx; }
+.group-role-tag.member { background: var(--surface-soft); color: var(--text-sub); }
+.group-desc { font-size: 26rpx; color: var(--text-sub); margin-bottom: 12rpx; }
 
 .group-tag-row, .group-join-row { display: flex; align-items: center; gap: 8rpx; margin-top: 8rpx; }
-.group-tag-label, .group-join-label { font-size: 24rpx; color: #8A94A6; }
+.group-tag-label, .group-join-label { font-size: 24rpx; color: var(--text-sub); }
 .group-tag-value { font-size: 24rpx; color: #6366F1; font-weight: 700; }
-.group-join-value { font-size: 24rpx; color: #1F2937; font-weight: 600; }
+.group-join-value { font-size: 24rpx; color: var(--text-main); font-weight: 600; }
 
 .stats-card { display: flex; align-items: center; padding: 32rpx; }
 .stat-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
-.stat-value { font-size: 40rpx; font-weight: 800; color: #1F2937; }
-.stat-label { font-size: 24rpx; color: #8A94A6; margin-top: 4rpx; }
-.stat-divider { width: 2rpx; height: 48rpx; background: #E5E7EB; }
+.stat-value { font-size: 40rpx; font-weight: 800; color: var(--text-main); }
+.stat-label { font-size: 24rpx; color: var(--text-sub); margin-top: 4rpx; }
+.stat-divider { width: 2rpx; height: 48rpx; background: var(--surface-soft); }
 
 .manage-list { display: flex; flex-direction: column; }
 .manage-item { display: flex; align-items: center; justify-content: space-between; padding: 20rpx 0; border-bottom: 1rpx solid #F3F4F6; }
 .manage-item:last-child { border-bottom: none; }
-.manage-text { font-size: 28rpx; color: #1F2937; }
-.manage-badge { font-size: 20rpx; color: #FFFFFF; background: #EF4444; padding: 2rpx 10rpx; border-radius: 8rpx; font-weight: 700; margin-left: 8rpx; }
+.manage-text { font-size: 28rpx; color: var(--text-main); }
+.manage-badge { font-size: 20rpx; color: var(--surface); background: #EF4444; padding: 2rpx 10rpx; border-radius: 8rpx; font-weight: 700; margin-left: 8rpx; }
 .manage-arrow { font-size: 32rpx; color: #CBD5E1; }
 
 .switch-item { padding: 16rpx 0; }
 .switch-info { flex: 1; }
-.switch-desc { display: block; font-size: 22rpx; color: #8A94A6; margin-top: 4rpx; }
+.switch-desc { display: block; font-size: 22rpx; color: var(--text-sub); margin-top: 4rpx; }
 
 .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
 .link-btn { font-size: 26rpx; color: #6366F1; font-weight: 600; }
@@ -60,33 +60,33 @@
 .member-avatar-sm-placeholder {
   width: 56rpx; height: 56rpx; border-radius: 50%; flex-shrink: 0;
   background: linear-gradient(135deg, #6366F1, #818CF8);
-  color: #FFFFFF; font-size: 22rpx; font-weight: 900;
+  color: var(--surface); font-size: 22rpx; font-weight: 900;
   display: flex; align-items: center; justify-content: center;
 }
 .member-info { flex: 1; min-width: 0; }
-.member-name { font-size: 28rpx; color: #1F2937; font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.member-tag { font-size: 22rpx; color: #8A94A6; }
+.member-name { font-size: 28rpx; color: var(--text-main); font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-tag { font-size: 22rpx; color: var(--text-sub); }
 .member-role { font-size: 24rpx; font-weight: 600; padding: 4rpx 12rpx; border-radius: 8rpx; flex-shrink: 0; }
 .member-role.leader { background: #FEF3C7; color: #D97706; }
 .member-role.deputy { background: #DBEAFE; color: #2563EB; }
-.member-role.member { background: #F3F4F6; color: #6B7280; }
+.member-role.member { background: var(--surface-soft); color: var(--text-sub); }
 
 .clan-list-preview { display: flex; flex-direction: column; gap: 12rpx; }
 .clan-item { display: flex; align-items: center; gap: 14rpx; padding: 14rpx 0; }
 .clan-badge { width: 48rpx; height: 48rpx; }
-.clan-badge-placeholder { width: 48rpx; height: 48rpx; background: #F3F4F6; border-radius: 8rpx; }
+.clan-badge-placeholder { width: 48rpx; height: 48rpx; background: var(--surface-soft); border-radius: 8rpx; }
 .clan-info { flex: 1; }
-.clan-name { font-size: 28rpx; color: #1F2937; font-weight: 600; display: block; }
-.clan-tag { font-size: 22rpx; color: #8A94A6; }
+.clan-name { font-size: 28rpx; color: var(--text-main); font-weight: 600; display: block; }
+.clan-tag { font-size: 22rpx; color: var(--text-sub); }
 .clan-type { font-size: 22rpx; font-weight: 600; padding: 4rpx 12rpx; border-radius: 8rpx; }
 .clan-type.main { background: #FEF3C7; color: #D97706; }
-.clan-type.branch { background: #F3F4F6; color: #6B7280; }
+.clan-type.branch { background: var(--surface-soft); color: var(--text-sub); }
 
-.empty-hint { text-align: center; padding: 32rpx 0; color: #8A94A6; font-size: 26rpx; }
+.empty-hint { text-align: center; padding: 32rpx 0; color: var(--text-sub); font-size: 26rpx; }
 
 .danger-card { border: 2rpx solid rgba(239, 68, 68, 0.12); background: #FFF7F7; }
 .danger-head { margin-bottom: 20rpx; }
 .danger-title { display: block; font-size: 30rpx; font-weight: 900; color: #EF4444; }
-.danger-desc { display: block; margin-top: 8rpx; font-size: 24rpx; line-height: 1.5; color: #9CA3AF; }
-.btn-danger { height: 82rpx; line-height: 82rpx; padding: 0; border-radius: 18rpx; background: #EF4444; color: #FFFFFF; font-size: 28rpx; font-weight: 900; border: none; }
+.danger-desc { display: block; margin-top: 8rpx; font-size: 24rpx; line-height: 1.5; color: var(--text-muted); }
+.btn-danger { height: 82rpx; line-height: 82rpx; padding: 0; border-radius: 18rpx; background: #EF4444; color: var(--surface); font-size: 28rpx; font-weight: 900; border: none; }
 .btn-danger::after { border: none; }

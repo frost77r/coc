@@ -13,8 +13,8 @@
   align-items: center;
   gap: 16rpx;
   padding: 24rpx 32rpx;
-  background: #FFFFFF;
-  border-bottom: 1rpx solid #E8EAF2;
+  background: var(--surface);
+  border-bottom: 1rpx solid var(--border-color);
 }
 
 .search-bar {
@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   height: 80rpx;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 16rpx;
   padding: 0 20rpx;
   gap: 12rpx;
@@ -36,7 +36,7 @@
   flex: 1;
   height: 80rpx;
   font-size: 28rpx;
-  color: #1F2430;
+  color: var(--text-main);
 }
 
 .search-clear {
@@ -45,13 +45,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #E8EAF2;
+  background: var(--border-color);
   border-radius: 50%;
 }
 
 .search-clear text {
   font-size: 20rpx;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 .filter-toggle {
@@ -60,13 +60,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 16rpx;
   position: relative;
 }
 
 .filter-toggle:active {
-  background: #E8EAF2;
+  background: var(--border-color);
 }
 
 .filter-icon {
@@ -86,8 +86,8 @@
 /* ===== 筛选面板 ===== */
 
 .filter-panel {
-  background: #FFFFFF;
-  border-bottom: 1rpx solid #E8EAF2;
+  background: var(--surface);
+  border-bottom: 1rpx solid var(--border-color);
   padding: 24rpx 32rpx;
   box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
 }
@@ -98,7 +98,7 @@
 
 .filter-label {
   font-size: 24rpx;
-  color: #6B7280;
+  color: var(--text-sub);
   font-weight: 600;
   margin-bottom: 12rpx;
   display: block;
@@ -112,28 +112,28 @@
 
 .filter-chip {
   padding: 10rpx 20rpx;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 10rpx;
   font-size: 24rpx;
-  color: #6B7280;
-  border: 1rpx solid #E8EAF2;
+  color: var(--text-sub);
+  border: 1rpx solid var(--border-color);
 }
 
 .filter-chip.active {
-  background: #F0F0FF;
-  color: #5B5FEF;
-  border-color: #5B5FEF;
+  background: var(--surface-soft);
+  color: var(--primary);
+  border-color: var(--primary);
   font-weight: 700;
 }
 
 .filter-input {
   height: 72rpx;
-  background: #F7F8FC;
-  border: 1rpx solid #E8EAF2;
+  background: var(--surface-soft);
+  border: 1rpx solid var(--border-color);
   border-radius: 12rpx;
   padding: 0 20rpx;
   font-size: 26rpx;
-  color: #1F2430;
+  color: var(--text-main);
 }
 
 .filter-actions {
@@ -148,10 +148,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 12rpx;
   font-size: 26rpx;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 .filter-confirm {
@@ -160,10 +160,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #5B5FEF;
+  background: var(--primary);
   border-radius: 12rpx;
   font-size: 26rpx;
-  color: #FFFFFF;
+  color: var(--surface);
   font-weight: 700;
 }
 
@@ -187,8 +187,8 @@
 .clan-item {
   display: flex;
   align-items: center;
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
+  background: var(--surface);
+  border: 1rpx solid var(--border-color);
   border-radius: 20rpx;
   padding: 24rpx;
   margin-bottom: 16rpx;
@@ -196,7 +196,7 @@
 }
 
 .clan-item:active {
-  background: #FAFBFF;
+  background: var(--surface-soft);
 }
 
 /* 徽章 */
@@ -207,7 +207,7 @@
   overflow: hidden;
   margin-right: 20rpx;
   flex-shrink: 0;
-  background: #F0F2F7;
+  background: var(--surface-soft);
 }
 
 .badge-img {
@@ -221,8 +221,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #5B5FEF 0, #7C5CFF 100%);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--primary) 0, #7C5CFF 100%);
+  color: var(--surface);
   font-size: 36rpx;
   font-weight: 900;
 }
@@ -236,7 +236,7 @@
 .clan-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -245,7 +245,7 @@
 
 .clan-tag {
   font-size: 22rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   margin-top: 4rpx;
   display: block;
 }
@@ -264,8 +264,8 @@
 }
 
 .clan-tag-chip.level {
-  color: #5B5FEF;
-  background: #F0F0FF;
+  color: var(--primary);
+  background: var(--surface-soft);
 }
 
 .clan-tag-chip.members {
@@ -274,8 +274,8 @@
 }
 
 .clan-tag-chip.type {
-  color: #7C3AED;
-  background: #F5F3FF;
+  color: var(--primary-2);
+  background: var(--surface-soft);
 }
 
 .clan-tag-chip.war {
@@ -299,12 +299,12 @@
 .stat-value {
   font-size: 28rpx;
   font-weight: 900;
-  color: #1F2430;
+  color: var(--text-main);
 }
 
 .stat-label {
   font-size: 20rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
 }
 
 /* 空状态 */
@@ -319,13 +319,13 @@
 .empty-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
   margin-bottom: 12rpx;
 }
 
 .empty-desc {
   font-size: 26rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   text-align: center;
 }
 
@@ -341,8 +341,8 @@
 .loading-spinner {
   width: 48rpx;
   height: 48rpx;
-  border: 4rpx solid #E8EAF2;
-  border-top-color: #5B5FEF;
+  border: 4rpx solid var(--border-color);
+  border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -353,6 +353,6 @@
 
 .loading-text {
   font-size: 26rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   margin-top: 20rpx;
 }

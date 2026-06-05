@@ -1,5 +1,5 @@
 .page {
-  background: #F4F6F9;
+  background: var(--surface-soft);
   min-height: 100vh;
   box-sizing: border-box;
   padding-bottom: 40rpx;
@@ -70,7 +70,7 @@
 .avatar-text {
   position: relative;
   z-index: 2;
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 30rpx;
   font-weight: 900;
   text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.5);
@@ -85,7 +85,7 @@
 .player-name {
   font-size: 36rpx;
   font-weight: 900;
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .player-tag {
@@ -102,7 +102,7 @@
 .tab-container {
   display: flex;
   margin: 0 30rpx 0rpx;
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 20rpx;
   padding: 10rpx;
   box-shadow: 0 8rpx 16rpx rgba(0,0,0,0.05);
@@ -116,13 +116,13 @@
   padding: 20rpx 0;
   border-radius: 16rpx;
   font-size: 30rpx;
-  color: #64748B;
+  color: var(--text-sub);
   font-weight: 600;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .tab-item.active {
-  background: #EEF2FF;
+  background: var(--surface-soft);
   color: #4F46E5;
   box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.1);
 }
@@ -138,7 +138,7 @@
 }
 
 .achievement-card {
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 20rpx;
   padding: 24rpx;
   box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.03);
@@ -148,7 +148,7 @@
 }
 
 .achievement-card.completed {
-  background: linear-gradient(to right, #ffffff, #f0fdf4);
+  background: linear-gradient(to right, var(--surface), #f0fdf4);
   border-left: 8rpx solid #10B981;
 }
 
@@ -164,7 +164,7 @@
 
 .achievement-info {
   font-size: 24rpx;
-  color: #64748B;
+  color: var(--text-sub);
   display: block;
   margin-bottom: 20rpx;
   line-height: 1.4;
@@ -194,7 +194,7 @@
 
 .progress-bar-bg {
   height: 10rpx;
-  background: #E2E8F0;
+  background: var(--surface-soft);
   border-radius: 5rpx;
   overflow: hidden;
 }
@@ -228,7 +228,7 @@
 .empty-state {
   padding: 60rpx 0;
   text-align: center;
-  color: #94A3B8;
+  color: var(--text-muted);
   font-size: 28rpx;
 }
 
@@ -242,7 +242,7 @@
 .loading-spinner {
   width: 64rpx;
   height: 64rpx;
-  border: 6rpx solid #E2E8F0;
+  border: 6rpx solid var(--border-color);
   border-top-color: #3B82F6;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -254,5 +254,5 @@
 }
 .loading-text {
   font-size: 28rpx;
-  color: #64748B;
+  color: var(--text-sub);
 }

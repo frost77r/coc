@@ -1,0 +1,29 @@
+<page-meta page-style="{{themeStyle}}"></page-meta>
+<view class="container">
+  <view class="header">
+    <text class="title">选择你的专属主题</text>
+    <text class="subtitle">不同的色彩，不同的战斗心情</text>
+  </view>
+
+  <view class="theme-list">
+    <view class="theme-item {{currentTheme === item.id ? 'active' : ''}}" 
+          wx:for="{{themes}}" 
+          wx:key="id"
+          bindtap="selectTheme"
+          data-id="{{item.id}}"
+          style="background: {{item.bg}}">
+      
+      <view class="theme-content">
+        <view class="theme-name" style="color: {{item.color}}">{{item.name}}</view>
+        <view class="theme-preview">
+          <view class="preview-circle" style="background: {{item.color}}"></view>
+          <view class="preview-circle" style="background: {{item.primary2}}"></view>
+        </view>
+      </view>
+      
+      <view class="theme-check" wx:if="{{currentTheme === item.id}}">
+        <icon type="success_no_circle" size="20" color="{{item.color}}"/>
+      </view>
+    </view>
+  </view>
+</view>

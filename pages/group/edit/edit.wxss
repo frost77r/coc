@@ -1,32 +1,32 @@
-.page { min-height: 100vh; background: #F7F8FC; padding: 24rpx; box-sizing: border-box; padding-bottom: calc(48rpx + env(safe-area-inset-bottom)); }
+.page { min-height: 100vh; background: var(--surface-soft); padding: 24rpx; box-sizing: border-box; padding-bottom: calc(48rpx + env(safe-area-inset-bottom)); }
 
-.card { background: #FFFFFF; border-radius: 24rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
-.card-title { font-size: 28rpx; font-weight: 700; color: #1F2937; margin-bottom: 8rpx; display: block; }
-.card-subtitle { font-size: 24rpx; color: #8A94A6; margin-bottom: 16rpx; display: block; }
+.card { background: var(--surface); border-radius: 24rpx; padding: 28rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
+.card-title { font-size: 28rpx; font-weight: 700; color: var(--text-main); margin-bottom: 8rpx; display: block; }
+.card-subtitle { font-size: 24rpx; color: var(--text-sub); margin-bottom: 16rpx; display: block; }
 
-.form-input { width: 100%; height: 80rpx; background: #F8FAFF; border-radius: 16rpx; padding: 0 24rpx; font-size: 28rpx; color: #1F2937; box-sizing: border-box; }
-.form-textarea { width: 100%; min-height: 120rpx; background: #F8FAFF; border-radius: 16rpx; padding: 20rpx 24rpx; font-size: 28rpx; color: #1F2937; box-sizing: border-box; }
+.form-input { width: 100%; height: 80rpx; background: var(--surface-soft); border-radius: 16rpx; padding: 0 24rpx; font-size: 28rpx; color: var(--text-main); box-sizing: border-box; }
+.form-textarea { width: 100%; min-height: 120rpx; background: var(--surface-soft); border-radius: 16rpx; padding: 20rpx 24rpx; font-size: 28rpx; color: var(--text-main); box-sizing: border-box; }
 
 /* 我的部落选择 */
 .my-clans-section { margin-top: 24rpx; }
 .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
-.section-title { font-size: 26rpx; font-weight: 900; color: #1F2937; }
-.section-subtitle { font-size: 22rpx; color: #8A94A6; }
+.section-title { font-size: 26rpx; font-weight: 900; color: var(--text-main); }
+.section-subtitle { font-size: 22rpx; color: var(--text-sub); }
 .refresh-link { color: #6366F1; font-size: 24rpx; font-weight: 800; }
 
-.empty-clans { padding: 22rpx; border-radius: 18rpx; background: #F7F8FC; color: #9CA3AF; font-size: 24rpx; text-align: center; }
+.empty-clans { padding: 22rpx; border-radius: 18rpx; background: var(--surface-soft); color: var(--text-muted); font-size: 24rpx; text-align: center; }
 
 .clan-option-list { display: flex; flex-direction: column; gap: 16rpx; }
 .clan-option {
   display: flex; align-items: center; padding: 20rpx;
-  border-radius: 22rpx; background: #F8FAFF; border: 2rpx solid transparent;
+  border-radius: 22rpx; background: var(--surface-soft); border: 2rpx solid transparent;
 }
-.clan-option.active { border-color: #6366F1; background: #F1F3FF; }
+.clan-option.active { border-color: #6366F1; background: var(--surface-soft); }
 
 .clan-badge-img { width: 64rpx; height: 64rpx; border-radius: 16rpx; margin-right: 18rpx; flex-shrink: 0; }
 .clan-badge-ph {
   width: 64rpx; height: 64rpx; border-radius: 16rpx; margin-right: 18rpx; flex-shrink: 0;
-  background: #EEF2FF; color: #6366F1;
+  background: var(--surface-soft); color: #6366F1;
   display: flex; align-items: center; justify-content: center;
   font-size: 24rpx; font-weight: 900;
 }
@@ -34,14 +34,14 @@
 .clan-info { flex: 1; min-width: 0; }
 .clan-name-row { display: flex; align-items: center; gap: 10rpx; }
 .clan-name {
-  font-size: 28rpx; font-weight: 900; color: #1F2937;
+  font-size: 28rpx; font-weight: 900; color: var(--text-main);
   max-width: 280rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .clan-level {
   padding: 4rpx 10rpx; border-radius: 10rpx;
-  background: #EEF2FF; color: #6366F1; font-size: 20rpx; font-weight: 800;
+  background: var(--surface-soft); color: #6366F1; font-size: 20rpx; font-weight: 800;
 }
-.clan-meta { display: block; margin-top: 6rpx; font-size: 23rpx; color: #8A94A6; }
+.clan-meta { display: block; margin-top: 6rpx; font-size: 23rpx; color: var(--text-sub); }
 
 .clan-type {
   margin-left: 16rpx; padding: 6rpx 12rpx; border-radius: 999rpx;
@@ -49,5 +49,5 @@
 }
 
 .submit-section { margin: 36rpx 0; }
-.btn-primary { width: 100%; height: 88rpx; line-height: 88rpx; background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: #FFFFFF; border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
+.btn-primary { width: 100%; height: 88rpx; line-height: 88rpx; background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: var(--surface); border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
 .btn-primary::after { border: none; }

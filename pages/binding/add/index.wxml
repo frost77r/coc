@@ -1,3 +1,4 @@
+<page-meta page-style="{{themeStyle}}"></page-meta>
 <view class="container">
   <!-- 顶部分类 Tab -->
   <view class="main-tabs">

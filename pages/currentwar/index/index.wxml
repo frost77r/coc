@@ -1,3 +1,4 @@
+<page-meta page-style="{{themeStyle}}"></page-meta>
 <view class="page">
   <!-- 当前部落卡 -->
   <view class="battle-clan-card" wx:if="{{clanTag}}">

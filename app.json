@@ -26,6 +26,7 @@
     "pages/builder/index/index",
 
     "pages/me/index/index",
+    "pages/theme/index/index",
     "pages/signup/signup",
     "pages/admin/admin",
     "pages/ranking/index/index",
@@ -91,3 +92,4 @@
   "style": "v2",
   "lazyCodeLoading": "requiredComponents"
 }
+

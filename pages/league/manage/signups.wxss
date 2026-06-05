@@ -8,7 +8,7 @@
 }
 .btn-export {
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 26rpx;
   padding: 12rpx 28rpx;
   border-radius: 12rpx;
@@ -29,12 +29,12 @@
 .group-label {
   font-size: 30rpx;
   font-weight: 800;
-  color: #1F2430;
+  color: var(--text-main);
 }
 .group-count {
   font-size: 24rpx;
-  color: #6B7280;
-  background: #F0F1F5;
+  color: var(--text-sub);
+  background: var(--border-color);
   padding: 4rpx 16rpx;
   border-radius: 20rpx;
 }
@@ -43,13 +43,13 @@
 .signup-card {
   padding: 20rpx 24rpx;
   margin: 0 24rpx 16rpx;
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 16rpx;
-  border: 1rpx solid #E8EAF2;
+  border: 1rpx solid var(--border-color);
   box-shadow: 0 4rpx 12rpx rgba(20,24,40,0.04);
 }
 .signup-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8rpx; }
-.signup-name { font-size: 30rpx; font-weight: 700; color: #1F2430; }
+.signup-name { font-size: 30rpx; font-weight: 700; color: var(--text-main); }
 .signup-tags { display: flex; gap: 8rpx; }
 
 .tag {
@@ -58,7 +58,7 @@
   border-radius: 6rpx;
   font-weight: 500;
 }
-.tag-verified { background: #EEF0FF; color: #5B5FEF; }
+.tag-verified { background: var(--surface-soft); color: var(--primary); }
 
 .signup-body { margin-top: 12rpx; }
 .signup-info-grid { display: flex; gap: 12rpx; }
@@ -66,7 +66,7 @@
   flex: 1;
   text-align: center;
   padding: 12rpx 4rpx;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 10rpx;
 }
 .signup-info-label { display: block; font-size: 18rpx; color: #9AA3B2; }
@@ -74,17 +74,17 @@
   display: block;
   font-size: 24rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
   margin-top: 4rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.th-val { color: #5B5FEF; }
+.th-val { color: var(--primary); }
 .hero-val { color: #F6B73C; }
 
-.signup-extra { margin-top: 8rpx; font-size: 24rpx; color: #6B7280; }
-.signup-extra-label { font-weight: 600; color: #1F2430; }
+.signup-extra { margin-top: 8rpx; font-size: 24rpx; color: var(--text-sub); }
+.signup-extra-label { font-weight: 600; color: var(--text-main); }
 .assigned-val { color: #12B76A; font-weight: 600; }
 
 /* 分配按钮 */
@@ -92,7 +92,7 @@
 .btn-assign {
   width: 100%;
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 24rpx;
   padding: 12rpx 0;
   border-radius: 10rpx;
@@ -114,7 +114,7 @@
 }
 .assign-panel {
   width: 100%;
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 24rpx 24rpx 0 0;
   max-height: 70vh;
   display: flex;
@@ -125,12 +125,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 28rpx 32rpx;
-  border-bottom: 1rpx solid #E8EAF2;
+  border-bottom: 1rpx solid var(--border-color);
 }
 .assign-panel-title {
   font-size: 32rpx;
   font-weight: 800;
-  color: #1F2430;
+  color: var(--text-main);
 }
 .assign-panel-close {
   font-size: 32rpx;
@@ -146,19 +146,19 @@
   text-align: center;
   padding: 20rpx 0;
   margin-bottom: 20rpx;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 12rpx;
 }
 .assign-target-name {
   display: block;
   font-size: 30rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
 }
 .assign-target-detail {
   display: block;
   font-size: 24rpx;
-  color: #6B7280;
+  color: var(--text-sub);
   margin-top: 4rpx;
 }
 .assign-clan-list {
@@ -171,28 +171,28 @@
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 24rpx;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   border-radius: 12rpx;
   border: 2rpx solid transparent;
 }
 .assign-clan-item:active {
-  border-color: #5B5FEF;
-  background: #EEF0FF;
+  border-color: var(--primary);
+  background: var(--surface-soft);
 }
 .assign-clan-name {
   font-size: 28rpx;
   font-weight: 600;
-  color: #1F2430;
+  color: var(--text-main);
 }
 .assign-clan-league {
   font-size: 22rpx;
-  color: #5B5FEF;
-  background: #EEF0FF;
+  color: var(--primary);
+  background: var(--surface-soft);
   padding: 4rpx 12rpx;
   border-radius: 6rpx;
 }
 
-.loading-hint, .empty-hint { text-align: center; padding: 32rpx 0; color: #6B7280; font-size: 28rpx; }
+.loading-hint, .empty-hint { text-align: center; padding: 32rpx 0; color: var(--text-sub); font-size: 28rpx; }
 .disclaimer {
   text-align: center;
   font-size: 20rpx;

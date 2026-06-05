@@ -1,6 +1,6 @@
 .page {
   min-height: 100vh;
-  background: linear-gradient(180deg, #F8FAFF 0%, #F5F6FA 42%, #F4F5F9 100%);
+  background: linear-gradient(180deg, var(--surface-soft) 0%, #F5F6FA 42%, #F4F5F9 100%);
   padding: 24rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -14,7 +14,7 @@
   margin: 0 0 24rpx;
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
   box-shadow: 0 18rpx 44rpx rgba(99, 102, 241, 0.30);
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .profile-glow {
@@ -86,7 +86,7 @@
 
 .avatar-placeholder {
   background: rgba(255, 255, 255, 0.20);
-  color: #FFFFFF;
+  color: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,7 +108,7 @@
   height: 56rpx;
   line-height: 56rpx;
   padding: 0;
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 38rpx;
   font-weight: 900;
   box-sizing: border-box;
@@ -168,7 +168,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 26rpx;
   font-weight: 900;
   flex-shrink: 0;
@@ -176,12 +176,12 @@
 
 /* 通用卡片 */
 .section-card {
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 30rpx;
   padding: 28rpx;
   margin-bottom: 22rpx;
-  box-shadow: 0 14rpx 36rpx rgba(30, 41, 59, 0.065);
-  border: 1rpx solid rgba(226, 232, 240, 0.72);
+  box-shadow: 0 14rpx 36rpx var(--shadow, rgba(30, 41, 59, 0.065));
+  border: 1rpx solid var(--border-color);
 }
 
 .section-header {
@@ -200,7 +200,7 @@
 
 .section-desc {
   font-size: 22rpx;
-  color: #9CA3AF;
+  color: var(--text-muted);
   font-weight: 700;
 }
 
@@ -214,10 +214,10 @@
 .bind-card {
   border-radius: 24rpx;
   padding: 24rpx;
-  background: #F7F8FC;
+  background: var(--surface-soft);
   display: flex;
   align-items: center;
-  border: 1rpx solid rgba(226, 232, 240, 0.72);
+  border: 1rpx solid var(--border-color);
 }
 
 .bind-card:active {
@@ -237,8 +237,8 @@
 }
 
 .bind-icon.player {
-  background: #EEF2FF;
-  color: #5B5FEF;
+  background: var(--surface-soft);
+  color: var(--primary);
 }
 
 .bind-icon.clan {
@@ -262,7 +262,7 @@
 .bind-label {
   display: block;
   margin-top: 7rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   font-size: 22rpx;
   font-weight: 800;
 }
@@ -271,17 +271,17 @@
 .default-player-card {
   border-radius: 24rpx;
   padding: 24rpx;
-  background: linear-gradient(180deg, #F8FAFF 0%, #F4F6FF 100%);
+  background: linear-gradient(180deg, var(--surface-soft) 0%, #F4F6FF 100%);
   display: flex;
   align-items: center;
-  border: 1rpx solid rgba(226, 232, 240, 0.72);
+  border: 1rpx solid var(--border-color);
 }
 
 .player-avatar {
   width: 72rpx;
   height: 72rpx;
   border-radius: 22rpx;
-  background: #EEF2FF;
+  background: var(--surface-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -300,7 +300,7 @@
 }
 
 .player-avatar-text {
-  color: #5B5FEF;
+  color: var(--primary);
   font-size: 30rpx;
   font-weight: 900;
 }
@@ -323,7 +323,7 @@
 .player-tag {
   display: block;
   margin-top: 6rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   font-size: 23rpx;
   font-weight: 700;
 }
@@ -332,8 +332,8 @@
   height: 52rpx;
   padding: 0 18rpx;
   border-radius: 16rpx;
-  background: #EEF2FF;
-  color: #5B5FEF;
+  background: var(--surface-soft);
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -396,7 +396,7 @@
   display: block;
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #9CA3AF;
+  color: var(--text-muted);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -428,7 +428,7 @@
   display: block;
   margin-top: 5rpx;
   font-size: 22rpx;
-  color: #9CA3AF;
+  color: var(--text-muted);
   font-weight: 700;
 }
 
@@ -473,13 +473,13 @@
 }
 
 .menu-icon.clean {
-  background: #F8FAFC;
-  color: #64748B;
+  background: var(--surface-soft);
+  color: var(--text-sub);
 }
 
 .menu-icon.sync {
-  background: #EEF2FF;
-  color: #5B5FEF;
+  background: var(--surface-soft);
+  color: var(--primary);
 }
 
 .menu-icon.admin {
@@ -504,7 +504,7 @@
   margin-top: 6rpx;
   font-size: 22rpx;
   font-weight: 700;
-  color: #9CA3AF;
+  color: var(--text-muted);
 }
 
 .menu-arrow {
@@ -515,13 +515,13 @@
 
 /* 关于 */
 .about-card {
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 30rpx;
   padding: 32rpx 28rpx;
   margin-bottom: 20rpx;
   text-align: center;
   box-shadow: 0 14rpx 36rpx rgba(30, 41, 59, 0.055);
-  border: 1rpx solid rgba(226, 232, 240, 0.72);
+  border: 1rpx solid var(--border-color);
 }
 
 .about-logo {
@@ -530,7 +530,7 @@
   border-radius: 26rpx;
   margin: 0 auto 18rpx;
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -550,7 +550,7 @@
   display: block;
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #9CA3AF;
+  color: var(--text-muted);
   font-weight: 700;
 }
 
@@ -558,7 +558,7 @@
   display: block;
   margin-top: 20rpx;
   font-size: 22rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   line-height: 1.7;
   text-align: left;
 }

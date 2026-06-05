@@ -37,7 +37,7 @@
 .gp-hero-title {
   font-size: 36rpx;
   font-weight: 900;
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .gp-hero-subtitle {
@@ -50,8 +50,8 @@
 .gp-countdown-card {
   margin: 0 32rpx 24rpx;
   padding: 32rpx;
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
+  background: var(--surface);
+  border: 1rpx solid var(--border-color);
   border-radius: 24rpx;
   display: flex;
   flex-direction: column;
@@ -61,7 +61,7 @@
 
 .gp-countdown-label {
   font-size: 24rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   margin-bottom: 12rpx;
 }
 
@@ -89,20 +89,20 @@
 
 .gp-time-label {
   font-size: 22rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   margin-bottom: 8rpx;
 }
 
 .gp-time-value {
   font-size: 26rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
 }
 
 .gp-time-divider {
   width: 1rpx;
   height: 60rpx;
-  background: #E8EAF2;
+  background: var(--border-color);
 }
 
 /* 提示卡片 */
@@ -141,13 +141,13 @@
 .empty-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
   margin-bottom: 12rpx;
 }
 
 .empty-desc {
   font-size: 26rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   text-align: center;
 }
 
@@ -163,8 +163,8 @@
 .loading-spinner {
   width: 48rpx;
   height: 48rpx;
-  border: 4rpx solid #E8EAF2;
-  border-top-color: #5B5FEF;
+  border: 4rpx solid var(--border-color);
+  border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -175,6 +175,6 @@
 
 .loading-text {
   font-size: 26rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   margin-top: 20rpx;
 }

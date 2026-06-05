@@ -1,40 +1,40 @@
-.page { min-height: 100vh; background: #F7F8FC; padding: 24rpx; box-sizing: border-box; }
+.page { min-height: 100vh; background: var(--surface-soft); padding: 24rpx; box-sizing: border-box; }
 
 .search-card {
-  background: #FFFFFF; border-radius: 28rpx; padding: 32rpx; margin-bottom: 24rpx;
+  background: var(--surface); border-radius: 28rpx; padding: 32rpx; margin-bottom: 24rpx;
   box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
 }
-.search-title { display: block; font-size: 36rpx; font-weight: 900; color: #1F2937; margin-bottom: 8rpx; }
-.search-desc { display: block; font-size: 24rpx; color: #8A94A6; margin-bottom: 24rpx; }
+.search-title { display: block; font-size: 36rpx; font-weight: 900; color: var(--text-main); margin-bottom: 8rpx; }
+.search-desc { display: block; font-size: 24rpx; color: var(--text-sub); margin-bottom: 24rpx; }
 .search-row { display: flex; gap: 12rpx; }
-.search-input { flex: 1; height: 80rpx; background: #F8FAFF; border-radius: 16rpx; padding: 0 24rpx; font-size: 28rpx; color: #1F2937; }
-.btn-search { height: 80rpx; line-height: 80rpx; padding: 0 32rpx; background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: #FFFFFF; border-radius: 16rpx; font-size: 28rpx; font-weight: 700; border: none; }
+.search-input { flex: 1; height: 80rpx; background: var(--surface-soft); border-radius: 16rpx; padding: 0 24rpx; font-size: 28rpx; color: var(--text-main); }
+.btn-search { height: 80rpx; line-height: 80rpx; padding: 0 32rpx; background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: var(--surface); border-radius: 16rpx; font-size: 28rpx; font-weight: 700; border: none; }
 .btn-search::after { border: none; }
 
 .error-hint { text-align: center; padding: 32rpx; color: #EF4444; font-size: 26rpx; }
 
 .result-card {
-  background: #FFFFFF; border-radius: 28rpx; padding: 32rpx;
+  background: var(--surface); border-radius: 28rpx; padding: 32rpx;
   box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
 }
 .result-header { display: flex; align-items: center; gap: 16rpx; margin-bottom: 16rpx; }
 .result-badge { width: 64rpx; height: 64rpx; }
-.result-badge-placeholder { width: 64rpx; height: 64rpx; background: #F3F4F6; border-radius: 12rpx; }
+.result-badge-placeholder { width: 64rpx; height: 64rpx; background: var(--surface-soft); border-radius: 12rpx; }
 .result-info { flex: 1; }
-.result-name { display: block; font-size: 32rpx; font-weight: 800; color: #1F2937; }
+.result-name { display: block; font-size: 32rpx; font-weight: 800; color: var(--text-main); }
 .result-tag { display: block; font-size: 24rpx; color: #6366F1; font-weight: 600; margin-top: 4rpx; }
-.result-desc { display: block; font-size: 26rpx; color: #6B7280; margin-bottom: 16rpx; }
+.result-desc { display: block; font-size: 26rpx; color: var(--text-sub); margin-bottom: 16rpx; }
 
 .result-stats { display: flex; gap: 20rpx; margin-bottom: 16rpx; }
-.result-stat { font-size: 24rpx; color: #8A94A6; background: #F3F4F6; padding: 6rpx 14rpx; border-radius: 8rpx; }
+.result-stat { font-size: 24rpx; color: var(--text-sub); background: var(--surface-soft); padding: 6rpx 14rpx; border-radius: 8rpx; }
 .result-direct { background: #DCFCE7; color: #16A34A; }
 
 .result-main-clan { display: flex; align-items: center; gap: 8rpx; margin-bottom: 24rpx; }
-.result-main-label { font-size: 24rpx; color: #8A94A6; }
-.result-main-name { font-size: 26rpx; color: #1F2937; font-weight: 600; }
+.result-main-label { font-size: 24rpx; color: var(--text-sub); }
+.result-main-name { font-size: 26rpx; color: var(--text-main); font-weight: 600; }
 
-.btn-join { width: 100%; height: 88rpx; line-height: 88rpx; background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: #FFFFFF; border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
+.btn-join { width: 100%; height: 88rpx; line-height: 88rpx; background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: var(--surface); border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
 .btn-join::after { border: none; }
 .btn-direct { background: linear-gradient(135deg, #16A34A 0%, #22C55E 100%); }
-.btn-pending { width: 100%; height: 88rpx; line-height: 88rpx; background: #F3F4F6; color: #8A94A6; border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
+.btn-pending { width: 100%; height: 88rpx; line-height: 88rpx; background: var(--surface-soft); color: var(--text-sub); border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
 .btn-pending::after { border: none; }

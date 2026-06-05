@@ -1,3 +1,4 @@
+<page-meta page-style="{{themeStyle}}"></page-meta>
 <!-- pages/search/index/index.wxml -->
 <view class="page">
 

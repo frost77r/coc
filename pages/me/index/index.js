@@ -236,6 +236,7 @@ Page({
     wx.navigateTo({ url });
   },
   goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
+  goTheme() { wx.navigateTo({ url: '/pages/theme/index/index' }); },
 
   onShareAppMessage() {
     return { title: 'COC万能助手', path: '/pages/index/index' };

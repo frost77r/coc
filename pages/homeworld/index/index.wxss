@@ -18,7 +18,7 @@
 .loading-spinner {
   width: 48rpx;
   height: 48rpx;
-  border: 4rpx solid #E5E7EB;
+  border: 4rpx solid var(--border-color);
   border-top-color: #6366F1;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -28,7 +28,7 @@
 
 .loading-text {
   margin-top: 16rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   font-size: 26rpx;
 }
 
@@ -42,7 +42,7 @@
 
 .error-text {
   font-size: 28rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   text-align: center;
   margin-bottom: 16rpx;
 }
@@ -51,7 +51,7 @@
   height: 88rpx;
   line-height: 88rpx;
   background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   border-radius: 20rpx;
   font-size: 30rpx;
   font-weight: 700;
@@ -67,7 +67,7 @@
   padding: 28rpx;
   border-radius: 28rpx;
   background: linear-gradient(135deg, #303A75 0%, #4E5BEA 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   box-shadow: 0 18rpx 40rpx rgba(48, 58, 117, 0.22);
 }
 
@@ -109,7 +109,7 @@
   font-size: 32rpx;
   line-height: 1;
   font-weight: 950;
-  color: #FFFFFF;
+  color: var(--surface);
   text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
   margin-top: -9rpx;
 }
@@ -124,7 +124,7 @@
   font-size: 36rpx;
   line-height: 42rpx;
   font-weight: 950;
-  color: #FFFFFF;
+  color: var(--surface);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -239,7 +239,7 @@
   font-size: 32rpx;
   line-height: 1;
   font-weight: 950;
-  color: #FFFFFF;
+  color: var(--surface);
   white-space: nowrap;
 }
 
@@ -276,16 +276,16 @@
   padding: 14rpx 24rpx;
   margin-right: 14rpx;
   border-radius: 999rpx;
-  background: #FFFFFF;
-  color: #64748B;
+  background: var(--surface);
+  color: var(--text-sub);
   font-size: 24rpx;
   font-weight: 800;
   box-shadow: 0 8rpx 20rpx rgba(31, 41, 55, 0.05);
 }
 
 .category-pill.active {
-  background: #5B5FEF;
-  color: #FFFFFF;
+  background: var(--primary);
+  color: var(--surface);
 }
 
 /* 分组卡片 */
@@ -293,7 +293,7 @@
   margin-bottom: 22rpx;
   padding: 28rpx;
   border-radius: 30rpx;
-  background: #FFFFFF;
+  background: var(--surface);
   box-shadow: 0 14rpx 36rpx rgba(31, 41, 55, 0.07);
 }
 
@@ -321,12 +321,12 @@
 .section-desc {
   display: block;
   margin-top: 8rpx;
-  color: #94A3B8;
+  color: var(--text-muted);
   font-size: 23rpx;
 }
 
 .section-progress {
-  color: #5B5FEF;
+  color: var(--primary);
   font-size: 24rpx;
   font-weight: 900;
 }
@@ -337,18 +337,18 @@
   gap: 4rpx;
   padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: rgba(91, 95, 239, 0.08);
+  background: var(--primary-soft);
 }
 
 .collapse-btn-text {
   font-size: 22rpx;
   font-weight: 700;
-  color: #5B5FEF;
+  color: var(--primary);
 }
 
 .collapse-arrow {
   font-size: 20rpx;
-  color: #5B5FEF;
+  color: var(--primary);
   line-height: 1;
 }
 
@@ -371,7 +371,7 @@
   width: 86rpx;
   height: 86rpx;
   border-radius: 22rpx;
-  background: #F3F6FC;
+  background: var(--surface-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -383,7 +383,7 @@
 .unit-fallback {
   font-size: 24rpx;
   font-weight: 900;
-  color: #5B5FEF;
+  color: var(--primary);
 }
 
 .unit-level {
@@ -395,7 +395,7 @@
   padding: 0 6rpx;
   border-radius: 0 10rpx 0 0;
   background: linear-gradient(135deg, #000000 0%, #0e0a1d 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 20rpx;
   font-weight: 900;
   display: flex;
@@ -410,7 +410,7 @@
 .unit-name {
   margin-top: 8rpx;
   max-width: 92rpx;
-  color: #64748B;
+  color: var(--text-sub);
   font-size: 19rpx;
   font-weight: 700;
   text-align: center;
@@ -425,7 +425,7 @@
   font-weight: 700;
 }
 
-.unit-state.missing { color: #94A3B8; }
+.unit-state.missing { color: var(--text-muted); }
 
 /* ===== unit-card 缺失状态 ===== */
 .unit-card.missing {
@@ -433,7 +433,7 @@
 }
 
 .unit-card.missing .unit-icon-wrap {
-  background: #EEF2F7;
+  background: var(--surface-soft);
 }
 
 .unit-card.missing .unit-icon,
@@ -456,8 +456,8 @@
 .hero-equipment-card {
   padding: 20rpx;
   border-radius: 26rpx;
-  background: linear-gradient(145deg, #F8FAFF 0%, #F2F5FF 100%);
-  border: 1rpx solid rgba(91, 95, 239, 0.08);
+  background: linear-gradient(145deg, var(--surface-soft) 0%, #F2F5FF 100%);
+  border: 1rpx solid var(--primary-soft);
 }
 
 .hero-equipment-head {
@@ -470,7 +470,7 @@
   width: 92rpx;
   height: 92rpx;
   border-radius: 24rpx;
-  background: #FFFFFF;
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -495,7 +495,7 @@
 .hero-level-text {
   display: block;
   margin-top: 8rpx;
-  color: #64748B;
+  color: var(--text-sub);
   font-size: 22rpx;
   font-weight: 700;
 }
@@ -517,17 +517,17 @@
 
 .hero-status.missing {
   background: rgba(148, 163, 184, 0.14);
-  color: #94A3B8;
+  color: var(--text-muted);
 }
 
 /* ===== hero-equipment-card 缺失状态 ===== */
 .hero-equipment-card.missing {
   opacity: 0.48;
-  background: #F8F9FB;
+  background: var(--surface-soft);
 }
 
 .hero-equipment-card.missing .hero-icon-wrap {
-  background: #EEF2F7;
+  background: var(--surface-soft);
 }
 
 .hero-equipment-card.missing .hero-icon,
@@ -560,7 +560,7 @@
   width: 76rpx;
   height: 76rpx;
   border-radius: 20rpx;
-  background: #FFFFFF;
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -568,7 +568,7 @@
 }
 
 .equipment-mini-card.equipped .equipment-icon-wrap {
-  box-shadow: 0 0 0 3rpx rgba(91, 95, 239, 0.22);
+  box-shadow: 0 0 0 3rpx var(--primary-soft);
 }
 
 .equipment-icon { width: 70rpx; height: 70rpx; }
@@ -576,7 +576,7 @@
 .equipment-fallback {
   font-size: 20rpx;
   font-weight: 900;
-  color: #5B5FEF;
+  color: var(--primary);
 }
 
 .equipment-level {
@@ -588,7 +588,7 @@
   padding: 0 6rpx;
   border-radius: 0 10rpx 0 0;
   background: linear-gradient(135deg, #000000 0%, #000000 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 18rpx;
   font-weight: 900;
   display: flex;
@@ -608,8 +608,8 @@
   height: 28rpx;
   padding: 0 6rpx;
   border-radius: 0 0 0 10rpx;
-  background: #5B5FEF;
-  color: #FFFFFF;
+  background: var(--primary);
+  color: var(--surface);
   font-size: 17rpx;
   font-weight: 900;
   display: flex;
@@ -620,7 +620,7 @@
 .equipment-name {
   margin-top: 8rpx;
   max-width: 100%;
-  color: #64748B;
+  color: var(--text-sub);
   font-size: 18rpx;
   font-weight: 700;
   text-align: center;
@@ -632,7 +632,7 @@
 .hero-equipment-meta {
   display: block;
   margin-top: 4rpx;
-  color: #94A3B8;
+  color: var(--text-muted);
   font-size: 20rpx;
   font-weight: 700;
 }
@@ -643,7 +643,7 @@
   font-weight: 700;
 }
 
-.equipment-state.missing { color: #94A3B8; }
+.equipment-state.missing { color: var(--text-muted); }
 
 /* ===== equipment-mini-card 缺失状态 ===== */
 .equipment-mini-card.missing {
@@ -651,7 +651,7 @@
 }
 
 .equipment-mini-card.missing .equipment-icon-wrap {
-  background: #EEF2F7;
+  background: var(--surface-soft);
   box-shadow: none;
 }
 
@@ -662,13 +662,13 @@
 
 .equipment-level.missing {
   background: #CBD5E1;
-  color: #FFFFFF;
+  color: var(--surface);
   box-shadow: none;
 }
 
 .equipment-empty {
   display: block;
   margin-top: 16rpx;
-  color: #94A3B8;
+  color: var(--text-muted);
   font-size: 22rpx;
 }

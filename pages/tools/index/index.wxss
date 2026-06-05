@@ -2,7 +2,7 @@
 
 .page {
   min-height: 100vh;
-  background: #F5F6FA;
+  background: var(--surface-soft);
   padding-bottom: 40rpx;
 }
 
@@ -10,7 +10,7 @@
 .tools-hero {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   padding: 48rpx 32rpx 36rpx;
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .tools-title {
@@ -40,13 +40,13 @@
   display: block;
   font-size: 30rpx;
   font-weight: 700;
-  color: #1F2937;
+  color: var(--text-main);
 }
 
 .section-desc {
   display: block;
   font-size: 24rpx;
-  color: #9CA3AF;
+  color: var(--text-muted);
   margin-top: 4rpx;
 }
 
@@ -59,7 +59,7 @@
 
 .tool-card {
   width: calc(50% - 8rpx);
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 20rpx;
   padding: 24rpx;
   display: flex;
@@ -84,7 +84,7 @@
   justify-content: center;
   font-size: 28rpx;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--surface);
   flex-shrink: 0;
 }
 
@@ -98,7 +98,7 @@
   display: block;
   font-size: 28rpx;
   font-weight: 600;
-  color: #1F2937;
+  color: var(--text-main);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -107,7 +107,7 @@
 .tool-desc {
   display: block;
   font-size: 22rpx;
-  color: #9CA3AF;
+  color: var(--text-muted);
   margin-top: 4rpx;
   overflow: hidden;
   text-overflow: ellipsis;

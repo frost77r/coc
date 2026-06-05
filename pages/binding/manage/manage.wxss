@@ -8,11 +8,11 @@
 /* Tab 栏 */
 .manage-tabs-wrap {
   padding: 16rpx 32rpx;
-  background: #FFFFFF;
+  background: var(--surface);
 }
 .bind-tabs {
   display: flex;
-  background: #F3F4F6;
+  background: var(--surface-soft);
   border-radius: 16rpx;
   padding: 8rpx;
 }
@@ -23,12 +23,12 @@
   border-radius: 12rpx;
   font-size: 28rpx;
   font-weight: 600;
-  color: #6B7280;
+  color: var(--text-sub);
   transition: all 0.3s ease;
 }
 .bind-tab.active {
-  background: #FFFFFF;
-  color: #5B5FEF;
+  background: var(--surface);
+  color: var(--primary);
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
 }
 
@@ -45,7 +45,7 @@
   width: 64rpx;
   height: 64rpx;
   border: 6rpx solid #E8E8E8;
-  border-top-color: #5B5FEF;
+  border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin-bottom: 24rpx;
@@ -78,7 +78,7 @@
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
-  background: #E8E8E8;
+  background: var(--surface-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -141,8 +141,8 @@
 }
 
 .tag.default {
-  background: #EDE9FE;
-  color: #7C3AED;
+  background: var(--surface-soft);
+  color: var(--primary-2);
 }
 
 /* 信息区 */
@@ -157,7 +157,7 @@
   width: 96rpx;
   height: 96rpx;
   border-radius: 50%;
-  background: #5B5FEF;
+  background: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -170,7 +170,7 @@
 }
 
 .card-avatar.clan {
-  background: #F3F4F6; /* Transparent/grey bg for clan badge */
+  background: var(--surface-soft); /* Transparent/grey bg for clan badge */
 }
 .clan-icon, .league-icon {
   width: 100%;
@@ -180,7 +180,7 @@
 .avatar-text {
   font-size: 36rpx;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .card-main {
@@ -195,7 +195,7 @@
   display: block;
   font-size: 34rpx;
   font-weight: 800;
-  color: #1F2430;
+  color: var(--text-main);
   margin-bottom: 8rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -205,8 +205,8 @@
 .card-tag {
   display: inline-block;
   font-size: 26rpx;
-  color: #64748B;
-  background: #F1F5F9;
+  color: var(--text-sub);
+  background: var(--surface-soft);
   padding: 4rpx 12rpx;
   border-radius: 8rpx;
   margin-bottom: 16rpx;
@@ -220,7 +220,7 @@
 
 .meta-item {
   font-size: 24rpx;
-  color: #6B7280;
+  color: var(--text-sub);
 }
 
 /* 操作栏 */
@@ -228,7 +228,7 @@
   display: flex;
   gap: 16rpx;
   padding-top: 24rpx;
-  border-top: 1rpx solid #F0F1F5;
+  border-top: 1rpx solid var(--border-color);
 }
 
 .action-btn {
@@ -238,12 +238,12 @@
   align-items: center;
   justify-content: center;
   border-radius: 12rpx;
-  background: #F8FAFC;
+  background: var(--surface-soft);
   transition: all 0.2s;
 }
 
 .action-btn:active {
-  background: #F1F5F9;
+  background: var(--surface-soft);
 }
 
 .action-btn.disabled {
@@ -275,12 +275,12 @@
   bottom: 64rpx;
   width: 112rpx;
   height: 112rpx;
-  background: linear-gradient(135deg, #5B5FEF 0%, #4338CA 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #4338CA 100%);
   border-radius: 56rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12rpx 32rpx rgba(91, 95, 239, 0.4);
+  box-shadow: 0 12rpx 32rpx var(--primary-soft);
   z-index: 100;
   transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
@@ -291,7 +291,7 @@
 
 .fab-icon {
   font-size: 64rpx;
-  color: #FFFFFF;
+  color: var(--surface);
   font-weight: 300;
   line-height: 1;
   margin-top: -8rpx;

@@ -1,3 +1,4 @@
+<page-meta page-style="{{themeStyle}}"></page-meta>
 <!-- pages/ranking/index/index.wxml -->
 <view class="page">
 

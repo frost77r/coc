@@ -9,8 +9,8 @@
 /* Tab 栏 */
 .tab-bar {
   display: flex;
-  background: #FFFFFF;
-  border-bottom: 1rpx solid #E8EAF2;
+  background: var(--surface);
+  border-bottom: 1rpx solid var(--border-color);
   padding: 0 16rpx;
 }
 
@@ -25,12 +25,12 @@
 
 .tab-label {
   font-size: 26rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   font-weight: 500;
 }
 
 .tab-item.active .tab-label {
-  color: #5B5FEF;
+  color: var(--primary);
   font-weight: 700;
 }
 
@@ -41,7 +41,7 @@
   transform: translateX(-50%);
   width: 48rpx;
   height: 6rpx;
-  background: #5B5FEF;
+  background: var(--primary);
   border-radius: 3rpx;
 }
 
@@ -54,8 +54,8 @@
 }
 
 .label-card {
-  background: #FFFFFF;
-  border: 1rpx solid #E8EAF2;
+  background: var(--surface);
+  border: 1rpx solid var(--border-color);
   border-radius: 20rpx;
   padding: 24rpx 16rpx;
   display: flex;
@@ -65,7 +65,7 @@
 }
 
 .label-card:active {
-  background: #FAFBFF;
+  background: var(--surface-soft);
 }
 
 .label-icon-wrap {
@@ -74,7 +74,7 @@
   border-radius: 20rpx;
   overflow: hidden;
   margin-bottom: 12rpx;
-  background: #F0F2F7;
+  background: var(--surface-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -91,8 +91,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #5B5FEF 0, #7C5CFF 100%);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--primary) 0, #7C5CFF 100%);
+  color: var(--surface);
   font-size: 36rpx;
   font-weight: 900;
 }
@@ -100,7 +100,7 @@
 .label-name {
   font-size: 24rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -110,7 +110,7 @@
 
 .label-id {
   font-size: 20rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   margin-top: 4rpx;
 }
 
@@ -126,13 +126,13 @@
 .empty-title {
   font-size: 32rpx;
   font-weight: 700;
-  color: #1F2430;
+  color: var(--text-main);
   margin-bottom: 12rpx;
 }
 
 .empty-desc {
   font-size: 26rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   text-align: center;
 }
 
@@ -148,8 +148,8 @@
 .loading-spinner {
   width: 48rpx;
   height: 48rpx;
-  border: 4rpx solid #E8EAF2;
-  border-top-color: #5B5FEF;
+  border: 4rpx solid var(--border-color);
+  border-top-color: var(--primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -160,6 +160,6 @@
 
 .loading-text {
   font-size: 26rpx;
-  color: #8A94A6;
+  color: var(--text-sub);
   margin-top: 20rpx;
 }
