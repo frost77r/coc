@@ -151,5 +151,15 @@ Page({
       player1: null, player2: null,
       compared: false, error: ''
     });
+  },
+
+  copyTag(e) {
+    const tag = e.currentTarget.dataset.tag;
+    if (tag) {
+      wx.setClipboardData({
+        data: tag,
+        success: () => wx.showToast({ title: '已复制标签', icon: 'success' })
+      });
+    }
   }
 });

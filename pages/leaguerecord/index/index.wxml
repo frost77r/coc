@@ -26,7 +26,7 @@
             <text class="ranked-hero-name">{{playerProcessed.name}}</text>
           </view>
           <view class="ranked-hero-subheader">
-            <text class="ranked-hero-tag">{{playerProcessed.tag}}</text>
+            <text class="ranked-hero-tag" catchlongpress="copyTag" data-tag="{{playerProcessed.tag}}">{{playerProcessed.tag}}</text>
             <view class="btn-season-history" data-key="{{activeTab === 'history' ? 'battlelog' : 'history'}}" bindtap="switchTab">
               <text user-select="true">{{activeTab === 'history' ? '返回排位战' : '赛季历史 ❯'}}</text>
             </view>

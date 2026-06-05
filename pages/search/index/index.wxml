@@ -92,7 +92,7 @@
         </view>
         <view class="clan-info">
           <text class="clan-name">{{item.name}}</text>
-          <text class="clan-tag">{{item.tag}}</text>
+          <text class="clan-tag" catchlongpress="copyTag" data-tag="{{item.tag}}">{{item.tag}}</text>
           <view class="clan-tags">
             <text class="clan-tag-chip level">Lv{{item.clanLevel}}</text>
             <text class="clan-tag-chip members">{{item.members}}人</text>

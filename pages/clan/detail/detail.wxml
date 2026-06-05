@@ -21,7 +21,7 @@
         <image class="clan-hero-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
         <view class="clan-hero-info">
           <text class="clan-hero-name">{{clan.name}}</text>
-          <text class="clan-hero-tag" bindlongpress="copyTag" data-tag="{{clan.tag}}" style="display: inline-block;">{{clan.tag}}</text>
+          <text class="clan-hero-tag" catchlongpress="copyTag" data-tag="{{clan.tag}}" style="display: inline-block;">{{clan.tag}}</text>
         </view>
       </view>
       <view class="clan-hero-stats">

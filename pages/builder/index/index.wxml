@@ -26,7 +26,7 @@
           </view>
           <view class="hw-profile-texts">
             <text class="hw-profile-name">{{player.name}}</text>
-            <text class="hw-profile-tag" style="display: inline-block; padding: 4rpx 16rpx; background: rgba(255,255,255,0.15); border-radius: 8rpx; margin-top: 8rpx; width: max-content;" bindlongpress="copyTag" data-tag="{{player.tag}}">{{player.tag}}</text>
+            <text class="hw-profile-tag" style="display: inline-block; padding: 4rpx 16rpx; background: rgba(255,255,255,0.15); border-radius: 8rpx; margin-top: 8rpx; width: max-content;" catchlongpress="copyTag" data-tag="{{player.tag}}">{{player.tag}}</text>
           </view>
         </view>
       </view>

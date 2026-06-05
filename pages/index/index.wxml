@@ -93,6 +93,7 @@
             <text class="profile-clan-name">{{playerProcessed.clan.name}}</text>
             <text class="profile-clan-level-inline">Lv{{playerProcessed.clan.clanLevel}}</text>
           </view>
+          <text class="profile-clan-tag" catchlongpress="copyTag" data-tag="{{playerProcessed.clan.tag}}" style="margin-top: 6rpx;">{{playerProcessed.clan.tag}}</text>
           <text class="profile-war-stars-line">赢得的胜利之星：{{playerProcessed.warStarsText}}</text>
         </view>
         <view class="profile-war-pref-card {{playerProcessed.warPreferenceClass}}">

@@ -56,7 +56,7 @@
     </view>
     <view class="info-row">
       <text class="info-label">玩家标签</text>
-      <text class="info-value">{{playerInfo.tag}}</text>
+      <text class="info-value" catchlongpress="copyTag" data-tag="{{playerInfo.tag}}">{{playerInfo.tag}}</text>
     </view>
     <view class="info-row">
       <text class="info-label" user-select="true">大本等级</text>
@@ -72,7 +72,7 @@
     </view>
     <view class="info-row" wx:if="{{playerInfo.clan}}">
       <text class="info-label">所在部落</text>
-      <text class="info-value">{{playerInfo.clan.name}} ({{playerInfo.clan.tag}})</text>
+      <text class="info-value"><text>{{playerInfo.clan.name}}</text> (<text catchlongpress="copyTag" data-tag="{{playerInfo.clan.tag}}">{{playerInfo.clan.tag}}</text>)</text>
     </view>
     <view class="info-row" wx:if="{{playerInfo.heroTotalLevel !== undefined}}">
       <text class="info-label">英雄总级</text>

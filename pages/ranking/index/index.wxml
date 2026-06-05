@@ -85,7 +85,7 @@
         <view class="ranking-info">
           <text class="ranking-name">{{item.name}}</text>
           <view class="ranking-meta">
-            <text class="ranking-tag">{{item.tag}}</text>
+            <text class="ranking-tag" catchlongpress="copyTag" data-tag="{{item.tag}}">{{item.tag}}</text>
             <text class="ranking-level" wx:if="{{item.clanLevel}}">Lv{{item.clanLevel}}</text>
             <text class="ranking-members" wx:if="{{item.members}}">{{item.members}}人</text>
             <text class="ranking-exp" wx:if="{{item.expLevel}}">EXP {{item.expLevel}}</text>

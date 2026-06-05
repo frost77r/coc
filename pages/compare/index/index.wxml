@@ -32,13 +32,13 @@
     <view class="player-headers">
       <view class="player-header">
         <text class="player-name">{{player1.name}}</text>
-        <text class="player-tag">{{player1.tag}}</text>
+        <text class="player-tag" catchlongpress="copyTag" data-tag="{{player1.tag}}">{{player1.tag}}</text>
         <text class="player-clan" user-select="true">{{player1.clanName}}</text>
       </view>
       <view class="vs-badge">VS</view>
       <view class="player-header">
         <text class="player-name">{{player2.name}}</text>
-        <text class="player-tag">{{player2.tag}}</text>
+        <text class="player-tag" catchlongpress="copyTag" data-tag="{{player2.tag}}">{{player2.tag}}</text>
         <text class="player-clan">{{player2.clanName}}</text>
       </view>
     </view>

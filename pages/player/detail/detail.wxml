@@ -59,7 +59,7 @@
             <text class="profile-name">{{playerProcessed.name}}</text>
             <text class="profile-verified" wx:if="{{playerProcessed.verified}}">已验证</text>
           </view>
-          <text class="profile-tag" style="display: inline-block; margin-top: 8rpx;" bindlongpress="copyTag" data-tag="{{playerProcessed.tag}}">{{playerProcessed.tag}}</text>
+          <text class="profile-tag" style="display: inline-block; margin-top: 8rpx;" catchlongpress="copyTag" data-tag="{{playerProcessed.tag}}">{{playerProcessed.tag}}</text>
           <view class="profile-meta-row" style="margin-top: 8rpx;">
             <text class="profile-role" wx:if="{{playerProcessed.roleText}}">{{playerProcessed.roleText}}</text>
             <text class="profile-th-simple" wx:if="{{playerProcessed.townHallLevel}}">TH{{playerProcessed.townHallLevel}}</text>

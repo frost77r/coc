@@ -24,7 +24,7 @@
           </view>
           <view class="hw-profile-texts">
             <text class="hw-profile-name">{{topProfile.name}}</text>
-            <text class="hw-profile-tag">{{topProfile.tag}}</text>
+            <text class="hw-profile-tag" catchlongpress="copyTag" data-tag="{{topProfile.tag}}">{{topProfile.tag}}</text>
           </view>
         </view>
       </view>
