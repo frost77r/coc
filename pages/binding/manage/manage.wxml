@@ -38,8 +38,9 @@
 
         <!-- 信息区 -->
         <view class="card-info">
-          <view class="card-avatar">
-            <text class="avatar-text">{{item.playerName ? item.playerName[0] : '?'}}</text>
+          <view class="card-avatar {{item.leagueIconUrl ? 'has-icon' : ''}}">
+            <image wx:if="{{item.leagueIconUrl}}" class="league-icon" src="{{item.leagueIconUrl}}" mode="aspectFit" />
+            <text wx:else class="avatar-text">{{item.playerName ? item.playerName[0] : '?'}}</text>
           </view>
           <view class="card-main">
             <text class="card-name">{{item.playerName || '未知'}}</text>

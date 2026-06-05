@@ -114,7 +114,7 @@
 
 
     <!-- 4. 成员列表 -->
-    <view class="card member-card" wx:if="{{members.length > 0}}">
+    <view class="card member-card" wx:if="{{members.length > 0}}" style="padding: 0rpx;">
       <view class="card-header clean" bindtap="toggleMembersCollapse">
         <text class="card-title">成员列表（{{members.length}}）</text>
         <text class="collapse-arrow {{collapseMembers ? 'collapsed' : ''}}">▼</text>
@@ -151,6 +151,140 @@
             <view class="donate-line muted">
               <text class="donate-num">{{item.donationsReceivedText}}</text>
               <text class="donate-label">收</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 战争日志 -->
+    <view class="card" wx:if="{{warLog.length > 0}}" style="padding: 0rpx;">
+      <view class="card-header clean" bindtap="toggleWarLogCollapse">
+        <text class="card-title">战争日志 (最近{{warLog.length}}场)</text>
+        <text class="collapse-arrow {{collapseWarLog ? 'collapsed' : ''}}">▼</text>
+      </view>
+      <view wx:if="{{!collapseWarLog}}">
+        <view class="warlog-card" wx:for="{{warLog}}" wx:key="index">
+          <view class="warlog-row">
+            <text class="warlog-result-badge {{item.resultClass}}">{{item.resultText}}</text>
+            <text class="warlog-size">{{item.teamSizeText}}</text>
+            <text class="warlog-date">{{item.endTimeShortText}}</text>
+          </view>
+          <view class="warlog-score-row">
+            <text class="warlog-score">{{item.scoreText}}</text>
+            <text class="warlog-dest">{{item.destructionText}}</text>
+          </view>
+          <view class="warlog-opponent-row">
+            <image class="warlog-opponent-badge" wx:if="{{item.opponent && item.opponent.badgeUrl}}" src="{{item.opponent.badgeUrl}}" mode="aspectFit" />
+            <text class="warlog-opponent-name">{{item.opponentName}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <!-- warlog 私密提示 -->
+    <view class="card" wx:if="{{warLogPrivate}}">
+      <text class="empty-hint">该部落战争日志未公开</text>
+    </view>
+
+    <!-- 都城突袭 -->
+    <view class="card" wx:if="{{capitalSeasons.length > 0}}" style="padding: 0rpx;">
+      <view class="card-header clean" bindtap="toggleCapitalCollapse">
+        <text class="card-title">都城突袭 (最近{{capitalSeasons.length}}个周末)</text>
+        <text class="collapse-arrow {{collapseCapital ? 'collapsed' : ''}}">▼</text>
+      </view>
+      
+      <view wx:if="{{!collapseCapital}}">
+        <!-- 都城概况信息 -->
+        <view class="clan-hero-stats" wx:if="{{clan.capitalHallLevel > 0}}" style="margin: 20rpx; background: #F8FAFC;">
+          <view class="clan-stat">
+            <text class="clan-stat-value" style="color:#1F2430;">CH{{clan.capitalHallLevel}}</text>
+            <text class="clan-stat-label" style="color:#64748B;">大本等级</text>
+          </view>
+          <view class="clan-stat-divider" style="background:#E2E8F0;"></view>
+          <view class="clan-stat">
+            <text class="clan-stat-value" style="color:#1F2430;">{{clan.capitalLeagueName}}</text>
+            <text class="clan-stat-label" style="color:#64748B;">都城联赛</text>
+          </view>
+          <view class="clan-stat-divider" style="background:#E2E8F0;"></view>
+          <view class="clan-stat">
+            <text class="clan-stat-value" style="color:#1F2430;">{{clan.capitalPoints}}</text>
+            <text class="clan-stat-label" style="color:#64748B;">都城奖杯</text>
+          </view>
+        </view>
+
+        <view class="season-list">
+          <view class="season-card" wx:for="{{capitalSeasons}}" wx:key="startTime">
+            <!-- 赛季头部 -->
+            <view class="season-header" bindtap="toggleCapitalExpand" data-index="{{index}}">
+              <view class="season-info">
+                <text class="season-date">{{item.startDate}} ~ {{item.endDate}}</text>
+                <text class="season-state state-{{item.state}}">{{item.stateText}}</text>
+              </view>
+              <view class="season-summary">
+                <text class="season-loot">{{item.totalLootText}}</text>
+                <text class="season-expand-icon">{{expandedCapitalIndex === index ? '▲' : '▼'}}</text>
+              </view>
+            </view>
+    
+            <!-- 赛季概览（始终显示） -->
+            <view class="season-overview">
+              <view class="overview-item">
+                <text class="overview-value">{{item.raidsCompleted}}</text>
+                <text class="overview-label">完成突袭</text>
+              </view>
+              <view class="overview-item">
+                <text class="overview-value">{{item.totalAttacks}}</text>
+                <text class="overview-label">总进攻</text>
+              </view>
+              <view class="overview-item">
+                <text class="overview-value">{{item.enemyDistrictsDestroyed}}</text>
+                <text class="overview-label">摧毁区域</text>
+              </view>
+              <view class="overview-item">
+                <text class="overview-value">{{item.offensiveReward}}</text>
+                <text class="overview-label">进攻奖励</text>
+              </view>
+            </view>
+    
+            <!-- 展开详情 -->
+            <view class="season-detail" wx:if="{{expandedCapitalIndex === index}}">
+              <!-- 奖励汇总 -->
+              <view class="reward-row">
+                <view class="reward-item">
+                  <text class="reward-icon">⚔️</text>
+                  <text class="reward-text">进攻奖励: {{item.offensiveReward}}</text>
+                </view>
+                <view class="reward-item">
+                  <text class="reward-icon">🛡️</text>
+                  <text class="reward-text">防守奖励: {{item.defensiveReward}}</text>
+                </view>
+              </view>
+    
+              <!-- MVP -->
+              <view class="mvp-section" wx:if="{{item.mvp}}">
+                <text class="section-title">⭐ 掠夺 MVP</text>
+                <view class="mvp-card">
+                  <text class="mvp-name">{{item.mvp.name}}</text>
+                  <text class="mvp-loot">{{item.mvpLootText}}</text>
+                </view>
+              </view>
+    
+              <!-- 成员战绩 -->
+              <view class="members-section">
+                <text class="section-title">👥 成员战绩 ({{item.members.length}}人)</text>
+                <view class="member-row header">
+                  <text class="col-name">玩家</text>
+                  <text class="col-attack">进攻</text>
+                  <text class="col-bonus">额外</text>
+                  <text class="col-loot">掠夺</text>
+                </view>
+                <view class="member-row" wx:for="{{item.membersFormatted}}" wx:for-item="m" wx:key="tag">
+                  <text class="col-name">{{m.name}}</text>
+                  <text class="col-attack">{{m.attacks}}/{{m.attackLimit}}</text>
+                  <text class="col-bonus">+{{m.bonusAttackLimit}}</text>
+                  <text class="col-loot">{{m.lootText}}</text>
+                </view>
+              </view>
             </view>
           </view>
         </view>

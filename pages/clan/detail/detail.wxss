@@ -48,10 +48,14 @@
 }
 
 .card-header.clean {
-  margin-bottom: 20rpx;
+  margin-bottom: 0rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 16rpx 24rpx;
+  background: linear-gradient(90deg, rgba(238,242,255,0.7) 0%, rgba(255,255,255,0) 100%);
+  border-left: 6rpx solid #5B5FEF;
+  border-radius: 12rpx;
 }
 
 .home-entry-card {
@@ -588,3 +592,174 @@
   font-size: 28rpx;
   color: #64748B;
 }
+
+/* ===== 战争日志（卡片式） ===== */
+
+.warlog-card {
+  background: #FAFBFF;
+  border-radius: 16rpx;
+  padding: 16rpx 18rpx;
+  margin-bottom: 10rpx;
+}
+
+.warlog-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.warlog-result-badge {
+  font-size: 22rpx;
+  font-weight: 700;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+}
+
+.warlog-result-badge.result-win {
+  color: #12B76A;
+  background: #E6F9F0;
+}
+
+.warlog-result-badge.result-lose {
+  color: #F04438;
+  background: #FEE4E2;
+}
+
+.warlog-result-badge.result-tie {
+  color: #F79009;
+  background: #FFF3D6;
+}
+
+.warlog-size {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.warlog-date {
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-left: auto;
+}
+
+.warlog-score-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 8rpx;
+}
+
+.warlog-score {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #F6B73C;
+}
+
+.warlog-dest {
+  font-size: 24rpx;
+  color: #6B7280;
+}
+
+.warlog-opponent-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.warlog-opponent-badge {
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+}
+
+.warlog-opponent-name {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.empty-hint {
+  display: block;
+  font-size: 24rpx;
+  color: #8A94A6;
+  text-align: center;
+  padding: 30rpx 0;
+}
+
+/* 赛季卡片 */
+.season-card {
+  margin: 10rpx 0 20rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  border: 1rpx solid #E8EAF2;
+  box-shadow: 0 4rpx 16rpx rgba(20,24,40,0.05);
+  overflow: hidden;
+}
+
+/* 赛季头部 */
+.season-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 28rpx;
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+}
+.season-info { flex: 1; }
+.season-date { display: block; font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.season-state { display: inline-block; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 8rpx; margin-top: 6rpx; font-weight: 600; }
+.season-state.state-ended { background: #D1FAE5; color: #059669; }
+.season-state.state-ongoing { background: #DBEAFE; color: #2563EB; }
+.season-state.state-preparing { background: #FEE2E2; color: #DC2626; }
+.season-summary { display: flex; align-items: center; gap: 12rpx; }
+.season-loot { font-size: 32rpx; font-weight: 900; color: #B45309; }
+.season-expand-icon { font-size: 20rpx; color: #9AA3B2; }
+
+/* 赛季概览 */
+.season-overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #F0F2F7;
+}
+.overview-item { display: flex; flex-direction: column; align-items: center; }
+.overview-value { font-size: 32rpx; font-weight: 900; color: #5B5FEF; }
+.overview-label { font-size: 18rpx; color: #8A94A6; margin-top: 4rpx; }
+
+/* 展开详情 */
+.season-detail { padding: 24rpx 28rpx; }
+
+/* 奖励 */
+.reward-row { display: flex; gap: 16rpx; margin-bottom: 24rpx; }
+.reward-item { flex: 1; display: flex; align-items: center; gap: 8rpx; background: #F7F8FC; border-radius: 12rpx; padding: 16rpx; }
+.reward-icon { font-size: 28rpx; }
+.reward-text { font-size: 22rpx; color: #1F2430; font-weight: 600; }
+
+/* 区块标题 */
+.section-title { display: block; font-size: 26rpx; font-weight: 700; color: #1F2430; margin-bottom: 12rpx; }
+
+/* MVP */
+.mvp-section { margin-bottom: 24rpx; }
+.mvp-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+}
+.mvp-name { font-size: 28rpx; font-weight: 700; color: #1F2430; }
+.mvp-loot { font-size: 28rpx; font-weight: 900; color: #B45309; }
+
+/* 成员战绩 */
+.members-section { margin-bottom: 24rpx; }
+.member-row {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #F0F2F7;
+  font-size: 24rpx;
+}
+.member-row.header { font-size: 20rpx; color: #8A94A6; font-weight: 700; border-bottom: 2rpx solid #E8EAF2; }
+.col-name { flex: 1; font-weight: 600; color: #1F2430; }
+.col-attack { width: 100rpx; text-align: center; color: #5B5FEF; }
+.col-bonus { width: 80rpx; text-align: center; color: #059669; }
+.col-loot { width: 120rpx; text-align: right; color: #B45309; font-weight: 600; }

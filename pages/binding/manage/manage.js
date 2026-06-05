@@ -1,3 +1,5 @@
+const { translateWarLeagueName } = require('../../../utils/cocI18n');
+
 Page({
   data: {
     activeTab: 'player',
@@ -79,12 +81,21 @@ Page({
       data: { action: 'listClans' },
       success: (res) => {
         if (res.result && res.result.ok) {
-          const clans = (res.result.clans || []).map(c => ({
-            ...c,
-            typeText: c.type === 'manage' ? '管理' : '关注',
-            typeClass: c.type === 'manage' ? 'manage' : 'follow',
-            isDefault: c.clanTag === res.result.defaultClanTag
-          }));
+          const clans = (res.result.clans || []).map(c => {
+            let warLeagueTrans = c.warLeague;
+            if (warLeagueTrans && typeof warLeagueTrans === 'object' && warLeagueTrans.name) {
+              warLeagueTrans = translateWarLeagueName(warLeagueTrans.name) || warLeagueTrans.name;
+            } else if (warLeagueTrans && typeof warLeagueTrans === 'string') {
+              warLeagueTrans = translateWarLeagueName(warLeagueTrans) || warLeagueTrans;
+            }
+            return {
+              ...c,
+              warLeague: warLeagueTrans,
+              typeText: c.type === 'manage' ? '管理' : '关注',
+              typeClass: c.type === 'manage' ? 'manage' : 'follow',
+              isDefault: c.clanTag === res.result.defaultClanTag
+            };
+          });
 
           // 排序逻辑：默认部落 > 管理 > 关注
           clans.sort((a, b) => {

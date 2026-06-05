@@ -14,8 +14,8 @@
     <image class="battle-clan-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
     <view class="battle-clan-info">
       <text class="battle-clan-name">{{clanName || '部落'}}</text>
-      <text class="battle-clan-tag" user-select="true">{{clanTag}}</text>
       <view class="battle-clan-meta">
+        <text class="battle-clan-tag" user-select="true">{{clanTag}}</text>
         <text class="battle-clan-level" wx:if="{{clanLevel}}" user-select="true">Lv{{clanLevel}}</text>
         <text class="battle-clan-league" wx:if="{{warLeagueNameText}}">{{warLeagueNameText}}</text>
       </view>

@@ -73,8 +73,9 @@
     </view>
 
     <view class="default-player-card">
-      <view class="player-avatar">
-        <text class="player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>
+      <view class="player-avatar {{defaultPlayer.leagueIconUrl ? 'has-icon' : ''}}">
+        <image wx:if="{{defaultPlayer.leagueIconUrl}}" class="league-icon" src="{{defaultPlayer.leagueIconUrl}}" mode="aspectFit" />
+        <text wx:else class="player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>
       </view>
       <view class="player-info">
         <text class="player-name">{{defaultPlayer.playerName || '未知'}}</text>

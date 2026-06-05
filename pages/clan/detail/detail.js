@@ -5,7 +5,33 @@ Page({
     loading: true,
     error: '',
     clanWarStatus: 'none',
-    collapseMembers: false
+    collapseMembers: true,
+    warLog: [],
+    collapseWarLog: true,
+    warLogPrivate: false,
+    capitalSeasons: [],
+    collapseCapital: true,
+    expandedCapitalIndex: -1
+  },
+
+  // ... imports or utils
+  formatCocTime(str) {
+    if (!str) return '';
+    const m = str.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/);
+    if (!m) return str;
+    return `${m[1]}/${m[2]}/${m[3]} ${m[4]}:${m[5]}:${m[6]}`;
+  },
+  _shortTime(full) {
+    if (!full) return '';
+    const m = full.match(/(\d{4})[\/-](\d{2})[\/-](\d{2})\s+(\d{2}:\d{2})/);
+    if (m) return m[2] + '-' + m[3] + ' ' + m[4];
+    return full;
+  },
+  formatWarResult(result) {
+    if (result === 'win') return '胜利';
+    if (result === 'lose' || result === 'lost') return '失败';
+    if (result === 'tie') return '平局';
+    return '未知';
   },
 
   onLoad(options) {
@@ -47,6 +73,9 @@ Page({
               members,
               loading: false
             });
+
+            this.loadWarLog(tag);
+            this.loadCapitalRaid(tag);
           } else {
             // fallback: 调用 getMembers
             this.setData({ clan, clanBadgeUrl: clan.badgeUrl });
@@ -129,19 +158,94 @@ Page({
 
   goClanWarStatus() {
     const status = this.data.clanWarStatus;
-    if (status === 'none') {
-      wx.showToast({ title: '当前未处于部落战或联赛状态', icon: 'none' });
-      return;
-    }
-    
-    // Set selectedClanTag so that target pages know which clan to load
-    wx.setStorageSync('selectedClanTag', this.data.clanTag);
-    
     if (status === 'cwl') {
-      wx.navigateTo({ url: '/pages/league/stats/stats' });
+      wx.navigateTo({ url: `/pages/league/stats/stats?tag=${encodeURIComponent(this.data.clanTag)}` });
     } else if (status === 'war') {
-      wx.navigateTo({ url: '/pages/currentwar/index/index' });
+      wx.navigateTo({ url: `/pages/currentwar/index/index?tag=${encodeURIComponent(this.data.clanTag)}` });
     }
+  },
+
+  loadWarLog(clanTag) {
+    wx.cloud.callFunction({
+      name: 'cocApiService',
+      data: { action: 'getWarLog', tag: clanTag, limit: 10 },
+      success: (res) => {
+        if (res.result && res.result.ok) {
+          const log = res.result.data.items || [];
+          const formattedLog = log.map(item => {
+            const ts = item.teamSize || 0;
+            const resultClass = item.result === 'win' ? 'result-win' : (item.result === 'lose' || item.result === 'lost') ? 'result-lose' : 'result-tie';
+            const endTimeText = this.formatCocTime(item.endTime);
+            return {
+              ...item,
+              resultText: this.formatWarResult(item.result),
+              resultClass,
+              teamSizeText: ts + 'v' + ts,
+              endTimeText,
+              endTimeShortText: this._shortTime(endTimeText),
+              opponentName: (item.opponent && item.opponent.name) || '未知',
+              scoreText: ((item.clan && item.clan.stars) || 0) + ' - ' + ((item.opponent && item.opponent.stars) || 0),
+              destructionText: ((item.clan && item.clan.destructionPercentage) || 0) + '% - ' + ((item.opponent && item.opponent.destructionPercentage) || 0) + '%',
+            };
+          });
+          this.setData({ warLog: formattedLog, warLogPrivate: false });
+        } else if (res.result && res.result.reason === 'accessDenied.privateWarLog') {
+          this.setData({ warLog: [], warLogPrivate: true });
+        }
+      }
+    });
+  },
+
+  loadCapitalRaid(clanTag) {
+    wx.cloud.callFunction({
+      name: 'cocApiService',
+      data: { action: 'getCapitalRaidSeasons', tag: clanTag, limit: 10 },
+      success: (res) => {
+        if (res.result && res.result.ok && res.result.data) {
+          const items = (res.result.data.items || []).map(s => {
+            const totalLoot = (s.members || []).reduce((sum, m) => sum + (m.capitalResourcesLooted || 0), 0);
+            let mvp = null;
+            (s.members || []).forEach(m => {
+              if (!mvp || (m.capitalResourcesLooted || 0) > (mvp.capitalResourcesLooted || 0)) {
+                mvp = m;
+              }
+            });
+            const stateMap = { 'ongoing': '进行中', 'ended': '已结束', 'preparing': '准备中' };
+            const stateText = stateMap[s.state] || s.state;
+            const startDate = s.startTime ? (s.startTime.substring(0, 4) + '-' + s.startTime.substring(4, 6) + '-' + s.startTime.substring(6, 8)) : '';
+            const endDate = s.endTime ? (s.endTime.substring(0, 4) + '-' + s.endTime.substring(4, 6) + '-' + s.endTime.substring(6, 8)) : '';
+            return {
+              ...s,
+              totalLoot,
+              mvp,
+              stateText,
+              startDate,
+              endDate,
+              totalLootText: totalLoot.toLocaleString('en-US'),
+              mvpLootText: mvp ? (mvp.capitalResourcesLooted || 0).toLocaleString('en-US') : '0',
+              membersFormatted: (s.members || []).map(m => ({
+                ...m,
+                lootText: (m.capitalResourcesLooted || 0).toLocaleString('en-US')
+              }))
+            };
+          });
+          this.setData({ capitalSeasons: items });
+        }
+      }
+    });
+  },
+
+  toggleWarLogCollapse() {
+    this.setData({ collapseWarLog: !this.data.collapseWarLog });
+  },
+
+  toggleCapitalCollapse() {
+    this.setData({ collapseCapital: !this.data.collapseCapital });
+  },
+
+  toggleCapitalExpand(e) {
+    const idx = e.currentTarget.dataset.index;
+    this.setData({ expandedCapitalIndex: this.data.expandedCapitalIndex === idx ? -1 : idx });
   }
 });
 
@@ -270,7 +374,10 @@ function normalizeClanData(clan) {
     pointsText: formatNumber(clan.clanPoints || 0),
     versusPointsText: formatNumber(clan.clanBuilderBasePoints || 0),
     requiredTrophiesText: formatNumber(clan.requiredTrophies || 0),
-    warWinsText: formatNumber(clan.warWins || 0)
+    warWinsText: formatNumber(clan.warWins || 0),
+    capitalHallLevel: clan.clanCapital && clan.clanCapital.capitalHallLevel ? clan.clanCapital.capitalHallLevel : 0,
+    capitalPoints: clan.clanCapitalPoints || 0,
+    capitalLeagueName: clan.capitalLeague && clan.capitalLeague.name ? formatLeagueName(clan.capitalLeague.name) : '未排名'
   };
 }
 

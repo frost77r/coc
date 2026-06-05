@@ -287,6 +287,16 @@
   justify-content: center;
   margin-right: 18rpx;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.player-avatar.has-icon {
+  background: transparent;
+}
+
+.league-icon {
+  width: 100%;
+  height: 100%;
 }
 
 .player-avatar-text {

@@ -57,6 +57,9 @@ Page({
     seasonFormatted: '',
     statusText: '',
     statusClass: '',
+    clanName: '',
+    clanLevel: 0,
+    clanBadgeUrl: '',
     
     // 倒计时相关
     countdownVisible: false,
@@ -138,6 +141,14 @@ Page({
           const [year, month] = seasonFormatted.split('-');
           seasonFormatted = `${year}年${parseInt(month)}月赛季`;
         }
+        
+        const myClan = (group.clans || []).find(c => c.tag === tag);
+        let cName = '', cLevel = 0, cBadge = '';
+        if (myClan) {
+           cName = myClan.name;
+           cLevel = myClan.clanLevel;
+           cBadge = myClan.badgeUrls ? myClan.badgeUrls.small : '';
+        }
 
         let statusText = '未知';
         let statusClass = 'unknown';
@@ -145,7 +156,15 @@ Page({
         else if (group.state === 'preparation') { statusText = '准备日'; statusClass = 'prep'; }
         else if (group.state === 'ended') { statusText = '已结束'; statusClass = 'ended'; }
 
-        this.setData({ leagueGroup: group, seasonFormatted, statusText, statusClass });
+        this.setData({ 
+          leagueGroup: group, 
+          seasonFormatted, 
+          statusText, 
+          statusClass,
+          clanName: cName,
+          clanLevel: cLevel,
+          clanBadgeUrl: cBadge
+        });
 
         if (group.rounds && group.rounds.length > 0) {
           this.loadAllWarStats(group);
@@ -247,6 +266,8 @@ Page({
                         const attack = (m.attacks && m.attacks.length > 0) ? m.attacks[0] : null;
                         return {
                             ...m,
+                            townhallLevel: m.townhallLevel || m.townHallLevel,
+                            townHallLevel: m.townhallLevel || m.townHallLevel,
                             displayPos: index + 1, // 重新分配1-15
                             hasAttacked: !!attack,
                             attackStars: attack ? attack.stars : 0,
@@ -484,5 +505,103 @@ Page({
   onPullDownRefresh() {
     this.onRefresh();
     wx.stopPullDownRefresh();
+  },
+
+  // 切换部落
+  onSwitchClan() {
+    const currentTag = this.data.clanTag;
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'listClans' },
+      success: (res) => {
+        if (!res.result || !res.result.ok) {
+          wx.showToast({ title: '获取部落列表失败', icon: 'none' });
+          return;
+        }
+        const clans = res.result.clans || [];
+        const candidates = clans.filter(c => c.clanTag !== currentTag);
+        if (!candidates.length) {
+          wx.showToast({ title: '当前暂无可切换部落', icon: 'none' });
+          return;
+        }
+        wx.showActionSheet({
+          itemList: candidates.map(c => {
+            const name = c.clanName || '未命名部落';
+            const tag = c.clanTag || '';
+            const level = c.clanLevel ? ' · Lv' + c.clanLevel : '';
+            return name + ' ' + tag + level;
+          }),
+          success: (sheetRes) => {
+            const selected = candidates[sheetRes.tapIndex];
+            this._setDefaultClan(selected);
+          }
+        });
+      },
+      fail: () => {
+        wx.showToast({ title: '获取部落列表失败', icon: 'none' });
+      }
+    });
+  },
+
+  _setDefaultClan(clan) {
+    const clanTag = clan.clanTag || clan.tag;
+    wx.showLoading({ title: '切换中...' });
+    wx.cloud.callFunction({
+      name: 'clanService',
+      data: { action: 'setDefaultClan', clanTag },
+      success: (res) => {
+        if (!res.result || !res.result.ok) {
+          wx.hideLoading();
+          wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
+          return;
+        }
+        wx.setStorageSync('selectedClanTag', clanTag);
+        
+        wx.cloud.callFunction({
+           name: 'cocApiService',
+           data: { action: 'getLeagueGroup', tag: clanTag },
+           success: (cwlRes) => {
+              let isCwl = false;
+              if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
+                 isCwl = true;
+              }
+              
+              if (isCwl) {
+                 wx.hideLoading();
+                 wx.redirectTo({ url: '/pages/league/stats/stats?tag=' + encodeURIComponent(clanTag) });
+              } else {
+                 wx.cloud.callFunction({
+                    name: 'cocApiService',
+                    data: { action: 'getCurrentWar', tag: clanTag },
+                    success: (warRes) => {
+                       wx.hideLoading();
+                       let isWar = false;
+                       if (warRes.result && warRes.result.ok && warRes.result.data && warRes.result.data.state && warRes.result.data.state !== 'notInWar') {
+                          isWar = true;
+                       }
+                       if (isWar) {
+                          wx.redirectTo({ url: '/pages/currentwar/index/index' });
+                       } else {
+                          wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
+                       }
+                    },
+                    fail: () => {
+                       wx.hideLoading();
+                       wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
+                    }
+                 });
+              }
+           },
+           fail: () => {
+              wx.hideLoading();
+              wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
+           }
+        });
+      },
+      fail: () => {
+        wx.hideLoading();
+        wx.showToast({ title: '切换失败，请重试', icon: 'none' });
+      }
+    });
   }
 });
