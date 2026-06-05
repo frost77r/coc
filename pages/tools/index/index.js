@@ -7,24 +7,11 @@ Page({
   data: {
     groups: [
       {
-        title: '核心入口',
-        desc: '常用功能与主要业务入口',
-        items: [
-          { title: '部落联赛报名', desc: '查看和进入联赛报名', icon: '联', url: '/pages/league/index/index' }
-        ]
-      },
-      {
         title: '账号资料',
         items: [
           { title: '我的绑定管理', desc: '管理绑定的账号与关注的部落', icon: '绑', url: '/pages/binding/manage/manage' },
           { title: '游戏成就', desc: '主世界与建筑大师基地成就进度', icon: '★', url: '/pages/achievement/index/index', needPlayerTag: true },
           { title: '新增账号或部落', desc: '绑定账号或关注部落', icon: '+', url: '/pages/binding/add/index' }
-        ]
-      },
-      {
-        title: '部落与对战',
-        items: [
-          { title: '当前战争', desc: '查看部落当前战争状态', icon: '战', url: '/pages/currentwar/index/index', needClanTag: true }
         ]
       },
       {
@@ -37,12 +24,6 @@ Page({
           { title: '对比工具', desc: '账号、部落或数据对比', icon: '比', url: '/pages/compare/index/index' }
         ]
       },
-      {
-        title: '管理与调试',
-        items: [
-          { title: '首领后台', desc: '管理工具与高级操作', icon: '管', url: '/pages/admin/admin' }
-        ]
-      }
     ],
     defaultPlayerTag: '',
     defaultClanTag: ''
@@ -59,72 +40,48 @@ Page({
   loadDefaults() {
     const player = wx.getStorageSync(DEFAULT_PLAYER) || {};
     const clan = wx.getStorageSync(DEFAULT_CLAN) || {};
-    
-    const playerTag = player.playerTag || player.tag || '';
-    let clanTag = clan.clanTag || clan.tag || '';
-    
-    // 如果没有显式设置默认部落，则尝试从默认账号信息中获取部落标签
-    if (!clanTag && player.clanTag) {
-      clanTag = player.clanTag;
-    }
-
     this.setData({
-      defaultPlayerTag: playerTag,
-      defaultClanTag: clanTag
+      defaultPlayerTag: player.tag || '',
+      defaultClanTag: clan.tag || ''
     });
   },
 
   openTool(e) {
     const item = e.currentTarget.dataset.item;
-    if (!item || !item.url) return;
+    if (!item || !item.url) {
+      wx.showToast({ title: '敬请期待', icon: 'none' });
+      return;
+    }
 
-    let url = item.url;
+    // 检查权限前置条件
+    if (item.needPlayerTag && !this.data.defaultPlayerTag) {
+      wx.showModal({
+        title: '需要绑定账号',
+        content: '该功能需要您先绑定一个游戏账号。',
+        confirmText: '去绑定',
+        success: (res) => {
+          if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index' });
+        }
+      });
+      return;
+    }
+    if (item.needClanTag && !this.data.defaultClanTag) {
+      wx.showModal({
+        title: '需要关注部落',
+        content: '该功能需要您先关注至少一个部落。',
+        confirmText: '去关注',
+        success: (res) => {
+          if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index' });
+        }
+      });
+      return;
+    }
 
-    // 需要 playerTag
-    if (item.needPlayerTag) {
-      const tag = this.data.defaultPlayerTag;
-      if (!tag) {
-        wx.showModal({
-          title: '需要账号',
-          content: '请先添加玩家账号。',
-          confirmText: '去添加',
-          success: (res) => {
-            if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
-          }
-        });
-        return;
+    wx.navigateTo({
+      url: item.url,
+      fail: () => {
+        wx.showToast({ title: '页面暂未开放', icon: 'none' });
       }
-      const sep = url.includes('?') ? '&' : '?';
-      url += sep + 'playerTag=' + encodeURIComponent(tag);
-    }
-
-    // 需要 clanTag
-    if (item.needClanTag) {
-      const tag = this.data.defaultClanTag;
-      if (!tag) {
-        wx.showModal({
-          title: '需要部落',
-          content: '请先新增管理部落或关注部落。',
-          confirmText: '去新增',
-          success: (res) => {
-            if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=clan' });
-          }
-        });
-        return;
-      }
-      const sep = url.includes('?') ? '&' : '?';
-      url += sep + 'clanTag=' + encodeURIComponent(tag);
-    }
-
-    // 跳转
-    if (item.openType === 'tab') {
-      wx.switchTab({ url: item.url }); // tabBar 页面用原始 url
-    } else {
-      wx.navigateTo({ url });
-    }
-  },
-
-  onShareAppMessage() {
-    return { title: 'COC万能助手 - 工具', path: '/pages/tools/index/index' };
+    });
   }
 });

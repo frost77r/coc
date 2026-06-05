@@ -1,122 +1,142 @@
-/* 工具页 - 卡片入口 */
-
+/* 工具页 */
 .page {
   min-height: 100vh;
   background: var(--surface-soft);
-  padding-bottom: 40rpx;
+  padding-bottom: 60rpx;
 }
 
-/* Hero 区域 */
+/* 顶部 Header */
 .tools-hero {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 48rpx 32rpx 36rpx;
-  color: var(--surface);
+  padding: 24rpx 32rpx;
+  background: var(--surface);
+  border-bottom: 1rpx solid var(--border-color);
+  display: flex;
+  flex-direction: column;
 }
 
 .tools-title {
   display: block;
-  font-size: 44rpx;
+  font-size: 36rpx;
   font-weight: 800;
-  margin-bottom: 8rpx;
+  color: var(--text-main);
+  margin-bottom: 4rpx;
 }
 
 .tools-desc {
   display: block;
-  font-size: 26rpx;
-  opacity: 0.9;
-}
-
-/* 分组 */
-.tool-section {
-  margin: 24rpx 24rpx 0;
-}
-
-.section-head {
-  margin-bottom: 16rpx;
-  padding-left: 4rpx;
-}
-
-.section-title {
-  display: block;
-  font-size: 30rpx;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.section-desc {
-  display: block;
   font-size: 24rpx;
-  color: var(--text-muted);
-  margin-top: 4rpx;
+  color: var(--text-sub);
 }
 
-/* 卡片网格 */
-.tool-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16rpx;
+.container-content {
+  padding-top: 32rpx;
 }
 
-.tool-card {
-  width: calc(50% - 8rpx);
-  background: var(--surface);
-  border-radius: 20rpx;
-  padding: 24rpx;
+/* ===== 分组标题 ===== */
+.group {
+  margin-bottom: 32rpx;
+}
+.group-title {
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s;
-}
-
-.tool-card:active {
-  transform: scale(0.97);
-}
-
-/* 图标 */
-.tool-icon {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 16rpx;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 700;
-  color: var(--surface);
-  flex-shrink: 0;
-}
-
-/* 内容 */
-.tool-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.tool-title {
-  display: block;
-  font-size: 28rpx;
-  font-weight: 600;
   color: var(--text-main);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 0 32rpx;
+  margin-bottom: 12rpx;
 }
-
-.tool-desc {
+.group-title::before {
+  content: '';
+  width: 6rpx;
+  height: 28rpx;
+  border-radius: 3rpx;
+  background: var(--primary);
+  margin-right: 12rpx;
+}
+.group-desc {
   display: block;
   font-size: 22rpx;
   color: var(--text-muted);
-  margin-top: 4rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 0 32rpx;
+  margin-bottom: 16rpx;
+  margin-top: -6rpx;
 }
 
-/* 箭头 */
-.tool-arrow {
-  font-size: 32rpx;
-  color: #D1D5DB;
+/* ===== 入口卡片组 ===== */
+.card {
+  background: var(--surface);
+  border: 1rpx solid var(--border-color);
+  border-radius: 24rpx;
+  padding: 8rpx 28rpx;
+  margin: 0 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.02);
+}
+
+.entry-list {
+  margin-top: 8rpx;
+}
+
+/* ===== 入口项 ===== */
+.entry-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+  transition: background 0.15s;
+}
+.entry-item:last-child {
+  border-bottom: none;
+}
+.entry-item:active {
+  opacity: 0.7;
+}
+
+/* ===== 入口图标 ===== */
+.entry-icon {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
   flex-shrink: 0;
+}
+.entry-icon-text {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: var(--primary);
+}
+.icon-primary { 
+  background: var(--primary-soft); 
+}
+
+/* ===== 入口信息 ===== */
+.entry-info {
+  flex: 1;
+  min-width: 0;
+}
+.entry-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.entry-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.entry-desc {
+  display: block;
+  font-size: 24rpx;
+  color: var(--text-sub);
+  margin-top: 4rpx;
+}
+
+/* ===== 箭头 ===== */
+.entry-arrow {
+  font-size: 28rpx;
+  color: var(--border-color);
+  margin-left: 12rpx;
+  font-weight: 700;
 }

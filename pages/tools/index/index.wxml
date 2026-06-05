@@ -1,33 +1,32 @@
 <page-meta page-style="{{themeStyle}}"></page-meta>
 <view class="page">
-  <!-- 顶部 Hero -->
-  <view class="tools-hero">
-    <text class="tools-title">工具</text>
-    <text class="tools-desc">所有功能入口汇总</text>
-  </view>
+  <!-- 顶部 Header -->
 
-  <!-- 分组卡片 -->
-  <view class="tool-section" wx:for="{{groups}}" wx:key="title">
-    <view class="section-head">
-      <text class="section-title">{{item.title}}</text>
-      <text class="section-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
-    </view>
-
-    <view class="tool-grid">
-      <view
-        class="tool-card"
-        wx:for="{{item.items}}"
-        wx:for-item="tool"
-        wx:key="title"
-        bindtap="openTool"
-        data-item="{{tool}}"
-      >
-        <view class="tool-icon">{{tool.icon}}</view>
-        <view class="tool-main">
-          <text class="tool-title">{{tool.title}}</text>
-          <text class="tool-desc">{{tool.desc}}</text>
+  <view class="container-content">
+    <view class="group" wx:for="{{groups}}" wx:key="title">
+      <text class="group-title">{{item.title}}</text>
+      <text class="group-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+      
+      <view class="card">
+        <view class="entry-list">
+          <view
+            class="entry-item"
+            wx:for="{{item.items}}"
+            wx:for-item="tool"
+            wx:key="title"
+            bindtap="openTool"
+            data-item="{{tool}}"
+          >
+            <view class="entry-icon icon-primary"><text class="entry-icon-text">{{tool.icon}}</text></view>
+            <view class="entry-info">
+              <view class="entry-name-row">
+                <text class="entry-name">{{tool.title}}</text>
+              </view>
+              <text class="entry-desc">{{tool.desc}}</text>
+            </view>
+            <text class="entry-arrow">›</text>
+          </view>
         </view>
-        <text class="tool-arrow">›</text>
       </view>
     </view>
   </view>
