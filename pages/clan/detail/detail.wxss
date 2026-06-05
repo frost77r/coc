@@ -174,10 +174,12 @@
 }
 
 .clan-hero-tag {
-  display: block;
+  display: inline-block;
   font-size: 24rpx;
-  opacity: 0.8;
-  margin-top: 4rpx;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4rpx 16rpx;
+  border-radius: 8rpx;
+  margin-top: 8rpx;
 }
 
 .clan-hero-stats {

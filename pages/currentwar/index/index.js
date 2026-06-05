@@ -414,5 +414,18 @@ Page({
         wx.showToast({ title: '切换失败，请重试', icon: 'none' });
       }
     });
+  },
+
+  // 复制标签
+  copyTag(e) {
+    const tag = e.currentTarget.dataset.tag;
+    if (tag) {
+      wx.setClipboardData({
+        data: tag,
+        success: () => {
+          wx.showToast({ title: '标签已复制', icon: 'success' });
+        }
+      });
+    }
   }
 });

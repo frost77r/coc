@@ -130,9 +130,13 @@
 }
 
 .record-tag {
+  display: inline-block;
   font-size: 24rpx;
-  color: #6B7280;
+  color: #64748B;
   font-weight: 400;
+  background: #F1F5F9;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
 }
 
 .record-body {

@@ -203,9 +203,12 @@
 }
 
 .card-tag {
-  display: block;
+  display: inline-block;
   font-size: 26rpx;
-  color: #9CA3AF;
+  color: #64748B;
+  background: #F1F5F9;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
   margin-bottom: 16rpx;
 }
 

@@ -242,8 +242,12 @@
 }
 
 .profile-tag {
+  display: inline-block;
   font-size: 22rpx;
   color: #C9D2FF;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 4rpx 16rpx;
+  border-radius: 8rpx;
 }
 
 .profile-role {

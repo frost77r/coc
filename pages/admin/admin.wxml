@@ -125,7 +125,7 @@
         <view class="record-item" wx:for="{{filteredRecords}}" wx:key="_id">
           <view class="record-header">
             <text class="record-name">{{item.playerName || '未知'}}</text>
-            <text class="record-tag">{{item.playerTag}}</text>
+            <text class="record-tag" catchlongpress="copyTag" data-tag="{{item.playerTag}}">{{item.playerTag}}</text>
           </view>
           <view class="record-body">
             <view class="record-row">

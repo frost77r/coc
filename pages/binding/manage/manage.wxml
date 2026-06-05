@@ -44,7 +44,7 @@
           </view>
           <view class="card-main">
             <text class="card-name">{{item.playerName || '未知'}}</text>
-            <text class="card-tag">{{item.playerTag}}</text>
+            <text class="card-tag" catchlongpress="copyTag" data-tag="{{item.playerTag}}">{{item.playerTag}}</text>
             <view class="card-meta">
               <text class="meta-item" wx:if="{{item.townHallLevel}}" user-select="true">TH{{item.townHallLevel}}</text>
               <text class="meta-item" wx:if="{{item.trophies}}">🏆 {{item.trophies}}</text>
@@ -99,7 +99,7 @@
           </view>
           <view class="card-main">
             <text class="card-name">{{item.clanName || '未知部落'}}</text>
-            <text class="card-tag">{{item.clanTag}}</text>
+            <text class="card-tag" catchlongpress="copyTag" data-tag="{{item.clanTag}}">{{item.clanTag}}</text>
             <view class="card-meta">
               <text class="meta-item" wx:if="{{item.clanLevel}}" user-select="true">Lv{{item.clanLevel}}</text>
               <text class="meta-item" wx:if="{{item.members}}">👥 {{item.members}}</text>

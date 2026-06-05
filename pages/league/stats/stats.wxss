@@ -672,10 +672,12 @@ page {
 }
 
 .battle-clan-tag {
-  display: block;
+  display: inline-block;
   font-size: 20rpx;
-  color: #8A94A6;
-  margin-top: 2rpx;
+  color: #64748B;
+  background: #F1F5F9;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
 }
 
 .battle-clan-meta {

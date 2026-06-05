@@ -69,7 +69,7 @@
             <text class="profile-name">{{playerProcessed.name}}</text>
             <text class="profile-verified" wx:if="{{playerProcessed.verified}}">已验证</text>
           </view>
-          <text class="profile-tag" style="display: block; margin-top: 4rpx;">{{playerProcessed.tag}}</text>
+          <text class="profile-tag" style="display: inline-block; margin-top: 8rpx;" bindlongpress="copyTag" data-tag="{{playerProcessed.tag}}">{{playerProcessed.tag}}</text>
           <view class="profile-meta-row" style="margin-top: 8rpx;">
             <text class="profile-role" wx:if="{{playerProcessed.roleText}}">{{playerProcessed.roleText}}</text>
             <text class="profile-th-simple" wx:if="{{playerProcessed.townHallLevel}}">TH{{playerProcessed.townHallLevel}}</text>
@@ -184,8 +184,8 @@
       </view>
 
       <view class="home-entry-card record" bindtap="goLeagueRecord" style="align-items: center; justify-content: center;">
-        <view class="entry-card-tag">排位详情</view>
-        <image src="/images/coc/battle.png" mode="aspectFit" style="width: 200rpx; height: 200rpx;" />
+        <view class="entry-card-tag">排位日志</view>
+        <image src="/images/coc/battle.png" mode="aspectFit" style="width: 170rpx; height: 170rpx;" />
       </view>
     </view>
 
