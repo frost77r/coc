@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <!-- Tab 栏 -->
   <view class="manage-tabs-wrap">
     <view class="bind-tabs">

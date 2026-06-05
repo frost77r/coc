@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <!-- 顶部资料卡 -->
   <view class="profile-card">
     <view class="profile-glow glow-a"></view>
@@ -127,12 +126,12 @@
   </view>
 
   <!-- 关于 -->
-  <view class="about-card">
+  <!-- <view class="about-card">
     <view class="about-logo">COC</view>
     <text class="about-name">COC万能助手</text>
     <text class="about-version">版本 1.0.0</text>
     <text class="disclaimer-text">
       本工具为非官方玩家辅助工具，未获 Supercell 认可或关联。仅用于资料查询、报名统计和部落管理辅助，不自动操作游戏账号或客户端。所有数据来自 Clash of Clans 公开 API，数据版权归 Supercell 所有。
     </text>
-  </view>
+  </view> -->
 </view>

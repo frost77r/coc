@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="container">
+<view style="{{themeStyle}}" class="container">
   <!-- 标题 -->
 
   <!-- 部落标签 -->
@@ -213,7 +212,7 @@
   </view>
 
   <!-- 免责声明 -->
-  <view class="disclaimer">
+  <!-- <view class="disclaimer">
     本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于报名统计，不自动操作游戏账号或客户端。
-  </view>
+  </view> -->
 </view>

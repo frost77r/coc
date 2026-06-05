@@ -1,7 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<!-- pages/ranking/index/index.wxml -->
-<view class="page">
-
+<view style="{{themeStyle}}" class="page">
   <!-- 加载中 -->
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
@@ -67,7 +64,7 @@
         <text class="empty-desc">该地区可能暂无排行榜信息</text>
       </view>
 
-      <view class="ranking-item" wx:for="{{rankings}}" wx:key="tag">
+      <view class="ranking-item" wx:for="{{rankings}}" wx:key="tag" bindtap="onItemTap" data-item="{{item}}">
         <!-- 排名 -->
         <view class="ranking-rank rank-{{item.rank <= 3 ? item.rank : 'normal'}}">
           <text wx:if="{{item.rank <= 3}}" class="rank-medal">{{item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : '🥉'}}</text>
@@ -76,7 +73,7 @@
 
         <!-- 徽章/头像 -->
         <view class="ranking-badge">
-          <image wx:if="{{item.clanBadgeUrl}}" class="badge-img" src="{{item.clanBadgeUrl}}" mode="aspectFit" />
+          <image wx:if="{{item.avatarUrl}}" class="badge-img" src="{{item.avatarUrl}}" mode="aspectFit" />
           <view wx:else class="badge-placeholder">
             <text>{{item.name[0]}}</text>
           </view>

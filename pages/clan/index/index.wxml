@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <!-- 顶部标题与操作区 -->
   <view class="header-section">
     <view class="header-info">

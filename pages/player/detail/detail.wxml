@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <!-- 加载中 - 骨架屏 -->
   <block wx:if="{{loading}}">
     <view class="skeleton-card" style="margin: 16rpx 32rpx;">

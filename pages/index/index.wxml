@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <!-- 加载中 - 骨架屏 -->
   <block wx:if="{{loading}}">
     <view class="skeleton-card" style="margin: 16rpx 32rpx;">
@@ -209,8 +208,8 @@
 
 
     <!-- 免责声明 -->
-    <view class="disclaimer">
+    <!-- <view class="disclaimer">
       本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于资料查询、报名统计和部落管理辅助。
-    </view>
+    </view> -->
   </block>
 </view>

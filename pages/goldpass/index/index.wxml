@@ -1,6 +1,5 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
 <!-- pages/goldpass/index/index.wxml -->
-<view class="page">
+<view style="{{themeStyle}}" class="page">
 
   <!-- 加载中 -->
   <view class="loading-wrap" wx:if="{{loading}}">

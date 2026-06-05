@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="container">
+<view style="{{themeStyle}}" class="container">
 
   <!-- 加载中 -->
   <view class="card" wx:if="{{loadingEvent}}">
@@ -209,9 +208,9 @@
     <button class="btn-primary" style="margin-top: 24rpx;" bindtap="resetForm">继续报名其他账号</button>
   </view>
 
-  <view class="disclaimer">
+  <!-- <view class="disclaimer">
     本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于报名统计。
-  </view>
+  </view> -->
 
   <!-- 已绑定账号弹窗 -->
   <view class="bound-player-mask" wx:if="{{showBoundPlayerPanel}}" bindtap="closeBoundPlayerPanel">

@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <view class="search-card" bindtap="goSearchGroup">
     <view class="search-icon">
       <text class="search-icon-text">⌕</text>

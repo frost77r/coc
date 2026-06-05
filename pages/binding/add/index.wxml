@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="container">
+<view style="{{themeStyle}}" class="container">
   <!-- 顶部分类 Tab -->
   <view class="main-tabs">
     <view class="main-tab {{targetType === 'player' ? 'active' : ''}}" data-target="player" bindtap="switchTargetType">添加账号</view>
@@ -108,7 +107,7 @@
     </block>
   </block>
 
-  <view class="disclaimer">
+  <!-- <view class="disclaimer">
     本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
-  </view>
+  </view> -->
 </view>

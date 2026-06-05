@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="container" wx:if="{{event}}">
+<view style="{{themeStyle}}" class="container" wx:if="{{event}}">
 
   <!-- 赛事信息 -->
   <view class="card">
@@ -170,9 +169,9 @@
     </view>
   </view>
 
-  <view class="disclaimer">
+  <!-- <view class="disclaimer">
     本工具为非官方玩家辅助工具，未获 Supercell 认可。
-  </view>
+  </view> -->
 </view>
 
 <!-- 加载中 -->

@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="page">
+<view style="{{themeStyle}}" class="page">
 
   <!-- 多部落组选择 -->
   <view class="empty-state" wx:if="{{groupSelectVisible}}">

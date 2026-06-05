@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <view class="search-card">
     <text class="search-title" user-select="true">搜索部落组</text>
     <text class="search-desc">输入部落组标签（总部部落标签）查找并加入</text>

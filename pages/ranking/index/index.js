@@ -2,6 +2,7 @@
 // 排行榜页面 - 支持地区选择、多种排行榜类型切换
 
 const { formatNumber } = require('../../../utils/cocI18n');
+const iconService = require('../../../utils/cocIconService');
 
 const POINTS_LABEL_MAP = {
   clan: '部落积分',
@@ -149,13 +150,24 @@ Page({
           const rankChange = item.previousRank && item.rank
             ? item.previousRank - item.rank
             : 0;
+            
+          let avatarUrl = '';
+          if (item.badgeUrls) {
+            avatarUrl = item.badgeUrls.small || item.badgeUrls.medium || '';
+          } else if (item.leagueTier && item.leagueTier.iconUrls) {
+            avatarUrl = item.leagueTier.iconUrls.small || item.leagueTier.iconUrls.tiny || '';
+          } else if (item.league && item.league.iconUrls) {
+            avatarUrl = item.league.iconUrls.small || item.league.iconUrls.tiny || '';
+          } else if (item.builderBaseLeague && item.builderBaseLeague.name) {
+            const color = item.builderBaseLeague.name.split(' ')[0].toLowerCase();
+            avatarUrl = iconService.getIconByType('building', color);
+          }
+
           return {
             ...item,
             rankChange,
             displayPoints: formatNumber(item[pointsField] || 0),
-            clanBadgeUrl: item.badgeUrls
-              ? (item.badgeUrls.small || item.badgeUrls.medium || '')
-              : ''
+            avatarUrl
           };
         });
 
@@ -187,6 +199,21 @@ Page({
         data: tag,
         success: () => wx.showToast({ title: '已复制标签', icon: 'success' })
       });
+    }
+  },
+
+  onItemTap(e) {
+    const item = e.currentTarget.dataset.item;
+    if (!item || !item.tag) return;
+    
+    const tag = encodeURIComponent(item.tag);
+    const { activeTab } = this.data;
+    
+    // 根据当前标签页判断是部落还是玩家
+    if (activeTab === 'clan' || activeTab === 'builderClan' || activeTab === 'capital') {
+      wx.navigateTo({ url: `/pages/clan/detail/detail?tag=${tag}` });
+    } else if (activeTab === 'player' || activeTab === 'builderPlayer') {
+      wx.navigateTo({ url: `/pages/player/detail/detail?tag=${tag}` });
     }
   }
 });

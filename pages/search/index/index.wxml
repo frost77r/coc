@@ -1,6 +1,5 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
 <!-- pages/search/index/index.wxml -->
-<view class="page">
+<view style="{{themeStyle}}" class="page">
 
   <!-- 搜索栏 -->
   <view class="search-header">

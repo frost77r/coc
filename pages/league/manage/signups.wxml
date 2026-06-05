@@ -1,5 +1,4 @@
-<page-meta page-style="{{themeStyle}}"></page-meta>
-<view class="container">
+<view style="{{themeStyle}}" class="container">
 
   <!-- 加载中 -->
   <view class="card" wx:if="{{loading}}">
@@ -100,7 +99,7 @@
     </view>
   </view>
 
-  <view class="disclaimer">
+  <!-- <view class="disclaimer">
     本工具为非官方玩家辅助工具，未获 Supercell 认可。
-  </view>
+  </view> -->
 </view>
