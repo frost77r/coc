@@ -145,7 +145,7 @@
                       <text class="collapse-arrow {{match.collapseOur ? 'collapsed' : ''}}" style="font-size: 24rpx; color: #64748B; transition: transform 0.3s; transform: {{match.collapseOur ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
                    </view>
                    <view class="member-list" wx:if="{{!match.collapseOur}}">
-                      <view class="war-member-row compact {{item.hasAttacked ? '' : 'member-warning'}}" wx:for="{{match.ourSide.processedMembers}}" wx:key="tag">
+                      <view class="war-member-row compact {{item.hasAttacked ? '' : 'member-warning'}}" wx:for="{{match.ourSide.processedMembers}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
                         <view class="member-head">
                           <view class="member-left">
                             <view class="member-rank">{{item.displayPos}}</view>
@@ -193,7 +193,7 @@
                       <text class="collapse-arrow {{match.collapseEnemy ? 'collapsed' : ''}}" style="font-size: 24rpx; color: #64748B; transition: transform 0.3s; transform: {{match.collapseEnemy ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
                    </view>
                    <view class="member-list" wx:if="{{!match.collapseEnemy}}">
-                      <view class="war-member-row compact {{item.hasAttacked ? '' : 'member-warning'}}" wx:for="{{match.enemySide.processedMembers}}" wx:key="tag">
+                      <view class="war-member-row compact {{item.hasAttacked ? '' : 'member-warning'}}" wx:for="{{match.enemySide.processedMembers}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
                         <view class="member-head">
                           <view class="member-left">
                             <view class="member-rank">{{item.displayPos}}</view>
@@ -286,7 +286,7 @@
               <text class="col-dest">摧毁</text>
             </view>
             <view class="table-body">
-              <view class="table-row" wx:for="{{stats.members}}" wx:key="tag">
+              <view class="table-row" wx:for="{{stats.members}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
                 <view class="col-rank">
                   <view class="rank-badge {{index < 3 ? 'top-' + (index + 1) : ''}}">{{index + 1}}</view>
                 </view>

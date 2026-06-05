@@ -1,0 +1,175 @@
+<view class="page">
+  <!-- 加载中 - 骨架屏 -->
+  <block wx:if="{{loading}}">
+    <view class="skeleton-card" style="margin: 16rpx 32rpx;">
+      <view style="display:flex;align-items:center;margin-bottom:24rpx;">
+        <view class="skeleton skeleton-avatar" style="width:88rpx;height:88rpx;border-radius:50%;margin-right:20rpx;"></view>
+        <view style="flex:1;">
+          <view class="skeleton skeleton-line skeleton-line-medium" style="height:32rpx;margin-bottom:12rpx;"></view>
+          <view class="skeleton skeleton-line skeleton-line-short" style="height:24rpx;"></view>
+        </view>
+      </view>
+      <view class="skeleton skeleton-line" style="height:24rpx;margin-bottom:12rpx;"></view>
+      <view class="skeleton skeleton-line skeleton-line-long" style="height:24rpx;margin-bottom:20rpx;"></view>
+      <view style="display:flex;gap:16rpx;">
+        <view class="skeleton skeleton-line" style="flex:1;height:64rpx;border-radius:12rpx;"></view>
+        <view class="skeleton skeleton-line" style="flex:1;height:64rpx;border-radius:12rpx;"></view>
+        <view class="skeleton skeleton-line" style="flex:1;height:64rpx;border-radius:12rpx;"></view>
+      </view>
+    </view>
+    <view class="skeleton-card" style="margin: 16rpx 32rpx;">
+      <view style="display:flex;align-items:center;margin-bottom:20rpx;">
+        <view class="skeleton skeleton-circle" style="margin-right:16rpx;"></view>
+        <view class="skeleton skeleton-line skeleton-line-medium" style="height:28rpx;flex:1;"></view>
+      </view>
+      <view class="skeleton skeleton-line" style="height:24rpx;margin-bottom:12rpx;"></view>
+      <view class="skeleton skeleton-line skeleton-line-long" style="height:24rpx;"></view>
+    </view>
+    <view class="skeleton-card" style="margin: 16rpx 32rpx;">
+      <view style="display:flex;align-items:center;margin-bottom:20rpx;">
+        <view class="skeleton skeleton-circle" style="margin-right:16rpx;"></view>
+        <view class="skeleton skeleton-line skeleton-line-medium" style="height:28rpx;flex:1;"></view>
+      </view>
+      <view class="skeleton skeleton-line" style="height:24rpx;margin-bottom:12rpx;"></view>
+      <view class="skeleton skeleton-line skeleton-line-short" style="height:24rpx;"></view>
+    </view>
+  </block>
+
+  <!-- 错误状态 -->
+  <view class="error-wrap" wx:elif="{{error}}">
+    <view class="error-icon">!</view>
+    <text class="error-text" user-select="true">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重试</button>
+  </view>
+
+
+
+  <!-- 已绑定：COC 风格资料面板 -->
+  <block wx:elif="{{playerProcessed}}">
+    <!-- ===== 顶部 COC 风格玩家资料面板 ===== -->
+    <view class="profile-card">
+      <!-- 玩家行 -->
+      <view class="profile-player-row">
+        <view class="profile-exp-badge">
+          <image class="profile-exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit" />
+          <text class="profile-exp-text">{{playerProcessed.expLevel}}</text>
+        </view>
+        <view class="profile-player-info">
+          <view class="profile-name-row">
+            <text class="profile-name">{{playerProcessed.name}}</text>
+            <text class="profile-verified" wx:if="{{playerProcessed.verified}}">已验证</text>
+          </view>
+          <text class="profile-tag" style="display: inline-block; margin-top: 8rpx;" bindlongpress="copyTag" data-tag="{{playerProcessed.tag}}">{{playerProcessed.tag}}</text>
+          <view class="profile-meta-row" style="margin-top: 8rpx;">
+            <text class="profile-role" wx:if="{{playerProcessed.roleText}}">{{playerProcessed.roleText}}</text>
+            <text class="profile-th-simple" wx:if="{{playerProcessed.townHallLevel}}">TH{{playerProcessed.townHallLevel}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 部落焦点区：合并了部落详情入口 -->
+      <view class="profile-clan-focus" wx:if="{{playerProcessed.clan}}" bindtap="goClanDetail">
+        <image class="profile-clan-badge" wx:if="{{playerProcessed.clanBadgeUrl}}" src="{{playerProcessed.clanBadgeUrl}}" mode="aspectFit" />
+        <view class="profile-clan-info">
+          <view class="profile-clan-title-row">
+            <text class="profile-clan-name">{{playerProcessed.clan.name}}</text>
+            <text class="profile-clan-level-inline">Lv{{playerProcessed.clan.clanLevel}}</text>
+          </view>
+          <text class="profile-war-stars-line">赢得的胜利之星：{{playerProcessed.warStarsText}}</text>
+        </view>
+        <view class="profile-war-pref-card {{playerProcessed.warPreferenceClass}}">
+          <text class="profile-war-pref-dot"></text>
+          <text class="profile-war-pref-text">{{playerProcessed.warPreferenceText}}</text>
+        </view>
+        <view class="profile-clan-action">
+          <text>详情</text>
+          <text class="action-arrow">›</text>
+        </view>
+      </view>
+      <view class="profile-clan-focus empty" wx:else bindtap="goClanDetail">
+        <view class="profile-clan-icon-empty">部</view>
+        <view class="profile-clan-info">
+          <text class="profile-clan-name" style="color: rgba(255,255,255,0.8);">暂无部落</text>
+          <text class="profile-war-stars-line">加入部落以解锁更多功能</text>
+        </view>
+        <view class="profile-clan-action">
+          <text>详情</text>
+          <text class="action-arrow">›</text>
+        </view>
+      </view>
+
+      <!-- 当前奖杯 / 历史最高 -->
+      <view class="profile-trophy-row">
+        <view class="profile-trophy-item">
+          <view class="profile-trophy-current-row">
+            <image class="profile-trophy-icon-large" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
+            <text class="profile-trophy-value-large">{{playerProcessed.trophiesText}}</text>
+          </view>
+        </view>
+        <view class="profile-trophy-divider"></view>
+        <view class="profile-trophy-item">
+          <view class="profile-trophy-label-row">
+            <image class="profile-trophy-icon" wx:if="{{playerProcessed.hasLegendData && playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
+            <image class="profile-trophy-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
+            <text class="profile-trophy-label">历史最高</text>
+          </view>
+          <text class="profile-trophy-value">{{playerProcessed.bestTrophiesPairText || playerProcessed.bestTrophiesText}}</text>
+        </view>
+      </view>
+
+      <!-- 底部数据条 -->
+      <view class="profile-stats-bar">
+        <view class="profile-stat-item">
+          <text class="profile-stat-value">{{playerProcessed.donationsText}}</text>
+          <text class="profile-stat-label">捐兵</text>
+        </view>
+        <view class="profile-stat-divider"></view>
+        <view class="profile-stat-item">
+          <text class="profile-stat-value">{{playerProcessed.donationsReceivedText}}</text>
+          <text class="profile-stat-label">收兵</text>
+        </view>
+        <view class="profile-stat-divider"></view>
+        <view class="profile-stat-item">
+          <text class="profile-stat-value">{{playerProcessed.attackWinsText}}</text>
+          <text class="profile-stat-label">进攻胜利</text>
+        </view>
+        <view class="profile-stat-divider"></view>
+        <view class="profile-stat-item">
+          <text class="profile-stat-value">{{playerProcessed.defenseWinsText}}</text>
+          <text class="profile-stat-label">防守胜利</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 主页入口 -->
+    <view class="home-entry-grid compact">
+      <view class="home-entry-card world" bindtap="goHomeworld" style="align-items: center; justify-content: center;">
+        <view class="entry-card-tag">主世界</view>
+        <image wx:if="{{playerProcessed.townHallIconUrl}}" src="{{playerProcessed.townHallIconUrl}}" mode="aspectFit" style="width: 200rpx; height: 200rpx;" />
+        <text wx:else style="font-size: 48rpx; font-weight: 900; color: #7C3AED;">TH</text>
+      </view>
+
+      <view class="home-entry-card record" bindtap="goLeagueRecord" style="align-items: center; justify-content: center;">
+        <view class="entry-card-tag">排位日志</view>
+        <image src="/images/coc/battle.png" mode="aspectFit" style="width: 170rpx; height: 170rpx;" />
+      </view>
+    </view>
+
+    <!-- 部落战状态卡片（单独换行） -->
+    <view class="home-entry-grid compact">
+      <view class="home-entry-card {{clanWarStatus === 'cwl' ? 'cwl-status' : clanWarStatus === 'war' ? 'war-status' : 'none-status'}}" bindtap="goClanWarStatus" style="align-items: center; justify-content: center;">
+        <view class="entry-card-tag">
+          {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
+        </view>
+        <image src="/images/coc/clan-war.png" mode="aspectFit" style="width: 200rpx; height: 200rpx; transform: scale(1.8); {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
+      </view>
+    </view>
+
+
+
+    <!-- 免责声明 -->
+    <view class="disclaimer">
+      本工具为非官方玩家辅助工具，未获 Supercell 认可，仅用于资料查询、报名统计和部落管理辅助。
+    </view>
+  </block>
+</view>

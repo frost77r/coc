@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/player/detail/detail",
     "pages/village/index/index",
     "pages/village/bind/bind",
     "pages/village/detail/detail",

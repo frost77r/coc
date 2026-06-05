@@ -125,7 +125,7 @@
       </view>
       
       <view wx:if="{{!collapseOur}}">
-        <view class="war-member-row compact {{item.attackCount == 0 ? 'member-warning' : ''}}" wx:for="{{war.ourSide.members}}" wx:key="tag">
+        <view class="war-member-row compact {{item.attackCount == 0 ? 'member-warning' : ''}}" wx:for="{{war.ourSide.members}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
           <view class="member-head">
             <view class="member-left">
               <view class="member-rank">{{item.mapPosition}}</view>
@@ -174,7 +174,7 @@
       </view>
       
       <view wx:if="{{!collapseEnemy}}">
-        <view class="war-member-row compact {{item.attackCount == 0 ? 'member-warning' : ''}}" wx:for="{{war.enemySide.members}}" wx:key="tag">
+        <view class="war-member-row compact {{item.attackCount == 0 ? 'member-warning' : ''}}" wx:for="{{war.enemySide.members}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
           <view class="member-head">
             <view class="member-left">
               <view class="member-rank">{{item.mapPosition}}</view>

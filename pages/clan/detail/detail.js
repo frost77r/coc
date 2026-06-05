@@ -34,6 +34,35 @@ Page({
     return '未知';
   },
 
+  goPlayerDetail(e) {
+    const targetTag = e.currentTarget.dataset.tag;
+    if (targetTag) {
+      const pages = getCurrentPages();
+      
+      if (pages.length >= 2) {
+        const prevPage = pages[pages.length - 2];
+        if (prevPage.route === 'pages/player/detail/detail') {
+          const prevTag = prevPage.data.targetTag || prevPage.options.tag;
+          if (prevTag && decodeURIComponent(prevTag) === targetTag) {
+            wx.navigateBack({ delta: 1 });
+            return;
+          }
+        }
+      }
+
+      if (pages.length >= 9) {
+        wx.redirectTo({
+          url: `/pages/player/detail/detail?tag=${encodeURIComponent(targetTag)}`
+        });
+        return;
+      }
+
+      wx.navigateTo({
+        url: `/pages/player/detail/detail?tag=${encodeURIComponent(targetTag)}`
+      });
+    }
+  },
+
   onLoad(options) {
     const tag = options.tag || options.clanTag;
     if (tag) {
