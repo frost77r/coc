@@ -337,3 +337,189 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 悬浮创建按钮 */
+.floating-fab {
+  position: fixed;
+  right: 48rpx;
+  bottom: calc(48rpx + env(safe-area-inset-bottom));
+  width: 112rpx;
+  height: 112rpx;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+  border-radius: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 32rpx var(--primary-soft);
+  z-index: 100;
+  transition: all 0.2s ease;
+}
+
+.floating-fab:active {
+  transform: scale(0.92);
+  box-shadow: 0 4rpx 16rpx var(--primary-soft);
+}
+
+.fab-icon {
+  color: #FFFFFF;
+  font-size: 64rpx;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -6rpx;
+}
+
+
+/* ===== Section 区块 ===== */
+
+.section-block {
+  margin: 20rpx 24rpx 0;
+}
+
+.section-head {
+  margin-bottom: 14rpx;
+}
+
+.section-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.section-subtitle {
+  display: block;
+  font-size: 22rpx;
+  color: var(--text-sub);
+  margin-top: 4rpx;
+}
+
+.section-subtitle.group-hint {
+  color: #F59E0B;
+}
+
+/* ===== 核心操作按钮区 ===== */
+
+.primary-action-grid {
+  display: flex;
+  gap: 18rpx;
+}
+
+.primary-action-card {
+  flex: 1;
+  min-height: 150rpx;
+  border-radius: 24rpx;
+  padding: 22rpx;
+  background: linear-gradient(180deg, var(--surface) 0%, #F7F8FF 100%);
+  border: 2rpx solid #EEF0FF;
+  box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.action-icon-wrap {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
+  background: var(--surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14rpx;
+}
+
+.action-icon-text {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.action-card-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 6rpx;
+}
+
+.action-card-desc {
+  display: block;
+  font-size: 22rpx;
+  color: var(--text-sub);
+  line-height: 1.5;
+}
+
+.action-card-arrow {
+  position: absolute;
+  right: 20rpx;
+  bottom: 18rpx;
+  font-size: 28rpx;
+  color: #C0C4D6;
+}
+
+/* ===== 次级工具区 ===== */
+
+.secondary-tool-grid {
+  display: flex;
+  gap: 14rpx;
+  flex-wrap: wrap;
+}
+
+.secondary-tool-card {
+  width: calc(50% - 7rpx);
+  min-height: 112rpx;
+  border-radius: 20rpx;
+  padding: 18rpx;
+  background: var(--surface-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.secondary-tool-card.tool-disabled {
+  opacity: 0.65;
+}
+
+.tool-icon-wrap {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 12rpx;
+  background: var(--surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10rpx;
+}
+
+.tool-icon-text {
+  font-size: 20rpx;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.tool-card-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 4rpx;
+}
+
+.tool-card-desc {
+  display: block;
+  font-size: 20rpx;
+  color: var(--text-sub);
+}
+
+.tool-badge {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  font-size: 20rpx;
+  color: #FF9F1A;
+  background: #FFF3DD;
+  border-radius: 999rpx;
+  padding: 4rpx 10rpx;
+  font-weight: 600;
+}
+

@@ -70,7 +70,7 @@
       },
       {
         "pagePath": "pages/clan/index/index",
-        "text": "部落",
+        "text": "阵型",
         "iconPath": "images/tabbar/clan.png",
         "selectedIconPath": "images/tabbar/clan-active.png"
       },

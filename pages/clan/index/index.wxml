@@ -1,39 +1,97 @@
 <page-meta page-style="{{themeStyle}}"></page-meta>
 <view class="page">
-
-
-  <!-- 核心操作按钮区 -->
-  <view class="section-block">
-    <view class="section-head">
-      <text class="section-title">核心操作</text>
-      <text class="section-subtitle" wx:if="{{currentGroupId}}">当前部落组：{{currentGroup.name || '已选择'}}</text>
-      <text class="section-subtitle group-hint" wx:elif="{{!groupLoading}}">请先创建或加入部落组</text>
+  <!-- 顶部标题与操作区 -->
+  <view class="header-section">
+    <view class="header-info">
+      <text class="header-title">阵型库</text>
     </view>
-    <view class="primary-action-grid">
-      <view class="primary-action-card" wx:for="{{primaryLeagueActions}}" wx:key="title" bindtap="onLeagueActionTap" data-url="{{item.url}}" data-disabled="{{item.disabled}}">
-        <view class="action-icon-wrap">
-          <text class="action-icon-text">{{item.iconText}}</text>
+    <view class="upload-btn" bindtap="showUploadModal">
+      <text class="upload-icon">＋</text>
+      <text class="upload-text">上传</text>
+    </view>
+  </view>
+
+  <!-- 分类筛选器 -->
+  <view class="filter-scroll">
+    <scroll-view scroll-x="true" class="filter-tabs" show-scrollbar="false">
+      <view class="filter-tab {{currentFilter === 'all' ? 'active' : ''}}" bindtap="onFilter" data-type="all">全部</view>
+      <view class="filter-tab {{currentFilter === 'fun' ? 'active' : ''}}" bindtap="onFilter" data-type="fun">娱乐</view>
+      <view class="filter-tab {{currentFilter === 'ranked' ? 'active' : ''}}" bindtap="onFilter" data-type="ranked">排位</view>
+      <view class="filter-tab {{currentFilter === 'war' ? 'active' : ''}}" bindtap="onFilter" data-type="war">部落战</view>
+    </scroll-view>
+  </view>
+
+  <!-- 阵型列表 -->
+  <view class="layout-grid" wx:if="{{filteredLayouts.length > 0}}">
+    <view class="layout-card" wx:for="{{filteredLayouts}}" wx:key="_id">
+      <view class="layout-image-wrap">
+        <image class="layout-image" src="{{item.imageUrl}}" mode="aspectFill" bindtap="previewImage" data-url="{{item.imageUrl}}"></image>
+        <view class="layout-tag {{item.type}}">
+          {{item.type === 'fun' ? '娱乐' : item.type === 'ranked' ? '排位' : '部落战'}}
         </view>
-        <text class="action-card-title">{{item.title}}</text>
-        <text class="action-card-desc">{{item.desc}}</text>
-        <text class="action-card-arrow">→</text>
+      </view>
+      <view class="layout-info">
+        <text class="layout-name">{{item.name}}</text>
+        <view class="layout-actions">
+          <view class="action-btn copy-btn" bindtap="copyLink" data-link="{{item.link}}">
+            <text class="action-icon">🔗</text>
+            <text class="action-text">复制阵型</text>
+          </view>
+          <view class="action-btn delete-btn" bindtap="deleteLayout" data-id="{{item._id}}">
+            <text class="action-icon">🗑️</text>
+          </view>
+        </view>
       </view>
     </view>
   </view>
 
-  <!-- 联赛工具区 -->
-  <view class="section-block">
-    <view class="section-head">
-      <text class="section-title">联赛工具</text>
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <view class="empty-icon-wrap">
+      <text class="empty-icon-text">🛡️</text>
     </view>
-    <view class="secondary-tool-grid">
-      <view class="secondary-tool-card {{item.disabled ? 'tool-disabled' : ''}}" wx:for="{{secondaryLeagueActions}}" wx:key="title" bindtap="onLeagueActionTap" data-url="{{item.url}}" data-disabled="{{item.disabled}}">
-        <view class="tool-icon-wrap">
-          <text class="tool-icon-text">{{item.iconText}}</text>
+    <text class="empty-title">暂无相关阵型</text>
+    <text class="empty-desc">点击右上角按钮上传您的第一个阵型</text>
+  </view>
+
+  <!-- 上传弹窗 -->
+  <view class="modal-mask" wx:if="{{showUpload}}" bindtap="hideUploadModal"></view>
+  <view class="upload-modal {{showUpload ? 'show' : ''}}">
+    <view class="modal-header">
+      <text class="modal-title">上传新阵型</text>
+      <view class="modal-close" bindtap="hideUploadModal">✕</view>
+    </view>
+    <view class="modal-body">
+      <view class="form-group">
+        <text class="form-label">阵型名称</text>
+        <input class="form-input" placeholder="给这个阵型起个名字..." value="{{uploadForm.name}}" bindinput="onInputName" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">阵型类别</text>
+        <view class="type-selector">
+          <view class="type-option {{uploadForm.type === 'fun' ? 'active' : ''}}" bindtap="onSelectType" data-type="fun">娱乐</view>
+          <view class="type-option {{uploadForm.type === 'ranked' ? 'active' : ''}}" bindtap="onSelectType" data-type="ranked">排位</view>
+          <view class="type-option {{uploadForm.type === 'war' ? 'active' : ''}}" bindtap="onSelectType" data-type="war">部落战</view>
         </view>
-        <text class="tool-card-title">{{item.title}}</text>
-        <text class="tool-card-desc">{{item.desc}}</text>
-        <text wx:if="{{item.status}}" class="tool-badge">{{item.status}}</text>
+      </view>
+      <view class="form-group">
+        <text class="form-label">游戏内分享链接</text>
+        <input class="form-input" placeholder="https://link.clashofclans.com/..." value="{{uploadForm.link}}" bindinput="onInputLink" />
+      </view>
+      <view class="form-group">
+        <text class="form-label">阵型预览图</text>
+        <view class="image-uploader" bindtap="chooseImage">
+          <image wx:if="{{uploadForm.imageUrl}}" class="preview-img" src="{{uploadForm.imageUrl}}" mode="aspectFill"></image>
+          <view wx:else class="uploader-placeholder">
+            <text class="uploader-icon">📷</text>
+            <text class="uploader-text">点击上传图片</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="submit-btn {{isSubmitting ? 'disabled' : ''}}" bindtap="submitLayout">
+        {{isSubmitting ? '上传中...' : '确认上传'}}
       </view>
     </view>
   </view>
