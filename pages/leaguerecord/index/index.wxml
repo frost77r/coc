@@ -26,7 +26,9 @@
             <text class="ranked-hero-name">{{playerProcessed.name}}</text>
           </view>
           <view class="ranked-hero-subheader">
-            <text class="ranked-hero-tag" catchlongpress="copyTag" data-tag="{{playerProcessed.tag}}">{{playerProcessed.tag}}</text>
+            <view class="ranked-hero-tag-wrap" bindlongpress="copyTag" data-tag="{{playerProcessed.tag}}">
+              <text class="ranked-hero-tag">{{playerProcessed.tag}}</text>
+            </view>
             <view class="btn-season-history" data-key="{{activeTab === 'history' ? 'battlelog' : 'history'}}" bindtap="switchTab">
               <text user-select="true">{{activeTab === 'history' ? '返回排位战' : '赛季历史 ❯'}}</text>
             </view>
@@ -166,11 +168,12 @@
                 <view class="ranked-log-layout">
                   <!-- 顶部：对手信息(左) + 星数摧毁率(右) -->
                   <view class="ranked-log-header">
-                    <view class="ranked-log-opponent">
+                    <view class="ranked-log-opponent" bindtap="goOpponentDetail" data-tag="{{item.opponentPlayerTag}}">
                       <view class="opponent-player-row">
                         <image class="opponent-league-icon" src="{{item.opponentLeagueIcon}}" wx:if="{{item.opponentLeagueIcon}}"></image>
                         <text class="opponent-name">{{item.opponentName || '加载中...'}}</text>
                         <text class="opponent-tag">({{item.opponentPlayerTag}})</text>
+                        <text class="opponent-goto-arrow">›</text>
                       </view>
                       <view class="opponent-clan-row" wx:if="{{item.opponentClanName}}">
                         <image class="opponent-clan-icon" src="{{item.opponentClanIcon}}" wx:if="{{item.opponentClanIcon}}"></image>

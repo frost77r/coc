@@ -37,7 +37,7 @@
         </view>
 
         <!-- 信息区 -->
-        <view class="card-info">
+        <view class="card-info" bindtap="goPlayerDetail" data-tag="{{item.playerTag}}">
           <view class="card-avatar {{item.leagueIconUrl ? 'has-icon' : ''}}">
             <image wx:if="{{item.leagueIconUrl}}" class="league-icon" src="{{item.leagueIconUrl}}" mode="aspectFit" />
             <text wx:else class="avatar-text">{{item.playerName ? item.playerName[0] : '?'}}</text>
@@ -51,6 +51,7 @@
               <text class="meta-item" wx:if="{{item.clanName}}">{{item.clanName}}</text>
             </view>
           </view>
+          <view class="card-goto-arrow">›</view>
         </view>
 
         <!-- 操作栏 -->

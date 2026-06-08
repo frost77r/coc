@@ -290,6 +290,16 @@ Page({
     });
   },
 
+  // 跳转玩家详情
+  goPlayerDetail(e) {
+    const { tag } = e.currentTarget.dataset;
+    if (tag) {
+      wx.navigateTo({
+        url: `/pages/player/detail/detail?tag=${encodeURIComponent(tag)}`
+      });
+    }
+  },
+
   // 跳转部落详情
   goClanDetail(e) {
     const { tag } = e.currentTarget.dataset;

@@ -523,6 +523,16 @@ Page({
     });
   },
 
+  // 跳转对手玩家详情
+  goOpponentDetail(e) {
+    const tag = e.currentTarget.dataset.tag;
+    if (tag) {
+      wx.navigateTo({
+        url: `/pages/player/detail/detail?tag=${encodeURIComponent(tag)}`
+      });
+    }
+  },
+
   // 复制配兵链接
   copyArmyCode(e) {
     const code = e.currentTarget.dataset.code;

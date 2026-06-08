@@ -193,7 +193,9 @@ function normalizePlayerData(player) {
     defenseWinsText: formatNumber(player.defenseWins),
     rankText,
     // 大本营图标
-    townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel)
+    townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
+    // 夜世界建筑大厅图标
+    builderHallIconUrl: player.builderHallLevel ? iconService.getIconByType('building', 'bh' + player.builderHallLevel) : null
   };
 }
 
@@ -311,6 +313,13 @@ Page({
     const tag = this.data.targetTag;
     if (tag) {
       wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${encodeURIComponent(tag)}` });
+    }
+  },
+
+  goBuilderBase() {
+    const tag = this.data.targetTag;
+    if (tag) {
+      wx.navigateTo({ url: `/pages/builder/index/index?playerTag=${encodeURIComponent(tag)}` });
     }
   },
 

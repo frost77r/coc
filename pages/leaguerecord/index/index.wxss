@@ -85,6 +85,24 @@
 }
 .ranked-hero-tag { display: block; font-size: 24rpx; color: rgba(255,255,255,0.6); }
 
+.ranked-hero-tag-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10rpx;
+  padding: 6rpx 14rpx 6rpx 0;
+  border-radius: 10rpx;
+  transition: background 0.15s;
+}
+.ranked-hero-tag-wrap:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+.ranked-hero-tag-hint {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 400;
+}
+
 .btn-season-history {
   background: rgba(255, 255, 255, 0.15);
   border: 1rpx solid rgba(255, 255, 255, 0.3);
@@ -280,7 +298,8 @@
 .ranked-resource-item-elixir { color: #C026D3; font-weight: 600; }
 .ranked-resource-item-dark { color: #4B5563; font-weight: 600; }
 
-.ranked-log-opponent { margin-bottom: 1rpx; }
+.ranked-log-opponent { margin-bottom: 1rpx; border-radius: 12rpx; transition: background 0.15s; }
+.ranked-log-opponent:active { background: rgba(0,0,0,0.04); }
 
 /* 左侧对手信息 */
 .opponent-player-row {
@@ -306,6 +325,13 @@
 .opponent-tag {
   font-size: 20rpx;
   color: var(--text-muted);
+}
+.opponent-goto-arrow {
+  font-size: 32rpx;
+  color: var(--text-muted);
+  font-weight: 300;
+  margin-left: 6rpx;
+  flex-shrink: 0;
 }
 
 .opponent-clan-row {
