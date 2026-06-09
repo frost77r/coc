@@ -1,5 +1,6 @@
 // utils/cocFormat.js
 // Clash of Clans 通用格式化工具
+const iconService = require('./cocIconService');
 
 function formatRole(role) {
   const map = { leader: '首领', coLeader: '副首领', admin: '长老', member: '成员' };
@@ -103,13 +104,11 @@ function getClanBadgeUrl(clan) {
 }
 
 function getLeagueIcon(obj) {
-  if (!obj || !obj.league || !obj.league.iconUrls) return '';
-  return obj.league.iconUrls.small || obj.league.iconUrls.medium || obj.league.iconUrls.tiny || '';
+  return iconService.getLeagueTierIcon(obj);
 }
 
 function getLeagueTierIcon(obj) {
-  if (!obj || !obj.leagueTier || !obj.leagueTier.iconUrls) return '';
-  return obj.leagueTier.iconUrls.small || obj.leagueTier.iconUrls.large || '';
+  return iconService.getLeagueTierIcon(obj);
 }
 
 function maskOpenid(openid) {

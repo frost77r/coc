@@ -8,6 +8,7 @@ const {
   translateLeagueTierName
 } = require('../../../utils/cocI18n');
 const { parseArmyShareCode } = require('../../../utils/cocArmy');
+const iconService = require('../../../utils/cocIconService');
 
 // 安全获取资源数量
 function getResourceAmount(list, name) {
@@ -445,8 +446,8 @@ Page({
       bestTrophiesText: formatNumber(player.bestTrophies || 0),
       leagueNameText: translateLeagueName(league.name),
       leagueTierNameText: (leagueTier && leagueTier.id) ? translateLeagueTierId(leagueTier.id) : translateLeagueTierName(leagueTier.name),
-      leagueIconUrl: league.iconUrls ? (league.iconUrls.medium || league.iconUrls.small || league.iconUrls.tiny || '') : '',
-      leagueTierIconUrl: leagueTier.iconUrls ? (leagueTier.iconUrls.large || leagueTier.iconUrls.small || '') : ''
+      leagueIconUrl: iconService.getLeagueTierIcon(player),
+      leagueTierIconUrl: iconService.getLeagueTierIcon(player)
     };
   },
 

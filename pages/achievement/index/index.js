@@ -1,5 +1,6 @@
 const { translateAchievementName, translateAchievementInfo } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
+const iconService = require('../../../utils/cocIconService');
 
 Page({
   data: {
@@ -77,7 +78,8 @@ Page({
         name: playerData.name,
         tag: playerData.tag,
         expLevel: playerData.expLevel,
-        leagueIcon: playerData.league?.iconUrls?.small || playerData.league?.iconUrls?.tiny || '',
+        levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
+        leagueIcon: iconService.getLeagueTierIcon(playerData),
         builderBaseLeagueIcon: playerData.builderBaseLeague?.iconUrls?.small || playerData.builderBaseLeague?.iconUrls?.tiny || ''
       },
       achievements: achievementsByVillage

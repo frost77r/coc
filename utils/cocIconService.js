@@ -219,7 +219,8 @@ function normalizeType(type) {
     siege: 'sieges', sieges: 'sieges',
     pet: 'pets', pets: 'pets',
     townhall: 'townhalls', townhalls: 'townhalls', th: 'townhalls',
-    building: 'building', buildings: 'building'
+    building: 'building', buildings: 'building',
+    icon: 'icons', icons: 'icons'
   };
   return typeMap[type] || type;
 }
@@ -264,11 +265,50 @@ function getSpellIcon(name) { return getUnitIcon('spells', name); }
 function getEquipmentIcon(name) { return getUnitIcon('equipment', name); }
 function getSiegeIcon(name) { return getUnitIcon('sieges', name); }
 function getPetIcon(name) { return getUnitIcon('pets', name); }
+function getStaticIcon(name) { return getUnitIcon('icons', name); }
 
 function getTownHallIcon(level) {
   const key = String(level || '').trim();
   if (!key) return '';
   return getUnitIcon('townhalls', key);
+}
+
+function getLeagueTierIconKey(input) {
+  const tier = input && input.leagueTier ? input.leagueTier : input || {};
+  const id = Number(tier.id || tier.leagueTierId || (input && input.leagueTierId) || 0);
+  const name = String(tier.name || tier.leagueTierName || (input && input.leagueTierName) || '');
+
+  if (Number.isFinite(id) && id >= 105000034 && id <= 105000036) {
+    const subTier = (id - 105000000) % 3;
+    if (subTier === 1) return 'league_iii';
+    if (subTier === 2) return 'league_ii';
+    return 'league_i';
+  }
+
+  if (/\bIII\b|(^|\D)3($|\D)/.test(name)) return 'league_iii';
+  if (/\bII\b|(^|\D)2($|\D)/.test(name)) return 'league_ii';
+  return 'league_i';
+}
+
+function getLeagueTierIcon(input) {
+  if (!input) return '';
+  const tier = input && input.leagueTier ? input.leagueTier : input || {};
+  const id = Number(tier.id || tier.leagueTierId || (input && input.leagueTierId) || 0);
+  const name = String(tier.name || tier.leagueTierName || (input && input.leagueTierName) || '');
+  const isLegend = (Number.isFinite(id) && id >= 105000034 && id <= 105000036) || /legend/i.test(name);
+
+  if (isLegend) {
+    return getStaticIcon(getLeagueTierIconKey(input));
+  }
+
+  const tierUrls = tier.iconUrls || {};
+  const leagueUrls = input && input.league && input.league.iconUrls ? input.league.iconUrls : {};
+  return tierUrls.small || tierUrls.large || tierUrls.medium || tierUrls.tiny ||
+    leagueUrls.small || leagueUrls.medium || leagueUrls.tiny || leagueUrls.large || '';
+}
+
+function getWarEntryIcon(status) {
+  return getStaticIcon(status === 'cwl' ? 'clan-cwl' : 'clan-war');
 }
 
 async function getCachedIconByType(type, name) {
@@ -293,7 +333,11 @@ module.exports = {
   getEquipmentIcon,
   getSiegeIcon,
   getPetIcon,
+  getStaticIcon,
   getTownHallIcon,
+  getLeagueTierIconKey,
+  getLeagueTierIcon,
+  getWarEntryIcon,
   getIconByType,
   getCachedIconByType
 };

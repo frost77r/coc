@@ -174,7 +174,8 @@ Page({
       player: {
         name: player.name,
         tag: player.tag,
-        expLevel: player.expLevel
+        expLevel: player.expLevel,
+        levelBgIconUrl: iconService.getStaticIcon('lv-bg')
       },
       builderData,
       loading: false,

@@ -1,4 +1,5 @@
 const warStatus = require('../../../utils/warStatus');
+const iconService = require('../../../utils/cocIconService');
 
 Page({
   data: {
@@ -11,6 +12,8 @@ Page({
     warLog: [],
     collapseWarLog: true,
     warLogPrivate: false,
+    clanWarIconUrl: iconService.getStaticIcon('clan-war'),
+    clanCwlIconUrl: iconService.getStaticIcon('clan-cwl'),
     capitalSeasons: [],
     collapseCapital: true,
     expandedCapitalIndex: -1
@@ -91,7 +94,7 @@ Page({
             : [];
 
           if (directMembers.length > 0) {
-            // 直接使用 memberList，图标来自 member.league.iconUrls
+            // 直接使用 memberList，成员头像按公共联赛图标规则处理
             const members = directMembers.map(item => normalizeMemberData(item));
             sortMembers(members);
             members.forEach((item, index) => {
@@ -404,13 +407,7 @@ function normalizeClanData(clan) {
 
 // 成员头像：优先 leagueTier，其次 league
 function getMemberAvatarIcon(member) {
-  if (member.leagueTier && member.leagueTier.iconUrls) {
-    return member.leagueTier.iconUrls.large || member.leagueTier.iconUrls.small || '';
-  }
-  if (member.league && member.league.iconUrls) {
-    return member.league.iconUrls.medium || member.league.iconUrls.small || member.league.iconUrls.tiny || '';
-  }
-  return '';
+  return iconService.getLeagueTierIcon(member);
 }
 
 function normalizeMemberData(member) {

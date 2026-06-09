@@ -194,10 +194,8 @@ Page({
           let avatarUrl = '';
           if (item.badgeUrls) {
             avatarUrl = item.badgeUrls.small || item.badgeUrls.medium || item.badgeUrls.large || '';
-          } else if (item.leagueTier && item.leagueTier.iconUrls) {
-            avatarUrl = item.leagueTier.iconUrls.tiny || item.leagueTier.iconUrls.small || item.leagueTier.iconUrls.medium || item.leagueTier.iconUrls.large || '';
-          } else if (item.league && item.league.iconUrls) {
-            avatarUrl = item.league.iconUrls.tiny || item.league.iconUrls.small || item.league.iconUrls.medium || item.league.iconUrls.large || '';
+          } else if (item.leagueTier || item.league) {
+            avatarUrl = iconService.getLeagueTierIcon(item);
           } else if (item.builderBaseLeague && item.builderBaseLeague.name) {
             const color = item.builderBaseLeague.name.split(' ')[0].toLowerCase();
             avatarUrl = iconService.getIconByType('building', color);

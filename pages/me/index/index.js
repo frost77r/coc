@@ -116,11 +116,7 @@ Page({
   loadDefaultPlayer() {
     const player = wx.getStorageSync(DEFAULT_PLAYER);
     if (player) {
-      if (!player.leagueIconUrl && player.rawPlayerSnapshot) {
-        const snap = player.rawPlayerSnapshot;
-        if (snap.leagueTier && snap.leagueTier.iconUrls) player.leagueIconUrl = snap.leagueTier.iconUrls.small || snap.leagueTier.iconUrls.large;
-        else if (snap.league && snap.league.iconUrls) player.leagueIconUrl = snap.league.iconUrls.small || snap.league.iconUrls.tiny;
-      }
+      player.leagueIconUrl = iconService.getLeagueTierIcon(player.rawPlayerSnapshot || player) || player.leagueIconUrl || '';
       // Load builder hall icon
       if (player.builderHallLevel) {
         player.bhIcon = iconService.getIconByType('building', 'bh' + player.builderHallLevel);
@@ -199,11 +195,7 @@ Page({
         if (res.result && res.result.ok && res.result.players && res.result.players.length > 0) {
           const defaultTag = res.result.defaultPlayerTag;
           const player = res.result.players.find(p => p.playerTag === defaultTag) || res.result.players[0];
-          if (!player.leagueIconUrl && player.rawPlayerSnapshot) {
-            const snap = player.rawPlayerSnapshot;
-            if (snap.leagueTier && snap.leagueTier.iconUrls) player.leagueIconUrl = snap.leagueTier.iconUrls.small || snap.leagueTier.iconUrls.large;
-            else if (snap.league && snap.league.iconUrls) player.leagueIconUrl = snap.league.iconUrls.small || snap.league.iconUrls.tiny;
-          }
+          player.leagueIconUrl = iconService.getLeagueTierIcon(player.rawPlayerSnapshot || player) || player.leagueIconUrl || '';
           wx.setStorageSync(DEFAULT_PLAYER, player);
           this.setData({ defaultPlayer: player, playerCount: res.result.players.length });
           wx.showToast({ title: '同步完成', icon: 'success' });

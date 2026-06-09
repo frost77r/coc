@@ -107,7 +107,7 @@
           <view class="entry-card-tag">
             {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
           </view>
-          <image src="/images/coc/clan-war.png" mode="aspectFit" style="width: 200rpx; height: 200rpx; transform: scale(1.8); {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
+          <image src="{{clanWarStatus === 'cwl' ? clanCwlIconUrl : clanWarIconUrl}}" mode="aspectFit" style="width: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; height: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
         </view>
       </view>
     </view>

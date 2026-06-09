@@ -51,7 +51,7 @@
       <!-- 玩家行 -->
       <view class="profile-player-row">
         <view class="profile-exp-badge">
-          <image class="profile-exp-bg" src="/images/coc/lv-bg.png" mode="aspectFit" />
+          <image class="profile-exp-bg" src="{{playerProcessed.levelBgIconUrl}}" mode="aspectFit" />
           <text class="profile-exp-text">{{playerProcessed.expLevel}}</text>
         </view>
         <view class="profile-player-info">
@@ -110,7 +110,7 @@
         <view class="profile-trophy-item">
           <view class="profile-trophy-label-row">
             <image class="profile-trophy-icon" wx:if="{{playerProcessed.hasLegendData && playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
-            <image class="profile-trophy-icon" wx:if="{{playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
+            <image class="profile-trophy-icon" wx:if="{{(!playerProcessed.hasLegendData || !playerProcessed.leagueTierIconUrl) && playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
             <text class="profile-trophy-label">历史最高</text>
           </view>
           <text class="profile-trophy-value">{{playerProcessed.bestTrophiesPairText || playerProcessed.bestTrophiesText}}</text>
@@ -151,7 +151,7 @@
 
       <view class="home-entry-card record" bindtap="goLeagueRecord" style="align-items: center; justify-content: center;">
         <view class="entry-card-tag">排位日志</view>
-        <image src="/images/coc/battle.png" mode="aspectFit" style="width: 170rpx; height: 170rpx;" />
+        <image src="{{playerProcessed.battleIconUrl}}" mode="aspectFit" style="width: 184rpx; height: 184rpx;" />
       </view>
     </view>
 
@@ -161,7 +161,7 @@
         <view class="entry-card-tag">
           {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
         </view>
-        <image src="/images/coc/clan-war.png" mode="aspectFit" style="width: 200rpx; height: 200rpx; transform: scale(1.8); {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
+        <image src="{{clanWarStatus === 'cwl' ? playerProcessed.clanCwlIconUrl : playerProcessed.clanWarIconUrl}}" mode="aspectFit" style="width: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; height: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
       </view>
       <view class="home-entry-card builder" bindtap="goBuilderBase" style="align-items: center; justify-content: center;">
         <view class="entry-card-tag">夜世界</view>

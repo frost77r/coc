@@ -1853,8 +1853,8 @@
 .entry-center-art {
   position: relative;
   z-index: 1;
-  width: 156rpx;
-  height: 156rpx;
+  width: 176rpx;
+  height: 176rpx;
   opacity: 0.98;
   filter: drop-shadow(0 18rpx 24rpx rgba(15, 23, 42, 0.18));
 }
@@ -1866,13 +1866,18 @@
 }
 
 .battle-art {
-  width: 150rpx;
-  height: 150rpx;
+  width: 184rpx;
+  height: 184rpx;
 }
 
 .war-art {
-  width: 178rpx;
-  height: 178rpx;
+  width: 166rpx;
+  height: 166rpx;
+}
+
+.cwl-art {
+  width: 212rpx;
+  height: 212rpx;
 }
 
 .entry-center-art.muted {

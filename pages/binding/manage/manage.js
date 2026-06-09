@@ -1,4 +1,5 @@
 const { translateWarLeagueName } = require('../../../utils/cocI18n');
+const iconService = require('../../../utils/cocIconService');
 
 Page({
   data: {
@@ -35,15 +36,7 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok) {
           const players = (res.result.players || []).map(p => {
-            let leagueIconUrl = p.leagueIconUrl;
-            if (!leagueIconUrl && p.rawPlayerSnapshot) {
-              const snapshot = p.rawPlayerSnapshot;
-              if (snapshot.leagueTier && snapshot.leagueTier.iconUrls) {
-                leagueIconUrl = snapshot.leagueTier.iconUrls.small || snapshot.leagueTier.iconUrls.large || '';
-              } else if (snapshot.league && snapshot.league.iconUrls) {
-                leagueIconUrl = snapshot.league.iconUrls.small || snapshot.league.iconUrls.tiny || '';
-              }
-            }
+            const leagueIconUrl = iconService.getLeagueTierIcon(p.rawPlayerSnapshot || p) || p.leagueIconUrl || '';
             return {
               ...p,
               leagueIconUrl,

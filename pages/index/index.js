@@ -19,25 +19,17 @@ function getClanBadgeUrl(clan) {
 
 // 头像图标：优先 leagueTier，其次 league
 function getPlayerAvatarIcon(player) {
-  if (player && player.leagueTier && player.leagueTier.iconUrls) {
-    return player.leagueTier.iconUrls.large || player.leagueTier.iconUrls.small || '';
-  }
-  if (player && player.league && player.league.iconUrls) {
-    return player.league.iconUrls.medium || player.league.iconUrls.small || player.league.iconUrls.tiny || '';
-  }
-  return '';
+  return iconService.getLeagueTierIcon(player);
 }
 
 // 普通联赛图标
 function getLeagueIcon(player) {
-  if (!player || !player.league || !player.league.iconUrls) return '';
-  return player.league.iconUrls.small || player.league.iconUrls.medium || player.league.iconUrls.tiny || '';
+  return iconService.getLeagueTierIcon(player);
 }
 
 // 赛季段位图标
 function getLeagueTierIcon(player) {
-  if (!player || !player.leagueTier || !player.leagueTier.iconUrls) return '';
-  return player.leagueTier.iconUrls.small || player.leagueTier.iconUrls.large || '';
+  return iconService.getLeagueTierIcon(player);
 }
 
 // 传奇杯最佳奖杯：按优先级取多个来源
@@ -188,6 +180,10 @@ function normalizePlayerData(player) {
     attackWinsText: formatNumber(player.attackWins),
     defenseWinsText: formatNumber(player.defenseWins),
     rankText,
+    levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
+    battleIconUrl: iconService.getStaticIcon('battle'),
+    clanWarIconUrl: iconService.getStaticIcon('clan-war'),
+    clanCwlIconUrl: iconService.getStaticIcon('clan-cwl'),
     // 大本营图标
     townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
     builderHallIconUrl: player.builderHallLevel ? iconService.getIconByType('building', 'bh' + player.builderHallLevel) : null

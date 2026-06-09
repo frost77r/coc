@@ -521,10 +521,7 @@ Page({
     const townHallIconUrl = iconService.getTownHallIcon
       ? iconService.getTownHallIcon(townHallLevel) : '';
 
-    const leagueTierIconUrl =
-      player.leagueTier &&
-      player.leagueTier.iconUrls &&
-      (player.leagueTier.iconUrls.tiny || player.leagueTier.iconUrls.small || player.leagueTier.iconUrls.large) || '';
+    const leagueTierIconUrl = iconService.getLeagueTierIcon(player);
 
     const oldLeagueIconUrl =
       player.league &&
@@ -540,6 +537,7 @@ Page({
       name: player.name || '未知玩家',
       tag: player.tag || '',
       expLevel: player.expLevel || 0,
+      levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
       roleText: validRoleText,
       townHallLevel,
       townHallIconUrl,

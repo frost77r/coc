@@ -211,5 +211,14 @@ module.exports = {
     "clay": "building/clay.png",
     "copper": "building/copper.png",
     "diamond": "building/diamond.png"
+  },
+  "icons": {
+    "battle": "icons/battle.png",
+    "clan-cwl": "icons/clan-cwl.png",
+    "clan-war": "icons/clan-war.png",
+    "league_i": "icons/league_i.png",
+    "league_ii": "icons/league_ii.png",
+    "league_iii": "icons/league_iii.png",
+    "lv-bg": "icons/lv-bg.png"
   }
 };
