@@ -13,6 +13,7 @@
         src="{{selected === index ? item.selectedIconPath : item.iconPath}}"
         mode="aspectFit"
       />
+      <text class="tab-label">{{item.text}}</text>
     </view>
   </view>
 </view>

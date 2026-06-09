@@ -32,6 +32,11 @@ function getLeagueTierIcon(player) {
   return iconService.getLeagueTierIcon(player);
 }
 
+function getOldLeagueIcon(player) {
+  if (!player || !player.league || !player.league.iconUrls) return '';
+  return player.league.iconUrls.small || player.league.iconUrls.medium || player.league.iconUrls.tiny || '';
+}
+
 // 传奇杯最佳奖杯：按优先级取多个来源
 function getLegendBestTrophies(player) {
   if (!player || !player.legendStatistics) return 0;
@@ -131,13 +136,16 @@ function normalizePlayerData(player) {
   const rankText = player.rank ? formatNumber(player.rank) : '暂无';
 
   // 历史最高双值：bestLegendTrophies / bestTrophies
-  let bestTrophiesPairText = '';
+  let historyBestTrophiesText = '';
   const bestLegend = getLegendBestTrophies(player);
   const bestTrophies = Number(player.bestTrophies || 0);
+  const oldLeagueIconUrl = getOldLeagueIcon(player);
   if (bestLegend > 0 && bestTrophies > 0) {
-    bestTrophiesPairText = formatNumber(bestLegend) + '/' + formatNumber(bestTrophies);
+    historyBestTrophiesText = formatNumber(bestLegend) + '/' + formatNumber(bestTrophies);
+  } else if (bestLegend > 0) {
+    historyBestTrophiesText = formatNumber(bestLegend);
   } else if (bestTrophies > 0) {
-    bestTrophiesPairText = formatNumber(bestTrophies);
+    historyBestTrophiesText = formatNumber(bestTrophies);
   }
 
   return {
@@ -161,6 +169,7 @@ function normalizePlayerData(player) {
     leagueIconUrl: getLeagueIcon(player),
     // 赛季段位图标（用于 chip 和头像区）
     leagueTierIconUrl: getLeagueTierIcon(player),
+    oldLeagueIconUrl,
     // 联赛名中文
     leagueNameText: translateLeagueName(player.league && player.league.name),
     leagueTierNameText: (player.leagueTier && player.leagueTier.id) ? translateLeagueTierId(player.leagueTier.id) : translateLeagueTierName(player.leagueTier && player.leagueTier.name),
@@ -171,8 +180,9 @@ function normalizePlayerData(player) {
     // 数字格式化
     hasLegendData: !!player.legendStatistics,
     trophiesText: formatNumber(player.trophies),
+    bestLegendTrophiesText: formatNumber(bestLegend),
     bestTrophiesText: formatNumber(player.bestTrophies),
-    bestTrophiesPairText,
+    historyBestTrophiesText,
     warStarsText: formatNumber(player.warStars),
     donationsText: formatNumber(player.donations),
     donationsReceivedText: formatNumber(player.donationsReceived),

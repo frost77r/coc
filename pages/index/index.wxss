@@ -1489,33 +1489,50 @@
 
 .page {
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 243, 252, 0.78) 34%, rgba(219, 231, 246, 0.88) 62%, rgba(249, 251, 253, 0.96) 100%),
-    linear-gradient(180deg, #F8FBFF 0%, #DFEAF6 52%, #F7FAFD 100%);
+    radial-gradient(circle at top left, rgba(123, 188, 255, 0.26) 0%, rgba(123, 188, 255, 0) 32%),
+    radial-gradient(circle at top right, rgba(255, 208, 140, 0.18) 0%, rgba(255, 208, 140, 0) 28%),
+    linear-gradient(180deg, #f8fbff 0%, #e6eef8 48%, #f7fafc 100%);
 }
 
 .profile-card {
+  position: relative;
+  overflow: hidden;
   margin: 18rpx 24rpx 14rpx;
-  padding: 22rpx;
+  padding: 24rpx;
   color: #111827;
-  background: rgba(255, 255, 255, 0.42);
-  border: 1rpx solid rgba(255, 255, 255, 0.72);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(248, 251, 255, 0.56) 100%),
+    linear-gradient(135deg, rgba(137, 196, 255, 0.22) 0%, rgba(255, 255, 255, 0) 34%, rgba(145, 214, 255, 0.08) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.86);
   border-radius: 36rpx;
   box-shadow:
-    0 28rpx 70rpx rgba(42, 58, 82, 0.16),
-    0 1rpx 0 rgba(255, 255, 255, 0.76) inset,
-    0 -1rpx 0 rgba(148, 163, 184, 0.10) inset;
-  backdrop-filter: blur(42px) saturate(1.8);
-  -webkit-backdrop-filter: blur(42px) saturate(1.8);
+    0 26rpx 68rpx rgba(54, 75, 99, 0.16),
+    0 1rpx 0 rgba(255, 255, 255, 0.9) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.1) inset;
+  backdrop-filter: blur(36px) saturate(1.7);
+  -webkit-backdrop-filter: blur(36px) saturate(1.7);
 }
 
 .profile-card::before {
   content: "";
   position: absolute;
-  left: 22rpx;
-  right: 22rpx;
-  top: 1rpx;
-  height: 1rpx;
-  background: rgba(255, 255, 255, 0.92);
+  left: 16rpx;
+  right: 16rpx;
+  top: 0;
+  height: 120rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 36rpx 36rpx 120rpx 120rpx;
+  pointer-events: none;
+}
+
+.profile-card::after {
+  content: "";
+  position: absolute;
+  right: -72rpx;
+  bottom: -84rpx;
+  width: 280rpx;
+  height: 280rpx;
+  background: radial-gradient(circle, rgba(142, 212, 255, 0.18) 0%, rgba(142, 212, 255, 0) 72%);
   pointer-events: none;
 }
 
@@ -1530,7 +1547,7 @@
 
 .profile-player-row {
   min-height: 112rpx;
-  margin-bottom: 16rpx;
+  margin-bottom: 18rpx;
 }
 
 .profile-exp-badge {
@@ -1571,16 +1588,16 @@
 .profile-tag,
 .profile-clan-tag,
 .profile-role {
-  color: #64748B;
+  color: #5d6d82;
   background: rgba(255, 255, 255, 0.72);
-  border: 1rpx solid rgba(203, 213, 225, 0.72);
+  border: 1rpx solid rgba(203, 213, 225, 0.82);
 }
 
 .profile-th-simple,
 .profile-clan-level-inline {
-  color: #2563EB;
-  background: rgba(219, 234, 254, 0.92);
-  border: 1rpx solid rgba(147, 197, 253, 0.62);
+  color: #225dc9;
+  background: rgba(221, 235, 255, 0.96);
+  border: 1rpx solid rgba(160, 198, 255, 0.8);
 }
 
 .profile-verified {
@@ -1594,33 +1611,60 @@
   right: 0;
   height: 58rpx;
   min-width: 132rpx;
-  color: #047857;
-  background: rgba(209, 250, 229, 0.92);
-  border: 1rpx solid rgba(110, 231, 183, 0.68);
-  box-shadow: 0 10rpx 24rpx rgba(16, 185, 129, 0.12);
+  color: #0a7a57;
+  background:
+    linear-gradient(180deg, rgba(235, 255, 247, 0.96) 0%, rgba(209, 250, 229, 0.88) 100%);
+  border: 1rpx solid rgba(129, 229, 188, 0.9);
+  box-shadow:
+    0 12rpx 28rpx rgba(16, 185, 129, 0.14),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
 }
 
 .profile-clan-focus,
 .profile-trophy-row,
 .profile-stats-bar {
-  background: rgba(255, 255, 255, 0.46);
-  border: 1rpx solid rgba(255, 255, 255, 0.70);
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.54);
+  border: 1rpx solid rgba(255, 255, 255, 0.82);
   border-radius: 28rpx;
   box-shadow:
-    0 12rpx 34rpx rgba(42, 58, 82, 0.10),
-    0 1rpx 0 rgba(255, 255, 255, 0.78) inset;
-  backdrop-filter: blur(32px) saturate(1.72);
-  -webkit-backdrop-filter: blur(32px) saturate(1.72);
+    0 14rpx 34rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset;
+  backdrop-filter: blur(30px) saturate(1.6);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+}
+
+.profile-clan-focus::before,
+.profile-trophy-row::before,
+.profile-stats-bar::before {
+  content: "";
+  position: absolute;
+  left: 14rpx;
+  right: 14rpx;
+  top: 0;
+  height: 78rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 28rpx 28rpx 80rpx 80rpx;
+  pointer-events: none;
 }
 
 .profile-clan-focus {
   padding: 20rpx;
   margin-bottom: 16rpx;
+  background:
+    linear-gradient(135deg, rgba(225, 241, 255, 0.84) 0%, rgba(255, 255, 255, 0.54) 58%, rgba(228, 246, 255, 0.64) 100%);
+}
+
+.profile-clan-focus.empty {
+  background:
+    linear-gradient(135deg, rgba(238, 244, 250, 0.92) 0%, rgba(255, 255, 255, 0.56) 100%);
 }
 
 .profile-clan-icon-empty {
   color: #64748B;
-  background: rgba(241, 245, 249, 0.86);
+  background: rgba(241, 245, 249, 0.92);
 }
 
 .profile-clan-badge {
@@ -1652,13 +1696,15 @@
 .profile-war-pref-card.war-in {
   padding: 10rpx 16rpx;
   border-radius: 999rpx;
-  background: rgba(209, 250, 229, 0.88);
-  border: 1rpx solid rgba(110, 231, 183, 0.62);
+  background: rgba(215, 252, 236, 0.9);
+  border: 1rpx solid rgba(134, 239, 172, 0.8);
+  box-shadow: 0 8rpx 18rpx rgba(16, 185, 129, 0.1);
 }
 
 .profile-war-pref-card.war-out {
-  background: rgba(255, 237, 213, 0.92);
-  border: 1rpx solid rgba(253, 186, 116, 0.62);
+  background: rgba(255, 237, 219, 0.96);
+  border: 1rpx solid rgba(253, 186, 116, 0.84);
+  box-shadow: 0 8rpx 18rpx rgba(249, 115, 22, 0.1);
 }
 
 .profile-war-pref-text {
@@ -1673,14 +1719,19 @@
   height: 58rpx;
   padding: 0 18rpx;
   color: #111827;
-  background: rgba(255, 255, 255, 0.54);
-  border: 1rpx solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 8rpx 22rpx rgba(42, 58, 82, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(244, 248, 253, 0.56) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 8rpx 22rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
 }
 
 .profile-trophy-row {
   margin-top: 0;
   padding: 20rpx 22rpx;
+  background:
+    linear-gradient(135deg, rgba(255, 243, 215, 0.82) 0%, rgba(255, 255, 255, 0.56) 60%, rgba(255, 245, 230, 0.74) 100%);
 }
 
 .profile-trophy-current-row {
@@ -1713,12 +1764,14 @@
 
 .profile-trophy-divider,
 .profile-stat-divider {
-  background: rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.22);
 }
 
 .profile-stats-bar {
   margin-top: 16rpx;
   padding: 18rpx 0;
+  background:
+    linear-gradient(135deg, rgba(223, 248, 245, 0.84) 0%, rgba(255, 255, 255, 0.54) 62%, rgba(232, 244, 255, 0.7) 100%);
 }
 
 .profile-stat-value {
@@ -1739,23 +1792,53 @@
 
 .profile-btn,
 .profile-btn:last-child {
+  position: relative;
+  overflow: hidden;
   height: 76rpx;
   padding: 0;
   color: #111827;
-  background: rgba(255, 255, 255, 0.44);
-  border: 1rpx solid rgba(255, 255, 255, 0.70);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(243, 247, 252, 0.5) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.86);
   border-radius: 20rpx;
   box-shadow:
-    0 10rpx 24rpx rgba(42, 58, 82, 0.08),
-    0 1rpx 0 rgba(255, 255, 255, 0.78) inset;
+    0 10rpx 24rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.9) inset;
   backdrop-filter: blur(22px) saturate(1.62);
   -webkit-backdrop-filter: blur(22px) saturate(1.62);
+}
+
+.profile-btn::before {
+  content: "";
+  position: absolute;
+  left: 10rpx;
+  right: 10rpx;
+  top: 0;
+  height: 34rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 20rpx 20rpx 40rpx 40rpx;
+  pointer-events: none;
+}
+
+.profile-btn:last-child {
+  color: #0f4b8f;
+  background:
+    linear-gradient(180deg, rgba(233, 244, 255, 0.96) 0%, rgba(209, 228, 255, 0.84) 100%);
+  border-color: rgba(172, 202, 255, 0.9);
+  box-shadow:
+    0 12rpx 26rpx rgba(74, 144, 226, 0.16),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
 }
 
 .profile-btn-icon,
 .profile-btn-text {
   color: #111827;
   font-weight: 800;
+}
+
+.profile-btn:last-child .profile-btn-icon,
+.profile-btn:last-child .profile-btn-text {
+  color: #0f4b8f;
 }
 
 .home-entry-grid.compact {
@@ -1770,19 +1853,24 @@
 .home-entry-card.cwl-status,
 .home-entry-card.none-status,
 .home-entry-card.builder {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   min-height: 206rpx;
   padding: 22rpx;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.38);
-  border: 1rpx solid rgba(255, 255, 255, 0.68);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 253, 0.56) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.86);
   border-radius: 30rpx;
   box-shadow:
-    0 18rpx 48rpx rgba(42, 58, 82, 0.14),
-    0 1rpx 0 rgba(255, 255, 255, 0.76) inset,
+    0 18rpx 46rpx rgba(54, 75, 99, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
     0 -1rpx 0 rgba(148, 163, 184, 0.08) inset;
-  backdrop-filter: blur(38px) saturate(1.82);
-  -webkit-backdrop-filter: blur(38px) saturate(1.82);
+  backdrop-filter: blur(34px) saturate(1.72);
+  -webkit-backdrop-filter: blur(34px) saturate(1.72);
 }
 
 .home-entry-card::before {
@@ -1790,9 +1878,20 @@
   position: absolute;
   left: 18rpx;
   right: 18rpx;
-  top: 1rpx;
-  height: 1rpx;
-  background: rgba(255, 255, 255, 0.92);
+  top: 0;
+  height: 92rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 30rpx 30rpx 80rpx 80rpx;
+  pointer-events: none;
+}
+
+.home-entry-card::after {
+  content: "";
+  position: absolute;
+  right: -56rpx;
+  bottom: -72rpx;
+  width: 220rpx;
+  height: 220rpx;
   pointer-events: none;
 }
 
@@ -1816,9 +1915,9 @@
   height: 42rpx;
   line-height: 42rpx;
   padding: 0 16rpx;
-  color: #475569;
-  background: rgba(255, 255, 255, 0.46);
-  border: 1rpx solid rgba(255, 255, 255, 0.64);
+  color: #42546b;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1rpx solid rgba(255, 255, 255, 0.84);
   border-radius: 999rpx;
   font-size: 21rpx;
   font-weight: 800;
@@ -1856,7 +1955,7 @@
   width: 176rpx;
   height: 176rpx;
   opacity: 0.98;
-  filter: drop-shadow(0 18rpx 24rpx rgba(15, 23, 42, 0.18));
+  filter: drop-shadow(0 18rpx 28rpx rgba(15, 23, 42, 0.16));
 }
 
 .th-art,
@@ -1891,4 +1990,64 @@
   color: rgba(15, 23, 42, 0.56);
   font-size: 58rpx;
   font-weight: 900;
+}
+
+.home-entry-card.world {
+  background:
+    linear-gradient(135deg, rgba(224, 239, 255, 0.96) 0%, rgba(248, 252, 255, 0.72) 58%, rgba(211, 232, 255, 0.84) 100%);
+  border-color: rgba(191, 220, 255, 0.92);
+}
+
+.home-entry-card.world::after {
+  background: radial-gradient(circle, rgba(109, 174, 255, 0.22) 0%, rgba(109, 174, 255, 0) 72%);
+}
+
+.home-entry-card.builder {
+  background:
+    linear-gradient(135deg, rgba(225, 244, 255, 0.96) 0%, rgba(243, 249, 255, 0.72) 52%, rgba(210, 232, 248, 0.86) 100%);
+  border-color: rgba(184, 219, 239, 0.92);
+}
+
+.home-entry-card.builder::after {
+  background: radial-gradient(circle, rgba(76, 161, 203, 0.22) 0%, rgba(76, 161, 203, 0) 72%);
+}
+
+.home-entry-card.war-status {
+  background:
+    linear-gradient(135deg, rgba(255, 234, 236, 0.96) 0%, rgba(252, 244, 244, 0.7) 56%, rgba(255, 218, 223, 0.88) 100%);
+  border-color: rgba(255, 197, 206, 0.94);
+}
+
+.home-entry-card.war-status::after {
+  background: radial-gradient(circle, rgba(240, 91, 120, 0.2) 0%, rgba(240, 91, 120, 0) 72%);
+}
+
+.home-entry-card.cwl-status {
+  background:
+    linear-gradient(135deg, rgba(255, 245, 218, 0.98) 0%, rgba(255, 250, 238, 0.72) 54%, rgba(255, 229, 177, 0.9) 100%);
+  border-color: rgba(255, 215, 142, 0.96);
+}
+
+.home-entry-card.cwl-status::after {
+  background: radial-gradient(circle, rgba(237, 173, 63, 0.24) 0%, rgba(237, 173, 63, 0) 72%);
+}
+
+.home-entry-card.record {
+  background:
+    linear-gradient(135deg, rgba(240, 240, 247, 0.98) 0%, rgba(250, 247, 242, 0.72) 54%, rgba(235, 221, 202, 0.88) 100%);
+  border-color: rgba(220, 208, 189, 0.92);
+}
+
+.home-entry-card.record::after {
+  background: radial-gradient(circle, rgba(177, 129, 74, 0.18) 0%, rgba(177, 129, 74, 0) 72%);
+}
+
+.home-entry-card.none-status {
+  background:
+    linear-gradient(135deg, rgba(236, 241, 247, 0.98) 0%, rgba(248, 251, 254, 0.76) 56%, rgba(219, 228, 239, 0.9) 100%);
+  border-color: rgba(206, 216, 229, 0.96);
+}
+
+.home-entry-card.none-status::after {
+  background: radial-gradient(circle, rgba(120, 144, 171, 0.18) 0%, rgba(120, 144, 171, 0) 72%);
 }

@@ -128,11 +128,11 @@
         <view class="profile-trophy-divider"></view>
         <view class="profile-trophy-item">
           <view class="profile-trophy-label-row">
-            <image class="profile-trophy-icon" wx:if="{{playerProcessed.hasLegendData && playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
-            <image class="profile-trophy-icon" wx:if="{{(!playerProcessed.hasLegendData || !playerProcessed.leagueTierIconUrl) && playerProcessed.leagueIconUrl}}" src="{{playerProcessed.leagueIconUrl}}" mode="aspectFit" />
+            <image class="profile-trophy-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
+            <image class="profile-trophy-icon" wx:if="{{playerProcessed.oldLeagueIconUrl}}" src="{{playerProcessed.oldLeagueIconUrl}}" mode="aspectFit" />
             <text class="profile-trophy-label">历史最高</text>
           </view>
-          <text class="profile-trophy-value">{{playerProcessed.bestTrophiesPairText || playerProcessed.bestTrophiesText}}</text>
+          <text class="profile-trophy-value">{{playerProcessed.historyBestTrophiesText || playerProcessed.bestLegendTrophiesText || playerProcessed.bestTrophiesText}}</text>
         </view>
       </view>
 
@@ -184,9 +184,10 @@
         <text class="entry-center-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
       </view>
 
-      <view class="home-entry-card record" bindtap="goLeagueRecord">
-        <view class="entry-card-tag">排位日志</view>
-        <image class="entry-center-art battle-art" src="{{playerProcessed.battleIconUrl}}" mode="aspectFit" />
+      <view class="home-entry-card builder" bindtap="goBuilderBase">
+        <view class="entry-card-tag">夜世界</view>
+        <image class="entry-center-art bh-art" wx:if="{{playerProcessed.builderHallIconUrl}}" src="{{playerProcessed.builderHallIconUrl}}" mode="aspectFit" />
+        <text class="entry-center-text" wx:else>BH{{playerProcessed.builderHallLevel || ''}}</text>
       </view>
     </view>
 
@@ -198,10 +199,9 @@
         </view>
         <image class="entry-center-art war-art {{clanWarStatus === 'cwl' ? 'cwl-art' : ''}} {{clanWarStatus === 'none' ? 'muted' : ''}}" src="{{clanWarStatus === 'cwl' ? playerProcessed.clanCwlIconUrl : playerProcessed.clanWarIconUrl}}" mode="aspectFit" />
       </view>
-      <view class="home-entry-card builder" bindtap="goBuilderBase">
-        <view class="entry-card-tag">夜世界</view>
-        <image class="entry-center-art bh-art" wx:if="{{playerProcessed.builderHallIconUrl}}" src="{{playerProcessed.builderHallIconUrl}}" mode="aspectFit" />
-        <text class="entry-center-text" wx:else>BH{{playerProcessed.builderHallLevel || ''}}</text>
+      <view class="home-entry-card record" bindtap="goLeagueRecord">
+        <view class="entry-card-tag">排位日志</view>
+        <image class="entry-center-art battle-art" src="{{playerProcessed.battleIconUrl}}" mode="aspectFit" />
       </view>
     </view>
 
