@@ -411,7 +411,7 @@ Page({
 
     try {
       const res = await callCloud('accountService', {
-        action: 'getPlayerFull', playerTag
+        action: 'getPlayerFull', playerTag, forceRefresh: !!options.forceRefresh
       });
       const result = res.result || {};
       if (result.ok && result.data) {

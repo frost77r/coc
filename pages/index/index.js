@@ -351,7 +351,7 @@ Page({
     // 缓存未命中或已过期，请求云函数
     wx.cloud.callFunction({
       name: 'accountService',
-      data: { action: 'getPlayerFull', playerTag: tag },
+      data: { action: 'getPlayerFull', playerTag: tag, forceRefresh },
       success: (res) => {
         if (!res.result || !res.result.ok) {
           const msg = (res.result && res.result.message) || '获取玩家资料失败';

@@ -2,6 +2,7 @@
 // 玩家账号绑定管理
 
 const cloud = require('wx-server-sdk');
+const crypto = require('crypto');
 const { encodeTag, clashRequest } = require('./clashClient');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -10,6 +11,8 @@ const db = cloud.database();
 const _ = db.command;
 const PLAYER_COL = 'coc_player_bindings';
 const SETTINGS_COL = 'coc_user_settings';
+const API_CACHE_COL = 'coc_api_cache';
+const PLAYER_FULL_TTL_MS = 10 * 60 * 1000;
 
 // ========== 返回数据清洗 ==========
 
@@ -382,6 +385,7 @@ async function syncPlayer(event, openid) {
 
 async function getPlayerFull(event, openid) {
   let playerTag = event.playerTag;
+  const forceRefresh = !!(event && (event.forceRefresh || event.noCache));
 
   if (!playerTag) {
     const settings = await db.collection(SETTINGS_COL).where({ _openid: openid }).get();
@@ -393,14 +397,35 @@ async function getPlayerFull(event, openid) {
 
   if (!playerTag.startsWith('#')) playerTag = '#' + playerTag;
 
+  const cacheKey = makePlayerFullCacheKey(playerTag);
+  const cached = await readApiCache(cacheKey);
+  if (!forceRefresh && cached && cached.expiresAtMs > Date.now() && cached.payload) {
+    return cached.payload;
+  }
+
   const encoded = encodeTag(playerTag);
   const playerRes = await clashRequest(`/players/${encoded}`);
-  if (!playerRes.ok) return playerRes;
+  if (!playerRes.ok) {
+    if (cached && cached.payload) {
+      console.warn(`[player-full-cache-fallback] tag=${playerTag}`);
+      return cached.payload;
+    }
+    return playerRes;
+  }
 
   const player = playerRes.data;
 
   delete player.token;
   delete player.apiToken;
+
+  const responsePayload = {
+    ok: true,
+    data: player,
+    playerTag,
+    updatedAt: Date.now()
+  };
+
+  await writeApiCache(cacheKey, 'accountService:getPlayerFull', responsePayload, PLAYER_FULL_TTL_MS);
 
   try {
     const heroes = (player.heroes || []).filter(h => h.village === 'home' || !h.village).map(h => ({
@@ -430,10 +455,42 @@ async function getPlayerFull(event, openid) {
     console.warn('getPlayerFull 同步更新绑定记录失败:', e.message);
   }
 
-  return {
-    ok: true,
-    data: player,
-    playerTag,
-    updatedAt: Date.now()
-  };
+  return responsePayload;
+}
+
+function makePlayerFullCacheKey(playerTag) {
+  return `accountService:getPlayerFull:${playerTag}`;
+}
+
+function makeApiCacheDocId(cacheKey) {
+  return crypto.createHash('sha1').update(cacheKey).digest('hex');
+}
+
+async function readApiCache(cacheKey) {
+  try {
+    const docId = makeApiCacheDocId(cacheKey);
+    const res = await db.collection(API_CACHE_COL).doc(docId).get();
+    return (res && res.data) ? res.data : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+async function writeApiCache(cacheKey, action, payload, ttlMs) {
+  try {
+    const now = Date.now();
+    const docId = makeApiCacheDocId(cacheKey);
+    await db.collection(API_CACHE_COL).doc(docId).set({
+      data: {
+        cacheKey,
+        action,
+        payload,
+        fetchedAtMs: now,
+        expiresAtMs: now + ttlMs,
+        updatedAt: db.serverDate()
+      }
+    });
+  } catch (err) {
+    console.warn(`[api-cache-write-failed] action=${action} key=${cacheKey}`, err.message);
+  }
 }

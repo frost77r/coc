@@ -274,7 +274,7 @@ Page({
     }
 
     Promise.allSettled([
-      this.loadPlayer(),
+      this.loadPlayer(refresh),
       this.loadBattleLog(),
       this.loadLeagueHistory()
       // 暂时注释掉排位大盘数据
@@ -297,12 +297,12 @@ Page({
     });
   },
 
-  loadPlayer() {
+  loadPlayer(forceRefresh = false) {
     const tag = this.data.playerTag;
     return new Promise((resolve, reject) => {
       wx.cloud.callFunction({
         name: 'accountService',
-        data: { action: 'getPlayerFull', playerTag: tag },
+        data: { action: 'getPlayerFull', playerTag: tag, forceRefresh },
         success: (res) => {
           if (!res.result || !res.result.ok) {
             const msg = (res.result && res.result.message) || '获取玩家资料失败';

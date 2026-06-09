@@ -1,92 +1,100 @@
 /* ========================================
-   COC万能助手 - 全局样式
-   冰霜深蓝游戏工具
-   所有页面共享此基础
+   Global styles
+   Shared iOS-like glass system
    ======================================== */
 
-/* ===== 设计变量 ===== */
 page {
-  /* 全局背景 - 使用变量，带降级处理 */
-  background: var(--page-bg, linear-gradient(180deg, #F8FAFF 0%, #EEF2FF 100%));
-  color: var(--text-main, #1E293B);
+  background:
+    radial-gradient(circle at top left, rgba(123, 188, 255, 0.22) 0%, rgba(123, 188, 255, 0) 30%),
+    radial-gradient(circle at top right, rgba(255, 208, 140, 0.14) 0%, rgba(255, 208, 140, 0) 24%),
+    linear-gradient(180deg, #F8FBFF 0%, #E6EEF8 48%, #F7FAFC 100%);
+  color: var(--text-main, #111827);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 28rpx;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  /* 颜色变量 - 冰霜电竞蓝紫风 (默认回退) */
-  --page-bg: linear-gradient(180deg, #F8FAFF 0%, #EEF2FF 100%);
+  --page-bg:
+    radial-gradient(circle at top left, rgba(123, 188, 255, 0.22) 0%, rgba(123, 188, 255, 0) 30%),
+    radial-gradient(circle at top right, rgba(255, 208, 140, 0.14) 0%, rgba(255, 208, 140, 0) 24%),
+    linear-gradient(180deg, #F8FBFF 0%, #E6EEF8 48%, #F7FAFC 100%);
   --surface: #FFFFFF;
-  --surface-soft: #F8FAFF;
+  --surface-soft: #F8FBFF;
+  --surface-glass: rgba(255, 255, 255, 0.58);
+  --surface-glass-strong: rgba(255, 255, 255, 0.74);
 
-  --text-main: #1E293B;
-  --text-sub: #475569;
+  --text-main: #111827;
+  --text-sub: #5B6B80;
   --text-muted: #94A3B8;
 
-  --primary: #6D5DFB;
-  --primary-2: #7C3AED;
-  --primary-soft: rgba(109, 93, 251, 0.12);
+  --primary: #3B82F6;
+  --primary-2: #2563EB;
+  --primary-soft: rgba(59, 130, 246, 0.18);
 
-  --success: #20C997;
-  --success-2: #13B86F;
-  --success-soft: rgba(32, 201, 151, 0.16);
+  --success: #10B981;
+  --success-2: #0F9C6B;
+  --success-soft: rgba(16, 185, 129, 0.16);
 
   --warning: #F59E0B;
+  --warning-soft: rgba(245, 158, 11, 0.16);
   --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
 
-  --dark-start: #25315F;
-  --dark-mid: #3D46A3;
-  --dark-end: #5B5FEA;
-
-  --dark-panel: rgba(255, 255, 255, 0.10);
-  --dark-panel-2: rgba(255, 255, 255, 0.14);
-  --dark-border: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(203, 213, 225, 0.58);
+  --border-strong: rgba(255, 255, 255, 0.84);
+  --shadow-card:
+    0 18rpx 46rpx rgba(54, 75, 99, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset;
+  --shadow-button:
+    0 12rpx 28rpx rgba(54, 75, 99, 0.10),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
+  --glass-blur: blur(28px) saturate(1.6);
 }
 
-/* ===== 瀹瑰櫒 ===== */
-
 .container {
-  padding: 16rpx 32rpx 32rpx;
+  position: relative;
+  padding: 20rpx 24rpx 36rpx;
   min-height: 100vh;
   box-sizing: border-box;
 }
 
-/* ===== 鍗＄墖 ===== */
-
-.card {
-  background: var(--surface);
-  border: 1rpx solid var(--border-color);
-  border-radius: 24rpx;
+.card,
+.skeleton-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, var(--surface-glass-strong) 0%, rgba(245, 249, 253, 0.58) 100%) !important;
+  border: 1rpx solid var(--border-strong) !important;
+  border-radius: 28rpx !important;
   padding: 28rpx;
   margin-bottom: 24rpx;
-  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+
+.card::before,
+.skeleton-card::before {
+  content: "";
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  top: 0;
+  height: 72rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 28rpx 28rpx 60rpx 60rpx;
+  pointer-events: none;
 }
 
 .card-title {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: var(--text-main);
+  position: relative;
+  z-index: 1;
+  font-size: 30rpx !important;
+  font-weight: 800 !important;
+  color: var(--text-main) !important;
   margin-bottom: 16rpx;
-}
-
-/* ===== 琛ㄥ崟杈撳叆 ===== */
-
-.input-field {
-  height: 88rpx;
-  background: var(--surface);
-  border: 1rpx solid var(--border-color);
-  border-radius: 14rpx;
-  padding: 0 24rpx;
-  color: var(--text-main);
-  font-size: 28rpx;
-  width: 100%;
-  box-sizing: border-box;
-  line-height: 88rpx;
-}
-
-.input-field:focus {
-  border-color: var(--primary);
 }
 
 .input-group {
@@ -94,88 +102,113 @@ page {
 }
 
 .label {
-  font-size: 26rpx;
-  color: var(--text-sub);
-  margin-bottom: 8rpx;
   display: block;
-  font-weight: 400;
+  margin-bottom: 10rpx;
+  color: var(--text-sub);
+  font-size: 26rpx;
+  font-weight: 700;
 }
 
-/* ===== 鎸夐挳 ===== */
+.input-field {
+  height: 88rpx;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 24rpx;
+  line-height: 88rpx;
+  color: var(--text-main) !important;
+  font-size: 28rpx !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(243, 247, 252, 0.54) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 18rpx !important;
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  backdrop-filter: blur(18px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.4) !important;
+}
+
+.input-field:focus {
+  border-color: var(--primary);
+  box-shadow:
+    0 10rpx 24rpx rgba(59, 130, 246, 0.12),
+    0 0 0 2rpx rgba(191, 219, 254, 0.72);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  height: 88rpx !important;
+  line-height: 88rpx !important;
+  border-radius: 20rpx !important;
+  padding: 0 32rpx;
+  font-size: 28rpx !important;
+  font-weight: 800 !important;
+  text-align: center;
+}
 
 .btn-primary {
-  height: 88rpx;
-  line-height: 88rpx;
-  background: var(--primary);
-  color: var(--surface);
-  border: none;
-  border-radius: 14rpx;
-  padding: 0 32rpx;
-  font-size: 28rpx;
-  font-weight: 700;
-  text-align: center;
-  box-shadow: 0 10rpx 22rpx var(--primary-soft);
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
+  color: var(--surface) !important;
+  border: none !important;
+  box-shadow:
+    0 14rpx 28rpx var(--primary-soft),
+    0 1rpx 0 rgba(255, 255, 255, 0.34) inset !important;
 }
 
-.btn-primary::after {
-  border: none;
+.btn-primary::before,
+.btn-gold::before {
+  content: "";
+  position: absolute;
+  left: 10rpx;
+  right: 10rpx;
+  top: 0;
+  height: 36rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 20rpx 20rpx 36rpx 36rpx;
+  pointer-events: none;
 }
 
-.btn-primary:active {
-  background: var(--primary-2);
-}
-
-.btn-secondary {
-  height: 88rpx;
-  line-height: 88rpx;
-  background: var(--surface);
-  color: var(--primary);
-  border: 1rpx solid var(--primary);
-  border-radius: 14rpx;
-  padding: 0 32rpx;
-  font-size: 28rpx;
-  font-weight: 700;
-  text-align: center;
-}
-
-.btn-secondary::after {
-  border: none;
-}
-
-.btn-secondary:active {
-  background: #FAFBFF;
-}
-
-.btn-gold {
-  height: 88rpx;
-  line-height: 88rpx;
-  background: #F6B73C;
-  color: var(--surface);
-  border: none;
-  border-radius: 14rpx;
-  padding: 0 32rpx;
-  font-size: 28rpx;
-  font-weight: 700;
-  text-align: center;
-  box-shadow: 0 10rpx 22rpx rgba(246, 183, 60, 0.18);
-}
-
+.btn-primary::after,
+.btn-secondary::after,
 .btn-gold::after {
   border: none;
 }
 
+.btn-primary:active,
+.btn-secondary:active,
 .btn-gold:active {
-  background: #E5A530;
+  opacity: 0.9;
+  transform: scale(0.988);
 }
 
-/* ===== 淇℃伅锟?===== */
+.btn-secondary {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(243, 247, 252, 0.54) 100%) !important;
+  color: var(--primary) !important;
+  border: 1rpx solid rgba(187, 220, 255, 0.92) !important;
+  box-shadow: var(--shadow-button) !important;
+  backdrop-filter: blur(18px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.4) !important;
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #FFD36B 0%, #F6B73C 54%, #E8A62A 100%) !important;
+  color: var(--surface) !important;
+  border: none !important;
+  box-shadow:
+    0 14rpx 28rpx rgba(246, 183, 60, 0.22),
+    0 1rpx 0 rgba(255, 255, 255, 0.34) inset !important;
+}
 
 .info-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10rpx 0;
-  border-bottom: 1rpx solid var(--border-color);
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid rgba(203, 213, 225, 0.42) !important;
 }
 
 .info-row:last-child {
@@ -183,59 +216,58 @@ page {
 }
 
 .info-label {
-  color: var(--text-sub);
-  font-size: 26rpx;
-  font-weight: 400;
+  color: var(--text-sub) !important;
+  font-size: 26rpx !important;
+  font-weight: 700 !important;
 }
 
 .info-value {
-  color: var(--text-main);
-  font-size: 28rpx;
-  font-weight: 600;
+  color: var(--text-main) !important;
+  font-size: 28rpx !important;
+  font-weight: 800 !important;
 }
 
-/* ===== 鏍囩 ===== */
-
 .tag {
-  display: inline-block;
-  padding: 4rpx 16rpx;
-  border-radius: 8rpx;
-  font-size: 24rpx;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 16rpx;
   margin-right: 8rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+  border: 1rpx solid rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(16px) saturate(1.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35);
 }
 
 .tag-signup {
-  background: #E6F9F0;
-  color: #12B76A;
-  border: 1rpx solid #B5F0D4;
+  background: rgba(220, 252, 231, 0.92);
+  color: #0F9C6B;
+  border-color: rgba(134, 239, 172, 0.78);
 }
 
 .tag-substitute {
-  background: #FFF3D6;
-  color: #F79009;
-  border: 1rpx solid #FFE0A3;
+  background: rgba(255, 244, 214, 0.94);
+  color: #D97706;
+  border-color: rgba(253, 186, 116, 0.78);
 }
 
 .tag-leave {
-  background: #FEE4E2;
-  color: #F04438;
-  border: 1rpx solid #FECACA;
+  background: rgba(254, 226, 226, 0.94);
+  color: #DC2626;
+  border-color: rgba(252, 165, 165, 0.8);
 }
 
-/* ===== 楠岃瘉鐘讹拷?===== */
-
 .verified {
-  color: #12B76A;
-  font-weight: 600;
+  color: #0F9C6B;
+  font-weight: 700;
 }
 
 .unverified {
   color: var(--text-sub);
-  font-weight: 400;
+  font-weight: 600;
 }
-
-/* ===== 鍏嶈矗澹版槑 ===== */
 
 .disclaimer {
   text-align: center;
@@ -243,29 +275,19 @@ page {
   color: var(--text-muted);
   padding: 24rpx 16rpx;
   line-height: 1.5;
-  font-weight: 400;
+  font-weight: 500;
 }
 
-/* ===== 楠ㄦ灦锟?===== */
-
 .skeleton {
-  background: linear-gradient(90deg, var(--border-color) 25%, #E4E6ED 37%, var(--border-color) 63%);
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.72) 25%, rgba(255, 255, 255, 0.94) 37%, rgba(226, 232, 240, 0.72) 63%);
   background-size: 400% 100%;
   animation: skeleton-shimmer 1.4s ease infinite;
-  border-radius: 8rpx;
+  border-radius: 12rpx;
 }
 
 @keyframes skeleton-shimmer {
   0% { background-position: 100% 50%; }
   100% { background-position: 0 50%; }
-}
-
-.skeleton-card {
-  background: var(--surface);
-  border: 1rpx solid var(--border-color);
-  border-radius: 24rpx;
-  padding: 28rpx;
-  margin-bottom: 24rpx;
 }
 
 .skeleton-avatar {
@@ -297,4 +319,1126 @@ page {
   border-radius: 50%;
 }
 
+/* ========================================
+   Group + League module overrides
+   ======================================== */
 
+.page {
+  min-height: 100vh;
+  background: transparent !important;
+}
+
+.search-card,
+.group-card,
+.action-item-card,
+.my-profile-card,
+.stats-card,
+.request-card,
+.result-card,
+.group-select-card,
+.current-group-card,
+.notice-card,
+.setup-hero-card,
+.setup-action-card,
+.toolbar,
+.my-assign-card,
+.group-section,
+.battle-clan-card,
+.tabs-header,
+.war-overview-card,
+.war-stats-card,
+.standings-card,
+.signup-stat-card,
+.signup-card,
+.event-card,
+.roster-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(244, 248, 253, 0.56) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.86) !important;
+  border-radius: 28rpx !important;
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+
+.search-card::before,
+.group-card::before,
+.action-item-card::before,
+.my-profile-card::before,
+.stats-card::before,
+.request-card::before,
+.result-card::before,
+.group-select-card::before,
+.current-group-card::before,
+.notice-card::before,
+.setup-hero-card::before,
+.setup-action-card::before,
+.toolbar::before,
+.my-assign-card::before,
+.group-section::before,
+.battle-clan-card::before,
+.tabs-header::before,
+.war-overview-card::before,
+.war-stats-card::before,
+.standings-card::before {
+  content: "";
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  top: 0;
+  height: 72rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 28rpx 28rpx 64rpx 64rpx;
+  pointer-events: none;
+}
+
+.search-card,
+.my-profile-card,
+.group-select-card,
+.current-group-card,
+.notice-card,
+.setup-hero-card,
+.toolbar,
+.battle-clan-card {
+  padding: 24rpx !important;
+}
+
+.group-card,
+.request-card,
+.member-card,
+.assign-clan-item,
+.bound-player-item,
+.clan-select-item,
+.group-select-item,
+.table-row,
+.war-member-row {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(246, 249, 253, 0.72) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.92) !important;
+  border-radius: 24rpx !important;
+  box-shadow:
+    0 12rpx 28rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.group-card,
+.request-card,
+.member-card,
+.table-row,
+.war-member-row,
+.assign-clan-item,
+.bound-player-item {
+  overflow: hidden;
+}
+
+.table-row,
+.war-member-row {
+  margin-bottom: 12rpx !important;
+}
+
+.table-row.my-clan,
+.bound-player-item.active,
+.group-select-item.active,
+.clan-select-item.selected,
+.quick-item.active,
+.role-option.active,
+.type-option.active,
+.radio-item.active,
+.tab-item.active,
+.round-item.active {
+  background:
+    linear-gradient(180deg, rgba(230, 241, 255, 0.96) 0%, rgba(216, 232, 255, 0.86) 100%) !important;
+  border-color: rgba(163, 199, 255, 0.92) !important;
+  color: var(--primary) !important;
+  box-shadow:
+    0 12rpx 28rpx rgba(59, 130, 246, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.search-input,
+.form-input,
+.form-textarea,
+.readonly-field,
+.hero-level-input,
+.deadline-picker,
+.role-option,
+.type-option,
+.quick-item,
+.template-item,
+.radio-item,
+.group-select-item,
+.assign-clan-item,
+.bound-player-item,
+.tab-item,
+.round-item {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(243, 247, 252, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  backdrop-filter: blur(18px) saturate(1.35) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35) !important;
+  color: var(--text-main) !important;
+}
+
+.search-input,
+.form-input,
+.hero-level-input {
+  border-radius: 18rpx !important;
+}
+
+.form-textarea,
+.readonly-field {
+  border-radius: 20rpx !important;
+}
+
+.deadline-picker,
+.role-option,
+.type-option,
+.quick-item,
+.template-item,
+.radio-item,
+.group-select-item,
+.assign-clan-item,
+.bound-player-item,
+.tab-item,
+.round-item {
+  border-radius: 20rpx !important;
+}
+
+.search-row,
+.deadline-row,
+.join-code-actions,
+.modal-btns,
+.setup-bottom-actions,
+.hero-total-row,
+.bind-account-actions,
+.battle-clan-actions {
+  gap: 16rpx;
+}
+
+.floating-fab,
+.fab-create,
+.btn-search,
+.btn-join,
+.btn-direct,
+.btn-export,
+.btn-assign,
+.btn-modal-confirm,
+.btn-read-player,
+.btn-bound-player,
+.btn-sm-primary,
+.btn-primary-save,
+.battle-clan-btn,
+.btn-danger {
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 20rpx !important;
+  box-shadow:
+    0 14rpx 28rpx rgba(59, 130, 246, 0.20),
+    0 1rpx 0 rgba(255, 255, 255, 0.34) inset !important;
+}
+
+.btn-pending,
+.btn-modal-cancel,
+.btn-sm-outline,
+.btn-secondary-danger {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(243, 247, 252, 0.6) 100%) !important;
+  color: var(--text-sub) !important;
+  border: 1rpx solid rgba(203, 213, 225, 0.82) !important;
+  border-radius: 20rpx !important;
+  box-shadow: var(--shadow-button) !important;
+}
+
+.btn-secondary-danger,
+.btn-danger,
+.action-btn.remove,
+.action-btn.reject,
+.request-actions .reject {
+  color: #DC2626 !important;
+}
+
+.btn-secondary-danger {
+  border-color: rgba(252, 165, 165, 0.82) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 244, 244, 0.92) 0%, rgba(254, 242, 242, 0.82) 100%) !important;
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #FB7185 0%, #EF4444 58%, #DC2626 100%) !important;
+}
+
+.action-btn.transfer,
+.action-btn.edit,
+.action-btn.remove,
+.request-actions .action-btn,
+.group-role-tag,
+.member-role-tag,
+.member-role,
+.clan-type,
+.clan-type-tag,
+.badge,
+.required-tag,
+.status-badge,
+.manage-badge,
+.setup-hero-badge,
+.group-select-role,
+.battle-clan-level,
+.bound-player-th,
+.bound-player-default,
+.clan-tag-item,
+.member-th {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: 999rpx !important;
+  font-weight: 800 !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.group-role-tag.leader,
+.member-role-tag.leader,
+.member-role.leader,
+.clan-type.main,
+.clan-type-tag.main,
+.badge-hero,
+.required-tag {
+  background: rgba(255, 244, 214, 0.94) !important;
+  color: #D97706 !important;
+  border-color: rgba(253, 186, 116, 0.78) !important;
+}
+
+.group-role-tag.deputy,
+.member-role-tag.deputy,
+.member-role.deputy,
+.group-tag-value,
+.clan-type.branch,
+.clan-type-tag.branch,
+.badge-th,
+.clan-tag-item.th,
+.member-th,
+.setup-hero-badge,
+.battle-clan-level,
+.bound-player-th,
+.bound-player-default {
+  background: rgba(221, 235, 255, 0.96) !important;
+  color: #225DC9 !important;
+  border-color: rgba(160, 198, 255, 0.82) !important;
+}
+
+.group-role-tag.member,
+.member-role-tag.member,
+.member-role.member,
+.status-badge.ended,
+.clan-tag-item.level {
+  background: rgba(241, 245, 249, 0.92) !important;
+  color: var(--text-sub) !important;
+  border-color: rgba(203, 213, 225, 0.76) !important;
+}
+
+.status-badge.in-war,
+.match-status.in-progress,
+.war-status-pill.win,
+.tag-verified,
+.bp-verified {
+  background: rgba(220, 252, 231, 0.92) !important;
+  color: #0F9C6B !important;
+  border-color: rgba(134, 239, 172, 0.8) !important;
+}
+
+.status-badge.prep,
+.match-status.prep,
+.war-status-pill.loss,
+.btn-pending,
+.bp-unverified {
+  background: rgba(255, 244, 214, 0.94) !important;
+  color: #D97706 !important;
+  border-color: rgba(253, 186, 116, 0.78) !important;
+}
+
+.notice-card,
+.my-assign-card,
+.current-group-card,
+.setup-hero-card {
+  background:
+    linear-gradient(135deg, rgba(225, 241, 255, 0.92) 0%, rgba(255, 255, 255, 0.64) 58%, rgba(228, 246, 255, 0.78) 100%) !important;
+}
+
+.my-assign-card.empty,
+.empty-state,
+.empty-wrap,
+.error-wrap {
+  background:
+    linear-gradient(135deg, rgba(238, 244, 250, 0.94) 0%, rgba(255, 255, 255, 0.62) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.84) !important;
+  border-radius: 28rpx !important;
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+}
+
+.empty-icon-wrap,
+.search-icon,
+.group-clan-badge-placeholder,
+.result-badge-placeholder,
+.request-avatar-placeholder,
+.member-avatar-placeholder,
+.member-avatar-sm-placeholder,
+.clan-badge-placeholder,
+.clan-badge-placeholder,
+.success-icon,
+.result-icon,
+.empty-icon,
+.clan-badge-placeholder,
+.member-avatar-sm-placeholder {
+  background:
+    linear-gradient(180deg, rgba(233, 244, 255, 0.96) 0%, rgba(216, 232, 255, 0.82) 100%) !important;
+  color: #225DC9 !important;
+  box-shadow:
+    0 10rpx 24rpx rgba(59, 130, 246, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.modal-mask,
+.assign-mask,
+.bound-player-mask {
+  background: rgba(15, 23, 42, 0.32) !important;
+  backdrop-filter: blur(10px) saturate(1.18) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.18) !important;
+}
+
+.modal-body,
+.assign-panel,
+.bound-player-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 248, 253, 0.78) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 32rpx 32rpx 0 0 !important;
+  box-shadow:
+    0 -12rpx 40rpx rgba(54, 75, 99, 0.14),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  backdrop-filter: blur(30px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(1.45) !important;
+}
+
+.battle-clan-btn,
+.link-btn,
+.switch-group-link,
+.refresh-link,
+.my-profile-text,
+.manage-text,
+.search-title,
+.current-group-name,
+.result-name,
+.result-main-name,
+.group-name,
+.member-name,
+.request-name,
+.clan-name,
+.battle-clan-name,
+.my-assign-title,
+.group-label,
+.assign-panel-title,
+.modal-title {
+  color: var(--text-main) !important;
+}
+
+.loading-spinner {
+  border-top-color: var(--primary) !important;
+}
+
+.manage-item,
+.request-main,
+.member-main,
+.section-head,
+.group-card-top,
+.group-card-bottom,
+.member-header,
+.assign-panel-header,
+.bound-player-header {
+  position: relative;
+  z-index: 1;
+}
+
+.manage-item {
+  border-bottom-color: rgba(203, 213, 225, 0.42) !important;
+}
+
+.manage-arrow,
+.my-profile-arrow,
+.group-card-arrow,
+.group-select-arrow,
+.assign-panel-close,
+.bound-player-close,
+.action-item-arrow,
+.request-actions .action-btn,
+.collapse-arrow {
+  color: var(--text-muted) !important;
+}
+
+.action-item-card.primary {
+  background:
+    linear-gradient(135deg, rgba(224, 239, 255, 0.96) 0%, rgba(248, 252, 255, 0.72) 58%, rgba(211, 232, 255, 0.84) 100%) !important;
+}
+
+.action-item-card.secondary {
+  background:
+    linear-gradient(135deg, rgba(240, 240, 247, 0.98) 0%, rgba(250, 247, 242, 0.72) 54%, rgba(235, 221, 202, 0.88) 100%) !important;
+}
+
+.war-overview-card.result-win,
+.war-stat-main.good,
+.score-card.good {
+  background:
+    linear-gradient(135deg, rgba(220, 252, 231, 0.94) 0%, rgba(255, 255, 255, 0.68) 100%) !important;
+}
+
+.war-overview-card.result-loss,
+.war-stat-main.warn,
+.score-card.warn {
+  background:
+    linear-gradient(135deg, rgba(255, 234, 236, 0.96) 0%, rgba(255, 255, 255, 0.68) 100%) !important;
+}
+
+.table-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.table-card::before {
+  display: none !important;
+}
+
+.table-card .card-header.clean {
+  background:
+    linear-gradient(90deg, rgba(225, 241, 255, 0.82) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  border-radius: 20rpx !important;
+  border-left: none !important;
+}
+
+.action-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 56rpx !important;
+  padding: 0 18rpx !important;
+  border-radius: 999rpx !important;
+  font-size: 24rpx !important;
+  font-weight: 800 !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.action-btn.approve,
+.action-btn.edit {
+  background: rgba(221, 235, 255, 0.96) !important;
+  color: #225DC9 !important;
+  border-color: rgba(160, 198, 255, 0.82) !important;
+}
+
+.action-btn.transfer,
+.action-btn.reject {
+  background: rgba(255, 244, 214, 0.94) !important;
+  color: #D97706 !important;
+  border-color: rgba(253, 186, 116, 0.78) !important;
+}
+
+.template-item,
+.group-select-item,
+.assign-clan-item,
+.bound-player-item,
+.radio-item,
+.tab-item,
+.round-item,
+.quick-item,
+.deadline-picker,
+.role-option,
+.type-option {
+  color: var(--text-sub) !important;
+}
+
+/* ========================================
+   Whole-app page polish overrides
+   Covers remaining utility/detail/list pages
+   ======================================== */
+
+.header-section,
+.input-section,
+.filter-panel,
+.search-header,
+.ranking-header,
+.location-picker,
+.player-headers,
+.compare-card,
+.gp-hero-card,
+.gp-countdown-card,
+.gp-tip-card,
+.label-card,
+.ranking-item,
+.clan-item,
+.section-card,
+.bind-card,
+.default-player-card,
+.menu-item,
+.manage-tabs-wrap,
+.bind-tabs,
+.main-tabs,
+.binding-card,
+.hw-profile-card,
+.unit-section,
+.hero-equipment-card,
+.equipment-mini-card,
+.unit-card,
+.ranked-hero-card,
+.ranked-logs-container,
+.ranked-summary-card,
+.ranked-log-card,
+.clan-hero-card,
+.warlog-card,
+.season-card,
+.mvp-card,
+.member-item-new,
+.manage-item,
+.entry-item,
+.player-card,
+.achievement-card,
+.tab-container,
+.category-pill,
+.theme-item,
+.error-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 253, 0.56) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 28rpx !important;
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  color: var(--text-main) !important;
+}
+
+.header-section::before,
+.input-section::before,
+.filter-panel::before,
+.ranking-header::before,
+.player-headers::before,
+.compare-card::before,
+.gp-hero-card::before,
+.gp-countdown-card::before,
+.label-card::before,
+.ranking-item::before,
+.clan-item::before,
+.section-card::before,
+.bind-card::before,
+.default-player-card::before,
+.binding-card::before,
+.hw-profile-card::before,
+.unit-section::before,
+.ranked-hero-card::before,
+.ranked-logs-container::before,
+.clan-hero-card::before,
+.season-card::before,
+.player-card::before,
+.achievement-card::before {
+  content: "";
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  top: 0;
+  height: 72rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 28rpx 28rpx 64rpx 64rpx;
+  pointer-events: none;
+}
+
+.header-section,
+.input-section,
+.filter-panel,
+.ranking-header,
+.player-headers,
+.compare-card,
+.gp-hero-card,
+.gp-countdown-card,
+.gp-tip-card,
+.section-card,
+.binding-card,
+.hw-profile-card,
+.ranked-hero-card,
+.clan-hero-card,
+.unit-section,
+.player-card {
+  margin: 24rpx !important;
+  padding: 28rpx !important;
+}
+
+.search-header {
+  margin: 20rpx 24rpx 18rpx !important;
+  padding: 20rpx !important;
+}
+
+.card-list,
+.ranking-list,
+.clan-list,
+.labels-grid,
+.theme-list,
+.achievement-list,
+.ranked-logs-list,
+.hero-equipment-list,
+.entry-list,
+.menu-list {
+  position: relative;
+  z-index: 1;
+}
+
+.search-bar,
+.input-row,
+.location-selector,
+.tag-input,
+.filter-input,
+.ranked-filter-bar,
+.tab-bar,
+.category-scroll,
+.gp-time-item,
+.stat-item,
+.war-stat-main,
+.overview-item,
+.reward-item,
+.member-attack-line,
+.member-no-attack,
+.army-details,
+.score-card,
+.filter-chip,
+.main-tab,
+.bind-tab,
+.category-pill,
+.ranked-filter,
+.clan-pref-item,
+.hero-edit-item,
+.hero-avail-toggle,
+.theme-preview,
+.preview-circle {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(243, 247, 252, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.86) !important;
+  border-radius: 20rpx !important;
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  color: var(--text-main) !important;
+}
+
+.filter-chip.active,
+.main-tab.active,
+.bind-tab.active,
+.category-pill.active,
+.ranked-filter-active,
+.tab-container .tab-item.active,
+.tab-bar .tab-item.active,
+.theme-item.active,
+.clan-pref-item.active {
+  background:
+    linear-gradient(180deg, rgba(230, 241, 255, 0.98) 0%, rgba(215, 232, 255, 0.88) 100%) !important;
+  border-color: rgba(163, 199, 255, 0.92) !important;
+  color: var(--primary) !important;
+  box-shadow:
+    0 12rpx 28rpx rgba(59, 130, 246, 0.14),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset !important;
+}
+
+.btn-compare,
+.filter-confirm,
+.refresh-btn,
+.fab-btn,
+.btn-season-history,
+.filter-toggle {
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 20rpx !important;
+  box-shadow:
+    0 14rpx 28rpx rgba(59, 130, 246, 0.20),
+    0 1rpx 0 rgba(255, 255, 255, 0.34) inset !important;
+}
+
+.btn-clear,
+.filter-reset {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(243, 247, 252, 0.6) 100%) !important;
+  color: var(--text-sub) !important;
+  border: 1rpx solid rgba(203, 213, 225, 0.82) !important;
+  border-radius: 20rpx !important;
+  box-shadow: var(--shadow-button) !important;
+}
+
+.hw-profile-card,
+.ranked-hero-card,
+.clan-hero-card,
+.gp-hero-card,
+.player-card {
+  background:
+    linear-gradient(135deg, rgba(225, 241, 255, 0.94) 0%, rgba(255, 255, 255, 0.64) 58%, rgba(228, 246, 255, 0.82) 100%) !important;
+  color: var(--text-main) !important;
+}
+
+.hw-profile-name,
+.hw-rank-value,
+.hw-rank-primary,
+.ranked-hero-name,
+.ranked-stat-value,
+.clan-hero-name,
+.war-stars,
+.gp-hero-title,
+.gp-countdown-value,
+.player-name,
+.achievement-name,
+.compare-val,
+.ranking-name,
+.clan-name,
+.card-name,
+.entry-name,
+.section-title,
+.group-title,
+.theme-name {
+  color: var(--text-main) !important;
+  text-shadow: none !important;
+}
+
+.hw-profile-tag,
+.hw-rank-title,
+.hw-rank-desc,
+.ranked-hero-tag,
+.ranked-stat-label,
+.clan-hero-tag,
+.clan-hero-desc,
+.gp-hero-subtitle,
+.gp-countdown-label,
+.empty-desc,
+.player-tag,
+.achievement-info,
+.compare-label,
+.ranking-tag,
+.ranking-meta,
+.clan-tag,
+.card-tag,
+.entry-desc,
+.section-desc,
+.group-desc,
+.loading-text,
+.error-text {
+  color: var(--text-sub) !important;
+  text-shadow: none !important;
+}
+
+.hw-profile-rank,
+.ranked-hero-stats,
+.profile-stats-bar,
+.clan-hero-stats,
+.war-score-board,
+.gp-time-row,
+.compare-row,
+.hero-row,
+.member-row,
+.card-actions,
+.entry-item,
+.menu-item,
+.war-time-strip {
+  border-color: rgba(203, 213, 225, 0.46) !important;
+}
+
+.hw-rank-icon-wrap,
+.label-icon-wrap,
+.ranking-badge,
+.badge-placeholder,
+.card-avatar,
+.entry-icon,
+.player-avatar,
+.unit-icon-wrap,
+.hero-icon-wrap,
+.equipment-icon-wrap,
+.war-clan-badge,
+.clan-hero-badge,
+.battle-clan-badge,
+.ranked-hero-icon,
+.gp-hero-icon,
+.search-hint-icon,
+.empty-icon,
+.error-icon,
+.rank-badge,
+.ranking-rank,
+.vs-badge {
+  background:
+    linear-gradient(180deg, rgba(233, 244, 255, 0.96) 0%, rgba(216, 232, 255, 0.82) 100%) !important;
+  color: #225DC9 !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 10rpx 24rpx rgba(59, 130, 246, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.unit-card.max,
+.equipment-mini-card.equipped,
+.achievement-card.completed,
+.rank-badge.top-1,
+.rank-badge.top-2,
+.rank-badge.top-3,
+.ranking-rank.rank-1,
+.ranking-rank.rank-2,
+.ranking-rank.rank-3,
+.compare-val.better,
+.hero-level.better,
+.war-stat-main.good,
+.rank-change.up {
+  background:
+    linear-gradient(180deg, rgba(220, 252, 231, 0.94) 0%, rgba(255, 255, 255, 0.68) 100%) !important;
+  color: #0F9C6B !important;
+  border-color: rgba(134, 239, 172, 0.78) !important;
+}
+
+.unit-card.missing,
+.hero-equipment-card.missing,
+.equipment-mini-card.missing,
+.compare-val.worse,
+.hero-level.worse,
+.rank-change.down,
+.member-warning,
+.war-stat-main.warn,
+.ranked-log-card.defense {
+  background:
+    linear-gradient(180deg, rgba(255, 244, 244, 0.94) 0%, rgba(255, 255, 255, 0.68) 100%) !important;
+  color: #DC2626 !important;
+  border-color: rgba(252, 165, 165, 0.78) !important;
+}
+
+.ranked-log-card.attack,
+.war-overview-card.result-win,
+.warlog-result-badge.win,
+.state-ended,
+.status-success,
+.verified,
+.star.active,
+.ranked-star-filled,
+.attack-star-icon.lit {
+  color: #0F9C6B !important;
+}
+
+.unit-level,
+.equipment-level,
+.hero-status,
+.unit-state,
+.equipment-state,
+.meta-item,
+.clan-tag-chip,
+.ranking-level,
+.ranking-members,
+.ranking-exp,
+.label-id,
+.war-status-pill,
+.match-status,
+.season-state,
+.action-item-badge,
+.tag.default {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 38rpx !important;
+  padding: 0 14rpx !important;
+  border-radius: 999rpx !important;
+  background: rgba(221, 235, 255, 0.96) !important;
+  color: #225DC9 !important;
+  border: 1rpx solid rgba(160, 198, 255, 0.82) !important;
+  font-weight: 800 !important;
+}
+
+.unit-level.max,
+.equipment-level.max,
+.hero-status.max,
+.unit-state,
+.equipment-state,
+.war-status-pill.win {
+  background: rgba(220, 252, 231, 0.92) !important;
+  color: #0F9C6B !important;
+  border-color: rgba(134, 239, 172, 0.8) !important;
+}
+
+.unit-level.missing,
+.equipment-level.missing,
+.hero-status.missing,
+.unit-state.missing,
+.equipment-state.missing,
+.war-status-pill.loss {
+  background: rgba(254, 226, 226, 0.94) !important;
+  color: #DC2626 !important;
+  border-color: rgba(252, 165, 165, 0.8) !important;
+}
+
+.progress-bar-bg {
+  background: rgba(226, 232, 240, 0.86) !important;
+  border-radius: 999rpx !important;
+  overflow: hidden !important;
+}
+
+.progress-bar-fill,
+.tab-indicator {
+  background: linear-gradient(90deg, #5EA2FF 0%, #3B82F6 54%, #10B981 100%) !important;
+  border-radius: 999rpx !important;
+}
+
+.ranked-log-card,
+.ranking-item,
+.clan-item,
+.label-card,
+.achievement-card,
+.unit-card,
+.equipment-mini-card,
+.hero-equipment-card,
+.binding-card,
+.entry-item,
+.menu-item,
+.theme-item {
+  margin-bottom: 18rpx !important;
+}
+
+.entry-item,
+.menu-item,
+.ranking-item,
+.clan-item,
+.binding-card,
+.achievement-card,
+.ranked-log-card,
+.member-item-new {
+  padding: 22rpx !important;
+}
+
+.location-list,
+.labels-grid,
+.ranking-list,
+.clan-list,
+.achievement-list,
+.ranked-logs-list,
+.unit-grid,
+.equipment-row {
+  gap: 16rpx !important;
+}
+
+.profile-glow,
+.glow-a,
+.glow-b {
+  display: none !important;
+}
+
+/* Personal center and clan detail fine tuning */
+
+.profile-card .avatar-btn,
+.profile-card .profile-save,
+.clan-hero-tag,
+.extra-item,
+.war-stats-row,
+.war-stat-item,
+.clan-hero-extra,
+.clan-hero-war,
+.clan-hero-sub,
+.member-head,
+.member-attack-list,
+.season-overview,
+.reward-row,
+.mvp-section,
+.members-section,
+.card-header.clean {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.70) 0%, rgba(243, 247, 252, 0.52) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.82) !important;
+  border-radius: 20rpx !important;
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.profile-card .nickname-input,
+.profile-card .profile-desc-title,
+.profile-card .profile-save,
+.clan-stat-value,
+.war-stat-value,
+.season-title,
+.mvp-name,
+.member-name-line .member-name,
+.extra-text {
+  color: var(--text-main) !important;
+  text-shadow: none !important;
+}
+
+.profile-card .profile-id,
+.profile-card .profile-desc-text,
+.clan-stat-label,
+.war-stat-label,
+.clan-desc,
+.season-time,
+.season-summary,
+.member-best,
+.member-attack-count,
+.attack-target-name {
+  color: var(--text-sub) !important;
+  text-shadow: none !important;
+}
+
+.profile-card .avatar-placeholder {
+  background:
+    linear-gradient(180deg, rgba(233, 244, 255, 0.96) 0%, rgba(216, 232, 255, 0.82) 100%) !important;
+  color: #225DC9 !important;
+}
+
+.profile-card .profile-bottom {
+  border-top-color: rgba(203, 213, 225, 0.48) !important;
+}
+
+.warlog-result-badge,
+.season-state,
+.attack-index,
+.attack-destruction,
+.star-text {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 38rpx !important;
+  padding: 0 14rpx !important;
+  border-radius: 999rpx !important;
+  background: rgba(221, 235, 255, 0.96) !important;
+  color: #225DC9 !important;
+  border: 1rpx solid rgba(160, 198, 255, 0.82) !important;
+  font-weight: 800 !important;
+}
+
+.warlog-result-badge.win,
+.state-raidWeekendEnded,
+.state-ended {
+  background: rgba(220, 252, 231, 0.92) !important;
+  color: #0F9C6B !important;
+  border-color: rgba(134, 239, 172, 0.8) !important;
+}
+
+.warlog-result-badge.loss {
+  background: rgba(254, 226, 226, 0.94) !important;
+  color: #DC2626 !important;
+  border-color: rgba(252, 165, 165, 0.8) !important;
+}
+
+.warlog-result-badge.draw,
+.state-ongoing {
+  background: rgba(255, 244, 214, 0.94) !important;
+  color: #D97706 !important;
+  border-color: rgba(253, 186, 116, 0.78) !important;
+}

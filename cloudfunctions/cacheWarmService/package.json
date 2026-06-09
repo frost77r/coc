@@ -1,0 +1,9 @@
+{
+  "name": "cacheWarmService",
+  "version": "1.0.0",
+  "description": "COC 热点数据缓存预热云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

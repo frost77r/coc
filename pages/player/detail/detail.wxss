@@ -1474,3 +1474,320 @@
   font-weight: 300;
   margin-left: 16rpx;
 }
+
+/* ========================================
+   iOS glass refresh for drilled player page
+   ======================================== */
+
+.page {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(123, 188, 255, 0.22) 0%, rgba(123, 188, 255, 0) 32%),
+    radial-gradient(circle at 100% 0%, rgba(255, 208, 140, 0.14) 0%, rgba(255, 208, 140, 0) 26%),
+    linear-gradient(180deg, #F8FBFF 0%, #E6EEF8 48%, #F7FAFC 100%) !important;
+  padding: 20rpx 0 calc(88rpx + env(safe-area-inset-bottom)) !important;
+  color: var(--text-main) !important;
+}
+
+.profile-card {
+  margin: 0 24rpx 20rpx !important;
+  padding: 30rpx !important;
+  overflow: hidden !important;
+  color: var(--text-main) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(248, 251, 255, 0.56) 100%),
+    linear-gradient(135deg, rgba(137, 196, 255, 0.22) 0%, rgba(255, 255, 255, 0) 34%, rgba(145, 214, 255, 0.08) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 36rpx !important;
+  box-shadow:
+    0 20rpx 48rpx rgba(54, 75, 99, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  backdrop-filter: blur(28px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.6) !important;
+}
+
+.profile-card::before {
+  content: "";
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  top: 0;
+  height: 86rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 36rpx 36rpx 96rpx 96rpx;
+  pointer-events: none;
+}
+
+.profile-name,
+.profile-trophy-value-large,
+.profile-trophy-value,
+.profile-stat-value,
+.profile-clan-name {
+  color: #111827 !important;
+  text-shadow: none !important;
+}
+
+.profile-tag,
+.profile-trophy-label,
+.profile-stat-label,
+.profile-war-stars-line,
+.loading-text,
+.error-text,
+.empty-desc {
+  color: #5B6B80 !important;
+  text-shadow: none !important;
+}
+
+.profile-exp-text {
+  color: #FFFFFF !important;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.36) !important;
+}
+
+.profile-tag,
+.profile-role,
+.profile-th-simple,
+.profile-verified,
+.profile-clan-level-inline,
+.profile-war-pref-card,
+.profile-clan-action,
+.profile-btn,
+.league-entry-mini,
+.league-signup-action {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(243, 247, 252, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.84) !important;
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  color: #225DC9 !important;
+}
+
+.profile-th-simple,
+.profile-verified,
+.profile-war-pref-card.war-in {
+  background: rgba(220, 252, 231, 0.92) !important;
+  color: #0F9C6B !important;
+  border-color: rgba(134, 239, 172, 0.8) !important;
+}
+
+.profile-war-pref-card.war-out {
+  background: rgba(255, 244, 214, 0.94) !important;
+  color: #D97706 !important;
+  border-color: rgba(253, 186, 116, 0.78) !important;
+}
+
+.profile-war-pref-text {
+  color: inherit !important;
+}
+
+.profile-clan-focus,
+.profile-trophy-row,
+.profile-stats-bar,
+.league-signup-card,
+.action-card,
+.clan-detail-entry,
+.card,
+.world-stat-item,
+.hero-item,
+.achievement-item,
+.label-item {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 253, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 28rpx !important;
+  box-shadow:
+    0 16rpx 38rpx rgba(54, 75, 99, 0.10),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  backdrop-filter: blur(24px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.45) !important;
+}
+
+.card,
+.action-card,
+.clan-detail-entry {
+  margin-left: 24rpx !important;
+  margin-right: 24rpx !important;
+}
+
+.profile-clan-focus,
+.profile-trophy-row,
+.profile-stats-bar {
+  padding: 22rpx 24rpx !important;
+}
+
+.profile-trophy-divider,
+.profile-stat-divider {
+  background: rgba(148, 163, 184, 0.24) !important;
+}
+
+.profile-clan-icon-empty,
+.league-signup-icon-wrap,
+.clan-detail-icon,
+.entry-icon,
+.empty-icon-wrap {
+  background:
+    linear-gradient(180deg, rgba(233, 244, 255, 0.96) 0%, rgba(216, 232, 255, 0.82) 100%) !important;
+  color: #225DC9 !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 10rpx 24rpx rgba(59, 130, 246, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.profile-clan-action {
+  color: #225DC9 !important;
+}
+
+.profile-btn:last-child,
+.league-entry-mini,
+.world-signup-btn {
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow:
+    0 14rpx 28rpx rgba(59, 130, 246, 0.20),
+    0 1rpx 0 rgba(255, 255, 255, 0.34) inset !important;
+}
+
+.profile-btn:last-child .profile-btn-text,
+.profile-btn:last-child .profile-btn-icon,
+.league-entry-mini,
+.world-signup-btn {
+  color: #FFFFFF !important;
+}
+
+.league-signup-card {
+  background:
+    linear-gradient(135deg, rgba(220, 252, 231, 0.94) 0%, rgba(255, 255, 255, 0.68) 100%) !important;
+}
+
+.league-signup-title,
+.league-signup-icon {
+  color: #0F9C6B !important;
+}
+
+.league-signup-desc {
+  color: #5B6B80 !important;
+}
+
+.home-entry-grid.compact {
+  gap: 16rpx !important;
+  margin: 16rpx 24rpx 0 !important;
+}
+
+.home-entry-card {
+  min-height: 188rpx !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 30rpx !important;
+  box-shadow:
+    0 18rpx 42rpx rgba(54, 75, 99, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  backdrop-filter: blur(24px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.45) !important;
+}
+
+.home-entry-card.world {
+  background:
+    linear-gradient(135deg, rgba(224, 239, 255, 0.96) 0%, rgba(248, 252, 255, 0.72) 58%, rgba(211, 232, 255, 0.84) 100%) !important;
+}
+
+.home-entry-card.builder {
+  background:
+    linear-gradient(135deg, rgba(223, 248, 245, 0.84) 0%, rgba(255, 255, 255, 0.54) 62%, rgba(232, 244, 255, 0.70) 100%) !important;
+}
+
+.home-entry-card.record {
+  background:
+    linear-gradient(135deg, rgba(255, 243, 215, 0.82) 0%, rgba(255, 255, 255, 0.56) 60%, rgba(255, 245, 230, 0.74) 100%) !important;
+}
+
+.home-entry-card.war-status {
+  background:
+    linear-gradient(135deg, rgba(255, 234, 236, 0.96) 0%, rgba(252, 244, 244, 0.70) 56%, rgba(255, 218, 223, 0.88) 100%) !important;
+}
+
+.home-entry-card.cwl-status {
+  background:
+    linear-gradient(135deg, rgba(255, 245, 218, 0.98) 0%, rgba(255, 250, 238, 0.72) 54%, rgba(255, 229, 177, 0.90) 100%) !important;
+}
+
+.home-entry-card.none-status {
+  background:
+    linear-gradient(135deg, rgba(236, 241, 247, 0.98) 0%, rgba(248, 251, 254, 0.76) 56%, rgba(219, 228, 239, 0.90) 100%) !important;
+}
+
+.entry-card-tag {
+  color: #225DC9 !important;
+  background: rgba(221, 235, 255, 0.96) !important;
+  border: 1rpx solid rgba(160, 198, 255, 0.82) !important;
+}
+
+.card-title,
+.world-stat-value,
+.info-value,
+.hero-item-name,
+.achievement-name,
+.label-name,
+.action-card-title,
+.clan-detail-title {
+  color: #111827 !important;
+}
+
+.world-stat-label,
+.world-stat-desc,
+.info-label,
+.hero-item-village,
+.achievement-info,
+.achievement-progress-text,
+.empty-hint,
+.action-card-desc,
+.clan-detail-desc {
+  color: #5B6B80 !important;
+}
+
+.stat-grid-item,
+.world-stat-item,
+.hero-item,
+.achievement-item,
+.label-item,
+.achievement-filter,
+.filter-text,
+.maxed-tag,
+.gap-tag,
+.group-label,
+.clan-detail-badge,
+.action-card-badge {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(243, 247, 252, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.84) !important;
+  border-radius: 20rpx !important;
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.filter-text.filter-active,
+.hero-level.maxed,
+.maxed-tag,
+.super-active {
+  background: rgba(220, 252, 231, 0.92) !important;
+  color: #0F9C6B !important;
+  border-color: rgba(134, 239, 172, 0.8) !important;
+}
+
+.gap-tag {
+  background: rgba(255, 244, 214, 0.94) !important;
+  color: #D97706 !important;
+  border-color: rgba(253, 186, 116, 0.78) !important;
+}
+
+.achievement-progress-bar {
+  background: rgba(226, 232, 240, 0.86) !important;
+  border-radius: 999rpx !important;
+}
+
+.achievement-progress-fill {
+  background: linear-gradient(90deg, #5EA2FF 0%, #3B82F6 54%, #10B981 100%) !important;
+  border-radius: 999rpx !important;
+}
