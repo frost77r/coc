@@ -4,28 +4,28 @@ Component({
     list: [
       {
         pagePath: "/pages/index/index",
-        iconPath: "/images/coc/village.png",
-        selectedIconPath: "/images/coc/village.png"
+        iconPath: "/images/tabbar/village.png",
+        selectedIconPath: "/images/tabbar/village-active.png"
       },
       {
         pagePath: "/pages/group/index/index",
-        iconPath: "/images/coc/clans.png",
-        selectedIconPath: "/images/coc/clans.png"
+        iconPath: "/images/tabbar/group.png",
+        selectedIconPath: "/images/tabbar/group-active.png"
       },
       {
         pagePath: "/pages/clan/index/index",
-        iconPath: "/images/coc/fight.png",
-        selectedIconPath: "/images/coc/fight.png"
+        iconPath: "/images/tabbar/clan.png",
+        selectedIconPath: "/images/tabbar/clan-active.png"
       },
       {
         pagePath: "/pages/tools/index/index",
-        iconPath: "/images/coc/tools.png",
-        selectedIconPath: "/images/coc/tools.png"
+        iconPath: "/images/tabbar/tools.png",
+        selectedIconPath: "/images/tabbar/tools-active.png"
       },
       {
         pagePath: "/pages/me/index/index",
-        iconPath: "/images/coc/me.png",
-        selectedIconPath: "/images/coc/me.png"
+        iconPath: "/images/tabbar/me.png",
+        selectedIconPath: "/images/tabbar/me-active.png"
       }
     ]
   },

@@ -1,3 +1,5 @@
+const warStatus = require('../../../utils/warStatus');
+
 Page({
   data: {
     clan: null,
@@ -153,36 +155,13 @@ Page({
     this.setData({ collapseMembers: !this.data.collapseMembers });
   },
 
-  loadClanWarStatus(clanTag) {
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getCurrentWar', tag: clanTag },
-      success: (warRes) => {
-        let isWar = false;
-        if (warRes.result && warRes.result.ok && warRes.result.data && warRes.result.data.state && warRes.result.data.state !== 'notInWar') {
-          isWar = true;
-        }
-        
-        wx.cloud.callFunction({
-          name: 'cocApiService',
-          data: { action: 'getLeagueGroup', tag: clanTag },
-          success: (cwlRes) => {
-            let isCwl = false;
-            if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
-              isCwl = true;
-            }
-            
-            if (isCwl) {
-               this.setData({ clanWarStatus: 'cwl' });
-            } else if (isWar) {
-               this.setData({ clanWarStatus: 'war' });
-            } else {
-               this.setData({ clanWarStatus: 'none' });
-            }
-          }
-        });
-      }
-    });
+  async loadClanWarStatus(clanTag) {
+    const requestTag = clanTag;
+    this._warStatusTag = requestTag;
+    const status = await warStatus.getClanWarStatus(requestTag);
+    if (this._warStatusTag === requestTag) {
+      this.setData({ clanWarStatus: status });
+    }
   },
 
   goClanWarStatus() {

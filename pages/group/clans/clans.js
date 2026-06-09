@@ -32,7 +32,6 @@ Page({
           const typeTextMap = { main: '总部', branch: '分部' };
           const isAdmin = myRole === 'leader' || myRole === 'deputy';
           const list = (clans || []).map(c => ({ ...c, typeText: typeTextMap[c.type] || c.type }));
-          console.log('[部落组] 部落列表:', list);
           this.setData({ myRole, isAdmin, clans: list, loading: false });
         } else {
           this.setData({ loading: false });
@@ -97,7 +96,6 @@ Page({
       name: 'groupService',
       data: { action: 'addGroupClan', groupId, clanTag: addClanTag.trim(), type: addClanType },
       success: (res) => {
-        console.log('[部落组] 添加部落返回:', res.result);
         if (res.result && res.result.ok) {
           wx.showToast({ title: '添加成功', icon: 'success' });
           this.setData({ showAddPanel: false, addClanTag: '' });

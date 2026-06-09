@@ -41,8 +41,8 @@ Page({
     const player = wx.getStorageSync(DEFAULT_PLAYER) || {};
     const clan = wx.getStorageSync(DEFAULT_CLAN) || {};
     this.setData({
-      defaultPlayerTag: player.tag || '',
-      defaultClanTag: clan.tag || ''
+      defaultPlayerTag: player.playerTag || player.tag || '',
+      defaultClanTag: clan.clanTag || clan.tag || ''
     });
   },
 

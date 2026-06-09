@@ -1,5 +1,6 @@
 // ===== 工具函数 =====
 const cache = require('../../../utils/cache');
+const warStatus = require('../../../utils/warStatus');
 const {
   formatRole, formatWarPreference, formatVillage, translateItemName,
   translateLeagueName, translateLeagueTierName, translateLeagueTierId, translateBuilderBaseLeagueName,
@@ -273,33 +274,18 @@ Page({
     });
   },
 
-  loadClanWarStatus(clanTag) {
+  async loadClanWarStatus(clanTag) {
     if (!clanTag) {
       this.setData({ clanWarStatus: 'none' });
       return;
     }
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getCurrentWar', tag: clanTag },
-      success: (res) => {
-        const warData = res.result && res.result.data;
-        if (warData && warData.state && warData.state !== 'notInWar') {
-          this.setData({ clanWarStatus: 'war' });
-        } else {
-          wx.cloud.callFunction({
-            name: 'cocApiService',
-            data: { action: 'getLeagueGroup', tag: clanTag },
-            success: (cwlRes) => {
-              if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state) {
-                this.setData({ clanWarStatus: 'cwl' });
-              } else {
-                this.setData({ clanWarStatus: 'none' });
-              }
-            }
-          });
-        }
-      }
-    });
+
+    const requestTag = clanTag;
+    this._warStatusTag = requestTag;
+    const status = await warStatus.getClanWarStatus(requestTag);
+    if (this._warStatusTag === requestTag) {
+      this.setData({ clanWarStatus: status });
+    }
   },
 
   goHomeworld() {
@@ -327,7 +313,7 @@ Page({
     if (this.data.playerProcessed && this.data.playerProcessed.clan) {
       const targetTag = this.data.playerProcessed.clan.tag;
       const pages = getCurrentPages();
-      
+
       if (pages.length >= 2) {
         const prevPage = pages[pages.length - 2];
         if (prevPage.route === 'pages/clan/detail/detail') {
@@ -398,4 +384,4 @@ Page({
       path: `/pages/player/detail/detail?tag=${encodeURIComponent(this.data.targetTag)}`
     };
   }
-});
+});

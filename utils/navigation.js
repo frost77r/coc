@@ -8,7 +8,7 @@ const { SELECTED_CLAN_TAG } = require('./storageKeys');
 const TAB_VILLAGE = '/pages/index/index';
 const TAB_CLAN = '/pages/clan/index/index';
 const TAB_WAR = '/pages/clan/index/index';
-const TAB_MORE = '/pages/league/index/index';
+const TAB_MORE = '/pages/tools/index/index';
 const TAB_ME = '/pages/me/index/index';
 
 /** 跳转到村庄 Tab */

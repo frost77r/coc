@@ -64,7 +64,8 @@ Page({
               profile,
               avatarUrl: profile.avatarUrl || '',
               nickName: profile.nickName || '',
-              loading: false
+              loading: false,
+              loadedOnce: true
             });
             wx.setStorageSync(USER_PROFILE, profile);
           } else {
@@ -235,7 +236,6 @@ Page({
     const url = tab ? `/pages/binding/manage/manage?tab=${tab}` : '/pages/binding/manage/manage';
     wx.navigateTo({ url });
   },
-  goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
   goTheme() { wx.navigateTo({ url: '/pages/theme/index/index' }); },
 
   onShareAppMessage() {

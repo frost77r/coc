@@ -185,12 +185,10 @@ Page({
         if (res.result && res.result.ok) {
           const clanData = res.result.clan;
           // 缓存到本地
-          if (type === 'follow') {
-            wx.setStorageSync('defaultClan', {
-              clanTag: clanData.clanTag,
-              clanName: clanData.clanName
-            });
-          }
+          wx.setStorageSync('defaultClan', {
+            clanTag: clanData.clanTag || clan.tag,
+            clanName: clanData.clanName || clan.name
+          });
           // 通知相关页面刷新
           const app = getApp();
           if (app && app.globalData) {

@@ -163,6 +163,10 @@ function makeLeagueWarKey(warTag) {
   return `${CACHE_PREFIX}league_war_${normalizeTagForKey(warTag)}`;
 }
 
+function makeWarStatusKey(clanTag) {
+  return `${CACHE_PREFIX}war_status_${normalizeTagForKey(clanTag)}`;
+}
+
 function makeUserProfileKey() {
   return `${CACHE_PREFIX}user_profile`;
 }
@@ -184,5 +188,6 @@ module.exports = {
   makeWarLogKey,
   makeLeagueGroupKey,
   makeLeagueWarKey,
+  makeWarStatusKey,
   makeUserProfileKey
 };

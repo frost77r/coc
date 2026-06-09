@@ -23,13 +23,16 @@ Page({
   },
 
   loadLayouts() {
-    // For now, load from local storage to ensure functionality
-    // In production, this would be wx.cloud.database().collection('layouts')
-    let layouts = wx.getStorageSync('my_layouts') || [];
+    const layouts = wx.getStorageSync('my_layouts') || [];
     this.setData({
       layouts,
       filteredLayouts: this.filterLayouts(layouts, this.data.currentFilter)
     });
+  },
+
+  onPullDownRefresh() {
+    this.loadLayouts();
+    wx.stopPullDownRefresh();
   },
 
   filterLayouts(layouts, filter) {
@@ -90,7 +93,7 @@ Page({
     });
   },
 
-  submitLayout() {
+  async submitLayout() {
     const { name, type, link, tempFilePath } = this.data.uploadForm;
     if (!name.trim()) {
       return wx.showToast({ title: '请输入阵型名称', icon: 'none' });
@@ -104,14 +107,14 @@ Page({
 
     this.setData({ isSubmitting: true });
 
-    // Mock upload delay
-    setTimeout(() => {
+    try {
+      const imageUrl = await this.savePreviewImage(tempFilePath);
       const newLayout = {
         _id: 'layout_' + Date.now(),
         name,
         type,
         link,
-        imageUrl: tempFilePath, // In prod, we upload to cloud storage and save fileID
+        imageUrl,
         createTime: Date.now()
       };
 
@@ -126,7 +129,20 @@ Page({
       });
 
       wx.showToast({ title: '上传成功', icon: 'success' });
-    }, 800);
+    } catch (err) {
+      wx.showToast({ title: '图片保存失败', icon: 'none' });
+      this.setData({ isSubmitting: false });
+    }
+  },
+
+  savePreviewImage(filePath) {
+    return new Promise((resolve) => {
+      wx.saveFile({
+        tempFilePath: filePath,
+        success: (res) => resolve(res.savedFilePath || filePath),
+        fail: () => resolve(filePath)
+      });
+    });
   },
 
   copyLink(e) {

@@ -160,7 +160,7 @@ Page({
           wx.removeStorageSync('currentGroupId');
         }
         setTimeout(() => {
-          wx.redirectTo({ url: '/pages/group/index/index' });
+          wx.switchTab({ url: '/pages/group/index/index' });
         }, 500);
       },
       fail: () => {

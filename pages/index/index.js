@@ -1,19 +1,15 @@
 // ===== 工具函数 =====
 const cache = require('../../utils/cache');
+const warStatus = require('../../utils/warStatus');
 const {
   formatRole, formatWarPreference, formatVillage, translateItemName,
   translateLeagueName, translateLeagueTierName, translateLeagueTierId, translateBuilderBaseLeagueName,
-  translateAchievementName, formatNumber
+  formatNumber
 } = require('../../utils/cocI18n');
 const iconService = require('../../utils/cocIconService');
 
 function isMaxed(item) {
   return item.level >= item.maxLevel;
-}
-
-function getProgress(value, target) {
-  if (!target || target <= 0) return 0;
-  return Math.min(Math.round((value / target) * 100), 100);
 }
 
 function getClanBadgeUrl(clan) {
@@ -233,7 +229,9 @@ Page({
     loadingLeagueSignupEntry: false,
 
     // 战争状态: 'none' | 'war' | 'cwl'
-    clanWarStatus: 'none'
+    clanWarStatus: 'none',
+    leagueSignupEntryLoadedAt: 0,
+    leagueSignupEntryPlayerTag: ''
   },
   onLoad() {
     // 监听 manifest 更新
@@ -473,6 +471,9 @@ Page({
           defaultPlayerTag: player.playerTag,
           playerFull: null,
           playerProcessed: null,
+          leagueSignupEntry: null,
+          leagueSignupEntryLoadedAt: 0,
+          leagueSignupEntryPlayerTag: '',
           loadedOnce: false,
           loading: true,
           error: null
@@ -506,6 +507,17 @@ Page({
   loadLeagueSignupEntry(player) {
     // 新逻辑：只要有 open 且未截止的 monthly_cwl 就显示入口，不再要求玩家在特定部落
     const playerTag = player ? (player.tag || '') : '';
+    const now = Date.now();
+
+    if (this.data.loadingLeagueSignupEntry) return;
+
+    if (
+      this.data.leagueSignupEntryPlayerTag === playerTag &&
+      this.data.leagueSignupEntryLoadedAt &&
+      now - this.data.leagueSignupEntryLoadedAt < 60 * 1000
+    ) {
+      return;
+    }
 
     this.setData({ loadingLeagueSignupEntry: true });
     wx.cloud.callFunction({
@@ -518,74 +530,43 @@ Page({
         if (res.result && res.result.ok && res.result.visible && res.result.entry) {
           this.setData({
             leagueSignupEntry: res.result.entry,
-            loadingLeagueSignupEntry: false
+            loadingLeagueSignupEntry: false,
+            leagueSignupEntryLoadedAt: now,
+            leagueSignupEntryPlayerTag: playerTag
           });
         } else {
-          this.setData({ leagueSignupEntry: null, loadingLeagueSignupEntry: false });
+          this.setData({
+            leagueSignupEntry: null,
+            loadingLeagueSignupEntry: false,
+            leagueSignupEntryLoadedAt: now,
+            leagueSignupEntryPlayerTag: playerTag
+          });
         }
       },
       fail: () => {
-        this.setData({ leagueSignupEntry: null, loadingLeagueSignupEntry: false });
+        this.setData({
+          leagueSignupEntry: null,
+          loadingLeagueSignupEntry: false,
+          leagueSignupEntryLoadedAt: now,
+          leagueSignupEntryPlayerTag: playerTag
+        });
       }
     });
   },
 
   // 获取部落战状态
-  loadClanWarStatus(clanTag) {
+  async loadClanWarStatus(clanTag) {
     if (!clanTag) {
       this.setData({ clanWarStatus: 'none' });
       return;
     }
-    
-    // 优先查询当前战争状态
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getCurrentWar', tag: clanTag },
-      success: (warRes) => {
-        let isWar = false;
-        if (warRes.result && warRes.result.ok && warRes.result.data && warRes.result.data.state && warRes.result.data.state !== 'notInWar') {
-          isWar = true;
-        }
-        
-        // 查询CWL状态
-        wx.cloud.callFunction({
-          name: 'cocApiService',
-          data: { action: 'getLeagueGroup', tag: clanTag },
-          success: (cwlRes) => {
-            let isCwl = false;
-            if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
-              isCwl = true;
-            }
-            
-            if (isCwl) {
-               this.setData({ clanWarStatus: 'cwl' });
-            } else if (isWar) {
-               this.setData({ clanWarStatus: 'war' });
-            } else {
-               this.setData({ clanWarStatus: 'none' });
-            }
-          },
-          fail: () => {
-             this.setData({ clanWarStatus: isWar ? 'war' : 'none' });
-          }
-        });
-      },
-      fail: () => {
-         // 降级只查联赛
-         wx.cloud.callFunction({
-           name: 'cocApiService',
-           data: { action: 'getLeagueGroup', tag: clanTag },
-           success: (cwlRes) => {
-             if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
-               this.setData({ clanWarStatus: 'cwl' });
-             } else {
-               this.setData({ clanWarStatus: 'none' });
-             }
-           },
-           fail: () => this.setData({ clanWarStatus: 'none' })
-         });
-      }
-    });
+
+    const requestTag = clanTag;
+    this._warStatusTag = requestTag;
+    const status = await warStatus.getClanWarStatus(requestTag);
+    if (this._warStatusTag === requestTag) {
+      this.setData({ clanWarStatus: status });
+    }
   },
 
   // 跳转联赛报名
@@ -598,12 +579,6 @@ Page({
     const eventId = entry.eventId || '';
     wx.navigateTo({
       url: `/pages/league/signup/signup?eventId=${eventId}&joinToken=${joinToken}&joinCode=${joinCode}`
-    });
-  },
-
-  goToAbout() {
-    wx.navigateTo({
-      url: '/pages/about/index'
     });
   },
 
@@ -621,7 +596,7 @@ Page({
   },
 
   goGroup() {
-    wx.navigateTo({ url: '/pages/group/index/index' });
+    wx.switchTab({ url: '/pages/group/index/index' });
   },
 
   goHomeworld() {
@@ -630,7 +605,7 @@ Page({
 
   // 跳转到绑定管理页
   goBindingManage() {
-    wx.navigateTo({ url: '/pages/binding/manage/index' });
+    wx.navigateTo({ url: '/pages/binding/manage/manage' });
   },
 
   goBuilderBase() {

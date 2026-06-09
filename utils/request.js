@@ -17,21 +17,47 @@ function callCloud(name, data = {}, options = {}) {
 
   return new Promise((resolve, reject) => {
     let attempt = 0;
+    let finished = false;
+    let loadingShown = false;
+
+    function hideLoading() {
+      if (showLoading && loadingShown) {
+        wx.hideLoading();
+        loadingShown = false;
+      }
+    }
+
+    function resolveOnce(value) {
+      if (finished) return;
+      finished = true;
+      hideLoading();
+      resolve(value);
+    }
+
+    function rejectOnce(err) {
+      if (finished) return;
+      finished = true;
+      hideLoading();
+      reject(err);
+    }
 
     function doRequest() {
       attempt++;
+      let timedOut = false;
 
-      if (showLoading && attempt === 1) {
+      if (showLoading && attempt === 1 && !loadingShown) {
         wx.showLoading({ title: loadingText, mask: false });
+        loadingShown = true;
       }
 
       const timer = setTimeout(() => {
+        if (finished) return;
+        timedOut = true;
         if (attempt <= retry) {
           doRequest();
         } else {
-          if (showLoading) wx.hideLoading();
           wx.showToast({ title: '请求超时，请检查网络', icon: 'none', duration: 2000 });
-          reject(new Error('timeout'));
+          rejectOnce(new Error('timeout'));
         }
       }, DEFAULT_TIMEOUT);
 
@@ -40,27 +66,29 @@ function callCloud(name, data = {}, options = {}) {
         data,
         config: { timeout: DEFAULT_TIMEOUT }
       }).then(res => {
+        if (finished || timedOut) return;
         clearTimeout(timer);
-        if (showLoading) wx.hideLoading();
 
         const result = res.result || {};
         if (result.ok === false) {
           // 云函数返回的业务错误
           const msg = result.message || '请求失败';
           wx.showToast({ title: msg, icon: 'none', duration: 2000 });
-          reject(new Error(msg));
+          rejectOnce(new Error(msg));
         } else {
-          resolve(result);
+          resolveOnce(result);
         }
       }).catch(err => {
+        if (finished || timedOut) return;
         clearTimeout(timer);
         console.error(`[callCloud] ${name} attempt ${attempt} failed:`, err);
 
         if (attempt <= retry) {
           // 延迟重试
-          setTimeout(doRequest, 1000 * attempt);
+          setTimeout(() => {
+            if (!finished) doRequest();
+          }, 1000 * attempt);
         } else {
-          if (showLoading) wx.hideLoading();
           const errMsg = err.errMsg || '';
           if (errMsg.includes('timeout') || errMsg.includes('超时')) {
             wx.showToast({ title: '请求超时，请重试', icon: 'none', duration: 2000 });
@@ -69,7 +97,7 @@ function callCloud(name, data = {}, options = {}) {
           } else {
             wx.showToast({ title: '服务暂时不可用', icon: 'none', duration: 2000 });
           }
-          reject(err);
+          rejectOnce(err);
         }
       });
     }
