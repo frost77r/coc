@@ -522,6 +522,8 @@ function translateItemName(name) {
     'Night Witch': '暗夜女巫',
     'Drop Ship': '骷髅气球',
     'Power P.E.K.K.A': '强化皮卡',
+    'Hog Glider': '滑翔野猪',
+    'Electrofire Wizard': '电火法师',
 
     // 攻城机器
     'Wall Wrecker': '攻城车',

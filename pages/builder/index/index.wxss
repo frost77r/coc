@@ -281,64 +281,68 @@
 }
 
 .unit-level {
-  background: linear-gradient(180deg, #111111 0%, #000000 100%) !important;
+  background: linear-gradient(135deg, #000000 0%, #0e0a1d 100%) !important;
   color: #FFFFFF !important;
 }
 
 .unit-level.max {
-  background: linear-gradient(180deg, #D4A53A 0%, #B98518 100%) !important;
+  background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%) !important;
   color: #FFFFFF !important;
 }
 
 .unit-level.missing {
-  background: linear-gradient(180deg, #CBD5E1 0%, #94A3B8 100%) !important;
+  background: #CBD5E1 !important;
   color: #FFFFFF !important;
 }
 
 /* ===== 夜世界图标卡片与角标收紧 ===== */
 
 .unit-icon-wrap {
-  width: 74rpx !important;
-  height: 74rpx !important;
-  border-radius: 18rpx !important;
-  overflow: visible !important;
+  width: 86rpx !important;
+  height: 86rpx !important;
+  border-radius: 22rpx !important;
+  background: transparent !important;
+  overflow: hidden !important;
 }
 
 .unit-icon {
-  width: 74rpx !important;
-  height: 74rpx !important;
+  width: 78rpx !important;
+  height: 78rpx !important;
 }
 
 .unit-level {
-  left: -2rpx !important;
-  bottom: 1rpx !important;
-  min-width: 22rpx !important;
-  height: 18rpx !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  min-width: 30rpx !important;
+  height: 26rpx !important;
   padding: 0 4rpx !important;
-  border-radius: 6rpx !important;
+  border-radius: 0 8rpx 0 0 !important;
   border: none !important;
   box-shadow: none !important;
-  font-size: 15rpx !important;
-  line-height: 18rpx !important;
+  font-size: 20rpx !important;
+  line-height: 26rpx !important;
   font-weight: 900 !important;
-  letter-spacing: 0 !important;
   z-index: 2;
   text-align: center;
 }
 
 .unit-level {
-  background: #0F0F18 !important;
+  background: linear-gradient(135deg, #000000 0%, #0e0a1d 100%) !important;
   color: #FFFFFF !important;
 }
 
 .unit-level.max {
-  background: #F4B623 !important;
+  background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%) !important;
   color: #FFFFFF !important;
 }
 
 .unit-level.missing {
-  background: #94A3B8 !important;
+  background: #CBD5E1 !important;
   color: #FFFFFF !important;
+}
+
+.unit-card.missing .unit-icon-wrap {
+  background: transparent !important;
 }
 
 .unit-name {

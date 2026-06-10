@@ -2,6 +2,67 @@ const cache = require('../../../utils/cache');
 const { translateItemName, translateAchievementName, translateBuilderBaseLeagueName, formatNumber } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 
+// ========== 建筑大师基地完整目录 ==========
+
+const BUILDER_TROOP_NAMES = [
+  'Raged Barbarian', 'Sneaky Archer', 'Boxer Giant', 'Beta Minion',
+  'Bomber', 'Baby Dragon', 'Cannon Cart', 'Night Witch',
+  'Drop Ship', 'Power P.E.K.K.A', 'Hog Glider', 'Electrofire Wizard'
+];
+
+const BUILDER_HERO_NAMES = [
+  'Battle Machine', 'Battle Copter'
+];
+
+const BUILDER_ICON_MAP = {
+  'Raged Barbarian': 'barbarian2',
+  'Sneaky Archer': 'archer2',
+  'Boxer Giant': 'giant2',
+  'Beta Minion': 'gargoyle2',
+  'Bomber': 'bomber2',
+  'Baby Dragon': 'babydragon',
+  'Cannon Cart': 'moving-cannon',
+  'Night Witch': 'dark-witch',
+  'Drop Ship': 'balloon2',
+  'Power P.E.K.K.A': 'pekka2',
+  'Hog Glider': 'hog-glider',
+  'Electrofire Wizard': 'electrofire-wizard',
+  'Battle Machine': 'warmachine',
+  'Battle Copter': 'battle-copter'
+};
+
+function buildBuilderCatalog(catalogNames, ownedList) {
+  const ownedMap = {};
+  (ownedList || []).forEach(item => {
+    if (item && item.name) ownedMap[item.name] = item;
+  });
+  return catalogNames.map(name => {
+    const owned = ownedMap[name];
+    const iconUrl = iconService.getIconByType('building', BUILDER_ICON_MAP[name] || name);
+    if (owned) {
+      return {
+        ...owned,
+        nameText: translateItemName(owned.name),
+        iconUrl,
+        isMaxed: owned.level >= owned.maxLevel,
+        gap: (owned.maxLevel || 0) - (owned.level || 0),
+        isMissing: false
+      };
+    }
+    return {
+      name,
+      nameText: translateItemName(name),
+      level: 0,
+      maxLevel: 0,
+      village: 'builderBase',
+      iconUrl,
+      isMaxed: false,
+      gap: 0,
+      isMissing: true
+    };
+  });
+}
+
 Page({
   data: {
     loading: true,
@@ -115,42 +176,11 @@ Page({
       return;
     }
 
-    const BUILDER_ICON_MAP = {
-      'Raged Barbarian': 'barbarian2',
-      'Sneaky Archer': 'archer2',
-      'Boxer Giant': 'giant2',
-      'Beta Minion': 'gargoyle2',
-      'Bomber': 'bomber2',
-      'Baby Dragon': 'babydragon',
-      'Cannon Cart': 'moving-cannon',
-      'Night Witch': 'dark-witch',
-      'Drop Ship': 'balloon2',
-      'Power P.E.K.K.A': 'pekka2',
-      'Hog Glider': 'hog-glider',
-      'Electrofire Wizard': 'electrofire-wizard',
-      'Battle Machine': 'warmachine',
-      'Battle Copter': 'battle-copter'
-    };
+    const ownedTroops = (player.troops || []).filter(t => t.village === 'builderBase');
+    const ownedHeroes = (player.heroes || []).filter(h => h.village === 'builderBase');
 
-    const troops = (player.troops || [])
-      .filter(t => t.village === 'builderBase')
-      .map(t => ({
-        ...t,
-        nameText: translateItemName(t.name),
-        iconUrl: iconService.getIconByType('building', BUILDER_ICON_MAP[t.name] || t.name),
-        isMaxed: t.level >= t.maxLevel,
-        gap: (t.maxLevel || 0) - (t.level || 0)
-      }));
-
-    const heroes = (player.heroes || [])
-      .filter(h => h.village === 'builderBase')
-      .map(h => ({
-        ...h,
-        nameText: translateItemName(h.name),
-        iconUrl: iconService.getIconByType('building', BUILDER_ICON_MAP[h.name] || h.name),
-        isMaxed: h.level >= h.maxLevel,
-        gap: (h.maxLevel || 0) - (h.level || 0)
-      }));
+    const troops = buildBuilderCatalog(BUILDER_TROOP_NAMES, ownedTroops);
+    const heroes = buildBuilderCatalog(BUILDER_HERO_NAMES, ownedHeroes);
 
     const rawLeagueName = player.builderBaseLeague && player.builderBaseLeague.name;
     let leagueIcon = '';

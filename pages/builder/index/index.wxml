@@ -74,17 +74,17 @@
       <text class="card-title">英雄</text>
       <view class="unit-grid">
         <view
-          class="unit-card {{item.isMaxed ? 'max' : 'normal'}}"
+          class="unit-card {{item.isMaxed ? 'max' : 'normal'}} {{item.isMissing ? 'missing' : ''}}"
           wx:for="{{builderData.heroes}}"
           wx:key="name"
         >
           <view class="unit-icon-wrap">
             <image class="unit-icon" wx:if="{{item.iconUrl}}" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="true" />
             <text class="unit-fallback" wx:else>{{item.shortName || item.name[0]}}</text>
-            <text class="unit-level {{item.isMaxed ? 'max' : ''}}">{{item.level}}</text>
+            <text class="unit-level {{item.isMaxed ? 'max' : ''}} {{item.isMissing ? 'missing' : ''}}">{{item.isMissing ? '-' : item.level}}</text>
           </view>
           <text class="unit-name">{{item.nameText}}</text>
-          <text class="unit-state" wx:if="{{item.isMaxed}}">满级</text>
+          <text class="unit-state missing" wx:if="{{item.isMissing}}">未解锁</text>
         </view>
       </view>
     </view>
@@ -93,17 +93,16 @@
       <text class="card-title">兵种</text>
       <view class="unit-grid">
         <view
-          class="unit-card {{item.isMaxed ? 'max' : 'normal'}}"
+          class="unit-card {{item.isMaxed ? 'max' : 'normal'}} {{item.isMissing ? 'missing' : ''}}"
           wx:for="{{builderData.troops}}"
           wx:key="name"
         >
           <view class="unit-icon-wrap">
             <image class="unit-icon" wx:if="{{item.iconUrl}}" src="{{item.iconUrl}}" mode="aspectFit" lazy-load="true" />
             <text class="unit-fallback" wx:else>{{item.shortName || item.name[0]}}</text>
-            <text class="unit-level {{item.isMaxed ? 'max' : ''}}">{{item.level}}</text>
+            <text class="unit-level {{item.isMaxed ? 'max' : ''}} {{item.isMissing ? 'missing' : ''}}">{{item.isMissing ? '-' : item.level}}</text>
           </view>
           <text class="unit-name">{{item.nameText}}</text>
-          <text class="unit-state" wx:if="{{item.isMaxed}}">满级</text>
         </view>
       </view>
     </view>
