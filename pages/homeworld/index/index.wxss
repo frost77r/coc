@@ -273,14 +273,14 @@
 
 .category-pill {
   display: inline-flex;
-  padding: 14rpx 24rpx;
-  margin-right: 14rpx;
+  padding: 10rpx 20rpx;
+  margin-right: 12rpx;
   border-radius: 999rpx;
   background: var(--surface);
   color: var(--text-sub);
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 800;
-  box-shadow: 0 8rpx 20rpx rgba(31, 41, 55, 0.05);
+  box-shadow: 0 6rpx 16rpx rgba(31, 41, 55, 0.04);
 }
 
 .category-pill.active {
@@ -892,4 +892,123 @@
 .hero-equipment-card.missing .hero-icon-wrap,
 .equipment-mini-card.missing .equipment-icon-wrap {
   background: transparent !important;
+}
+
+/* ===== 主世界信息页玻璃卡统一 ===== */
+
+.hw-profile-card,
+.unit-section,
+.hero-equipment-card {
+  position: relative;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 18rpx 46rpx rgba(54, 75, 99, 0.10),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset !important;
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+}
+
+.hw-profile-card::before,
+.unit-section::before,
+.hero-equipment-card::before {
+  content: "";
+  position: absolute;
+  left: 14rpx;
+  right: 14rpx;
+  top: 0;
+  height: 92rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 28rpx 28rpx 90rpx 90rpx;
+  pointer-events: none;
+}
+
+.hw-profile-card {
+  margin: 18rpx 24rpx 20rpx !important;
+  border-radius: 34rpx !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(246, 250, 255, 0.58) 100%),
+    linear-gradient(135deg, rgba(129, 195, 255, 0.20) 0%, rgba(255, 255, 255, 0) 34%, rgba(148, 212, 255, 0.10) 100%) !important;
+  color: #111827 !important;
+}
+
+.hw-profile-name,
+.hw-rank-value {
+  color: #111827 !important;
+}
+
+.hw-profile-tag,
+.hw-rank-title {
+  color: #64748B !important;
+}
+
+.hw-rank-primary {
+  color: #334155 !important;
+}
+
+.hw-rank-desc {
+  color: #94A3B8 !important;
+}
+
+.hw-profile-rank {
+  border-left: 1rpx solid rgba(148, 163, 184, 0.18) !important;
+}
+
+.hw-rank-icon-wrap {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.88) inset;
+}
+
+.unit-section {
+  margin: 0 24rpx 22rpx !important;
+  border-radius: 30rpx !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(248, 251, 255, 0.58) 100%),
+    linear-gradient(135deg, rgba(142, 197, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%, rgba(196, 236, 255, 0.10) 100%) !important;
+}
+
+.section-title {
+  color: #1F2A44 !important;
+}
+
+.section-desc {
+  color: #7C8BA1 !important;
+}
+
+.section-progress,
+.collapse-btn-text,
+.collapse-arrow {
+  color: #4F46E5 !important;
+}
+
+.collapse-btn {
+  background: rgba(99, 102, 241, 0.10) !important;
+  border: 1rpx solid rgba(165, 180, 252, 0.34);
+  box-shadow: 0 6rpx 16rpx rgba(99, 102, 241, 0.08);
+}
+
+.hero-equipment-card {
+  border-radius: 24rpx !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(245, 248, 255, 0.52) 100%),
+    linear-gradient(135deg, rgba(216, 236, 255, 0.18) 0%, rgba(255, 255, 255, 0) 36%, rgba(205, 226, 255, 0.10) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.hero-equipment-card.missing {
+  background:
+    linear-gradient(180deg, rgba(246, 248, 251, 0.76) 0%, rgba(239, 243, 248, 0.60) 100%) !important;
+}
+
+.category-pill {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 249, 255, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 10rpx 24rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.9) inset !important;
 }

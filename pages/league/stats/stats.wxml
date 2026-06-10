@@ -2,7 +2,9 @@
 <view style="{{themeStyle}}" class="container">
   <!-- 当前部落卡 -->
   <view class="battle-clan-card" wx:if="{{clanTag}}">
-    <image class="battle-clan-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
+    <view class="battle-clan-badge-shell" wx:if="{{clanBadgeUrl}}">
+      <image class="battle-clan-badge" src="{{clanBadgeUrl}}" mode="aspectFit" />
+    </view>
     <view class="battle-clan-info">
       <text class="battle-clan-name">{{clanName || '部落'}}</text>
       <view class="battle-clan-meta">
@@ -67,7 +69,7 @@
 
                   <view class="war-score-board">
                     <view class="war-score-side">
-                      <image class="war-clan-badge" wx:if="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}" src="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}" mode="aspectFit" />
+                      <view class="war-clan-badge-shell" wx:if="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}"><image class="war-clan-badge" src="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}" mode="aspectFit" /></view>
                       <text class="war-clan-name">{{match.ourSide.name}}</text>
                       <view class="war-main-score">
                         <text class="star-symbol">★</text>
@@ -83,7 +85,7 @@
                     <view class="war-vs-center">VS</view>
 
                     <view class="war-score-side">
-                      <image class="war-clan-badge" wx:if="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}" src="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}" mode="aspectFit" />
+                      <view class="war-clan-badge-shell" wx:if="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}"><image class="war-clan-badge" src="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}" mode="aspectFit" /></view>
                       <text class="war-clan-name">{{match.enemySide.name}}</text>
                       <view class="war-main-score">
                         <text class="star-symbol">★</text>
@@ -139,10 +141,10 @@
                 </view>
 
                 <!-- 我方成员 -->
-                <view class="card table-card" style="padding: 12rpx; background: transparent; border: none; box-shadow: none; margin-bottom: 0;">
-                   <view class="card-header clean" bindtap="toggleOurCollapse" data-idx="{{index}}" style="margin-bottom: 0rpx; display: flex; justify-content: space-between; align-items: center; padding: 16rpx 24rpx; background: linear-gradient(90deg, rgba(238,242,255,0.7) 0%, rgba(255,255,255,0) 100%); border-left: 6rpx solid #5B5FEF; border-radius: 12rpx;">
-                      <text class="card-title" style="font-size: 30rpx; font-weight: 800; color: #1F2430;">我方成员（{{match.ourSide.processedMembers.length}}）</text>
-                      <text class="collapse-arrow {{match.collapseOur ? 'collapsed' : ''}}" style="font-size: 24rpx; color: #64748B; transition: transform 0.3s; transform: {{match.collapseOur ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
+                <view class="card table-card member-section-card">
+                   <view class="card-header clean member-collapse-head our" bindtap="toggleOurCollapse" data-idx="{{index}}">
+                      <text class="card-title member-collapse-title">我方成员（{{match.ourSide.processedMembers.length}}）</text>
+                      <text class="collapse-arrow member-collapse-arrow {{match.collapseOur ? 'collapsed' : ''}}" style="transform: {{match.collapseOur ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
                    </view>
                    <view class="member-list" wx:if="{{!match.collapseOur}}">
                       <view class="war-member-row compact {{item.hasAttacked ? '' : 'member-warning'}}" wx:for="{{match.ourSide.processedMembers}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
@@ -187,10 +189,10 @@
                 </view>
 
                 <!-- 敌方成员 -->
-                <view class="card table-card" style="padding: 12rpx; background: transparent; border: none; box-shadow: none;">
-                   <view class="card-header clean" bindtap="toggleEnemyCollapse" data-idx="{{index}}" style="margin-bottom: 20rpx; display: flex; justify-content: space-between; align-items: center; padding: 16rpx 24rpx; background: linear-gradient(90deg, rgba(254,242,242,0.7) 0%, rgba(255,255,255,0) 100%); border-left: 6rpx solid #EF4444; border-radius: 12rpx;">
-                      <text class="card-title" style="font-size: 30rpx; font-weight: 800; color: #1F2430;">敌方成员（{{match.enemySide.processedMembers.length}}）</text>
-                      <text class="collapse-arrow {{match.collapseEnemy ? 'collapsed' : ''}}" style="font-size: 24rpx; color: #64748B; transition: transform 0.3s; transform: {{match.collapseEnemy ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
+                <view class="card table-card member-section-card">
+                   <view class="card-header clean member-collapse-head enemy" bindtap="toggleEnemyCollapse" data-idx="{{index}}">
+                      <text class="card-title member-collapse-title">敌方成员（{{match.enemySide.processedMembers.length}}）</text>
+                      <text class="collapse-arrow member-collapse-arrow {{match.collapseEnemy ? 'collapsed' : ''}}" style="transform: {{match.collapseEnemy ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
                    </view>
                    <view class="member-list" wx:if="{{!match.collapseEnemy}}">
                       <view class="war-member-row compact {{item.hasAttacked ? '' : 'member-warning'}}" wx:for="{{match.enemySide.processedMembers}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
