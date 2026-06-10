@@ -34,17 +34,17 @@
   <!-- 战况 -->
   <block wx:elif="{{war}}">
     <!-- 对战总览卡（紧凑战报面板） -->
-    <view class="war-overview-card {{war.resultType === 'win' ? 'result-win' : (war.resultType === 'loss' ? 'result-loss' : 'result-tie')}}">
+    <view class="war-overview-card {{war.stateClass}} {{war.state === 'warEnded' ? (war.resultType === 'win' ? 'result-win' : (war.resultType === 'loss' ? 'result-loss' : 'result-tie')) : ''}}">
       <view class="war-overview-top">
         <view class="war-status-pill {{war.stateClass}}">{{war.stateText}}</view>
         <view class="war-size-inline">{{war.teamSize}}v{{war.teamSize}}</view>
-        <view class="war-live-text {{war.stateClass}}">实时战报</view>
+        <view class="war-live-text {{war.stateClass}}">{{war.state === 'inWar' ? '战斗中' : (war.state === 'preparation' ? '准备中' : '已结束')}}</view>
       </view>
 
       <view class="war-score-board">
         <!-- 我方 -->
         <view class="war-score-side">
-          <image class="war-clan-badge" src="{{war.ourSide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit"></image>
+          <view class="war-clan-badge-shell"><image class="war-clan-badge" src="{{war.ourSide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit"></image></view>
           <text class="war-clan-name">{{war.ourSide.name}}</text>
           <view class="war-main-score">
             <text class="star-symbol">★</text>
@@ -61,7 +61,7 @@
 
         <!-- 敌方 -->
         <view class="war-score-side">
-          <image class="war-clan-badge" src="{{war.enemySide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit"></image>
+          <view class="war-clan-badge-shell"><image class="war-clan-badge" src="{{war.enemySide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit"></image></view>
           <text class="war-clan-name">{{war.enemySide.name}}</text>
           <view class="war-main-score">
           <text class="star-symbol">★</text>
@@ -118,10 +118,10 @@
     </view>
 
     <!-- 我方成员 -->
-    <view class="card table-card" wx:if="{{war.ourSide.members.length > 0}}" style="padding: 12rpx; background: transparent; border: none; box-shadow: none; margin-bottom: 0;">
-      <view class="card-header clean" bindtap="toggleCollapse" data-key="collapseOur" style="margin-bottom: 0rpx; display: flex; justify-content: space-between; align-items: center; padding: 16rpx 24rpx; background: linear-gradient(90deg, rgba(238,242,255,0.7) 0%, rgba(255,255,255,0) 100%); border-left: 6rpx solid #5B5FEF; border-radius: 12rpx;">
-        <text class="card-title" style="font-size: 30rpx; font-weight: 800; color: #1F2430;">我方成员 ({{war.ourSide.members.length}})</text>
-        <text class="collapse-arrow {{collapseOur ? 'collapsed' : ''}}" style="font-size: 24rpx; color: #64748B; transition: transform 0.3s; transform: {{collapseOur ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
+    <view class="card table-card member-section-card" wx:if="{{war.ourSide.members.length > 0}}">
+      <view class="card-header clean member-collapse-head our" bindtap="toggleCollapse" data-key="collapseOur">
+        <text class="card-title member-collapse-title">我方成员 ({{war.ourSide.members.length}})</text>
+        <text class="collapse-arrow member-collapse-arrow {{collapseOur ? 'collapsed' : ''}}" style="transform: {{collapseOur ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
       </view>
       
       <view wx:if="{{!collapseOur}}">
@@ -144,9 +144,10 @@
 
           <!-- 进攻明细 -->
           <view class="member-attack-list compact" wx:if="{{item.attacks.length > 0}}">
-            <view class="member-attack-line" wx:for="{{item.attacks}}" wx:for-item="atk" wx:for-index="idx" wx:key="order">
+            <view class="member-attack-list compact attack-list-{{atk.stars || 0}}" wx:for="{{item.attacks}}" wx:for-item="atk" wx:for-index="idx" wx:key="order">
+              <view class="member-attack-line">
               <view class="attack-left">
-                <text class="attack-index">第{{idx + 1}}攻</text>
+                <text class="attack-index attack-index-{{atk.stars || 0}}">第{{idx + 1}}攻</text>
                 <text class="attack-target-name">进攻 #{{atk.defenderMapPosition}} {{atk.defenderName}}</text>
               </view>
               <view class="attack-right">
@@ -158,6 +159,7 @@
                 </view>
               </view>
             </view>
+            </view>
           </view>
           <view class="member-no-attack compact" wx:else>
             暂无进攻记录
@@ -167,10 +169,10 @@
     </view>
 
     <!-- 敌方成员 -->
-    <view class="card table-card" wx:if="{{war.enemySide.members.length > 0}}" style="padding: 12rpx; background: transparent; border: none; box-shadow: none; margin-bottom: 0;">
-      <view class="card-header clean" bindtap="toggleCollapse" data-key="collapseEnemy" style="margin-bottom: 20rpx; display: flex; justify-content: space-between; align-items: center; padding: 16rpx 24rpx; background: linear-gradient(90deg, rgba(254,242,242,0.7) 0%, rgba(255,255,255,0) 100%); border-left: 6rpx solid #EF4444; border-radius: 12rpx;">
-        <text class="card-title" style="font-size: 30rpx; font-weight: 800; color: #1F2430;">敌方成员 ({{war.enemySide.members.length}})</text>
-        <text class="collapse-arrow {{collapseEnemy ? 'collapsed' : ''}}" style="font-size: 24rpx; color: #64748B; transition: transform 0.3s; transform: {{collapseEnemy ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
+    <view class="card table-card member-section-card" wx:if="{{war.enemySide.members.length > 0}}">
+      <view class="card-header clean member-collapse-head enemy" bindtap="toggleCollapse" data-key="collapseEnemy">
+        <text class="card-title member-collapse-title">敌方成员 ({{war.enemySide.members.length}})</text>
+        <text class="collapse-arrow member-collapse-arrow {{collapseEnemy ? 'collapsed' : ''}}" style="transform: {{collapseEnemy ? 'rotate(-90deg)' : 'rotate(0)'}};">▼</text>
       </view>
       
       <view wx:if="{{!collapseEnemy}}">
@@ -193,9 +195,10 @@
 
           <!-- 进攻明细 -->
           <view class="member-attack-list compact" wx:if="{{item.attacks.length > 0}}">
-            <view class="member-attack-line" wx:for="{{item.attacks}}" wx:for-item="atk" wx:for-index="idx" wx:key="order">
+            <view class="member-attack-list compact attack-list-{{atk.stars || 0}}" wx:for="{{item.attacks}}" wx:for-item="atk" wx:for-index="idx" wx:key="order">
+              <view class="member-attack-line">
               <view class="attack-left">
-                <text class="attack-index">第{{idx + 1}}攻</text>
+                <text class="attack-index attack-index-{{atk.stars || 0}}">第{{idx + 1}}攻</text>
                 <text class="attack-target-name">进攻 #{{atk.defenderMapPosition}} {{atk.defenderName}}</text>
               </view>
               <view class="attack-right">
@@ -206,6 +209,7 @@
                   <text class="attack-star-icon {{atk.stars > 2 ? 'lit' : 'dim'}}">★</text>
                 </view>
               </view>
+            </view>
             </view>
           </view>
           <view class="member-no-attack compact" wx:else>

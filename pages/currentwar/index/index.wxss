@@ -879,6 +879,312 @@
   background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%) !important;
 }
 
+/* ===== 当前部落战页与联赛页状态色/玻璃质感同步 ===== */
+
+.war-overview-card.state-prepare {
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.98) 0%, rgba(239, 246, 255, 0.82) 52%, rgba(147, 197, 253, 0.64) 100%) !important;
+  color: #1E40AF !important;
+  box-shadow: 0 18rpx 40rpx rgba(37, 99, 235, 0.16) !important;
+}
+
+.war-overview-card.state-battle {
+  background:
+    linear-gradient(135deg, rgba(255, 243, 199, 0.98) 0%, rgba(255, 251, 235, 0.82) 52%, rgba(253, 230, 138, 0.66) 100%) !important;
+  color: #92400E !important;
+  box-shadow: 0 18rpx 40rpx rgba(217, 119, 6, 0.16) !important;
+}
+
+.war-overview-card.state-prepare .war-clan-name,
+.war-overview-card.state-prepare .war-size-inline,
+.war-overview-card.state-prepare .war-vs-center,
+.war-overview-card.state-prepare .war-sub-score,
+.war-overview-card.state-prepare .war-time-strip,
+.war-overview-card.state-prepare .war-time-left,
+.war-overview-card.state-prepare .war-time-right {
+  color: #1E3A8A !important;
+  text-shadow: none !important;
+}
+
+.war-overview-card.state-battle .war-clan-name,
+.war-overview-card.state-battle .war-size-inline,
+.war-overview-card.state-battle .war-vs-center,
+.war-overview-card.state-battle .war-sub-score,
+.war-overview-card.state-battle .war-time-strip,
+.war-overview-card.state-battle .war-time-left,
+.war-overview-card.state-battle .war-time-right {
+  color: #92400E !important;
+  text-shadow: none !important;
+}
+
+.war-status-pill.state-prepare {
+  background: rgba(59, 130, 246, 0.16) !important;
+  color: #1D4ED8 !important;
+}
+
+.war-status-pill.state-battle {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #B45309 !important;
+}
+
+.war-status-pill.state-ended {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #64748B !important;
+}
+
+.war-live-text.state-prepare {
+  color: #1D4ED8 !important;
+}
+
+.war-live-text.state-battle {
+  color: #B45309 !important;
+}
+
+.war-live-text.state-ended {
+  color: #64748B !important;
+}
+
+.war-countdown.prepare {
+  color: #FFFFFF !important;
+  background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%) !important;
+  box-shadow: 0 10rpx 22rpx rgba(37, 99, 235, 0.20) !important;
+}
+
+.war-countdown.battle {
+  color: #FFFFFF !important;
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%) !important;
+  box-shadow: 0 10rpx 22rpx rgba(245, 158, 11, 0.20) !important;
+}
+
+.war-clan-badge-shell {
+  width: 96rpx;
+  height: 96rpx;
+  margin-bottom: 8rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 247, 255, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.86) !important;
+  box-shadow:
+    0 10rpx 24rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset !important;
+}
+
+.war-clan-badge {
+  width: 80rpx !important;
+  height: 80rpx !important;
+  margin-bottom: 0 !important;
+}
+
+.war-stats-card,
+.member-section-card {
+  position: relative;
+  overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.84) !important;
+  box-shadow:
+    0 18rpx 44rpx rgba(54, 75, 99, 0.10),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset !important;
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+}
+
+.war-stats-card::before,
+.member-section-card::before {
+  content: "";
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  top: 0;
+  height: 84rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 24rpx 24rpx 84rpx 84rpx;
+  pointer-events: none;
+}
+
+.war-stats-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(246, 250, 255, 0.60) 100%),
+    linear-gradient(135deg, rgba(189, 224, 255, 0.14) 0%, rgba(255, 255, 255, 0) 38%, rgba(221, 238, 255, 0.08) 100%) !important;
+}
+
+.war-stat-main {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(247, 250, 255, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 10rpx 22rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+
+.war-stat-main.warn {
+  background:
+    linear-gradient(180deg, rgba(255, 247, 237, 0.92) 0%, rgba(255, 237, 213, 0.72) 100%) !important;
+  border-color: rgba(253, 186, 116, 0.58) !important;
+}
+
+.member-section-card {
+  padding: 12rpx !important;
+  margin: 12rpx 24rpx 0 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(246, 250, 255, 0.60) 100%),
+    linear-gradient(135deg, rgba(189, 224, 255, 0.14) 0%, rgba(255, 255, 255, 0) 38%, rgba(221, 238, 255, 0.08) 100%) !important;
+}
+
+.member-collapse-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 82rpx;
+  margin-bottom: 0 !important;
+  padding: 0 22rpx !important;
+  border-radius: 18rpx !important;
+  border-left-width: 6rpx !important;
+  box-shadow:
+    0 8rpx 18rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+}
+
+.member-collapse-head.our {
+  background: linear-gradient(90deg, rgba(230, 240, 255, 0.84) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+  border-left-color: #5B5FEF !important;
+}
+
+.member-collapse-head.enemy {
+  background: linear-gradient(90deg, rgba(254, 235, 235, 0.84) 0%, rgba(255, 255, 255, 0.24) 100%) !important;
+  border-left-color: #EF4444 !important;
+}
+
+.member-collapse-title {
+  display: flex;
+  align-items: center;
+  min-height: 44rpx;
+  font-size: 30rpx !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  color: #1F2430 !important;
+}
+
+.member-collapse-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40rpx;
+  height: 40rpx;
+  font-size: 24rpx !important;
+  color: #64748B !important;
+  line-height: 1 !important;
+}
+
+.member-attack-list.compact {
+  margin-top: 12rpx;
+  margin-left: 56rpx;
+  padding: 10rpx 12rpx;
+  border-radius: 20rpx;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1rpx solid rgba(226, 232, 240, 0.92);
+  box-shadow:
+    0 8rpx 20rpx rgba(54, 75, 99, 0.05),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.member-attack-list.compact.attack-list-3 {
+  background: linear-gradient(135deg, rgba(220, 252, 231, 0.94) 0%, rgba(240, 253, 244, 0.88) 100%) !important;
+  border-color: rgba(134, 239, 172, 0.86) !important;
+}
+
+.member-attack-list.compact.attack-list-2 {
+  background: linear-gradient(135deg, rgba(255, 237, 213, 0.94) 0%, rgba(255, 247, 237, 0.88) 100%) !important;
+  border-color: rgba(253, 186, 116, 0.86) !important;
+}
+
+.member-attack-list.compact.attack-list-1 {
+  background: linear-gradient(135deg, rgba(254, 226, 226, 0.94) 0%, rgba(255, 241, 242, 0.88) 100%) !important;
+  border-color: rgba(252, 165, 165, 0.86) !important;
+}
+
+.member-attack-list.compact.attack-list-0 {
+  background: linear-gradient(135deg, rgba(226, 232, 240, 0.96) 0%, rgba(241, 245, 249, 0.90) 100%) !important;
+  border-color: rgba(148, 163, 184, 0.80) !important;
+}
+
+.member-attack-line {
+  padding: 2rpx 4rpx;
+  border-top: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.attack-index {
+  flex-shrink: 0;
+  min-width: 74rpx;
+  height: 40rpx;
+  padding: 0 14rpx;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  color: #475569;
+  font-weight: 800;
+  line-height: 1;
+  border-radius: 999rpx;
+  background: rgba(241, 245, 249, 0.96);
+  border: 1rpx solid rgba(203, 213, 225, 0.82);
+  box-shadow:
+    0 6rpx 14rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+.attack-index-3 {
+  color: #166534 !important;
+  background: rgba(220, 252, 231, 0.96) !important;
+  border-color: rgba(134, 239, 172, 0.92) !important;
+}
+
+.attack-index-2 {
+  color: #C2410C !important;
+  background: rgba(255, 237, 213, 0.96) !important;
+  border-color: rgba(253, 186, 116, 0.92) !important;
+}
+
+.attack-index-1 {
+  color: #B91C1C !important;
+  background: rgba(254, 226, 226, 0.96) !important;
+  border-color: rgba(252, 165, 165, 0.92) !important;
+}
+
+.attack-index-0 {
+  color: #111827 !important;
+  background: rgba(226, 232, 240, 0.96) !important;
+  border-color: rgba(148, 163, 184, 0.86) !important;
+}
+
+.member-attack-list.compact.attack-list-3 .attack-destruction,
+.member-attack-list.compact.attack-list-2 .attack-destruction,
+.member-attack-list.compact.attack-list-1 .attack-destruction,
+.member-attack-list.compact.attack-list-0 .attack-destruction {
+  min-width: 84rpx;
+  height: 40rpx;
+  padding: 0 14rpx;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 999rpx;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+}
+
 .battle-clan-btn {
   background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
   border: none !important;
