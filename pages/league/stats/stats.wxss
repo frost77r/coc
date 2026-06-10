@@ -1166,7 +1166,7 @@ page {
 }
 
 .tabs-header {
-  margin: 10rpx 24rpx 18rpx;
+  margin: 10rpx 24rpx 0rpx;
   padding: 8rpx;
   border-radius: 28rpx;
   background:

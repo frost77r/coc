@@ -3,8 +3,9 @@
    ======================================== */
 
 .page {
+  position: relative;
   min-height: 100vh;
-  padding: 0 0 calc(80rpx + env(safe-area-inset-bottom));
+  padding: 0 0 24rpx;
   box-sizing: border-box;
 }
 
@@ -1486,13 +1487,6 @@
 }
 
 /* ===== 首领页 - iOS system material redesign ===== */
-
-.page {
-  background:
-    radial-gradient(circle at top left, rgba(123, 188, 255, 0.26) 0%, rgba(123, 188, 255, 0) 32%),
-    radial-gradient(circle at top right, rgba(255, 208, 140, 0.18) 0%, rgba(255, 208, 140, 0) 28%),
-    linear-gradient(180deg, #f8fbff 0%, #e6eef8 48%, #f7fafc 100%);
-}
 
 .profile-card {
   position: relative;

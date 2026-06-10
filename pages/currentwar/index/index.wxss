@@ -331,6 +331,10 @@
   margin-bottom: 8rpx;
 }
 
+.war-clan-badge-shell {
+  background: transparent;
+}
+
 .war-clan-name {
   max-width: 210rpx;
   font-size: 24rpx;
