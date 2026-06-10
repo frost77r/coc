@@ -12,14 +12,8 @@ page {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --page-bg:
-    radial-gradient(circle at top left, rgba(123, 188, 255, 0.22) 0%, rgba(123, 188, 255, 0) 30%),
-    radial-gradient(circle at top right, rgba(255, 208, 140, 0.14) 0%, rgba(255, 208, 140, 0) 24%),
-    linear-gradient(180deg, #F8FBFF 0%, #E6EEF8 48%, #F7FAFC 100%);
-  --page-top-glow:
-    radial-gradient(circle at top left, rgba(123, 188, 255, 0.22) 0%, rgba(123, 188, 255, 0) 30%),
-    radial-gradient(circle at top right, rgba(255, 208, 140, 0.14) 0%, rgba(255, 208, 140, 0) 24%),
-    linear-gradient(180deg, #F8FBFF 0%, #E6EEF8 48%, rgba(255, 255, 255, 0) 100%);
+  --page-bg: #FFFFFF;
+  --page-top-glow: none;
   --surface: #FFFFFF;
   --surface-soft: #F8FBFF;
   --surface-glass: rgba(255, 255, 255, 0.58);
@@ -64,19 +58,12 @@ page {
 .page,
 .container {
   position: relative;
-  background: transparent !important;
+  background: #FFFFFF !important;
 }
 
 .page::before,
 .container::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 720rpx;
-  pointer-events: none;
-  background: var(--page-top-glow);
+  display: none !important;
 }
 
 .card,
@@ -344,7 +331,7 @@ page {
 
 .page {
   min-height: 100vh;
-  background: transparent !important;
+  background: #FFFFFF !important;
 }
 
 .search-card,

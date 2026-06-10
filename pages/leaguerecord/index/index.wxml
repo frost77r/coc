@@ -278,9 +278,9 @@
 
           <!-- 说明文案 -->
           <view class="ranked-disclaimer">
-            <text class="ranked-disclaimer-text">
+            <!-- <text class="ranked-disclaimer-text">
               近期战报来自官方 battlelog 接口。若接口未返回具体战斗发生时间，本工具不会伪造时间。
-            </text>
+            </text> -->
           </view>
         </block>
       </view>

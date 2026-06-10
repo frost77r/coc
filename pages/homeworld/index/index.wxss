@@ -273,14 +273,14 @@
 
 .category-pill {
   display: inline-flex;
-  padding: 10rpx 20rpx;
-  margin-right: 12rpx;
+  padding: 14rpx 24rpx;
+  margin-right: 14rpx;
   border-radius: 999rpx;
   background: var(--surface);
   color: var(--text-sub);
-  font-size: 22rpx;
+  font-size: 24rpx;
   font-weight: 800;
-  box-shadow: 0 6rpx 16rpx rgba(31, 41, 55, 0.04);
+  box-shadow: 0 8rpx 20rpx rgba(31, 41, 55, 0.05);
 }
 
 .category-pill.active {
