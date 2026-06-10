@@ -73,7 +73,13 @@ Page({
   // timer 不放入 data，避免 setData 序列化
   countdownTimer: null,
 
-  onLoad() {
+  onLoad(options) {
+    const incomingTag = options && (options.tag || options.clanTag);
+    if (incomingTag) {
+      const decodedTag = decodeURIComponent(incomingTag);
+      this.loadCurrentWar(decodedTag);
+      return;
+    }
     this.detectClan();
   },
 
