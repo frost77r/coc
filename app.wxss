@@ -1442,3 +1442,47 @@ page {
   color: #D97706 !important;
   border-color: rgba(253, 186, 116, 0.78) !important;
 }
+
+/* ===== Global polish: stars + remaining glass cards ===== */
+
+.star.active,
+.ranked-star-filled,
+.attack-star-icon.lit {
+  color: #F5B81F !important;
+}
+
+.star,
+.attack-star-icon.dim,
+.ranked-star {
+  color: #111827 !important;
+}
+
+.match-card,
+.primary-action-card,
+.secondary-tool-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 253, 0.58) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.88) !important;
+  border-radius: 28rpx !important;
+  box-shadow:
+    0 16rpx 38rpx rgba(54, 75, 99, 0.10),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
+  backdrop-filter: blur(24px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.45) !important;
+}
+
+.match-card::before,
+.primary-action-card::before,
+.secondary-tool-card::before {
+  content: "";
+  position: absolute;
+  left: 12rpx;
+  right: 12rpx;
+  top: 0;
+  height: 72rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 24rpx 24rpx 64rpx 64rpx;
+  pointer-events: none;
+}

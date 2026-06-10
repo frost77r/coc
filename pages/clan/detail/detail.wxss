@@ -765,3 +765,224 @@
 .col-attack { width: 100rpx; text-align: center; color: var(--primary); }
 .col-bonus { width: 80rpx; text-align: center; color: #059669; }
 .col-loot { width: 120rpx; text-align: right; color: #B45309; font-weight: 600; }
+
+/* ===== 部落详情页定向视觉修正 ===== */
+
+.container {
+  padding: 20rpx 16rpx 160rpx;
+}
+
+.clan-hero-card {
+  margin-bottom: 24rpx;
+  padding: 28rpx;
+  border-radius: 32rpx;
+  background:
+    radial-gradient(circle at top right, rgba(163, 200, 255, 0.34), transparent 34%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 248, 253, 0.82) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 20rpx 48rpx rgba(68, 87, 122, 0.14),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.82);
+  color: #1F2937;
+}
+
+.clan-hero-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28rpx;
+  right: 28rpx;
+  height: 96rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.clan-hero-top,
+.clan-hero-stats,
+.clan-hero-extra,
+.clan-hero-sub,
+.clan-hero-war {
+  position: relative;
+  z-index: 1;
+}
+
+.clan-hero-top {
+  align-items: flex-start;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.clan-hero-badge {
+  width: 108rpx;
+  height: 108rpx;
+  margin-right: 0;
+}
+
+.clan-hero-info {
+  min-width: 0;
+}
+
+.clan-hero-name {
+  color: #1E293B;
+  font-size: 42rpx;
+  line-height: 1.18;
+  letter-spacing: 0;
+  word-break: break-word;
+}
+
+.clan-hero-tag {
+  margin-top: 10rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1rpx solid rgba(210, 222, 241, 0.72);
+  color: #7C8AA5;
+  font-weight: 700;
+}
+
+.clan-hero-stats {
+  justify-content: space-between;
+  padding: 18rpx 10rpx;
+  margin-bottom: 18rpx;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1rpx solid rgba(223, 232, 246, 0.86);
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.88);
+}
+
+.clan-stat-value {
+  color: #1E293B;
+  text-shadow: none;
+}
+
+.clan-stat-label {
+  color: #6B7280;
+  opacity: 1;
+}
+
+.clan-stat-divider,
+.clan-stat-divider-horizontal {
+  background: rgba(196, 208, 225, 0.9);
+}
+
+.clan-hero-extra {
+  gap: 10rpx;
+  margin-bottom: 16rpx;
+}
+
+.extra-item {
+  background: rgba(255, 255, 255, 0.74);
+  border: 1rpx solid rgba(223, 232, 246, 0.86);
+  border-radius: 999rpx;
+  padding: 8rpx 18rpx;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.82);
+}
+
+.extra-text,
+.clan-desc,
+.sub-stat-lbl,
+.war-freq,
+.war-stat-lbl {
+  color: #64748B;
+  opacity: 1;
+}
+
+.clan-desc {
+  line-height: 1.7;
+  margin-bottom: 14rpx;
+}
+
+.clan-hero-sub {
+  gap: 14rpx;
+  justify-content: space-between;
+  padding: 18rpx 16rpx;
+  margin-bottom: 18rpx;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1rpx solid rgba(223, 232, 246, 0.74);
+  border-radius: 24rpx;
+}
+
+.sub-stat {
+  flex: 1;
+  min-width: 0;
+}
+
+.sub-stat-val {
+  color: #1E293B;
+  font-size: 30rpx;
+}
+
+.sub-stat-lbl {
+  line-height: 1.4;
+}
+
+.clan-hero-war {
+  padding: 18rpx 20rpx;
+  margin-bottom: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(243, 247, 252, 0.62) 100%);
+  border: 1rpx solid rgba(223, 232, 246, 0.86);
+  border-radius: 24rpx;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.84);
+}
+
+.war-title {
+  color: #1E293B;
+}
+
+.war-freq {
+  background: rgba(233, 240, 252, 0.84);
+  border-radius: 999rpx;
+  padding: 6rpx 14rpx;
+}
+
+.war-stats-row {
+  gap: 8rpx;
+}
+
+.war-stat-divider {
+  background: rgba(196, 208, 225, 0.9);
+  margin: 0 8rpx;
+}
+
+.war-stat-val.green {
+  color: #22C55E;
+  text-shadow: none;
+}
+
+.war-stat-val.gray {
+  color: #94A3B8;
+}
+
+.war-stat-val.red {
+  color: #EF4444;
+  text-shadow: none;
+}
+
+.war-stat-val.fire {
+  color: #F59E0B;
+  text-shadow: none;
+}
+
+.clan-hero-card .home-entry-grid.compact {
+  margin-top: 20rpx !important;
+}
+
+.clan-hero-card .home-entry-card {
+  min-height: 208rpx;
+  border-radius: 28rpx;
+}
+
+.clan-hero-card .entry-card-tag {
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.card,
+.season-card {
+  border-radius: 32rpx;
+}
+
+.card-header.clean {
+  padding: 22rpx 26rpx;
+  border-radius: 22rpx;
+}

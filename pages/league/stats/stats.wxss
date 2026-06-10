@@ -261,23 +261,23 @@ page {
 }
 
 .round-item.result-win {
-  color: #059669;
-  background: #ECFDF5;
+  color: #166534;
+  background: #D1FAE5;
 }
 .round-item.active.result-win {
-  background: #059669;
+  background: #166534;
   color: var(--surface);
-  box-shadow: 0 6rpx 16rpx rgba(5, 150, 105, 0.3);
+  box-shadow: 0 6rpx 16rpx rgba(22, 101, 52, 0.3);
 }
 
 .round-item.result-loss {
-  color: #DC2626;
-  background: #FEF2F2;
+  color: #991B1B;
+  background: #FEE2E2;
 }
 .round-item.active.result-loss {
-  background: #DC2626;
+  background: #991B1B;
   color: var(--surface);
-  box-shadow: 0 6rpx 16rpx rgba(220, 38, 38, 0.3);
+  box-shadow: 0 6rpx 16rpx rgba(153, 27, 27, 0.3);
 }
 
 /* 顶部状态栏 */
@@ -910,4 +910,199 @@ page {
   color: #F97316;
   font-size: 21rpx;
   font-weight: 700;
+}
+
+/* ===== 联赛统计视觉统一覆盖 ===== */
+
+.war-overview-card.result-win {
+  background:
+    linear-gradient(135deg, rgba(187, 247, 208, 0.96) 0%, rgba(240, 253, 244, 0.76) 50%, rgba(74, 222, 128, 0.54) 100%) !important;
+  color: #14532D !important;
+  box-shadow: 0 18rpx 40rpx rgba(21, 128, 61, 0.18) !important;
+}
+
+.war-overview-card.result-loss {
+  background:
+    linear-gradient(135deg, rgba(254, 202, 202, 0.98) 0%, rgba(255, 241, 242, 0.76) 50%, rgba(248, 113, 113, 0.52) 100%) !important;
+  color: #7F1D1D !important;
+  box-shadow: 0 18rpx 40rpx rgba(185, 28, 28, 0.18) !important;
+}
+
+.round-item.result-tie {
+  color: #475569 !important;
+  background: rgba(226, 232, 240, 0.92) !important;
+}
+
+.round-item.active.result-tie {
+  background: #64748B !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6rpx 16rpx rgba(100, 116, 139, 0.26) !important;
+}
+
+.war-overview-card.result-tie {
+  background:
+    linear-gradient(135deg, rgba(236, 241, 247, 0.98) 0%, rgba(255, 255, 255, 0.74) 56%, rgba(219, 228, 239, 0.90) 100%) !important;
+  color: #334155 !important;
+  box-shadow: 0 18rpx 40rpx rgba(100, 116, 139, 0.12) !important;
+}
+
+.war-overview-card.result-win .war-clan-name,
+.war-overview-card.result-win .war-size-inline,
+.war-overview-card.result-win .war-vs-center,
+.war-overview-card.result-win .war-sub-score,
+.war-overview-card.result-win .war-time-strip,
+.war-overview-card.result-win .war-time-left,
+.war-overview-card.result-win .war-time-right,
+.war-overview-card.result-loss .war-clan-name,
+.war-overview-card.result-loss .war-size-inline,
+.war-overview-card.result-loss .war-vs-center,
+.war-overview-card.result-loss .war-sub-score,
+.war-overview-card.result-loss .war-time-strip,
+.war-overview-card.result-loss .war-time-left,
+.war-overview-card.result-loss .war-time-right,
+.war-overview-card.result-tie .war-clan-name,
+.war-overview-card.result-tie .war-size-inline,
+.war-overview-card.result-tie .war-vs-center,
+.war-overview-card.result-tie .war-sub-score,
+.war-overview-card.result-tie .war-time-strip,
+.war-overview-card.result-tie .war-time-left,
+.war-overview-card.result-tie .war-time-right {
+  text-shadow: none !important;
+}
+
+.war-overview-card.result-win .war-clan-name,
+.war-overview-card.result-win .war-size-inline,
+.war-overview-card.result-win .war-vs-center,
+.war-overview-card.result-win .war-sub-score,
+.war-overview-card.result-win .war-time-strip,
+.war-overview-card.result-win .war-time-left,
+.war-overview-card.result-win .war-time-right {
+  color: #166534 !important;
+}
+
+.war-overview-card.result-loss .war-clan-name,
+.war-overview-card.result-loss .war-size-inline,
+.war-overview-card.result-loss .war-vs-center,
+.war-overview-card.result-loss .war-sub-score,
+.war-overview-card.result-loss .war-time-strip,
+.war-overview-card.result-loss .war-time-left,
+.war-overview-card.result-loss .war-time-right {
+  color: #991B1B !important;
+}
+
+.war-overview-card.result-tie .war-clan-name,
+.war-overview-card.result-tie .war-size-inline,
+.war-overview-card.result-tie .war-vs-center,
+.war-overview-card.result-tie .war-sub-score,
+.war-overview-card.result-tie .war-time-strip,
+.war-overview-card.result-tie .war-time-left,
+.war-overview-card.result-tie .war-time-right {
+  color: #334155 !important;
+}
+
+.war-status-pill.state-prepare {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #B45309 !important;
+}
+
+.war-status-pill.state-battle {
+  background: rgba(59, 130, 246, 0.16) !important;
+  color: #1D4ED8 !important;
+}
+
+.war-status-pill.state-ended {
+  background: rgba(148, 163, 184, 0.18) !important;
+  color: #475569 !important;
+}
+
+.war-live-text.state-prepare {
+  color: #B45309 !important;
+}
+
+.war-live-text.state-battle {
+  color: #1D4ED8 !important;
+}
+
+.war-live-text.state-ended {
+  color: #64748B !important;
+}
+
+.war-countdown.prepare {
+  color: #FFFFFF !important;
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%) !important;
+}
+
+.war-countdown.battle {
+  color: #FFFFFF !important;
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%) !important;
+}
+
+.table-row.can-promote {
+  background:
+    linear-gradient(90deg, rgba(220, 252, 231, 0.78) 0%, rgba(255, 255, 255, 0) 46%) !important;
+}
+
+.table-row.can-relegate {
+  background:
+    linear-gradient(90deg, rgba(254, 226, 226, 0.82) 0%, rgba(255, 255, 255, 0) 46%) !important;
+}
+
+.match-card.result-left-win {
+  background:
+    linear-gradient(90deg, rgba(187, 247, 208, 0.94) 0%, rgba(220, 252, 231, 0.88) 42%, rgba(254, 226, 226, 0.88) 58%, rgba(254, 202, 202, 0.94) 100%) !important;
+}
+
+.match-card.result-right-win {
+  background:
+    linear-gradient(90deg, rgba(254, 202, 202, 0.94) 0%, rgba(254, 226, 226, 0.88) 42%, rgba(220, 252, 231, 0.88) 58%, rgba(187, 247, 208, 0.94) 100%) !important;
+}
+
+.match-card.result-tie {
+  background:
+    linear-gradient(90deg, rgba(236, 241, 247, 0.96) 0%, rgba(248, 251, 254, 0.84) 50%, rgba(236, 241, 247, 0.96) 100%) !important;
+}
+
+.match-status.ended {
+  background: rgba(148, 163, 184, 0.18) !important;
+  color: #475569 !important;
+}
+
+.match-status.in-progress {
+  background: rgba(59, 130, 246, 0.14) !important;
+  color: #2563EB !important;
+}
+
+.match-status.prep {
+  background: rgba(245, 158, 11, 0.14) !important;
+  color: #D97706 !important;
+}
+
+.team-name,
+.vs-text,
+.score-board,
+.score-divider {
+  text-shadow: none !important;
+}
+
+.score.win {
+  color: #166534 !important;
+}
+
+.score.loss {
+  color: #991B1B !important;
+}
+
+.score.tie {
+  color: #475569 !important;
+}
+
+.battle-clan-btn {
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
+  border: none !important;
+  box-shadow: 0 10rpx 22rpx rgba(59, 130, 246, 0.18) !important;
+}
+
+.battle-clan-btn-text {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
 }

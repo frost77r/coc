@@ -291,6 +291,7 @@ Page({
     loading: true,
     error: '',
     playerProcessed: null,
+    targetPlayerTag: '',
     topProfile: null,
     sections: [],
     visibleSections: [],
@@ -312,13 +313,16 @@ Page({
   preloadTimers: [],
   leagueHistoryCache: {},
 
-  onLoad() {
+  onLoad(options) {
     if (iconService.onManifestUpdated) {
       this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
         this.refreshIconsOnly();
       });
     }
-    this.loadData();
+
+    const targetPlayerTag = decodeURIComponent((options && (options.playerTag || options.tag)) || '');
+    this.setData({ targetPlayerTag });
+    this.loadData({ playerTag: targetPlayerTag });
   },
 
   onUnload() {
@@ -358,6 +362,7 @@ Page({
 
   async loadData(options = {}) {
     const keepOld = options.keepOld === true;
+    const explicitPlayerTag = decodeURIComponent(options.playerTag || this.data.targetPlayerTag || '');
 
     if (!keepOld && !this.data.playerProcessed) {
       this.setData({ loading: true, error: '' });
@@ -366,6 +371,12 @@ Page({
     }
 
     this.ensureIconManifestInBackground();
+
+    if (explicitPlayerTag) {
+      this.setData({ hasPlayer: true });
+      await this.loadPlayerFull(explicitPlayerTag, options);
+      return;
+    }
 
     const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
     const localDefaultPlayer = wx.getStorageSync(DEFAULT_PLAYER);
@@ -701,7 +712,9 @@ Page({
     wx.showModal({ title: unit.nameCn || unit.name, content, showCancel: false });
   },
 
-  onRetry() { this.loadData(); },
+  onRetry() {
+    this.loadData({ playerTag: this.data.targetPlayerTag });
+  },
 
   async onPullDownRefresh() {
     try {
@@ -717,7 +730,7 @@ Page({
         await this.loadPlayerFull(player.tag, { forceRefresh: true });
       } else {
         this.leagueHistoryCache = {};
-        await this.loadData({ keepOld: true, forceRefresh: true });
+        await this.loadData({ keepOld: true, forceRefresh: true, playerTag: this.data.targetPlayerTag });
       }
     } catch (e) {
       console.warn('[homeworld] pull refresh failed:', e);

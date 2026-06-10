@@ -34,11 +34,11 @@
   <!-- 战况 -->
   <block wx:elif="{{war}}">
     <!-- 对战总览卡（紧凑战报面板） -->
-    <view class="war-overview-card">
+    <view class="war-overview-card {{war.resultType === 'win' ? 'result-win' : (war.resultType === 'loss' ? 'result-loss' : 'result-tie')}}">
       <view class="war-overview-top">
-        <view class="war-status-pill">{{war.stateText}}</view>
+        <view class="war-status-pill {{war.stateClass}}">{{war.stateText}}</view>
         <view class="war-size-inline">{{war.teamSize}}v{{war.teamSize}}</view>
-        <view class="war-live-text">实时战报</view>
+        <view class="war-live-text {{war.stateClass}}">实时战报</view>
       </view>
 
       <view class="war-score-board">

@@ -757,6 +757,135 @@
   font-weight: 700;
 }
 
+/* ===== 当前部落战视觉统一覆盖 ===== */
+
+.war-overview-card.result-win {
+  background:
+    linear-gradient(135deg, rgba(187, 247, 208, 0.96) 0%, rgba(240, 253, 244, 0.76) 50%, rgba(74, 222, 128, 0.54) 100%) !important;
+  color: #14532D !important;
+  box-shadow: 0 18rpx 40rpx rgba(21, 128, 61, 0.18) !important;
+}
+
+.war-overview-card.result-loss {
+  background:
+    linear-gradient(135deg, rgba(254, 202, 202, 0.98) 0%, rgba(255, 241, 242, 0.76) 50%, rgba(248, 113, 113, 0.52) 100%) !important;
+  color: #7F1D1D !important;
+  box-shadow: 0 18rpx 40rpx rgba(185, 28, 28, 0.18) !important;
+}
+
+.war-overview-card.result-tie {
+  background:
+    linear-gradient(135deg, rgba(236, 241, 247, 0.98) 0%, rgba(255, 255, 255, 0.74) 56%, rgba(219, 228, 239, 0.90) 100%) !important;
+  color: #334155 !important;
+  box-shadow: 0 18rpx 40rpx rgba(100, 116, 139, 0.12) !important;
+}
+
+.war-overview-card.result-win .war-clan-name,
+.war-overview-card.result-win .war-size-inline,
+.war-overview-card.result-win .war-vs-center,
+.war-overview-card.result-win .war-countdown,
+.war-overview-card.result-win .war-countdown-label,
+.war-overview-card.result-win .war-countdown-time,
+.war-overview-card.result-win .war-stars,
+.war-overview-card.result-loss .war-clan-name,
+.war-overview-card.result-loss .war-size-inline,
+.war-overview-card.result-loss .war-vs-center,
+.war-overview-card.result-loss .war-countdown,
+.war-overview-card.result-loss .war-countdown-label,
+.war-overview-card.result-loss .war-countdown-time,
+.war-overview-card.result-loss .war-stars,
+.war-overview-card.result-tie .war-clan-name,
+.war-overview-card.result-tie .war-size-inline,
+.war-overview-card.result-tie .war-vs-center,
+.war-overview-card.result-tie .war-countdown,
+.war-overview-card.result-tie .war-countdown-label,
+.war-overview-card.result-tie .war-countdown-time,
+.war-overview-card.result-tie .war-stars {
+  text-shadow: none !important;
+}
+
+.war-overview-card.result-win .war-clan-name,
+.war-overview-card.result-win .war-size-inline,
+.war-overview-card.result-win .war-vs-center,
+.war-overview-card.result-win .war-sub-score,
+.war-overview-card.result-win .war-time-strip,
+.war-overview-card.result-win .war-time-left,
+.war-overview-card.result-win .war-time-right {
+  color: #166534 !important;
+}
+
+.war-overview-card.result-loss .war-clan-name,
+.war-overview-card.result-loss .war-size-inline,
+.war-overview-card.result-loss .war-vs-center,
+.war-overview-card.result-loss .war-sub-score,
+.war-overview-card.result-loss .war-time-strip,
+.war-overview-card.result-loss .war-time-left,
+.war-overview-card.result-loss .war-time-right {
+  color: #991B1B !important;
+}
+
+.war-overview-card.result-tie .war-clan-name,
+.war-overview-card.result-tie .war-size-inline,
+.war-overview-card.result-tie .war-vs-center,
+.war-overview-card.result-tie .war-sub-score,
+.war-overview-card.result-tie .war-time-strip,
+.war-overview-card.result-tie .war-time-left,
+.war-overview-card.result-tie .war-time-right {
+  color: #334155 !important;
+}
+
+.war-overview-card .war-live-text {
+  font-weight: 800;
+}
+
+.war-status-pill.state-prepare {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #B45309 !important;
+}
+
+.war-status-pill.state-battle {
+  background: rgba(59, 130, 246, 0.16) !important;
+  color: #1D4ED8 !important;
+}
+
+.war-status-pill.state-ended {
+  background: rgba(148, 163, 184, 0.18) !important;
+  color: #475569 !important;
+}
+
+.war-live-text.state-prepare {
+  color: #B45309 !important;
+}
+
+.war-live-text.state-battle {
+  color: #1D4ED8 !important;
+}
+
+.war-live-text.state-ended {
+  color: #64748B !important;
+}
+
+.war-countdown.prepare {
+  color: #FFFFFF !important;
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%) !important;
+}
+
+.war-countdown.battle {
+  color: #FFFFFF !important;
+  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%) !important;
+}
+
+.battle-clan-btn {
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
+  border: none !important;
+  box-shadow: 0 10rpx 22rpx rgba(59, 130, 246, 0.18) !important;
+}
+
+.battle-clan-btn-text {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+
 /* ===== 战争日志（卡片式） ===== */
 
 .warlog-card {
@@ -781,13 +910,13 @@
 }
 
 .warlog-result-badge.result-win {
-  color: #12B76A;
-  background: #E6F9F0;
+  color: #166534;
+  background: #D1FAE5;
 }
 
 .warlog-result-badge.result-lose {
-  color: #F04438;
-  background: #FEE4E2;
+  color: #991B1B;
+  background: #FEE2E2;
 }
 
 .warlog-result-badge.result-tie {

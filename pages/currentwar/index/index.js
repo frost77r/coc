@@ -36,6 +36,14 @@ function formatShortDate(cocTime) {
   return `${mo}-${dd} ${hh}:${mm}`;
 }
 
+function getWarResultType(ourStars, enemyStars, ourDestruction, enemyDestruction) {
+  if (ourStars > enemyStars) return 'win';
+  if (ourStars < enemyStars) return 'loss';
+  if (ourDestruction > enemyDestruction) return 'win';
+  if (ourDestruction < enemyDestruction) return 'loss';
+  return 'tie';
+}
+
 Page({
   data: {
     loading: true,
@@ -196,6 +204,7 @@ Page({
     const processedWar = {
       ...war,
       stateText: this.translateState(war.state),
+      stateClass: this.getStateClass(war.state),
       startTimeFormatted: formatShortDate(war.startTime),
       endTimeFormatted: formatShortDate(war.endTime),
       ourSide: { ...ourSide, members: ourMembers },
@@ -205,7 +214,13 @@ Page({
       ourStars: ourSide.stars || 0,
       enemyStars: enemySide.stars || 0,
       ourAttacks: ourSide.attacks || 0,
-      enemyAttacks: enemySide.attacks || 0
+      enemyAttacks: enemySide.attacks || 0,
+      resultType: getWarResultType(
+        ourSide.stars || 0,
+        enemySide.stars || 0,
+        ourSide.destructionPercentage || 0,
+        enemySide.destructionPercentage || 0
+      )
     };
 
     const teamSize = war.teamSize || 0;
@@ -302,6 +317,15 @@ Page({
       'warEnded': '已结束'
     };
     return map[state] || state;
+  },
+
+  getStateClass(state) {
+    const map = {
+      preparation: 'state-prepare',
+      inWar: 'state-battle',
+      warEnded: 'state-ended'
+    };
+    return map[state] || 'state-ended';
   },
 
   onRefresh() {

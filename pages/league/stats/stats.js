@@ -45,6 +45,20 @@ function formatDuration(ms) {
   return `${h}:${m}:${s}`;
 }
 
+function getSideResultType(leftStars, rightStars, leftDestruction, rightDestruction) {
+  if (leftStars > rightStars) return 'left-win';
+  if (leftStars < rightStars) return 'right-win';
+  if (leftDestruction > rightDestruction) return 'left-win';
+  if (leftDestruction < rightDestruction) return 'right-win';
+  return 'tie';
+}
+
+function getStateClass(state) {
+  if (state === 'inWar') return 'state-battle';
+  if (state === 'preparation') return 'state-prepare';
+  return 'state-ended';
+}
+
 Page({
   data: {
     loading: true,
@@ -312,6 +326,7 @@ Page({
                     war.enemySide = enemySide;
                     war.collapseOur = true;
                     war.collapseEnemy = true;
+                    war.stateClass = getStateClass(war.state);
                     
                     // 提前格式化好时间，避免在 setupCountdown 中直接修改对象而不触发视图更新
                     if (war.startTime) war.startTimeFormatted = formatShortDate(war.startTime);
@@ -322,6 +337,15 @@ Page({
                 matches.push(war);
 
                 if (war.state === 'inWar') hasInProgress = true;
+
+                if (war.clan && war.opponent) {
+                    war.scoreSideResult = getSideResultType(
+                      war.clan.stars || 0,
+                      war.opponent.stars || 0,
+                      war.clan.destructionPercentage || 0,
+                      war.opponent.destructionPercentage || 0
+                    );
+                }
 
                 if (war.state === 'warEnded' && war.clan && war.opponent) {
                     const c1 = war.clan;

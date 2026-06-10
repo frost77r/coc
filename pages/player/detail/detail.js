@@ -298,7 +298,7 @@ Page({
   goHomeworld() {
     const tag = this.data.targetTag;
     if (tag) {
-      wx.navigateTo({ url: `/pages/homeworld/index/index?tag=${encodeURIComponent(tag)}` });
+      wx.navigateTo({ url: `/pages/homeworld/index/index?playerTag=${encodeURIComponent(tag)}` });
     }
   },
 
@@ -379,10 +379,27 @@ Page({
     }
   },
 
+  copyCurrentTag() {
+    const tag = (this.data.playerProcessed && this.data.playerProcessed.tag) || this.data.targetTag;
+    if (!tag) return;
+    wx.setClipboardData({
+      data: tag,
+      success: () => {
+        wx.showToast({ title: '已复制', icon: 'success' });
+      }
+    });
+  },
+
   onRetry() {
     if (this.data.targetTag) {
       this.loadPlayerDetail(this.data.targetTag);
     }
+  },
+
+  goChiefPage() {
+    wx.switchTab({
+      url: '/pages/index/index'
+    });
   },
 
   onShareAppMessage() {
