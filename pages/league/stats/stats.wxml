@@ -162,10 +162,10 @@
                             <text class="member-attack-count">{{item.hasAttacked ? 1 : 0}}/1</text>
                           </view>
                         </view>
-                        <view class="member-attack-list compact" wx:if="{{item.hasAttacked}}">
-                          <view class="member-attack-line">
+                        <view class="member-attack-list compact attack-list-{{item.attackStars || 0}}" wx:if="{{item.hasAttacked}}">
+                          <view class="member-attack-line attack-line-{{item.attackStars || 0}}">
                             <view class="attack-left">
-                              <text class="attack-index">第1攻</text>
+                              <text class="attack-index attack-index-{{item.attackStars || 0}}">第1攻</text>
                               <text class="attack-target-name">进攻 #{{item.defPos}} {{item.defName}}</text>
                             </view>
                             <view class="attack-right">
@@ -210,10 +210,10 @@
                             <text class="member-attack-count">{{item.hasAttacked ? 1 : 0}}/1</text>
                           </view>
                         </view>
-                        <view class="member-attack-list compact" wx:if="{{item.hasAttacked}}">
-                          <view class="member-attack-line">
+                        <view class="member-attack-list compact attack-list-{{item.attackStars || 0}}" wx:if="{{item.hasAttacked}}">
+                          <view class="member-attack-line attack-line-{{item.attackStars || 0}}">
                             <view class="attack-left">
-                              <text class="attack-index">第1攻</text>
+                              <text class="attack-index attack-index-{{item.attackStars || 0}}">第1攻</text>
                               <text class="attack-target-name">进攻 #{{item.defPos}} {{item.defName}}</text>
                             </view>
                             <view class="attack-right">
