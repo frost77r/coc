@@ -60,7 +60,7 @@
              <view wx:if="{{match.isMyWar}}">
                 
                 <!-- 对战总览卡 (Live VS Card 替换为部落战同款) -->
-                <view class="war-overview-card {{match.resultType === 'win' ? 'result-win' : (match.resultType === 'loss' ? 'result-loss' : 'result-tie')}}">
+                <view class="war-overview-card {{match.stateClass}} {{match.state === 'warEnded' ? (match.resultType === 'win' ? 'result-win' : (match.resultType === 'loss' ? 'result-loss' : 'result-tie')) : ''}}">
                   <view class="war-overview-top">
                     <view class="war-status-pill {{match.stateClass}}">{{match.state === 'inWar' ? '战斗日' : (match.state === 'preparation' ? '准备日' : (match.resultType === 'win' ? '胜利' : (match.resultType === 'loss' ? '战败' : '平局')))}}</view>
                     <text class="war-size-inline">{{match.teamSize}}v{{match.teamSize}}</text>

@@ -946,6 +946,20 @@ page {
   box-shadow: 0 18rpx 40rpx rgba(100, 116, 139, 0.12) !important;
 }
 
+.war-overview-card.state-prepare {
+  background:
+    linear-gradient(135deg, rgba(255, 243, 199, 0.98) 0%, rgba(255, 251, 235, 0.82) 52%, rgba(253, 230, 138, 0.66) 100%) !important;
+  color: #92400E !important;
+  box-shadow: 0 18rpx 40rpx rgba(217, 119, 6, 0.16) !important;
+}
+
+.war-overview-card.state-battle {
+  background:
+    linear-gradient(135deg, rgba(219, 234, 254, 0.98) 0%, rgba(239, 246, 255, 0.82) 52%, rgba(147, 197, 253, 0.64) 100%) !important;
+  color: #1E40AF !important;
+  box-shadow: 0 18rpx 40rpx rgba(37, 99, 235, 0.16) !important;
+}
+
 .war-overview-card.result-win .war-clan-name,
 .war-overview-card.result-win .war-size-inline,
 .war-overview-card.result-win .war-vs-center,
@@ -953,6 +967,20 @@ page {
 .war-overview-card.result-win .war-time-strip,
 .war-overview-card.result-win .war-time-left,
 .war-overview-card.result-win .war-time-right,
+.war-overview-card.state-prepare .war-clan-name,
+.war-overview-card.state-prepare .war-size-inline,
+.war-overview-card.state-prepare .war-vs-center,
+.war-overview-card.state-prepare .war-sub-score,
+.war-overview-card.state-prepare .war-time-strip,
+.war-overview-card.state-prepare .war-time-left,
+.war-overview-card.state-prepare .war-time-right,
+.war-overview-card.state-battle .war-clan-name,
+.war-overview-card.state-battle .war-size-inline,
+.war-overview-card.state-battle .war-vs-center,
+.war-overview-card.state-battle .war-sub-score,
+.war-overview-card.state-battle .war-time-strip,
+.war-overview-card.state-battle .war-time-left,
+.war-overview-card.state-battle .war-time-right,
 .war-overview-card.result-loss .war-clan-name,
 .war-overview-card.result-loss .war-size-inline,
 .war-overview-card.result-loss .war-vs-center,
@@ -978,6 +1006,26 @@ page {
 .war-overview-card.result-win .war-time-left,
 .war-overview-card.result-win .war-time-right {
   color: #166534 !important;
+}
+
+.war-overview-card.state-prepare .war-clan-name,
+.war-overview-card.state-prepare .war-size-inline,
+.war-overview-card.state-prepare .war-vs-center,
+.war-overview-card.state-prepare .war-sub-score,
+.war-overview-card.state-prepare .war-time-strip,
+.war-overview-card.state-prepare .war-time-left,
+.war-overview-card.state-prepare .war-time-right {
+  color: #92400E !important;
+}
+
+.war-overview-card.state-battle .war-clan-name,
+.war-overview-card.state-battle .war-size-inline,
+.war-overview-card.state-battle .war-vs-center,
+.war-overview-card.state-battle .war-sub-score,
+.war-overview-card.state-battle .war-time-strip,
+.war-overview-card.state-battle .war-time-left,
+.war-overview-card.state-battle .war-time-right {
+  color: #1E3A8A !important;
 }
 
 .war-overview-card.result-loss .war-clan-name,
@@ -1419,10 +1467,10 @@ page {
 }
 
 .round-item {
-  min-width: 124rpx;
-  padding: 12rpx 24rpx !important;
+  min-width: 0;
+  padding: 10rpx 20rpx !important;
   border-radius: 16rpx !important;
-  font-size: 24rpx !important;
+  font-size: 22rpx !important;
   text-align: center;
 }
 
