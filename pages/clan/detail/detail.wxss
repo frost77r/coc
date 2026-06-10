@@ -138,7 +138,7 @@
 
 /* 顶部 Hero (同步 village/index) */
 .clan-hero-card {
-  margin-bottom: 22rpx;
+  margin: 0 0 22rpx !important;
   padding: 24rpx;
   border-radius: 24rpx;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -773,7 +773,7 @@
 }
 
 .clan-hero-card {
-  margin-bottom: 24rpx;
+  margin: 0 0 24rpx !important;
   padding: 28rpx;
   border-radius: 32rpx;
   background:
