@@ -262,7 +262,6 @@
                     <text class="clan-name">{{item.name}}</text>
                     <view class="clan-tags">
                       <text class="clan-tag-item level" user-select="true">Lv.{{item.clanLevel}}</text>
-                      <text class="clan-tag-item th">均本 {{item.avgTh}}</text>
                     </view>
                   </view>
                 </view>

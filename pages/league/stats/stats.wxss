@@ -948,16 +948,16 @@ page {
 
 .war-overview-card.state-prepare {
   background:
-    linear-gradient(135deg, rgba(255, 243, 199, 0.98) 0%, rgba(255, 251, 235, 0.82) 52%, rgba(253, 230, 138, 0.66) 100%) !important;
-  color: #92400E !important;
-  box-shadow: 0 18rpx 40rpx rgba(217, 119, 6, 0.16) !important;
+    linear-gradient(135deg, rgba(219, 234, 254, 0.98) 0%, rgba(239, 246, 255, 0.82) 52%, rgba(147, 197, 253, 0.64) 100%) !important;
+  color: #1E40AF !important;
+  box-shadow: 0 18rpx 40rpx rgba(37, 99, 235, 0.16) !important;
 }
 
 .war-overview-card.state-battle {
   background:
-    linear-gradient(135deg, rgba(219, 234, 254, 0.98) 0%, rgba(239, 246, 255, 0.82) 52%, rgba(147, 197, 253, 0.64) 100%) !important;
-  color: #1E40AF !important;
-  box-shadow: 0 18rpx 40rpx rgba(37, 99, 235, 0.16) !important;
+    linear-gradient(135deg, rgba(255, 243, 199, 0.98) 0%, rgba(255, 251, 235, 0.82) 52%, rgba(253, 230, 138, 0.66) 100%) !important;
+  color: #92400E !important;
+  box-shadow: 0 18rpx 40rpx rgba(217, 119, 6, 0.16) !important;
 }
 
 .war-overview-card.result-win .war-clan-name,
@@ -1015,7 +1015,7 @@ page {
 .war-overview-card.state-prepare .war-time-strip,
 .war-overview-card.state-prepare .war-time-left,
 .war-overview-card.state-prepare .war-time-right {
-  color: #92400E !important;
+  color: #1E3A8A !important;
 }
 
 .war-overview-card.state-battle .war-clan-name,
@@ -1025,7 +1025,7 @@ page {
 .war-overview-card.state-battle .war-time-strip,
 .war-overview-card.state-battle .war-time-left,
 .war-overview-card.state-battle .war-time-right {
-  color: #1E3A8A !important;
+  color: #92400E !important;
 }
 
 .war-overview-card.result-loss .war-clan-name,
@@ -1049,13 +1049,13 @@ page {
 }
 
 .war-status-pill.state-prepare {
-  background: rgba(245, 158, 11, 0.16) !important;
-  color: #B45309 !important;
+  background: rgba(59, 130, 246, 0.16) !important;
+  color: #1D4ED8 !important;
 }
 
 .war-status-pill.state-battle {
-  background: rgba(59, 130, 246, 0.16) !important;
-  color: #1D4ED8 !important;
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #B45309 !important;
 }
 
 .war-status-pill.state-ended {
@@ -1064,11 +1064,11 @@ page {
 }
 
 .war-live-text.state-prepare {
-  color: #B45309 !important;
+  color: #1D4ED8 !important;
 }
 
 .war-live-text.state-battle {
-  color: #1D4ED8 !important;
+  color: #B45309 !important;
 }
 
 .war-live-text.state-ended {
@@ -1077,12 +1077,12 @@ page {
 
 .war-countdown.prepare {
   color: #FFFFFF !important;
-  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%) !important;
+  background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%) !important;
 }
 
 .war-countdown.battle {
   color: #FFFFFF !important;
-  background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%) !important;
+  background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%) !important;
 }
 
 .table-row.can-promote {
