@@ -141,20 +141,6 @@
         </view>
       </view>
 
-      <view class="profile-btn-row">
-        <view class="profile-btn" bindtap="onRetry">
-          <text class="profile-btn-icon">↻</text>
-          <text class="profile-btn-text">刷新</text>
-        </view>
-        <view class="profile-btn" bindtap="copyCurrentTag">
-          <text class="profile-btn-icon">#</text>
-          <text class="profile-btn-text">复制</text>
-        </view>
-        <view class="profile-btn" bindtap="goChiefPage">
-          <text class="profile-btn-icon">⌂</text>
-          <text class="profile-btn-text">首领页</text>
-        </view>
-      </view>
     </view>
 
     <!-- 主页入口 -->

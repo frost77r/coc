@@ -269,7 +269,7 @@
   margin-right: 16rpx;
 }
 .ranked-star { font-size: 28rpx; color: #CBD5E1; margin-right: 4rpx; line-height: 1; }
-.ranked-star-filled { color: #F6B73C; }
+.ranked-star-filled { color: #F6B73C !important; }
 
 .ranked-log-destruction {
   font-size: 26rpx;

@@ -1349,13 +1349,6 @@
   box-shadow: 0 16rpx 36rpx rgba(31, 41, 55, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
 }
 
-/* 绑定管理卡 (清新深蓝) */
-.home-entry-card.binding {
-  background: linear-gradient(145deg, #1E1B4B 0%, #4338CA 100%);
-  border: 2rpx solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 16rpx 36rpx rgba(30, 27, 75, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
-}
-
 /* 夜世界卡 (星月深青) */
 .home-entry-card.builder {
   background: linear-gradient(145deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
@@ -1672,55 +1665,186 @@
 }
 
 .home-entry-grid.compact {
-  gap: 16rpx !important;
-  margin: 16rpx 24rpx 0 !important;
+  gap: 14rpx;
+  margin: 14rpx 24rpx 0;
 }
 
-.home-entry-card {
-  min-height: 188rpx !important;
-  border: 1rpx solid rgba(255, 255, 255, 0.88) !important;
-  border-radius: 30rpx !important;
+.home-entry-card,
+.home-entry-card.world,
+.home-entry-card.record,
+.home-entry-card.war-status,
+.home-entry-card.cwl-status,
+.home-entry-card.none-status,
+.home-entry-card.builder {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 206rpx;
+  padding: 22rpx;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 253, 0.56) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.86);
+  border-radius: 30rpx;
   box-shadow:
-    0 18rpx 42rpx rgba(54, 75, 99, 0.12),
-    0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
-  backdrop-filter: blur(24px) saturate(1.45) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.45) !important;
+    0 18rpx 46rpx rgba(54, 75, 99, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset;
+  backdrop-filter: blur(34px) saturate(1.72);
+  -webkit-backdrop-filter: blur(34px) saturate(1.72);
+}
+
+.home-entry-card::before {
+  content: "";
+  position: absolute;
+  left: 18rpx;
+  right: 18rpx;
+  top: 0;
+  height: 92rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 30rpx 30rpx 80rpx 80rpx;
+  pointer-events: none;
+}
+
+.home-entry-card::after {
+  content: "";
+  position: absolute;
+  right: -56rpx;
+  bottom: -72rpx;
+  width: 220rpx;
+  height: 220rpx;
+  pointer-events: none;
+}
+
+.home-entry-card:active,
+.profile-btn:active,
+.profile-clan-focus:active {
+  opacity: 0.86;
+  transform: scale(0.985);
+}
+
+.entry-card-tag {
+  position: absolute;
+  top: 20rpx;
+  left: 20rpx;
+  z-index: 2;
+  display: inline-flex;
+  height: 42rpx;
+  line-height: 42rpx;
+  padding: 0 16rpx;
+  color: #42546b;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1rpx solid rgba(255, 255, 255, 0.84);
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 800;
+  backdrop-filter: blur(18px) saturate(1.65);
+  -webkit-backdrop-filter: blur(18px) saturate(1.65);
+}
+
+.entry-center-art {
+  position: relative;
+  z-index: 1;
+  width: 176rpx;
+  height: 176rpx;
+  opacity: 0.98;
+  filter: drop-shadow(0 18rpx 28rpx rgba(15, 23, 42, 0.16));
+}
+
+.th-art,
+.bh-art {
+  width: 190rpx;
+  height: 190rpx;
+}
+
+.battle-art {
+  width: 180rpx;
+  height: 180rpx;
+}
+
+.war-art {
+  width: 130rpx;
+  height: 130rpx;
+}
+
+.cwl-art {
+  width: 170rpx;
+  height: 170rpx;
+}
+
+.entry-center-art.muted {
+  opacity: 0.30;
+  filter: grayscale(100%);
+}
+
+.entry-center-text {
+  position: relative;
+  z-index: 1;
+  color: rgba(15, 23, 42, 0.56);
+  font-size: 58rpx;
+  font-weight: 900;
 }
 
 .home-entry-card.world {
   background:
-    linear-gradient(135deg, rgba(224, 239, 255, 0.96) 0%, rgba(248, 252, 255, 0.72) 58%, rgba(211, 232, 255, 0.84) 100%) !important;
+    linear-gradient(135deg, rgba(224, 239, 255, 0.96) 0%, rgba(248, 252, 255, 0.72) 58%, rgba(211, 232, 255, 0.84) 100%);
+  border-color: rgba(191, 220, 255, 0.92);
+}
+
+.home-entry-card.world::after {
+  background: radial-gradient(circle, rgba(109, 174, 255, 0.22) 0%, rgba(109, 174, 255, 0) 72%);
 }
 
 .home-entry-card.builder {
   background:
-    linear-gradient(135deg, rgba(223, 248, 245, 0.84) 0%, rgba(255, 255, 255, 0.54) 62%, rgba(232, 244, 255, 0.70) 100%) !important;
+    linear-gradient(135deg, rgba(225, 244, 255, 0.96) 0%, rgba(243, 249, 255, 0.72) 52%, rgba(210, 232, 248, 0.86) 100%);
+  border-color: rgba(184, 219, 239, 0.92);
 }
 
-.home-entry-card.record {
-  background:
-    linear-gradient(135deg, rgba(255, 243, 215, 0.82) 0%, rgba(255, 255, 255, 0.56) 60%, rgba(255, 245, 230, 0.74) 100%) !important;
+.home-entry-card.builder::after {
+  background: radial-gradient(circle, rgba(76, 161, 203, 0.22) 0%, rgba(76, 161, 203, 0) 72%);
 }
 
 .home-entry-card.war-status {
   background:
-    linear-gradient(135deg, rgba(255, 234, 236, 0.96) 0%, rgba(252, 244, 244, 0.70) 56%, rgba(255, 218, 223, 0.88) 100%) !important;
+    linear-gradient(135deg, rgba(255, 234, 236, 0.96) 0%, rgba(252, 244, 244, 0.7) 56%, rgba(255, 218, 223, 0.88) 100%);
+  border-color: rgba(255, 197, 206, 0.94);
+}
+
+.home-entry-card.war-status::after {
+  background: radial-gradient(circle, rgba(240, 91, 120, 0.2) 0%, rgba(240, 91, 120, 0) 72%);
 }
 
 .home-entry-card.cwl-status {
   background:
-    linear-gradient(135deg, rgba(255, 245, 218, 0.98) 0%, rgba(255, 250, 238, 0.72) 54%, rgba(255, 229, 177, 0.90) 100%) !important;
+    linear-gradient(135deg, rgba(255, 245, 218, 0.98) 0%, rgba(255, 250, 238, 0.72) 54%, rgba(255, 229, 177, 0.9) 100%);
+  border-color: rgba(255, 215, 142, 0.96);
+}
+
+.home-entry-card.cwl-status::after {
+  background: radial-gradient(circle, rgba(237, 173, 63, 0.24) 0%, rgba(237, 173, 63, 0) 72%);
+}
+
+.home-entry-card.record {
+  background:
+    linear-gradient(135deg, rgba(240, 240, 247, 0.98) 0%, rgba(250, 247, 242, 0.72) 54%, rgba(235, 221, 202, 0.88) 100%);
+  border-color: rgba(220, 208, 189, 0.92);
+}
+
+.home-entry-card.record::after {
+  background: radial-gradient(circle, rgba(177, 129, 74, 0.18) 0%, rgba(177, 129, 74, 0) 72%);
 }
 
 .home-entry-card.none-status {
   background:
-    linear-gradient(135deg, rgba(236, 241, 247, 0.98) 0%, rgba(248, 251, 254, 0.76) 56%, rgba(219, 228, 239, 0.90) 100%) !important;
+    linear-gradient(135deg, rgba(236, 241, 247, 0.98) 0%, rgba(248, 251, 254, 0.76) 56%, rgba(219, 228, 239, 0.9) 100%);
+  border-color: rgba(206, 216, 229, 0.96);
 }
 
-.entry-card-tag {
-  color: #225DC9 !important;
-  background: rgba(221, 235, 255, 0.96) !important;
-  border: 1rpx solid rgba(160, 198, 255, 0.82) !important;
+.home-entry-card.none-status::after {
+  background: radial-gradient(circle, rgba(120, 144, 171, 0.18) 0%, rgba(120, 144, 171, 0) 72%);
 }
 
 .card-title,
@@ -1810,73 +1934,6 @@
 .profile-clan-focus.empty {
   background:
     linear-gradient(135deg, rgba(238, 244, 250, 0.92) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
-}
-
-.entry-center-art {
-  position: relative;
-  z-index: 1;
-  width: 176rpx;
-  height: 176rpx;
-  opacity: 0.98;
-  filter: drop-shadow(0 18rpx 28rpx rgba(15, 23, 42, 0.16));
-}
-
-.th-art,
-.bh-art {
-  width: 190rpx;
-  height: 190rpx;
-}
-
-.battle-art {
-  width: 180rpx;
-  height: 180rpx;
-}
-
-.war-art {
-  width: 130rpx;
-  height: 130rpx;
-}
-
-.cwl-art {
-  width: 170rpx;
-  height: 170rpx;
-}
-
-.entry-center-art.muted {
-  opacity: 0.30;
-  filter: grayscale(100%);
-}
-
-.entry-center-text {
-  position: relative;
-  z-index: 1;
-  color: rgba(15, 23, 42, 0.56);
-  font-size: 58rpx;
-  font-weight: 900;
-}
-
-.home-entry-card.world::after {
-  background: radial-gradient(circle, rgba(109, 174, 255, 0.22) 0%, rgba(109, 174, 255, 0) 72%);
-}
-
-.home-entry-card.builder::after {
-  background: radial-gradient(circle, rgba(76, 161, 203, 0.22) 0%, rgba(76, 161, 203, 0) 72%);
-}
-
-.home-entry-card.war-status::after {
-  background: radial-gradient(circle, rgba(240, 91, 120, 0.2) 0%, rgba(240, 91, 120, 0) 72%);
-}
-
-.home-entry-card.cwl-status::after {
-  background: radial-gradient(circle, rgba(237, 173, 63, 0.24) 0%, rgba(237, 173, 63, 0) 72%);
-}
-
-.home-entry-card.record::after {
-  background: radial-gradient(circle, rgba(177, 129, 74, 0.18) 0%, rgba(177, 129, 74, 0) 72%);
-}
-
-.home-entry-card.none-status::after {
-  background: radial-gradient(circle, rgba(120, 144, 171, 0.18) 0%, rgba(120, 144, 171, 0) 72%);
 }
 
 /* ===== 复用首领页顶部名片视觉 ===== */
