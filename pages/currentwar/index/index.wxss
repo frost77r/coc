@@ -1095,24 +1095,33 @@
     0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
 }
 
-.member-attack-list.compact.attack-list-3 {
+.member-attack-item.compact + .member-attack-item.compact {
+  margin-top: 8rpx;
+}
+
+.member-attack-item.compact.attack-list-3 {
   background: linear-gradient(135deg, rgba(220, 252, 231, 0.94) 0%, rgba(240, 253, 244, 0.88) 100%) !important;
   border-color: rgba(134, 239, 172, 0.86) !important;
 }
 
-.member-attack-list.compact.attack-list-2 {
+.member-attack-item.compact.attack-list-2 {
   background: linear-gradient(135deg, rgba(255, 237, 213, 0.94) 0%, rgba(255, 247, 237, 0.88) 100%) !important;
   border-color: rgba(253, 186, 116, 0.86) !important;
 }
 
-.member-attack-list.compact.attack-list-1 {
+.member-attack-item.compact.attack-list-1 {
   background: linear-gradient(135deg, rgba(254, 226, 226, 0.94) 0%, rgba(255, 241, 242, 0.88) 100%) !important;
   border-color: rgba(252, 165, 165, 0.86) !important;
 }
 
-.member-attack-list.compact.attack-list-0 {
+.member-attack-item.compact.attack-list-0 {
   background: linear-gradient(135deg, rgba(226, 232, 240, 0.96) 0%, rgba(241, 245, 249, 0.90) 100%) !important;
   border-color: rgba(148, 163, 184, 0.80) !important;
+}
+
+.member-attack-item.compact {
+  border-radius: 18rpx;
+  border: 1rpx solid transparent;
 }
 
 .member-attack-line {
@@ -1124,7 +1133,7 @@
 
 .attack-index {
   flex-shrink: 0;
-  min-width: 74rpx;
+  min-width: 82rpx;
   height: 40rpx;
   padding: 0 14rpx;
   box-sizing: border-box;
@@ -1135,6 +1144,7 @@
   color: #475569;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
   border-radius: 999rpx;
   background: rgba(241, 245, 249, 0.96);
   border: 1rpx solid rgba(203, 213, 225, 0.82);
@@ -1167,10 +1177,10 @@
   border-color: rgba(148, 163, 184, 0.86) !important;
 }
 
-.member-attack-list.compact.attack-list-3 .attack-destruction,
-.member-attack-list.compact.attack-list-2 .attack-destruction,
-.member-attack-list.compact.attack-list-1 .attack-destruction,
-.member-attack-list.compact.attack-list-0 .attack-destruction {
+.member-attack-item.compact.attack-list-3 .attack-destruction,
+.member-attack-item.compact.attack-list-2 .attack-destruction,
+.member-attack-item.compact.attack-list-1 .attack-destruction,
+.member-attack-item.compact.attack-list-0 .attack-destruction {
   min-width: 84rpx;
   height: 40rpx;
   padding: 0 14rpx;

@@ -138,17 +138,17 @@
             </view>
             <view class="member-summary">
               <text class="member-attack-count">{{item.attackCount}}/{{war.attacksPerMember || 2}}</text>
-              <text class="member-best" wx:if="{{item.bestOppDef}}">最佳 <text class="star-text">★{{item.bestOppDef.stars}}</text> · {{item.bestOppDef.destruction}}%</text>
+              <text class="member-best" wx:if="{{item.bestOppDef}}">防守最佳 <text class="star-text">★{{item.bestOppDef.stars}}</text> · {{item.bestOppDef.destruction}}%</text>
             </view>
           </view>
 
           <!-- 进攻明细 -->
           <view class="member-attack-list compact" wx:if="{{item.attacks.length > 0}}">
-            <view class="member-attack-list compact attack-list-{{atk.stars || 0}}" wx:for="{{item.attacks}}" wx:for-item="atk" wx:for-index="idx" wx:key="order">
+            <view class="member-attack-item compact attack-list-{{atk.stars || 0}}" wx:for="{{item.attacks}}" wx:for-item="atk" wx:for-index="idx" wx:key="order">
               <view class="member-attack-line">
               <view class="attack-left">
                 <text class="attack-index attack-index-{{atk.stars || 0}}">第{{idx + 1}}攻</text>
-                <text class="attack-target-name">进攻 #{{atk.defenderMapPosition}} {{atk.defenderName}}</text>
+                <text class="attack-target-name"> 进攻 #{{atk.defenderMapPosition}} {{atk.defenderName}}</text>
               </view>
               <view class="attack-right">
                 <text class="attack-destruction">{{atk.destructionPercentage}}%</text>
@@ -189,17 +189,17 @@
             </view>
             <view class="member-summary">
               <text class="member-attack-count">{{item.attackCount}}/{{war.attacksPerMember || 2}}</text>
-              <text class="member-best" wx:if="{{item.bestOppDef}}">最佳 <text class="star-text">★{{item.bestOppDef.stars}}</text> · {{item.bestOppDef.destruction}}%</text>
+              <text class="member-best" wx:if="{{item.bestOppDef}}">防守最佳 <text class="star-text">★{{item.bestOppDef.stars}}</text> · {{item.bestOppDef.destruction}}%</text>
             </view>
           </view>
 
           <!-- 进攻明细 -->
           <view class="member-attack-list compact" wx:if="{{item.attacks.length > 0}}">
-            <view class="member-attack-list compact attack-list-{{atk.stars || 0}}" wx:for="{{item.attacks}}" wx:for-item="atk" wx:for-index="idx" wx:key="order">
+            <view class="member-attack-item compact attack-list-{{atk.stars || 0}}" wx:for="{{item.attacks}}" wx:for-item="atk" wx:for-index="idx" wx:key="order">
               <view class="member-attack-line">
               <view class="attack-left">
                 <text class="attack-index attack-index-{{atk.stars || 0}}">第{{idx + 1}}攻</text>
-                <text class="attack-target-name">进攻 #{{atk.defenderMapPosition}} {{atk.defenderName}}</text>
+                <text class="attack-target-name"> 进攻 #{{atk.defenderMapPosition}} {{atk.defenderName}}</text>
               </view>
               <view class="attack-right">
                 <text class="attack-destruction">{{atk.destructionPercentage}}%</text>
