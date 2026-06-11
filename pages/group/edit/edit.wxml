@@ -1,7 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <view class="card">
     <text class="card-title" user-select="true">部落组名称</text>
-    <input class="form-input" placeholder="输入名称，如 花醉霜寒" placeholder-style="color: #B0B7C8;"
+    <input class="form-input" placeholder="输入名称" placeholder-style="color: #B0B7C8;"
       value="{{name}}" bindinput="onNameInput" maxlength="20" />
   </view>
 

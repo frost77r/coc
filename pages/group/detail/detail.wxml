@@ -65,7 +65,7 @@
         <view class="manage-item switch-item">
           <view class="switch-info">
             <text class="manage-text">需要审核加入</text>
-            <text class="switch-desc">开启后用户需申请才能加入</text>
+            <text class="switch-desc">开启后需申请才能加入</text>
           </view>
           <switch checked="{{group.joinApprovalRequired}}" bindchange="onJoinApprovalChange" color="#6366F1" />
         </view>

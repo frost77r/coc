@@ -694,6 +694,10 @@ page {
   padding: 2rpx 10rpx;
   border-radius: 6rpx;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .battle-clan-actions {
@@ -707,6 +711,10 @@ page {
   padding: 10rpx 18rpx;
   background: var(--surface-soft);
   border-radius: 20rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .battle-clan-btn-text {
@@ -777,13 +785,16 @@ page {
 }
 
 .member-th {
-  padding: 3rpx 8rpx;
+  padding: 0rpx 8rpx;
   border-radius: 8rpx;
   background: var(--surface-soft);
   color: var(--text-sub);
   font-size: 18rpx;
   font-weight: 700;
-  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .member-status {

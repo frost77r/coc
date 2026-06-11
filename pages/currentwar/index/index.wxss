@@ -106,6 +106,10 @@
   padding: 2rpx 10rpx;
   border-radius: 6rpx;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .battle-clan-league {
@@ -632,7 +636,10 @@
   color: var(--text-sub);
   font-size: 18rpx;
   font-weight: 700;
-  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .member-status {
@@ -727,7 +734,10 @@
   color: var(--text-sub);
   font-weight: 700;
   min-width: 56rpx;
-  text-align: right;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .attack-stars {
@@ -1199,6 +1209,10 @@
   background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
   border: none !important;
   box-shadow: 0 10rpx 22rpx rgba(59, 130, 246, 0.18) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .battle-clan-btn-text {

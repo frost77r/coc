@@ -59,11 +59,11 @@
       <input class="input-field" placeholder="输入玩家标签，如 #XYZ789"
         placeholder-style="color: #9AA3B2;" value="{{playerTag}}" bindinput="onPlayerTagInput" />
     </view>
-    <view class="input-group">
+    <!-- <view class="input-group">
       <text class="label">API Token（可选，用于验证身份）</text>
       <input class="input-field" placeholder="在游戏设置中复制 API Token"
         placeholder-style="color: #9AA3B2;" value="{{apiToken}}" bindinput="onTokenInput" password="true" />
-    </view>
+    </view> -->
     <view class="bind-account-actions">
       <button class="btn-bound-player" bindtap="openBoundPlayerPanel" loading="{{loadingBoundPlayers}}">
         选择已绑定账号
@@ -129,10 +129,7 @@
 
     <!-- 匹配值 -->
     <view class="card">
-      <view class="card-title-row">
-        <text class="card-title">匹配值</text>
-        <text class="required-tag">必填</text>
-      </view>
+      <text class="card-title">匹配值<text class="title-required">*</text></text>
       <view class="input-group">
         <input class="input-field" type="number" placeholder="请输入匹配值（必填）"
           placeholder-style="color: #9AA3B2;" value="{{darkElixirMatchValue}}"

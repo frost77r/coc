@@ -159,12 +159,6 @@
 }
 
 /* 标题行 + 可选标签 */
-.card-title-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 16rpx;
-}
-
 .optional-tag {
   margin-left: 12rpx;
   padding: 4rpx 12rpx;
@@ -173,6 +167,14 @@
   color: #6366F1;
   font-size: 22rpx;
   font-weight: 800;
+}
+
+.title-required {
+  color: #EF4444;
+  font-size: 24rpx;
+  font-weight: 900;
+  line-height: 1;
+  vertical-align: top;
 }
 
 /* 提交按钮 */

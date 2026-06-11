@@ -88,5 +88,5 @@
 .danger-head { margin-bottom: 20rpx; }
 .danger-title { display: block; font-size: 30rpx; font-weight: 900; color: #EF4444; }
 .danger-desc { display: block; margin-top: 8rpx; font-size: 24rpx; line-height: 1.5; color: var(--text-muted); }
-.btn-danger { height: 82rpx; line-height: 82rpx; padding: 0; border-radius: 18rpx; background: #EF4444; color: var(--surface); font-size: 28rpx; font-weight: 900; border: none; }
+.btn-danger { height: 82rpx; line-height: 82rpx; padding: 0; border-radius: 18rpx; background: #EF4444; color: #ffffff !important; font-size: 28rpx; font-weight: 900; border: none; }
 .btn-danger::after { border: none; }
