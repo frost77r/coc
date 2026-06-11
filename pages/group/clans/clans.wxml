@@ -50,10 +50,9 @@
 
       <!-- 多选绑定部落 -->
       <view class="bind-clans-section" wx:if="{{myClans.length > 0}}">
-        <text class="bind-clans-label">从已绑定部落中选择（可多选）</text>
         <scroll-view scroll-y class="bind-clans-list">
           <view
-            class="bind-clan-item {{selectedClanTags.indexOf(item.clanTag) !== -1 ? 'selected' : ''}}"
+            class="bind-clan-item {{item.selected ? 'selected' : ''}}"
             wx:for="{{myClans}}" wx:key="clanTag"
             bindtap="toggleSelectClan" data-tag="{{item.clanTag}}"
           >

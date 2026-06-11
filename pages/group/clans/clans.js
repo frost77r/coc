@@ -148,7 +148,12 @@ Page({
       success: function(res) {
         if (res.result && res.result.ok) {
           var existingTags = self.data.clans.map(function(c) { return c.clanTag; });
-          var list = (res.result.clans || []).filter(function(c) { return existingTags.indexOf(c.clanTag) === -1; });
+          var selectedTags = self.data.selectedClanTags || [];
+          var list = (res.result.clans || [])
+            .filter(function(c) { return existingTags.indexOf(c.clanTag) === -1; })
+            .map(function(c) {
+              return Object.assign({}, c, { selected: selectedTags.indexOf(c.clanTag) !== -1 });
+            });
           self.setData({ myClans: list });
         }
       },
@@ -166,12 +171,29 @@ Page({
     var tag = e.currentTarget.dataset.tag;
     var selected = this.data.selectedClanTags.slice();
     var idx = selected.indexOf(tag);
-    if (idx === -1) {
-      selected.push(tag);
+
+    if (this.data.addClanType === 'main') {
+      // 总部只能选一个
+      if (idx !== -1) {
+        selected = [];
+      } else {
+        selected = [tag];
+      }
     } else {
-      selected.splice(idx, 1);
+      // 分部可以多选
+      if (idx !== -1) {
+        selected.splice(idx, 1);
+      } else {
+        selected.push(tag);
+      }
     }
-    this.setData({ selectedClanTags: selected });
+
+    this.setData({
+      selectedClanTags: selected,
+      myClans: this.data.myClans.map(function(c) {
+        return Object.assign({}, c, { selected: selected.indexOf(c.clanTag) !== -1 });
+      })
+    });
   },
 
   doAddSelectedClans() {
