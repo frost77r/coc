@@ -190,6 +190,7 @@ Page({
 
     this.setData({
       selectedClanTags: selected,
+      addClanTag: '',
       myClans: this.data.myClans.map(function(c) {
         return Object.assign({}, c, { selected: selected.indexOf(c.clanTag) !== -1 });
       })
@@ -248,9 +249,38 @@ Page({
 
   noop() {},
 
-  onAddClanTagInput(e) { this.setData({ addClanTag: e.detail.value }); },
+  onAddClanTagInput(e) {
+    this.setData({
+      addClanTag: e.detail.value,
+      selectedClanTags: [],
+      myClans: this.data.myClans.map(function(c) {
+        return Object.assign({}, c, { selected: false });
+      })
+    });
+  },
 
-  onAddClanTypeChange(e) { this.setData({ addClanType: e.currentTarget.dataset.type }); },
+  onAddClanTypeChange(e) {
+    var type = e.currentTarget.dataset.type;
+    var selected = this.data.selectedClanTags.slice();
+    if (type === 'main' && selected.length > 1) {
+      selected = selected.slice(0, 1);
+    }
+    this.setData({
+      addClanType: type,
+      selectedClanTags: selected,
+      myClans: this.data.myClans.map(function(c) {
+        return Object.assign({}, c, { selected: selected.indexOf(c.clanTag) !== -1 });
+      })
+    });
+  },
+
+  doConfirmAddClan() {
+    if (this.data.selectedClanTags.length > 0) {
+      this.doAddSelectedClans();
+      return;
+    }
+    this.doAddClan();
+  },
 
   doAddClan() {
     var self = this;

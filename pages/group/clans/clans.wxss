@@ -518,3 +518,89 @@
   box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.28);
 }
 
+/* ===== 添加部落弹窗 - layout refinement ===== */
+.modal-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-bottom: 22rpx;
+}
+
+.modal-title-wrap {
+  min-width: 0;
+}
+
+.modal-header .modal-title {
+  margin-bottom: 8rpx;
+  line-height: 1.15;
+}
+
+.modal-desc {
+  display: block;
+  color: #718096;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.selected-count-pill {
+  flex-shrink: 0;
+  height: 48rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, rgba(219, 234, 254, 0.95) 0%, rgba(224, 231, 255, 0.9) 100%);
+  border: 1rpx solid rgba(96, 165, 250, 0.58);
+  color: #2563EB;
+  font-size: 22rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 24rpx rgba(37, 99, 235, 0.12), 0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.bind-clans-section {
+  margin-bottom: 18rpx;
+}
+
+.bind-clans-list {
+  max-height: 360rpx;
+  margin-bottom: 0;
+}
+
+.manual-input-section {
+  padding: 20rpx;
+  border-top: none;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.38);
+  border: 1rpx solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 12rpx 30rpx rgba(54, 75, 99, 0.06), 0 1rpx 0 rgba(255, 255, 255, 0.86) inset;
+}
+
+.manual-input-section .input-group:last-child {
+  margin-bottom: 0;
+}
+
+.modal-btns {
+  align-items: center;
+  margin-top: 22rpx;
+}
+
+.btn-modal-cancel {
+  flex: 0.76;
+}
+
+.btn-modal-confirm {
+  flex: 1.36;
+  font-size: 26rpx;
+}
+
+.btn-modal-confirm[disabled] {
+  color: #94A3B8;
+  background: rgba(255, 255, 255, 0.56);
+  box-shadow: 0 10rpx 24rpx rgba(54, 75, 99, 0.07);
+}
+

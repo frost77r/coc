@@ -43,18 +43,26 @@
     </view>
   </block>
 
-  <!-- 添加部落弹窗 -->
   <view class="modal-mask" wx:if="{{showAddPanel}}" bindtap="{{adding ? 'noop' : 'closeAddPanel'}}">
     <view class="modal-body" catchtap="noop">
-      <text class="modal-title">添加部落</text>
+      <view class="modal-header">
+        <view class="modal-title-wrap">
+          <text class="modal-title">添加部落</text>
+          <text class="modal-desc">选择已绑定部落，或手动输入标签</text>
+        </view>
+        <view class="selected-count-pill" wx:if="{{selectedClanTags.length > 0}}">
+          已选 {{selectedClanTags.length}}
+        </view>
+      </view>
 
-      <!-- 多选绑定部落 -->
       <view class="bind-clans-section" wx:if="{{myClans.length > 0}}">
         <scroll-view scroll-y class="bind-clans-list">
           <view
             class="bind-clan-item {{item.selected ? 'selected' : ''}}"
-            wx:for="{{myClans}}" wx:key="clanTag"
-            bindtap="toggleSelectClan" data-tag="{{item.clanTag}}"
+            wx:for="{{myClans}}"
+            wx:key="clanTag"
+            bindtap="toggleSelectClan"
+            data-tag="{{item.clanTag}}"
           >
             <image class="bind-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
             <view class="bind-clan-badge-placeholder" wx:else></view>
@@ -63,37 +71,51 @@
               <text class="bind-clan-tag">{{item.clanTag}}</text>
             </view>
             <view class="bind-clan-check">
-              <text wx:if="{{selectedClanTags.indexOf(item.clanTag) !== -1}}">✓</text>
+              <text wx:if="{{item.selected}}">✓</text>
             </view>
           </view>
         </scroll-view>
-        <button class="btn-batch-add" bindtap="doAddSelectedClans"
-          loading="{{adding}}" disabled="{{adding || selectedClanTags.length === 0}}">
-          添加选中的 {{selectedClanTags.length}} 个部落
-        </button>
       </view>
 
-      <!-- 手动输入 -->
       <view class="manual-input-section">
-        <text class="bind-clans-label">或手动输入部落标签</text>
+        <text class="bind-clans-label">{{myClans.length > 0 ? '没有在列表里？手动输入标签' : '手动输入部落标签'}}</text>
         <view class="input-group">
-          <input class="form-input" placeholder="如 #ABC123" placeholder-style="color: #B0B7C8;"
-            value="{{addClanTag}}" bindinput="onAddClanTagInput" />
+          <input
+            class="form-input"
+            placeholder="如 #ABC123"
+            placeholder-style="color: #B0B7C8;"
+            value="{{addClanTag}}"
+            bindinput="onAddClanTagInput"
+          />
         </view>
         <view class="input-group">
           <text class="label">类型</text>
           <view class="type-options">
-            <view class="type-option {{addClanType === 'main' ? 'active' : ''}}"
-              bindtap="onAddClanTypeChange" data-type="main">总部</view>
-            <view class="type-option {{addClanType === 'branch' ? 'active' : ''}}"
-              bindtap="onAddClanTypeChange" data-type="branch">分部</view>
+            <view
+              class="type-option {{addClanType === 'main' ? 'active' : ''}}"
+              bindtap="onAddClanTypeChange"
+              data-type="main"
+            >总部</view>
+            <view
+              class="type-option {{addClanType === 'branch' ? 'active' : ''}}"
+              bindtap="onAddClanTypeChange"
+              data-type="branch"
+            >分部</view>
           </view>
         </view>
       </view>
 
       <view class="modal-btns">
         <button class="btn-modal-cancel" bindtap="closeAddPanel" disabled="{{adding}}">取消</button>
-        <button class="btn-modal-confirm" bindtap="doAddClan" loading="{{adding}}" disabled="{{adding || !addClanTag}}">添加</button>
+        <button
+          class="btn-modal-confirm"
+          bindtap="doConfirmAddClan"
+          loading="{{adding}}"
+          disabled="{{adding || (selectedClanTags.length === 0 && !addClanTag)}}"
+        >
+          <text wx:if="{{selectedClanTags.length > 0}}">添加选中的 {{selectedClanTags.length}} 个部落</text>
+          <text wx:else>添加</text>
+        </button>
       </view>
     </view>
   </view>
