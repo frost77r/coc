@@ -193,18 +193,63 @@ Page({
           const nextMonthSeason = getNextMonthSeason();
           const finalSeason = currentEvent ? (currentEvent.season || season) : nextMonthSeason;
 
+          // 处理联赛部落：合并 manageableClans 和 currentEvent.clans
+          const rawManageableClans = res.result.manageableClans || [];
+          const savedEventClans = (currentEvent && currentEvent.clans) ? currentEvent.clans : [];
+          const savedClanTags = (currentEvent && currentEvent.clanTags) ? currentEvent.clanTags : [];
+          const isNewEvent = !currentEvent;
+
+          // 构建完整部落列表
+          const clanMap = {};
+
+          // 先放 manageableClans
+          rawManageableClans.forEach(c => {
+            const normalized = this.normalizeLeagueClan(c);
+            if (normalized.clanTag) clanMap[normalized.clanTag] = normalized;
+          });
+
+          // 再补 savedEventClans 中不在 manageableClans 的
+          savedEventClans.forEach(c => {
+            if (c.clanTag && !clanMap[c.clanTag]) {
+              clanMap[c.clanTag] = this.normalizeLeagueClan(c);
+            }
+          });
+
+          let clansForDisplay = Object.values(clanMap);
+
+          // 设置 selected 状态
+          if (savedClanTags.length > 0) {
+            // 编辑模式：回填已保存的选中
+            clansForDisplay = clansForDisplay.map(c => ({
+              ...c,
+              selected: savedClanTags.indexOf(c.clanTag) !== -1
+            }));
+          } else if (isNewEvent && clansForDisplay.length > 0) {
+            // 新建模式：默认选中管理部落，或只有一个部落时全选
+            if (clansForDisplay.length === 1) {
+              clansForDisplay = clansForDisplay.map(c => ({ ...c, selected: true }));
+            } else {
+              clansForDisplay = clansForDisplay.map(c => ({
+                ...c,
+                selected: c.type === 'manage'
+              }));
+            }
+          }
+
+          const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
+
           this.setData({
             season: finalSeason,
             canManage,
-            manageableClans: [],
+            manageableClans: rawManageableClans,
             currentEvent,
             noteTemplates: noteTemplates || [],
-            clansForDisplay: [],
+            clansForDisplay,
             myGroups: myGroups || [],
             currentGroup: currentGroup || null,
             myGroupRole: myGroupRole || '',
             groupId: currentGroup ? currentGroup.groupId : this.data.groupId,
-            selectedClanTags: [],
+            selectedClanTags,
             title,
             titleTouched: !!currentEvent,
             description: currentEvent ? (currentEvent.description || '') : '',
@@ -271,6 +316,30 @@ Page({
     // 前端已使用 getNextMonthSeason 计算默认月份，无需调用后端
   },
 
+  // ========== 部落归一化 ==========
+
+  normalizeLeagueClan(c, options) {
+    const opts = options || {};
+    const clanTag = (c.clanTag || c.tag || '').toUpperCase();
+    const warLeagueName = c.warLeagueName || c.warLeague || '';
+    return {
+      clanTag: clanTag,
+      clanName: c.clanName || c.name || '',
+      clanLevel: c.clanLevel || 0,
+      warLeagueName: warLeagueName,
+      warLeagueNameText: c.warLeagueNameText || formatWarLeagueName(warLeagueName),
+      badgeUrl: c.badgeUrl || (c.badgeUrls ? c.badgeUrls.small || '' : ''),
+      badgeUrls: c.badgeUrls || {},
+      members: c.members || 0,
+      type: c.type || '',
+      typeText: c.type === 'manage' ? '管理' : (c.type === 'follow' ? '关注' : (c.type === 'group' ? '部落组' : '')),
+      role: c.role || '',
+      source: c.source || opts.source || '',
+      sourceText: c.sourceText || opts.sourceText || '',
+      selected: opts.selected !== undefined ? opts.selected : false
+    };
+  },
+
   onSeasonChange(e) {
     this.setData({ season: e.detail.value }, () => {
       this.updateDefaultTitle();
@@ -299,15 +368,19 @@ Page({
 
   updateSubmitState() {
     const hasDeadline = !!this.data.signupDeadline;
+    const hasClans = this.data.selectedClanTags.length > 0;
     let submitHintText = '';
     if (!this.data.title.trim()) {
       submitHintText = '请填写联赛名称';
+    } else if (!hasClans) {
+      submitHintText = '请选择至少一个联赛部落';
     } else if (!hasDeadline) {
       submitHintText = '请选择报名截止时间';
     } else {
       submitHintText = '配置完成后，成员即可通过报名入口提交信息';
     }
     const canSubmit = !!this.data.title.trim()
+      && hasClans
       && hasDeadline
       && !this.data.submitting
       && !this.data.closingLeague;
@@ -411,11 +484,7 @@ Page({
       success: (res) => {
         if (res.result && res.result.ok && res.result.clan) {
           const clan = res.result.clan;
-          const newClan = {
-            ...clan,
-            selected: true,
-            warLeagueNameText: formatWarLeagueName(clan.warLeagueName)
-          };
+          const newClan = this.normalizeLeagueClan(clan, { source: 'manual', sourceText: '手动添加', selected: true });
           const clansForDisplay = this.data.clansForDisplay.concat([newClan]);
           const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
           this.setData({
@@ -528,6 +597,10 @@ Page({
       wx.showToast({ title: '请输入联赛名称', icon: 'none' });
       return;
     }
+    if (this.data.selectedClanTags.length === 0) {
+      wx.showToast({ title: '请选择至少一个联赛部落', icon: 'none' });
+      return;
+    }
     if (!this.data.signupDeadline) {
       wx.showToast({ title: '请选择报名截止时间', icon: 'none' });
       return;
@@ -543,15 +616,31 @@ Page({
       this.updateSubmitState();
     });
 
-    // 旧逻辑：首领选择联赛部落，当前改为固定意向，clanTags/clans 传空
+    // 构建联赛部落数据
+    const selectedClans = this.data.clansForDisplay
+      .filter(c => c.selected)
+      .map(c => ({
+        clanTag: c.clanTag,
+        clanName: c.clanName,
+        warLeagueName: c.warLeagueName,
+        warLeagueNameText: c.warLeagueNameText,
+        badgeUrl: c.badgeUrl,
+        badgeUrls: c.badgeUrls || {},
+        clanLevel: c.clanLevel || 0,
+        members: c.members || 0,
+        type: c.type || '',
+        role: c.role || '',
+        source: c.source || ''
+      }));
+
     const submitData = {
       action: 'openMonthlyLeague',
       eventId: this.data.currentEvent ? this.data.currentEvent._id : '',
       season: season,
       title: title.trim(),
       description: description.trim(),
-      clanTags: [],
-      clans: [],
+      clanTags: selectedClans.map(c => c.clanTag),
+      clans: selectedClans,
       signupDeadline: this.data.signupDeadline
     };
     if (this.data.groupId) submitData.groupId = this.data.groupId;
@@ -565,10 +654,15 @@ Page({
           app.globalData.needReloadWar = true;
 
           const evt = res.result.event || {};
+          // 保存后保持当前选择的部落状态
+          const clansForDisplay = this.data.clansForDisplay;
+          const selectedClanTags = this.data.selectedClanTags;
           this.setData({
             currentEvent: evt,
             joinCode: evt.joinCode || this.data.joinCode,
-            joinToken: evt.joinToken || this.data.joinToken
+            joinToken: evt.joinToken || this.data.joinToken,
+            clansForDisplay,
+            selectedClanTags
           });
 
           const msg = res.result.updated ? '联赛设置已更新' : '联赛已开启';
@@ -720,6 +814,15 @@ Page({
 
   goToBind() {
     wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
+  },
+
+  goToClanBinding() {
+    const groupId = this.data.groupId;
+    if (groupId) {
+      wx.navigateTo({ url: '/pages/group/clans/clans?groupId=' + groupId });
+    } else {
+      wx.showToast({ title: '请先选择部落组', icon: 'none' });
+    }
   },
 
   goToGroupList() {

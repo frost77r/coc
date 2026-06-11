@@ -14,7 +14,8 @@ Page({
     addClanType: 'branch',
     adding: false,
     myClans: [],
-    loadingMyClans: false
+    loadingMyClans: false,
+    selectedClanTags: []
   },
 
   _loadingClans: false,
@@ -134,7 +135,7 @@ Page({
   },
 
   openAddPanel() {
-    this.setData({ showAddPanel: true, addClanTag: '', addClanType: 'branch', myClans: [] });
+    this.setData({ showAddPanel: true, addClanTag: '', addClanType: 'branch', myClans: [], selectedClanTags: [] });
     this.loadMyClans();
   },
 
@@ -159,6 +160,63 @@ Page({
 
   selectMyClan(e) {
     this.setData({ addClanTag: e.currentTarget.dataset.tag });
+  },
+
+  toggleSelectClan(e) {
+    var tag = e.currentTarget.dataset.tag;
+    var selected = this.data.selectedClanTags.slice();
+    var idx = selected.indexOf(tag);
+    if (idx === -1) {
+      selected.push(tag);
+    } else {
+      selected.splice(idx, 1);
+    }
+    this.setData({ selectedClanTags: selected });
+  },
+
+  doAddSelectedClans() {
+    var self = this;
+    var selectedTags = this.data.selectedClanTags;
+    if (selectedTags.length === 0) {
+      wx.showToast({ title: '请至少选择一个部落', icon: 'none' });
+      return;
+    }
+    this.setData({ adding: true });
+
+    // 逐个添加，收集结果
+    var results = { success: 0, fail: 0, failMsgs: [] };
+    var pending = selectedTags.length;
+
+    selectedTags.forEach(function(tag) {
+      wx.cloud.callFunction({
+        name: 'groupService',
+        data: { action: 'addGroupClan', groupId: self.data.groupId, clanTag: tag, type: self.data.addClanType },
+        success: function(res) {
+          if (res.result && res.result.ok) {
+            results.success++;
+          } else {
+            results.fail++;
+            results.failMsgs.push((res.result && res.result.message) || tag);
+          }
+        },
+        fail: function() {
+          results.fail++;
+          results.failMsgs.push(tag);
+        },
+        complete: function() {
+          pending--;
+          if (pending === 0) {
+            self.setData({ adding: false, showAddPanel: false, addClanTag: '', selectedClanTags: [] });
+            var msg = '已添加 ' + results.success + ' 个部落';
+            if (results.fail > 0) msg += '，' + results.fail + ' 个失败';
+            wx.showToast({ title: msg, icon: results.fail > 0 ? 'none' : 'success' });
+            self._invalidateGroupCaches();
+            self._loadedOnce = false;
+            self.loadClans({ forceRefresh: true, preferCache: false, showLoading: false });
+          }
+        }
+      });
+    });
   },
 
   closeAddPanel() {

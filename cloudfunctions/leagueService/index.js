@@ -677,11 +677,43 @@ async function getLeagueSetupStatus(event, openid) {
     console.warn('查询备注模板降级:', e.message);
   }
 
+  // 构建可选联赛部落列表：主要从部落组的 clan_group_clans 获取
+  let manageableClans = [];
+  if (groupId) {
+    try {
+      const groupClans = await db.collection(GROUP_CLANS_COL).where({
+        groupId: groupId,
+        status: 'active'
+      }).get();
+      const clanMap = {};
+      (groupClans.data || []).forEach(gc => {
+        if (gc.clanTag && !clanMap[gc.clanTag]) {
+          clanMap[gc.clanTag] = {
+            clanTag: gc.clanTag,
+            clanName: gc.clanName || '',
+            clanLevel: gc.clanLevel || 0,
+            warLeagueName: gc.warLeagueName || '',
+            badgeUrl: gc.badgeUrl || '',
+            badgeUrls: gc.badgeUrls || {},
+            members: gc.members || 0,
+            type: gc.type || 'branch',
+            typeText: gc.type === 'main' ? '总部' : '分部',
+            source: 'group',
+            sourceText: '部落组'
+          };
+        }
+      });
+      manageableClans = Object.values(clanMap);
+    } catch (e) {
+      console.warn('查询部落组部落降级:', e.message);
+    }
+  }
+
   return {
     ok: true,
     season,
     canManage,
-    manageableClans: [],
+    manageableClans,
     currentEvent,
     noteTemplates,
     myGroups,
@@ -739,8 +771,12 @@ async function openMonthlyLeague(event, openid) {
         clanTag: formatted,
         clanName: c.clanName || '',
         warLeagueName: c.warLeagueName || '',
+        warLeagueNameText: c.warLeagueNameText || '',
         badgeUrl: c.badgeUrl || '',
+        badgeUrls: c.badgeUrls || {},
         clanLevel: c.clanLevel || 0,
+        members: c.members || 0,
+        type: c.type || '',
         role: c.role || '',
         source: c.source || 'manual'
       };
@@ -766,7 +802,9 @@ async function openMonthlyLeague(event, openid) {
     } catch (e) {}
   }
 
-  const formattedClanTags = safeClanTags.map(t => t.startsWith('#') ? t : '#' + t);
+  const formattedClanTags = clans.length > 0
+    ? clans.map(c => c.clanTag)
+    : safeClanTags.map(t => t.startsWith('#') ? t : '#' + t);
   const now = db.serverDate();
 
   // 查找已有的 monthly_cwl open 事件

@@ -344,6 +344,19 @@
 
 /* ===== 联赛部落选择 ===== */
 
+.empty-clan-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32rpx 0;
+  gap: 16rpx;
+}
+
+.empty-clan-text {
+  font-size: 26rpx;
+  color: #94A3B8;
+}
+
 .clan-select-list {
   margin-top: 22rpx;
   display: flex;

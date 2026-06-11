@@ -1,3 +1,4 @@
+<wxs src="./clans.wxs" module="fmt" />
 <view style="{{themeStyle}}" class="page">
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
@@ -21,7 +22,7 @@
             <text class="clan-meta" wx:if="{{item.clanLevel || item.warLeagueName}}" user-select="true">
               <text wx:if="{{item.clanLevel}}">Lv{{item.clanLevel}}</text>
               <text wx:if="{{item.clanLevel && item.warLeagueName}}"> · </text>
-              <text wx:if="{{item.warLeagueName}}">{{item.warLeagueName}}</text>
+              <text wx:if="{{item.warLeagueName}}">{{fmt.formatWarLeagueName(item.warLeagueName)}}</text>
             </text>
           </view>
         </view>
@@ -47,38 +48,53 @@
     <view class="modal-body" catchtap="noop">
       <text class="modal-title">添加部落</text>
 
-      <view class="input-group">
-        <text class="label">部落标签</text>
-        <input class="form-input" placeholder="如 #ABC123" placeholder-style="color: #B0B7C8;"
-          value="{{addClanTag}}" bindinput="onAddClanTagInput" />
-      </view>
-
-      <!-- 快捷选择我的部落 -->
-      <view class="quick-select-wrap" wx:if="{{myClans.length > 0}}">
-        <text class="quick-label">快捷选择：</text>
-        <scroll-view scroll-x class="quick-list">
-          <view class="quick-item {{addClanTag === item.clanTag ? 'active' : ''}}" 
+      <!-- 多选绑定部落 -->
+      <view class="bind-clans-section" wx:if="{{myClans.length > 0}}">
+        <text class="bind-clans-label">从已绑定部落中选择（可多选）</text>
+        <scroll-view scroll-y class="bind-clans-list">
+          <view
+            class="bind-clan-item {{selectedClanTags.indexOf(item.clanTag) !== -1 ? 'selected' : ''}}"
             wx:for="{{myClans}}" wx:key="clanTag"
-            bindtap="selectMyClan" data-tag="{{item.clanTag}}">
-            <image class="quick-badge" src="{{item.badgeUrl}}" mode="aspectFit" />
-            <text class="quick-name">{{item.clanName}}</text>
+            bindtap="toggleSelectClan" data-tag="{{item.clanTag}}"
+          >
+            <image class="bind-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+            <view class="bind-clan-badge-placeholder" wx:else></view>
+            <view class="bind-clan-info">
+              <text class="bind-clan-name">{{item.clanName}}</text>
+              <text class="bind-clan-tag">{{item.clanTag}}</text>
+            </view>
+            <view class="bind-clan-check">
+              <text wx:if="{{selectedClanTags.indexOf(item.clanTag) !== -1}}">✓</text>
+            </view>
           </view>
         </scroll-view>
+        <button class="btn-batch-add" bindtap="doAddSelectedClans"
+          loading="{{adding}}" disabled="{{adding || selectedClanTags.length === 0}}">
+          添加选中的 {{selectedClanTags.length}} 个部落
+        </button>
       </view>
 
-      <view class="input-group">
-        <text class="label">类型</text>
-        <view class="type-options">
-          <view class="type-option {{addClanType === 'main' ? 'active' : ''}}"
-            bindtap="onAddClanTypeChange" data-type="main">总部</view>
-          <view class="type-option {{addClanType === 'branch' ? 'active' : ''}}"
-            bindtap="onAddClanTypeChange" data-type="branch">分部</view>
+      <!-- 手动输入 -->
+      <view class="manual-input-section">
+        <text class="bind-clans-label">或手动输入部落标签</text>
+        <view class="input-group">
+          <input class="form-input" placeholder="如 #ABC123" placeholder-style="color: #B0B7C8;"
+            value="{{addClanTag}}" bindinput="onAddClanTagInput" />
+        </view>
+        <view class="input-group">
+          <text class="label">类型</text>
+          <view class="type-options">
+            <view class="type-option {{addClanType === 'main' ? 'active' : ''}}"
+              bindtap="onAddClanTypeChange" data-type="main">总部</view>
+            <view class="type-option {{addClanType === 'branch' ? 'active' : ''}}"
+              bindtap="onAddClanTypeChange" data-type="branch">分部</view>
+          </view>
         </view>
       </view>
 
       <view class="modal-btns">
         <button class="btn-modal-cancel" bindtap="closeAddPanel" disabled="{{adding}}">取消</button>
-        <button class="btn-modal-confirm" bindtap="doAddClan" loading="{{adding}}" disabled="{{adding}}">添加</button>
+        <button class="btn-modal-confirm" bindtap="doAddClan" loading="{{adding}}" disabled="{{adding || !addClanTag}}">添加</button>
       </view>
     </view>
   </view>

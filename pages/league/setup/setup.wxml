@@ -125,20 +125,18 @@
       />
     </view>
 
-    <!-- 旧逻辑暂时隐藏：首领先选择联赛部落。
-         当前已改为：首领只开启本月报名，成员报名时选择固定联赛意向。
-         如需恢复，删除 wx:if="{{false}}" 并同步恢复 setup.js 中 clansForDisplay / selectedClanTags / addManualClan 逻辑。
-    -->
-    <view wx:if="{{false}}" class="card league-clan-card">
+    <!-- 联赛部落选择 -->
+    <view class="card league-clan-card">
       <view class="section-head">
         <view>
           <text class="card-title">联赛部落</text>
-          <text class="card-subtitle">选择本次参与联赛的部落</text>
+          <text class="card-subtitle">选择本次参与联赛的部落，后续成员会分配到这些部落</text>
         </view>
         <text class="selected-count">已选 {{selectedClanTags.length}}</text>
       </view>
 
-      <view class="clan-select-list">
+      <!-- 部落列表 -->
+      <view class="clan-select-list" wx:if="{{clansForDisplay.length > 0}}">
         <view
           class="clan-select-item {{item.selected ? 'selected' : ''}}"
           wx:for="{{clansForDisplay}}"
@@ -154,7 +152,7 @@
             <view class="clan-meta">
               <text class="clan-level" wx:if="{{item.clanLevel}}" user-select="true">Lv{{item.clanLevel}}</text>
               <text class="clan-league" wx:if="{{item.warLeagueNameText || item.warLeagueName}}">{{item.warLeagueNameText || item.warLeagueName}}</text>
-              <text class="clan-source {{item.source === 'manual' ? 'source-manual' : ''}}">{{item.sourceText}}</text>
+              <text class="clan-source {{item.source === 'manual' ? 'source-manual' : ''}}">{{item.sourceText || item.typeText}}</text>
             </view>
           </view>
           <view class="clan-check">
@@ -163,9 +161,15 @@
         </view>
       </view>
 
+      <!-- 空状态 -->
+      <view class="empty-clan-box" wx:if="{{clansForDisplay.length === 0}}">
+        <text class="empty-clan-text">部落组中暂无部落，请先添加</text>
+        <button class="btn-sm-primary" bindtap="goToClanBinding">去添加部落</button>
+      </view>
+
       <!-- 手动添加部落 -->
       <view class="manual-clan-box">
-        <text class="manual-clan-title">添加其他部落</text>
+        <text class="manual-clan-title">没有找到？手动输入标签</text>
         <view class="manual-clan-row">
           <input class="form-input manual-clan-input" placeholder="输入部落标签"
             placeholder-style="color: #B0B7C8;" value="{{manualClanTag}}"

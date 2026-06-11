@@ -242,3 +242,62 @@
 .quick-badge { width: 60rpx; height: 60rpx; margin-bottom: 8rpx; }
 .quick-name { font-size: 20rpx; color: var(--text-main); font-weight: 800; max-width: 120rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* 多选绑定部落 */
+.bind-clans-section { margin-bottom: 24rpx; }
+.bind-clans-label { display: block; font-size: 24rpx; color: var(--text-sub); margin-bottom: 12rpx; font-weight: 700; }
+.bind-clans-list { max-height: 400rpx; margin-bottom: 16rpx; }
+.bind-clan-item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 20rpx;
+  margin-bottom: 12rpx;
+  background: #F8FAFC;
+  border-radius: 18rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.2s;
+}
+.bind-clan-item.selected {
+  border-color: #6366F1;
+  background: rgba(99, 102, 241, 0.06);
+}
+.bind-clan-badge { width: 56rpx; height: 56rpx; flex-shrink: 0; }
+.bind-clan-badge-placeholder { width: 56rpx; height: 56rpx; border-radius: 14rpx; background: var(--border-color); flex-shrink: 0; }
+.bind-clan-info { flex: 1; min-width: 0; margin-left: 16rpx; }
+.bind-clan-name { display: block; font-size: 28rpx; font-weight: 800; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bind-clan-tag { display: block; margin-top: 4rpx; font-size: 22rpx; color: var(--text-muted); }
+.bind-clan-check {
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 50%;
+  border: 2rpx solid #D1D5DB;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 24rpx;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.bind-clan-item.selected .bind-clan-check {
+  background: #6366F1;
+  border-color: #6366F1;
+  color: #FFFFFF;
+}
+.btn-batch-add {
+  width: 100%;
+  height: 76rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
+  color: var(--surface);
+  font-size: 26rpx;
+  font-weight: 800;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-batch-add::after { border: none; }
+.btn-batch-add[disabled] { opacity: 0.5; }
+.manual-input-section { border-top: 1rpx solid var(--border-color); padding-top: 20rpx; }
+
