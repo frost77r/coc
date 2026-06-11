@@ -1,9 +1,17 @@
 <view style="{{themeStyle}}" class="page">
-  <view class="search-card" bindtap="goSearchGroup">
-    <view class="search-icon">
-      <text class="search-icon-text">⌕</text>
+  <view class="top-actions" wx:if="{{!loading}}">
+    <view class="action-btn" bindtap="goSearchGroup">
+      <text class="action-btn-icon">⌕</text>
+      <text class="action-btn-text">搜索</text>
     </view>
-    <text class="search-placeholder">搜索部落组标签或名称</text>
+    <view class="action-btn" wx:if="{{currentGroup && groups.length > 1}}" bindtap="onSwitchGroup">
+      <text class="action-btn-icon">⇄</text>
+      <text class="action-btn-text">切换</text>
+    </view>
+    <view class="action-btn primary" bindtap="onCreateGroup">
+      <text class="action-btn-icon">+</text>
+      <text class="action-btn-text">新增</text>
+    </view>
   </view>
 
   <view class="loading-wrap" wx:if="{{loading}}">
@@ -22,20 +30,20 @@
   </block>
 
   <block wx:else>
-    <!-- 部落组列表（放在操作按钮上方） -->
-    <view class="group-list">
-      <view class="group-card" wx:for="{{groups}}" wx:key="groupId" bindtap="goToDetail" data-id="{{item.groupId}}">
+    <!-- 当前部落组 -->
+    <view class="group-list" wx:if="{{currentGroup}}">
+      <view class="group-card selected" bindtap="goToDetail" data-id="{{currentGroup.groupId}}">
         <view class="group-card-top">
           <view class="group-title-block">
             <view class="group-name-row">
-              <text class="group-name">{{item.name}}</text>
-              <view class="group-role-tag {{item.myRole}}">
+              <text class="group-name">{{currentGroup.name}}</text>
+              <view class="group-role-tag {{currentGroup.myRole}}">
                 <text class="group-role-text">
-                  {{item.myRole === 'leader' ? '首领' : item.myRole === 'deputy' ? '副手' : '成员'}}
+                  {{currentGroup.myRole === 'leader' ? '首领' : currentGroup.myRole === 'deputy' ? '副手' : '成员'}}
                 </text>
               </view>
             </view>
-            <text class="group-desc" wx:if="{{item.description}}">{{item.description}}</text>
+            <text class="group-desc" wx:if="{{currentGroup.description}}">{{currentGroup.description}}</text>
             <text class="group-desc muted" wx:else>暂无简介</text>
           </view>
           <text class="group-card-arrow">›</text>
@@ -43,18 +51,18 @@
 
         <view class="group-card-bottom">
           <view class="group-stat">
-            <text class="group-stat-value">{{item.memberCount}}</text>
+            <text class="group-stat-value">{{currentGroup.memberCount}}</text>
             <text class="group-stat-label">成员</text>
           </view>
           <view class="group-stat">
-            <text class="group-stat-value">{{item.clanCount}}</text>
+            <text class="group-stat-value">{{currentGroup.clanCount}}</text>
             <text class="group-stat-label">部落</text>
           </view>
-          <view class="group-main-clan" wx:if="{{item.mainClan}}">
-            <image class="group-clan-badge" wx:if="{{item.mainClan.badgeUrl}}" src="{{item.mainClan.badgeUrl}}" mode="aspectFit" />
+          <view class="group-main-clan" wx:if="{{currentGroup.mainClan}}">
+            <image class="group-clan-badge" wx:if="{{currentGroup.mainClan.badgeUrl}}" src="{{currentGroup.mainClan.badgeUrl}}" mode="aspectFit" />
             <view class="group-main-info">
               <text class="group-main-label">总部</text>
-              <text class="group-clan-name">{{item.mainClan.clanName}}</text>
+              <text class="group-clan-name">{{currentGroup.mainClan.clanName}}</text>
             </view>
           </view>
           <view class="group-main-clan empty" wx:else>
@@ -95,8 +103,4 @@
     </view>
   </block>
 
-  <!-- 悬浮创建按钮 -->
-  <view class="floating-fab" bindtap="goToCreate">
-    <text class="fab-icon">＋</text>
-  </view>
 </view>

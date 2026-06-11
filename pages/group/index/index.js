@@ -1,6 +1,7 @@
 Page({
   data: {
     currentGroupId: '',
+    currentGroup: null,
     primaryLeagueActions: [
       { title: '开启联赛', iconText: '开', desc: '首领/副首领设置本月联赛', url: '/pages/league/setup/setup' },
       { title: '我要报名', iconText: '报', desc: '填写本期联赛报名信息', url: '/pages/league/signup/signup' }
@@ -19,6 +20,27 @@ Page({
     }
     this.setData({ currentGroupId: wx.getStorageSync('currentGroupId') || '' });
     this.loadGroups();
+  },
+
+  getRoleText(role) {
+    return role === 'leader' ? '首领' : role === 'deputy' ? '副首领' : '成员';
+  },
+
+  syncCurrentGroup(groups = []) {
+    if (!groups.length) {
+      this.setData({ currentGroup: null, currentGroupId: '' });
+      return;
+    }
+
+    let currentGroupId = this.data.currentGroupId || wx.getStorageSync('currentGroupId') || '';
+    let currentGroup = groups.find(item => item.groupId === currentGroupId) || groups[0];
+
+    currentGroupId = currentGroup.groupId;
+    wx.setStorageSync('currentGroupId', currentGroupId);
+    this.setData({
+      currentGroupId,
+      currentGroup
+    });
   },
 
   onLeagueActionTap(e) {
@@ -42,7 +64,9 @@ Page({
       data: { action: 'listMyGroups' },
       success: (res) => {
         if (res.result && res.result.ok) {
-          this.setData({ groups: res.result.groups || [], loading: false });
+          const groups = res.result.groups || [];
+          this.setData({ groups, loading: false });
+          this.syncCurrentGroup(groups);
         } else {
           this.setData({ loading: false });
         }
@@ -54,9 +78,36 @@ Page({
     });
   },
 
+  onSwitchGroup() {
+    const { groups, currentGroupId } = this.data;
+    if (!groups || groups.length <= 1) return;
+
+    const itemList = groups.map(item => `${item.name} · ${this.getRoleText(item.myRole)}`);
+
+    wx.showActionSheet({
+      itemList,
+      alertText: '切换当前部落组',
+      success: (res) => {
+        const selectedGroup = groups[res.tapIndex];
+        if (!selectedGroup || selectedGroup.groupId === currentGroupId) return;
+
+        wx.setStorageSync('currentGroupId', selectedGroup.groupId);
+        this.setData({
+          currentGroupId: selectedGroup.groupId,
+          currentGroup: selectedGroup
+        });
+        wx.showToast({ title: '已切换', icon: 'success' });
+      }
+    });
+  },
+
   goToDetail(e) {
     const groupId = e.currentTarget.dataset.id;
-    if (groupId) wx.setStorageSync('currentGroupId', groupId);
+    if (groupId) {
+      wx.setStorageSync('currentGroupId', groupId);
+      const currentGroup = (this.data.groups || []).find(item => item.groupId === groupId) || null;
+      this.setData({ currentGroupId: groupId, currentGroup });
+    }
     wx.navigateTo({ url: '/pages/group/detail/detail?groupId=' + groupId });
   },
 
