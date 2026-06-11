@@ -1,3 +1,7 @@
+var groupCache = require('../../../utils/groupCache');
+
+var ROLE_TEXT_MAP = { leader: '首领', deputy: '副手', member: '成员' };
+
 Page({
   data: {
     groupId: '',
@@ -6,57 +10,31 @@ Page({
     myRole: '',
     members: [],
     isAdmin: false,
-    // 邀请
     showInvitePanel: false,
     inviteRole: 'member',
     inviteLoading: false,
-    // 旧方式添加
     showAddPanel: false,
     addPlayerTag: '',
     addRole: 'member',
     adding: false
   },
 
+  _loadingMembers: false,
+  _loadedOnce: false,
+
   onLoad(options) {
     if (options.groupId) this.setData({ groupId: options.groupId });
   },
 
   onShow() {
-    if (this.data.groupId) this.loadMembers();
-  },
+    if (!this.data.groupId) return;
 
-  loadMembers() {
-    this.setData({ loading: true });
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'getGroupDetail', groupId: this.data.groupId },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const { group, myRole, members } = res.result;
-          const roleTextMap = { leader: '首领', deputy: '副手', member: '成员' };
-          const isAdmin = myRole === 'leader' || myRole === 'deputy';
-
-          this.setData({
-            groupName: group ? group.name : '',
-            myRole,
-            isAdmin,
-            members: (members || []).map(m => ({
-              ...m,
-              roleText: roleTextMap[m.role] || m.role,
-              displayName: m.displayName || m.nickName || m.playerName || '',
-              canEdit: this.canEditRole(myRole, m.role),
-              canRemove: this.canRemove(myRole, m.role)
-            })),
-            loading: false
-          });
-        } else {
-          this.setData({ loading: false });
-        }
-      },
-      fail: () => {
-        this.setData({ loading: false });
-        wx.showToast({ title: '加载失败', icon: 'none' });
-      }
+    var dirty = groupCache.consumeGroupMembersDirty(this.data.groupId);
+    this.loadMembers({
+      preferCache: true,
+      forceRefresh: dirty,
+      backgroundRefresh: true,
+      showLoading: !(this.data.members && this.data.members.length)
     });
   },
 
@@ -72,26 +50,146 @@ Page({
     return false;
   },
 
+  normalizeMembers(members, myRole) {
+    var self = this;
+    return (members || []).map(function(m) {
+      return Object.assign({}, m, {
+        roleText: ROLE_TEXT_MAP[m.role] || m.role,
+        displayName: m.displayName || m.nickName || m.playerName || '',
+        canEdit: self.canEditRole(myRole, m.role),
+        canRemove: self.canRemove(myRole, m.role)
+      });
+    });
+  },
+
+  loadMembers(options) {
+    if (this._loadingMembers) return;
+    this._loadingMembers = true;
+
+    var opts = options || {};
+    var forceRefresh = !!opts.forceRefresh;
+    var preferCache = opts.preferCache !== false;
+    var showLoading = !!opts.showLoading;
+
+    var self = this;
+    var groupId = this.data.groupId;
+
+    // 1. 缓存优先：先读 members cache，再尝试从 detail cache 提取
+    if (preferCache) {
+      var cacheResult = groupCache.getGroupMembersCache(groupId);
+      if (!cacheResult.hit || !cacheResult.data) {
+        // 尝试从 detail cache 提取
+        var detailCache = groupCache.getGroupDetailCache(groupId);
+        if (detailCache.hit && detailCache.data) {
+          cacheResult = { hit: true, expired: false, data: {
+            groupName: detailCache.data.group ? detailCache.data.group.name : '',
+            myRole: detailCache.data.myRole,
+            isAdmin: detailCache.data.isAdmin,
+            members: detailCache.data.members
+          }};
+        }
+      }
+
+      if (cacheResult.hit && cacheResult.data) {
+        if (!this._loadedOnce) {
+          var d = cacheResult.data;
+          this.setData({
+            groupName: d.groupName || '',
+            myRole: d.myRole || '',
+            isAdmin: d.isAdmin || false,
+            members: this.normalizeMembers(d.members, d.myRole),
+            loading: false
+          });
+          this._loadedOnce = true;
+        }
+        if (!cacheResult.expired && !forceRefresh) {
+          this._loadingMembers = false;
+          return;
+        }
+      } else if (!cacheResult.hit && showLoading) {
+        this.setData({ loading: true });
+      }
+    }
+
+    if (!preferCache && showLoading) {
+      this.setData({ loading: true });
+    }
+
+    wx.cloud.callFunction({
+      name: 'groupService',
+      data: { action: 'getGroupDetail', groupId: groupId },
+      success: function(res) {
+        if (res.result && res.result.ok) {
+          var group = res.result.group;
+          var myRole = res.result.myRole;
+          var members = res.result.members || [];
+          var isAdmin = myRole === 'leader' || myRole === 'deputy';
+          var normalizedMembers = self.normalizeMembers(members, myRole);
+
+          var cacheData = {
+            groupName: group ? group.name : '',
+            myRole: myRole,
+            isAdmin: isAdmin,
+            members: normalizedMembers
+          };
+          groupCache.setGroupMembersCache(groupId, cacheData);
+          self.setData({
+            groupName: cacheData.groupName,
+            myRole: myRole,
+            isAdmin: isAdmin,
+            members: normalizedMembers,
+            loading: false
+          });
+          self._loadedOnce = true;
+        } else {
+          if (!self._loadedOnce) {
+            self.setData({ loading: false });
+          }
+        }
+      },
+      fail: function() {
+        if (!self._loadedOnce) {
+          self.setData({ loading: false });
+          wx.showToast({ title: '加载失败', icon: 'none' });
+        }
+      },
+      complete: function() {
+        self._loadingMembers = false;
+      }
+    });
+  },
+
+  _invalidateGroupCaches() {
+    var groupId = this.data.groupId;
+    groupCache.removeGroupMembersCache(groupId);
+    groupCache.removeGroupDetailCache(groupId);
+    groupCache.removeGroupListCache();
+    groupCache.markGroupMembersDirty(groupId);
+    groupCache.markGroupDetailDirty(groupId);
+    groupCache.markGroupListDirty();
+  },
+
   // ========== 邀请成员 ==========
 
   openMemberActionSheet() {
-    const items = this.data.myRole === 'leader'
+    var items = this.data.myRole === 'leader'
       ? ['邀请成员', '邀请副手', '通过标签添加']
       : ['邀请成员', '通过标签添加'];
 
+    var self = this;
     wx.showActionSheet({
       itemList: items,
-      success: (res) => {
-        const text = items[res.tapIndex];
+      success: function(res) {
+        var text = items[res.tapIndex];
         if (text === '邀请成员') {
-          this.setData({ inviteRole: 'member' });
-          this.openInvitePanel();
+          self.setData({ inviteRole: 'member' });
+          self.openInvitePanel();
         }
         if (text === '邀请副手') {
-          this.setData({ inviteRole: 'deputy' });
-          this.openInvitePanel();
+          self.setData({ inviteRole: 'deputy' });
+          self.openInvitePanel();
         }
-        if (text === '通过标签添加') this.openAddPanel();
+        if (text === '通过标签添加') self.openAddPanel();
       }
     });
   },
@@ -110,26 +208,27 @@ Page({
   },
 
   doInvite() {
-    const { inviteRole, groupId } = this.data;
+    var self = this;
+    var inviteRole = this.data.inviteRole;
+    var groupId = this.data.groupId;
     this.setData({ inviteLoading: true });
 
     wx.cloud.callFunction({
       name: 'groupService',
-      data: { action: 'createGroupInvite', groupId, role: inviteRole },
-      success: (res) => {
+      data: { action: 'createGroupInvite', groupId: groupId, role: inviteRole },
+      success: function(res) {
         if (res.result && res.result.ok) {
-          const { path, groupName } = res.result;
-          this.setData({ showInvitePanel: false });
-          // 触发分享
-          this._invitePath = path;
-          this._inviteGroupName = groupName;
+          var path = res.result.path;
+          var groupName = res.result.groupName;
+          self.setData({ showInvitePanel: false });
+          self._invitePath = path;
+          self._inviteGroupName = groupName;
           wx.showModal({
             title: '邀请已生成',
             content: '点击确定后将通过小程序分享发送邀请。对方打开分享链接即可加入部落组。',
             confirmText: '分享',
-            success: (modalRes) => {
+            success: function(modalRes) {
               if (modalRes.confirm) {
-                // 使用转发分享
                 wx.showShareMenu({ withShareTicket: true, menus: ['shareAppMessage'] });
               }
             }
@@ -138,11 +237,11 @@ Page({
           wx.showToast({ title: (res.result && res.result.message) || '生成邀请失败', icon: 'none' });
         }
       },
-      fail: () => {
+      fail: function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
       },
-      complete: () => {
-        this.setData({ inviteLoading: false });
+      complete: function() {
+        self.setData({ inviteLoading: false });
       }
     });
   },
@@ -151,16 +250,16 @@ Page({
     if (!this._invitePath) return;
     wx.setClipboardData({
       data: this._invitePath,
-      success: () => wx.showToast({ title: '链接已复制', icon: 'success' })
+      success: function() { wx.showToast({ title: '链接已复制', icon: 'success' }); }
     });
   },
 
   onShareAppMessage() {
-    const path = this._invitePath || `/pages/group/join/join?groupId=${this.data.groupId}`;
-    const title = this._inviteGroupName
-      ? `邀请你加入「${this._inviteGroupName}」`
+    var path = this._invitePath || '/pages/group/join/join?groupId=' + this.data.groupId;
+    var title = this._inviteGroupName
+      ? '邀请你加入「' + this._inviteGroupName + '」'
       : '邀请你加入部落组';
-    return { title, path };
+    return { title: title, path: path };
   },
 
   // ========== 旧方式添加 ==========
@@ -180,7 +279,10 @@ Page({
   onAddRoleChange(e) { this.setData({ addRole: e.currentTarget.dataset.role }); },
 
   doAddMember() {
-    const { addPlayerTag, addRole, groupId } = this.data;
+    var self = this;
+    var addPlayerTag = this.data.addPlayerTag;
+    var addRole = this.data.addRole;
+    var groupId = this.data.groupId;
     if (!addPlayerTag.trim()) {
       wx.showToast({ title: '请输入玩家标签', icon: 'none' });
       return;
@@ -189,22 +291,24 @@ Page({
     this.setData({ adding: true });
     wx.cloud.callFunction({
       name: 'groupService',
-      data: { action: 'addGroupMember', groupId, playerTag: addPlayerTag.trim(), role: addRole },
-      success: (res) => {
+      data: { action: 'addGroupMember', groupId: groupId, playerTag: addPlayerTag.trim(), role: addRole },
+      success: function(res) {
         if (res.result && res.result.ok) {
           wx.showToast({ title: '添加成功', icon: 'success' });
-          this.setData({ showAddPanel: false, addPlayerTag: '' });
-          setTimeout(() => this.loadMembers(), 300);
+          self.setData({ showAddPanel: false, addPlayerTag: '' });
+          self._invalidateGroupCaches();
+          self._loadedOnce = false;
+          self.loadMembers({ forceRefresh: true, preferCache: false, showLoading: false });
         } else {
-          const msg = (res.result && res.result.message) || '添加失败';
+          var msg = (res.result && res.result.message) || '添加失败';
           wx.showModal({ title: '添加失败', content: msg, showCancel: false });
         }
       },
-      fail: () => {
+      fail: function() {
         wx.showModal({ title: '添加失败', content: '网络请求失败', showCancel: false });
       },
-      complete: () => {
-        this.setData({ adding: false });
+      complete: function() {
+        self.setData({ adding: false });
       }
     });
   },
@@ -212,9 +316,12 @@ Page({
   // ========== 修改角色 / 转让 / 移除 ==========
 
   changeRole(e) {
-    const { id, role } = e.currentTarget.dataset;
-    const { myRole, groupId } = this.data;
-    const options = [];
+    var self = this;
+    var id = e.currentTarget.dataset.id;
+    var role = e.currentTarget.dataset.role;
+    var myRole = this.data.myRole;
+    var groupId = this.data.groupId;
+    var options = [];
     if (myRole === 'leader') {
       if (role !== 'deputy') options.push({ value: 'deputy', label: '设为副手' });
       if (role !== 'member') options.push({ value: 'member', label: '设为成员' });
@@ -222,16 +329,18 @@ Page({
     if (options.length === 0) return;
 
     wx.showActionSheet({
-      itemList: options.map(o => o.label),
-      success: (res) => {
-        const selected = options[res.tapIndex];
+      itemList: options.map(function(o) { return o.label; }),
+      success: function(res) {
+        var selected = options[res.tapIndex];
         wx.cloud.callFunction({
           name: 'groupService',
-          data: { action: 'updateMemberRole', groupId, memberId: id, role: selected.value },
-          success: (r) => {
+          data: { action: 'updateMemberRole', groupId: groupId, memberId: id, role: selected.value },
+          success: function(r) {
             if (r.result && r.result.ok) {
               wx.showToast({ title: '已更新', icon: 'success' });
-              this.loadMembers();
+              self._invalidateGroupCaches();
+              self._loadedOnce = false;
+              self.loadMembers({ forceRefresh: true, preferCache: false, showLoading: false });
             } else {
               wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
             }
@@ -242,20 +351,23 @@ Page({
   },
 
   transferLeader(e) {
-    const memberId = e.currentTarget.dataset.id;
-    const { groupId } = this.data;
+    var self = this;
+    var memberId = e.currentTarget.dataset.id;
+    var groupId = this.data.groupId;
     wx.showModal({
       title: '转让首领', content: '转让后你将变为副手，对方变为首领。确定转让？',
       confirmText: '转让', confirmColor: '#EF4444',
-      success: (res) => {
+      success: function(res) {
         if (res.confirm) {
           wx.cloud.callFunction({
             name: 'groupService',
-            data: { action: 'transferLeader', groupId, targetMemberId: memberId },
-            success: (r) => {
+            data: { action: 'transferLeader', groupId: groupId, targetMemberId: memberId },
+            success: function(r) {
               if (r.result && r.result.ok) {
                 wx.showToast({ title: '转让成功', icon: 'success' });
-                this.loadMembers();
+                self._invalidateGroupCaches();
+                self._loadedOnce = false;
+                self.loadMembers({ forceRefresh: true, preferCache: false, showLoading: false });
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }
@@ -267,20 +379,23 @@ Page({
   },
 
   removeMember(e) {
-    const memberId = e.currentTarget.dataset.id;
-    const { groupId } = this.data;
+    var self = this;
+    var memberId = e.currentTarget.dataset.id;
+    var groupId = this.data.groupId;
     wx.showModal({
       title: '移除成员', content: '确定移除该成员？',
       confirmText: '移除', confirmColor: '#EF4444',
-      success: (res) => {
+      success: function(res) {
         if (res.confirm) {
           wx.cloud.callFunction({
             name: 'groupService',
-            data: { action: 'removeGroupMember', groupId, memberId },
-            success: (r) => {
+            data: { action: 'removeGroupMember', groupId: groupId, memberId: memberId },
+            success: function(r) {
               if (r.result && r.result.ok) {
                 wx.showToast({ title: '已移除', icon: 'success' });
-                this.loadMembers();
+                self._invalidateGroupCaches();
+                self._loadedOnce = false;
+                self.loadMembers({ forceRefresh: true, preferCache: false, showLoading: false });
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }

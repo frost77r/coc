@@ -1,3 +1,8 @@
+var groupCache = require('../../../utils/groupCache');
+
+var ROLE_TEXT_MAP = { leader: '首领', deputy: '副手', member: '成员' };
+var TYPE_TEXT_MAP = { main: '总部', branch: '分部' };
+
 Page({
   data: {
     groupId: '',
@@ -11,53 +16,160 @@ Page({
     leavingGroup: false
   },
 
+  _loadingDetail: false,
+  _loadedOnce: false,
+
   onLoad(options) {
     if (options.groupId) {
       this.setData({ groupId: options.groupId });
-      // 进入部落组详情时设为当前部落组
       wx.setStorageSync('currentGroupId', options.groupId);
+      this._showCachedDetail(options.groupId);
     }
   },
 
   onShow() {
-    if (this.data.groupId) {
-      this.loadDetail();
-    }
+    if (!this.data.groupId) return;
+
+    var dirty = groupCache.consumeGroupDetailDirty(this.data.groupId);
+    this.loadDetail({
+      preferCache: true,
+      forceRefresh: dirty,
+      backgroundRefresh: true,
+      showLoading: !this.data.group
+    });
   },
 
-  loadDetail() {
-    this.setData({ loading: true });
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'getGroupDetail', groupId: this.data.groupId },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const { group, myRole, members, clans } = res.result;
-          const isAdmin = myRole === 'leader' || myRole === 'deputy';
-          const roleTextMap = { leader: '首领', deputy: '副手', member: '成员' };
-          const typeTextMap = { main: '总部', branch: '分部' };
+  normalizeDetailResult(result) {
+    var group = result.group;
+    var myRole = result.myRole;
+    var members = result.members || [];
+    var clans = result.clans || [];
+    var isAdmin = myRole === 'leader' || myRole === 'deputy';
 
+    var normalizedMembers = members.map(function(m) {
+      return Object.assign({}, m, {
+        roleText: ROLE_TEXT_MAP[m.role] || m.role,
+        displayName: m.displayName || m.nickName || m.playerName || ''
+      });
+    });
+
+    var normalizedClans = clans.map(function(c) {
+      return Object.assign({}, c, { typeText: TYPE_TEXT_MAP[c.type] || c.type });
+    });
+
+    return {
+      group: group,
+      myRole: myRole,
+      members: normalizedMembers,
+      clans: normalizedClans,
+      isAdmin: isAdmin,
+      pendingRequestCount: result.pendingRequestCount || 0
+    };
+  },
+
+  _showCachedDetail(groupId) {
+    var cacheResult = groupCache.getGroupDetailCache(groupId);
+    if (cacheResult.hit && cacheResult.data) {
+      this.setData({
+        group: cacheResult.data.group,
+        myRole: cacheResult.data.myRole,
+        members: cacheResult.data.members,
+        clans: cacheResult.data.clans,
+        isAdmin: cacheResult.data.isAdmin,
+        pendingRequestCount: cacheResult.data.pendingRequestCount,
+        loading: false
+      });
+      return true;
+    }
+    return false;
+  },
+
+  loadDetail(options) {
+    if (this._loadingDetail) return;
+    this._loadingDetail = true;
+
+    var opts = options || {};
+    var forceRefresh = !!opts.forceRefresh;
+    var preferCache = opts.preferCache !== false;
+    var backgroundRefresh = !!opts.backgroundRefresh;
+    var showLoading = !!opts.showLoading;
+
+    var self = this;
+    var groupId = this.data.groupId;
+
+    // 1. 缓存优先
+    if (preferCache) {
+      var cacheResult = groupCache.getGroupDetailCache(groupId);
+      if (cacheResult.hit && cacheResult.data) {
+        if (!this._loadedOnce) {
           this.setData({
-            group,
-            myRole,
-            members: (members || []).map(m => ({
-              ...m,
-              roleText: roleTextMap[m.role] || m.role,
-              displayName: m.displayName || m.nickName || m.playerName || ''
-            })),
-            clans: (clans || []).map(c => ({ ...c, typeText: typeTextMap[c.type] || c.type })),
-            isAdmin,
-            pendingRequestCount: res.result.pendingRequestCount || 0,
+            group: cacheResult.data.group,
+            myRole: cacheResult.data.myRole,
+            members: cacheResult.data.members,
+            clans: cacheResult.data.clans,
+            isAdmin: cacheResult.data.isAdmin,
+            pendingRequestCount: cacheResult.data.pendingRequestCount,
             loading: false
           });
+          this._loadedOnce = true;
+        }
+        if (!cacheResult.expired && !forceRefresh) {
+          this._loadingDetail = false;
+          return;
+        }
+      } else if (!cacheResult.hit && showLoading) {
+        this.setData({ loading: true });
+      }
+    }
+
+    if (!preferCache && showLoading) {
+      this.setData({ loading: true });
+    }
+
+    wx.cloud.callFunction({
+      name: 'groupService',
+      data: { action: 'getGroupDetail', groupId: groupId },
+      success: function(res) {
+        if (res.result && res.result.ok) {
+          var normalized = self.normalizeDetailResult(res.result);
+          groupCache.setGroupDetailCache(groupId, normalized);
+          // 同步写入 members 和 clans 缓存，供子页面秒开
+          groupCache.setGroupMembersCache(groupId, {
+            groupName: normalized.group ? normalized.group.name : '',
+            myRole: normalized.myRole,
+            isAdmin: normalized.isAdmin,
+            members: normalized.members
+          });
+          groupCache.setGroupClansCache(groupId, {
+            myRole: normalized.myRole,
+            isAdmin: normalized.isAdmin,
+            clans: normalized.clans
+          });
+          self.setData({
+            group: normalized.group,
+            myRole: normalized.myRole,
+            members: normalized.members,
+            clans: normalized.clans,
+            isAdmin: normalized.isAdmin,
+            pendingRequestCount: normalized.pendingRequestCount,
+            loading: false
+          });
+          self._loadedOnce = true;
         } else {
-          this.setData({ loading: false });
-          wx.showToast({ title: (res.result && res.result.message) || '加载失败', icon: 'none' });
+          if (!self._loadedOnce) {
+            self.setData({ loading: false });
+            wx.showToast({ title: (res.result && res.result.message) || '加载失败', icon: 'none' });
+          }
         }
       },
-      fail: () => {
-        this.setData({ loading: false });
-        wx.showToast({ title: '网络请求失败', icon: 'none' });
+      fail: function() {
+        if (!self._loadedOnce) {
+          self.setData({ loading: false });
+          wx.showToast({ title: '网络请求失败', icon: 'none' });
+        }
+      },
+      complete: function() {
+        self._loadingDetail = false;
       }
     });
   },
@@ -87,7 +199,8 @@ Page({
   },
 
   onJoinApprovalChange(e) {
-    const required = e.detail.value;
+    var self = this;
+    var required = e.detail.value;
     wx.cloud.callFunction({
       name: 'groupService',
       data: {
@@ -95,25 +208,28 @@ Page({
         groupId: this.data.groupId,
         joinApprovalRequired: required
       },
-      success: (res) => {
+      success: function(res) {
         if (res.result && res.result.ok) {
-          this.setData({ 'group.joinApprovalRequired': required });
+          self.setData({ 'group.joinApprovalRequired': required });
+          groupCache.removeGroupDetailCache(self.data.groupId);
+          groupCache.markGroupDetailDirty(self.data.groupId);
+          groupCache.markGroupListDirty();
           wx.showToast({ title: required ? '已开启审核' : '已关闭审核', icon: 'success' });
         } else {
           wx.showToast({ title: '设置失败', icon: 'none' });
-          this.setData({ 'group.joinApprovalRequired': !required });
+          self.setData({ 'group.joinApprovalRequired': !required });
         }
       },
-      fail: () => {
+      fail: function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-        this.setData({ 'group.joinApprovalRequired': !required });
+        self.setData({ 'group.joinApprovalRequired': !required });
       }
     });
   },
 
   onLeaveGroup() {
-    const isLeader = this.data.myRole === 'leader';
-    const memberCount = (this.data.members || []).length;
+    var isLeader = this.data.myRole === 'leader';
+    var memberCount = (this.data.members || []).length;
 
     if (isLeader && memberCount > 1) {
       wx.showModal({
@@ -124,18 +240,19 @@ Page({
       return;
     }
 
-    let content = '退出后将无法查看该部落组数据和报名入口，确定退出吗？';
+    var content = '退出后将无法查看该部落组数据和报名入口，确定退出吗？';
     if (isLeader && memberCount <= 1) {
       content = '你是该部落组唯一成员，退出后该部落组将被停用，确定退出吗？';
     }
 
+    var self = this;
     wx.showModal({
       title: '确认退出部落组',
-      content,
+      content: content,
       confirmText: '退出',
       confirmColor: '#EF4444',
-      success: (res) => {
-        if (res.confirm) this.doLeaveGroup();
+      success: function(res) {
+        if (res.confirm) self.doLeaveGroup();
       }
     });
   },
@@ -144,30 +261,34 @@ Page({
     if (this.data.leavingGroup) return;
     this.setData({ leavingGroup: true });
 
+    var self = this;
     wx.cloud.callFunction({
       name: 'groupService',
       data: { action: 'leaveGroup', groupId: this.data.groupId },
-      success: (res) => {
-        const result = res.result || {};
+      success: function(res) {
+        var result = res.result || {};
         if (!result.ok) {
           wx.showModal({ title: '退出失败', content: result.message || '请稍后重试', showCancel: false });
           return;
         }
         wx.showToast({ title: result.groupDisabled ? '已退出并停用' : '已退出', icon: 'success' });
-        // 清除当前部落组缓存
-        const cachedGroupId = wx.getStorageSync('currentGroupId');
-        if (cachedGroupId === this.data.groupId) {
+        // 清除所有相关缓存
+        groupCache.removeGroupAllCache(self.data.groupId);
+        groupCache.removeGroupListCache();
+        groupCache.markGroupListDirty();
+        var cachedGroupId = wx.getStorageSync('currentGroupId');
+        if (cachedGroupId === self.data.groupId) {
           wx.removeStorageSync('currentGroupId');
         }
-        setTimeout(() => {
+        setTimeout(function() {
           wx.switchTab({ url: '/pages/group/index/index' });
         }, 500);
       },
-      fail: () => {
+      fail: function() {
         wx.showModal({ title: '退出失败', content: '网络异常，请稍后重试', showCancel: false });
       },
-      complete: () => {
-        this.setData({ leavingGroup: false });
+      complete: function() {
+        self.setData({ leavingGroup: false });
       }
     });
   }

@@ -1,3 +1,5 @@
+var groupCache = require('../../../utils/groupCache');
+
 Page({
   data: {
     currentGroupId: '',
@@ -14,85 +16,132 @@ Page({
     groups: []
   },
 
+  _loadingGroups: false,
+
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 });
     }
     this.setData({ currentGroupId: wx.getStorageSync('currentGroupId') || '' });
-    this.loadGroups();
+
+    var dirty = groupCache.consumeGroupListDirty();
+    this.loadGroups({
+      preferCache: true,
+      forceRefresh: dirty,
+      backgroundRefresh: true,
+      showLoading: !(this.data.groups && this.data.groups.length)
+    });
+  },
+
+  onPullDownRefresh() {
+    this.loadGroups({ forceRefresh: true, preferCache: false, showLoading: false });
   },
 
   getRoleText(role) {
     return role === 'leader' ? '首领' : role === 'deputy' ? '副首领' : '成员';
   },
 
-  syncCurrentGroup(groups = []) {
-    if (!groups.length) {
+  syncCurrentGroup(groups) {
+    if (!groups || !groups.length) {
       this.setData({ currentGroup: null, currentGroupId: '' });
       return;
     }
 
-    let currentGroupId = this.data.currentGroupId || wx.getStorageSync('currentGroupId') || '';
-    let currentGroup = groups.find(item => item.groupId === currentGroupId) || groups[0];
+    var currentGroupId = this.data.currentGroupId || wx.getStorageSync('currentGroupId') || '';
+    var currentGroup = null;
+    for (var i = 0; i < groups.length; i++) {
+      if (groups[i].groupId === currentGroupId) {
+        currentGroup = groups[i];
+        break;
+      }
+    }
+    if (!currentGroup) currentGroup = groups[0];
 
     currentGroupId = currentGroup.groupId;
     wx.setStorageSync('currentGroupId', currentGroupId);
-    this.setData({
-      currentGroupId,
-      currentGroup
-    });
+    this.setData({ currentGroupId: currentGroupId, currentGroup: currentGroup });
   },
 
-  onLeagueActionTap(e) {
-    const { url, disabled } = e.currentTarget.dataset;
-    if (disabled) {
-      wx.showToast({ title: '暂未开放', icon: 'none' });
-      return;
-    }
-    const groupId = this.data.currentGroupId || (this.data.groups && this.data.groups.length > 0 ? this.data.groups[0].groupId : '');
-    if (!groupId) {
-      wx.showToast({ title: '当前未加入任何部落组', icon: 'none' });
-      return;
-    }
-    wx.navigateTo({ url: url + '?groupId=' + groupId });
-  },
+  loadGroups(options) {
+    if (this._loadingGroups) return;
+    this._loadingGroups = true;
 
-  loadGroups() {
-    this.setData({ loading: true });
+    var opts = options || {};
+    var forceRefresh = !!opts.forceRefresh;
+    var preferCache = opts.preferCache !== false;
+    var backgroundRefresh = !!opts.backgroundRefresh;
+    var showLoading = !!opts.showLoading;
+
+    var self = this;
+
+    // 1. 缓存优先
+    if (preferCache) {
+      var cacheResult = groupCache.getGroupListCache();
+      if (cacheResult.hit && cacheResult.data) {
+        if (!this.data.groups || !this.data.groups.length) {
+          this.setData({ groups: cacheResult.data, loading: false });
+          this.syncCurrentGroup(cacheResult.data);
+        }
+        if (!cacheResult.expired && !forceRefresh) {
+          this._loadingGroups = false;
+          return;
+        }
+      } else if (!cacheResult.hit) {
+        if (showLoading) {
+          this.setData({ loading: true });
+        }
+      }
+    }
+
+    if (!preferCache && showLoading) {
+      this.setData({ loading: true });
+    }
+
     wx.cloud.callFunction({
       name: 'groupService',
       data: { action: 'listMyGroups' },
-      success: (res) => {
+      success: function(res) {
         if (res.result && res.result.ok) {
-          const groups = res.result.groups || [];
-          this.setData({ groups, loading: false });
-          this.syncCurrentGroup(groups);
-        } else {
-          this.setData({ loading: false });
+          var groups = res.result.groups || [];
+          groupCache.setGroupListCache(groups);
+          self.setData({ groups: groups, loading: false });
+          self.syncCurrentGroup(groups);
+        } else if (!self.data.groups || !self.data.groups.length) {
+          self.setData({ loading: false });
         }
       },
-      fail: () => {
-        this.setData({ loading: false });
-        wx.showToast({ title: '加载失败', icon: 'none' });
+      fail: function() {
+        if (!self.data.groups || !self.data.groups.length) {
+          self.setData({ loading: false });
+          wx.showToast({ title: '加载失败', icon: 'none' });
+        }
+      },
+      complete: function() {
+        self._loadingGroups = false;
+        wx.stopPullDownRefresh();
       }
     });
   },
 
   onSwitchGroup() {
-    const { groups, currentGroupId } = this.data;
+    var groups = this.data.groups;
+    var currentGroupId = this.data.currentGroupId;
     if (!groups || groups.length <= 1) return;
 
-    const itemList = groups.map(item => `${item.name} · ${this.getRoleText(item.myRole)}`);
+    var itemList = groups.map(function(item) {
+      return item.name + ' · ' + (item.myRole === 'leader' ? '首领' : item.myRole === 'deputy' ? '副首领' : '成员');
+    });
 
+    var self = this;
     wx.showActionSheet({
-      itemList,
+      itemList: itemList,
       alertText: '切换当前部落组',
-      success: (res) => {
-        const selectedGroup = groups[res.tapIndex];
+      success: function(res) {
+        var selectedGroup = groups[res.tapIndex];
         if (!selectedGroup || selectedGroup.groupId === currentGroupId) return;
 
         wx.setStorageSync('currentGroupId', selectedGroup.groupId);
-        this.setData({
+        self.setData({
           currentGroupId: selectedGroup.groupId,
           currentGroup: selectedGroup
         });
@@ -101,12 +150,34 @@ Page({
     });
   },
 
+  onLeagueActionTap(e) {
+    var url = e.currentTarget.dataset.url;
+    var disabled = e.currentTarget.dataset.disabled;
+    if (disabled) {
+      wx.showToast({ title: '暂未开放', icon: 'none' });
+      return;
+    }
+    var groupId = this.data.currentGroupId || (this.data.groups && this.data.groups.length > 0 ? this.data.groups[0].groupId : '');
+    if (!groupId) {
+      wx.showToast({ title: '当前未加入任何部落组', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({ url: url + '?groupId=' + groupId });
+  },
+
   goToDetail(e) {
-    const groupId = e.currentTarget.dataset.id;
+    var groupId = e.currentTarget.dataset.id;
     if (groupId) {
       wx.setStorageSync('currentGroupId', groupId);
-      const currentGroup = (this.data.groups || []).find(item => item.groupId === groupId) || null;
-      this.setData({ currentGroupId: groupId, currentGroup });
+      var currentGroup = null;
+      var groups = this.data.groups || [];
+      for (var i = 0; i < groups.length; i++) {
+        if (groups[i].groupId === groupId) {
+          currentGroup = groups[i];
+          break;
+        }
+      }
+      this.setData({ currentGroupId: groupId, currentGroup: currentGroup });
     }
     wx.navigateTo({ url: '/pages/group/detail/detail?groupId=' + groupId });
   },

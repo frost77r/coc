@@ -1,3 +1,5 @@
+var groupCache = require('../../../utils/groupCache');
+
 Page({
   data: {
     groupId: '',
@@ -5,53 +7,116 @@ Page({
     requests: []
   },
 
+  _loadingRequests: false,
+  _loadedOnce: false,
+
   onLoad(options) {
     if (options.groupId) this.setData({ groupId: options.groupId });
   },
 
   onShow() {
-    if (this.data.groupId) this.loadRequests();
+    if (!this.data.groupId) return;
+
+    var dirty = groupCache.consumeGroupRequestsDirty(this.data.groupId);
+    this.loadRequests({
+      preferCache: true,
+      forceRefresh: dirty,
+      backgroundRefresh: true,
+      showLoading: !(this.data.requests && this.data.requests.length)
+    });
   },
 
-  loadRequests() {
-    this.setData({ loading: true });
+  loadRequests(options) {
+    if (this._loadingRequests) return;
+    this._loadingRequests = true;
+
+    var opts = options || {};
+    var forceRefresh = !!opts.forceRefresh;
+    var preferCache = opts.preferCache !== false;
+    var showLoading = !!opts.showLoading;
+
+    var self = this;
+    var groupId = this.data.groupId;
+
+    if (preferCache) {
+      var cacheResult = groupCache.getGroupRequestsCache(groupId);
+      if (cacheResult.hit && cacheResult.data) {
+        if (!this._loadedOnce) {
+          this.setData({ requests: cacheResult.data.requests || [], loading: false });
+          this._loadedOnce = true;
+        }
+        if (!cacheResult.expired && !forceRefresh) {
+          this._loadingRequests = false;
+          return;
+        }
+      } else if (!cacheResult.hit && showLoading) {
+        this.setData({ loading: true });
+      }
+    }
+
+    if (!preferCache && showLoading) {
+      this.setData({ loading: true });
+    }
+
     wx.cloud.callFunction({
       name: 'groupService',
-      data: { action: 'listJoinRequests', groupId: this.data.groupId, status: 'pending' },
-      success: (res) => {
+      data: { action: 'listJoinRequests', groupId: groupId, status: 'pending' },
+      success: function(res) {
         if (res.result && res.result.ok) {
-          this.setData({ requests: res.result.requests || [], loading: false });
+          var requests = res.result.requests || [];
+          groupCache.setGroupRequestsCache(groupId, { requests: requests });
+          self.setData({ requests: requests, loading: false });
+          self._loadedOnce = true;
         } else {
-          this.setData({ loading: false });
-          wx.showToast({ title: (res.result && res.result.message) || '加载失败', icon: 'none' });
+          if (!self._loadedOnce) {
+            self.setData({ loading: false });
+            wx.showToast({ title: (res.result && res.result.message) || '加载失败', icon: 'none' });
+          }
         }
       },
-      fail: () => {
-        this.setData({ loading: false });
-        wx.showToast({ title: '网络请求失败', icon: 'none' });
+      fail: function() {
+        if (!self._loadedOnce) {
+          self.setData({ loading: false });
+          wx.showToast({ title: '网络请求失败', icon: 'none' });
+        }
+      },
+      complete: function() {
+        self._loadingRequests = false;
       }
     });
   },
 
   handleRequest(e) {
-    const { id, action } = e.currentTarget.dataset;
-    const { groupId } = this.data;
+    var self = this;
+    var id = e.currentTarget.dataset.id;
+    var action = e.currentTarget.dataset.action;
+    var groupId = this.data.groupId;
 
-    const actionText = action === 'approve' ? '同意' : '拒绝';
+    var actionText = action === 'approve' ? '同意' : '拒绝';
     wx.showModal({
       title: actionText + '申请',
       content: '确定' + actionText + '该申请？',
       confirmText: actionText,
       confirmColor: action === 'approve' ? '#6366F1' : '#EF4444',
-      success: (res) => {
+      success: function(res) {
         if (res.confirm) {
           wx.cloud.callFunction({
             name: 'groupService',
-            data: { action: 'handleJoinRequest', groupId, requestId: id, actionType: action },
-            success: (r) => {
+            data: { action: 'handleJoinRequest', groupId: groupId, requestId: id, actionType: action },
+            success: function(r) {
               if (r.result && r.result.ok) {
                 wx.showToast({ title: '已' + actionText, icon: 'success' });
-                this.loadRequests();
+                // 失效相关缓存
+                groupCache.removeGroupRequestsCache(groupId);
+                groupCache.removeGroupMembersCache(groupId);
+                groupCache.removeGroupDetailCache(groupId);
+                groupCache.removeGroupListCache();
+                groupCache.markGroupRequestsDirty(groupId);
+                groupCache.markGroupMembersDirty(groupId);
+                groupCache.markGroupDetailDirty(groupId);
+                groupCache.markGroupListDirty();
+                self._loadedOnce = false;
+                self.loadRequests({ forceRefresh: true, preferCache: false, showLoading: false });
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }

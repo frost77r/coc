@@ -1,3 +1,5 @@
+var groupCache = require('../../../utils/groupCache');
+
 Page({
   data: {
     groupId: '',
@@ -6,7 +8,6 @@ Page({
     description: '',
     mainClanTag: '',
     submitting: false,
-    // 我的部落
     myClans: [],
     loadingClans: false,
     selectedMainClanTag: ''
@@ -23,13 +24,14 @@ Page({
   },
 
   loadGroup() {
+    var self = this;
     wx.cloud.callFunction({
       name: 'groupService',
       data: { action: 'getGroupDetail', groupId: this.data.groupId },
-      success: (res) => {
+      success: function(res) {
         if (res.result && res.result.ok) {
-          const { group } = res.result;
-          this.setData({
+          var group = res.result.group;
+          self.setData({
             name: group.name || '',
             description: group.description || ''
           });
@@ -40,32 +42,32 @@ Page({
 
   loadMyClans() {
     this.setData({ loadingClans: true });
+    var self = this;
     wx.cloud.callFunction({
       name: 'clanService',
       data: { action: 'listClans' },
-      success: (res) => {
-        const result = res.result || {};
+      success: function(res) {
+        var result = res.result || {};
         if (result.ok) {
-          const clans = (result.clans || []).map(c => {
-            const tag = c.clanTag || c.tag || '';
-            return {
-              ...c,
+          var clans = (result.clans || []).map(function(c) {
+            var tag = c.clanTag || c.tag || '';
+            return Object.assign({}, c, {
               clanTag: tag,
               clanName: c.clanName || c.name || '未命名部落',
               clanLevel: c.clanLevel || 0,
               badgeUrl: c.badgeUrl || (c.badgeUrls && (c.badgeUrls.small || c.badgeUrls.medium)) || '',
               warLeagueName: c.warLeague || c.warLeagueName || '',
               typeText: c.type === 'managed' ? '绑定部落' : (c.type === 'follow' ? '关注部落' : '部落')
-            };
+            });
           });
-          this.setData({ myClans: clans });
+          self.setData({ myClans: clans });
         }
       },
-      fail: (err) => {
+      fail: function(err) {
         console.error('读取我的部落失败:', err);
       },
-      complete: () => {
-        this.setData({ loadingClans: false });
+      complete: function() {
+        self.setData({ loadingClans: false });
       }
     });
   },
@@ -86,7 +88,7 @@ Page({
   },
 
   selectMainClan(e) {
-    const tag = e.currentTarget.dataset.tag;
+    var tag = e.currentTarget.dataset.tag;
     if (!tag) return;
     this.setData({
       mainClanTag: tag,
@@ -95,7 +97,12 @@ Page({
   },
 
   submit() {
-    const { name, description, mainClanTag, isEdit, groupId } = this.data;
+    var self = this;
+    var name = this.data.name;
+    var description = this.data.description;
+    var mainClanTag = this.data.mainClanTag;
+    var isEdit = this.data.isEdit;
+    var groupId = this.data.groupId;
     if (!name.trim()) {
       wx.showToast({ title: '请输入部落组名称', icon: 'none' });
       return;
@@ -109,41 +116,43 @@ Page({
       return;
     }
 
-    const data = {
+    var data = {
       action: 'createGroup',
       name: name.trim(),
       description: description.trim()
     };
 
-    // 格式化总部标签
-    let finalTag = mainClanTag.trim().toUpperCase();
+    var finalTag = mainClanTag.trim().toUpperCase();
     if (finalTag && !finalTag.startsWith('#')) finalTag = '#' + finalTag;
     if (finalTag) data.mainClanTag = finalTag;
 
     wx.cloud.callFunction({
       name: 'groupService',
-      data,
-      success: (res) => {
+      data: data,
+      success: function(res) {
         if (res.result && res.result.ok) {
-          const newGroupId = res.result.groupId || res.result.id;
+          var newGroupId = res.result.groupId || res.result.id;
           if (newGroupId) {
             wx.setStorageSync('currentGroupId', newGroupId);
           }
+          // 创建成功：失效 group list 缓存
+          groupCache.removeGroupListCache();
+          groupCache.markGroupListDirty();
           wx.showToast({ title: '创建成功', icon: 'success' });
           if (newGroupId) {
-            setTimeout(() => wx.redirectTo({ url: '/pages/group/detail/detail?groupId=' + newGroupId }), 600);
+            setTimeout(function() { wx.redirectTo({ url: '/pages/group/detail/detail?groupId=' + newGroupId }); }, 600);
           } else {
-            setTimeout(() => wx.navigateBack(), 600);
+            setTimeout(function() { wx.navigateBack(); }, 600);
           }
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '创建失败', icon: 'none' });
         }
       },
-      fail: () => {
+      fail: function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
       },
-      complete: () => {
-        this.setData({ submitting: false });
+      complete: function() {
+        self.setData({ submitting: false });
       }
     });
   }
