@@ -26,7 +26,7 @@
   </view>
 
   <!-- 联赛信息 -->
-  <view class="card" wx:if="{{event}}">
+  <view class="card signup-event-card" wx:if="{{event}}">
     <text class="card-title">{{event.title}}</text>
     <view class="info-row">
       <text class="info-label">赛季</text>
@@ -40,7 +40,7 @@
       <text class="info-label">说明</text>
       <text class="info-value">{{event.description}}</text>
     </view>
-    <view class="info-row" wx:if="{{event.clans && event.clans.length > 0}}">
+    <view class="info-row league-clans-row" wx:if="{{false}}">
       <text class="info-label">联赛部落</text>
       <view class="info-clan-list">
         <text class="info-clan-item" wx:for="{{event.clans}}" wx:key="clanTag">
@@ -52,7 +52,7 @@
   </view>
 
   <!-- ===== 步骤 1：输入玩家标签 ===== -->
-  <view class="card" wx:if="{{event && step === 1}}">
+  <view class="card signup-entry-card" wx:if="{{false}}">
     <text class="card-title" user-select="true">输入玩家标签</text>
     <view class="input-group">
       <text class="label">玩家标签 *</text>
@@ -75,30 +75,52 @@
   </view>
 
   <!-- ===== 步骤 2：确认和修改资料 ===== -->
+  <view class="card signup-auto-card" wx:if="{{event && step === 1 && loadingPlayer}}">
+    <view class="loading-hint">正在读取当前账号...</view>
+  </view>
+
+  <view class="card signup-auto-card" wx:if="{{event && step === 1 && !loadingPlayer && autoPlayerTried && !playerInfo}}">
+    <view class="empty-hint">
+      <text>未找到当前游戏账号</text>
+      <text class="empty-sub">请先在村庄页绑定一个玩家账号后再报名</text>
+    </view>
+  </view>
+
   <block wx:if="{{event && step === 2}}">
 
     <!-- 账号信息（可编辑） -->
-    <view class="card">
-      <view class="card-header-row">
-        <text class="card-title" user-select="true">账号信息</text>
-        <text class="link-btn" bindtap="refetchPlayerInfo">重新读取</text>
+    <view class="card signup-player-card">
+      <view class="account-card-tags" wx:if="{{false}}">
+        <view class="account-tag bound">已读取</view>
+        <view class="account-tag verified" wx:if="{{verified}}">已验证</view>
       </view>
 
-      <view class="input-group">
-        <text class="label">账号名称</text>
-        <input class="input-field" value="{{playerName}}" bindinput="onPlayerNameInput" />
+      <view class="account-card-info">
+        <view class="account-avatar">
+          <image class="account-avatar-icon" wx:if="{{playerInfo.avatarIconUrl}}" src="{{playerInfo.avatarIconUrl}}" mode="aspectFit" />
+          <text class="account-avatar-text" wx:else>{{playerName ? playerName[0] : '?'}}</text>
+        </view>
+        <view class="account-main">
+          <text class="account-name">{{playerName || '未知账号'}}</text>
+          <text class="account-tag-text">{{playerTag}}</text>
+          <view class="account-meta">
+            <text class="account-meta-item" wx:if="{{townHallLevel}}">TH{{townHallLevel}}</text>
+            <text class="account-meta-item" wx:if="{{playerInfo && playerInfo.trophies}}">🏆 {{playerInfo.trophies}}</text>
+            <text class="account-meta-item" wx:if="{{currentClanName}}">{{currentClanName}}</text>
+          </view>
+        </view>
+        <text class="account-refresh" bindtap="refetchPlayerInfo">重新读取</text>
       </view>
-      <view class="input-group">
-        <text class="label">玩家标签</text>
-        <view class="readonly-field">{{playerTag}}</view>
-      </view>
-      <view class="input-group">
-        <text class="label">大本等级</text>
-        <input class="input-field" type="number" value="{{townHallLevel}}" bindinput="onTownHallInput" />
-      </view>
-      <view class="info-row" wx:if="{{currentClanName}}">
-        <text class="info-label" user-select="true">当前部落</text>
-        <text class="info-value">{{currentClanName}}</text>
+
+      <view class="account-edit-panel" wx:if="{{false}}">
+        <view class="input-group">
+          <text class="label">账号名称</text>
+          <input class="input-field" value="{{playerName}}" bindinput="onPlayerNameInput" />
+        </view>
+        <view class="input-group">
+          <text class="label">大本等级</text>
+          <input class="input-field" type="number" value="{{townHallLevel}}" bindinput="onTownHallInput" />
+        </view>
       </view>
     </view>
 

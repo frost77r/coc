@@ -1,3 +1,5 @@
+const iconService = require('../../../utils/cocIconService');
+
 function formatWarLeagueName(name) {
   const map = {
     'Unranked': '未定级',
@@ -87,6 +89,7 @@ Page({
     // 加载
     loadingPlayer: false,
     loadingSubmit: false,
+    autoPlayerTried: false,
 
     // 已绑定账号选择
     boundPlayers: [],
@@ -119,6 +122,10 @@ Page({
       this.verifyAccess(null, options.joinToken, null);
     } else if (options && options.joinCode) {
       this.verifyAccess(null, null, options.joinCode);
+    } else if (options && options.groupId) {
+      // 从联盟页进入：直接用 groupId 加载 open 联赛
+      wx.setStorageSync('currentGroupId', options.groupId);
+      this.setData({ groupId: options.groupId }, () => this.loadOpenEvent(options.groupId));
     } else {
       // 先解析当前部落组，再加载 open 联赛
       this.resolveCurrentGroup();
@@ -263,7 +270,30 @@ Page({
       groupId: evt.groupId || fallbackGroupId || this.data.groupId,
       // 旧逻辑保留
       preferredClanOptions: options
+    }, () => {
+      this.loadCurrentPlayerForSignup();
     });
+  },
+
+  loadCurrentPlayerForSignup() {
+    if (!this.data.event || this.data.loadingPlayer || this.data.playerInfo || this.data.autoPlayerTried) return;
+
+    let tag = (this.data.playerTag || '').trim();
+    if (!tag) {
+      const players = this.data.boundPlayers || [];
+      const defaultPlayer = players.find(p => p.isDefault) || players[0];
+      tag = defaultPlayer && defaultPlayer.playerTag ? defaultPlayer.playerTag : '';
+      if (tag) {
+        this.setData({ playerTag: tag, selectedBoundPlayerTag: tag });
+      }
+    }
+
+    if (!tag) {
+      this.setData({ autoPlayerTried: true, loadingPlayer: false });
+      return;
+    }
+
+    this.setData({ autoPlayerTried: true }, () => this.fetchPlayerInfo({ silent: true }));
   },
 
   // ========== 已绑定账号选择 ==========
@@ -284,7 +314,7 @@ Page({
             clanText: p.clanName || '暂无部落',
             verifiedText: p.verified ? '已验证' : '未验证'
           }));
-          this.setData({ boundPlayers: players });
+          this.setData({ boundPlayers: players }, () => this.loadCurrentPlayerForSignup());
         }
       },
       fail: (err) => {
@@ -352,7 +382,7 @@ Page({
     this.setData({ apiToken: e.detail.value });
   },
 
-  fetchPlayerInfo() {
+  fetchPlayerInfo(options = {}) {
     let tag = this.data.playerTag.trim();
     if (!tag) {
       wx.showToast({ title: '请输入玩家标签', icon: 'none' });
@@ -387,7 +417,8 @@ Page({
               name: player.name,
               tag: player.tag,
               townHallLevel: player.townHallLevel,
-              trophies: player.trophies
+              trophies: null,
+              avatarIconUrl: iconService.getLeagueTierIcon(player)
             },
             playerName: player.name,
             townHallLevel: player.townHallLevel,
@@ -399,13 +430,16 @@ Page({
             step: 2,
             verified: null
           });
+          if (options.silent) return;
 
           wx.showToast({ title: '读取成功', icon: 'success' });
         } else {
+          if (options.silent) return;
           this.handleApiError(res.result);
         }
       },
       fail: () => {
+        if (options.silent) return;
         wx.showToast({ title: '网络请求失败', icon: 'none' });
       },
       complete: () => {
@@ -602,9 +636,10 @@ Page({
   // ========== 重新报名 ==========
 
   resetForm() {
+    const defaultPlayer = wx.getStorageSync('defaultPlayer');
     this.setData({
       step: 1,
-      playerTag: '',
+      playerTag: defaultPlayer && defaultPlayer.playerTag ? defaultPlayer.playerTag : '',
       playerInfo: null,
       verified: null,
       playerName: '',
@@ -621,8 +656,9 @@ Page({
       preferredClanName: '',
       preferredWarLeagueName: '',
       note: '',
-      submitResult: null
-    });
+      submitResult: null,
+      autoPlayerTried: false
+    }, () => this.loadCurrentPlayerForSignup());
   },
 
   // ========== 错误处理 ==========
