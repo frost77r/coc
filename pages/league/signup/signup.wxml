@@ -80,7 +80,7 @@
             <text class="card-title">选择报名部落</text>
             <text class="delete-page-btn" wx:if="{{page.status !== 'submitted'}}" bindtap="removeCurrentSignupPage">删除</text>
           </view>
-          <scroll-view class="signup-clan-list" scroll-y="true" style="max-height: 480rpx;">
+          <scroll-view class="signup-clan-list">
             <view class="signup-clan-item {{page.selectedClanTag === clan.clanTag ? 'active' : ''}}"
               wx:for="{{signupClanOptions}}" wx:key="clanTag" wx:for-item="clan"
               bindtap="selectClanForCurrentPage" data-tag="{{clan.clanTag}}">
@@ -103,7 +103,7 @@
             <text class="card-title">选择报名账号</text>
             <text class="refresh-players-btn" bindtap="loadBoundPlayers">刷新</text>
           </view>
-          <scroll-view class="account-select-list" scroll-y="true" style="max-height: 400rpx;">
+          <scroll-view class="account-select-list">
             <view class="account-select-item {{bp.selected ? 'active' : ''}} {{bp.locked ? 'disabled' : ''}}"
               wx:for="{{boundPlayers}}" wx:key="playerTag" wx:for-item="bp"
               bindtap="togglePlayerForCurrentPage" data-tag="{{bp.playerTag}}">
