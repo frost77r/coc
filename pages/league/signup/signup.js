@@ -361,6 +361,7 @@ Page({
         heroTotalLevel: record.heroTotalLevel || record.apiHeroTotalLevel || 0,
         availableHeroTotalLevel: record.availableHeroTotalLevel || record.heroTotalLevel || 0,
         darkElixirMatchValue: record.darkElixirMatchValue || '',
+        heroConfig: record.heroConfig || '',
         loaded: true,
         fromRecord: true,
         signupRecordId: record._id
@@ -759,25 +760,81 @@ Page({
     let allSuccess = true;
     const submitResults = [];
 
+    // 在编辑模式下，找出被取消的账号并删除
+    if (this.data.signupMode === 'edit' && this.data.hasExistingSignups) {
+      const previousPlayerTags = this.getPreviousPlayerTags(page);
+      const currentPlayerTags = new Set(page.selectedPlayerTags);
+
+      // 删除被取消的账号
+      for (let prevTag of previousPlayerTags) {
+        if (!currentPlayerTags.has(prevTag)) {
+          const res = await this.doDeleteSignup(prevTag);
+          submitResults.push(res);
+          if (!res.ok) allSuccess = false;
+        }
+      }
+    }
+
+    // 提交当前选中的账号
     for (let tag of page.selectedPlayerTags) {
       const res = await this.doSubmitOnePlayer(page, tag);
       submitResults.push(res);
       if (!res.ok) allSuccess = false;
     }
 
-    this.setCurrentSignupPagePatch({
-      status: allSuccess ? 'submitted' : 'editing'
-    });
-
     if (allSuccess) {
-      leagueDomain.invalidateAfterSignupSubmit(this.data.event._id);
-      this.loadMySignups({ forceRefresh: true });
+      // 立即更新本地页面状态为已提交
+      this.setCurrentSignupPagePatch({
+        status: 'submitted'
+      });
+
+      // 延迟重新加载数据，确保服务器已保存最新数据
+      setTimeout(() => {
+        leagueDomain.invalidateAfterSignupSubmit(this.data.event._id);
+        this.loadMySignups({ forceRefresh: true });
+      }, 800);
+
       this.showSubmitResultModal(submitResults, true);
     } else {
       this.showSubmitResultModal(submitResults, false);
     }
 
     this.setData({ submittingPage: false });
+  },
+
+  getPreviousPlayerTags(page) {
+    const previousTags = new Set();
+
+    // 从提交记录中获取之前的报名账号
+    this.data.submittedSignups.forEach(record => {
+      if (record.signupClanTag === page.selectedClanTag ||
+          record.preferredClanTag === page.selectedClanTag) {
+        previousTags.add(record.playerTag);
+      }
+    });
+
+    return previousTags;
+  },
+
+  async doDeleteSignup(playerTag) {
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'signupService',
+        data: {
+          action: 'deleteSignup',
+          eventId: this.data.event._id,
+          playerTag: playerTag
+        }
+      });
+
+      if (res.result && res.result.ok) {
+        return { ok: true, playerTag, playerName: res.result.playerName, message: '删除成功' };
+      } else {
+        return { ok: false, playerTag, playerName: '', message: res.result.message || '删除失败' };
+      }
+    } catch (err) {
+      return { ok: false, playerTag, playerName: '', message: '删除请求失败' };
+    }
   },
 
   showSubmitResultModal(results, allSuccess) {
@@ -823,6 +880,7 @@ Page({
       manualTownHallLevel: form.townHallLevel,
       manualHeroesForWar: form.heroesForWar,
       darkElixirMatchValue: form.darkElixirMatchValue ? Number(form.darkElixirMatchValue) : null,
+      heroConfig: form.heroConfig || '',
 
       signupClanTag: page.selectedClanTag,
       signupClanName: page.selectedClanName,

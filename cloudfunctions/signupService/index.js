@@ -37,6 +37,7 @@ exports.main = async (event, context) => {
     switch (action) {
       case 'submitSignup': return await submitSignup(event, openid);
       case 'getMySignups': return await getMySignups(event, openid);
+      case 'deleteSignup': return await deleteSignup(event, openid);
       case 'health': {
         return {
           ok: true,
@@ -67,6 +68,7 @@ async function submitSignup(event, openid) {
     playerTag: rawPlayerTag,
     manualPlayerName, manualTownHallLevel, manualHeroesForWar,
     darkElixirMatch, darkElixirMatchValue,
+    heroConfig,
     // 新逻辑：固定联赛意向
     leaguePreference, leaguePreferenceText,
     // 旧逻辑兼容：preferredClanName 现在保存 leaguePreferenceText
@@ -285,6 +287,8 @@ async function submitSignup(event, openid) {
       ? null
       : (isNaN(Number(darkElixirMatchValue)) ? null : Number(darkElixirMatchValue)),
 
+    heroConfig: heroConfig || '',
+
     // 新逻辑：固定联赛意向
     leaguePreference: leaguePreference || '',
     leaguePreferenceText: leaguePreferenceText || '',
@@ -414,4 +418,43 @@ async function getMySignups(event, openid) {
     .get();
 
   return { ok: true, records: result.data };
+}
+
+// ========== deleteSignup ==========
+
+async function deleteSignup(event, openid) {
+  const { eventId, playerTag: rawPlayerTag } = event;
+
+  if (!eventId) {
+    return { ok: false, message: '缺少赛事 ID' };
+  }
+
+  if (!rawPlayerTag || !rawPlayerTag.trim()) {
+    return { ok: false, message: '缺少玩家标签' };
+  }
+
+  const formattedPlayerTag = rawPlayerTag.trim().startsWith('#')
+    ? rawPlayerTag.trim().toUpperCase()
+    : '#' + rawPlayerTag.trim().toUpperCase();
+
+  // 查找并删除报名记录
+  const existing = await db.collection(COLLECTION).where({
+    eventId,
+    playerTag: formattedPlayerTag,
+    _openid: openid
+  }).get();
+
+  if (!existing.data || existing.data.length === 0) {
+    return { ok: false, message: '未找到该报名记录' };
+  }
+
+  const recordId = existing.data[0]._id;
+  await db.collection(COLLECTION).doc(recordId).remove();
+
+  return {
+    ok: true,
+    message: '删除成功',
+    playerTag: formattedPlayerTag,
+    playerName: existing.data[0].playerName
+  };
 }
