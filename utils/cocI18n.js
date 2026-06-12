@@ -610,7 +610,8 @@ function translateItemName(name) {
     'Lavaloon Puppet': '熔岩气球玩偶',
     'Frost Flake': '冷冽冰晶',
     'Dark Crown': '暗黑皇冠',
-    'Electro Fangs': '雷电獠牙'
+    'Electro Fangs': '雷电獠牙',
+    'Monolith Arrow': '擎天箭矢'
   };
   return map[name] || name;
 }

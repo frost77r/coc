@@ -57,7 +57,8 @@ module.exports = {
     "Flame Blower": "equipment/flame-blower.png",
     "Rocket Backpack": "equipment/rocket-backpack.png",
     "Stick Horse": "equipment/stick-horse.png",
-    "Stun Blaster": "equipment/stun-blaster.png"
+    "Stun Blaster": "equipment/stun-blaster.png",
+    "Monolith Arrow": "equipment/monolith-arrow.png"
   },
   "troops": {
     "Barbarian": "troops/barbarian.png",

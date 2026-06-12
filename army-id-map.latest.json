@@ -551,6 +551,11 @@
       "name": "Frozen Arrow",
       "iconKey": "frozen-arrow"
     },
+    "16": {
+      "fullId": 90000016,
+      "name": "Monolith Arrow",
+      "iconKey": "monolith-arrow"
+    },
     "17": {
       "fullId": 90000017,
       "name": "Giant Arrow",

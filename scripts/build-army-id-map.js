@@ -88,6 +88,7 @@ function generateMap() {
 
   // Inject missing Equipment
   const missingEquips = {
+    16: 'Monolith Arrow',
     59: 'Electro Fangs'
   };
   Object.keys(missingEquips).forEach(id => {

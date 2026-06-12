@@ -24,7 +24,7 @@ const HERO_EQUIPMENT_CATALOG = {
   ],
   'Archer Queen': [
     'Archer Puppet', 'Invisibility Vial', 'Giant Arrow', 'Healer Puppet',
-    'Frozen Arrow', 'Magic Mirror', 'Action Figure'
+    'Frozen Arrow', 'Magic Mirror', 'Action Figure', 'Monolith Arrow'
   ],
   'Grand Warden': [
     'Eternal Tome', 'Life Gem', 'Healing Tome', 'Rage Gem',
