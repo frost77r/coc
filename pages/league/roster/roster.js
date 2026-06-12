@@ -28,6 +28,21 @@ function normalizeSignup(s) {
   });
 }
 
+function formatWarLeagueName(name) {
+  var map = {
+    'Unranked': '未定级',
+    'Bronze League III': '青铜III', 'Bronze League II': '青铜II', 'Bronze League I': '青铜I',
+    'Silver League III': '白银III', 'Silver League II': '白银II', 'Silver League I': '白银I',
+    'Gold League III': '黄金III', 'Gold League II': '黄金II', 'Gold League I': '黄金I',
+    'Crystal League III': '水晶III', 'Crystal League II': '水晶II', 'Crystal League I': '水晶I',
+    'Master League III': '大师III', 'Master League II': '大师II', 'Master League I': '大师I',
+    'Champion League III': '冠军III', 'Champion League II': '冠军II', 'Champion League I': '冠军I',
+    'Titan League III': '泰坦III', 'Titan League II': '泰坦II', 'Titan League I': '泰坦I',
+    'Legend League': '传奇'
+  };
+  return map[name] || name || '';
+}
+
 function sortSignupItems(items) {
   return items.sort(function(a, b) {
     return (b.townHallLevel || 0) - (a.townHallLevel || 0)
@@ -50,6 +65,7 @@ Page({
     signups: [],
     assignmentGroups: [],
     unassignedSignups: [],
+    filteredUnassignedSignups: [],
 
     activeSignupClanFilter: 'all',
     isLeader: false,
@@ -139,31 +155,30 @@ Page({
     const opts = options || {};
     const self = this;
 
-    const pEvent = leagueDomain.getEvent(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh })
-      .then((res) => {
-        if (res.data) {
-          self.setData({ event: res.data });
-          if (res.data.myGroupRole === 'leader' || res.data.myGroupRole === 'deputy') {
-            self.setData({ isLeader: true });
-          }
-        }
-      })
-      .catch(() => {});
+    const pEvent = leagueDomain.getEvent(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh });
+    const pRoster = leagueDomain.getRoster(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh });
 
-    const pRoster = leagueDomain.getRoster(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh })
-      .then((res) => {
-        if (res.data) {
-          const signups = res.data.map((s) => normalizeSignup(s));
-          self.setData({ signups });
-          self.buildAssignmentGroups();
-          self.calcStats();
-        }
-      })
-      .catch(() => {});
+    return Promise.all([pEvent, pRoster]).then(function(results) {
+      var eventRes = results[0];
+      var rosterRes = results[1];
 
-    return Promise.all([pEvent, pRoster]).then(() => {
-      self._loadedOnce = true;
+      var event = eventRes && eventRes.data ? eventRes.data : null;
+      var signups = (rosterRes && rosterRes.data || []).map(function(s) { return normalizeSignup(s); });
+      var isLeader = !!(event && (event.myGroupRole === 'leader' || event.myGroupRole === 'deputy'));
+
+      self.setData({
+        event: event,
+        signups: signups,
+        isLeader: isLeader,
+        loading: false
+      }, function() {
+        self.buildAssignmentGroups();
+        self.calcStats();
+        self._loadedOnce = true;
+      });
+    }).catch(function(err) {
       self.setData({ loading: false });
+      throw err;
     });
   },
 
@@ -180,7 +195,7 @@ Page({
         clanTag: c.clanTag,
         clanName: c.clanName || c.clanTag,
         badgeUrl: c.badgeUrl || '',
-        warLeagueNameText: c.warLeagueNameText || '',
+        warLeagueNameText: c.warLeagueNameText || formatWarLeagueName(c.warLeagueName || ''),
         clanLevel: c.clanLevel || 0,
         capacity: 15,
         assignedCount: 0,
@@ -189,29 +204,54 @@ Page({
       };
     });
 
+    // 未分配池
+    const unassigned = [];
+
     // 统计请求和分配
     signups.forEach(s => {
       // requestedCount: 报名该部落的人数
       if (s.signupClanTag && groups[s.signupClanTag]) {
         groups[s.signupClanTag].requestedCount++;
       }
-      // assignedCount + items: 分配到该部落的人
-      if (s.assignedClanTag && groups[s.assignedClanTag]) {
-        groups[s.assignedClanTag].assignedCount++;
-        groups[s.assignedClanTag].items.push(s);
+
+      if (s.isAssigned) {
+        if (s.assignedClanTag && groups[s.assignedClanTag]) {
+          // 按 assignedClanTag 匹配
+          groups[s.assignedClanTag].assignedCount++;
+          groups[s.assignedClanTag].items.push(s);
+        } else if (s.assignedClanName) {
+          // 旧数据：只有 assignedClanName 没有 assignedClanTag，按名称匹配
+          var matched = false;
+          for (var tag in groups) {
+            if (groups[tag].clanName === s.assignedClanName) {
+              groups[tag].assignedCount++;
+              groups[tag].items.push(s);
+              matched = true;
+              break;
+            }
+          }
+          if (!matched) {
+            // 无法匹配到任何部落，视为未分配但标记为已分配
+            unassigned.push(s);
+          }
+        } else {
+          // isAssigned=true 但既没有 assignedClanTag 也没有 assignedClanName，放未分配池
+          unassigned.push(s);
+        }
+      } else {
+        unassigned.push(s);
       }
     });
 
     // 组内排序
     Object.values(groups).forEach(g => { sortSignupItems(g.items); });
-
-    // 未分配池：没有 assignedClanTag 的账号
-    const unassigned = signups.filter(s => !s.isAssigned);
     sortSignupItems(unassigned);
 
     this.setData({
       assignmentGroups: Object.values(groups),
       unassignedSignups: unassigned
+    }, function() {
+      this.applyUnassignedFilter();
     });
   },
 
@@ -230,14 +270,21 @@ Page({
 
   // 未分配池筛选
   setSignupClanFilter(e) {
-    this.setData({ activeSignupClanFilter: e.currentTarget.dataset.filter || 'all' });
+    this.setData({ activeSignupClanFilter: e.currentTarget.dataset.filter || 'all' }, function() {
+      this.applyUnassignedFilter();
+    });
   },
 
-  getFilteredUnassigned() {
+  applyUnassignedFilter() {
     const filter = this.data.activeSignupClanFilter;
     const items = this.data.unassignedSignups;
-    if (filter === 'all') return items;
-    return items.filter(s => s.signupClanTag === filter);
+    if (filter === 'all') {
+      this.setData({ filteredUnassignedSignups: items });
+      return;
+    }
+    this.setData({
+      filteredUnassignedSignups: items.filter(s => s.signupClanTag === filter)
+    });
   },
 
   onPullDownRefresh() {
@@ -273,7 +320,7 @@ Page({
         tag: c.clanTag,
         name: c.clanName || c.clanTag,
         badgeUrl: c.badgeUrl || '',
-        league: c.warLeagueNameText || '',
+        league: c.warLeagueNameText || formatWarLeagueName(c.warLeagueName || ''),
         assignedCount: group ? group.assignedCount : 0,
         requestedCount: group ? group.requestedCount : 0,
         isSignupClan: isSignupClan,

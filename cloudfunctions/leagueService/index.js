@@ -423,6 +423,7 @@ async function assignClan(event, openid) {
   const { signupId, assignedClanTag, assignedClanName, assignedGroup } = event;
 
   if (!signupId) return { ok: false, message: '缺少报名记录 ID' };
+  if (!assignedClanTag) return { ok: false, message: '请选择分配部落' };
 
   // 获取报名记录
   const signupDoc = await db.collection(SIGNUPS_COL).doc(signupId).get();
@@ -491,6 +492,12 @@ async function unassignClan(event, openid) {
 
   const eventCheck = await getEventAndCheckManagePermission(signup.eventId, openid);
   if (!eventCheck.ok) return eventCheck;
+
+  // 校验 groupId 一致性
+  const evt = eventCheck.event;
+  if (evt.groupId && signup.groupId && signup.groupId !== evt.groupId) {
+    return { ok: false, message: '报名记录不属于当前联赛' };
+  }
 
   // 清空分配字段
   const updateData = {

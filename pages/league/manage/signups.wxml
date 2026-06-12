@@ -68,8 +68,8 @@
     </view>
 
     <!-- 按报名部落展示 -->
-    <block wx:for="{{signupClanGroups}}" wx:key="clanTag" wx:for-item="group">
-      <view class="group-section" wx:if="{{getFilteredGroups().length > 0}}">
+    <block wx:for="{{filteredSignupClanGroups}}" wx:key="clanTag" wx:for-item="group">
+      <view class="group-section">
         <view class="group-header">
           <image class="group-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" />
           <view class="group-info">
@@ -131,7 +131,7 @@
     </block>
 
     <!-- 空状态 -->
-    <view class="card" wx:if="{{signupClanGroups.length === 0}}">
+    <view class="card" wx:if="{{filteredSignupClanGroups.length === 0}}">
       <view class="empty-hint">
         <text>暂无报名记录</text>
       </view>

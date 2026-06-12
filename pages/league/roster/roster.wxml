@@ -57,7 +57,7 @@
         </block>
       </scroll-view>
 
-      <view class="member-card" wx:for="{{getFilteredUnassigned()}}" wx:for-item="s" wx:key="_id">
+      <view class="member-card" wx:for="{{filteredUnassignedSignups}}" wx:for-item="s" wx:key="_id">
         <view class="member-header">
           <view class="member-info">
             <text class="member-name">{{s.playerName || '未知'}}</text>

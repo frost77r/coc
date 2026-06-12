@@ -53,6 +53,7 @@ Page({
     event: null,
     signups: [],
     signupClanGroups: [],
+    filteredSignupClanGroups: [],
     stats: null,
     activeFilter: 'all',
     activeClanTag: '',
@@ -66,8 +67,12 @@ Page({
     if (options && options.id) {
       this.setData({ eventId: options.id });
       this.loadData(options.id, { preferCache: true, backgroundRefresh: true });
+    } else if (options && options.groupId) {
+      wx.setStorageSync('currentGroupId', options.groupId);
+      this.setData({ groupId: options.groupId });
+      this.loadCurrentEvent(options.groupId);
     } else {
-      this.loadCurrentEvent();
+      this.resolveCurrentGroup();
     }
   },
 
@@ -87,14 +92,43 @@ Page({
     }
   },
 
-  loadCurrentEvent() {
+  resolveCurrentGroup() {
+    this.setData({ loading: true, error: '' });
+    var self = this;
+    var cachedGroupId = wx.getStorageSync('currentGroupId');
+    if (cachedGroupId) {
+      this.loadCurrentEvent(cachedGroupId);
+      return;
+    }
+    wx.cloud.callFunction({
+      name: 'groupService',
+      data: { action: 'listMyGroups' },
+      success: function(res) {
+        var result = res.result || {};
+        if (!result.ok) { self.setData({ loading: false }); return; }
+        var groups = result.groups || [];
+        if (groups.length === 0) { self.setData({ loading: false }); return; }
+        if (groups.length === 1) {
+          var gid = groups[0].groupId || groups[0]._id;
+          wx.setStorageSync('currentGroupId', gid);
+          self.loadCurrentEvent(gid);
+          return;
+        }
+        self.setData({ loading: false, availableGroups: groups, groupSelectVisible: true });
+      },
+      fail: function() { self.setData({ loading: false }); }
+    });
+  },
+
+  loadCurrentEvent(groupId) {
     var self = this;
     this.setData({ loading: true });
-    leagueDomain.getOpenEvent(null, { preferCache: true })
+
+    leagueDomain.getOpenEvent(groupId, { preferCache: true })
       .then(function(res) {
         if (res.data && res.data.event) {
           var event = res.data.event;
-          self.setData({ eventId: event._id, event: event });
+          self.setData({ eventId: event._id });
           self.loadData(event._id, { preferCache: true, backgroundRefresh: true });
         } else {
           self.setData({ loading: false });
@@ -108,38 +142,31 @@ Page({
     var opts = options || {};
     if (!this._loadedOnce) this.setData({ loading: true });
 
-    var loaded = 0;
-    var checkDone = function() {
-      loaded++;
-      if (loaded >= 2) {
-        self.setData({ loading: false });
-        self._loadedOnce = true;
-      }
-    };
+    var pEvent = leagueDomain.getEvent(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh });
+    var pSignups = leagueDomain.getSignups(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh });
 
-    leagueDomain.getEvent(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh })
-      .then(function(res) {
-        if (res.data) {
-          var evt = res.data;
-          self.setData({ event: evt });
-          // 从 event 获取 canManage（后端返回 myGroupRole）
-          if (evt.myGroupRole === 'leader' || evt.myGroupRole === 'deputy') {
-            self.setData({ isLeader: true });
-          }
-        }
-      })
-      .catch(function() {})
-      .then(checkDone);
+    return Promise.all([pEvent, pSignups]).then(function(results) {
+      var eventRes = results[0];
+      var signupRes = results[1];
 
-    leagueDomain.getSignups(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh })
-      .then(function(res) {
-        var signups = (res.data || []).map(function(s) { return normalizeSignup(s); });
-        self.setData({ signups: signups });
+      var event = eventRes && eventRes.data ? eventRes.data : null;
+      var signups = (signupRes && signupRes.data || []).map(function(s) { return normalizeSignup(s); });
+      var isLeader = !!(event && (event.myGroupRole === 'leader' || event.myGroupRole === 'deputy'));
+
+      self.setData({
+        event: event,
+        signups: signups,
+        isLeader: isLeader,
+        loading: false
+      }, function() {
         self.buildSignupClanGroups();
         self.calcStats();
-      })
-      .catch(function() {})
-      .then(checkDone);
+        self._loadedOnce = true;
+      });
+    }).catch(function(err) {
+      self.setData({ loading: false });
+      throw err;
+    });
   },
 
   // 按报名部落分组
@@ -155,7 +182,7 @@ Page({
         clanTag: c.clanTag,
         clanName: c.clanName || c.clanTag,
         badgeUrl: c.badgeUrl || '',
-        warLeagueNameText: formatWarLeagueName(c.warLeagueName || ''),
+        warLeagueNameText: c.warLeagueNameText || formatWarLeagueName(c.warLeagueName || ''),
         clanLevel: c.clanLevel || 0,
         total: 0,
         assigned: 0,
@@ -190,7 +217,7 @@ Page({
       if (s.isMissingMatchValue) group.missingMatchValue++;
     });
 
-    // 组内排序：TH降序 → 匹配值降序 → 王等级降序 → 报名时间升序
+    // 组内排序：TH降序 → 匹配值降序 → 王等级降序
     var sortFn = function(a, b) {
       return (b.townHallLevel || 0) - (a.townHallLevel || 0)
         || (b.darkElixirMatchValue || 0) - (a.darkElixirMatchValue || 0)
@@ -211,7 +238,9 @@ Page({
       result.push(ungrouped);
     }
 
-    this.setData({ signupClanGroups: result });
+    this.setData({ signupClanGroups: result }, function() {
+      this.applySignupFilters();
+    });
   },
 
   calcStats() {
@@ -236,17 +265,22 @@ Page({
   setFilter(e) {
     var filter = e.currentTarget.dataset.filter;
     var clanTag = e.currentTarget.dataset.clantag || '';
-    this.setData({ activeFilter: filter, activeClanTag: clanTag });
+    this.setData({ activeFilter: filter, activeClanTag: clanTag }, function() {
+      this.applySignupFilters();
+    });
   },
 
-  getFilteredGroups() {
+  applySignupFilters() {
     var groups = this.data.signupClanGroups;
     var filter = this.data.activeFilter;
     var clanTag = this.data.activeClanTag;
 
-    if (filter === 'all') return groups;
+    if (filter === 'all') {
+      this.setData({ filteredSignupClanGroups: groups });
+      return;
+    }
 
-    return groups.map(function(g) {
+    var result = groups.map(function(g) {
       if (filter === 'clan' && g.clanTag !== clanTag) return null;
 
       var filtered = g.items.filter(function(s) {
@@ -260,6 +294,8 @@ Page({
 
       return Object.assign({}, g, { items: filtered, total: filtered.length });
     }).filter(Boolean);
+
+    this.setData({ filteredSignupClanGroups: result });
   },
 
   // 导出 CSV
