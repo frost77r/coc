@@ -16,7 +16,7 @@
     <!-- 操作栏 -->
     <view class="action-bar">
       <button class="action-btn secondary" bindtap="exportExcel">导出最终名单</button>
-      <button class="action-btn secondary" bindtap="goSignups">返回报名名单</button>
+      <button class="action-btn secondary" bindtap="goSignups">返回名单分配</button>
     </view>
 
     <!-- 未分配池（异常） -->
@@ -66,7 +66,7 @@
     <!-- 已分配部落组 -->
     <block wx:for="{{assignmentGroups}}" wx:key="clanTag" wx:for-item="group">
       <view class="card assignment-card">
-        <view class="assign-hd">
+        <view class="assign-hd" bindtap="toggleGroup" data-clantag="{{group.clanTag}}">
           <image class="assign-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" />
           <view class="assign-info">
             <text class="assign-name">{{group.clanName}}</text>
@@ -79,12 +79,15 @@
             <text class="assign-count-lbl">分配/报名</text>
             <text class="assign-count-adj" wx:if="{{group.adjustedCount > 0}}">已调整{{group.adjustedCount}}</text>
           </view>
+          <text class="group-arrow {{collapsedGroups[group.clanTag] ? 'collapsed' : ''}}">▸</text>
         </view>
 
-        <!-- 空态 -->
-        <view class="group-empty" wx:if="{{group.items.length === 0}}">
-          <text>暂无分配成员</text>
-        </view>
+        <!-- 展开内容 -->
+        <block wx:if="{{!collapsedGroups[group.clanTag]}}">
+          <!-- 空态 -->
+          <view class="group-empty" wx:if="{{group.items.length === 0}}">
+            <text>暂无分配成员</text>
+          </view>
 
         <!-- 成员（只读） -->
         <view class="member-card" wx:for="{{group.items}}" wx:for-item="s" wx:key="_id">
@@ -128,6 +131,7 @@
             <text>备注：{{s.note}}</text>
           </view>
         </view>
+        </block>
       </view>
     </block>
 

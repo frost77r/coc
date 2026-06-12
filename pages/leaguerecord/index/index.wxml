@@ -356,11 +356,6 @@
           </view>
 
           <!-- 说明文案 -->
-          <view class="ranked-disclaimer">
-            <text class="ranked-disclaimer-text">
-              赛季历史来自官方 leaguehistory 接口，展示官方返回的排位赛历史统计。
-            </text>
-          </view>
         </block>
       </view>
     </block>

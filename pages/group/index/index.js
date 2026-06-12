@@ -9,8 +9,8 @@ Page({
       { title: '我要报名', iconText: '报', desc: '填写本期联赛报名信息', url: '/pages/league/signup/signup' }
     ],
     secondaryLeagueActions: [
-      { title: '报名名单', iconText: '名', desc: '查看已报名成员', url: '/pages/league/manage/signups' },
-      { title: '分配人员', iconText: '阵', desc: '按联赛种类分配部落', url: '/pages/league/roster/roster', disabled: false, status: '' }
+      { title: '名单分配', iconText: '名', desc: '查看已报名成员', url: '/pages/league/manage/signups' },
+      { title: '联赛名单', iconText: '联', desc: '按联赛种类分配部落', url: '/pages/league/roster/roster', disabled: false, status: '' }
     ],
     loading: true,
     groups: []

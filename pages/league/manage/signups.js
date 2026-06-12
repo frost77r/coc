@@ -1,5 +1,5 @@
 // pages/league/manage/signups.js
-// 报名名单 - 按报名部落 signupClan 分组
+// 名单分配 - 按报名部落 signupClan 分组
 
 var leagueDomain = require('../../../utils/cache/domains/league');
 var bindingDomain = require('../../../utils/cache/domains/binding');
@@ -485,7 +485,7 @@ Page({
 
     var BOM = '﻿';
     var fs = wx.getFileSystemManager();
-    var filePath = wx.env.USER_DATA_PATH + '/报名名单_' + (this.data.event ? this.data.event.season : '导出') + '.csv';
+    var filePath = wx.env.USER_DATA_PATH + '/联赛名单_' + (this.data.event ? this.data.event.season : '导出') + '.csv';
 
     fs.writeFile({
       filePath: filePath, data: BOM + csvContent, encoding: 'utf8',

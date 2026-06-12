@@ -1,4 +1,4 @@
-/* ===== 报名名单页 ===== */
+/* ===== 名单分配页 ===== */
 .league-page {
   min-height: 100vh;
   padding: 20rpx 24rpx 48rpx;

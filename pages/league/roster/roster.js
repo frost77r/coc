@@ -1,5 +1,5 @@
 // pages/league/roster/roster.js
-// 分配人员 - 按最终分配部落 assignedClan 分组
+// 联赛名单 - 按最终分配部落 assignedClan 分组
 
 var leagueDomain = require('../../../utils/cache/domains/league');
 var bindingDomain = require('../../../utils/cache/domains/binding');
@@ -86,6 +86,7 @@ Page({
     unassignedSignups: [],
 
     isLeader: false,
+    collapsedGroups: {},
 
     stats: null
   },
@@ -312,6 +313,13 @@ Page({
     });
   },
 
+  toggleGroup(e) {
+    var clanTag = e.currentTarget.dataset.clantag;
+    var key = 'collapsedGroups.' + clanTag;
+    var current = this.data.collapsedGroups[clanTag] || false;
+    this.setData({ [key]: !current });
+  },
+
   onPullDownRefresh() {
     if (this.data.eventId) {
       this.loadData(this.data.eventId, { preferCache: false, forceRefresh: true })
@@ -322,7 +330,7 @@ Page({
     }
   },
 
-  // 跳转报名名单页（防页面栈叠加）
+  // 跳转名单分配页（防页面栈叠加）
   goSignups() {
     var pages = getCurrentPages();
     var prev = pages.length >= 2 ? pages[pages.length - 2] : null;
