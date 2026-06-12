@@ -393,7 +393,7 @@ Page({
         }
         if (showToast) wx.showToast({ title: '已刷新', icon: 'success' });
         this.loadLeagueSignupEntry(player);
-        this.loadClanWarStatus(player.clan ? player.clan.tag : '');
+        this.loadClanWarStatus(player.clan ? player.clan.tag : '', { forceRefresh });
       },
       fail: () => {
         const cached = cache.getCache(cacheKey);
@@ -561,7 +561,7 @@ Page({
   },
 
   // 获取部落战状态
-  async loadClanWarStatus(clanTag) {
+  async loadClanWarStatus(clanTag, options = {}) {
     if (!clanTag) {
       this.setData({ clanWarStatus: 'none' });
       return;
@@ -569,7 +569,9 @@ Page({
 
     const requestTag = clanTag;
     this._warStatusTag = requestTag;
-    const status = await warStatus.getClanWarStatus(requestTag);
+    const status = await warStatus.getClanWarStatus(requestTag, {
+      forceRefresh: !!options.forceRefresh
+    });
     if (this._warStatusTag === requestTag) {
       this.setData({ clanWarStatus: status });
     }
