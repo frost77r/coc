@@ -15,8 +15,11 @@ function normalizeSignup(s) {
   var assignedClanTag = s.assignedClanTag || signupClanTag || '';
   var assignedClanName = s.assignedClanName || signupClanName || '';
 
-  var isAdjusted = !!(assignedClanTag && signupClanTag
-    && normalizeTag(assignedClanTag) !== normalizeTag(signupClanTag));
+  var signupKey = normalizeTag(signupClanTag);
+  var assignedKey = normalizeTag(assignedClanTag);
+
+  var isAdjusted = !!(signupKey && assignedKey && signupKey !== assignedKey);
+  var isAbnormalUnassigned = !signupKey && !assignedKey;
 
   return Object.assign({}, s, {
     availableHeroTotalLevel: availableHeroTotalLevel,
@@ -30,8 +33,9 @@ function normalizeSignup(s) {
     currentClanName: s.currentClanName || '',
     heroConfig: s.heroConfig || '',
     note: s.note || '',
-    isAssigned: !!(assignedClanTag),
+    isAssigned: !!assignedKey,
     isAdjusted: isAdjusted,
+    isAbnormalUnassigned: isAbnormalUnassigned,
     assignedSource: s.assignedSource || (isAdjusted ? 'admin' : 'signup'),
     isMissingMatchValue: s.darkElixirMatchValue === null || s.darkElixirMatchValue === undefined || s.darkElixirMatchValue === ''
   });
@@ -78,14 +82,8 @@ Page({
     signups: [],
     assignmentGroups: [],
     unassignedSignups: [],
-    filteredUnassignedSignups: [],
 
-    activeSignupClanFilter: 'all',
     isLeader: false,
-
-    assignTarget: null,
-    assignClanOptions: [],
-    showAssignPanel: false,
 
     stats: null
   },
@@ -271,45 +269,24 @@ Page({
     this.setData({
       assignmentGroups: Object.values(groups),
       unassignedSignups: unassigned
-    }, function() {
-      this.applyUnassignedFilter();
     });
   },
 
   calcStats() {
     const signups = this.data.signups;
     const adjusted = signups.filter(s => s.isAdjusted).length;
-    const unassigned = signups.filter(s => !s.assignedClanTag).length;
-    const defaultAssigned = signups.length - adjusted - unassigned;
+    const abnormalUnassigned = signups.filter(s => s.isAbnormalUnassigned).length;
+    const defaultAssigned = signups.length - adjusted - abnormalUnassigned;
 
     this.setData({
       stats: {
         total: signups.length,
         defaultAssigned: defaultAssigned,
         adjusted: adjusted,
-        unassigned: unassigned,
+        unassigned: abnormalUnassigned,
         missingMatchValue: signups.filter(s => s.isMissingMatchValue).length,
         fullGroups: this.data.assignmentGroups.filter(g => g.assignedCount >= g.capacity).length
       }
-    });
-  },
-
-  // 未分配池筛选
-  setSignupClanFilter(e) {
-    this.setData({ activeSignupClanFilter: e.currentTarget.dataset.filter || 'all' }, function() {
-      this.applyUnassignedFilter();
-    });
-  },
-
-  applyUnassignedFilter() {
-    const filter = this.data.activeSignupClanFilter;
-    const items = this.data.unassignedSignups;
-    if (filter === 'all') {
-      this.setData({ filteredUnassignedSignups: items });
-      return;
-    }
-    this.setData({
-      filteredUnassignedSignups: items.filter(s => s.signupClanTag === filter)
     });
   },
 
@@ -321,114 +298,6 @@ Page({
     } else {
       wx.stopPullDownRefresh();
     }
-  },
-
-  // ========== 分配操作 ==========
-
-  openAssign(e) {
-    if (!this.data.isLeader) { wx.showToast({ title: '仅首领/副手可操作', icon: 'none' }); return; }
-    const signup = e.currentTarget.dataset.item;
-    this.setData({
-      assignTarget: signup,
-      showAssignPanel: true,
-      assignClanOptions: this.getClanOptions(signup)
-    });
-  },
-
-  getClanOptions(signup) {
-    const event = this.data.event;
-    if (!event || !event.clans) return [];
-
-    return event.clans.map(c => {
-      const group = this.data.assignmentGroups.find(g => g.clanTag === c.clanTag);
-      const isSignupClan = signup && signup.signupClanTag === c.clanTag;
-      const isCurrent = signup && normalizeTag(signup.assignedClanTag) === normalizeTag(c.clanTag);
-      return {
-        tag: c.clanTag,
-        name: c.clanName || c.clanTag,
-        badgeUrl: c.badgeUrl || '',
-        league: c.warLeagueNameText || formatWarLeagueName(c.warLeagueName || ''),
-        assignedCount: group ? group.assignedCount : 0,
-        requestedCount: group ? group.requestedCount : 0,
-        isSignupClan: isSignupClan,
-        isCurrent: isCurrent,
-        label: isSignupClan ? '（报名部落）' : ''
-      };
-    });
-  },
-
-  closeAssignPanel() { this.setData({ showAssignPanel: false, assignTarget: null }); },
-
-  selectClan(e) {
-    const { tag, name } = e.currentTarget.dataset;
-    const { assignTarget } = this.data;
-
-    // 如果点击的是当前已分配部落，不重复提交
-    if (normalizeTag(assignTarget.assignedClanTag) === normalizeTag(tag)) {
-      wx.showToast({ title: '已经分配到该部落', icon: 'none' });
-      return;
-    }
-
-    wx.showModal({
-      title: '确认调整',
-      content: `将 ${assignTarget.playerName} 调整到 ${name}？`,
-      success: (res) => {
-        if (res.confirm) this.doAssign(assignTarget._id, tag, name);
-      }
-    });
-  },
-
-  doAssign(signupId, clanTag, clanName) {
-    wx.showLoading({ title: '分配中...' });
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'assignClan', signupId, assignedClanTag: clanTag, assignedClanName: clanName },
-      success: (res) => {
-        wx.hideLoading();
-        if (res.result && res.result.ok) {
-          wx.showToast({ title: '分配成功', icon: 'success' });
-          this.closeAssignPanel();
-          leagueDomain.invalidateAssignmentChanged(this.data.eventId);
-          this.loadData(this.data.eventId, { preferCache: false, forceRefresh: true });
-        } else {
-          wx.showToast({ title: (res.result && res.result.message) || '分配失败', icon: 'none' });
-        }
-      },
-      fail: () => { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
-  },
-
-  // 恢复报名部落
-  unassignPlayer(e) {
-    if (!this.data.isLeader) { wx.showToast({ title: '仅首领/副手可操作', icon: 'none' }); return; }
-    const signup = e.currentTarget.dataset.item;
-
-    wx.showModal({
-      title: '恢复报名部落',
-      content: `确定要将 ${signup.playerName} 恢复到报名部落 ${signup.signupClanDisplayName} 吗？`,
-      success: (res) => {
-        if (res.confirm) this.doUnassign(signup._id);
-      }
-    });
-  },
-
-  doUnassign(signupId) {
-    wx.showLoading({ title: '取消中...' });
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'unassignClan', signupId },
-      success: (res) => {
-        wx.hideLoading();
-        if (res.result && res.result.ok) {
-          wx.showToast({ title: '已恢复到报名部落', icon: 'success' });
-          leagueDomain.invalidateAssignmentChanged(this.data.eventId);
-          this.loadData(this.data.eventId, { preferCache: false, forceRefresh: true });
-        } else {
-          wx.showToast({ title: (res.result && res.result.message) || '取消失败', icon: 'none' });
-        }
-      },
-      fail: () => { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
   },
 
   // 跳转报名名单页（防页面栈叠加）

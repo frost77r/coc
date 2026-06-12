@@ -16,8 +16,10 @@ function normalizeSignup(s) {
   var assignedClanName = s.assignedClanName || signupClanName || '';
 
   var isAssigned = !!(assignedClanTag || assignedClanName);
-  var isAdjusted = !!(assignedClanTag && signupClanTag
-    && normalizeTag(assignedClanTag) !== normalizeTag(signupClanTag));
+  var signupKey = normalizeTag(signupClanTag);
+  var assignedKey = normalizeTag(assignedClanTag);
+  var isAdjusted = !!(signupKey && assignedKey && signupKey !== assignedKey);
+  var isAbnormalUnassigned = !signupKey && !assignedKey;
 
   return Object.assign({}, s, {
     availableHeroTotalLevel: availableHeroTotalLevel,
@@ -37,6 +39,7 @@ function normalizeSignup(s) {
 
     isAssigned: isAssigned,
     isAdjusted: isAdjusted,
+    isAbnormalUnassigned: isAbnormalUnassigned,
     assignedSource: s.assignedSource || (isAdjusted ? 'admin' : 'signup'),
     isMissingMatchValue: s.darkElixirMatchValue === null || s.darkElixirMatchValue === undefined || s.darkElixirMatchValue === ''
   });
@@ -73,7 +76,12 @@ Page({
     activeClanTag: '',
     isLeader: false,
     loading: false,
-    collapsedGroups: {}
+    collapsedGroups: {},
+
+    assignTarget: null,
+    assignClanOptions: [],
+    showAssignPanel: false,
+    adjusting: false
   },
 
   _loadedOnce: false,
@@ -339,6 +347,93 @@ Page({
     }).filter(Boolean);
 
     this.setData({ filteredSignupClanGroups: result });
+  },
+
+  // ========== 调整分配 ==========
+  openAdjustAssign(e) {
+    if (!this.data.isLeader) { wx.showToast({ title: '仅首领/副手可操作', icon: 'none' }); return; }
+    var signup = e.currentTarget.dataset.item;
+    this.setData({
+      assignTarget: signup,
+      showAssignPanel: true,
+      assignClanOptions: this.getClanOptions(signup)
+    });
+  },
+
+  getClanOptions(signup) {
+    var event = this.data.event;
+    if (!event || !event.clans) return [];
+    return event.clans.map(function(c) {
+      var isSignupClan = signup && normalizeTag(signup.signupClanTag) === normalizeTag(c.clanTag);
+      var isCurrent = signup && normalizeTag(signup.assignedClanTag) === normalizeTag(c.clanTag);
+      return {
+        tag: c.clanTag,
+        name: c.clanName || c.clanTag,
+        badgeUrl: c.badgeUrl || '',
+        league: c.warLeagueNameText || formatWarLeagueName(c.warLeagueName || ''),
+        isSignupClan: isSignupClan,
+        isCurrent: isCurrent
+      };
+    });
+  },
+
+  closeAssignPanel() { this.setData({ showAssignPanel: false, assignTarget: null }); },
+
+  selectAssignClan(e) {
+    var tag = e.currentTarget.dataset.tag;
+    var name = e.currentTarget.dataset.name;
+    var signup = this.data.assignTarget;
+
+    if (normalizeTag(signup.assignedClanTag) === normalizeTag(tag)) {
+      wx.showToast({ title: '已经分配到该部落', icon: 'none' });
+      return;
+    }
+
+    var self = this;
+    wx.showModal({
+      title: '确认调整',
+      content: '将 ' + signup.playerName + ' 调整到 ' + name + '？',
+      success: function(res) {
+        if (res.confirm) self.doAssign(signup._id, tag, name);
+      }
+    });
+  },
+
+  doAssign(signupId, clanTag, clanName) {
+    var self = this;
+    wx.showLoading({ title: '调整中...' });
+    wx.cloud.callFunction({
+      name: 'leagueService',
+      data: { action: 'assignClan', signupId: signupId, assignedClanTag: clanTag, assignedClanName: clanName },
+      success: function(res) {
+        wx.hideLoading();
+        if (res.result && res.result.ok) {
+          wx.showToast({ title: '调整成功', icon: 'success' });
+          self.closeAssignPanel();
+          leagueDomain.invalidateAssignmentChanged(self.data.eventId);
+          self.loadData(self.data.eventId, { preferCache: false, forceRefresh: true });
+        } else {
+          wx.showToast({ title: (res.result && res.result.message) || '调整失败', icon: 'none' });
+        }
+      },
+      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
+    });
+  },
+
+  restoreSignupClan(e) {
+    if (!this.data.isLeader) { wx.showToast({ title: '仅首领/副手可操作', icon: 'none' }); return; }
+    var signup = e.currentTarget.dataset.item;
+    var self = this;
+
+    wx.showModal({
+      title: '恢复报名部落',
+      content: '确定要将 ' + signup.playerName + ' 恢复到报名部落 ' + signup.signupClanDisplayName + ' 吗？',
+      success: function(res) {
+        if (res.confirm) {
+          self.doAssign(signup._id, signup.signupClanTag, signup.signupClanName);
+        }
+      }
+    });
   },
 
   // 导出 CSV
