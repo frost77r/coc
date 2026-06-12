@@ -17,6 +17,7 @@ Page({
   },
 
   _loadingGroups: false,
+  _checkingLeagueSignup: false,
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
@@ -162,6 +163,36 @@ Page({
       wx.showToast({ title: '当前未加入任何部落组', icon: 'none' });
       return;
     }
+
+    // "我要报名"入口：先查询是否有 open 联赛，有则带 eventId 跳转
+    if (url.indexOf('/pages/league/signup/signup') !== -1) {
+      if (this._checkingLeagueSignup) return;
+      this._checkingLeagueSignup = true;
+
+      var self = this;
+      wx.cloud.callFunction({
+        name: 'leagueService',
+        data: { action: 'getOpenMonthlyLeague', groupId: groupId },
+        success: function(res) {
+          var result = res.result || {};
+          if (result.ok && result.event) {
+            wx.navigateTo({
+              url: '/pages/league/signup/signup?groupId=' + groupId + '&eventId=' + result.event._id
+            });
+          } else {
+            wx.showToast({ title: '当前部落组还没有开启联赛报名', icon: 'none' });
+          }
+        },
+        fail: function() {
+          wx.showToast({ title: '读取报名入口失败', icon: 'none' });
+        },
+        complete: function() {
+          self._checkingLeagueSignup = false;
+        }
+      });
+      return;
+    }
+
     wx.navigateTo({ url: url + '?groupId=' + groupId });
   },
 

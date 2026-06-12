@@ -600,9 +600,6 @@
   border-radius: 999rpx;
   overflow: hidden;
   flex-shrink: 0;
-  background:
-    radial-gradient(circle at 34% 22%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0) 34%),
-    linear-gradient(135deg, #60A5FA 0%, #2563EB 56%, #4F46E5 100%);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -3,7 +3,7 @@
   <!-- 输入区域 -->
   <view class="input-section">
     <view class="input-row">
-      <input class="tag-input" placeholder="玩家1标签 (如 #G0UQ9R2UP)" value="{{tag1}}" bindinput="onInput1" maxlength="20" />
+      <input class="tag-input" placeholder="玩家1标签 (如 #ABC123)" value="{{tag1}}" bindinput="onInput1" maxlength="20" />
     </view>
     <view class="input-row">
       <input class="tag-input" placeholder="玩家2标签 (如 #ABC123)" value="{{tag2}}" bindinput="onInput2" maxlength="20" />

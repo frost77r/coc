@@ -116,16 +116,23 @@ Page({
       this.setData({ playerTag: defaultPlayer.playerTag });
     }
 
+    // 始终保存 groupId（如果有）
+    if (options && options.groupId) {
+      wx.setStorageSync('currentGroupId', options.groupId);
+      this.setData({ groupId: options.groupId });
+    }
+
     if (options && options.eventId) {
+      // 有 eventId：先 verifyAccess，失败则 fallback 到 loadOpenEvent
+      this._fallbackGroupId = options.groupId || '';
       this.verifyAccess(options.eventId, options.joinToken, options.joinCode);
     } else if (options && options.joinToken) {
       this.verifyAccess(null, options.joinToken, null);
     } else if (options && options.joinCode) {
       this.verifyAccess(null, null, options.joinCode);
-    } else if (options && options.groupId) {
+    } else if (this.data.groupId) {
       // 从联盟页进入：直接用 groupId 加载 open 联赛
-      wx.setStorageSync('currentGroupId', options.groupId);
-      this.setData({ groupId: options.groupId }, () => this.loadOpenEvent(options.groupId));
+      this.loadOpenEvent(this.data.groupId);
     } else {
       // 先解析当前部落组，再加载 open 联赛
       this.resolveCurrentGroup();
@@ -209,6 +216,7 @@ Page({
     if (joinToken) data.joinToken = joinToken;
     if (joinCode) data.joinCode = joinCode;
 
+    const self = this;
     wx.cloud.callFunction({
       name: 'leagueService',
       data,
@@ -216,11 +224,21 @@ Page({
         if (res.result && res.result.ok && res.result.event) {
           this.onEventLoaded(res.result.event);
         } else {
-          this.setData({ event: null, loadingEvent: false, eventError: true });
+          // verifyAccess 失败，如果有 groupId 则 fallback 到 loadOpenEvent
+          if (self._fallbackGroupId) {
+            self.loadOpenEvent(self._fallbackGroupId);
+          } else {
+            self.setData({ event: null, loadingEvent: false, eventError: true });
+          }
         }
       },
       fail: () => {
-        this.setData({ event: null, loadingEvent: false, eventError: true });
+        // 网络失败，如果有 groupId 则 fallback 到 loadOpenEvent
+        if (self._fallbackGroupId) {
+          self.loadOpenEvent(self._fallbackGroupId);
+        } else {
+          self.setData({ event: null, loadingEvent: false, eventError: true });
+        }
       }
     });
   },
