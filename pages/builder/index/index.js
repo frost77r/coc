@@ -150,8 +150,9 @@ Page({
       forceRefresh: !!opts.forceRefresh,
       staleOnError: true
     }).then(function(res) {
-      var player = res.data;
-      if (player) {
+      var result = res.data || {};
+      var player = result.data || result.player || result;
+      if (player && player.tag) {
         self.applyPlayer(player);
         self._loadedOnce = true;
       } else {

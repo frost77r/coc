@@ -23,7 +23,7 @@
                src="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}" mode="aspectFit" />
         <view class="ranked-hero-info">
           <view class="ranked-hero-header">
-            <text class="ranked-hero-name">{{player.name || playerName || playerTag || '未知'}}</text>
+            <text class="ranked-hero-name">{{playerProcessed.name || player.name || playerName || playerTag || '未知'}}</text>
           </view>
           <view class="ranked-hero-subheader">
             <view class="ranked-hero-tag-wrap" bindlongpress="copyTag" data-tag="{{playerProcessed.tag || playerTag}}">
@@ -37,17 +37,17 @@
       </view>
       <view class="ranked-hero-stats">
         <view class="ranked-stat">
-          <text class="ranked-stat-value">{{player.trophies || trophies || 0}}</text>
+          <text class="ranked-stat-value">{{playerProcessed.trophiesText || player.trophies || trophies || 0}}</text>
           <text class="ranked-stat-label">当前奖杯</text>
         </view>
         <view class="ranked-stat-divider"></view>
         <view class="ranked-stat">
-          <text class="ranked-stat-value">{{player.bestTrophies || bestTrophies || 0}}</text>
+          <text class="ranked-stat-value">{{playerProcessed.bestTrophiesText || player.bestTrophies || bestTrophies || 0}}</text>
           <text class="ranked-stat-label">历史最高</text>
         </view>
         <view class="ranked-stat-divider"></view>
         <view class="ranked-stat">
-          <text class="ranked-stat-value ranked-stat-tier">{{leagueName || (player.league && player.league.name) || '未排名'}}</text>
+          <text class="ranked-stat-value ranked-stat-tier">{{playerProcessed.leagueTierNameText || playerProcessed.leagueNameText || leagueName || (player.league && player.league.name) || '未排名'}}</text>
           <text class="ranked-stat-label">当前段位</text>
         </view>
       </view>

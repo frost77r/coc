@@ -27,7 +27,7 @@ function getPlayerFull(playerTag, options) {
     backgroundRefresh: !!opts.backgroundRefresh,
     staleOnError: opts.staleOnError !== false,
     transform: function(result) {
-      if (result && result.ok) return result;
+      if (result && result.ok) return result.data || result;
       return null;
     }
   }).then(function(res) {

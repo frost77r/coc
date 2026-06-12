@@ -50,10 +50,10 @@ Page({
     ]).then(function(results) {
       var res1 = results[0];
       var res2 = results[1];
-      var p1 = res1.data;
-      var p2 = res2.data;
+      var p1 = (res1.data && res1.data.data) || (res1.data && res1.data.player) || res1.data;
+      var p2 = (res2.data && res2.data.data) || (res2.data && res2.data.player) || res2.data;
 
-      if (!p1 || !p2) {
+      if (!p1 || !p1.tag || !p2 || !p2.tag) {
         self.setData({ error: '加载玩家数据失败', loading: false });
         return;
       }
@@ -177,9 +177,11 @@ Page({
           return [res1, res2];
         });
       }).then(function(results) {
-        var p1 = results[0].data;
-        var p2 = results[1].data;
-        if (!p1 || !p2) {
+        var r1 = results[0].data || {};
+        var r2 = results[1].data || {};
+        var p1 = r1.data || r1.player || r1;
+        var p2 = r2.data || r2.player || r2;
+        if (!p1 || !p1.tag || !p2 || !p2.tag) {
           self.setData({ error: '加载玩家数据失败', loading: false });
           return;
         }

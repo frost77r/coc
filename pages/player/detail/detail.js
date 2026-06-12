@@ -282,9 +282,9 @@ Page({
       forceRefresh: !!options.forceRefresh,
       preferCache: options.preferCache !== false
     }).then(function(res) {
-      var result = res.data;
-      if (result && result.ok && result.data) {
-        var player = result.data;
+      var result = res.data || {};
+      var player = result.data || result.player || result;
+      if (player && player.tag) {
         var processed = normalizePlayerData(player);
         that._loadedOnce = true;
         that.setData({

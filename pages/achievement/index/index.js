@@ -52,9 +52,10 @@ Page({
       preferCache: opts.preferCache !== false,
       forceRefresh: !!opts.forceRefresh
     }).then(function(res) {
-      var result = res.data;
-      if (result) {
-        self.processAchievements(result);
+      var result = res.data || {};
+      var player = result.data || result.player || result;
+      if (player && player.tag) {
+        self.processAchievements(player);
         self._loadedOnce = true;
       } else {
         wx.showToast({ title: '获取成就失败', icon: 'none' });

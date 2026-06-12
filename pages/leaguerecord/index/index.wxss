@@ -47,7 +47,7 @@
 
 .btn-primary {
   background: var(--primary); color: #fff; border: none; border-radius: 16rpx;
-  padding: 16rpx 48rpx; font-size: 28rpx; font-weight: 700;
+  padding: 16rpx 48rpx; font-size: 28rpx; font-weight: 700; text-align: center;
 }
 
 /* ===== 顶部玩家概览卡 ===== */

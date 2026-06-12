@@ -44,11 +44,11 @@ function normalizeBattleLogItem(item, index) {
 
   return {
     id: index,
-    battleType: item.battleType || '',
-    battleTypeText: translateBattleType(item.battleType),
-    attack: !!item.attack,
-    directionText: item.attack ? '进攻' : '防守',
-    directionClass: item.attack ? 'attack' : 'defense',
+    battleType: item.battleType || item.type || item.direction || '',
+    battleTypeText: translateBattleType(item.battleType || item.type),
+    attack: item.attack !== undefined ? !!item.attack : (item.type === 'attack' || item.battleType === 'attack' || item.direction === 'attack' || item.direction === 'offense'),
+    directionText: (item.attack !== undefined ? !!item.attack : (item.type === 'attack' || item.battleType === 'attack' || item.direction === 'attack' || item.direction === 'offense')) ? '进攻' : '防守',
+    directionClass: (item.attack !== undefined ? !!item.attack : (item.type === 'attack' || item.battleType === 'attack' || item.direction === 'attack' || item.direction === 'offense')) ? 'attack' : 'defense',
     armyShareCode: item.armyShareCode || '',
     armyDetails: (function() {
       var details = parseArmyShareCode(item.armyShareCode || '');
@@ -159,7 +159,7 @@ function computeHistorySummary(history) {
 
 Page({
   data: {
-    loading: true, error: null, playerTag: '', bindingStatus: null,
+    loading: true, error: null, playerTag: '',
     player: null, playerProcessed: null,
     activeTab: 'battlelog',
     tabs: [
@@ -174,176 +174,155 @@ Page({
     tokenInput: '', verifyResult: null, verifying: false
   },
 
+  _requestTag: '',
+
   onLoad(options) {
     var tag = normalizeTag(options && (options.tag || options.playerTag));
 
     if (tag) {
+      this._requestTag = tag;
       this.setData({ playerTag: tag });
-      this.loadData({ forceRefresh: false });
+      this.loadData({ tag: tag, forceRefresh: false });
       return;
     }
 
     this.resolveDefaultPlayerAndLoad();
   },
 
-  resolveDefaultPlayerAndLoad: function() {
-    this.setData({ loading: true, error: '' });
+  resolveDefaultPlayerAndLoad() {
+    if (this._requestTag) {
+      return this.loadData({ tag: this._requestTag, forceRefresh: false });
+    }
 
+    this.setData({ loading: true, error: '' });
+    var self = this;
     var bindingDomain = require('../../../utils/cache/domains/binding');
 
-    bindingDomain.getPlayers({
-      preferCache: true,
-      backgroundRefresh: true
-    }).then(res => {
+    bindingDomain.getPlayers({ preferCache: true, backgroundRefresh: true }).then(function(res) {
       var players = res.data || [];
-      var defaultPlayer = players.find(p => p.isDefault) || players[0];
+      var defaultPlayer = players.find(function(p) { return p.isDefault; }) || players[0];
 
       if (!defaultPlayer || !defaultPlayer.tag) {
-        this.setData({
-          loading: false,
-          error: '请先绑定游戏账号'
-        });
+        self.setData({ loading: false, error: '请先绑定游戏账号' });
         return;
       }
 
-      this.setData({
-        playerTag: defaultPlayer.tag
-      });
-
-      this.loadData({ forceRefresh: false });
-    }).catch(err => {
-      this.setData({
-        loading: false,
-        error: err.message || '读取绑定账号失败'
-      });
+      var defaultTag = normalizeTag(defaultPlayer.tag);
+      self._requestTag = defaultTag;
+      self.setData({ playerTag: defaultTag });
+      self.loadData({ tag: defaultTag, forceRefresh: false });
+    }).catch(function(err) {
+      self.setData({ loading: false, error: err.message || '读取绑定账号失败' });
     });
   },
 
-  onRetry: function() { this.loadData({ forceRefresh: false }); },
+  onRetry() { this.loadData({ tag: this._requestTag || this.data.playerTag, forceRefresh: true }); },
 
-  onShareAppMessage: function() {
+  onShareAppMessage() {
     return { title: 'COC万能助手 - 排位赛详情', path: '/pages/index/index' };
   },
 
-  onPullDownRefresh: function() {
-    this.loadData({ forceRefresh: true }).finally(() => {
+  onPullDownRefresh() {
+    this.loadData({ tag: this._requestTag || this.data.playerTag, forceRefresh: true }).finally(function() {
       wx.stopPullDownRefresh();
     });
   },
 
-  loadData: function(options = {}) {
+  loadData(options = {}) {
     var self = this;
-    var forceRefresh = !!options.forceRefresh;
-    var playerTag = this.data.playerTag;
+    var requestTag = normalizeTag(options.tag || this.data.playerTag || this._requestTag);
 
-    if (!playerTag) {
+    if (!requestTag) {
       this.resolveDefaultPlayerAndLoad();
       return Promise.resolve();
     }
 
-    this.setData({ loading: true, error: '' });
+    // 锁定本次请求的 tag
+    this._requestTag = requestTag;
+
+    this.setData({ loading: true, error: '', playerTag: requestTag });
 
     return Promise.allSettled([
-      this.loadPlayer({ forceRefresh: forceRefresh }),
-      this.loadBattleLog({ forceRefresh: forceRefresh }),
-      this.loadLeagueHistory({ forceRefresh: forceRefresh })
+      this.loadPlayer(requestTag, { forceRefresh: !!options.forceRefresh }),
+      this.loadBattleLog(requestTag, { forceRefresh: !!options.forceRefresh }),
+      this.loadLeagueHistory(requestTag, { forceRefresh: !!options.forceRefresh })
     ]).then(function(results) {
+      // 如果请求期间 tag 已变，丢弃旧结果
+      if (self._requestTag !== requestTag) return;
+
       var playerResult = results[0];
       var hasAnySuccess = results.some(function(r) { return r.status === 'fulfilled'; });
 
-      var update = { loading: false };
+      var update = { loading: false, playerTag: requestTag };
 
       if (!hasAnySuccess) {
         update.error = '战绩数据读取失败，请稍后重试';
-      }
-
-      // player 失败时用 playerTag 兜底，确保页面不空白
-      if (playerResult.status === 'rejected' && !self.data.player) {
-        update.player = {
-          tag: playerTag,
-          name: playerTag,
-          trophies: 0,
-          bestTrophies: 0
-        };
-        update.playerProcessed = {
-          tag: playerTag,
-          name: playerTag,
-          trophies: 0,
-          trophiesText: '0',
-          bestTrophies: 0,
-          bestTrophiesText: '0',
-          leagueNameText: '未排名',
-          leagueTierNameText: '',
-          leagueIconUrl: '',
-          leagueTierIconUrl: ''
-        };
-        update.playerName = playerTag;
-        update.leagueName = '未排名';
+      } else if (playerResult.status === 'rejected') {
+        update.error = '玩家数据获取失败，请稍后重试';
       }
 
       self.setData(update);
     }).catch(function(err) {
-      self.setData({
-        loading: false,
-        error: err.message || '读取失败'
-      });
+      if (self._requestTag !== requestTag) return;
+      self.setData({ loading: false, error: err.message || '读取失败' });
     });
   },
 
-  loadPlayer: function(options = {}) {
+  loadPlayer(playerTag, options = {}) {
     var self = this;
-    var tag = this.data.playerTag;
+    var requestTag = normalizeTag(playerTag);
     var forceRefresh = !!options.forceRefresh;
-    return cocDomain.getPlayerFull(tag, {
+
+    return cocDomain.getPlayerFull(requestTag, {
       preferCache: !forceRefresh,
       forceRefresh: forceRefresh,
       staleOnError: true
     }).then(function(res) {
-      var player = res.data || res.player || res;
-      if (!player || !player.tag) throw new Error('玩家数据为空');
+      var result = res.data || {};
+      var player = result.data || result.player || result;
+      if (!player || !player.tag) {
+        console.warn('[leaguerecord] player empty. res:', res);
+        throw new Error('玩家数据为空');
+      }
+
+      var returnedTag = normalizeTag(player.tag || requestTag);
+
+      // 校验返回的 tag 是否匹配请求的 tag
+      if (returnedTag && returnedTag !== requestTag) {
+        throw new Error('玩家缓存账号不匹配');
+      }
+
+      // 请求期间 tag 已变，丢弃
+      if (self._requestTag !== requestTag) return player;
 
       var processed = self.normalizePlayerData(player);
       self.setData({
         player: player,
         playerProcessed: processed,
+        playerTag: requestTag,
         playerName: player.name || '未知',
         trophies: player.trophies || 0,
         bestTrophies: player.bestTrophies || 0,
         leagueName: player.league && player.league.name || '未排名',
         leagueIcon: player.league && player.league.iconUrls && (player.league.iconUrls.small || player.league.iconUrls.tiny) || ''
       });
+
       return player;
     }).catch(function(err) {
-      // 不让页面空白，用 playerTag 兜底
-      if (!self.data.player) {
-        var fallback = { tag: tag, name: tag, trophies: 0, bestTrophies: 0 };
-        self.setData({
-          player: fallback,
-          playerProcessed: self.normalizePlayerData(fallback),
-          playerName: tag,
-          trophies: 0,
-          bestTrophies: 0,
-          leagueName: '未排名'
-        });
-      }
       throw err;
     });
   },
 
-  loadBattleLog: function(options = {}) {
+  loadBattleLog(playerTag, options = {}) {
     var self = this;
-    var playerTag = this.data.playerTag;
+    var requestTag = normalizeTag(playerTag);
     var forceRefresh = !!options.forceRefresh;
     this.setData({ battleLoading: true, battleLogs: [], rankedLogs: [], filteredLogs: [] });
 
     return new Promise(function(resolve, reject) {
       wx.cloud.callFunction({
         name: 'rankService',
-        data: {
-          action: 'syncRankLogs',
-          playerTag: playerTag,
-          forceRefresh: forceRefresh
-        },
+        data: { action: 'syncRankLogs', playerTag: requestTag, forceRefresh: forceRefresh },
         success: function(res) {
           var result = res.result || {};
 
@@ -352,7 +331,17 @@ Page({
             items = items.logs || items.data || items.items;
           }
           if (!Array.isArray(items)) items = [];
-          
+
+          // 只保留和当前 requestTag 相关的日志
+          items = items.filter(function(item) {
+            var p = normalizeTag(item.playerTag || item.tag || '');
+            var attacker = normalizeTag(item.attackerTag || item.attackTag || '');
+            var defender = normalizeTag(item.defenderTag || item.defenseTag || '');
+            var opponent = normalizeTag(item.opponentTag || '');
+            if (!p && !attacker && !defender && !opponent) return true;
+            return p === requestTag || attacker === requestTag || defender === requestTag || opponent === requestTag;
+          });
+
           var currentPlayerLeagueIcon = self.data.playerProcessed
             ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl)
             : '';
@@ -363,38 +352,53 @@ Page({
             return normalized;
           });
 
-          var rankedLogs = logs.filter(function(item) { return item.battleType === 'ranked' || item.type === 'ranked' || item.battleType === 'attack' || item.battleType === 'defense' || item.attack !== undefined; }).reverse();
+          var attackLogs = [];
+          var defenseLogs = [];
+          logs.forEach(function(item) {
+            var type = String(item.battleType || item.direction || '').toLowerCase();
+            if (type === 'attack' || type === 'offense' || item.attack === true) {
+              attackLogs.push(item);
+            } else if (type === 'defense' || item.attack === false) {
+              defenseLogs.push(item);
+            }
+          });
+
+          var rankedLogs = logs.filter(function(item) {
+            return item.battleType === 'ranked' || item.battleType === 'attack' || item.battleType === 'defense' || item.attack !== undefined;
+          }).reverse();
           var battleSummary = computeBattleSummary(rankedLogs);
 
+          // 请求期间 tag 已变，丢弃
+          if (self._requestTag !== requestTag) { resolve(); return; }
+
           self.setData({
-            battleLogs: logs, rankedLogs: rankedLogs,
+            battleLogs: logs, attackLogs: attackLogs, defenseLogs: defenseLogs,
+            rankedLogs: rankedLogs,
             filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
             battleSummary: battleSummary, battleLoading: false, battleError: ''
           });
           resolve();
         },
         fail: function(err) {
-          self.setData({ battleLoading: false, battleError: '网络请求失败，无法读取近期战报' });
+          if (self._requestTag === requestTag) {
+            self.setData({ battleLoading: false, battleError: '网络请求失败，无法读取近期战报' });
+          }
           reject(err);
         }
       });
     });
   },
 
-  loadLeagueHistory: function(options = {}) {
+  loadLeagueHistory(playerTag, options = {}) {
     var self = this;
-    var playerTag = this.data.playerTag;
+    var requestTag = normalizeTag(playerTag);
     var forceRefresh = !!options.forceRefresh;
     this.setData({ historyLoading: true });
 
     return new Promise(function(resolve, reject) {
       wx.cloud.callFunction({
         name: 'cocApiService',
-        data: {
-          action: 'getPlayerLeagueHistory',
-          playerTag: playerTag,
-          forceRefresh: forceRefresh
-        },
+        data: { action: 'getPlayerLeagueHistory', playerTag: requestTag, forceRefresh: forceRefresh },
         success: function(res) {
           var result = res.result || {};
           var items = result.data || result.history || result.items;
@@ -406,6 +410,8 @@ Page({
             .sort(function(a, b) { return Number(b.leagueSeasonId || 0) - Number(a.leagueSeasonId || 0); });
           var historySummary = computeHistorySummary(history);
 
+          if (self._requestTag !== requestTag) { resolve(); return; }
+
           self.setData({
             leagueHistory: history, historySummary: historySummary,
             historyLoading: false, historyError: ''
@@ -413,14 +419,16 @@ Page({
           resolve();
         },
         fail: function(err) {
-          self.setData({ historyLoading: false, historyError: '网络请求失败，无法读取赛季历史' });
+          if (self._requestTag === requestTag) {
+            self.setData({ historyLoading: false, historyError: '网络请求失败，无法读取赛季历史' });
+          }
           reject(err);
         }
       });
     });
   },
 
-  normalizePlayerData: function(player) {
+  normalizePlayerData(player) {
     if (!player) return null;
     var leagueTier = player.leagueTier || {};
     var league = player.league || {};
@@ -438,11 +446,11 @@ Page({
     });
   },
 
-  switchTab: function(e) {
+  switchTab(e) {
     this.setData({ activeTab: e.currentTarget.dataset.key });
   },
 
-  loadRankBattleOverview: function(e) {
+  loadRankBattleOverview(e) {
     var forceRefresh = false;
     if (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.force === 'true') {
       forceRefresh = true;
@@ -450,8 +458,9 @@ Page({
     this.loadRankBattleOverviewAsync(forceRefresh);
   },
 
-  loadRankBattleOverviewAsync: function(forceRefresh) {
+  loadRankBattleOverviewAsync(forceRefresh) {
     var self = this;
+    var requestTag = this._requestTag || this.data.playerTag;
     return new Promise(function(resolve) {
       if (self.data.rankBattleLoading) { resolve(); return; }
       self.setData({ rankBattleLoading: true });
@@ -459,9 +468,10 @@ Page({
 
       wx.cloud.callFunction({
         name: 'leagueBattleService',
-        data: { action: 'getPlayerRankBattleOverview', playerTag: self.data.playerTag, forceRefresh: forceRefresh },
+        data: { action: 'getPlayerRankBattleOverview', playerTag: requestTag, forceRefresh: forceRefresh },
         success: function(res) {
           if (forceRefresh) wx.hideLoading();
+          if (self._requestTag !== requestTag) { resolve(); return; }
           if (res.result && res.result.ok && res.result.data) {
             self.setData({ rankBattleOverview: res.result.data });
             if (forceRefresh) wx.showToast({ title: '刷新成功', icon: 'success' });
@@ -479,14 +489,14 @@ Page({
     });
   },
 
-  applyDirectionFilter: function(logs, filter) {
+  applyDirectionFilter(logs, filter) {
     var list = Array.isArray(logs) ? logs : [];
     if (filter === 'attack') return list.filter(function(log) { return log.attack; });
     if (filter === 'defense') return list.filter(function(log) { return !log.attack; });
     return list.slice();
   },
 
-  filterDirection: function(e) {
+  filterDirection(e) {
     var filter = e.currentTarget.dataset.filter;
     this.setData({
       directionFilter: filter,
@@ -494,19 +504,19 @@ Page({
     });
   },
 
-  goOpponentDetail: function(e) {
+  goOpponentDetail(e) {
     var tag = e.currentTarget.dataset.tag;
     if (tag) wx.navigateTo({ url: '/pages/player/detail/detail?tag=' + encodeURIComponent(tag) });
   },
 
-  copyArmyCode: function(e) {
+  copyArmyCode(e) {
     var code = e.currentTarget.dataset.code;
     if (!code) { wx.showToast({ title: '无配兵代码', icon: 'none' }); return; }
     var link = 'https://link.clashofclans.com/cn?action=CopyArmy&army=' + code;
     wx.setClipboardData({ data: link, success: function() { wx.showToast({ title: '配兵链接已复制', icon: 'success' }); } });
   },
 
-  copyTag: function(e) {
+  copyTag(e) {
     var tag = e.currentTarget.dataset.tag;
     if (tag) {
       wx.setClipboardData({ data: tag, success: function() { wx.showToast({ title: '已复制标签', icon: 'success' }); } });

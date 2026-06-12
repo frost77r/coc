@@ -650,8 +650,9 @@ Page({
     this.setData({ [`${path}.loadingPlayer`]: true });
 
     cocDomain.getPlayerFull(playerTag, { forceRefresh: !!options.forceRefresh }).then(res => {
-      const p = res && res.data;
-      if (!p) throw new Error('Not found');
+      const r = res && res.data;
+      const p = r && (r.data || r.player || r);
+      if (!p || !p.tag) throw new Error('Not found');
 
       const latestPageIndex = this.findSignupPageIndexById(pageId);
       if (latestPageIndex < 0) return;
