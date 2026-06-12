@@ -38,6 +38,7 @@ exports.main = async (event, context) => {
       case 'listEventSignups': return await listEventSignups(event, openid);
       case 'reviewSignup': return await reviewSignup(event, openid);
       case 'assignClan': return await assignClan(event, openid);
+      case 'unassignClan': return await unassignClan(event, openid);
       // 新 action：月度联赛
       case 'getLeagueSetupStatus': return await getLeagueSetupStatus(event, openid);
       case 'openMonthlyLeague': return await openMonthlyLeague(event, openid);
@@ -312,7 +313,7 @@ async function getEvent(event) {
       return { ok: false, message: '你不是该部落组成员，无法查看赛事详情' };
     }
     // 返回完整 event，附带用户角色信息
-    return { ok: true, event: evt, myGroupRole: member.role };
+    return { ok: true, event: Object.assign({}, evt, { myGroupRole: member.role }) };
   }
 
   // 旧数据无 groupId：只返回公开安全字段
@@ -445,11 +446,59 @@ async function assignClan(event, openid) {
     return { ok: false, message: '报名记录不属于当前联赛' };
   }
 
+  // 校验分配部落属于本次联赛
+  if (assignedClanTag && evt.clanTags && evt.clanTags.length > 0) {
+    const normalizedAssigned = assignedClanTag.trim().toUpperCase();
+    const isClanValid = evt.clanTags.some(t => t.trim().toUpperCase() === normalizedAssigned);
+    if (!isClanValid) {
+      return { ok: false, message: '分配部落不属于本次联赛' };
+    }
+  }
+
   // 更新分配信息
   const updateData = {
     assignedClanTag: assignedClanTag || '',
     assignedClanName: assignedClanName || '',
     assignedGroup: assignedGroup || '',
+    assignedAt: db.serverDate(),
+    assignedBy: openid,
+    updatedAt: db.serverDate()
+  };
+
+  await db.collection(SIGNUPS_COL).doc(signupId).update({ data: updateData });
+  return { ok: true };
+}
+
+// ========== unassignClan ==========
+
+async function unassignClan(event, openid) {
+  const { signupId } = event;
+
+  if (!signupId) return { ok: false, message: '缺少报名记录 ID' };
+
+  // 获取报名记录
+  const signupDoc = await db.collection(SIGNUPS_COL).doc(signupId).get();
+  if (!signupDoc.data) {
+    return { ok: false, message: '报名记录不存在' };
+  }
+
+  const signup = signupDoc.data;
+
+  // 校验赛事管理权限
+  if (!signup.eventId) {
+    return { ok: false, message: '该报名记录不属于任何赛事' };
+  }
+
+  const eventCheck = await getEventAndCheckManagePermission(signup.eventId, openid);
+  if (!eventCheck.ok) return eventCheck;
+
+  // 清空分配字段
+  const updateData = {
+    assignedClanTag: '',
+    assignedClanName: '',
+    assignedGroup: '',
+    assignedAt: db.serverDate(),
+    assignedBy: openid,
     updatedAt: db.serverDate()
   };
 

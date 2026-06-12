@@ -9,41 +9,33 @@
 .error-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; padding: 0 48rpx; }
 .error-text { font-size: 28rpx; color: var(--text-sub); text-align: center; }
 
-/* 我的分配结果 */
-.my-assign-card {
-  margin: 24rpx 24rpx 16rpx;
-  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  border-radius: 20rpx;
-  padding: 28rpx;
-  color: var(--surface);
+/* 统计卡 */
+.stats-card {
+  margin: 0 24rpx 16rpx;
+  padding: 24rpx;
+  background: var(--surface);
+  border-radius: 16rpx;
+  border: 1rpx solid var(--border-color);
 }
-.my-assign-card.empty {
-  background: linear-gradient(135deg, var(--text-sub) 0%, #9AA3B2 100%);
-}
-.my-assign-title {
-  display: block;
-  font-size: 24rpx;
-  opacity: 0.8;
-  margin-bottom: 8rpx;
-}
-.my-assign-body {
+.stats-grid {
   display: flex;
-  align-items: center;
-  gap: 16rpx;
+  justify-content: space-around;
 }
-.my-assign-clan {
-  font-size: 36rpx;
+.stats-item { text-align: center; }
+.stats-num {
+  display: block;
+  font-size: 40rpx;
   font-weight: 800;
+  color: var(--text-main);
 }
-.my-assign-league {
+.stats-num.assigned { color: #12B76A; }
+.stats-num.unassigned { color: #F59E0B; }
+.stats-num.warning { color: #EF4444; }
+.stats-label {
+  display: block;
   font-size: 22rpx;
-  background: rgba(255,255,255,0.2);
-  padding: 4rpx 14rpx;
-  border-radius: 8rpx;
-}
-.my-assign-empty {
-  font-size: 28rpx;
-  opacity: 0.9;
+  color: var(--text-sub);
+  margin-top: 4rpx;
 }
 
 /* 首领工具栏 */
@@ -64,30 +56,59 @@
 }
 .btn-export::after { border: none; }
 
-/* 分组 */
-.group-section { margin-bottom: 20rpx; }
-.group-header {
+/* 筛选栏 */
+.filter-scroll {
+  padding: 0 24rpx 16rpx;
+  white-space: nowrap;
+  display: flex;
+}
+.filter-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 20rpx;
+  margin-right: 12rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--text-sub);
+  background: var(--surface-soft);
+  border: 1rpx solid var(--border-color);
+}
+.filter-tag.active {
+  color: var(--primary);
+  background: rgba(79, 70, 229, 0.1);
+  border-color: var(--primary);
+}
+
+/* 区块 */
+.section { margin-bottom: 20rpx; padding: 0 24rpx; }
+.section-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 20rpx 24rpx 8rpx;
+  padding: 20rpx 0 8rpx;
+  gap: 12rpx;
 }
-.group-label {
+.section-badge {
+  width: 56rpx;
+  height: 56rpx;
+  flex-shrink: 0;
+}
+.section-info { flex: 1; }
+.section-title {
   font-size: 30rpx;
   font-weight: 800;
   color: var(--text-main);
 }
-.group-count {
+.section-sub {
+  display: block;
   font-size: 22rpx;
   color: var(--text-sub);
-  background: var(--border-color);
-  padding: 4rpx 16rpx;
-  border-radius: 20rpx;
+  margin-top: 2rpx;
 }
 
 /* 成员卡片 */
 .member-card {
-  margin: 0 24rpx 16rpx;
+  margin: 0 0 16rpx;
   background: var(--surface);
   border-radius: 16rpx;
   padding: 24rpx;
@@ -101,34 +122,14 @@
   margin-bottom: 16rpx;
 }
 .member-info { flex: 1; }
-.member-name {
-  display: block;
-  font-size: 30rpx;
-  font-weight: 700;
-  color: var(--text-main);
-}
-.member-tag {
-  display: block;
-  font-size: 22rpx;
-  color: #9AA3B2;
-  margin-top: 2rpx;
-}
+.member-name { display: block; font-size: 30rpx; font-weight: 700; color: var(--text-main); }
+.member-tag { display: block; font-size: 22rpx; color: #9AA3B2; margin-top: 2rpx; }
 .member-badges { display: flex; gap: 8rpx; }
-.badge {
-  font-size: 20rpx;
-  padding: 4rpx 12rpx;
-  border-radius: 6rpx;
-  font-weight: 600;
-}
+.badge { font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 6rpx; font-weight: 600; }
 .badge-th { background: var(--surface-soft); color: var(--primary); }
 .badge-hero { background: #FEF3C7; color: #D97706; }
 
-/* 成员详情 */
-.member-detail {
-  display: flex;
-  gap: 16rpx;
-  flex-wrap: wrap;
-}
+.member-detail { display: flex; gap: 16rpx; flex-wrap: wrap; }
 .member-stat {
   flex: 1;
   min-width: 140rpx;
@@ -136,19 +137,16 @@
   border-radius: 10rpx;
   padding: 12rpx;
 }
-.stat-label {
-  display: block;
-  font-size: 18rpx;
-  color: #9AA3B2;
-}
-.stat-value {
-  display: block;
-  font-size: 24rpx;
+.stat-label { display: block; font-size: 18rpx; color: #9AA3B2; }
+.stat-value { display: block; font-size: 24rpx; font-weight: 600; color: var(--text-main); margin-top: 4rpx; }
+.stat-value.warning { color: #EF4444; }
+
+.adjust-hint {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #F59E0B;
   font-weight: 600;
-  color: var(--text-main);
-  margin-top: 4rpx;
 }
-.stat-value.assigned { color: #12B76A; }
 
 .member-note {
   margin-top: 12rpx;
@@ -160,11 +158,13 @@
 }
 
 /* 分配按钮 */
-.member-actions { margin-top: 16rpx; }
-.btn-assign {
-  width: 100%;
-  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
-  color: var(--surface);
+.member-actions {
+  margin-top: 16rpx;
+  display: flex;
+  gap: 16rpx;
+}
+.btn-assign, .btn-reassign, .btn-unassign {
+  flex: 1;
   font-size: 24rpx;
   padding: 12rpx 0;
   border-radius: 10rpx;
@@ -173,7 +173,16 @@
   border: none;
   line-height: 1.8;
 }
-.btn-assign::after { border: none; }
+.btn-assign, .btn-reassign {
+  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
+  color: var(--surface);
+}
+.btn-assign::after, .btn-reassign::after { border: none; }
+.btn-unassign {
+  background: rgba(239, 68, 68, 0.1);
+  color: #DC2626;
+}
+.btn-unassign::after { border: none; }
 
 /* 空状态 */
 .empty-wrap { text-align: center; padding: 80rpx 0; }
@@ -204,21 +213,9 @@
   padding: 28rpx 32rpx;
   border-bottom: 1rpx solid var(--border-color);
 }
-.assign-panel-title {
-  font-size: 32rpx;
-  font-weight: 800;
-  color: var(--text-main);
-}
-.assign-panel-close {
-  font-size: 32rpx;
-  color: #9AA3B2;
-  padding: 8rpx;
-}
-.assign-panel-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 24rpx 32rpx;
-}
+.assign-panel-title { font-size: 32rpx; font-weight: 800; color: var(--text-main); }
+.assign-panel-close { font-size: 32rpx; color: #9AA3B2; padding: 8rpx; }
+.assign-panel-body { flex: 1; overflow-y: auto; padding: 24rpx 32rpx; }
 .assign-target-info {
   text-align: center;
   padding: 20rpx 0;
@@ -226,45 +223,21 @@
   background: var(--surface-soft);
   border-radius: 12rpx;
 }
-.assign-target-name {
-  display: block;
-  font-size: 30rpx;
-  font-weight: 700;
-  color: var(--text-main);
-}
-.assign-target-detail {
-  display: block;
-  font-size: 24rpx;
-  color: var(--text-sub);
-  margin-top: 4rpx;
-}
-.assign-clan-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-}
+.assign-target-name { display: block; font-size: 30rpx; font-weight: 700; color: var(--text-main); }
+.assign-target-detail { display: block; font-size: 24rpx; color: var(--text-sub); margin-top: 4rpx; }
+.assign-clan-list { display: flex; flex-direction: column; gap: 12rpx; }
 .assign-clan-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   padding: 20rpx 24rpx;
   background: var(--surface-soft);
   border-radius: 12rpx;
   border: 2rpx solid transparent;
+  gap: 12rpx;
 }
-.assign-clan-item:active {
-  border-color: var(--primary);
-  background: var(--surface-soft);
-}
-.assign-clan-name {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: var(--text-main);
-}
-.assign-clan-league {
-  font-size: 22rpx;
-  color: var(--primary);
-  background: var(--surface-soft);
-  padding: 4rpx 12rpx;
-  border-radius: 6rpx;
-}
+.assign-clan-item:active { border-color: var(--primary); }
+.assign-clan-item.signup-clan { border-color: #12B76A; background: rgba(18, 183, 106, 0.08); }
+.assign-clan-badge { width: 48rpx; height: 48rpx; flex-shrink: 0; }
+.assign-clan-info { flex: 1; }
+.assign-clan-name { display: block; font-size: 28rpx; font-weight: 600; color: var(--text-main); }
+.assign-clan-meta { display: block; font-size: 22rpx; color: var(--text-sub); margin-top: 2rpx; }

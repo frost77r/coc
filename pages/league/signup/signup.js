@@ -33,7 +33,7 @@ Page({
 
     boundPlayers: [],
     loadingBoundPlayers: false,
-    
+
     signupClanOptions: [],
     signupPages: [],
     currentSignupPageIndex: 0,
@@ -41,14 +41,13 @@ Page({
     loadingMySignups: false,
     submittingPage: false,
     hasExistingSignups: false,
-    signupMode: 'create', // 'create' | 'edit'
+    signupMode: 'create',
 
     groupSelectVisible: false,
     availableGroups: []
   },
 
   onLoad(options) {
-    // 初始化图标 manifest，确保等级背景等图标能正常解析
     iconService.initIconManifest({ backgroundRefresh: true }).catch(err => {
       console.warn('[signup] init icon manifest failed:', err);
     });
@@ -76,19 +75,21 @@ Page({
     this._doRefresh(true);
   },
 
-  _doRefresh(forceRefresh) {
-    const opts = forceRefresh ? { forceRefresh: true } : {};
-    
-    if (this.data.groupId) {
-      this.loadOpenEvent(this.data.groupId, opts);
-    } else if (this.data.event && this.data.event.groupId) {
-      this.loadOpenEvent(this.data.event.groupId, opts);
-    }
-    
-    this.loadBoundPlayers(opts);
-    
-    if (this.data.event && this.data.event._id) {
-      this.loadMySignups({ forceRefresh: true });
+  _doRefresh() {
+    if (this.data.event) {
+      // event 已加载，只刷新 signups 和 boundPlayers，避免 onEventLoaded 重复加载子项
+      Promise.all([
+        this.loadMySignups({ forceRefresh: true }),
+        this.loadBoundPlayers({ forceRefresh: true })
+      ]).finally(() => {
+        wx.stopPullDownRefresh();
+      });
+    } else if (this.data.groupId) {
+      this.loadOpenEvent(this.data.groupId, { forceRefresh: true }).finally(() => {
+        wx.stopPullDownRefresh();
+      });
+    } else {
+      wx.stopPullDownRefresh();
     }
   },
 
@@ -173,7 +174,7 @@ Page({
       data,
       success: (res) => {
         if (res.result && res.result.ok && res.result.event) {
-          this.onEventLoaded(res.result.event);
+          self.onEventLoaded(res.result.event);
         } else {
           if (self._fallbackGroupId) {
             self.loadOpenEvent(self._fallbackGroupId);
@@ -196,20 +197,18 @@ Page({
     const gid = groupId || this.data.groupId;
     if (!gid) {
       this.setData({ event: null, loadingEvent: false });
-      return;
+      return Promise.resolve();
     }
     this.setData({ loadingEvent: true, eventError: false });
 
-    leagueDomain.getOpenEvent(gid, options).then((res) => {
+    return leagueDomain.getOpenEvent(gid, options).then((res) => {
       if (res && res.data) {
         this.onEventLoaded(res.data.event || res.data, gid);
       } else {
         this.setData({ event: null, loadingEvent: false });
       }
-      wx.stopPullDownRefresh();
     }).catch(() => {
       this.setData({ event: null, loadingEvent: false, eventError: true });
-      wx.stopPullDownRefresh();
     });
   },
 
@@ -222,7 +221,7 @@ Page({
       groupId: evt.groupId || fallbackGroupId || this.data.groupId
     }, () => {
       this.loadBoundPlayers();
-      this.loadMySignups();
+      this.loadMySignups({ forceRefresh: true });
     });
   },
 
@@ -230,7 +229,7 @@ Page({
     const clans = evt.clans || [];
     const options = clans.map(c => ({
       clanTag: c.clanTag,
-      clanName: c.clanName || c.clanTag,
+      clanName: c.clanName || c.name || c.clanTag,
       clanLevel: c.clanLevel || 0,
       badgeUrl: c.badgeUrl || (c.badgeUrls && (c.badgeUrls.small || c.badgeUrls.medium)) || '',
       warLeagueName: c.warLeagueName || '',
@@ -240,28 +239,52 @@ Page({
       lockedText: ''
     }));
     this.setData({ signupClanOptions: options }, () => {
-      this.updateClanLockStatus();
+      this.updateAllLockStatus();
     });
+  },
+
+  // ===== 统一锁定索引 =====
+  buildUsageIndex() {
+    const index = { playerToPage: {}, playerToClanName: {}, clanToPage: {} };
+    this.data.signupPages.forEach(page => {
+      if (page.selectedClanTag) {
+        index.clanToPage[page.selectedClanTag] = page.id;
+      }
+      page.selectedPlayerTags.forEach(tag => {
+        index.playerToPage[tag] = page.id;
+        index.playerToClanName[tag] = page.selectedClanName || '';
+      });
+    });
+    return index;
+  },
+
+  updateAllLockStatus() {
+    this.updateBoundPlayersLockStatus();
+    this.updateClanLockStatus();
   },
 
   updateClanLockStatus() {
     const page = this.getCurrentSignupPage();
     if (!page) return;
+    const usageIndex = this.buildUsageIndex();
 
     const updatedOptions = this.data.signupClanOptions.map(c => {
-      const lockInfo = this.isClanLocked(c.clanTag, page.id);
-      return {
-        ...c,
-        locked: lockInfo.locked,
-        lockedText: lockInfo.text
-      };
+      if (c.clanTag === page.selectedClanTag) {
+        return { ...c, locked: false, lockedText: '' };
+      }
+      const ownerPageId = usageIndex.clanToPage[c.clanTag];
+      if (ownerPageId && ownerPageId !== page.id) {
+        return { ...c, locked: true, lockedText: '该部落已有报名表单，请切换到对应表单修改' };
+      }
+      return { ...c, locked: false, lockedText: '' };
     });
     this.setData({ signupClanOptions: updatedOptions });
   },
 
+  // ===== 账号列表 =====
   loadBoundPlayers(options) {
     this.setData({ loadingBoundPlayers: true });
-    bindingDomain.getPlayers(options).then((res) => {
+    return bindingDomain.getPlayers(options).then((res) => {
       const players = (res.data || []).map(p => ({
         ...p,
         displayName: p.playerName || p.name || p.playerTag,
@@ -282,10 +305,15 @@ Page({
     });
   },
 
+  refreshBoundPlayers() {
+    this.loadBoundPlayers({ forceRefresh: true });
+  },
+
+  // ===== 已有报名 =====
   loadMySignups(options = {}) {
-    if (!this.data.event || !this.data.event._id) return;
+    if (!this.data.event || !this.data.event._id) return Promise.resolve();
     this.setData({ loadingMySignups: true });
-    leagueDomain.getMySignups(this.data.event._id, this.data.groupId, options).then(res => {
+    return leagueDomain.getMySignups(this.data.event._id, this.data.groupId, options).then(res => {
       const records = res.data || [];
       this.setData({
         submittedSignups: records,
@@ -293,10 +321,8 @@ Page({
         signupMode: records.length > 0 ? 'edit' : 'create'
       });
       this.buildSignupPagesFromRecords(records);
-      wx.stopPullDownRefresh();
     }).catch(err => {
       console.error('获取已有报名失败', err);
-      wx.stopPullDownRefresh();
     }).finally(() => {
       this.setData({ loadingMySignups: false });
     });
@@ -304,8 +330,13 @@ Page({
 
   buildSignupPagesFromRecords(records) {
     if (!records || records.length === 0) {
-      if (this.data.signupPages.length === 0) {
+      const localPages = this.data.signupPages.filter(p => p.status !== 'submitted');
+      if (localPages.length === 0 && this.data.signupPages.length === 0) {
         this.setData({ signupPages: [this.createEmptySignupPage()] });
+      } else if (localPages.length > 0) {
+        this.setData({ signupPages: localPages }, () => {
+          this.updateAllLockStatus();
+        });
       }
       return;
     }
@@ -315,7 +346,7 @@ Page({
     records.forEach(record => {
       const clanTag = normalizeTag(record.signupClanTag || record.preferredClanTag || '');
       const clanName = record.signupClanName || record.preferredClanName || '';
-      
+
       let pageKey = '';
       if (clanTag) {
         pageKey = 'TAG_' + clanTag;
@@ -338,14 +369,14 @@ Page({
           submitResults: []
         };
       }
-      
+
       const page = pagesMap[pageKey];
       if (!page.selectedPlayerTags.includes(record.playerTag)) {
         page.selectedPlayerTags.push(record.playerTag);
       }
-      
+
       let safeTag = record.playerTag.replace('#', 'TAG_');
-      
+
       page.playerForms[safeTag] = {
         playerTag: record.playerTag,
         playerName: record.playerName,
@@ -360,7 +391,7 @@ Page({
         heroesForWar: record.heroesForWar || record.apiHeroesForWar || [],
         heroTotalLevel: record.heroTotalLevel || record.apiHeroTotalLevel || 0,
         availableHeroTotalLevel: record.availableHeroTotalLevel || record.heroTotalLevel || 0,
-        darkElixirMatchValue: record.darkElixirMatchValue || '',
+        darkElixirMatchValue: record.darkElixirMatchValue != null ? String(record.darkElixirMatchValue) : '',
         heroConfig: record.heroConfig || '',
         loaded: true,
         fromRecord: true,
@@ -369,11 +400,11 @@ Page({
     });
 
     const pages = Object.values(pagesMap);
-    
-    // Preserve local editing pages
+
+    // 保留本地未提交的 editing pages
     const localPages = this.data.signupPages.filter(p => p.status !== 'submitted');
     const finalPages = [...pages, ...localPages];
-    
+
     if (finalPages.length === 0) {
       finalPages.push(this.createEmptySignupPage());
     }
@@ -387,8 +418,7 @@ Page({
       signupPages: finalPages,
       currentSignupPageIndex: Math.max(0, nextIndex)
     }, () => {
-      this.updateBoundPlayersLockStatus();
-      this.updateClanLockStatus();
+      this.updateAllLockStatus();
     });
   },
 
@@ -410,6 +440,10 @@ Page({
     return this.data.signupPages[this.data.currentSignupPageIndex];
   },
 
+  findSignupPageIndexById(pageId) {
+    return this.data.signupPages.findIndex(p => p.id === pageId);
+  },
+
   setCurrentSignupPagePatch(patch) {
     const pageKey = `signupPages[${this.data.currentSignupPageIndex}]`;
     const dataToSet = {};
@@ -417,24 +451,23 @@ Page({
       dataToSet[`${pageKey}.${k}`] = patch[k];
     }
     this.setData(dataToSet, () => {
-      if (patch.selectedPlayerTags) {
-        this.updateBoundPlayersLockStatus();
+      if (patch.selectedPlayerTags !== undefined || patch.selectedClanTag !== undefined) {
+        this.updateAllLockStatus();
       }
     });
   },
 
+  // ===== 页面切换 =====
   switchSignupPage(e) {
     const index = parseInt(e.currentTarget.dataset.index);
     if (isNaN(index) || index < 0 || index >= this.data.signupPages.length) return;
     this.setData({ currentSignupPageIndex: index }, () => {
-      this.updateBoundPlayersLockStatus();
-      this.updateClanLockStatus();
+      this.updateAllLockStatus();
     });
   },
 
   addSignupPage() {
     const pages = this.data.signupPages;
-    // Check if all players are used
     const usedTags = new Set();
     pages.forEach(p => p.selectedPlayerTags.forEach(t => usedTags.add(t)));
     if (usedTags.size >= this.data.boundPlayers.length && this.data.boundPlayers.length > 0) {
@@ -447,8 +480,7 @@ Page({
       signupPages: [...pages, newPage],
       currentSignupPageIndex: pages.length
     }, () => {
-      this.updateBoundPlayersLockStatus();
-      this.updateClanLockStatus();
+      this.updateAllLockStatus();
     });
   },
 
@@ -473,20 +505,21 @@ Page({
       signupPages: pages,
       currentSignupPageIndex: nextIndex
     }, () => {
-      this.updateBoundPlayersLockStatus();
-      this.updateClanLockStatus();
+      this.updateAllLockStatus();
     });
   },
 
+  // ===== 部落选择 =====
   selectClanForCurrentPage(e) {
     const clanTag = e.currentTarget.dataset.tag;
     const clan = this.data.signupClanOptions.find(c => c.clanTag === clanTag);
     if (!clan) return;
 
-    // 检查该部落是否已在其他页中被选择
-    const lockInfo = this.isClanLocked(clanTag);
-    if (lockInfo.locked) {
-      wx.showToast({ title: lockInfo.text, icon: 'none' });
+    const usageIndex = this.buildUsageIndex();
+    const page = this.getCurrentSignupPage();
+    const ownerPageId = usageIndex.clanToPage[clanTag];
+    if (ownerPageId && ownerPageId !== page.id) {
+      wx.showToast({ title: '该部落已有报名表单，请切换到对应表单修改', icon: 'none' });
       return;
     }
 
@@ -497,41 +530,37 @@ Page({
     });
   },
 
-  isClanLocked(clanTag, currentPageId) {
-    const page = this.getCurrentSignupPage();
-    const pageId = currentPageId || (page && page.id);
-
-    // 检查其他页是否已选择该部落
-    for (let p of this.data.signupPages) {
-      if (p.id !== pageId && p.selectedClanTag === clanTag) {
-        let name = p.selectedClanName || '未知部落';
-        return { locked: true, text: '该部落已在其他页报名' };
-      }
-    }
-    return { locked: false, text: '' };
-  },
-
+  // ===== 账号锁定检查 =====
   isPlayerLocked(playerTag, currentPageId) {
-    for (let page of this.data.signupPages) {
-      if (page.id !== currentPageId && page.selectedPlayerTags.includes(playerTag)) {
-        let name = page.selectedClanName || '未知部落';
-        return { locked: true, text: '已报名：' + name };
-      }
+    const usageIndex = this.buildUsageIndex();
+
+    // 在当前 page 中，永远不锁定
+    const currentPage = this.data.signupPages.find(p => p.id === currentPageId);
+    if (currentPage && currentPage.selectedPlayerTags.includes(playerTag)) {
+      return { locked: false, text: '' };
     }
+
+    // 在其他 page 中，锁定
+    const ownerPageId = usageIndex.playerToPage[playerTag];
+    if (ownerPageId && ownerPageId !== currentPageId) {
+      return { locked: true, text: '已报名：' + (usageIndex.playerToClanName[playerTag] || '未知部落') };
+    }
+
+    // 在 submittedSignups 中，且不在任何 signupPage 中，锁定
     const submitted = this.data.submittedSignups.find(s => s.playerTag === playerTag);
     if (submitted) {
-      let foundInCurrent = false;
-      let foundInOther = false;
-      for (let page of this.data.signupPages) {
-        if (page.selectedPlayerTags.includes(playerTag)) {
-          if (page.id === currentPageId) foundInCurrent = true;
-          else foundInOther = true;
+      let foundInAnyPage = false;
+      for (let p of this.data.signupPages) {
+        if (p.selectedPlayerTags.includes(playerTag)) {
+          foundInAnyPage = true;
+          break;
         }
       }
-      if (!foundInCurrent && !foundInOther) {
-        return { locked: true, text: '已报名：' + (submitted.signupClanName || submitted.preferredClanName) };
+      if (!foundInAnyPage) {
+        return { locked: true, text: '已报名：' + (submitted.signupClanName || submitted.preferredClanName || '') };
       }
     }
+
     return { locked: false, text: '' };
   },
 
@@ -540,11 +569,22 @@ Page({
     if (!page) return;
     const players = this.data.boundPlayers.map(p => {
       const lockInfo = this.isPlayerLocked(p.playerTag, page.id);
+
+      let fromRecord = false;
+      let assigned = false;
+      const submitted = this.data.submittedSignups.find(s => s.playerTag === p.playerTag);
+      if (submitted) {
+        fromRecord = true;
+        assigned = !!(submitted.assignedClanTag || submitted.assignedClanName);
+      }
+
       return {
         ...p,
         locked: lockInfo.locked,
         lockedText: lockInfo.text,
-        selected: page.selectedPlayerTags.includes(p.playerTag)
+        selected: page.selectedPlayerTags.includes(p.playerTag),
+        fromRecord: fromRecord,
+        assigned: assigned
       };
     });
     this.setData({ boundPlayers: players });
@@ -562,10 +602,20 @@ Page({
     }
   },
 
+  // ===== 账号选择 =====
   togglePlayerForCurrentPage(e) {
     const tag = e.currentTarget.dataset.tag;
     const page = this.getCurrentSignupPage();
     if (!page) return;
+
+    // 已提交 page 中，已报名的账号不能通过勾选取消
+    if (page.status === 'submitted' && page.selectedPlayerTags.includes(tag)) {
+      let safeTag = tag.replace('#', 'TAG_');
+      if (page.playerForms[safeTag] && page.playerForms[safeTag].fromRecord) {
+        wx.showToast({ title: '已报名账号不能直接取消，请使用"取消报名"按钮', icon: 'none' });
+        return;
+      }
+    }
 
     const lockInfo = this.isPlayerLocked(tag, page.id);
     if (lockInfo.locked) {
@@ -581,7 +631,7 @@ Page({
     } else {
       selected.push(tag);
       this.setCurrentSignupPagePatch({ selectedPlayerTags: selected });
-      
+
       let safeTag = tag.replace('#', 'TAG_');
       if (!page.playerForms[safeTag] || !page.playerForms[safeTag].loaded) {
         this.loadPlayerFormForPage(page.id, tag);
@@ -589,18 +639,24 @@ Page({
     }
   },
 
+  // ===== 异步加载账号详情 —— 基于 pageId 查找 pageIndex =====
   loadPlayerFormForPage(pageId, playerTag, options = {}) {
     let safeTag = playerTag.replace('#', 'TAG_');
-    const path = `signupPages[${this.data.currentSignupPageIndex}].playerForms.${safeTag}`;
 
-    const page = this.getCurrentSignupPage();
-    if (page.id !== pageId) return;
+    let pageIndex = this.findSignupPageIndexById(pageId);
+    if (pageIndex < 0) return;
 
+    const path = `signupPages[${pageIndex}].playerForms.${safeTag}`;
     this.setData({ [`${path}.loadingPlayer`]: true });
 
     cocDomain.getPlayerFull(playerTag, { forceRefresh: !!options.forceRefresh }).then(res => {
       const p = res && res.data;
       if (!p) throw new Error('Not found');
+
+      const latestPageIndex = this.findSignupPageIndexById(pageId);
+      if (latestPageIndex < 0) return;
+
+      const latestPath = `signupPages[${latestPageIndex}].playerForms.${safeTag}`;
 
       const heroesForWar = (p.heroes || [])
         .filter(h => h.village === 'home' || !h.village)
@@ -612,35 +668,49 @@ Page({
           available: true
         }));
       const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + h.level, 0);
-
-      // 确保 playerTag 有效：优先使用 API 返回的 tag，否则使用传入的 playerTag
       const effectivePlayerTag = p.tag || playerTag;
 
+      const currentPage = this.data.signupPages[latestPageIndex];
+      const existingForm = currentPage && currentPage.playerForms[safeTag];
+
       this.setData({
-        [`${path}.playerTag`]: effectivePlayerTag,
-        [`${path}.playerName`]: p.name || '',
-        [`${path}.townHallLevel`]: p.townHallLevel || 0,
-        [`${path}.currentClanTag`]: p.clan && p.clan.tag ? p.clan.tag : '',
-        [`${path}.currentClanName`]: p.clan && p.clan.name ? p.clan.name : '',
-        [`${path}.playerInfo`]: {
+        [`${latestPath}.playerTag`]: effectivePlayerTag,
+        [`${latestPath}.playerName`]: p.name || '',
+        [`${latestPath}.townHallLevel`]: p.townHallLevel || 0,
+        [`${latestPath}.currentClanTag`]: p.clan && p.clan.tag ? p.clan.tag : '',
+        [`${latestPath}.currentClanName`]: p.clan && p.clan.name ? p.clan.name : '',
+        [`${latestPath}.playerInfo`]: {
           name: p.name || '',
           tag: effectivePlayerTag,
           townHallLevel: p.townHallLevel || 0,
           avatarIconUrl: iconService.getLeagueTierIcon(p)
         },
-        [`${path}.heroesForWar`]: heroesForWar,
-        [`${path}.heroTotalLevel`]: heroTotalLevel,
-        [`${path}.availableHeroTotalLevel`]: heroTotalLevel,
-        [`${path}.darkElixirMatchValue`]: page.playerForms[safeTag] && page.playerForms[safeTag].darkElixirMatchValue || '',
-        [`${path}.loaded`]: true,
-        [`${path}.error`]: false
+        [`${latestPath}.heroesForWar`]: heroesForWar,
+        [`${latestPath}.heroTotalLevel`]: heroTotalLevel,
+        [`${latestPath}.availableHeroTotalLevel`]: heroTotalLevel,
+        [`${latestPath}.darkElixirMatchValue`]: (existingForm && existingForm.darkElixirMatchValue) || '',
+        [`${latestPath}.heroConfig`]: (existingForm && existingForm.heroConfig) || '',
+        [`${latestPath}.loaded`]: true,
+        [`${latestPath}.error`]: false
       });
     }).catch(err => {
-      this.setData({ [`${path}.error`]: true });
+      const latestPageIndex = this.findSignupPageIndexById(pageId);
+      if (latestPageIndex < 0) return;
+      const latestPath = `signupPages[${latestPageIndex}].playerForms.${safeTag}`;
+      this.setData({ [`${latestPath}.error`]: true });
       if (!options.silent) wx.showToast({ title: '加载玩家失败', icon: 'none' });
     }).finally(() => {
-      this.setData({ [`${path}.loadingPlayer`]: false });
+      const latestPageIndex = this.findSignupPageIndexById(pageId);
+      if (latestPageIndex < 0) return;
+      const latestPath = `signupPages[${latestPageIndex}].playerForms.${safeTag}`;
+      this.setData({ [`${latestPath}.loadingPlayer`]: false });
     });
+  },
+
+  retryLoadPlayerForm(e) {
+    const pageId = e.currentTarget.dataset.pageId;
+    const playerTag = e.currentTarget.dataset.playerTag;
+    this.loadPlayerFormForPage(pageId, playerTag);
   },
 
   getHeroNameText(name) {
@@ -659,14 +729,14 @@ Page({
     const { tag, idx } = e.currentTarget.dataset;
     let safeTag = tag.replace('#', 'TAG_');
     const val = parseInt(e.detail.value) || 0;
-    
+
     const page = this.getCurrentSignupPage();
     const form = page.playerForms[safeTag];
     if (!form) return;
 
     const heroesForWar = form.heroesForWar.slice();
     heroesForWar[idx] = { ...heroesForWar[idx], level: val };
-    
+
     const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + (h.level || 0), 0);
     const availableHeroTotalLevel = heroesForWar
       .filter(h => h.available !== false)
@@ -682,14 +752,14 @@ Page({
   toggleHeroAvailableForPlayer(e) {
     const { tag, idx } = e.currentTarget.dataset;
     let safeTag = tag.replace('#', 'TAG_');
-    
+
     const page = this.getCurrentSignupPage();
     const form = page.playerForms[safeTag];
     if (!form) return;
 
     const heroesForWar = form.heroesForWar.slice();
     heroesForWar[idx] = { ...heroesForWar[idx], available: !heroesForWar[idx].available };
-    
+
     const availableHeroTotalLevel = heroesForWar
       .filter(h => h.available !== false)
       .reduce((sum, h) => sum + (h.level || 0), 0);
@@ -725,7 +795,10 @@ Page({
     this.setCurrentSignupPagePatch({ apiToken: e.detail.value });
   },
 
+  // ===== 提交 =====
   async submitCurrentSignupPage() {
+    if (this.data.submittingPage) return;
+
     const page = this.getCurrentSignupPage();
     if (!page) return;
 
@@ -746,11 +819,21 @@ Page({
       return;
     }
 
+    // 校验每个账号：加载状态 + 匹配值
     for (let tag of page.selectedPlayerTags) {
       let safeTag = tag.replace('#', 'TAG_');
       let form = page.playerForms[safeTag];
       if (!form || !form.loaded) {
         wx.showToast({ title: `账号 ${tag} 尚未加载完成`, icon: 'none' });
+        return;
+      }
+      if (!form.darkElixirMatchValue && form.darkElixirMatchValue !== 0) {
+        wx.showToast({ title: `请填写 ${form.playerName || tag} 的匹配值`, icon: 'none' });
+        return;
+      }
+      const matchVal = Number(form.darkElixirMatchValue);
+      if (isNaN(matchVal)) {
+        wx.showToast({ title: `${form.playerName || tag} 的匹配值格式不正确`, icon: 'none' });
         return;
       }
     }
@@ -760,63 +843,60 @@ Page({
     let allSuccess = true;
     const submitResults = [];
 
-    // 在编辑模式下，找出被取消的账号并删除
-    if (this.data.signupMode === 'edit' && this.data.hasExistingSignups) {
-      const previousPlayerTags = this.getPreviousPlayerTags(page);
-      const currentPlayerTags = new Set(page.selectedPlayerTags);
-
-      // 删除被取消的账号
-      for (let prevTag of previousPlayerTags) {
-        if (!currentPlayerTags.has(prevTag)) {
-          const res = await this.doDeleteSignup(prevTag);
-          submitResults.push(res);
-          if (!res.ok) allSuccess = false;
-        }
-      }
-    }
-
-    // 提交当前选中的账号
+    // 只提交当前选中的账号（不自动删除任何账号）
     for (let tag of page.selectedPlayerTags) {
       const res = await this.doSubmitOnePlayer(page, tag);
       submitResults.push(res);
       if (!res.ok) allSuccess = false;
     }
 
-    if (allSuccess) {
-      // 立即更新本地页面状态为已提交
-      this.setCurrentSignupPagePatch({
-        status: 'submitted'
-      });
+    // 保存结果到当前 page
+    this.setCurrentSignupPagePatch({
+      submitResults: submitResults,
+      status: allSuccess ? 'submitted' : page.status
+    });
 
-      // 延迟重新加载数据，确保服务器已保存最新数据
-      setTimeout(() => {
-        leagueDomain.invalidateAfterSignupSubmit(this.data.event._id);
-        this.loadMySignups({ forceRefresh: true });
-      }, 800);
+    // 立即失效缓存并重新加载
+    leagueDomain.invalidateAfterSignupSubmit(this.data.event._id);
+    await this.loadMySignups({ forceRefresh: true });
 
-      this.showSubmitResultModal(submitResults, true);
-    } else {
-      this.showSubmitResultModal(submitResults, false);
-    }
-
+    this.showSubmitResultModal(submitResults, allSuccess);
     this.setData({ submittingPage: false });
   },
 
-  getPreviousPlayerTags(page) {
-    const previousTags = new Set();
+  // ===== 取消报名（显式按钮触发） =====
+  cancelSignupPlayer(e) {
+    const tag = e.currentTarget.dataset.tag;
+    const page = this.getCurrentSignupPage();
+    if (!page) return;
 
-    // 从提交记录中获取之前的报名账号
-    this.data.submittedSignups.forEach(record => {
-      if (record.signupClanTag === page.selectedClanTag ||
-          record.preferredClanTag === page.selectedClanTag) {
-        previousTags.add(record.playerTag);
+    let safeTag = tag.replace('#', 'TAG_');
+    const form = page.playerForms[safeTag];
+    const playerName = (form && form.playerName) || tag;
+
+    const submitted = this.data.submittedSignups.find(s => s.playerTag === tag);
+    const isAssigned = submitted && (submitted.assignedClanTag || submitted.assignedClanName);
+
+    let content = `确定要取消 ${playerName} 的报名吗？`;
+    if (isAssigned) {
+      content = `该账号可能已被首领分配，取消后会影响名单，确定要取消 ${playerName} 的报名吗？`;
+    }
+
+    wx.showModal({
+      title: '取消报名',
+      content: content,
+      confirmText: '确定取消',
+      confirmColor: '#DC2626',
+      success: (res) => {
+        if (res.confirm) {
+          this.doCancelSignupPlayer(tag);
+        }
       }
     });
-
-    return previousTags;
   },
 
-  async doDeleteSignup(playerTag) {
+  async doCancelSignupPlayer(playerTag) {
+    wx.showLoading({ title: '取消中...' });
     try {
       const res = await wx.cloud.callFunction({
         name: 'signupService',
@@ -826,14 +906,19 @@ Page({
           playerTag: playerTag
         }
       });
+      wx.hideLoading();
 
       if (res.result && res.result.ok) {
-        return { ok: true, playerTag, playerName: res.result.playerName, message: '删除成功' };
+        wx.showToast({ title: '已取消报名', icon: 'success' });
+        leagueDomain.invalidateAfterSignupSubmit(this.data.event._id);
+        await this.loadMySignups({ forceRefresh: true });
+        this.updateAllLockStatus();
       } else {
-        return { ok: false, playerTag, playerName: '', message: res.result.message || '删除失败' };
+        wx.showToast({ title: res.result.message || '取消失败', icon: 'none' });
       }
     } catch (err) {
-      return { ok: false, playerTag, playerName: '', message: '删除请求失败' };
+      wx.hideLoading();
+      wx.showToast({ title: '取消请求失败', icon: 'none' });
     }
   },
 
@@ -850,7 +935,7 @@ Page({
       if (failResults.length > 0) {
         content += '\n\n失败详情：';
         failResults.forEach(r => {
-          content += `\n• ${r.playerName}：${r.message}`;
+          content += `\n• ${r.playerName || r.playerTag}：${r.message}`;
         });
       }
     }
@@ -869,7 +954,6 @@ Page({
     let form = page.playerForms[safeTag];
     if (!form) return { ok: false, playerTag, message: '表单数据丢失' };
 
-    // 确保 playerTag 有效：优先使用 form.playerTag，否则使用传入的 playerTag
     const effectivePlayerTag = form.playerTag || playerTag;
 
     const data = {
@@ -899,7 +983,7 @@ Page({
     try {
       const res = await wx.cloud.callFunction({ name: 'signupService', data });
       if (res.result && res.result.ok) {
-        return { ok: true, playerTag, playerName: form.playerName, message: '成功' };
+        return { ok: true, playerTag, playerName: form.playerName, message: res.result.updated ? '更新成功' : '报名成功' };
       } else {
         return { ok: false, playerTag, playerName: form.playerName, message: res.result.message || '失败' };
       }
@@ -919,7 +1003,7 @@ Page({
       this.switchSignupPage({ currentTarget: { dataset: { index: this.data.currentSignupPageIndex + 1 } } });
     }
   },
-  
+
   onShareAppMessage() {
     const evt = this.data.event;
     return {

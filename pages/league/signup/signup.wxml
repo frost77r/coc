@@ -8,8 +8,15 @@
   }
 </wxs>
 <view style="{{themeStyle}}" class="container">
+  <!-- 加载中 -->
+  <view class="card" wx:if="{{loadingEvent}}">
+    <view class="loading-hint">
+      <text>加载中...</text>
+    </view>
+  </view>
+
   <!-- 异常 -->
-  <view class="card" wx:if="{{!event && eventError}}">
+  <view class="card" wx:elif="{{!event && eventError}}">
     <view class="empty-hint">
       <text user-select="true">报名入口无效或已关闭</text>
       <text class="empty-sub">请向首领获取正确的报名链接或报名码</text>
@@ -22,151 +29,185 @@
   </view>
 
   <!-- 未开始 -->
-  <view class="card" wx:if="{{!event && !eventError}}">
+  <view class="card" wx:elif="{{!event && !eventError}}">
     <view class="empty-hint">
       <text>当前还没有开启本月部落联赛</text>
       <text class="empty-sub">请等待首领或副首领开启后再报名</text>
     </view>
   </view>
 
-  <!-- 联赛信息 -->
-  <view class="card signup-event-card" wx:if="{{event}}">
-    <text class="card-title">{{event.title}}</text>
-    <view class="info-row">
-      <text class="info-label">赛季</text>
-      <text class="info-value">{{event.season}}</text>
-    </view>
-    <view class="info-row" wx:if="{{groupName}}">
-      <text class="info-label">部落组</text>
-      <text class="info-value">{{groupName}}</text>
-    </view>
-    <view class="info-row" wx:if="{{event.description}}">
-      <text class="info-label">说明</text>
-      <text class="info-value">{{event.description}}</text>
-    </view>
-  </view>
-
-  <block wx:if="{{event && signupPages.length > 0}}">
-    <!-- 顶部提示 -->
-    <view class="signup-mode-hint" wx:if="{{signupMode === 'edit'}}">
-      <text class="hint-text">你已提交过报名，可修改信息后保存</text>
-    </view>
-
-    <!-- 分页 Tab -->
-    <view class="card form-tabs-card">
-      <scroll-view class="signup-page-tabs" scroll-x="true">
-        <view class="signup-page-tab {{currentSignupPageIndex === index ? 'active' : ''}} {{item.status === 'submitted' ? 'submitted' : ''}}"
-          wx:for="{{signupPages}}" wx:key="id" bindtap="switchSignupPage" data-index="{{index}}">
-          <text class="tab-name">{{item.selectedClanName || '第' + (index+1) + '组 未选择'}}</text>
-          <text class="tab-icon" wx:if="{{item.status === 'submitted'}}"> ✅</text>
-        </view>
-        <view class="signup-page-add" bindtap="addSignupPage">
-          <text>+继续报名</text>
-        </view>
-      </scroll-view>
-    </view>
-
-    <block wx:for="{{signupPages}}" wx:key="id" wx:for-index="pageIndex" wx:for-item="page">
-      <view wx:if="{{currentSignupPageIndex === pageIndex}}" class="signup-flow-card">
-        
-        <!-- 选择部落 -->
-        <view class="card clan-select-card" wx:if="{{signupClanOptions.length > 0}}">
-          <view class="card-header">
-            <text class="card-title">选择报名部落</text>
-            <text class="delete-page-btn" wx:if="{{page.status !== 'submitted'}}" bindtap="removeCurrentSignupPage">删除</text>
-          </view>
-          <scroll-view class="signup-clan-list">
-            <view class="signup-clan-item {{page.selectedClanTag === clan.clanTag ? 'active' : ''}} {{clan.locked ? 'disabled' : ''}}"
-              wx:for="{{signupClanOptions}}" wx:key="clanTag" wx:for-item="clan"
-              bindtap="selectClanForCurrentPage" data-tag="{{clan.clanTag}}">
-              <image class="signup-clan-badge" src="{{clan.badgeUrl}}" mode="aspectFit" />
-              <view class="signup-clan-main">
-                <text class="signup-clan-name">{{clan.clanName}}</text>
-                <view class="signup-clan-meta-row">
-                  <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{clan.clanTag}}">{{clan.clanTag}}</text>
-                  <text class="badge badge-league">{{clan.warLeagueNameText}}</text>
-                </view>
-                <text class="signup-clan-locked-text" wx:if="{{clan.locked}}">{{clan.lockedText}}</text>
-              </view>
-              <view class="signup-clan-check" wx:if="{{page.selectedClanTag === clan.clanTag}}">✓</view>
-            </view>
-          </scroll-view>
-        </view>
-
-        <!-- 选择账号 -->
-        <view class="card account-multi-card">
-          <view class="card-header">
-            <text class="card-title">选择报名账号</text>
-            <text class="refresh-players-btn" bindtap="loadBoundPlayers">刷新</text>
-          </view>
-          <scroll-view class="account-select-list">
-            <view class="account-select-item {{bp.selected ? 'active' : ''}} {{bp.locked ? 'disabled' : ''}}"
-              wx:for="{{boundPlayers}}" wx:key="playerTag" wx:for-item="bp"
-              data-tag="{{bp.playerTag}}">
-              <view class="account-select-main">
-                <view class="account-select-info" bindtap="togglePlayerForCurrentPage" data-tag="{{bp.playerTag}}">
-                  <view class="profile-exp-badge">
-                    <image class="profile-exp-bg" src="{{bp.levelBgIconUrl}}" mode="aspectFit" />
-                    <text class="profile-exp-text">{{bp.expLevel}}</text>
-                  </view>
-                  <view class="account-select-details">
-                    <text class="account-select-name">{{bp.displayName}}</text>
-                    <view class="account-select-info-row">
-                      <text class="badge badge-th">{{bp.thText}}</text>
-                      <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{bp.displayTag}}">{{bp.displayTag}}</text>
-                    </view>
-                    <text class="account-select-status" wx:if="{{bp.locked}}">{{bp.lockedText}}</text>
-                  </view>
-                  <view class="account-check">
-                    <text wx:if="{{bp.selected}}">✓</text>
-                  </view>
-                </view>
-
-                <!-- 选中账号时显示匹配值输入 -->
-                <view class="account-match-value-section" wx:if="{{bp.selected && utils.getForm(page.playerForms, bp.playerTag) && utils.getForm(page.playerForms, bp.playerTag).loaded}}" catchtap="">
-                  <view class="input-row">
-                    <view class="input-group match-value-row">
-                      <text class="label">匹配值 <text class="title-required">*</text></text>
-                      <input class="input-field" type="number" placeholder="必填"
-                        value="{{utils.getForm(page.playerForms, bp.playerTag).darkElixirMatchValue}}"
-                        bindinput="onPlayerMatchValueInput" data-tag="{{bp.playerTag}}" />
-                    </view>
-
-                    <view class="input-group hero-config-row">
-                      <text class="label">英雄配置</text>
-                      <input class="input-field" type="text" placeholder="请输入"
-                        value="{{utils.getForm(page.playerForms, bp.playerTag).heroConfig}}"
-                        bindinput="onHeroConfigInput" data-tag="{{bp.playerTag}}" />
-                    </view>
-                  </view>
-                </view>
-              </view>
-            </view>
-          </scroll-view>
-        </view>
-
-        <!-- 备注与提交 -->
-        <view class="card submit-card">
-           <text class="card-title">备注</text>
-           <textarea class="input-field textarea-field" placeholder="其他说明（可选）"
-              placeholder-style="color: #9AA3B2;" value="{{page.note}}" bindinput="onPageNoteInput"
-              auto-height maxlength="200" />
-
-
-
-           <view class="signup-action-row">
-             <button class="signup-secondary-btn" bindtap="goPrevSignupPage" disabled="{{currentSignupPageIndex === 0}}">上一个</button>
-             <button class="signup-primary-btn" bindtap="submitCurrentSignupPage" disabled="{{submittingPage}}">
-               <text wx:if="{{!submittingPage}}">{{signupMode === 'edit' && page.status === 'submitted' ? '保存修改' : '提交当前报名'}}</text>
-               <view class="btn-loading-mask" wx:if="{{submittingPage}}">
-                 <view class="btn-loading-spinner"></view>
-               </view>
-             </button>
-             <button class="signup-secondary-btn" bindtap="goNextSignupPage" disabled="{{currentSignupPageIndex === signupPages.length - 1}}">下一个</button>
-           </view>
-        </view>
-
+  <!-- 主要内容 -->
+  <block wx:if="{{event}}">
+    <!-- 联赛信息 -->
+    <view class="card signup-event-card">
+      <text class="card-title">{{event.title}}</text>
+      <view class="info-row">
+        <text class="info-label">赛季</text>
+        <text class="info-value">{{event.season}}</text>
       </view>
+      <view class="info-row" wx:if="{{groupName}}">
+        <text class="info-label">部落组</text>
+        <text class="info-value">{{groupName}}</text>
+      </view>
+      <view class="info-row" wx:if="{{event.description}}">
+        <text class="info-label">说明</text>
+        <text class="info-value">{{event.description}}</text>
+      </view>
+    </view>
+
+    <!-- 无部落配置提示 -->
+    <view class="card" wx:if="{{signupClanOptions.length === 0}}">
+      <view class="empty-hint">
+        <text>首领还没有配置联赛部落</text>
+        <text class="empty-sub">请联系首领设置后再报名</text>
+      </view>
+    </view>
+
+    <block wx:if="{{signupPages.length > 0 && signupClanOptions.length > 0}}">
+      <!-- 顶部提示 -->
+      <view class="signup-mode-hint" wx:if="{{signupMode === 'edit'}}">
+        <text class="hint-text">你已提交过报名，可修改信息后保存</text>
+      </view>
+
+      <!-- 分页 Tab -->
+      <view class="card form-tabs-card">
+        <scroll-view class="signup-page-tabs" scroll-x="true">
+          <view class="signup-page-tab {{currentSignupPageIndex === index ? 'active' : ''}} {{item.status === 'submitted' ? 'submitted' : ''}}"
+            wx:for="{{signupPages}}" wx:key="id" bindtap="switchSignupPage" data-index="{{index}}">
+            <text class="tab-name">{{item.selectedClanName || '第' + (index+1) + '组 未选择'}}</text>
+            <text class="tab-icon" wx:if="{{item.status === 'submitted'}}"> ✅</text>
+          </view>
+          <view class="signup-page-add" bindtap="addSignupPage">
+            <text>+继续报名</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <block wx:for="{{signupPages}}" wx:key="id" wx:for-index="pageIndex" wx:for-item="page">
+        <view wx:if="{{currentSignupPageIndex === pageIndex}}" class="signup-flow-card">
+
+          <!-- 选择部落 -->
+          <view class="card clan-select-card">
+            <view class="card-header">
+              <text class="card-title">选择报名部落</text>
+              <text class="delete-page-btn" wx:if="{{page.status !== 'submitted'}}" bindtap="removeCurrentSignupPage">删除</text>
+            </view>
+            <scroll-view class="signup-clan-list">
+              <view class="signup-clan-item {{page.selectedClanTag === clan.clanTag ? 'active' : ''}} {{clan.locked ? 'disabled' : ''}}"
+                wx:for="{{signupClanOptions}}" wx:key="clanTag" wx:for-item="clan"
+                bindtap="selectClanForCurrentPage" data-tag="{{clan.clanTag}}">
+                <image class="signup-clan-badge" src="{{clan.badgeUrl}}" mode="aspectFit" />
+                <view class="signup-clan-main">
+                  <text class="signup-clan-name">{{clan.clanName}}</text>
+                  <view class="signup-clan-meta-row">
+                    <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{clan.clanTag}}">{{clan.clanTag}}</text>
+                    <text class="badge badge-league">{{clan.warLeagueNameText}}</text>
+                  </view>
+                  <text class="signup-clan-locked-text" wx:if="{{clan.locked}}">{{clan.lockedText}}</text>
+                </view>
+                <view class="signup-clan-check" wx:if="{{page.selectedClanTag === clan.clanTag}}">✓</view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 选择账号 -->
+          <view class="card account-multi-card">
+            <view class="card-header">
+              <text class="card-title">选择报名账号</text>
+              <text class="refresh-players-btn" bindtap="refreshBoundPlayers">刷新</text>
+            </view>
+            <scroll-view class="account-select-list">
+              <view class="account-select-item {{bp.selected ? 'active' : ''}} {{bp.locked ? 'disabled' : ''}}"
+                wx:for="{{boundPlayers}}" wx:key="playerTag" wx:for-item="bp"
+                data-tag="{{bp.playerTag}}">
+                <view class="account-select-main">
+                  <view class="account-select-info" bindtap="togglePlayerForCurrentPage" data-tag="{{bp.playerTag}}">
+                    <view class="profile-exp-badge">
+                      <image class="profile-exp-bg" src="{{bp.levelBgIconUrl}}" mode="aspectFit" />
+                      <text class="profile-exp-text">{{bp.expLevel}}</text>
+                    </view>
+                    <view class="account-select-details">
+                      <text class="account-select-name">{{bp.displayName}}</text>
+                      <view class="account-select-info-row">
+                        <text class="badge badge-th">{{bp.thText}}</text>
+                        <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{bp.displayTag}}">{{bp.displayTag}}</text>
+                      </view>
+                      <text class="account-select-status" wx:if="{{bp.locked}}">{{bp.lockedText}}</text>
+                    </view>
+                    <view class="account-check">
+                      <text wx:if="{{bp.selected}}">✓</text>
+                    </view>
+                  </view>
+
+                  <!-- 加载中 -->
+                  <view class="account-match-value-section" wx:if="{{bp.selected && utils.getForm(page.playerForms, bp.playerTag) && utils.getForm(page.playerForms, bp.playerTag).loadingPlayer}}" catchtap="">
+                    <text class="loading-text">读取中...</text>
+                  </view>
+
+                  <!-- 加载失败 -->
+                  <view class="account-match-value-section" wx:elif="{{bp.selected && utils.getForm(page.playerForms, bp.playerTag) && utils.getForm(page.playerForms, bp.playerTag).error}}" catchtap="">
+                    <text class="error-text retry-btn" bindtap="retryLoadPlayerForm" data-page-id="{{page.id}}" data-player-tag="{{bp.playerTag}}">读取失败，点击重试</text>
+                  </view>
+
+                  <!-- 已加载 - 匹配值输入 -->
+                  <view class="account-match-value-section" wx:elif="{{bp.selected && utils.getForm(page.playerForms, bp.playerTag) && utils.getForm(page.playerForms, bp.playerTag).loaded}}" catchtap="">
+                    <view class="input-row">
+                      <view class="input-group match-value-row">
+                        <text class="label">匹配值 <text class="title-required">*</text></text>
+                        <input class="input-field" type="number" placeholder="必填"
+                          value="{{utils.getForm(page.playerForms, bp.playerTag).darkElixirMatchValue}}"
+                          bindinput="onPlayerMatchValueInput" data-tag="{{bp.playerTag}}" />
+                      </view>
+
+                      <view class="input-group hero-config-row">
+                        <text class="label">英雄配置</text>
+                        <input class="input-field" type="text" placeholder="请输入"
+                          value="{{utils.getForm(page.playerForms, bp.playerTag).heroConfig}}"
+                          bindinput="onHeroConfigInput" data-tag="{{bp.playerTag}}" />
+                      </view>
+                    </view>
+
+                    <!-- 已报名账号显示取消按钮 -->
+                    <view class="cancel-signup-row" wx:if="{{bp.fromRecord && page.status === 'submitted' && event.status === 'open'}}">
+                      <text class="cancel-signup-btn" bindtap="cancelSignupPlayer" data-tag="{{bp.playerTag}}">取消报名</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 提交结果 -->
+          <view class="card submit-results-card" wx:if="{{page.submitResults && page.submitResults.length > 0}}">
+            <text class="card-title">提交结果</text>
+            <view class="signup-result-list">
+              <view class="signup-result-item {{res.ok ? 'success' : 'error'}}" wx:for="{{page.submitResults}}" wx:key="playerTag" wx:for-item="res">
+                {{res.playerName || res.playerTag}}：{{res.message}}
+              </view>
+            </view>
+          </view>
+
+          <!-- 备注与提交 -->
+          <view class="card submit-card">
+             <text class="card-title">备注</text>
+             <textarea class="input-field textarea-field" placeholder="其他说明（可选）"
+                placeholder-style="color: #9AA3B2;" value="{{page.note}}" bindinput="onPageNoteInput"
+                auto-height maxlength="200" />
+
+             <view class="signup-action-row">
+               <button class="signup-secondary-btn" bindtap="goPrevSignupPage" disabled="{{currentSignupPageIndex === 0}}">上一个</button>
+               <button class="signup-primary-btn" bindtap="submitCurrentSignupPage" disabled="{{submittingPage}}">
+                 <text wx:if="{{!submittingPage}}">{{page.status === 'submitted' ? '保存修改' : '提交当前报名'}}</text>
+                 <view class="btn-loading-mask" wx:if="{{submittingPage}}">
+                   <view class="btn-loading-spinner"></view>
+                 </view>
+               </button>
+               <button class="signup-secondary-btn" bindtap="goNextSignupPage" disabled="{{currentSignupPageIndex === signupPages.length - 1}}">下一个</button>
+             </view>
+          </view>
+
+        </view>
+      </block>
     </block>
   </block>
 </view>

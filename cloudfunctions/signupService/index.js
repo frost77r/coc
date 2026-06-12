@@ -151,11 +151,17 @@ async function submitSignup(event, openid) {
   const targetClans = evt.clans || [];
 
   const chosenClanTag = normalizeTag(signupClanTag || preferredClanTag || '');
+
+  // 如果 event.clanTags 有值，必须选择部落
+  if (targetClanTags.length > 0 && !chosenClanTag) {
+    return { ok: false, message: '请选择报名部落' };
+  }
+
   if (chosenClanTag && targetClanTags.length > 0 && !targetClanTags.map(normalizeTag).includes(chosenClanTag)) {
     return { ok: false, message: '选择的报名部落不属于本次联赛' };
   }
   const chosenClan = targetClans.find(c => normalizeTag(c.clanTag) === chosenClanTag) || {};
-  const chosenClanName = chosenClan.clanName || '';
+  const chosenClanName = chosenClan.clanName || chosenClan.name || '';
 
   // 3. 从 Clash API 获取玩家资料
   const encodedTag = encodeTag(formattedPlayerTag);
@@ -294,10 +300,10 @@ async function submitSignup(event, openid) {
     leaguePreferenceText: leaguePreferenceText || '',
 
     preferredClanTag: chosenClanTag,
-    preferredClanName: chosenClanName || preferredClanName || leaguePreferenceText || '听安排',
+    preferredClanName: signupClanName || chosenClanName || preferredClanName || leaguePreferenceText || '听安排',
     preferredWarLeagueName: preferredWarLeagueName || chosenClan.warLeagueName || '',
     signupClanTag: chosenClanTag,
-    signupClanName: signupClanName || chosenClanName || '',
+    signupClanName: signupClanName || chosenClanName || preferredClanName || '',
 
     currentClanTag,
     currentClanName,
@@ -336,18 +342,27 @@ async function submitSignup(event, openid) {
 
   if (existing.data && existing.data.length > 0) {
     const existingDoc = existing.data[0];
+    let warning = null;
+
     // 保留首领已设置的分配字段
     if (!resetAssigned) {
       if (existingDoc.assignedClanTag) record.assignedClanTag = existingDoc.assignedClanTag;
       if (existingDoc.assignedClanName) record.assignedClanName = existingDoc.assignedClanName;
       if (existingDoc.assignedGroup) record.assignedGroup = existingDoc.assignedGroup;
+
+      // 如果用户修改了报名部落，但首领已分配过，返回警告
+      if (existingDoc.assignedClanTag && normalizeTag(existingDoc.assignedClanTag) !== chosenClanTag) {
+        warning = '该账号已被首领分配，报名部落已修改但最终分配未自动改变。';
+      }
     }
+
     await db.collection(COLLECTION).doc(existingDoc._id).update({ data: record });
     return {
       ok: true,
       id: existingDoc._id,
       updated: true,
       created: false,
+      warning,
       playerName,
       playerTag: formattedPlayerTag,
       verified,
@@ -437,7 +452,42 @@ async function deleteSignup(event, openid) {
     ? rawPlayerTag.trim().toUpperCase()
     : '#' + rawPlayerTag.trim().toUpperCase();
 
-  // 查找并删除报名记录
+  // 1. 校验赛事
+  const eventDoc = await db.collection('cwl_events').doc(eventId).get();
+  if (!eventDoc.data) {
+    return { ok: false, message: '赛事不存在' };
+  }
+  const evt = eventDoc.data;
+
+  if (evt.status !== 'open') {
+    return { ok: false, message: '报名已关闭，不能取消报名' };
+  }
+
+  // 检查截止时间
+  if (evt.signupDeadline) {
+    const deadline = new Date(evt.signupDeadline);
+    if (!isNaN(deadline.getTime()) && new Date() > deadline) {
+      return { ok: false, message: '报名已截止，不能取消报名' };
+    }
+  }
+
+  // 2. 校验部落组成员
+  if (evt.groupId) {
+    try {
+      const memberRes = await db.collection(GROUP_MEMBERS_COL).where({
+        groupId: evt.groupId,
+        _openid: openid,
+        status: 'active'
+      }).limit(1).get();
+      if (!memberRes.data || memberRes.data.length === 0) {
+        return { ok: false, message: '你不是该部落组成员' };
+      }
+    } catch (e) {
+      return { ok: false, message: '校验部落组成员失败' };
+    }
+  }
+
+  // 3. 查找报名记录
   const existing = await db.collection(COLLECTION).where({
     eventId,
     playerTag: formattedPlayerTag,
@@ -448,13 +498,21 @@ async function deleteSignup(event, openid) {
     return { ok: false, message: '未找到该报名记录' };
   }
 
-  const recordId = existing.data[0]._id;
-  await db.collection(COLLECTION).doc(recordId).remove();
+  const record = existing.data[0];
+
+  // 4. 检查是否已被分配
+  if (record.assignedClanTag || record.assignedClanName) {
+    return { ok: false, message: '该账号已被分配，请联系首领调整。' };
+  }
+
+  // 5. 删除
+  await db.collection(COLLECTION).doc(record._id).remove();
 
   return {
     ok: true,
     message: '删除成功',
     playerTag: formattedPlayerTag,
-    playerName: existing.data[0].playerName
+    playerName: record.playerName,
+    signupClanName: record.signupClanName || record.preferredClanName || ''
   };
 }

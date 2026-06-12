@@ -1,14 +1,63 @@
 // pages/league/manage/signups.js
-// 报名名单 - 按联赛种类分类
+// 报名名单 - 按报名部落 signupClan 分组
 
 var leagueDomain = require('../../../utils/cache/domains/league');
-var bindingDomain = require('../../../utils/cache/domains/binding');
+
+function normalizeSignup(s) {
+  var heroesForWar = s.heroesForWar || [];
+  var availableHeroTotalLevel = s.availableHeroTotalLevel
+    || heroesForWar.filter(function(h) { return h.available !== false; }).reduce(function(sum, h) { return sum + (h.level || 0); }, 0);
+
+  var signupClanTag = s.signupClanTag || s.preferredClanTag || '';
+  var signupClanName = s.signupClanName || s.preferredClanName || '未指定部落';
+
+  return Object.assign({}, s, {
+    availableHeroTotalLevel: availableHeroTotalLevel,
+    darkElixirMatchValue: s.darkElixirMatchValue !== null && s.darkElixirMatchValue !== undefined ? s.darkElixirMatchValue : null,
+
+    signupClanTag: signupClanTag,
+    signupClanName: signupClanName,
+    signupClanDisplayName: signupClanName || signupClanTag || '未指定部落',
+
+    assignedClanTag: s.assignedClanTag || '',
+    assignedClanName: s.assignedClanName || '',
+    assignedClanDisplayName: s.assignedClanName || '未分配',
+
+    currentClanName: s.currentClanName || '',
+    heroConfig: s.heroConfig || '',
+    note: s.note || '',
+
+    isAssigned: !!(s.assignedClanTag || s.assignedClanName),
+    isMissingMatchValue: s.darkElixirMatchValue === null || s.darkElixirMatchValue === undefined || s.darkElixirMatchValue === ''
+  });
+}
+
+function formatWarLeagueName(name) {
+  var map = {
+    'Unranked': '未定级',
+    'Bronze League III': '青铜III', 'Bronze League II': '青铜II', 'Bronze League I': '青铜I',
+    'Silver League III': '白银III', 'Silver League II': '白银II', 'Silver League I': '白银I',
+    'Gold League III': '黄金III', 'Gold League II': '黄金II', 'Gold League I': '黄金I',
+    'Crystal League III': '水晶III', 'Crystal League II': '水晶II', 'Crystal League I': '水晶I',
+    'Master League III': '大师III', 'Master League II': '大师II', 'Master League I': '大师I',
+    'Champion League III': '冠军III', 'Champion League II': '冠军II', 'Champion League I': '冠军I',
+    'Titan League III': '泰坦III', 'Titan League II': '泰坦II', 'Titan League I': '泰坦I',
+    'Legend League': '传奇'
+  };
+  return map[name] || name || '';
+}
 
 Page({
   data: {
-    eventId: '', event: null, signups: [], loading: false,
-    leagueGroups: [], isLeader: false,
-    assignTarget: null, assignClanOptions: [], showAssignPanel: false
+    eventId: '',
+    event: null,
+    signups: [],
+    signupClanGroups: [],
+    stats: null,
+    activeFilter: 'all',
+    activeClanTag: '',
+    isLeader: false,
+    loading: false
   },
 
   _loadedOnce: false,
@@ -30,12 +79,15 @@ Page({
 
   onPullDownRefresh() {
     if (this.data.eventId) {
-      this.loadData(this.data.eventId, { forceRefresh: true, preferCache: false });
+      this.loadData(this.data.eventId, { forceRefresh: true, preferCache: false })
+        .then(function() { wx.stopPullDownRefresh(); })
+        .catch(function() { wx.stopPullDownRefresh(); });
+    } else {
+      wx.stopPullDownRefresh();
     }
-    setTimeout(function() { wx.stopPullDownRefresh(); }, 1000);
   },
 
-  loadCurrentEvent: function() {
+  loadCurrentEvent() {
     var self = this;
     this.setData({ loading: true });
     leagueDomain.getOpenEvent(null, { preferCache: true })
@@ -51,7 +103,7 @@ Page({
       .catch(function() { self.setData({ loading: false }); });
   },
 
-  loadData: function(eventId, options) {
+  loadData(eventId, options) {
     var self = this;
     var opts = options || {};
     if (!this._loadedOnce) this.setData({ loading: true });
@@ -66,128 +118,164 @@ Page({
     };
 
     leagueDomain.getEvent(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh })
-      .then(function(res) { self.setData({ event: res.data }); })
+      .then(function(res) {
+        if (res.data) {
+          var evt = res.data;
+          self.setData({ event: evt });
+          // 从 event 获取 canManage（后端返回 myGroupRole）
+          if (evt.myGroupRole === 'leader' || evt.myGroupRole === 'deputy') {
+            self.setData({ isLeader: true });
+          }
+        }
+      })
       .catch(function() {})
       .then(checkDone);
 
     leagueDomain.getSignups(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh })
       .then(function(res) {
-        var signups = (res.data || []).map(function(s) { return self.normalizeSignup(s); });
+        var signups = (res.data || []).map(function(s) { return normalizeSignup(s); });
         self.setData({ signups: signups });
-        self.groupByLeague();
-        self.checkPermission();
+        self.buildSignupClanGroups();
+        self.calcStats();
       })
       .catch(function() {})
       .then(checkDone);
   },
 
-  normalizeSignup: function(s) {
-    var heroesForWar = s.heroesForWar || [];
-    var availableHeroTotalLevel = s.availableHeroTotalLevel
-      || heroesForWar.filter(function(h) { return h.available !== false; }).reduce(function(sum, h) { return sum + (h.level || 0); }, 0);
-
-    return Object.assign({}, s, {
-      availableHeroTotalLevel: availableHeroTotalLevel,
-      darkElixirMatchValue: s.darkElixirMatchValue !== null && s.darkElixirMatchValue !== undefined ? s.darkElixirMatchValue : null,
-      preferredClanName: s.preferredClanName || '听安排',
-      currentClanName: s.currentClanName || '',
-      assignedClanName: s.assignedClanName || '',
-      assignedGroup: s.assignedGroup || '',
-      leaguePreferenceText: s.leaguePreferenceText || s.preferredClanName || '听安排'
-    });
-  },
-
-  checkPermission: function() {
-    var self = this;
-    bindingDomain.getPlayers({ preferCache: true })
-      .then(function(res) {
-        var players = res.data || [];
-        if (players.length > 0) {
-          var player = players[0];
-          if (player.clanTag && player.role) {
-            var role = player.role.toLowerCase();
-            self.setData({ isLeader: role === 'leader' || role === 'coleader' || role === 'admin' });
-          }
-        }
-      })
-      .catch(function() {});
-  },
-
-  groupByLeague: function() {
+  // 按报名部落分组
+  buildSignupClanGroups() {
     var signups = this.data.signups;
-    var groups = {};
-    signups.forEach(function(s) {
-      var key = s.leaguePreferenceText || s.preferredClanName || '听安排';
-      if (!groups[key]) groups[key] = { label: key, items: [] };
-      groups[key].items.push(s);
-    });
-    var sorted = Object.values(groups).sort(function(a, b) { return b.items.length - a.items.length; });
-    this.setData({ leagueGroups: sorted });
-  },
-
-  openAssign: function(e) {
-    if (!this.data.isLeader) { wx.showToast({ title: '仅首领/副手可操作', icon: 'none' }); return; }
-    var signup = e.currentTarget.dataset.item;
-    this.setData({ assignTarget: signup, showAssignPanel: true, assignClanOptions: this.getClanOptions() });
-  },
-
-  getClanOptions: function() {
     var event = this.data.event;
-    if (event && event.clans && event.clans.length > 0) {
-      return event.clans.map(function(c) {
-        return { tag: c.clanTag, name: c.clanName || c.clanTag, league: c.warLeagueNameText || '' };
-      });
+    var clans = (event && event.clans) || [];
+    var groups = {};
+
+    // 先按 event.clans 建立空组
+    clans.forEach(function(c) {
+      groups[c.clanTag] = {
+        clanTag: c.clanTag,
+        clanName: c.clanName || c.clanTag,
+        badgeUrl: c.badgeUrl || '',
+        warLeagueNameText: formatWarLeagueName(c.warLeagueName || ''),
+        clanLevel: c.clanLevel || 0,
+        total: 0,
+        assigned: 0,
+        unassigned: 0,
+        missingMatchValue: 0,
+        items: []
+      };
+    });
+
+    // 未指定部落组
+    var ungrouped = {
+      clanTag: '',
+      clanName: '未指定部落',
+      badgeUrl: '',
+      warLeagueNameText: '',
+      clanLevel: 0,
+      total: 0,
+      assigned: 0,
+      unassigned: 0,
+      missingMatchValue: 0,
+      items: []
+    };
+
+    // 把 signups 放到对应组
+    signups.forEach(function(s) {
+      var key = s.signupClanTag;
+      var group = key && groups[key] ? groups[key] : ungrouped;
+      group.items.push(s);
+      group.total++;
+      if (s.isAssigned) group.assigned++;
+      else group.unassigned++;
+      if (s.isMissingMatchValue) group.missingMatchValue++;
+    });
+
+    // 组内排序：TH降序 → 匹配值降序 → 王等级降序 → 报名时间升序
+    var sortFn = function(a, b) {
+      return (b.townHallLevel || 0) - (a.townHallLevel || 0)
+        || (b.darkElixirMatchValue || 0) - (a.darkElixirMatchValue || 0)
+        || (b.availableHeroTotalLevel || 0) - (a.availableHeroTotalLevel || 0);
+    };
+
+    var result = [];
+    clans.forEach(function(c) {
+      var g = groups[c.clanTag];
+      if (g) {
+        g.items.sort(sortFn);
+        result.push(g);
+      }
+    });
+
+    if (ungrouped.items.length > 0) {
+      ungrouped.items.sort(sortFn);
+      result.push(ungrouped);
     }
-    return [];
+
+    this.setData({ signupClanGroups: result });
   },
 
-  closeAssignPanel: function() { this.setData({ showAssignPanel: false, assignTarget: null }); },
+  calcStats() {
+    var signups = this.data.signups;
+    var event = this.data.event;
+    var playerSet = {};
+    signups.forEach(function(s) { playerSet[s.playerTag] = true; });
 
-  selectClan: function(e) {
-    var self = this;
-    var tag = e.currentTarget.dataset.tag;
-    var name = e.currentTarget.dataset.name;
-    var assignTarget = this.data.assignTarget;
-
-    wx.showModal({
-      title: '确认分配',
-      content: '将 ' + assignTarget.playerName + ' 分配到 ' + name + '？',
-      success: function(res) { if (res.confirm) self.doAssign(assignTarget._id, tag, name); }
+    this.setData({
+      stats: {
+        total: signups.length,
+        assigned: signups.filter(function(s) { return s.isAssigned; }).length,
+        unassigned: signups.filter(function(s) { return !s.isAssigned; }).length,
+        missingMatchValue: signups.filter(function(s) { return s.isMissingMatchValue; }).length,
+        clanCount: (event && event.clans) ? event.clans.length : 0,
+        playerCount: Object.keys(playerSet).length
+      }
     });
   },
 
-  doAssign: function(signupId, clanTag, clanName) {
-    var self = this;
-    wx.showLoading({ title: '分配中...' });
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'assignClan', signupId: signupId, assignedClanTag: clanTag, assignedClanName: clanName },
-      success: function(res) {
-        wx.hideLoading();
-        if (res.result && res.result.ok) {
-          wx.showToast({ title: '分配成功', icon: 'success' });
-          self.closeAssignPanel();
-          leagueDomain.invalidateAssignmentChanged(self.data.eventId);
-          self._loadedOnce = false;
-          self.loadData(self.data.eventId, { forceRefresh: true, preferCache: false });
-        } else {
-          wx.showToast({ title: (res.result && res.result.message) || '分配失败', icon: 'none' });
-        }
-      },
-      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
+  // 筛选
+  setFilter(e) {
+    var filter = e.currentTarget.dataset.filter;
+    var clanTag = e.currentTarget.dataset.clantag || '';
+    this.setData({ activeFilter: filter, activeClanTag: clanTag });
   },
 
-  exportExcel: function() {
+  getFilteredGroups() {
+    var groups = this.data.signupClanGroups;
+    var filter = this.data.activeFilter;
+    var clanTag = this.data.activeClanTag;
+
+    if (filter === 'all') return groups;
+
+    return groups.map(function(g) {
+      if (filter === 'clan' && g.clanTag !== clanTag) return null;
+
+      var filtered = g.items.filter(function(s) {
+        if (filter === 'unassigned') return !s.isAssigned;
+        if (filter === 'assigned') return s.isAssigned;
+        if (filter === 'missing') return s.isMissingMatchValue;
+        return true;
+      });
+
+      if (filtered.length === 0) return null;
+
+      return Object.assign({}, g, { items: filtered, total: filtered.length });
+    }).filter(Boolean);
+  },
+
+  // 导出 CSV
+  exportExcel() {
     if (!this.data.isLeader) { wx.showToast({ title: '仅首领/副手可操作', icon: 'none' }); return; }
     var signups = this.data.signups;
     if (!signups.length) { wx.showToast({ title: '暂无报名数据', icon: 'none' }); return; }
 
-    var headers = ['玩家名称', '标签', '大本等级', '可出战王总级', '黑油匹配值', '报名联赛', '当前部落', '分配部落', '备注'];
+    var headers = ['玩家名称', '标签', '大本等级', '可出战王总级', '匹配值', '英雄配置', '报名部落', '当前部落', '分配部落', '备注'];
     var rows = signups.map(function(s) {
-      return [s.playerName || '', s.playerTag || '', s.townHallLevel || '', s.availableHeroTotalLevel || 0,
+      return [
+        s.playerName || '', s.playerTag || '', s.townHallLevel || '', s.availableHeroTotalLevel || 0,
         s.darkElixirMatchValue !== null ? s.darkElixirMatchValue : '',
-        s.leaguePreferenceText || s.preferredClanName || '', s.currentClanName || '', s.assignedClanName || '', s.note || ''];
+        s.heroConfig || '',
+        s.signupClanDisplayName, s.currentClanName || '', s.assignedClanDisplayName, s.note || ''
+      ];
     });
 
     var csvContent = [headers].concat(rows).map(function(row) {
@@ -208,5 +296,10 @@ Page({
       },
       fail: function() { wx.showToast({ title: '导出失败', icon: 'none' }); }
     });
+  },
+
+  // 跳转分配页
+  goRoster() {
+    wx.navigateTo({ url: '/pages/league/roster/roster?groupId=' + (this.data.event && this.data.event.groupId || '') });
   }
 });
