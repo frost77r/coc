@@ -123,19 +123,20 @@
 
                 <!-- 选中账号时显示匹配值输入 -->
                 <view class="account-match-value-section" wx:if="{{bp.selected && utils.getForm(page.playerForms, bp.playerTag) && utils.getForm(page.playerForms, bp.playerTag).loaded}}" catchtap="">
-                  <view class="input-group">
-                    <text class="label">匹配值 <text class="title-required">*</text></text>
-                    <input class="input-field" type="number" placeholder="必填"
-                      value="{{utils.getForm(page.playerForms, bp.playerTag).darkElixirMatchValue}}"
-                      bindinput="onPlayerMatchValueInput" data-tag="{{bp.playerTag}}" />
-                  </view>
+                  <view class="input-row">
+                    <view class="input-group match-value-row">
+                      <text class="label">匹配值 <text class="title-required">*</text></text>
+                      <input class="input-field" type="number" placeholder="必填"
+                        value="{{utils.getForm(page.playerForms, bp.playerTag).darkElixirMatchValue}}"
+                        bindinput="onPlayerMatchValueInput" data-tag="{{bp.playerTag}}" />
+                    </view>
 
-                  <!-- 英雄配置 -->
-                  <view class="input-group">
-                    <text class="label">英雄配置</text>
-                    <input class="input-field" type="text" placeholder="请输入英雄配置信息"
-                      value="{{utils.getForm(page.playerForms, bp.playerTag).heroConfig}}"
-                      bindinput="onHeroConfigInput" data-tag="{{bp.playerTag}}" />
+                    <view class="input-group hero-config-row">
+                      <text class="label">英雄配置</text>
+                      <input class="input-field" type="text" placeholder="请输入"
+                        value="{{utils.getForm(page.playerForms, bp.playerTag).heroConfig}}"
+                        bindinput="onHeroConfigInput" data-tag="{{bp.playerTag}}" />
+                    </view>
                   </view>
                 </view>
               </view>
