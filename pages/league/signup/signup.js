@@ -48,6 +48,11 @@ Page({
   },
 
   onLoad(options) {
+    // 初始化图标 manifest，确保等级背景等图标能正常解析
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(err => {
+      console.warn('[signup] init icon manifest failed:', err);
+    });
+
     if (options && options.groupId) {
       wx.setStorageSync('currentGroupId', options.groupId);
       this.setData({ groupId: options.groupId });
@@ -542,14 +547,14 @@ Page({
   loadPlayerFormForPage(pageId, playerTag, options = {}) {
     let safeTag = playerTag.replace('#', 'TAG_');
     const path = `signupPages[${this.data.currentSignupPageIndex}].playerForms.${safeTag}`;
-    
+
     const page = this.getCurrentSignupPage();
-    if (page.id !== pageId) return; 
+    if (page.id !== pageId) return;
 
     this.setData({ [`${path}.loadingPlayer`]: true });
 
     cocDomain.getPlayerFull(playerTag, { forceRefresh: !!options.forceRefresh }).then(res => {
-      const p = res.data;
+      const p = res && res.data;
       if (!p) throw new Error('Not found');
 
       const heroesForWar = (p.heroes || [])
@@ -564,15 +569,15 @@ Page({
       const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + h.level, 0);
 
       this.setData({
-        [`${path}.playerTag`]: p.tag,
-        [`${path}.playerName`]: p.name,
-        [`${path}.townHallLevel`]: p.townHallLevel,
-        [`${path}.currentClanTag`]: p.clan ? p.clan.tag : '',
-        [`${path}.currentClanName`]: p.clan ? p.clan.name : '',
+        [`${path}.playerTag`]: p.tag || '',
+        [`${path}.playerName`]: p.name || '',
+        [`${path}.townHallLevel`]: p.townHallLevel || 0,
+        [`${path}.currentClanTag`]: p.clan && p.clan.tag ? p.clan.tag : '',
+        [`${path}.currentClanName`]: p.clan && p.clan.name ? p.clan.name : '',
         [`${path}.playerInfo`]: {
-          name: p.name,
-          tag: p.tag,
-          townHallLevel: p.townHallLevel,
+          name: p.name || '',
+          tag: p.tag || '',
+          townHallLevel: p.townHallLevel || 0,
           avatarIconUrl: iconService.getLeagueTierIcon(p)
         },
         [`${path}.heroesForWar`]: heroesForWar,
