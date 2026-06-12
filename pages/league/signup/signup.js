@@ -661,6 +661,14 @@ Page({
     });
   },
 
+  onHeroConfigInput(e) {
+    const { tag } = e.currentTarget.dataset;
+    let safeTag = tag.replace('#', 'TAG_');
+    this.setData({
+      [`signupPages[${this.data.currentSignupPageIndex}].playerForms.${safeTag}.heroConfig`]: e.detail.value
+    });
+  },
+
   onPageNoteInput(e) {
     this.setCurrentSignupPagePatch({ note: e.detail.value });
   },

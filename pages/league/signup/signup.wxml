@@ -101,9 +101,9 @@
           <scroll-view class="account-select-list">
             <view class="account-select-item {{bp.selected ? 'active' : ''}} {{bp.locked ? 'disabled' : ''}}"
               wx:for="{{boundPlayers}}" wx:key="playerTag" wx:for-item="bp"
-              bindtap="togglePlayerForCurrentPage" data-tag="{{bp.playerTag}}">
+              data-tag="{{bp.playerTag}}">
               <view class="account-select-main">
-                <view class="account-select-info">
+                <view class="account-select-info" bindtap="togglePlayerForCurrentPage" data-tag="{{bp.playerTag}}">
                   <view class="profile-exp-badge">
                     <image class="profile-exp-bg" src="{{bp.levelBgIconUrl}}" mode="aspectFit" />
                     <text class="profile-exp-text">{{bp.expLevel}}</text>
@@ -122,7 +122,7 @@
                 </view>
 
                 <!-- 选中账号时显示匹配值输入 -->
-                <view class="account-match-value-section" wx:if="{{bp.selected && utils.getForm(page.playerForms, bp.playerTag) && utils.getForm(page.playerForms, bp.playerTag).loaded}}">
+                <view class="account-match-value-section" wx:if="{{bp.selected && utils.getForm(page.playerForms, bp.playerTag) && utils.getForm(page.playerForms, bp.playerTag).loaded}}" catchtap="">
                   <view class="input-group">
                     <text class="label">匹配值 <text class="title-required">*</text></text>
                     <input class="input-field" type="number" placeholder="必填"
@@ -131,17 +131,11 @@
                   </view>
 
                   <!-- 英雄配置 -->
-                  <view class="hero-compact-list">
-                    <view class="hero-compact-item" wx:for="{{utils.getForm(page.playerForms, bp.playerTag).heroesForWar}}" wx:key="name" wx:for-item="hero" wx:for-index="hidx">
-                      <text class="hero-name">{{hero.nameText}}</text>
-                      <input class="hero-level-input" type="number" value="{{hero.level}}"
-                        bindinput="onHeroLevelInputForPlayer" data-tag="{{bp.playerTag}}" data-idx="{{hidx}}"
-                        disabled="{{hero.level >= hero.maxLevel}}" />
-                      <view class="hero-avail-toggle {{hero.available ? 'avail' : 'unavail'}}"
-                        bindtap="{{hero.level >= hero.maxLevel ? '' : 'toggleHeroAvailableForPlayer'}}" data-tag="{{bp.playerTag}}" data-idx="{{hidx}}">
-                        {{hero.level >= hero.maxLevel ? '已满级' : (hero.available ? '可出战' : '升级中')}}
-                      </view>
-                    </view>
+                  <view class="input-group">
+                    <text class="label">英雄配置</text>
+                    <input class="input-field" type="text" placeholder="请输入英雄配置信息"
+                      value="{{utils.getForm(page.playerForms, bp.playerTag).heroConfig}}"
+                      bindinput="onHeroConfigInput" data-tag="{{bp.playerTag}}" />
                   </view>
                 </view>
               </view>
