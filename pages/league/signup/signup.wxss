@@ -825,6 +825,18 @@
   background: rgba(74, 144, 226, 0.1);
 }
 
+.signup-clan-item.disabled {
+  opacity: 0.56;
+  filter: grayscale(25%);
+  pointer-events: none;
+}
+
+.signup-clan-locked-text {
+  font-size: 22rpx;
+  color: #F59E0B;
+  margin-top: 4rpx;
+}
+
 .signup-clan-badge {
   width: 64rpx;
   height: 64rpx;
@@ -1094,6 +1106,8 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  position: relative;
+  overflow: hidden;
 }
 
 .signup-result-list {
@@ -1615,6 +1629,36 @@
 
 .signup-secondary-btn[disabled] {
   opacity: 0.55;
+}
+
+.signup-primary-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-loading-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: inherit;
+}
+
+.btn-loading-spinner {
+  width: 36rpx;
+  height: 36rpx;
+  border: 4rpx solid rgba(124, 45, 18, 0.3);
+  border-top-color: #7C2D12;
+  border-radius: 50%;
+  animation: btn-spin 0.6s linear infinite;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
 }
 
 .signup-result-list {

@@ -76,7 +76,7 @@
             <text class="delete-page-btn" wx:if="{{page.status !== 'submitted'}}" bindtap="removeCurrentSignupPage">删除</text>
           </view>
           <scroll-view class="signup-clan-list">
-            <view class="signup-clan-item {{page.selectedClanTag === clan.clanTag ? 'active' : ''}}"
+            <view class="signup-clan-item {{page.selectedClanTag === clan.clanTag ? 'active' : ''}} {{clan.locked ? 'disabled' : ''}}"
               wx:for="{{signupClanOptions}}" wx:key="clanTag" wx:for-item="clan"
               bindtap="selectClanForCurrentPage" data-tag="{{clan.clanTag}}">
               <image class="signup-clan-badge" src="{{clan.badgeUrl}}" mode="aspectFit" />
@@ -86,6 +86,7 @@
                   <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{clan.clanTag}}">{{clan.clanTag}}</text>
                   <text class="badge badge-league">{{clan.warLeagueNameText}}</text>
                 </view>
+                <text class="signup-clan-locked-text" wx:if="{{clan.locked}}">{{clan.lockedText}}</text>
               </view>
               <view class="signup-clan-check" wx:if="{{page.selectedClanTag === clan.clanTag}}">✓</view>
             </view>
@@ -151,16 +152,15 @@
               placeholder-style="color: #9AA3B2;" value="{{page.note}}" bindinput="onPageNoteInput"
               auto-height maxlength="200" />
 
-           <view class="signup-result-list" wx:if="{{page.submitResults && page.submitResults.length > 0}}">
-              <view class="signup-result-item {{res.ok ? 'success' : 'error'}}" wx:for="{{page.submitResults}}" wx:key="playerTag" wx:for-item="res">
-                 {{res.playerName}}：{{res.message}}
-              </view>
-           </view>
+
 
            <view class="signup-action-row">
              <button class="signup-secondary-btn" bindtap="goPrevSignupPage" disabled="{{currentSignupPageIndex === 0}}">上一个</button>
-             <button class="signup-primary-btn" bindtap="submitCurrentSignupPage" loading="{{submittingPage}}">
-               {{signupMode === 'edit' && page.status === 'submitted' ? '保存修改' : '提交当前报名'}}
+             <button class="signup-primary-btn" bindtap="submitCurrentSignupPage" disabled="{{submittingPage}}">
+               <text wx:if="{{!submittingPage}}">{{signupMode === 'edit' && page.status === 'submitted' ? '保存修改' : '提交当前报名'}}</text>
+               <view class="btn-loading-mask" wx:if="{{submittingPage}}">
+                 <view class="btn-loading-spinner"></view>
+               </view>
              </button>
              <button class="signup-secondary-btn" bindtap="goNextSignupPage" disabled="{{currentSignupPageIndex === signupPages.length - 1}}">下一个</button>
            </view>

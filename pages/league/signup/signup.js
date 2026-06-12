@@ -235,9 +235,28 @@ Page({
       badgeUrl: c.badgeUrl || (c.badgeUrls && (c.badgeUrls.small || c.badgeUrls.medium)) || '',
       warLeagueName: c.warLeagueName || '',
       warLeagueNameText: formatWarLeagueName(c.warLeagueName || ''),
-      members: c.members || 0
+      members: c.members || 0,
+      locked: false,
+      lockedText: ''
     }));
-    this.setData({ signupClanOptions: options });
+    this.setData({ signupClanOptions: options }, () => {
+      this.updateClanLockStatus();
+    });
+  },
+
+  updateClanLockStatus() {
+    const page = this.getCurrentSignupPage();
+    if (!page) return;
+
+    const updatedOptions = this.data.signupClanOptions.map(c => {
+      const lockInfo = this.isClanLocked(c.clanTag, page.id);
+      return {
+        ...c,
+        locked: lockInfo.locked,
+        lockedText: lockInfo.text
+      };
+    });
+    this.setData({ signupClanOptions: updatedOptions });
   },
 
   loadBoundPlayers(options) {
@@ -368,6 +387,7 @@ Page({
       currentSignupPageIndex: Math.max(0, nextIndex)
     }, () => {
       this.updateBoundPlayersLockStatus();
+      this.updateClanLockStatus();
     });
   },
 
@@ -407,6 +427,7 @@ Page({
     if (isNaN(index) || index < 0 || index >= this.data.signupPages.length) return;
     this.setData({ currentSignupPageIndex: index }, () => {
       this.updateBoundPlayersLockStatus();
+      this.updateClanLockStatus();
     });
   },
 
@@ -426,6 +447,7 @@ Page({
       currentSignupPageIndex: pages.length
     }, () => {
       this.updateBoundPlayersLockStatus();
+      this.updateClanLockStatus();
     });
   },
 
@@ -437,7 +459,7 @@ Page({
     }
     const pages = this.data.signupPages;
     pages.splice(this.data.currentSignupPageIndex, 1);
-    
+
     let nextIndex = this.data.currentSignupPageIndex;
     if (pages.length === 0) {
       pages.push(this.createEmptySignupPage());
@@ -451,6 +473,7 @@ Page({
       currentSignupPageIndex: nextIndex
     }, () => {
       this.updateBoundPlayersLockStatus();
+      this.updateClanLockStatus();
     });
   },
 
@@ -458,12 +481,33 @@ Page({
     const clanTag = e.currentTarget.dataset.tag;
     const clan = this.data.signupClanOptions.find(c => c.clanTag === clanTag);
     if (!clan) return;
-    
+
+    // 检查该部落是否已在其他页中被选择
+    const lockInfo = this.isClanLocked(clanTag);
+    if (lockInfo.locked) {
+      wx.showToast({ title: lockInfo.text, icon: 'none' });
+      return;
+    }
+
     this.setCurrentSignupPagePatch({
       selectedClanTag: clan.clanTag,
       selectedClanName: clan.clanName,
       selectedClan: clan
     });
+  },
+
+  isClanLocked(clanTag, currentPageId) {
+    const page = this.getCurrentSignupPage();
+    const pageId = currentPageId || (page && page.id);
+
+    // 检查其他页是否已选择该部落
+    for (let p of this.data.signupPages) {
+      if (p.id !== pageId && p.selectedClanTag === clanTag) {
+        let name = p.selectedClanName || '未知部落';
+        return { locked: true, text: '该部落已在其他页报名' };
+      }
+    }
+    return { locked: false, text: '' };
   },
 
   isPlayerLocked(playerTag, currentPageId) {
@@ -568,15 +612,18 @@ Page({
         }));
       const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + h.level, 0);
 
+      // 确保 playerTag 有效：优先使用 API 返回的 tag，否则使用传入的 playerTag
+      const effectivePlayerTag = p.tag || playerTag;
+
       this.setData({
-        [`${path}.playerTag`]: p.tag || '',
+        [`${path}.playerTag`]: effectivePlayerTag,
         [`${path}.playerName`]: p.name || '',
         [`${path}.townHallLevel`]: p.townHallLevel || 0,
         [`${path}.currentClanTag`]: p.clan && p.clan.tag ? p.clan.tag : '',
         [`${path}.currentClanName`]: p.clan && p.clan.name ? p.clan.name : '',
         [`${path}.playerInfo`]: {
           name: p.name || '',
-          tag: p.tag || '',
+          tag: effectivePlayerTag,
           townHallLevel: p.townHallLevel || 0,
           avatarIconUrl: iconService.getLeagueTierIcon(p)
         },
@@ -738,21 +785,24 @@ Page({
     let form = page.playerForms[safeTag];
     if (!form) return { ok: false, playerTag, message: '表单数据丢失' };
 
+    // 确保 playerTag 有效：优先使用 form.playerTag，否则使用传入的 playerTag
+    const effectivePlayerTag = form.playerTag || playerTag;
+
     const data = {
       action: 'submitSignup',
       eventId: this.data.event._id,
-      playerTag: form.playerTag,
+      playerTag: effectivePlayerTag,
       manualPlayerName: form.playerName,
       manualTownHallLevel: form.townHallLevel,
       manualHeroesForWar: form.heroesForWar,
       darkElixirMatchValue: form.darkElixirMatchValue ? Number(form.darkElixirMatchValue) : null,
-      
+
       signupClanTag: page.selectedClanTag,
       signupClanName: page.selectedClanName,
       preferredClanTag: page.selectedClanTag,
       preferredClanName: page.selectedClanName,
       preferredWarLeagueName: page.selectedClan ? page.selectedClan.warLeagueName : '',
-      
+
       note: page.note,
       token: page.apiToken
     };
