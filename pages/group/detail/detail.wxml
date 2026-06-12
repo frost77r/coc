@@ -6,7 +6,7 @@
 
   <block wx:elif="{{group}}">
     <!-- 基本信息 -->
-    <view class="card">
+    <view class="card group-overview-card">
       <view class="group-header">
         <text class="group-name">{{group.name}}</text>
         <text class="group-role-tag {{myRole}}">{{myRole === 'leader' ? '首领' : myRole === 'deputy' ? '副手' : '成员'}}</text>
@@ -23,13 +23,13 @@
     </view>
 
     <!-- 我的资料 -->
-    <view class="card my-profile-card" bindtap="goToProfile">
+    <view class="card my-profile-card overview-shortcut-card" bindtap="goToProfile">
       <text class="my-profile-text">我的部落组资料</text>
       <text class="my-profile-arrow">›</text>
     </view>
 
     <!-- 统计 -->
-    <view class="card stats-card">
+    <view class="card stats-card overview-stats-card">
       <view class="stat-item" bindtap="goToMembers">
         <text class="stat-value">{{members.length}}</text>
         <text class="stat-label">成员</text>
@@ -42,7 +42,7 @@
     </view>
 
     <!-- 管理入口 -->
-    <view class="card" wx:if="{{isAdmin}}">
+    <view class="card manage-card" wx:if="{{isAdmin}}">
       <text class="card-title">管理</text>
       <view class="manage-list">
         <view class="manage-item" bindtap="goToMembers">
@@ -73,7 +73,7 @@
     </view>
 
     <!-- 成员列表预览 -->
-    <view class="card">
+    <view class="card section-card member-preview-card">
       <view class="section-head">
         <text class="card-title">成员</text>
         <text class="link-btn" bindtap="goToMembers" wx:if="{{isAdmin}}">管理</text>
@@ -92,7 +92,7 @@
     </view>
 
     <!-- 部落列表预览 -->
-    <view class="card">
+    <view class="card section-card clan-preview-card">
       <view class="section-head">
         <text class="card-title">部落</text>
         <text class="link-btn" bindtap="goToClans" wx:if="{{isAdmin}}">管理</text>
@@ -114,10 +114,8 @@
     </view>
 
     <!-- 退出部落组 -->
-    <view class="card danger-card">
-      <view class="danger-head">
-        <text class="danger-title">退出部落组</text>
-      </view>
+    <view class="card danger-card leave-card">
+
       <button class="btn-danger" bindtap="onLeaveGroup" loading="{{leavingGroup}}">退出部落组</button>
     </view>
   </block>
