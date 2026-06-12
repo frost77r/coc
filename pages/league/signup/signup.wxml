@@ -107,28 +107,42 @@
             <view class="account-select-item {{bp.selected ? 'active' : ''}} {{bp.locked ? 'disabled' : ''}}"
               wx:for="{{boundPlayers}}" wx:key="playerTag" wx:for-item="bp"
               bindtap="togglePlayerForCurrentPage" data-tag="{{bp.playerTag}}">
-              <view class="profile-exp-badge">
-                <image class="profile-exp-bg" src="{{bp.levelBgIconUrl}}" mode="aspectFit" />
-                <text class="profile-exp-text">{{bp.expLevel}}</text>
-              </view>
               <view class="account-select-main">
-                <text class="account-select-name">{{bp.displayName}}</text>
-                <view class="account-select-info-row">
-                  <text class="badge badge-th">{{bp.thText}}</text>
-                  <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{bp.displayTag}}">{{bp.displayTag}}</text>
+                <view class="account-select-info">
+                  <view class="profile-exp-badge">
+                    <image class="profile-exp-bg" src="{{bp.levelBgIconUrl}}" mode="aspectFit" />
+                    <text class="profile-exp-text">{{bp.expLevel}}</text>
+                  </view>
+                  <view class="account-select-details">
+                    <text class="account-select-name">{{bp.displayName}}</text>
+                    <view class="account-select-info-row">
+                      <text class="badge badge-th">{{bp.thText}}</text>
+                      <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{bp.displayTag}}">{{bp.displayTag}}</text>
+                    </view>
+                    <text class="account-select-status" wx:if="{{bp.locked}}">{{bp.lockedText}}</text>
+                  </view>
+                  <view class="account-check">
+                    <text wx:if="{{bp.selected}}">✓</text>
+                  </view>
                 </view>
-                <text class="account-select-status" wx:if="{{bp.locked}}">{{bp.lockedText}}</text>
-              </view>
-              <view class="account-check">
-                <text wx:if="{{bp.selected}}">✓</text>
+
+                <!-- 选中账号时显示匹配值输入 -->
+                <view class="account-match-value-section" wx:if="{{bp.selected && utils.getForm(page.playerForms, bp.playerTag) && utils.getForm(page.playerForms, bp.playerTag).loaded}}">
+                  <view class="input-group">
+                    <text class="label">匹配值 <text class="title-required">*</text></text>
+                    <input class="input-field" type="number" placeholder="必填"
+                      value="{{utils.getForm(page.playerForms, bp.playerTag).darkElixirMatchValue}}"
+                      bindinput="onPlayerMatchValueInput" data-tag="{{bp.playerTag}}" />
+                  </view>
+                </view>
               </view>
             </view>
           </scroll-view>
         </view>
 
-        <!-- 账号详细表单 -->
+        <!-- 账号英雄信息 -->
         <view class="card account-detail-card" wx:if="{{page.selectedPlayerTags.length > 0}}">
-          <text class="card-title">填写账号资料</text>
+          <text class="card-title">账号英雄信息</text>
           <view class="player-form-list">
             <view class="player-form-item" wx:for="{{page.selectedPlayerTags}}" wx:key="*this" wx:for-item="tag">
               <block wx:if="{{utils.getForm(page.playerForms, tag) && utils.getForm(page.playerForms, tag).loaded}}">
@@ -137,20 +151,13 @@
                   <text class="player-form-tag">{{tag}}</text>
                 </view>
                 <view class="player-form-body">
-                  <view class="input-group">
-                    <text class="label">匹配值 <text class="title-required">*</text></text>
-                    <input class="input-field" type="number" placeholder="必填"
-                      value="{{utils.getForm(page.playerForms, tag).darkElixirMatchValue}}"
-                      bindinput="onPlayerMatchValueInput" data-tag="{{tag}}" />
-                  </view>
-                  
                   <view class="hero-compact-list">
                     <view class="hero-compact-item" wx:for="{{utils.getForm(page.playerForms, tag).heroesForWar}}" wx:key="name" wx:for-item="hero" wx:for-index="hidx">
                       <text class="hero-name">{{hero.nameText}}</text>
-                      <input class="hero-level-input" type="number" value="{{hero.level}}" 
+                      <input class="hero-level-input" type="number" value="{{hero.level}}"
                         bindinput="onHeroLevelInputForPlayer" data-tag="{{tag}}" data-idx="{{hidx}}"
                         disabled="{{hero.level >= hero.maxLevel}}" />
-                      <view class="hero-avail-toggle {{hero.available ? 'avail' : 'unavail'}}" 
+                      <view class="hero-avail-toggle {{hero.available ? 'avail' : 'unavail'}}"
                         bindtap="{{hero.level >= hero.maxLevel ? '' : 'toggleHeroAvailableForPlayer'}}" data-tag="{{tag}}" data-idx="{{hidx}}">
                         {{hero.level >= hero.maxLevel ? '已满级' : (hero.available ? '可出战' : '升级中')}}
                       </view>

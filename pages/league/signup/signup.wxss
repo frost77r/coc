@@ -858,7 +858,7 @@
 
 .account-select-item {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   padding: 20rpx;
   background: #2A3143;
   border-radius: 12rpx;
@@ -875,7 +875,18 @@
   filter: grayscale(100%);
 }
 
+.account-select-info {
+  display: flex;
+  align-items: center;
+}
+
 .account-select-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.account-select-details {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -902,6 +913,34 @@
   font-size: 36rpx;
   width: 40rpx;
   text-align: center;
+}
+
+/* 选中账号时显示的匹配值输入区域 */
+.account-match-value-section {
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid var(--border-color);
+}
+
+.account-match-value-section .input-group {
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.account-match-value-section .input-group .label {
+  font-size: 26rpx;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.account-match-value-section .input-group .input-field {
+  flex: 1;
+  margin-bottom: 0;
+  height: 56rpx;
+  padding: 8rpx 16rpx;
+  font-size: 28rpx;
 }
 
 .player-form-list {
@@ -1256,6 +1295,11 @@
   box-shadow:
     0 14rpx 28rpx rgba(74, 144, 226, 0.12),
     0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.account-select-item {
+  display: flex;
+  flex-direction: column;
 }
 
 .account-select-item.active {
