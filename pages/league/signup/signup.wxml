@@ -8,13 +8,8 @@
   }
 </wxs>
 <view style="{{themeStyle}}" class="container">
-  <!-- 加载中 -->
-  <view class="card" wx:if="{{loadingEvent}}">
-    <view class="loading-hint">加载中...</view>
-  </view>
-
   <!-- 异常 -->
-  <view class="card" wx:elif="{{!event && eventError}}">
+  <view class="card" wx:if="{{!event && eventError}}">
     <view class="empty-hint">
       <text user-select="true">报名入口无效或已关闭</text>
       <text class="empty-sub">请向首领获取正确的报名链接或报名码</text>
@@ -27,7 +22,7 @@
   </view>
 
   <!-- 未开始 -->
-  <view class="card" wx:elif="{{!event && !eventError}}">
+  <view class="card" wx:if="{{!event && !eventError}}">
     <view class="empty-hint">
       <text>当前还没有开启本月部落联赛</text>
       <text class="empty-sub">请等待首领或副首领开启后再报名</text>
@@ -134,42 +129,24 @@
                       value="{{utils.getForm(page.playerForms, bp.playerTag).darkElixirMatchValue}}"
                       bindinput="onPlayerMatchValueInput" data-tag="{{bp.playerTag}}" />
                   </view>
-                </view>
-              </view>
-            </view>
-          </scroll-view>
-        </view>
 
-        <!-- 账号英雄信息 -->
-        <view class="card account-detail-card" wx:if="{{page.selectedPlayerTags.length > 0}}">
-          <text class="card-title">账号英雄信息</text>
-          <view class="player-form-list">
-            <view class="player-form-item" wx:for="{{page.selectedPlayerTags}}" wx:key="*this" wx:for-item="tag">
-              <block wx:if="{{utils.getForm(page.playerForms, tag) && utils.getForm(page.playerForms, tag).loaded}}">
-                <view class="player-form-header">
-                  <text class="player-form-name">{{utils.getForm(page.playerForms, tag).playerName}}</text>
-                  <text class="player-form-tag">{{tag}}</text>
-                </view>
-                <view class="player-form-body">
+                  <!-- 英雄配置 -->
                   <view class="hero-compact-list">
-                    <view class="hero-compact-item" wx:for="{{utils.getForm(page.playerForms, tag).heroesForWar}}" wx:key="name" wx:for-item="hero" wx:for-index="hidx">
+                    <view class="hero-compact-item" wx:for="{{utils.getForm(page.playerForms, bp.playerTag).heroesForWar}}" wx:key="name" wx:for-item="hero" wx:for-index="hidx">
                       <text class="hero-name">{{hero.nameText}}</text>
                       <input class="hero-level-input" type="number" value="{{hero.level}}"
-                        bindinput="onHeroLevelInputForPlayer" data-tag="{{tag}}" data-idx="{{hidx}}"
+                        bindinput="onHeroLevelInputForPlayer" data-tag="{{bp.playerTag}}" data-idx="{{hidx}}"
                         disabled="{{hero.level >= hero.maxLevel}}" />
                       <view class="hero-avail-toggle {{hero.available ? 'avail' : 'unavail'}}"
-                        bindtap="{{hero.level >= hero.maxLevel ? '' : 'toggleHeroAvailableForPlayer'}}" data-tag="{{tag}}" data-idx="{{hidx}}">
+                        bindtap="{{hero.level >= hero.maxLevel ? '' : 'toggleHeroAvailableForPlayer'}}" data-tag="{{bp.playerTag}}" data-idx="{{hidx}}">
                         {{hero.level >= hero.maxLevel ? '已满级' : (hero.available ? '可出战' : '升级中')}}
                       </view>
                     </view>
                   </view>
                 </view>
-              </block>
-              <block wx:else>
-                <view class="loading-hint">正在读取账号 {{tag}} 资料...</view>
-              </block>
+              </view>
             </view>
-          </view>
+          </scroll-view>
         </view>
 
         <!-- 备注与提交 -->
