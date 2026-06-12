@@ -126,6 +126,23 @@ function getMySignupStatus(eventId, options) {
   });
 }
 
+function getMySignups(eventId, groupId, options) {
+  var opts = options || {};
+  return cache.cachedCall({
+    key: keys.leagueMySignups(eventId),
+    ttl: policies.league.mySignups,
+    request: function() { return cloud.callCloud('signupService', { action: 'getMySignups', eventId: eventId, groupId: groupId }); },
+    preferCache: opts.preferCache !== false,
+    forceRefresh: !!opts.forceRefresh,
+    staleOnError: opts.staleOnError !== false,
+    consumeDirtyKey: opts.forceRefresh ? keys.leagueMySignups(eventId) : undefined,
+    transform: function(result) { return (result && result.ok) ? (result.records || []) : null; }
+  }).then(function(res) {
+    if (res.data === null) throw new Error('加载失败');
+    return res;
+  });
+}
+
 function getStats(clanTag, options) {
   var opts = options || {};
   return cache.cachedCall({
@@ -180,6 +197,11 @@ function invalidateMySignup(eventId) {
   dirty.mark(keys.leagueMySignup(eventId));
 }
 
+function invalidateMySignups(eventId) {
+  cache.remove(keys.leagueMySignups(eventId));
+  dirty.mark(keys.leagueMySignups(eventId));
+}
+
 function invalidateStats(clanTag) {
   cache.remove(keys.leagueStats(clanTag));
   dirty.mark(keys.leagueStats(clanTag));
@@ -206,6 +228,13 @@ function invalidateSignupChanged(eventId) {
   invalidateMySignup(eventId);
 }
 
+function invalidateAfterSignupSubmit(eventId) {
+  invalidateSignups(eventId);
+  invalidateRoster(eventId);
+  invalidateMySignup(eventId);
+  invalidateMySignups(eventId);
+}
+
 /** 分配成员后 */
 function invalidateAssignmentChanged(eventId) {
   invalidateSignups(eventId);
@@ -228,6 +257,7 @@ module.exports = {
   getSignups: getSignups,
   getRoster: getRoster,
   getMySignupStatus: getMySignupStatus,
+  getMySignups: getMySignups,
   getStats: getStats,
 
   invalidateSetup: invalidateSetup,
@@ -237,10 +267,12 @@ module.exports = {
   invalidateSignups: invalidateSignups,
   invalidateRoster: invalidateRoster,
   invalidateMySignup: invalidateMySignup,
+  invalidateMySignups: invalidateMySignups,
   invalidateStats: invalidateStats,
 
   invalidateLeagueChanged: invalidateLeagueChanged,
   invalidateSignupChanged: invalidateSignupChanged,
+  invalidateAfterSignupSubmit: invalidateAfterSignupSubmit,
   invalidateAssignmentChanged: invalidateAssignmentChanged,
   invalidateRosterPublished: invalidateRosterPublished
 };

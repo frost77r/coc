@@ -28,6 +28,7 @@ module.exports = {
     signups: 30 * 1000,
     roster: 30 * 1000,
     mySignup: 30 * 1000,
+    mySignups: 30 * 1000,
     stats: 2 * MIN
   },
 

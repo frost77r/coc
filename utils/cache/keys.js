@@ -29,6 +29,7 @@ module.exports = {
   leagueSignups: function(eventId) { return 'league:signups:' + normalizeId(eventId); },
   leagueRoster: function(eventId) { return 'league:roster:' + normalizeId(eventId); },
   leagueMySignup: function(eventId) { return 'league:mySignup:' + normalizeId(eventId); },
+  leagueMySignups: function(eventId) { return 'league:mySignups:' + normalizeId(eventId); },
   leagueStats: function(clanTag) { return 'league:stats:' + normalizeId(clanTag); },
 
   // ========== Binding ==========

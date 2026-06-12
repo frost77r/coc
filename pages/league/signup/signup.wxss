@@ -715,3 +715,300 @@
 .account-edit-panel {
   display: none !important;
 }
+
+/* 新增的样式 */
+.signup-flow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.signup-mode-hint {
+  text-align: center;
+  padding: 12rpx;
+  background: rgba(255, 193, 7, 0.1);
+  color: #FFC107;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  margin: 0 32rpx 16rpx;
+}
+
+.form-tabs-card {
+  padding: 16rpx !important;
+}
+
+.signup-page-tabs {
+  white-space: nowrap;
+  display: flex;
+  flex-direction: row;
+}
+
+.signup-page-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 12rpx 24rpx;
+  background: #2a3143;
+  border-radius: 30rpx;
+  margin-right: 16rpx;
+  font-size: 26rpx;
+  color: #9AA3B2;
+}
+
+.signup-page-tab.active {
+  background: #4A90E2;
+  color: #fff;
+}
+
+.signup-page-tab.submitted .tab-name {
+  color: #4CAF50;
+}
+.signup-page-tab.active.submitted .tab-name {
+  color: #fff;
+}
+
+.signup-page-add {
+  display: inline-flex;
+  align-items: center;
+  padding: 12rpx 24rpx;
+  background: rgba(74, 144, 226, 0.1);
+  color: #4A90E2;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+}
+
+.page-action-row {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 32rpx;
+}
+
+.delete-page-btn {
+  font-size: 24rpx;
+  color: #FF5252;
+}
+
+.signup-clan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.signup-clan-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #2A3143;
+  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+}
+
+.signup-clan-item.active {
+  border-color: #4A90E2;
+  background: rgba(74, 144, 226, 0.1);
+}
+
+.signup-clan-badge {
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: 20rpx;
+}
+
+.signup-clan-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.signup-clan-name {
+  font-size: 30rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.signup-clan-meta {
+  font-size: 24rpx;
+  color: #9AA3B2;
+}
+
+.signup-clan-check {
+  color: #4A90E2;
+  font-size: 36rpx;
+}
+
+.account-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.account-select-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #2A3143;
+  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+}
+
+.account-select-item.active {
+  border-color: #4CAF50;
+  background: rgba(76, 175, 80, 0.1);
+}
+
+.account-select-item.disabled {
+  opacity: 0.5;
+  filter: grayscale(100%);
+}
+
+.account-select-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.account-select-name {
+  font-size: 28rpx;
+  color: #fff;
+}
+
+.account-select-meta {
+  font-size: 24rpx;
+  color: #9AA3B2;
+}
+
+.account-select-status {
+  font-size: 22rpx;
+  color: #FF5252;
+  margin-top: 4rpx;
+}
+
+.account-check {
+  color: #4CAF50;
+  font-size: 36rpx;
+  width: 40rpx;
+  text-align: center;
+}
+
+.player-form-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.player-form-item {
+  background: #2A3143;
+  border-radius: 12rpx;
+  padding: 20rpx;
+}
+
+.player-form-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.player-form-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.player-form-tag {
+  font-size: 24rpx;
+  color: #9AA3B2;
+}
+
+.hero-compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.hero-compact-item {
+  display: flex;
+  align-items: center;
+  background: #1c2230;
+  border-radius: 8rpx;
+  padding: 12rpx 16rpx;
+}
+
+.hero-name {
+  flex: 1;
+  font-size: 26rpx;
+  color: #fff;
+}
+
+.hero-level-input {
+  width: 80rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #fff;
+  background: #2a3143;
+  border-radius: 6rpx;
+  margin: 0 16rpx;
+  padding: 4rpx 0;
+}
+
+.hero-avail-toggle {
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+}
+.hero-avail-toggle.avail {
+  background: rgba(76, 175, 80, 0.2);
+  color: #4CAF50;
+}
+.hero-avail-toggle.unavail {
+  background: rgba(244, 67, 54, 0.2);
+  color: #F44336;
+}
+
+.signup-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32rpx;
+  gap: 16rpx;
+}
+
+.signup-secondary-btn {
+  flex: 1;
+  background: #2a3143;
+  color: #fff;
+  font-size: 28rpx;
+  border-radius: 40rpx;
+}
+
+.signup-primary-btn {
+  flex: 2;
+  background: linear-gradient(135deg, #FFD700 0%, #F5A623 100%);
+  color: #333;
+  font-weight: bold;
+  font-size: 30rpx;
+  border-radius: 40rpx;
+  border: none;
+}
+
+.signup-result-list {
+  margin-top: 16rpx;
+  background: #1c2230;
+  border-radius: 8rpx;
+  padding: 16rpx;
+}
+
+.signup-result-item {
+  font-size: 24rpx;
+  margin-bottom: 8rpx;
+}
+
+.signup-result-item.success {
+  color: #4CAF50;
+}
+
+.signup-result-item.error {
+  color: #F44336;
+}
+

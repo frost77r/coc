@@ -71,6 +71,7 @@ async function submitSignup(event, openid) {
     leaguePreference, leaguePreferenceText,
     // 旧逻辑兼容：preferredClanName 现在保存 leaguePreferenceText
     preferredClanTag, preferredClanName, preferredWarLeagueName,
+    signupClanTag, signupClanName,
     note, token,
     resetAssigned
   } = event;
@@ -146,6 +147,13 @@ async function submitSignup(event, openid) {
   const eventSeason = evt.season || '';
   const targetClanTags = evt.clanTags || [];
   const targetClans = evt.clans || [];
+
+  const chosenClanTag = normalizeTag(signupClanTag || preferredClanTag || '');
+  if (chosenClanTag && targetClanTags.length > 0 && !targetClanTags.map(normalizeTag).includes(chosenClanTag)) {
+    return { ok: false, message: '选择的报名部落不属于本次联赛' };
+  }
+  const chosenClan = targetClans.find(c => normalizeTag(c.clanTag) === chosenClanTag) || {};
+  const chosenClanName = chosenClan.clanName || '';
 
   // 3. 从 Clash API 获取玩家资料
   const encodedTag = encodeTag(formattedPlayerTag);
@@ -281,10 +289,11 @@ async function submitSignup(event, openid) {
     leaguePreference: leaguePreference || '',
     leaguePreferenceText: leaguePreferenceText || '',
 
-    // 旧逻辑兼容：preferredClanName 现在保存 leaguePreferenceText，方便旧名单页继续展示
-    preferredClanTag: preferredClanTag || '',
-    preferredClanName: leaguePreferenceText || preferredClanName || '听安排',
-    preferredWarLeagueName: preferredWarLeagueName || '',
+    preferredClanTag: chosenClanTag,
+    preferredClanName: chosenClanName || preferredClanName || leaguePreferenceText || '听安排',
+    preferredWarLeagueName: preferredWarLeagueName || chosenClan.warLeagueName || '',
+    signupClanTag: chosenClanTag,
+    signupClanName: signupClanName || chosenClanName || '',
 
     currentClanTag,
     currentClanName,
@@ -339,7 +348,10 @@ async function submitSignup(event, openid) {
       playerTag: formattedPlayerTag,
       verified,
       matchStatus,
-      preferredClanName: leaguePreferenceText || preferredClanName || '听安排'
+      preferredClanName: record.preferredClanName,
+      preferredClanTag: record.preferredClanTag,
+      signupClanTag: record.signupClanTag,
+      signupClanName: record.signupClanName
     };
   } else {
     record.assignedClanTag = '';
@@ -356,7 +368,10 @@ async function submitSignup(event, openid) {
       playerTag: formattedPlayerTag,
       verified,
       matchStatus,
-      preferredClanName: leaguePreferenceText || preferredClanName || '听安排'
+      preferredClanName: record.preferredClanName,
+      preferredClanTag: record.preferredClanTag,
+      signupClanTag: record.signupClanTag,
+      signupClanName: record.signupClanName
     };
   }
 }
