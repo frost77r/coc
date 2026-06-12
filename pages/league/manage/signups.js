@@ -2,6 +2,8 @@
 // 报名名单 - 按报名部落 signupClan 分组
 
 var leagueDomain = require('../../../utils/cache/domains/league');
+var bindingDomain = require('../../../utils/cache/domains/binding');
+var iconService = require('../../../utils/cocIconService');
 
 function normalizeSignup(s) {
   var heroesForWar = s.heroesForWar || [];
@@ -180,13 +182,33 @@ Page({
 
     var pEvent = leagueDomain.getEvent(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh });
     var pSignups = leagueDomain.getSignups(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh });
+    var pPlayers = bindingDomain.getPlayers({ preferCache: true });
 
-    return Promise.all([pEvent, pSignups]).then(function(results) {
+    return Promise.all([pEvent, pSignups, pPlayers]).then(function(results) {
       var eventRes = results[0];
       var signupRes = results[1];
+      var playerRes = results[2];
 
       var event = eventRes && eventRes.data ? eventRes.data : null;
-      var signups = (signupRes && signupRes.data || []).map(function(s) { return normalizeSignup(s); });
+
+      // 建立玩家等级索引
+      var playerMap = {};
+      (playerRes && playerRes.data || []).forEach(function(p) {
+        playerMap[p.playerTag] = {
+          expLevel: p.expLevel || 0,
+          levelBgIconUrl: iconService.getStaticIcon('lv-bg')
+        };
+      });
+
+      var signups = (signupRes && signupRes.data || []).map(function(s) {
+        var ns = normalizeSignup(s);
+        var pInfo = playerMap[s.playerTag];
+        if (pInfo) {
+          ns.expLevel = pInfo.expLevel;
+          ns.levelBgIconUrl = pInfo.levelBgIconUrl;
+        }
+        return ns;
+      });
       var isLeader = !!(event && (event.myGroupRole === 'leader' || event.myGroupRole === 'deputy'));
 
       self.setData({

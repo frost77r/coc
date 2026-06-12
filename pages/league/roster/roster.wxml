@@ -32,8 +32,14 @@
       <view class="member-card" wx:for="{{unassignedSignups}}" wx:for-item="s" wx:key="_id">
         <view class="mc-top">
           <view class="mc-identity">
-            <text class="mc-name">{{s.playerName || '未知'}}</text>
-            <text class="mc-tag">{{s.playerTag}}</text>
+            <view class="profile-exp-badge" wx:if="{{s.levelBgIconUrl}}">
+              <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" />
+              <text class="profile-exp-text">{{s.expLevel}}</text>
+            </view>
+            <view class="mc-name-col">
+              <text class="mc-name">{{s.playerName || '未知'}}</text>
+              <text class="mc-tag">{{s.playerTag}}</text>
+            </view>
           </view>
           <view class="mc-badges">
             <text class="pill-badge th">TH{{s.townHallLevel}}</text>
@@ -54,14 +60,6 @@
             <text class="mc-stat-val">{{s.darkElixirMatchValue !== null ? s.darkElixirMatchValue : '未填'}}</text>
           </view>
         </view>
-      </view>
-    </view>
-
-    <!-- 异常为空提示 -->
-    <view class="card pool-card" wx:if="{{unassignedSignups.length === 0 && signups.length > 0}}">
-      <view class="pool-empty">
-        <text class="pool-empty-icon">✓</text>
-        <text class="pool-empty-text">所有报名账号已按报名部落自动分配</text>
       </view>
     </view>
 
@@ -92,8 +90,14 @@
         <view class="member-card" wx:for="{{group.items}}" wx:for-item="s" wx:key="_id">
           <view class="mc-top">
             <view class="mc-identity">
-              <text class="mc-name">{{s.playerName || '未知'}}</text>
-              <text class="mc-tag">{{s.playerTag}}</text>
+              <view class="profile-exp-badge" wx:if="{{s.levelBgIconUrl}}">
+                <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" />
+                <text class="profile-exp-text">{{s.expLevel}}</text>
+              </view>
+              <view class="mc-name-col">
+                <text class="mc-name">{{s.playerName || '未知'}}</text>
+                <text class="mc-tag">{{s.playerTag}}</text>
+              </view>
             </view>
             <view class="mc-badges">
               <text class="pill-badge th">TH{{s.townHallLevel}}</text>

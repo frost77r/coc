@@ -263,7 +263,36 @@
   justify-content: space-between;
   margin-bottom: 12rpx;
 }
-.pc-identity { flex: 1; min-width: 0; }
+.pc-identity { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10rpx; }
+.pc-name-col { flex: 1; min-width: 0; }
+.profile-exp-badge {
+  position: relative;
+  width: 44rpx;
+  height: 44rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.profile-exp-bg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  transform: scale(2);
+}
+.profile-exp-text {
+  position: relative;
+  z-index: 2;
+  font-size: 22rpx;
+  line-height: 1;
+  font-weight: 900;
+  color: var(--surface);
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.8);
+  margin-top: -6rpx;
+}
 .pc-name {
   display: block;
   font-size: 28rpx;

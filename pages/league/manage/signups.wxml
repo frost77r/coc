@@ -62,8 +62,14 @@
           <view class="player-card" wx:for="{{group.items}}" wx:for-item="s" wx:key="_id">
             <view class="pc-top">
               <view class="pc-identity">
-                <text class="pc-name">{{s.playerName || '未知'}}</text>
-                <text class="pc-tag" catchlongpress="copyTag" data-tag="{{s.playerTag}}">{{s.playerTag}}</text>
+                <view class="profile-exp-badge" wx:if="{{s.levelBgIconUrl}}">
+                  <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" />
+                  <text class="profile-exp-text">{{s.expLevel}}</text>
+                </view>
+                <view class="pc-name-col">
+                  <text class="pc-name">{{s.playerName || '未知'}}</text>
+                  <text class="pc-tag" catchlongpress="copyTag" data-tag="{{s.playerTag}}">{{s.playerTag}}</text>
+                </view>
               </view>
               <view class="pc-badges">
                 <text class="pill-badge th">TH{{s.townHallLevel}}</text>
