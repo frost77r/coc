@@ -13,6 +13,10 @@
   font-size: 24rpx;
   padding: 12rpx 24rpx;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 /* 步骤标题 */
@@ -980,6 +984,10 @@
   color: #fff;
   font-size: 28rpx;
   border-radius: 40rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .signup-primary-btn {
@@ -990,6 +998,10 @@
   font-size: 30rpx;
   border-radius: 40rpx;
   border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .signup-result-list {
@@ -1010,5 +1022,440 @@
 
 .signup-result-item.error {
   color: #F44336;
+}
+
+/* ===== Signup page project-style overrides ===== */
+.signup-flow-card {
+  gap: 20rpx;
+}
+
+.signup-mode-hint {
+  margin: 0 4rpx 4rpx;
+  padding: 18rpx 24rpx;
+  border-radius: 24rpx;
+  text-align: center;
+  color: #B45309;
+  font-size: 25rpx;
+  font-weight: 800;
+  background:
+    linear-gradient(180deg, rgba(255, 251, 235, 0.96) 0%, rgba(255, 247, 214, 0.78) 100%);
+  border: 1rpx solid rgba(252, 211, 77, 0.58);
+  box-shadow:
+    0 12rpx 26rpx rgba(245, 158, 11, 0.10),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.form-tabs-card,
+.clan-select-card,
+.account-multi-card,
+.account-detail-card,
+.submit-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32rpx !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(246, 250, 255, 0.64) 100%),
+    linear-gradient(135deg, rgba(219, 234, 254, 0.38) 0%, rgba(255, 255, 255, 0) 44%, rgba(226, 232, 240, 0.20) 100%) !important;
+  box-shadow:
+    0 20rpx 52rpx rgba(54, 75, 99, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset !important;
+}
+
+.form-tabs-card::before,
+.clan-select-card::before,
+.account-multi-card::before,
+.account-detail-card::before,
+.submit-card::before {
+  content: "";
+  position: absolute;
+  left: 14rpx;
+  right: 14rpx;
+  top: 0;
+  height: 72rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.60) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 32rpx 32rpx 70rpx 70rpx;
+  pointer-events: none;
+}
+
+.form-tabs-card .card-title,
+.clan-select-card .card-title,
+.account-multi-card .card-title,
+.account-detail-card .card-title,
+.submit-card .card-title,
+.card-subtitle,
+.signup-page-tabs,
+.signup-clan-list,
+.account-select-list,
+.player-form-list,
+.player-form-body,
+.submit-card .input-group,
+.submit-card .signup-result-list,
+.submit-card .signup-action-row {
+  position: relative;
+  z-index: 1;
+}
+
+.card-subtitle {
+  display: block;
+  margin-top: -4rpx;
+  margin-bottom: 18rpx;
+  color: #6B7A8E;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.signup-page-tabs {
+  white-space: nowrap;
+  display: flex;
+  flex-direction: row;
+}
+
+.signup-page-tab,
+.signup-page-add {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 68rpx;
+  padding: 0 24rpx;
+  margin-right: 16rpx;
+  border-radius: 999rpx;
+  box-sizing: border-box;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.signup-page-tab {
+  color: #5B6B80;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(243, 247, 252, 0.52) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 10rpx 22rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.90) inset;
+}
+
+.signup-page-tab.active {
+  color: #0F4B8F;
+  background:
+    linear-gradient(180deg, rgba(233, 244, 255, 0.96) 0%, rgba(209, 228, 255, 0.84) 100%);
+  border-color: rgba(172, 202, 255, 0.92);
+  box-shadow:
+    0 12rpx 26rpx rgba(74, 144, 226, 0.16),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.signup-page-tab.submitted .tab-name {
+  color: #0F766E;
+}
+
+.signup-page-tab.active.submitted .tab-name {
+  color: #0F4B8F;
+}
+
+.tab-name {
+  max-width: 270rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-icon {
+  margin-left: 10rpx;
+  color: #10B981;
+  font-size: 24rpx;
+  font-weight: 900;
+}
+
+.signup-page-add {
+  color: #2563EB;
+  background: rgba(239, 246, 255, 0.88);
+  border: 1rpx dashed rgba(147, 197, 253, 0.88);
+}
+
+.page-action-row {
+  justify-content: flex-end;
+  padding: 0 8rpx;
+}
+
+.delete-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 58rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  color: #DC2626;
+  font-size: 23rpx;
+  font-weight: 800;
+  background: rgba(254, 226, 226, 0.9);
+  border: 1rpx solid rgba(252, 165, 165, 0.62);
+}
+
+.signup-clan-list,
+.account-select-list,
+.player-form-list {
+  gap: 16rpx;
+}
+
+.signup-clan-item,
+.account-select-item,
+.player-form-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24rpx;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(243, 247, 252, 0.54) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 10rpx 24rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.90) inset;
+}
+
+.signup-clan-item,
+.account-select-item {
+  padding: 22rpx 20rpx;
+}
+
+.signup-clan-item.active {
+  border-color: rgba(172, 202, 255, 0.92);
+  background:
+    linear-gradient(180deg, rgba(233, 244, 255, 0.96) 0%, rgba(218, 234, 255, 0.78) 100%);
+  box-shadow:
+    0 14rpx 28rpx rgba(74, 144, 226, 0.12),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.account-select-item.active {
+  border-color: rgba(134, 239, 172, 0.84);
+  background:
+    linear-gradient(180deg, rgba(237, 253, 245, 0.96) 0%, rgba(218, 251, 234, 0.78) 100%);
+  box-shadow:
+    0 14rpx 28rpx rgba(16, 185, 129, 0.10),
+    0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.account-select-item.disabled {
+  opacity: 0.56;
+  filter: grayscale(25%);
+}
+
+.signup-clan-badge {
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+
+.signup-clan-main,
+.account-select-main {
+  min-width: 0;
+}
+
+.signup-clan-name,
+.account-select-name,
+.player-form-name {
+  color: #111827;
+  font-size: 29rpx;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.signup-clan-meta,
+.account-select-meta,
+.player-form-tag {
+  margin-top: 6rpx;
+  color: #6B7A8E;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.signup-clan-check,
+.account-check {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 246, 255, 0.92);
+  color: #2563EB;
+  font-size: 28rpx;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.account-select-item.active .account-check {
+  background: rgba(220, 252, 231, 0.94);
+  color: #059669;
+}
+
+.account-select-status {
+  margin-top: 8rpx;
+  color: #DC2626;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.player-form-item {
+  display: block;
+  padding: 24rpx 22rpx;
+}
+
+.player-form-header {
+  align-items: center;
+  gap: 14rpx;
+  padding-bottom: 18rpx;
+  margin-bottom: 18rpx;
+  border-bottom: 1rpx solid rgba(203, 213, 225, 0.36);
+}
+
+.player-form-tag {
+  margin-top: 0;
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1rpx solid rgba(203, 213, 225, 0.64);
+}
+
+.hero-compact-list {
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.hero-compact-item {
+  background: rgba(248, 250, 252, 0.88);
+  border-radius: 20rpx;
+  padding: 14rpx 16rpx;
+  border: 1rpx solid rgba(226, 232, 240, 0.82);
+}
+
+.hero-name {
+  color: #334155;
+  font-size: 25rpx;
+  font-weight: 800;
+}
+
+.hero-level-input {
+  width: 96rpx;
+  height: 58rpx;
+  line-height: 58rpx;
+  margin: 0 14rpx;
+  padding: 0;
+  text-align: center;
+  color: #2563EB;
+  font-size: 26rpx;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(191, 219, 254, 0.96);
+  border-radius: 16rpx;
+  box-shadow: 0 6rpx 16rpx rgba(59, 130, 246, 0.08);
+}
+
+.hero-avail-toggle {
+  min-width: 116rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 21rpx;
+  font-weight: 800;
+}
+
+.hero-avail-toggle.avail {
+  color: #047857;
+  background: rgba(209, 250, 229, 0.94);
+  border: 1rpx solid rgba(110, 231, 183, 0.62);
+}
+
+.hero-avail-toggle.unavail {
+  color: #D97706;
+  background: rgba(255, 247, 237, 0.96);
+  border: 1rpx solid rgba(253, 186, 116, 0.64);
+}
+
+.submit-card .textarea-field {
+  min-height: 168rpx;
+  padding: 24rpx 26rpx;
+}
+
+.signup-action-row {
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 28rpx;
+}
+
+.signup-secondary-btn,
+.signup-primary-btn {
+  position: relative;
+  overflow: hidden;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 22rpx;
+  font-size: 27rpx;
+  font-weight: 800;
+}
+
+.signup-secondary-btn {
+  color: #42546B;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(243, 247, 252, 0.54) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 10rpx 22rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.90) inset;
+}
+
+.signup-primary-btn {
+  color: #7C2D12;
+  background: linear-gradient(180deg, #FFE7A7 0%, #FFD36B 48%, #F6B73C 100%);
+  border: none;
+  box-shadow:
+    0 16rpx 34rpx rgba(246, 183, 60, 0.24),
+    0 1rpx 0 rgba(255, 255, 255, 0.34) inset;
+}
+
+.signup-secondary-btn::after,
+.signup-primary-btn::after {
+  border: none;
+}
+
+.signup-secondary-btn[disabled] {
+  opacity: 0.55;
+}
+
+.signup-result-list {
+  margin-top: 18rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 22rpx;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1rpx solid rgba(226, 232, 240, 0.84);
+}
+
+.signup-result-item {
+  font-size: 23rpx;
+  line-height: 1.6;
+  margin-bottom: 8rpx;
+  font-weight: 700;
+}
+
+.signup-result-item:last-child {
+  margin-bottom: 0;
+}
+
+.signup-result-item.success {
+  color: #047857;
+}
+
+.signup-result-item.error {
+  color: #DC2626;
+}
+
+.join-code-section .btn-primary,
+.account-multi-card .btn-primary {
+  height: 84rpx !important;
+  line-height: 84rpx !important;
+  border-radius: 22rpx !important;
 }
 
