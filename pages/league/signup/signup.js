@@ -244,7 +244,9 @@ Page({
         displayTag: p.playerTag || '',
         thText: p.townHallLevel ? 'TH' + p.townHallLevel : '',
         clanText: p.clanName || '暂无部落',
-        verifiedText: p.verified ? '已验证' : '未验证'
+        verifiedText: p.verified ? '已验证' : '未验证',
+        expLevel: p.expLevel || 0,
+        levelBgIconUrl: iconService.getStaticIcon('lv-bg')
       }));
       this.setData({ boundPlayers: players }, () => {
         this.updateBoundPlayersLockStatus();

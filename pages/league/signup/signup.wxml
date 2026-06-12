@@ -74,15 +74,13 @@
     <block wx:for="{{signupPages}}" wx:key="id" wx:for-index="pageIndex" wx:for-item="page">
       <view wx:if="{{currentSignupPageIndex === pageIndex}}" class="signup-flow-card">
         
-        <!-- 删除表单 -->
-        <view class="page-action-row" wx:if="{{page.status !== 'submitted'}}">
-          <text class="delete-page-btn" bindtap="removeCurrentSignupPage">删除此报名表</text>
-        </view>
-
         <!-- 选择部落 -->
         <view class="card clan-select-card" wx:if="{{signupClanOptions.length > 0}}">
-          <text class="card-title">选择报名部落</text>
-          <view class="signup-clan-list">
+          <view class="card-header">
+            <text class="card-title">选择报名部落</text>
+            <text class="delete-page-btn" wx:if="{{page.status !== 'submitted'}}" bindtap="removeCurrentSignupPage">删除</text>
+          </view>
+          <scroll-view class="signup-clan-list" scroll-y="true" style="max-height: 480rpx;">
             <view class="signup-clan-item {{page.selectedClanTag === clan.clanTag ? 'active' : ''}}"
               wx:for="{{signupClanOptions}}" wx:key="clanTag" wx:for-item="clan"
               bindtap="selectClanForCurrentPage" data-tag="{{clan.clanTag}}">
@@ -93,28 +91,36 @@
               </view>
               <view class="signup-clan-check" wx:if="{{page.selectedClanTag === clan.clanTag}}">✓</view>
             </view>
-          </view>
+          </scroll-view>
         </view>
 
         <!-- 选择账号 -->
         <view class="card account-multi-card">
-          <text class="card-title">选择报名账号</text>
-          <text class="card-subtitle">一个账号只能报名一个部落。已选：{{page.selectedPlayerTags.length}}</text>
-          <view class="account-select-list">
+          <view class="card-header">
+            <text class="card-title">选择报名账号</text>
+            <text class="refresh-players-btn" bindtap="loadBoundPlayers">刷新</text>
+          </view>
+          <scroll-view class="account-select-list" scroll-y="true" style="max-height: 400rpx;">
             <view class="account-select-item {{bp.selected ? 'active' : ''}} {{bp.locked ? 'disabled' : ''}}"
               wx:for="{{boundPlayers}}" wx:key="playerTag" wx:for-item="bp"
               bindtap="togglePlayerForCurrentPage" data-tag="{{bp.playerTag}}">
+              <view class="profile-exp-badge">
+                <image class="profile-exp-bg" src="{{bp.levelBgIconUrl}}" mode="aspectFit" />
+                <text class="profile-exp-text">{{bp.expLevel}}</text>
+              </view>
               <view class="account-select-main">
                 <text class="account-select-name">{{bp.displayName}}</text>
-                <text class="account-select-meta">{{bp.thText}} · {{bp.displayTag}}</text>
+                <view class="account-select-info-row">
+                  <text class="badge badge-th">{{bp.thText}}</text>
+                  <text class="account-select-meta">{{bp.displayTag}}</text>
+                </view>
                 <text class="account-select-status" wx:if="{{bp.locked}}">{{bp.lockedText}}</text>
               </view>
               <view class="account-check">
                 <text wx:if="{{bp.selected}}">✓</text>
               </view>
             </view>
-          </view>
-          <button class="btn-primary btn-sm" style="margin-top: 16rpx;" bindtap="loadBoundPlayers">刷新已绑定账号</button>
+          </scroll-view>
         </view>
 
         <!-- 账号详细表单 -->
@@ -162,7 +168,7 @@
            <textarea class="input-field textarea-field" placeholder="其他说明（可选）"
               placeholder-style="color: #9AA3B2;" value="{{page.note}}" bindinput="onPageNoteInput"
               auto-height maxlength="200" />
-           
+
            <view class="signup-result-list" wx:if="{{page.submitResults && page.submitResults.length > 0}}">
               <view class="signup-result-item {{res.ok ? 'success' : 'error'}}" wx:for="{{page.submitResults}}" wx:key="playerTag" wx:for-item="res">
                  {{res.playerName}}：{{res.message}}
