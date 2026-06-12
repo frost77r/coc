@@ -8,6 +8,7 @@ Page({
   },
 
   _loadingRequests: false,
+  _pendingRequestsRefresh: false,
   _loadedOnce: false,
 
   onLoad(options) {
@@ -17,7 +18,8 @@ Page({
   onShow() {
     if (!this.data.groupId) return;
 
-    var dirty = groupCache.consumeGroupRequestsDirty(this.data.groupId);
+    // peek 而非 consume
+    var dirty = groupCache.peekGroupRequestsDirty(this.data.groupId);
     this.loadRequests({
       preferCache: true,
       forceRefresh: dirty,
@@ -26,8 +28,15 @@ Page({
     });
   },
 
+  onPullDownRefresh() {
+    this.loadRequests({ forceRefresh: true, preferCache: false, showLoading: false, source: 'pull' });
+  },
+
   loadRequests(options) {
-    if (this._loadingRequests) return;
+    if (this._loadingRequests) {
+      if (options && options.forceRefresh) this._pendingRequestsRefresh = true;
+      return;
+    }
     this._loadingRequests = true;
 
     var opts = options || {};
@@ -58,6 +67,9 @@ Page({
       this.setData({ loading: true });
     }
 
+    // 请求发出前 consume dirty
+    if (forceRefresh) groupCache.consumeGroupRequestsDirty(groupId);
+
     wx.cloud.callFunction({
       name: 'groupService',
       data: { action: 'listJoinRequests', groupId: groupId, status: 'pending' },
@@ -82,6 +94,12 @@ Page({
       },
       complete: function() {
         self._loadingRequests = false;
+        wx.stopPullDownRefresh();
+        // 请求完成后检查是否有 pending refresh
+        if (self._pendingRequestsRefresh) {
+          self._pendingRequestsRefresh = false;
+          self.loadRequests({ forceRefresh: true, preferCache: false, showLoading: false });
+        }
       }
     });
   },

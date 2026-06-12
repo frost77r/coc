@@ -17,6 +17,7 @@ Page({
   },
 
   _loadingDetail: false,
+  _pendingDetailRefresh: false,
   _loadedOnce: false,
 
   onLoad(options) {
@@ -30,13 +31,18 @@ Page({
   onShow() {
     if (!this.data.groupId) return;
 
-    var dirty = groupCache.consumeGroupDetailDirty(this.data.groupId);
+    // peek 而非 consume
+    var dirty = groupCache.peekGroupDetailDirty(this.data.groupId);
     this.loadDetail({
       preferCache: true,
       forceRefresh: dirty,
       backgroundRefresh: true,
       showLoading: !this.data.group
     });
+  },
+
+  onPullDownRefresh() {
+    this.loadDetail({ forceRefresh: true, preferCache: false, showLoading: false, source: 'pull' });
   },
 
   normalizeDetailResult(result) {
@@ -85,13 +91,15 @@ Page({
   },
 
   loadDetail(options) {
-    if (this._loadingDetail) return;
+    if (this._loadingDetail) {
+      if (options && options.forceRefresh) this._pendingDetailRefresh = true;
+      return;
+    }
     this._loadingDetail = true;
 
     var opts = options || {};
     var forceRefresh = !!opts.forceRefresh;
     var preferCache = opts.preferCache !== false;
-    var backgroundRefresh = !!opts.backgroundRefresh;
     var showLoading = !!opts.showLoading;
 
     var self = this;
@@ -125,6 +133,9 @@ Page({
     if (!preferCache && showLoading) {
       this.setData({ loading: true });
     }
+
+    // 请求发出前 consume dirty
+    if (forceRefresh) groupCache.consumeGroupDetailDirty(groupId);
 
     wx.cloud.callFunction({
       name: 'groupService',
@@ -170,6 +181,12 @@ Page({
       },
       complete: function() {
         self._loadingDetail = false;
+        wx.stopPullDownRefresh();
+        // 请求完成后检查是否有 pending refresh
+        if (self._pendingDetailRefresh) {
+          self._pendingDetailRefresh = false;
+          self.loadDetail({ forceRefresh: true, preferCache: false, showLoading: false });
+        }
       }
     });
   },
@@ -212,6 +229,7 @@ Page({
         if (res.result && res.result.ok) {
           self.setData({ 'group.joinApprovalRequired': required });
           groupCache.removeGroupDetailCache(self.data.groupId);
+          groupCache.removeGroupListCache();
           groupCache.markGroupDetailDirty(self.data.groupId);
           groupCache.markGroupListDirty();
           wx.showToast({ title: required ? '已开启审核' : '已关闭审核', icon: 'success' });

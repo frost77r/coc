@@ -19,6 +19,7 @@ Page({
   },
 
   _loadingClans: false,
+  _pendingClansRefresh: false,
   _loadedOnce: false,
 
   onLoad(options) {
@@ -28,13 +29,18 @@ Page({
   onShow() {
     if (!this.data.groupId) return;
 
-    var dirty = groupCache.consumeGroupClansDirty(this.data.groupId);
+    // peek 而非 consume
+    var dirty = groupCache.peekGroupClansDirty(this.data.groupId);
     this.loadClans({
       preferCache: true,
       forceRefresh: dirty,
       backgroundRefresh: true,
       showLoading: !(this.data.clans && this.data.clans.length)
     });
+  },
+
+  onPullDownRefresh() {
+    this.loadClans({ forceRefresh: true, preferCache: false, showLoading: false, source: 'pull' });
   },
 
   normalizeClans(clans) {
@@ -44,7 +50,10 @@ Page({
   },
 
   loadClans(options) {
-    if (this._loadingClans) return;
+    if (this._loadingClans) {
+      if (options && options.forceRefresh) this._pendingClansRefresh = true;
+      return;
+    }
     this._loadingClans = true;
 
     var opts = options || {};
@@ -59,13 +68,18 @@ Page({
     if (preferCache) {
       var cacheResult = groupCache.getGroupClansCache(groupId);
       if (!cacheResult.hit || !cacheResult.data) {
+        // 尝试从 detail cache 提取，保留 detail cache 的 expired 状态
         var detailCache = groupCache.getGroupDetailCache(groupId);
         if (detailCache.hit && detailCache.data) {
-          cacheResult = { hit: true, expired: false, data: {
-            myRole: detailCache.data.myRole,
-            isAdmin: detailCache.data.isAdmin,
-            clans: detailCache.data.clans
-          }};
+          cacheResult = {
+            hit: true,
+            expired: detailCache.expired,
+            data: {
+              myRole: detailCache.data.myRole,
+              isAdmin: detailCache.data.isAdmin,
+              clans: detailCache.data.clans
+            }
+          };
         }
       }
 
@@ -93,6 +107,9 @@ Page({
       this.setData({ loading: true });
     }
 
+    // 请求发出前 consume dirty
+    if (forceRefresh) groupCache.consumeGroupClansDirty(groupId);
+
     wx.cloud.callFunction({
       name: 'groupService',
       data: { action: 'getGroupDetail', groupId: groupId },
@@ -104,6 +121,12 @@ Page({
           var normalizedClans = self.normalizeClans(clans);
 
           groupCache.setGroupClansCache(groupId, { myRole: myRole, isAdmin: isAdmin, clans: normalizedClans });
+          // 同步更新 detail cache 中的 clans，避免不一致
+          var detailCache = groupCache.getGroupDetailCache(groupId);
+          if (detailCache.hit && detailCache.data) {
+            var updated = Object.assign({}, detailCache.data, { clans: normalizedClans, myRole: myRole, isAdmin: isAdmin });
+            groupCache.setGroupDetailCache(groupId, updated);
+          }
           self.setData({ myRole: myRole, isAdmin: isAdmin, clans: normalizedClans, loading: false });
           self._loadedOnce = true;
         } else {
@@ -120,6 +143,12 @@ Page({
       },
       complete: function() {
         self._loadingClans = false;
+        wx.stopPullDownRefresh();
+        // 请求完成后检查是否有 pending refresh
+        if (self._pendingClansRefresh) {
+          self._pendingClansRefresh = false;
+          self.loadClans({ forceRefresh: true, preferCache: false, showLoading: false });
+        }
       }
     });
   },

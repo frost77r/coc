@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "部落管理"
+  "navigationBarTitleText": "部落管理",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "加入申请"
+  "navigationBarTitleText": "加入申请",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

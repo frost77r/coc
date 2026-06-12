@@ -17,6 +17,7 @@ Page({
   },
 
   _loadingGroups: false,
+  _pendingGroupsRefresh: false,
   _checkingLeagueSignup: false,
 
   onShow() {
@@ -25,7 +26,8 @@ Page({
     }
     this.setData({ currentGroupId: wx.getStorageSync('currentGroupId') || '' });
 
-    var dirty = groupCache.consumeGroupListDirty();
+    // peek 而非 consume，等请求真正发出后再 consume
+    var dirty = groupCache.peekGroupListDirty();
     this.loadGroups({
       preferCache: true,
       forceRefresh: dirty,
@@ -35,7 +37,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadGroups({ forceRefresh: true, preferCache: false, showLoading: false });
+    this.loadGroups({ forceRefresh: true, preferCache: false, showLoading: false, source: 'pull' });
   },
 
   getRoleText(role) {
@@ -64,13 +66,15 @@ Page({
   },
 
   loadGroups(options) {
-    if (this._loadingGroups) return;
+    if (this._loadingGroups) {
+      if (options && options.forceRefresh) this._pendingGroupsRefresh = true;
+      return;
+    }
     this._loadingGroups = true;
 
     var opts = options || {};
     var forceRefresh = !!opts.forceRefresh;
     var preferCache = opts.preferCache !== false;
-    var backgroundRefresh = !!opts.backgroundRefresh;
     var showLoading = !!opts.showLoading;
 
     var self = this;
@@ -98,6 +102,9 @@ Page({
       this.setData({ loading: true });
     }
 
+    // 请求发出前 consume dirty
+    if (forceRefresh) groupCache.consumeGroupListDirty();
+
     wx.cloud.callFunction({
       name: 'groupService',
       data: { action: 'listMyGroups' },
@@ -120,6 +127,11 @@ Page({
       complete: function() {
         self._loadingGroups = false;
         wx.stopPullDownRefresh();
+        // 请求完成后检查是否有 pending refresh
+        if (self._pendingGroupsRefresh) {
+          self._pendingGroupsRefresh = false;
+          self.loadGroups({ forceRefresh: true, preferCache: false, showLoading: false });
+        }
       }
     });
   },

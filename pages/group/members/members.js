@@ -20,6 +20,7 @@ Page({
   },
 
   _loadingMembers: false,
+  _pendingMembersRefresh: false,
   _loadedOnce: false,
 
   onLoad(options) {
@@ -29,13 +30,18 @@ Page({
   onShow() {
     if (!this.data.groupId) return;
 
-    var dirty = groupCache.consumeGroupMembersDirty(this.data.groupId);
+    // peek 而非 consume
+    var dirty = groupCache.peekGroupMembersDirty(this.data.groupId);
     this.loadMembers({
       preferCache: true,
       forceRefresh: dirty,
       backgroundRefresh: true,
       showLoading: !(this.data.members && this.data.members.length)
     });
+  },
+
+  onPullDownRefresh() {
+    this.loadMembers({ forceRefresh: true, preferCache: false, showLoading: false, source: 'pull' });
   },
 
   canEditRole(myRole, targetRole) {
@@ -63,7 +69,10 @@ Page({
   },
 
   loadMembers(options) {
-    if (this._loadingMembers) return;
+    if (this._loadingMembers) {
+      if (options && options.forceRefresh) this._pendingMembersRefresh = true;
+      return;
+    }
     this._loadingMembers = true;
 
     var opts = options || {};
@@ -78,15 +87,19 @@ Page({
     if (preferCache) {
       var cacheResult = groupCache.getGroupMembersCache(groupId);
       if (!cacheResult.hit || !cacheResult.data) {
-        // 尝试从 detail cache 提取
+        // 尝试从 detail cache 提取，保留 detail cache 的 expired 状态
         var detailCache = groupCache.getGroupDetailCache(groupId);
         if (detailCache.hit && detailCache.data) {
-          cacheResult = { hit: true, expired: false, data: {
-            groupName: detailCache.data.group ? detailCache.data.group.name : '',
-            myRole: detailCache.data.myRole,
-            isAdmin: detailCache.data.isAdmin,
-            members: detailCache.data.members
-          }};
+          cacheResult = {
+            hit: true,
+            expired: detailCache.expired,
+            data: {
+              groupName: detailCache.data.group ? detailCache.data.group.name : '',
+              myRole: detailCache.data.myRole,
+              isAdmin: detailCache.data.isAdmin,
+              members: detailCache.data.members
+            }
+          };
         }
       }
 
@@ -115,6 +128,9 @@ Page({
       this.setData({ loading: true });
     }
 
+    // 请求发出前 consume dirty
+    if (forceRefresh) groupCache.consumeGroupMembersDirty(groupId);
+
     wx.cloud.callFunction({
       name: 'groupService',
       data: { action: 'getGroupDetail', groupId: groupId },
@@ -133,6 +149,12 @@ Page({
             members: normalizedMembers
           };
           groupCache.setGroupMembersCache(groupId, cacheData);
+          // 同步更新 detail cache 中的 members，避免不一致
+          var detailCache = groupCache.getGroupDetailCache(groupId);
+          if (detailCache.hit && detailCache.data) {
+            var updated = Object.assign({}, detailCache.data, { members: normalizedMembers, myRole: myRole, isAdmin: isAdmin });
+            groupCache.setGroupDetailCache(groupId, updated);
+          }
           self.setData({
             groupName: cacheData.groupName,
             myRole: myRole,
@@ -155,6 +177,12 @@ Page({
       },
       complete: function() {
         self._loadingMembers = false;
+        wx.stopPullDownRefresh();
+        // 请求完成后检查是否有 pending refresh
+        if (self._pendingMembersRefresh) {
+          self._pendingMembersRefresh = false;
+          self.loadMembers({ forceRefresh: true, preferCache: false, showLoading: false });
+        }
       }
     });
   },

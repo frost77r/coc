@@ -170,6 +170,33 @@ function markGroupRequestsDirty(groupId) {
   getGlobalData().groupRequestsDirtyMap[groupId] = true;
 }
 
+// peek: 只读不消费，用于 onShow 判断
+function peekGroupListDirty() {
+  var gd = getGlobalData();
+  return !!gd.groupListDirty;
+}
+
+function peekGroupDetailDirty(groupId) {
+  ensureDirtyMaps();
+  return !!getGlobalData().groupDetailDirtyMap[groupId];
+}
+
+function peekGroupMembersDirty(groupId) {
+  ensureDirtyMaps();
+  return !!getGlobalData().groupMembersDirtyMap[groupId];
+}
+
+function peekGroupClansDirty(groupId) {
+  ensureDirtyMaps();
+  return !!getGlobalData().groupClansDirtyMap[groupId];
+}
+
+function peekGroupRequestsDirty(groupId) {
+  ensureDirtyMaps();
+  return !!getGlobalData().groupRequestsDirtyMap[groupId];
+}
+
+// consume: 读并清除，仅在请求真正发出后调用
 function consumeGroupListDirty() {
   var gd = getGlobalData();
   var val = !!gd.groupListDirty;
@@ -244,6 +271,12 @@ module.exports = {
   markGroupMembersDirty: markGroupMembersDirty,
   markGroupClansDirty: markGroupClansDirty,
   markGroupRequestsDirty: markGroupRequestsDirty,
+
+  peekGroupListDirty: peekGroupListDirty,
+  peekGroupDetailDirty: peekGroupDetailDirty,
+  peekGroupMembersDirty: peekGroupMembersDirty,
+  peekGroupClansDirty: peekGroupClansDirty,
+  peekGroupRequestsDirty: peekGroupRequestsDirty,
 
   consumeGroupListDirty: consumeGroupListDirty,
   consumeGroupDetailDirty: consumeGroupDetailDirty,

@@ -13,21 +13,47 @@ Page({
     selectedMainClanTag: ''
   },
 
+  _loadingGroup: false,
+
   onLoad(options) {
     if (options.groupId) {
       this.setData({ groupId: options.groupId, isEdit: true });
       wx.setNavigationBarTitle({ title: '编辑部落组' });
-      this.loadGroup();
+      this.loadGroup({ preferCache: true });
     } else {
       this.loadMyClans();
     }
   },
 
-  loadGroup() {
+  loadGroup(options) {
+    if (this._loadingGroup) return;
+    this._loadingGroup = true;
+
+    var opts = options || {};
+    var preferCache = opts.preferCache !== false;
+
     var self = this;
+    var groupId = this.data.groupId;
+
+    // 优先从 detail cache 读取 name/description
+    if (preferCache) {
+      var cacheResult = groupCache.getGroupDetailCache(groupId);
+      if (cacheResult.hit && cacheResult.data) {
+        var group = cacheResult.data.group;
+        if (group) {
+          self.setData({
+            name: group.name || '',
+            description: group.description || ''
+          });
+          self._loadingGroup = false;
+          return;
+        }
+      }
+    }
+
     wx.cloud.callFunction({
       name: 'groupService',
-      data: { action: 'getGroupDetail', groupId: this.data.groupId },
+      data: { action: 'getGroupDetail', groupId: groupId },
       success: function(res) {
         if (res.result && res.result.ok) {
           var group = res.result.group;
@@ -36,6 +62,12 @@ Page({
             description: group.description || ''
           });
         }
+      },
+      fail: function() {
+        wx.showToast({ title: '加载失败', icon: 'none' });
+      },
+      complete: function() {
+        self._loadingGroup = false;
       }
     });
   },
@@ -111,8 +143,35 @@ Page({
     this.setData({ submitting: true });
 
     if (isEdit) {
-      wx.showToast({ title: '编辑功能开发中', icon: 'none' });
-      this.setData({ submitting: false });
+      // 编辑模式：调用 updateGroup 接口
+      wx.cloud.callFunction({
+        name: 'groupService',
+        data: {
+          action: 'updateGroup',
+          groupId: groupId,
+          name: name.trim(),
+          description: description.trim()
+        },
+        success: function(res) {
+          if (res.result && res.result.ok) {
+            // 更新成功：失效 detail 和 list 缓存
+            groupCache.removeGroupDetailCache(groupId);
+            groupCache.removeGroupListCache();
+            groupCache.markGroupDetailDirty(groupId);
+            groupCache.markGroupListDirty();
+            wx.showToast({ title: '保存成功', icon: 'success' });
+            setTimeout(function() { wx.navigateBack(); }, 600);
+          } else {
+            wx.showToast({ title: (res.result && res.result.message) || '保存失败', icon: 'none' });
+          }
+        },
+        fail: function() {
+          wx.showToast({ title: '网络请求失败', icon: 'none' });
+        },
+        complete: function() {
+          self.setData({ submitting: false });
+        }
+      });
       return;
     }
 
