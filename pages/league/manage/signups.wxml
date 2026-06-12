@@ -59,11 +59,15 @@
       </scroll-view>
       <scroll-view scroll-x="true" class="filter-scroll clan-filter-scroll">
         <block wx:for="{{signupClanGroups}}" wx:key="clanTag">
-          <text class="filter-pill clan {{activeFilter === 'clan' && activeClanTag === item.clanTag ? 'active' : ''}}"
-            bindtap="setFilter" data-filter="clan" data-clantag="{{item.clanTag}}">
-            {{item.clanName}} {{item.total}}
-          </text>
-        </block>
+  <view
+    class="filter-pill clan {{activeFilter === 'clan' && activeClanTag === item.clanTag ? 'active' : ''}}"
+    bindtap="setFilter"
+    data-filter="clan"
+    data-clantag="{{item.clanTag}}"
+  >
+    <text class="filter-pill-text">{{item.clanName}} {{item.total}}</text>
+  </view>
+</block>
       </scroll-view>
     </view>
 

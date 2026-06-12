@@ -136,24 +136,37 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   height: 50rpx;
   padding: 0 18rpx;
   margin-right: 10rpx;
+
   border-radius: 26rpx;
-  font-size: 22rpx;
-  font-weight: 600;
   color: var(--text-sub);
   background: var(--surface-soft);
   border: 1rpx solid transparent;
   box-sizing: border-box;
   vertical-align: middle;
 }
+
+.filter-pill-text {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1;
+  color: inherit;
+  transform: translateY(-1rpx);
+}
+
 .filter-pill.active {
   color: #2563EB;
   background: rgba(37, 99, 235, 0.08);
   border-color: rgba(37, 99, 235, 0.3);
 }
-.filter-pill.clan { font-size: 22rpx; }
+
+.filter-pill.clan .filter-pill-text {
+  font-size: 22rpx;
+}
 
 /* ===== 部落分组卡 ===== */
 .group-card {

@@ -62,11 +62,15 @@
       <scroll-view scroll-x="true" class="filter-scroll" wx:if="{{unassignedSignups.length > 0}}">
         <text class="filter-pill {{activeSignupClanFilter === 'all' ? 'active' : ''}}" bindtap="setSignupClanFilter" data-filter="all">全部</text>
         <block wx:for="{{assignmentGroups}}" wx:key="clanTag">
-          <text class="filter-pill {{activeSignupClanFilter === item.clanTag ? 'active' : ''}}"
-            bindtap="setSignupClanFilter" data-filter="{{item.clanTag}}" wx:if="{{item.requestedCount > 0}}">
-            {{item.clanName}} {{item.requestedCount}}
-          </text>
-        </block>
+  <view
+    class="filter-pill clan {{activeSignupClanFilter === item.clanTag ? 'active' : ''}}"
+    bindtap="setSignupClanFilter"
+    data-filter="{{item.clanTag}}"
+    wx:if="{{item.requestedCount > 0}}"
+  >
+    <text class="filter-pill-text">{{item.clanName}} {{item.requestedCount}}</text>
+  </view>
+</block>
       </scroll-view>
 
       <!-- 空态 -->
