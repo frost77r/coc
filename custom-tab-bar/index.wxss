@@ -1,8 +1,8 @@
 .tab-bar {
   position: fixed;
-  left: 24rpx;
-  right: 24rpx;
-  bottom: 8rpx;
+  left: 0rpx;
+  right: 0rpx;
+  bottom: -12rpx;
   z-index: 999;
   pointer-events: none;
 }
@@ -11,8 +11,8 @@
   display: flex;
   align-items: stretch;
   gap: 10rpx;
-  padding: 12rpx 14rpx 6rpx;
-  padding-bottom: calc(6rpx + env(safe-area-inset-bottom));
+  padding: 10rpx 14rpx 2rpx;
+  padding-bottom: calc(0rpx + env(safe-area-inset-bottom));
   border-radius: 36rpx;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 247, 255, 0.86) 100%);
@@ -34,7 +34,7 @@
   align-items: center;
   justify-content: center;
   gap: 6rpx;
-  padding: 10rpx 8rpx 8rpx;
+  padding: 10rpx 8rpx 4rpx;
   border-radius: 26rpx;
   color: #6B7A90;
   transition: all 0.2s ease;
