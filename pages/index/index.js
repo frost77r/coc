@@ -693,7 +693,7 @@ Page({
 
     // 已认证绑定，直接进入
     const tag = encodeURIComponent(playerTag);
-    wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${tag}` });
+    wx.navigateTo({ url: `/pages/leaguerecord/index/index?tag=${tag}` });
   },
 
   // 折叠切换

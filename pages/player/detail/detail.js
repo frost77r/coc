@@ -336,7 +336,7 @@ Page({
   goLeagueRecord: function() {
     var tag = this.data.targetTag;
     if (tag) {
-      wx.navigateTo({ url: '/pages/leaguerecord/index/index?playerTag=' + encodeURIComponent(tag) });
+      wx.navigateTo({ url: '/pages/leaguerecord/index/index?tag=' + encodeURIComponent(tag) });
     }
   },
 

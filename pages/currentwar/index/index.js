@@ -81,6 +81,13 @@ Page({
     this.detectClan();
   },
 
+  toggleCollapse(e) {
+    var key = e.currentTarget.dataset.key;
+    if (key) {
+      this.setData({ [key]: !this.data[key] });
+    }
+  },
+
   onShow() {
     // 如果已加载过，不重复请求（避免从子页面返回时重新 loading）
     // 但如果 clanTag 变了（切换部落后），需要重新加载

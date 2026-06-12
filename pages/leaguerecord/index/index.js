@@ -9,6 +9,13 @@ var translateLeagueTierName = require('../../../utils/cocI18n').translateLeagueT
 var parseArmyShareCode = require('../../../utils/cocArmy').parseArmyShareCode;
 var iconService = require('../../../utils/cocIconService');
 
+function normalizeTag(tag) {
+  if (!tag) return '';
+  var t = decodeURIComponent(String(tag)).trim();
+  if (!t) return '';
+  return t.indexOf('#') === 0 ? t : '#' + t;
+}
+
 function getResourceAmount(list, name) {
   if (!Array.isArray(list)) return 0;
   var item = list.find(function(r) { return r.name === name; });
@@ -168,129 +175,208 @@ Page({
   },
 
   onLoad(options) {
-    var tag = options.playerTag || '';
-    var playerTag = decodeURIComponent(tag);
-    this.setData({ playerTag: playerTag });
-    this.loadData(false);
+    console.log('[leaguerecord] onLoad options:', options);
+    var tag = normalizeTag(options && (options.tag || options.playerTag));
+    console.log('[leaguerecord] resolved playerTag:', tag);
+
+    if (tag) {
+      this.setData({ playerTag: tag });
+      this.loadData({ forceRefresh: false });
+      return;
+    }
+
+    this.resolveDefaultPlayerAndLoad();
   },
 
-  onRetry: function() { this.loadData(false); },
+  resolveDefaultPlayerAndLoad: function() {
+    this.setData({ loading: true, error: '' });
+
+    var bindingDomain = require('../../../utils/cache/domains/binding');
+
+    bindingDomain.getPlayers({
+      preferCache: true,
+      backgroundRefresh: true
+    }).then(res => {
+      var players = res.data || [];
+      var defaultPlayer = players.find(p => p.isDefault) || players[0];
+
+      if (!defaultPlayer || !defaultPlayer.tag) {
+        this.setData({
+          loading: false,
+          error: '请先绑定游戏账号'
+        });
+        return;
+      }
+
+      this.setData({
+        playerTag: defaultPlayer.tag
+      });
+
+      this.loadData({ forceRefresh: false });
+    }).catch(err => {
+      this.setData({
+        loading: false,
+        error: err.message || '读取绑定账号失败'
+      });
+    });
+  },
+
+  onRetry: function() { this.loadData({ forceRefresh: false }); },
 
   onShareAppMessage: function() {
     return { title: 'COC万能助手 - 排位赛详情', path: '/pages/index/index' };
   },
 
   onPullDownRefresh: function() {
-    var self = this;
-    this.loadData(true);
-  },
-
-  loadData: function(refresh) {
-    var self = this;
-    var tag = this.data.playerTag;
-    if (!tag) {
-      this.setData({ loading: false, error: '缺少玩家标签' });
-      if (refresh) wx.stopPullDownRefresh();
-      return;
-    }
-
-    if (!refresh) {
-      this.setData({ loading: true, error: null, battleError: '', historyError: '' });
-    }
-
-    Promise.allSettled([
-      this.loadPlayer(refresh),
-      this.loadBattleLog(refresh),
-      this.loadLeagueHistory(refresh)
-    ]).then(function(results) {
-      var playerFailed = results[0].status === 'rejected';
-      self.setData({
-        loading: false,
-        error: playerFailed && !self.data.player ? ((results[0].reason && results[0].reason.message) || '获取玩家资料失败') : null
-      });
-      if (refresh) {
-        wx.stopPullDownRefresh();
-        wx.showToast({ title: '已刷新', icon: 'success', duration: 1500 });
-      }
-    }).catch(function() {
-      self.setData({ loading: false, error: '加载数据失败' });
-      if (refresh) wx.stopPullDownRefresh();
+    this.loadData({ forceRefresh: true }).finally(() => {
+      wx.stopPullDownRefresh();
     });
   },
 
-  loadPlayer: function(forceRefresh) {
+  loadData: function(options = {}) {
+    var self = this;
+    var forceRefresh = !!options.forceRefresh;
+    var playerTag = this.data.playerTag;
+
+    console.log('[leaguerecord] loadData playerTag:', playerTag);
+
+    if (!playerTag) {
+      this.resolveDefaultPlayerAndLoad();
+      return Promise.resolve();
+    }
+
+    this.setData({ loading: true, error: '' });
+
+    return Promise.allSettled([
+      this.loadPlayer({ forceRefresh: forceRefresh }),
+      this.loadBattleLog({ forceRefresh: forceRefresh }),
+      this.loadLeagueHistory({ forceRefresh: forceRefresh })
+    ]).then(function(results) {
+      var hasSuccess = results.some(r => r.status === 'fulfilled');
+      self.setData({ loading: false });
+
+      if (!hasSuccess) {
+        self.setData({ error: '战绩数据读取失败，请稍后重试' });
+      }
+    }).catch(function(err) {
+      self.setData({
+        loading: false,
+        error: err.message || '读取失败'
+      });
+    });
+  },
+
+  loadPlayer: function(options = {}) {
     var self = this;
     var tag = this.data.playerTag;
+    var forceRefresh = !!options.forceRefresh;
     return cocDomain.getPlayerFull(tag, {
       preferCache: !forceRefresh,
-      forceRefresh: !!forceRefresh,
+      forceRefresh: forceRefresh,
       staleOnError: true
     }).then(function(res) {
-      var player = res.data;
+      var player = res.data || res.player || res;
+      if (!player || !player.tag) throw new Error('玩家数据为空');
+
       var processed = self.normalizePlayerData(player);
-      self.setData({ player: player, playerProcessed: processed });
+      self.setData({ 
+        player: player, 
+        playerProcessed: processed,
+        playerName: player.name || '未知',
+        trophies: player.trophies || 0,
+        bestTrophies: player.bestTrophies || 0,
+        leagueName: player.league && player.league.name || '未排名',
+        leagueIcon: player.league && player.league.iconUrls && (player.league.iconUrls.small || player.league.iconUrls.tiny) || ''
+      });
+      console.log('[leaguerecord] player loaded:', player.tag, player.name);
       return player;
     });
   },
 
-  loadBattleLog: function(forceRefresh) {
+  loadBattleLog: function(options = {}) {
     var self = this;
-    var tag = this.data.playerTag;
+    var playerTag = this.data.playerTag;
+    var forceRefresh = !!options.forceRefresh;
     this.setData({ battleLoading: true, battleLogs: [], rankedLogs: [], filteredLogs: [] });
 
-    return cocDomain.getPlayerBattleLog(tag, {
-      preferCache: !forceRefresh,
-      forceRefresh: !!forceRefresh,
-      staleOnError: true
-    }).then(function(res) {
-      var result = res.data || {};
-      var items = Array.isArray(result) ? result.map(function(log) { return log.rankData || log; }) : [];
+    return new Promise(function(resolve, reject) {
+      wx.cloud.callFunction({
+        name: 'rankService',
+        data: {
+          action: 'syncRankLogs',
+          playerTag: playerTag,
+          forceRefresh: forceRefresh
+        },
+        success: function(res) {
+          var result = res.result || {};
+          console.log('[leaguerecord] rank logs result:', result);
 
-      var currentPlayerLeagueIcon = self.data.playerProcessed
-        ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl)
-        : '';
+          if (result.ok === false) {
+            console.warn('[leaguerecord] syncRankLogs failed', result);
+          }
 
-      var logs = items.map(function(item, index) {
-        var normalized = normalizeBattleLogItem(item, index);
-        normalized.opponentLeagueIcon = currentPlayerLeagueIcon;
-        return normalized;
+          var items = result.logs || result.data || [];
+          
+          var currentPlayerLeagueIcon = self.data.playerProcessed
+            ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl)
+            : '';
+
+          var logs = items.map(function(item, index) {
+            var normalized = normalizeBattleLogItem(item, index);
+            normalized.opponentLeagueIcon = currentPlayerLeagueIcon;
+            return normalized;
+          });
+
+          var rankedLogs = logs.filter(function(item) { return item.battleType === 'ranked' || item.type === 'ranked' || item.battleType === 'attack' || item.battleType === 'defense' || item.attack !== undefined; }).reverse();
+          var battleSummary = computeBattleSummary(rankedLogs);
+
+          self.setData({
+            battleLogs: logs, rankedLogs: rankedLogs,
+            filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
+            battleSummary: battleSummary, battleLoading: false, battleError: ''
+          });
+          resolve();
+        },
+        fail: function(err) {
+          self.setData({ battleLoading: false, battleError: '网络请求失败，无法读取近期战报' });
+          reject(err);
+        }
       });
-
-      var rankedLogs = logs.filter(function(item) { return item.battleType === 'ranked'; }).reverse();
-      var battleSummary = computeBattleSummary(rankedLogs);
-
-      self.setData({
-        battleLogs: logs, rankedLogs: rankedLogs,
-        filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
-        battleSummary: battleSummary, battleLoading: false, battleError: ''
-      });
-    }).catch(function() {
-      self.setData({ battleLoading: false, battleError: '网络请求失败，无法读取近期战报' });
     });
   },
 
-  loadLeagueHistory: function(forceRefresh) {
+  loadLeagueHistory: function(options = {}) {
     var self = this;
-    var tag = this.data.playerTag;
+    var playerTag = this.data.playerTag;
+    var forceRefresh = !!options.forceRefresh;
     this.setData({ historyLoading: true });
 
-    return cocDomain.getPlayerLeagueHistory(tag, {
-      preferCache: !forceRefresh,
-      forceRefresh: !!forceRefresh,
-      staleOnError: true
-    }).then(function(res) {
-      var result = res.data || {};
-      var items = Array.isArray(result.items) ? result.items : [];
-      var history = items.map(normalizeLeagueHistoryItem)
-        .sort(function(a, b) { return Number(b.leagueSeasonId || 0) - Number(a.leagueSeasonId || 0); });
-      var historySummary = computeHistorySummary(history);
+    return new Promise(function(resolve, reject) {
+      wx.cloud.callFunction({
+        name: 'cocApiService',
+        data: {
+          action: 'getPlayerLeagueHistory',
+          playerTag: playerTag,
+          forceRefresh: forceRefresh
+        },
+        success: function(res) {
+          var result = res.result || {};
+          var items = result.data || result.history || result.items || [];
+          var history = items.map(normalizeLeagueHistoryItem)
+            .sort(function(a, b) { return Number(b.leagueSeasonId || 0) - Number(a.leagueSeasonId || 0); });
+          var historySummary = computeHistorySummary(history);
 
-      self.setData({
-        leagueHistory: history, historySummary: historySummary,
-        historyLoading: false, historyError: ''
+          self.setData({
+            leagueHistory: history, historySummary: historySummary,
+            historyLoading: false, historyError: ''
+          });
+          resolve();
+        },
+        fail: function(err) {
+          self.setData({ historyLoading: false, historyError: '网络请求失败，无法读取赛季历史' });
+          reject(err);
+        }
       });
-    }).catch(function() {
-      self.setData({ historyLoading: false, historyError: '网络请求失败，无法读取赛季历史' });
     });
   },
 
