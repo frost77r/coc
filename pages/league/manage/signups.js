@@ -42,6 +42,10 @@ function normalizeSignup(s) {
   });
 }
 
+function normalizeTag(tag) {
+  return (tag || '').trim().toUpperCase();
+}
+
 function formatWarLeagueName(name) {
   var map = {
     'Unranked': '未定级',
