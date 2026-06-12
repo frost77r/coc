@@ -357,24 +357,46 @@
   display: flex;
   gap: 16rpx;
 }
-.btn-assign, .btn-reassign, .btn-unassign {
+.btn-assign,
+.btn-reassign,
+.btn-unassign {
   flex: 1;
   height: 64rpx;
-  line-height: 64rpx;
+  padding: 0;
+  margin: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   border-radius: 12rpx;
-  font-size: 24rpx;
-  font-weight: 700;
   border: none;
-  text-align: center;
+  box-sizing: border-box;
+
+  font-size: 0;
+  line-height: 1;
 }
-.btn-assign::after, .btn-reassign::after, .btn-unassign::after { border: none; }
-.btn-assign, .btn-reassign {
+.btn-assign::after,
+.btn-reassign::after,
+.btn-unassign::after { border: none; }
+
+.btn-assign,
+.btn-reassign {
   background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
   color: #fff;
 }
 .btn-unassign {
   background: rgba(220, 38, 38, 0.08);
   color: #DC2626;
+}
+
+.btn-text {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1;
+  color: inherit;
+  transform: translateY(-1rpx);
 }
 
 /* ===== 分配面板 ===== */

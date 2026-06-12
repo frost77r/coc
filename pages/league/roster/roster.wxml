@@ -114,7 +114,9 @@
           <text>备注：{{s.note}}</text>
         </view>
         <view class="mc-actions" wx:if="{{isLeader}}">
-          <button class="btn-assign" bindtap="openAssign" data-item="{{s}}">分配</button>
+          <button class="btn-assign" bindtap="openAssign" data-item="{{s}}">
+            <text class="btn-text">分配</text>
+          </button>
         </view>
       </view>
     </view>
@@ -174,8 +176,12 @@
             <text>备注：{{s.note}}</text>
           </view>
           <view class="mc-actions" wx:if="{{isLeader}}">
-            <button class="btn-reassign" bindtap="openAssign" data-item="{{s}}">调整</button>
-            <button class="btn-unassign" bindtap="unassignPlayer" data-item="{{s}}">取消分配</button>
+            <button class="btn-reassign" bindtap="openAssign" data-item="{{s}}">
+              <text class="btn-text">调整</text>
+            </button>
+            <button class="btn-unassign" bindtap="unassignPlayer" data-item="{{s}}">
+              <text class="btn-text">取消分配</text>
+            </button>
           </view>
         </view>
       </view>
