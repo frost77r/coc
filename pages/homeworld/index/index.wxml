@@ -144,7 +144,6 @@
                   <text class="equipped-dot" wx:if="{{eq.isEquipped && !eq.isMissing}}">装</text>
                 </view>
                 <text class="equipment-name">{{eq.nameCn || eq.name}}</text>
-                <text class="equipment-state missing" wx:if="{{eq.isMissing}}">未拥有</text>
               </view>
             </view>
 
@@ -170,7 +169,6 @@
               <text class="unit-level {{unit.isMax ? 'max' : ''}} {{unit.isMissing ? 'missing' : ''}}">{{unit.isMissing ? '-' : unit.level}}</text>
             </view>
             <text class="unit-name">{{unit.nameCn || unit.name}}</text>
-            <text class="unit-state missing" wx:if="{{unit.isMissing}}">未解锁</text>
           </view>
         </view>
       </block>

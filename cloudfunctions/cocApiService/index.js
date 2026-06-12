@@ -94,7 +94,7 @@ const CACHE_SPECS = {
   getClanLabels: { ttlMs: TTL.day, key: (event) => pick(event, ['limit', 'after', 'before']) },
   getPlayerLabels: { ttlMs: TTL.day, key: (event) => pick(event, ['limit', 'after', 'before']) },
   getGoldPassSeason: { ttlMs: TTL.sixHours, key: () => ({ scope: 'current' }) },
-  getIconManifest: { ttlMs: TTL.day, key: () => ({ scope: 'manifest-v1' }) }
+  getIconManifest: { ttlMs: TTL.day, key: () => ({ scope: 'manifest-v2' }) }
 };
 
 exports.main = async (event) => {

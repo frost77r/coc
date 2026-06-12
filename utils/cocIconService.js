@@ -34,11 +34,16 @@ function notifyManifestUpdated(oldVersion, newVersion) {
 
 // ========== 核心函数 ==========
 
-function fetchRemoteManifest() {
+function fetchRemoteManifest(options = {}) {
   return new Promise((resolve, reject) => {
     wx.cloud.callFunction({
       name: 'cocApiService',
-      data: { action: 'getIconManifest' },
+      data: {
+        action: 'getIconManifest',
+        forceRefresh: !!options.forceRefresh,
+        noCache: !!options.forceRefresh,
+        debugCache: !!options.debugCache
+      },
       success(res) {
         const result = res.result || {};
         if (result.ok && result.data) {
@@ -114,7 +119,10 @@ function initIconManifest(options = {}) {
       wx.removeStorageSync(MANIFEST_VERSION_KEY);
     } catch (e) {}
 
-    return fetchRemoteManifest().then(remoteManifest => {
+    return fetchRemoteManifest({
+  forceRefresh: true,
+  debugCache: true
+}).then(remoteManifest => {
       applyRemoteManifest(remoteManifest);
       return manifest;
     }).catch(() => {
