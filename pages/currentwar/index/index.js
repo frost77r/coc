@@ -1,39 +1,35 @@
 // pages/currentwar/index/index.js
 // 当前部落战 - 实时战况
 
+var cocDomain = require('../../../utils/cache/domains/coc');
+var bindingDomain = require('../../../utils/cache/domains/binding');
+
 /**
  * 解析 COC 时间格式 20240101T120000.000Z 为毫秒时间戳
  */
 function parseCocTimeMs(cocTime) {
-  const match = String(cocTime || '').match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/);
+  var match = String(cocTime || '').match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/);
   if (!match) return 0;
-  const [, y, mo, d, h, mi, s] = match;
-  return Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
+  return Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5], +match[6]);
 }
 
-/**
- * 格式化毫秒为 HH:mm:ss
- */
 function formatDuration(ms) {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const h = String(Math.floor(total / 3600)).padStart(2, '0');
-  const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
-  const s = String(total % 60).padStart(2, '0');
-  return `${h}:${m}:${s}`;
+  var total = Math.max(0, Math.floor(ms / 1000));
+  var h = String(Math.floor(total / 3600)).padStart(2, '0');
+  var m = String(Math.floor((total % 3600) / 60)).padStart(2, '0');
+  var s = String(total % 60).padStart(2, '0');
+  return h + ':' + m + ':' + s;
 }
 
-/**
- * 格式化时间戳为 MM-DD HH:mm (北京时间 UTC+8)
- */
 function formatShortDate(cocTime) {
-  const ms = parseCocTimeMs(cocTime);
+  var ms = parseCocTimeMs(cocTime);
   if (!ms) return '';
-  const d = new Date(ms + 8 * 3600 * 1000);
-  const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const dd = String(d.getUTCDate()).padStart(2, '0');
-  const hh = String(d.getUTCHours()).padStart(2, '0');
-  const mm = String(d.getUTCMinutes()).padStart(2, '0');
-  return `${mo}-${dd} ${hh}:${mm}`;
+  var d = new Date(ms + 8 * 3600 * 1000);
+  var mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+  var dd = String(d.getUTCDate()).padStart(2, '0');
+  var hh = String(d.getUTCHours()).padStart(2, '0');
+  var mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return mo + '-' + dd + ' ' + hh + ':' + mm;
 }
 
 function getWarResultType(ourStars, enemyStars, ourDestruction, enemyDestruction) {
@@ -52,35 +48,30 @@ Page({
     war: null,
     ourSide: null,
     enemySide: null,
-
-    // 倒计时
     countdownVisible: false,
     countdownText: '',
     countdownLabel: '',
     countdownClass: '',
-    
-    // 成员收起状态
     collapseOur: true,
     collapseEnemy: true
   },
 
-  // 展开收起
-  toggleCollapse(e) {
-    const key = e.currentTarget.dataset.key;
-    this.setData({ [key]: !this.data[key] });
-  },
-
-  // timer 不放入 data，避免 setData 序列化
   countdownTimer: null,
+  _loadedOnce: false,
 
   onLoad(options) {
-    const incomingTag = options && (options.tag || options.clanTag);
+    var incomingTag = options && (options.tag || options.clanTag);
     if (incomingTag) {
-      const decodedTag = decodeURIComponent(incomingTag);
-      this.loadCurrentWar(decodedTag);
+      var decodedTag = decodeURIComponent(incomingTag);
+      this.loadCurrentWar(decodedTag, { preferCache: true, backgroundRefresh: true });
       return;
     }
     this.detectClan();
+  },
+
+  onShow() {
+    // 如果已加载过，不重复请求（避免从子页面返回时重新 loading）
+    // 但如果 clanTag 变了（切换部落后），需要重新加载
   },
 
   onHide() {
@@ -91,401 +82,335 @@ Page({
     this.clearCountdownTimer();
   },
 
-  clearCountdownTimer() {
+  clearCountdownTimer: function() {
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer);
       this.countdownTimer = null;
     }
   },
 
-  detectClan() {
-    const clanTag = wx.getStorageSync('selectedClanTag') || '';
+  detectClan: function() {
+    var self = this;
+    var clanTag = wx.getStorageSync('selectedClanTag') || '';
     if (!clanTag) {
-      wx.cloud.callFunction({
-        name: 'accountService',
-        data: { action: 'listPlayers' },
-        success: (res) => {
-          const result = res.result || {};
-          if (result.ok && result.players && result.players.length > 0) {
-            const player = result.players[0];
+      // 使用 bindingDomain 获取玩家列表来检测部落
+      bindingDomain.getPlayers({ preferCache: true })
+        .then(function(res) {
+          var players = res.data || [];
+          if (players.length > 0) {
+            var player = players[0];
             if (player.clanTag) {
-              this.loadCurrentWar(player.clanTag);
+              self.loadCurrentWar(player.clanTag, { preferCache: true, backgroundRefresh: true });
             } else {
-              this.setData({ error: '请先绑定部落', loading: false });
+              self.setData({ error: '请先绑定部落', loading: false });
             }
           } else {
-            this.setData({ error: '请先绑定玩家账号', loading: false });
+            self.setData({ error: '请先绑定玩家账号', loading: false });
           }
-        },
-        fail: () => { this.setData({ error: '网络请求失败', loading: false }); }
-      });
+        })
+        .catch(function() {
+          self.setData({ error: '网络请求失败', loading: false });
+        });
     } else {
-      this.loadCurrentWar(clanTag);
+      this.loadCurrentWar(clanTag, { preferCache: true, backgroundRefresh: true });
     }
   },
 
-  loadCurrentWar(tag) {
-    this.setData({ loading: true, error: '', clanTag: tag });
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getCurrentWar', tag },
-      success: (res) => {
-        const result = res.result || {};
-        if (result.ok && result.data) {
-          const war = result.data;
-          if (!war.state || war.state === 'notInWar') {
-            this.setData({ error: '当前没有进行中的部落战', loading: false });
-            return;
-          }
-          this.processWarData(war);
-        } else {
-          this.setData({ error: (result && result.message) || '暂无部落战数据', loading: false });
+  loadCurrentWar: function(tag, options) {
+    var self = this;
+    var opts = options || {};
+    this.setData({ loading: !this._loadedOnce, error: '', clanTag: tag });
+
+    cocDomain.getCurrentWar(tag, {
+      preferCache: opts.preferCache !== false,
+      forceRefresh: !!opts.forceRefresh,
+      backgroundRefresh: !!opts.backgroundRefresh
+    })
+      .then(function(res) {
+        var war = res.data;
+        if (!war || !war.state || war.state === 'notInWar') {
+          self.setData({ error: '当前没有进行中的部落战', loading: false });
+          return;
         }
-      },
-      fail: () => { this.setData({ error: '网络请求失败', loading: false }); }
-    });
+        self.processWarData(war);
+        self._loadedOnce = true;
+      })
+      .catch(function() {
+        if (!self._loadedOnce) {
+          self.setData({ error: '网络请求失败', loading: false });
+        }
+      });
   },
 
-  processWarData(war) {
-    const ourSide = war.clan || {};
-    const enemySide = war.opponent || {};
+  processWarData: function(war) {
+    var ourSide = war.clan || {};
+    var enemySide = war.opponent || {};
 
-    const sortedOurMembers = (ourSide.members || []).slice().sort((a, b) => a.mapPosition - b.mapPosition);
-    const sortedEnemyMembers = (enemySide.members || []).slice().sort((a, b) => a.mapPosition - b.mapPosition);
+    var sortedOurMembers = (ourSide.members || []).slice().sort(function(a, b) { return a.mapPosition - b.mapPosition; });
+    var sortedEnemyMembers = (enemySide.members || []).slice().sort(function(a, b) { return a.mapPosition - b.mapPosition; });
 
-    const ourPosMap = {};
-    sortedOurMembers.forEach((m, index) => {
-        ourPosMap[m.tag] = index + 1; // 重新分配位次
-    });
+    var ourPosMap = {};
+    sortedOurMembers.forEach(function(m, index) { ourPosMap[m.tag] = index + 1; });
 
-    const enemyPosMap = {};
-    sortedEnemyMembers.forEach((m, index) => {
-        enemyPosMap[m.tag] = index + 1; // 重新分配位次
-    });
+    var enemyPosMap = {};
+    sortedEnemyMembers.forEach(function(m, index) { enemyPosMap[m.tag] = index + 1; });
 
-    // 处理我方成员
-    const ourMembers = sortedOurMembers.map((m, index) => {
-      const attacks = (m.attacks || []).map(a => {
-        const def = sortedEnemyMembers.find(em => em.tag === a.defenderTag);
-        return {
-          ...a,
+    var ourMembers = sortedOurMembers.map(function(m, index) {
+      var attacks = (m.attacks || []).map(function(a) {
+        var def = sortedEnemyMembers.find(function(em) { return em.tag === a.defenderTag; });
+        return Object.assign({}, a, {
           defenderName: def ? def.name : '未知',
           defenderMapPosition: def ? enemyPosMap[a.defenderTag] : '?'
-        };
+        });
       });
-      const bestOpp = m.bestOpponentAttack || null;
-      return {
-        ...m,
-        mapPosition: index + 1, // 覆盖为从1开始的正向位次
-        attacks,
+      var bestOpp = m.bestOpponentAttack || null;
+      return Object.assign({}, m, {
+        mapPosition: index + 1,
+        attacks: attacks,
         attackCount: attacks.length,
-        starsEarned: attacks.reduce((s, a) => s + (a.stars || 0), 0),
-        bestOppDef: bestOpp ? {
-          name: '敌方',
-          stars: bestOpp.stars,
-          destruction: bestOpp.destructionPercentage
-        } : null
-      };
+        starsEarned: attacks.reduce(function(s, a) { return s + (a.stars || 0); }, 0),
+        bestOppDef: bestOpp ? { name: '敌方', stars: bestOpp.stars, destruction: bestOpp.destructionPercentage } : null
+      });
     });
 
-    // 处理敌方成员
-    const enemyMembers = sortedEnemyMembers.map((m, index) => {
-      const attacks = (m.attacks || []).map(a => {
-        const def = sortedOurMembers.find(om => om.tag === a.defenderTag);
-        return {
-          ...a,
+    var enemyMembers = sortedEnemyMembers.map(function(m, index) {
+      var attacks = (m.attacks || []).map(function(a) {
+        var def = sortedOurMembers.find(function(om) { return om.tag === a.defenderTag; });
+        return Object.assign({}, a, {
           defenderName: def ? def.name : '未知',
           defenderMapPosition: def ? ourPosMap[a.defenderTag] : '?'
-        };
+        });
       });
-      return {
-        ...m,
-        mapPosition: index + 1, // 覆盖为从1开始的正向位次
-        attacks,
+      return Object.assign({}, m, {
+        mapPosition: index + 1,
+        attacks: attacks,
         attackCount: attacks.length,
-        starsEarned: attacks.reduce((s, a) => s + (a.stars || 0), 0)
-      };
+        starsEarned: attacks.reduce(function(s, a) { return s + (a.stars || 0); }, 0)
+      });
     });
 
-    const processedWar = {
-      ...war,
+    var processedWar = Object.assign({}, war, {
       stateText: this.translateState(war.state),
       stateClass: this.getStateClass(war.state),
       startTimeFormatted: formatShortDate(war.startTime),
       endTimeFormatted: formatShortDate(war.endTime),
-      ourSide: { ...ourSide, members: ourMembers },
-      enemySide: { ...enemySide, members: enemyMembers },
+      ourSide: Object.assign({}, ourSide, { members: ourMembers }),
+      enemySide: Object.assign({}, enemySide, { members: enemyMembers }),
       ourDestruction: ourSide.destructionPercentage || 0,
       enemyDestruction: enemySide.destructionPercentage || 0,
       ourStars: ourSide.stars || 0,
       enemyStars: enemySide.stars || 0,
       ourAttacks: ourSide.attacks || 0,
       enemyAttacks: enemySide.attacks || 0,
-      resultType: getWarResultType(
-        ourSide.stars || 0,
-        enemySide.stars || 0,
-        ourSide.destructionPercentage || 0,
-        enemySide.destructionPercentage || 0
-      )
+      resultType: getWarResultType(ourSide.stars || 0, enemySide.stars || 0, ourSide.destructionPercentage || 0, enemySide.destructionPercentage || 0)
+    });
+
+    var teamSize = war.teamSize || 0;
+    var attacksPerMember = war.attacksPerMember || (teamSize === 50 ? 1 : 2);
+    var totalAttacks = teamSize * attacksPerMember;
+    var usedAttacks = ourSide.attacks || 0;
+
+    var warStats = {
+      usedAttacks: usedAttacks,
+      totalAttacks: totalAttacks,
+      remainingAttacks: totalAttacks - usedAttacks,
+      officialStars: ourSide.stars || 0,
+      officialDestructionText: (ourSide.destructionPercentage || 0).toFixed(2)
     };
 
-    const teamSize = war.teamSize || 0;
-    const attacksPerMember = war.attacksPerMember || (teamSize === 50 ? 1 : 2);
-    const totalAttacks = teamSize * attacksPerMember;
-    const usedAttacks = ourSide.attacks || 0;
-    const remainingAttacks = totalAttacks - usedAttacks;
-    const officialStars = ourSide.stars || 0;
-    const officialDestructionText = (ourSide.destructionPercentage || 0).toFixed(2);
-
-    const warStats = {
-      usedAttacks,
-      totalAttacks,
-      remainingAttacks,
-      officialStars,
-      officialDestructionText
-    };
-
-    this.setData({ 
-      war: processedWar, 
-      warStats,
+    this.setData({
+      war: processedWar,
+      warStats: warStats,
       clanName: ourSide.name || '',
       clanLevel: ourSide.clanLevel || 0,
       clanBadgeUrl: ourSide.badgeUrls ? ourSide.badgeUrls.small : '',
-      loading: false 
+      loading: false
     });
 
-    // 根据 war.state 设置倒计时
     this.setupCountdown(war);
   },
 
-  setupCountdown(war) {
+  setupCountdown: function(war) {
     this.clearCountdownTimer();
+    var self = this;
 
     if (war.state === 'preparation') {
-      // 准备日：开战倒计时 → startTime
-      const targetMs = parseCocTimeMs(war.startTime);
+      var targetMs = parseCocTimeMs(war.startTime);
       if (targetMs > 0) {
-        this.setData({
-          countdownVisible: true,
-          countdownLabel: '开战倒计时',
-          countdownClass: 'prepare'
-        });
+        this.setData({ countdownVisible: true, countdownLabel: '开战倒计时', countdownClass: 'prepare' });
         this.startCountdown(targetMs);
       }
     } else if (war.state === 'inWar') {
-      // 战斗日：结束倒计时 → endTime
-      const targetMs = parseCocTimeMs(war.endTime);
-      if (targetMs > 0) {
-        this.setData({
-          countdownVisible: true,
-          countdownLabel: '结束倒计时',
-          countdownClass: 'battle'
-        });
-        this.startCountdown(targetMs);
+      var targetMs2 = parseCocTimeMs(war.endTime);
+      if (targetMs2 > 0) {
+        this.setData({ countdownVisible: true, countdownLabel: '结束倒计时', countdownClass: 'battle' });
+        this.startCountdown(targetMs2);
       }
     } else {
-      // warEnded：不显示倒计时
-      this.setData({
-        countdownVisible: false,
-        countdownText: '',
-        countdownLabel: '',
-        countdownClass: ''
-      });
+      this.setData({ countdownVisible: false, countdownText: '', countdownLabel: '', countdownClass: '' });
     }
   },
 
-  startCountdown(targetMs) {
-    const tick = () => {
-      const now = Date.now();
-      const diff = targetMs - now;
-
+  startCountdown: function(targetMs) {
+    var self = this;
+    var tick = function() {
+      var now = Date.now();
+      var diff = targetMs - now;
       if (diff <= 0) {
-        this.clearCountdownTimer();
-        this.setData({ countdownText: '00:00:00' });
-        // 倒计时归零后刷新一次
-        if (this.data.clanTag) {
-          this.loadCurrentWar(this.data.clanTag);
+        self.clearCountdownTimer();
+        self.setData({ countdownText: '00:00:00' });
+        if (self.data.clanTag) {
+          self.loadCurrentWar(self.data.clanTag, { forceRefresh: true, preferCache: false });
         }
         return;
       }
-
-      this.setData({ countdownText: formatDuration(diff) });
+      self.setData({ countdownText: formatDuration(diff) });
     };
-
     tick();
     this.countdownTimer = setInterval(tick, 1000);
   },
 
-  translateState(state) {
-    const map = {
-      'preparation': '准备阶段',
-      'inWar': '战斗中',
-      'warEnded': '已结束'
-    };
+  translateState: function(state) {
+    var map = { 'preparation': '准备阶段', 'inWar': '战斗中', 'warEnded': '已结束' };
     return map[state] || state;
   },
 
-  getStateClass(state) {
-    const map = {
-      preparation: 'state-prepare',
-      inWar: 'state-battle',
-      warEnded: 'state-ended'
-    };
+  getStateClass: function(state) {
+    var map = { preparation: 'state-prepare', inWar: 'state-battle', warEnded: 'state-ended' };
     return map[state] || 'state-ended';
   },
 
-  onRefresh() {
-    if (this.data.clanTag) this.loadCurrentWar(this.data.clanTag);
+  onPullDownRefresh: function() {
+    var self = this;
+    if (this.data.clanTag) {
+      this.loadCurrentWar(this.data.clanTag, { forceRefresh: true, preferCache: false });
+    }
+    // 等请求完成后停止下拉刷新
+    setTimeout(function() { wx.stopPullDownRefresh(); }, 1000);
   },
 
-  onPullDownRefresh() {
-    this.onRefresh();
-    wx.stopPullDownRefresh();
-  },
-
-  onRetry() {
+  onRetry: function() {
     this.setData({ error: '', loading: true });
+    this._loadedOnce = false;
     this.detectClan();
   },
 
-  // 切换部落
-  onSwitchClan() {
-    const currentTag = this.data.clanTag;
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: { action: 'listClans' },
-      success: (res) => {
-        if (!res.result || !res.result.ok) {
-          wx.showToast({ title: '获取部落列表失败', icon: 'none' });
-          return;
-        }
-        const clans = res.result.clans || [];
-        const candidates = clans.filter(c => c.clanTag !== currentTag);
+  onSwitchClan: function() {
+    var self = this;
+    var currentTag = this.data.clanTag;
+    bindingDomain.getClans({ preferCache: true })
+      .then(function(res) {
+        var clans = res.data || [];
+        var candidates = clans.filter(function(c) { return c.clanTag !== currentTag; });
         if (!candidates.length) {
           wx.showToast({ title: '当前暂无可切换部落', icon: 'none' });
           return;
         }
         wx.showActionSheet({
-          itemList: candidates.map(c => {
-            const name = c.clanName || '未命名部落';
-            const tag = c.clanTag || '';
-            const level = c.clanLevel ? ' · Lv' + c.clanLevel : '';
+          itemList: candidates.map(function(c) {
+            var name = c.clanName || '未命名部落';
+            var tag = c.clanTag || '';
+            var level = c.clanLevel ? ' · Lv' + c.clanLevel : '';
             return name + ' ' + tag + level;
           }),
-          success: (sheetRes) => {
-            const selected = candidates[sheetRes.tapIndex];
-            this._setDefaultClan(selected);
+          success: function(sheetRes) {
+            self._setDefaultClan(candidates[sheetRes.tapIndex]);
           }
         });
-      },
-      fail: () => {
+      })
+      .catch(function() {
         wx.showToast({ title: '获取部落列表失败', icon: 'none' });
-      }
-    });
+      });
   },
 
-  _setDefaultClan(clan) {
-    const clanTag = clan.clanTag || clan.tag;
+  _setDefaultClan: function(clan) {
+    var self = this;
+    var clanTag = clan.clanTag || clan.tag;
     wx.showLoading({ title: '切换中...' });
     wx.cloud.callFunction({
       name: 'clanService',
-      data: { action: 'setDefaultClan', clanTag },
-      success: (res) => {
+      data: { action: 'setDefaultClan', clanTag: clanTag },
+      success: function(res) {
         if (!res.result || !res.result.ok) {
           wx.hideLoading();
           wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
           return;
         }
         wx.setStorageSync('selectedClanTag', clanTag);
-        
+
         wx.cloud.callFunction({
-           name: 'cocApiService',
-           data: { action: 'getLeagueGroup', tag: clanTag },
-           success: (cwlRes) => {
-              let isCwl = false;
-              if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
-                 isCwl = true;
-              }
-              
-              if (isCwl) {
-                 wx.hideLoading();
-                 wx.redirectTo({ url: '/pages/league/stats/stats?tag=' + encodeURIComponent(clanTag) });
-              } else {
-                 wx.cloud.callFunction({
-                    name: 'cocApiService',
-                    data: { action: 'getCurrentWar', tag: clanTag },
-                    success: (warRes) => {
-                       wx.hideLoading();
-                       let isWar = false;
-                       if (warRes.result && warRes.result.ok && warRes.result.data && warRes.result.data.state && warRes.result.data.state !== 'notInWar') {
-                          isWar = true;
-                       }
-                       if (isWar) {
-                          wx.redirectTo({ url: '/pages/currentwar/index/index' });
-                       } else {
-                          wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
-                       }
-                    },
-                    fail: () => {
-                       wx.hideLoading();
-                       wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
-                    }
-                 });
-              }
-           },
-           fail: () => {
+          name: 'cocApiService',
+          data: { action: 'getLeagueGroup', tag: clanTag },
+          success: function(cwlRes) {
+            var isCwl = false;
+            if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
+              isCwl = true;
+            }
+            if (isCwl) {
               wx.hideLoading();
-              wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
-           }
+              wx.redirectTo({ url: '/pages/league/stats/stats?tag=' + encodeURIComponent(clanTag) });
+            } else {
+              wx.cloud.callFunction({
+                name: 'cocApiService',
+                data: { action: 'getCurrentWar', tag: clanTag },
+                success: function(warRes) {
+                  wx.hideLoading();
+                  var isWar = false;
+                  if (warRes.result && warRes.result.ok && warRes.result.data && warRes.result.data.state && warRes.result.data.state !== 'notInWar') {
+                    isWar = true;
+                  }
+                  if (isWar) {
+                    wx.redirectTo({ url: '/pages/currentwar/index/index' });
+                  } else {
+                    wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
+                  }
+                },
+                fail: function() {
+                  wx.hideLoading();
+                  wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
+                }
+              });
+            }
+          },
+          fail: function() {
+            wx.hideLoading();
+            wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
+          }
         });
       },
-      fail: () => {
+      fail: function() {
         wx.hideLoading();
         wx.showToast({ title: '切换失败，请重试', icon: 'none' });
       }
     });
   },
 
-  // 复制标签
-  copyTag(e) {
-    const tag = e.currentTarget.dataset.tag;
+  copyTag: function(e) {
+    var tag = e.currentTarget.dataset.tag;
     if (tag) {
-      wx.setClipboardData({
-        data: tag,
-        success: () => {
-          wx.showToast({ title: '标签已复制', icon: 'success' });
-        }
-      });
+      wx.setClipboardData({ data: tag, success: function() { wx.showToast({ title: '标签已复制', icon: 'success' }); } });
     }
   },
 
-  // 玩家下钻
-  goPlayerDetail(e) {
-    const targetTag = e.currentTarget.dataset.tag;
+  goPlayerDetail: function(e) {
+    var targetTag = e.currentTarget.dataset.tag;
     if (targetTag) {
-      const pages = getCurrentPages();
-      
+      var pages = getCurrentPages();
       if (pages.length >= 2) {
-        const prevPage = pages[pages.length - 2];
+        var prevPage = pages[pages.length - 2];
         if (prevPage.route === 'pages/player/detail/detail') {
-          const prevTag = prevPage.data.targetTag || prevPage.options.tag;
+          var prevTag = prevPage.data.targetTag || prevPage.options.tag;
           if (prevTag && decodeURIComponent(prevTag) === targetTag) {
             wx.navigateBack({ delta: 1 });
             return;
           }
         }
       }
-
       if (pages.length >= 9) {
-        wx.redirectTo({
-          url: `/pages/player/detail/detail?tag=${encodeURIComponent(targetTag)}`
-        });
+        wx.redirectTo({ url: '/pages/player/detail/detail?tag=' + encodeURIComponent(targetTag) });
         return;
       }
-
-      wx.navigateTo({
-        url: `/pages/player/detail/detail?tag=${encodeURIComponent(targetTag)}`
-      });
+      wx.navigateTo({ url: '/pages/player/detail/detail?tag=' + encodeURIComponent(targetTag) });
     }
   }
 });

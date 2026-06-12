@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "建筑大师基地"
+  "navigationBarTitleText": "建筑大师基地",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

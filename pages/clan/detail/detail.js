@@ -1,5 +1,6 @@
-const warStatus = require('../../../utils/warStatus');
-const iconService = require('../../../utils/cocIconService');
+var warStatus = require('../../../utils/warStatus');
+var iconService = require('../../../utils/cocIconService');
+var cocDomain = require('../../../utils/cache/domains/coc');
 
 Page({
   data: {
@@ -43,7 +44,7 @@ Page({
     const targetTag = e.currentTarget.dataset.tag;
     if (targetTag) {
       const pages = getCurrentPages();
-      
+
       if (pages.length >= 2) {
         const prevPage = pages[pages.length - 2];
         if (prevPage.route === 'pages/player/detail/detail') {
@@ -78,71 +79,92 @@ Page({
     }
   },
 
-  loadClan(tag) {
+  onShow() {
+    // _loadedOnce pattern: only show full loading on first load
+    if (this._loadedOnce) return;
+    this._loadedOnce = true;
+  },
+
+  onPullDownRefresh() {
+    var tag = this.data.clanTag;
+    if (!tag) {
+      wx.stopPullDownRefresh();
+      return;
+    }
+    this._loadAllData(tag, { forceRefresh: true });
+  },
+
+  _loadAllData(tag, opts) {
     this.setData({ loading: true, error: '' });
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getClan', tag: tag },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const clanData = res.result.data || {};
-          const clan = normalizeClanData(clanData);
+    this.loadClan(tag, opts);
+    this.loadClanWarStatus(tag);
+    wx.stopPullDownRefresh();
+  },
 
-          // 优先使用 getClan 返回的 memberList
-          const directMembers = Array.isArray(clanData.memberList)
-            ? clanData.memberList
-            : [];
+  loadClan(tag, opts) {
+    var options = opts || {};
+    var self = this;
+    cocDomain.getClanFull(tag, {
+      preferCache: !options.forceRefresh,
+      backgroundRefresh: !options.forceRefresh,
+      forceRefresh: !!options.forceRefresh
+    }).then(function(res) {
+      var clanData = res.data || {};
+      var clan = normalizeClanData(clanData);
 
-          if (directMembers.length > 0) {
-            // 直接使用 memberList，成员头像按公共联赛图标规则处理
-            const members = directMembers.map(item => normalizeMemberData(item));
-            sortMembers(members);
-            members.forEach((item, index) => {
-              item.rankNo = index + 1;
-            });
+      // 优先使用 getClan 返回的 memberList
+      var directMembers = Array.isArray(clanData.memberList)
+        ? clanData.memberList
+        : [];
 
-            this.setData({
-              clan,
-              clanBadgeUrl: clan.badgeUrl,
-              members,
-              loading: false
-            });
+      if (directMembers.length > 0) {
+        // 直接使用 memberList，成员头像按公共联赛图标规则处理
+        var members = directMembers.map(function(item) { return normalizeMemberData(item); });
+        sortMembers(members);
+        members.forEach(function(item, index) {
+          item.rankNo = index + 1;
+        });
 
-            this.loadWarLog(tag);
-            this.loadCapitalRaid(tag);
-          } else {
-            // fallback: 调用 getMembers
-            this.setData({ clan, clanBadgeUrl: clan.badgeUrl });
-            this.loadMembers(tag);
-          }
-        } else {
-          this.setData({ clan: null, members: [], loading: false, error: '未找到部落信息' });
-        }
-      },
-      fail: () => {
-        this.setData({ clan: null, members: [], loading: false, error: '网络请求失败' });
+        self.setData({
+          clan: clan,
+          clanBadgeUrl: clan.badgeUrl,
+          members: members,
+          loading: false
+        });
+
+        self.loadWarLog(tag, options);
+        self.loadCapitalRaid(tag, options);
+      } else {
+        // fallback: 调用 getMembers
+        self.setData({ clan: clan, clanBadgeUrl: clan.badgeUrl });
+        self.loadMembers(tag, options);
       }
+    }).catch(function() {
+      self.setData({ clan: null, members: [], loading: false, error: '网络请求失败' });
     });
   },
 
-  loadMembers(tag) {
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getMembers', tag: tag },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const items = res.result.data.items || [];
-          const members = items.map(item => normalizeMemberData(item));
-          sortMembers(members);
-          members.forEach((item, index) => {
-            item.rankNo = index + 1;
-          });
-          this.setData({ members });
-        }
-      },
-      complete: () => {
-        this.setData({ loading: false });
+  loadMembers(tag, opts) {
+    var options = opts || {};
+    var self = this;
+    cocDomain.getClanMembers(tag, {
+      preferCache: !options.forceRefresh,
+      forceRefresh: !!options.forceRefresh
+    }).then(function(res) {
+      var clanData = res.data;
+      if (!clanData) {
+        self.setData({ loading: false });
+        return;
       }
+      var items = clanData.items || [];
+      var members = items.map(function(item) { return normalizeMemberData(item); });
+      sortMembers(members);
+      members.forEach(function(item, index) {
+        item.rankNo = index + 1;
+      });
+      self.setData({ members: members, loading: false });
+    }).catch(function() {
+      self.setData({ loading: false });
     });
   },
 
@@ -176,73 +198,86 @@ Page({
     }
   },
 
-  loadWarLog(clanTag) {
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getWarLog', tag: clanTag, limit: 10 },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const log = res.result.data.items || [];
-          const formattedLog = log.map(item => {
-            const ts = item.teamSize || 0;
-            const resultClass = item.result === 'win' ? 'result-win' : (item.result === 'lose' || item.result === 'lost') ? 'result-lose' : 'result-tie';
-            const endTimeText = this.formatCocTime(item.endTime);
-            return {
-              ...item,
-              resultText: this.formatWarResult(item.result),
-              resultClass,
-              teamSizeText: ts + 'v' + ts,
-              endTimeText,
-              endTimeShortText: this._shortTime(endTimeText),
-              opponentName: (item.opponent && item.opponent.name) || '未知',
-              scoreText: ((item.clan && item.clan.stars) || 0) + ' - ' + ((item.opponent && item.opponent.stars) || 0),
-              destructionText: ((item.clan && item.clan.destructionPercentage) || 0) + '% - ' + ((item.opponent && item.opponent.destructionPercentage) || 0) + '%',
-            };
-          });
-          this.setData({ warLog: formattedLog, warLogPrivate: false });
-        } else if (res.result && res.result.reason === 'accessDenied.privateWarLog') {
-          this.setData({ warLog: [], warLogPrivate: true });
-        }
+  loadWarLog(clanTag, opts) {
+    var options = opts || {};
+    var self = this;
+    cocDomain.getWarLog(clanTag, {
+      limit: 10,
+      preferCache: !options.forceRefresh,
+      forceRefresh: !!options.forceRefresh
+    }).then(function(res) {
+      var data = res.data;
+      // null data typically means private war log or API error
+      if (!data) {
+        self.setData({ warLog: [], warLogPrivate: true });
+        return;
       }
+      var log = data.items || [];
+      var formattedLog = log.map(function(item) {
+        var ts = item.teamSize || 0;
+        var resultClass = item.result === 'win' ? 'result-win' : (item.result === 'lose' || item.result === 'lost') ? 'result-lose' : 'result-tie';
+        var endTimeText = self.formatCocTime(item.endTime);
+        return {
+          ...item,
+          resultText: self.formatWarResult(item.result),
+          resultClass: resultClass,
+          teamSizeText: ts + 'v' + ts,
+          endTimeText: endTimeText,
+          endTimeShortText: self._shortTime(endTimeText),
+          opponentName: (item.opponent && item.opponent.name) || '未知',
+          scoreText: ((item.clan && item.clan.stars) || 0) + ' - ' + ((item.opponent && item.opponent.stars) || 0),
+          destructionText: ((item.clan && item.clan.destructionPercentage) || 0) + '% - ' + ((item.opponent && item.opponent.destructionPercentage) || 0) + '%',
+        };
+      });
+      self.setData({ warLog: formattedLog, warLogPrivate: false });
+    }).catch(function() {
+      // Most common failure reason: private war log
+      self.setData({ warLog: [], warLogPrivate: true });
     });
   },
 
-  loadCapitalRaid(clanTag) {
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getCapitalRaidSeasons', tag: clanTag, limit: 10 },
-      success: (res) => {
-        if (res.result && res.result.ok && res.result.data) {
-          const items = (res.result.data.items || []).map(s => {
-            const totalLoot = (s.members || []).reduce((sum, m) => sum + (m.capitalResourcesLooted || 0), 0);
-            let mvp = null;
-            (s.members || []).forEach(m => {
-              if (!mvp || (m.capitalResourcesLooted || 0) > (mvp.capitalResourcesLooted || 0)) {
-                mvp = m;
-              }
-            });
-            const stateMap = { 'ongoing': '进行中', 'ended': '已结束', 'preparing': '准备中' };
-            const stateText = stateMap[s.state] || s.state;
-            const startDate = s.startTime ? (s.startTime.substring(0, 4) + '-' + s.startTime.substring(4, 6) + '-' + s.startTime.substring(6, 8)) : '';
-            const endDate = s.endTime ? (s.endTime.substring(0, 4) + '-' + s.endTime.substring(4, 6) + '-' + s.endTime.substring(6, 8)) : '';
+  loadCapitalRaid(clanTag, opts) {
+    var options = opts || {};
+    var self = this;
+    cocDomain.getCapitalRaid(clanTag, {
+      limit: 10,
+      preferCache: !options.forceRefresh,
+      forceRefresh: !!options.forceRefresh
+    }).then(function(res) {
+      var data = res.data;
+      if (!data) return;
+      var items = (data.items || []).map(function(s) {
+        var totalLoot = (s.members || []).reduce(function(sum, m) { return sum + (m.capitalResourcesLooted || 0); }, 0);
+        var mvp = null;
+        (s.members || []).forEach(function(m) {
+          if (!mvp || (m.capitalResourcesLooted || 0) > (mvp.capitalResourcesLooted || 0)) {
+            mvp = m;
+          }
+        });
+        var stateMap = { 'ongoing': '进行中', 'ended': '已结束', 'preparing': '准备中' };
+        var stateText = stateMap[s.state] || s.state;
+        var startDate = s.startTime ? (s.startTime.substring(0, 4) + '-' + s.startTime.substring(4, 6) + '-' + s.startTime.substring(6, 8)) : '';
+        var endDate = s.endTime ? (s.endTime.substring(0, 4) + '-' + s.endTime.substring(4, 6) + '-' + s.endTime.substring(6, 8)) : '';
+        return {
+          ...s,
+          totalLoot: totalLoot,
+          mvp: mvp,
+          stateText: stateText,
+          startDate: startDate,
+          endDate: endDate,
+          totalLootText: totalLoot.toLocaleString('en-US'),
+          mvpLootText: mvp ? (mvp.capitalResourcesLooted || 0).toLocaleString('en-US') : '0',
+          membersFormatted: (s.members || []).map(function(m) {
             return {
-              ...s,
-              totalLoot,
-              mvp,
-              stateText,
-              startDate,
-              endDate,
-              totalLootText: totalLoot.toLocaleString('en-US'),
-              mvpLootText: mvp ? (mvp.capitalResourcesLooted || 0).toLocaleString('en-US') : '0',
-              membersFormatted: (s.members || []).map(m => ({
-                ...m,
-                lootText: (m.capitalResourcesLooted || 0).toLocaleString('en-US')
-              }))
+              ...m,
+              lootText: (m.capitalResourcesLooted || 0).toLocaleString('en-US')
             };
-          });
-          this.setData({ capitalSeasons: items });
-        }
-      }
+          })
+        };
+      });
+      self.setData({ capitalSeasons: items });
+    }).catch(function() {
+      // silently ignore capital raid errors
     });
   },
 

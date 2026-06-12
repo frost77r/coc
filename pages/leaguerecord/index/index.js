@@ -1,47 +1,39 @@
-const {
-  formatNumber,
-  translateBattleType,
-  translateResourceName,
-  formatLeagueSeason,
-  translateLeagueTierId,
-  translateLeagueName,
-  translateLeagueTierName
-} = require('../../../utils/cocI18n');
-const { parseArmyShareCode } = require('../../../utils/cocArmy');
-const iconService = require('../../../utils/cocIconService');
+var cocDomain = require('../../../utils/cache/domains/coc');
+var formatNumber = require('../../../utils/cocI18n').formatNumber;
+var translateBattleType = require('../../../utils/cocI18n').translateBattleType;
+var translateResourceName = require('../../../utils/cocI18n').translateResourceName;
+var formatLeagueSeason = require('../../../utils/cocI18n').formatLeagueSeason;
+var translateLeagueTierId = require('../../../utils/cocI18n').translateLeagueTierId;
+var translateLeagueName = require('../../../utils/cocI18n').translateLeagueName;
+var translateLeagueTierName = require('../../../utils/cocI18n').translateLeagueTierName;
+var parseArmyShareCode = require('../../../utils/cocArmy').parseArmyShareCode;
+var iconService = require('../../../utils/cocIconService');
 
-// 安全获取资源数量
 function getResourceAmount(list, name) {
   if (!Array.isArray(list)) return 0;
-  const item = list.find(r => r.name === name);
+  var item = list.find(function(r) { return r.name === name; });
   return item ? (Number(item.amount) || 0) : 0;
 }
 
-// 安全限定星数 0-3
 function clampStars(value) {
-  const n = Number(value || 0);
+  var n = Number(value || 0);
   if (!Number.isFinite(n)) return 0;
   return Math.max(0, Math.min(3, Math.floor(n)));
 }
 
-// 生成星星数组
 function makeStarsArray(stars) {
-  return [0, 1, 2].map(i => ({
-    index: i,
-    filled: i < stars,
-    text: i < stars ? '★' : '☆'
-  }));
+  return [0, 1, 2].map(function(i) {
+    return { index: i, filled: i < stars, text: i < stars ? '★' : '☆' };
+  });
 }
 
-// 规范化 battlelog 记录
 function normalizeBattleLogItem(item, index) {
-  const stars = clampStars(item.stars);
-  const destruction = Number(item.destructionPercentage || 0);
-  const safeDestruction = Number.isFinite(destruction) ? destruction : 0;
-
-  const gold = getResourceAmount(item.lootedResources, 'Gold');
-  const elixir = getResourceAmount(item.lootedResources, 'Elixir');
-  const darkElixir = getResourceAmount(item.lootedResources, 'DarkElixir');
+  var stars = clampStars(item.stars);
+  var destruction = Number(item.destructionPercentage || 0);
+  var safeDestruction = Number.isFinite(destruction) ? destruction : 0;
+  var gold = getResourceAmount(item.lootedResources, 'Gold');
+  var elixir = getResourceAmount(item.lootedResources, 'Elixir');
+  var darkElixir = getResourceAmount(item.lootedResources, 'DarkElixir');
 
   return {
     id: index,
@@ -51,33 +43,30 @@ function normalizeBattleLogItem(item, index) {
     directionText: item.attack ? '进攻' : '防守',
     directionClass: item.attack ? 'attack' : 'defense',
     armyShareCode: item.armyShareCode || '',
-    armyDetails: (() => {
-      const details = parseArmyShareCode(item.armyShareCode || '');
-      
-      const makeCols = (items) => {
-        const cols = [];
-        for (let i = 0; i < items.length; i += 2) {
+    armyDetails: (function() {
+      var details = parseArmyShareCode(item.armyShareCode || '');
+      var makeCols = function(items) {
+        var cols = [];
+        for (var i = 0; i < items.length; i += 2) {
           cols.push({ top: items[i], bottom: items[i + 1] || null });
         }
         return cols;
       };
-
       details.heroCols = makeCols(details.heroes);
       details.troopCols = makeCols(details.troops);
       details.spellCols = makeCols(details.spells);
-      details.ccCols = makeCols([...details.clanCastleTroops, ...details.clanCastleSpells]);
-
+      details.ccCols = makeCols([].concat(details.clanCastleTroops, details.clanCastleSpells));
       return details;
     })(),
     opponentPlayerTag: item.opponentPlayerTag || '',
-    stars,
+    stars: stars,
     starsArray: makeStarsArray(stars),
     starText: '★'.repeat(stars) + '☆'.repeat(3 - stars),
     destructionPercentage: safeDestruction,
     destructionText: safeDestruction.toFixed(1),
-    gold,
-    elixir,
-    darkElixir,
+    gold: gold,
+    elixir: elixir,
+    darkElixir: darkElixir,
     goldText: formatNumber(gold),
     elixirText: formatNumber(elixir),
     darkElixirText: formatNumber(darkElixir),
@@ -90,7 +79,6 @@ function normalizeBattleLogItem(item, index) {
   };
 }
 
-// 规范化 leaguehistory 记录
 function normalizeLeagueHistoryItem(item) {
   return {
     leagueSeasonId: item.leagueSeasonId,
@@ -109,69 +97,39 @@ function normalizeLeagueHistoryItem(item) {
   };
 }
 
-// 计算 battleSummary
 function computeBattleSummary(rankedLogs) {
   if (!rankedLogs.length) return null;
+  var attackCount = 0, defenseCount = 0, attackStars = 0, defenseStars = 0;
+  var totalDestruction = 0, totalGold = 0, totalElixir = 0, totalDarkElixir = 0;
 
-  let attackCount = 0;
-  let defenseCount = 0;
-  let attackStars = 0;
-  let defenseStars = 0;
-  let totalDestruction = 0;
-  let totalGold = 0;
-  let totalElixir = 0;
-  let totalDarkElixir = 0;
-
-  rankedLogs.forEach(log => {
-    if (log.attack) {
-      attackCount++;
-      attackStars += log.stars;
-    } else {
-      defenseCount++;
-      defenseStars += log.stars;
-    }
+  rankedLogs.forEach(function(log) {
+    if (log.attack) { attackCount++; attackStars += log.stars; }
+    else { defenseCount++; defenseStars += log.stars; }
     totalDestruction += log.destructionPercentage;
     totalGold += log.gold;
     totalElixir += log.elixir;
     totalDarkElixir += log.darkElixir;
   });
 
-  const avgDestruction = rankedLogs.length > 0 ? (totalDestruction / rankedLogs.length).toFixed(1) : '0.0';
-
+  var avgDestruction = rankedLogs.length > 0 ? (totalDestruction / rankedLogs.length).toFixed(1) : '0.0';
   return {
-    rankedCount: rankedLogs.length,
-    attackCount,
-    defenseCount,
-    attackStars,
-    defenseStars,
-    avgDestruction,
-    avgDestructionText: avgDestruction,
-    totalGold,
-    totalElixir,
-    totalDarkElixir,
-    totalGoldText: formatNumber(totalGold),
-    totalElixirText: formatNumber(totalElixir),
+    rankedCount: rankedLogs.length, attackCount: attackCount, defenseCount: defenseCount,
+    attackStars: attackStars, defenseStars: defenseStars,
+    avgDestruction: avgDestruction, avgDestructionText: avgDestruction,
+    totalGold: totalGold, totalElixir: totalElixir, totalDarkElixir: totalDarkElixir,
+    totalGoldText: formatNumber(totalGold), totalElixirText: formatNumber(totalElixir),
     totalDarkElixirText: formatNumber(totalDarkElixir)
   };
 }
 
-// 计算 historySummary
 function computeHistorySummary(history) {
   if (!history.length) return null;
+  var bestPlacement = Infinity, maxTrophies = 0;
+  var totalAttackWins = 0, totalDefenseLosses = 0, totalDefenseStars = 0;
 
-  let bestPlacement = Infinity;
-  let maxTrophies = 0;
-  let totalAttackWins = 0;
-  let totalDefenseLosses = 0;
-  let totalDefenseStars = 0;
-
-  history.forEach(h => {
-    if (h.placement > 0 && h.placement < bestPlacement) {
-      bestPlacement = h.placement;
-    }
-    if (h.leagueTrophies > maxTrophies) {
-      maxTrophies = h.leagueTrophies;
-    }
+  history.forEach(function(h) {
+    if (h.placement > 0 && h.placement < bestPlacement) bestPlacement = h.placement;
+    if (h.leagueTrophies > maxTrophies) maxTrophies = h.leagueTrophies;
     totalAttackWins += h.attackWins;
     totalDefenseLosses += h.defenseLosses;
     totalDefenseStars += h.defenseStars;
@@ -181,83 +139,55 @@ function computeHistorySummary(history) {
     seasonCount: history.length,
     bestPlacement: bestPlacement === Infinity ? 0 : bestPlacement,
     bestPlacementText: bestPlacement === Infinity ? '-' : String(bestPlacement),
-    maxTrophies,
+    maxTrophies: maxTrophies,
     maxTrophiesText: formatNumber(maxTrophies),
-    totalAttackWins,
+    totalAttackWins: totalAttackWins,
     totalAttackWinsText: formatNumber(totalAttackWins),
-    totalDefenseLosses,
+    totalDefenseLosses: totalDefenseLosses,
     totalDefenseLossesText: formatNumber(totalDefenseLosses),
-    totalDefenseStars,
+    totalDefenseStars: totalDefenseStars,
     totalDefenseStarsText: formatNumber(totalDefenseStars)
   };
 }
 
 Page({
   data: {
-    loading: true,
-    error: null,
-    playerTag: '',
-    bindingStatus: null, // 账号绑定状态
-
-    // 玩家资料
-    player: null,
-    playerProcessed: null,
-
-    // Tabs
+    loading: true, error: null, playerTag: '', bindingStatus: null,
+    player: null, playerProcessed: null,
     activeTab: 'battlelog',
     tabs: [
       { key: 'battlelog', name: '近期战报' },
       { key: 'history', name: '赛季历史' },
       { key: 'verify', name: '账号验证' }
     ],
-
-    // 战报
-    battleLogs: [],
-    rankedLogs: [],
-    filteredLogs: [],
-    battleSummary: null,
-    rankBattleOverview: null,
-    rankBattleLoading: false,
-    directionFilter: 'attack',
-    battleLoading: false,
-    battleError: '',
-
-    // 赛季历史
-    leagueHistory: [],
-    historySummary: null,
-    historyLoading: false,
-    historyError: '',
-
-    // Token 验证
-    tokenInput: '',
-    verifyResult: null,
-    verifying: false
+    battleLogs: [], rankedLogs: [], filteredLogs: [], battleSummary: null,
+    rankBattleOverview: null, rankBattleLoading: false,
+    directionFilter: 'attack', battleLoading: false, battleError: '',
+    leagueHistory: [], historySummary: null, historyLoading: false, historyError: '',
+    tokenInput: '', verifyResult: null, verifying: false
   },
 
   onLoad(options) {
-    const tag = options.playerTag || '';
-    const playerTag = decodeURIComponent(tag);
-    this.setData({ playerTag });
-    this.loadData();
+    var tag = options.playerTag || '';
+    var playerTag = decodeURIComponent(tag);
+    this.setData({ playerTag: playerTag });
+    this.loadData(false);
   },
 
-  onRetry() {
-    this.loadData();
+  onRetry: function() { this.loadData(false); },
+
+  onShareAppMessage: function() {
+    return { title: 'COC万能助手 - 排位赛详情', path: '/pages/index/index' };
   },
 
-  onShareAppMessage() {
-    return {
-      title: 'COC万能助手 - 排位赛详情',
-      path: '/pages/index/index'
-    };
-  },
-
-  onPullDownRefresh() {
+  onPullDownRefresh: function() {
+    var self = this;
     this.loadData(true);
   },
 
-  loadData(refresh = false) {
-    const tag = this.data.playerTag;
+  loadData: function(refresh) {
+    var self = this;
+    var tag = this.data.playerTag;
     if (!tag) {
       this.setData({ loading: false, error: '缺少玩家标签' });
       if (refresh) wx.stopPullDownRefresh();
@@ -265,179 +195,110 @@ Page({
     }
 
     if (!refresh) {
-      this.setData({
-        loading: true,
-        error: null,
-        battleError: '',
-        historyError: ''
-      });
+      this.setData({ loading: true, error: null, battleError: '', historyError: '' });
     }
 
     Promise.allSettled([
       this.loadPlayer(refresh),
-      this.loadBattleLog(),
-      this.loadLeagueHistory()
-      // 暂时注释掉排位大盘数据
-      // this.loadRankBattleOverviewAsync(refresh)
-    ]).then((results) => {
-      const playerFailed = results[0].status === 'rejected';
-
-      this.setData({
+      this.loadBattleLog(refresh),
+      this.loadLeagueHistory(refresh)
+    ]).then(function(results) {
+      var playerFailed = results[0].status === 'rejected';
+      self.setData({
         loading: false,
-        error: playerFailed && !this.data.player ? ((results[0].reason && results[0].reason.message) || '获取玩家资料失败') : null
+        error: playerFailed && !self.data.player ? ((results[0].reason && results[0].reason.message) || '获取玩家资料失败') : null
       });
-
       if (refresh) {
         wx.stopPullDownRefresh();
         wx.showToast({ title: '已刷新', icon: 'success', duration: 1500 });
       }
-    }).catch(() => {
-      this.setData({ loading: false, error: '加载数据失败' });
+    }).catch(function() {
+      self.setData({ loading: false, error: '加载数据失败' });
       if (refresh) wx.stopPullDownRefresh();
     });
   },
 
-  loadPlayer(forceRefresh = false) {
-    const tag = this.data.playerTag;
-    return new Promise((resolve, reject) => {
-      wx.cloud.callFunction({
-        name: 'accountService',
-        data: { action: 'getPlayerFull', playerTag: tag, forceRefresh },
-        success: (res) => {
-          if (!res.result || !res.result.ok) {
-            const msg = (res.result && res.result.message) || '获取玩家资料失败';
-            reject(new Error(msg));
-            return;
-          }
-          const player = res.result.data;
-          const processed = this.normalizePlayerData(player);
-          this.setData({ player, playerProcessed: processed });
-          resolve(player);
-        },
-        fail: () => reject(new Error('网络请求失败'))
-      });
+  loadPlayer: function(forceRefresh) {
+    var self = this;
+    var tag = this.data.playerTag;
+    return cocDomain.getPlayerFull(tag, {
+      preferCache: !forceRefresh,
+      forceRefresh: !!forceRefresh,
+      staleOnError: true
+    }).then(function(res) {
+      var player = res.data;
+      var processed = self.normalizePlayerData(player);
+      self.setData({ player: player, playerProcessed: processed });
+      return player;
     });
   },
 
-  loadBattleLog() {
-    const tag = this.data.playerTag;
+  loadBattleLog: function(forceRefresh) {
+    var self = this;
+    var tag = this.data.playerTag;
     this.setData({ battleLoading: true, battleLogs: [], rankedLogs: [], filteredLogs: [] });
 
-    return new Promise((resolve) => {
-      wx.cloud.callFunction({
-        name: 'rankService',
-        data: {
-          action: 'syncRankLogs',
-          playerTag: tag
-        },
-        success: (res) => {
-          const result = res.result || {};
+    return cocDomain.getPlayerBattleLog(tag, {
+      preferCache: !forceRefresh,
+      forceRefresh: !!forceRefresh,
+      staleOnError: true
+    }).then(function(res) {
+      var result = res.data || {};
+      var items = Array.isArray(result) ? result.map(function(log) { return log.rankData || log; }) : [];
 
-          if (!result.ok) {
-            this.setData({
-              battleLoading: false,
-              battleError: result.message || '读取近期战报失败',
-              battleSummary: null
-            });
-            resolve([]);
-            return;
-          }
+      var currentPlayerLeagueIcon = self.data.playerProcessed
+        ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl)
+        : '';
 
-          // res.result.data 包含 enrichedLogs (有 rankData, logId, timestamp)
-          const items = result.data && Array.isArray(result.data) ? result.data.map(log => log.rankData) : [];
-          
-          const currentPlayerLeagueIcon = this.data.playerProcessed 
-            ? (this.data.playerProcessed.leagueTierIconUrl || this.data.playerProcessed.leagueIconUrl) 
-            : '';
-
-          const logs = items.map((item, index) => {
-            const normalized = normalizeBattleLogItem(item, index);
-            normalized.opponentLeagueIcon = currentPlayerLeagueIcon;
-            return normalized;
-          });
-
-          const rankedLogs = logs.filter(item => item.battleType === 'ranked').reverse();
-          const battleSummary = computeBattleSummary(rankedLogs);
-
-          this.setData({
-            battleLogs: logs,
-            rankedLogs,
-            filteredLogs: this.applyDirectionFilter(rankedLogs, this.data.directionFilter),
-            battleSummary,
-            battleLoading: false,
-            battleError: ''
-          });
-          resolve(logs);
-        },
-        fail: (err) => {
-          console.error('云函数调用彻底失败:', err);
-          this.setData({
-            battleLoading: false,
-            battleError: '网络请求失败，无法读取近期战报'
-          });
-          resolve([]);
-        }
+      var logs = items.map(function(item, index) {
+        var normalized = normalizeBattleLogItem(item, index);
+        normalized.opponentLeagueIcon = currentPlayerLeagueIcon;
+        return normalized;
       });
+
+      var rankedLogs = logs.filter(function(item) { return item.battleType === 'ranked'; }).reverse();
+      var battleSummary = computeBattleSummary(rankedLogs);
+
+      self.setData({
+        battleLogs: logs, rankedLogs: rankedLogs,
+        filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
+        battleSummary: battleSummary, battleLoading: false, battleError: ''
+      });
+    }).catch(function() {
+      self.setData({ battleLoading: false, battleError: '网络请求失败，无法读取近期战报' });
     });
   },
 
-  loadLeagueHistory() {
-    const tag = this.data.playerTag;
+  loadLeagueHistory: function(forceRefresh) {
+    var self = this;
+    var tag = this.data.playerTag;
     this.setData({ historyLoading: true });
 
-    return new Promise((resolve) => {
-      wx.cloud.callFunction({
-        name: 'cocApiService',
-        data: {
-          action: 'getPlayerLeagueHistory',
-          playerTag: tag
-        },
-        success: (res) => {
-          const result = res.result || {};
+    return cocDomain.getPlayerLeagueHistory(tag, {
+      preferCache: !forceRefresh,
+      forceRefresh: !!forceRefresh,
+      staleOnError: true
+    }).then(function(res) {
+      var result = res.data || {};
+      var items = Array.isArray(result.items) ? result.items : [];
+      var history = items.map(normalizeLeagueHistoryItem)
+        .sort(function(a, b) { return Number(b.leagueSeasonId || 0) - Number(a.leagueSeasonId || 0); });
+      var historySummary = computeHistorySummary(history);
 
-          if (!result.ok) {
-            this.setData({
-              historyLoading: false,
-              historyError: result.message || '读取赛季历史失败',
-              leagueHistory: [],
-              historySummary: null
-            });
-            resolve([]);
-            return;
-          }
-
-          const items = result.data && Array.isArray(result.data.items) ? result.data.items : [];
-          const history = items.map(normalizeLeagueHistoryItem)
-            .sort((a, b) => Number(b.leagueSeasonId || 0) - Number(a.leagueSeasonId || 0));
-          const historySummary = computeHistorySummary(history);
-
-          this.setData({
-            leagueHistory: history,
-            historySummary,
-            historyLoading: false,
-            historyError: ''
-          });
-          resolve(history);
-        },
-        fail: () => {
-          this.setData({
-            historyLoading: false,
-            historyError: '网络请求失败，无法读取赛季历史'
-          });
-          resolve([]);
-        }
+      self.setData({
+        leagueHistory: history, historySummary: historySummary,
+        historyLoading: false, historyError: ''
       });
+    }).catch(function() {
+      self.setData({ historyLoading: false, historyError: '网络请求失败，无法读取赛季历史' });
     });
   },
 
-  normalizePlayerData(player) {
+  normalizePlayerData: function(player) {
     if (!player) return null;
-
-    const leagueTier = player.leagueTier || {};
-    const league = player.league || {};
-
-    return {
-      ...player,
+    var leagueTier = player.leagueTier || {};
+    var league = player.league || {};
+    return Object.assign({}, player, {
       name: player.name || '未知',
       tag: player.tag || '',
       trophies: Number(player.trophies) || 0,
@@ -448,117 +309,83 @@ Page({
       leagueTierNameText: (leagueTier && leagueTier.id) ? translateLeagueTierId(leagueTier.id) : translateLeagueTierName(leagueTier.name),
       leagueIconUrl: iconService.getLeagueTierIcon(player),
       leagueTierIconUrl: iconService.getLeagueTierIcon(player)
-    };
+    });
   },
 
-  // Tab 切换
-  switchTab(e) {
-    const key = e.currentTarget.dataset.key;
-    this.setData({ activeTab: key });
+  switchTab: function(e) {
+    this.setData({ activeTab: e.currentTarget.dataset.key });
   },
 
-  loadRankBattleOverview(e) {
-    let forceRefresh = false;
+  loadRankBattleOverview: function(e) {
+    var forceRefresh = false;
     if (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.force === 'true') {
       forceRefresh = true;
     }
     this.loadRankBattleOverviewAsync(forceRefresh);
   },
 
-  loadRankBattleOverviewAsync(forceRefresh = false) {
-    return new Promise((resolve) => {
-      if (this.data.rankBattleLoading) {
-        resolve();
-        return;
-      }
-      this.setData({ rankBattleLoading: true });
-      
-      if (forceRefresh) {
-        wx.showLoading({ title: '刷新战况...' });
-      }
+  loadRankBattleOverviewAsync: function(forceRefresh) {
+    var self = this;
+    return new Promise(function(resolve) {
+      if (self.data.rankBattleLoading) { resolve(); return; }
+      self.setData({ rankBattleLoading: true });
+      if (forceRefresh) wx.showLoading({ title: '刷新战况...' });
 
       wx.cloud.callFunction({
-        name: "leagueBattleService",
-        data: {
-          action: "getPlayerRankBattleOverview",
-          playerTag: this.data.playerTag,
-          forceRefresh
-        },
-        success: (res) => {
-          if (forceRefresh) wx.hideLoading(); // 先关闭 loading，再弹 toast
+        name: 'leagueBattleService',
+        data: { action: 'getPlayerRankBattleOverview', playerTag: self.data.playerTag, forceRefresh: forceRefresh },
+        success: function(res) {
+          if (forceRefresh) wx.hideLoading();
           if (res.result && res.result.ok && res.result.data) {
-            this.setData({ rankBattleOverview: res.result.data });
+            self.setData({ rankBattleOverview: res.result.data });
             if (forceRefresh) wx.showToast({ title: '刷新成功', icon: 'success' });
           } else {
             if (forceRefresh) wx.showToast({ title: '刷新失败', icon: 'none' });
           }
           resolve();
         },
-        fail: () => {
-          if (forceRefresh) {
-            wx.hideLoading();
-            wx.showToast({ title: '网络请求失败', icon: 'none' });
-          }
+        fail: function() {
+          if (forceRefresh) { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
           resolve();
         },
-        complete: () => {
-          this.setData({ rankBattleLoading: false });
-        }
+        complete: function() { self.setData({ rankBattleLoading: false }); }
       });
     });
   },
 
-  // 方向筛选
-  applyDirectionFilter(logs, filter) {
-    const list = Array.isArray(logs) ? logs : [];
-    if (filter === 'attack') return list.filter(log => log.attack);
-    if (filter === 'defense') return list.filter(log => !log.attack);
-    return [...list];
+  applyDirectionFilter: function(logs, filter) {
+    var list = Array.isArray(logs) ? logs : [];
+    if (filter === 'attack') return list.filter(function(log) { return log.attack; });
+    if (filter === 'defense') return list.filter(function(log) { return !log.attack; });
+    return list.slice();
   },
 
-  filterDirection(e) {
-    const filter = e.currentTarget.dataset.filter;
+  filterDirection: function(e) {
+    var filter = e.currentTarget.dataset.filter;
     this.setData({
       directionFilter: filter,
       filteredLogs: this.applyDirectionFilter(this.data.rankedLogs, filter)
     });
   },
 
-  // 跳转对手玩家详情
-  goOpponentDetail(e) {
-    const tag = e.currentTarget.dataset.tag;
+  goOpponentDetail: function(e) {
+    var tag = e.currentTarget.dataset.tag;
+    if (tag) wx.navigateTo({ url: '/pages/player/detail/detail?tag=' + encodeURIComponent(tag) });
+  },
+
+  copyArmyCode: function(e) {
+    var code = e.currentTarget.dataset.code;
+    if (!code) { wx.showToast({ title: '无配兵代码', icon: 'none' }); return; }
+    var link = 'https://link.clashofclans.com/cn?action=CopyArmy&army=' + code;
+    wx.setClipboardData({ data: link, success: function() { wx.showToast({ title: '配兵链接已复制', icon: 'success' }); } });
+  },
+
+  copyTag: function(e) {
+    var tag = e.currentTarget.dataset.tag;
     if (tag) {
-      wx.navigateTo({
-        url: `/pages/player/detail/detail?tag=${encodeURIComponent(tag)}`
-      });
+      wx.setClipboardData({ data: tag, success: function() { wx.showToast({ title: '已复制标签', icon: 'success' }); } });
     }
   },
 
-  // 复制配兵链接
-  copyArmyCode(e) {
-    const code = e.currentTarget.dataset.code;
-    if (!code) {
-      wx.showToast({ title: '无配兵代码', icon: 'none' });
-      return;
-    }
-    const link = `https://link.clashofclans.com/cn?action=CopyArmy&army=${code}`;
-    wx.setClipboardData({
-      data: link,
-      success: () => {
-        wx.showToast({ title: '配兵链接已复制', icon: 'success' });
-      }
-    });
-  },
-
-  copyTag(e) {
-    const tag = e.currentTarget.dataset.tag;
-    if (tag) {
-      wx.setClipboardData({
-        data: tag,
-        success: () => wx.showToast({ title: '已复制标签', icon: 'success' })
-      });
-    }
-  },
-
-  formatNumber
+  formatNumber: formatNumber
 });

@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "玩家对比"
+  "navigationBarTitleText": "玩家对比",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

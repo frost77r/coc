@@ -1,6 +1,10 @@
-const { translateAchievementName, translateAchievementInfo } = require('../../../utils/cocI18n');
-const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
-const iconService = require('../../../utils/cocIconService');
+var cocDomain = require('../../../utils/cache/domains/coc');
+var cocI18n = require('../../../utils/cocI18n');
+var translateAchievementName = cocI18n.translateAchievementName;
+var translateAchievementInfo = cocI18n.translateAchievementInfo;
+var storageKeys = require('../../../utils/storageKeys');
+var DEFAULT_PLAYER = storageKeys.DEFAULT_PLAYER;
+var iconService = require('../../../utils/cocIconService');
 
 Page({
   data: {
@@ -16,12 +20,14 @@ Page({
     loading: false
   },
 
+  _loadedOnce: false,
+
   onLoad(options) {
-    let playerTag = options.playerTag ? decodeURIComponent(options.playerTag) : null;
-    
+    var playerTag = options.playerTag ? decodeURIComponent(options.playerTag) : null;
+
     // 如果没有传playerTag，尝试使用默认账号
     if (!playerTag) {
-      const defaultPlayer = wx.getStorageSync(DEFAULT_PLAYER);
+      var defaultPlayer = wx.getStorageSync(DEFAULT_PLAYER);
       if (defaultPlayer && (defaultPlayer.playerTag || defaultPlayer.tag)) {
         playerTag = defaultPlayer.playerTag || defaultPlayer.tag;
       }
@@ -29,48 +35,52 @@ Page({
 
     if (!playerTag) {
       wx.showToast({ title: '未找到玩家信息', icon: 'none' });
-      setTimeout(() => wx.navigateBack(), 1000);
+      setTimeout(function() { wx.navigateBack(); }, 1000);
       return;
     }
 
+    this._playerTag = playerTag;
     this.fetchPlayerInfo(playerTag);
   },
 
-  fetchPlayerInfo(playerTag) {
-    this.setData({ loading: true });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'getPlayerFull', playerTag },
-      success: (res) => {
-        const result = res.result || {};
-        if (result.ok && result.data) {
-          this.processAchievements(result.data);
-        } else {
-          wx.showToast({ title: result.message || '获取成就失败', icon: 'none' });
-        }
-      },
-      fail: () => {
-        wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
-        this.setData({ loading: false });
+  fetchPlayerInfo(playerTag, options) {
+    var opts = options || {};
+    var self = this;
+    this.setData({ loading: !this._loadedOnce });
+
+    cocDomain.getPlayerFull(playerTag, {
+      preferCache: opts.preferCache !== false,
+      forceRefresh: !!opts.forceRefresh
+    }).then(function(res) {
+      var result = res.data;
+      if (result) {
+        self.processAchievements(result);
+        self._loadedOnce = true;
+      } else {
+        wx.showToast({ title: '获取成就失败', icon: 'none' });
       }
+    }).catch(function() {
+      if (!self._loadedOnce) {
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+      }
+    }).then(function() {
+      // finally
+      self.setData({ loading: false });
     });
   },
 
   processAchievements(playerData) {
-    const achievementsList = playerData.achievements || [];
-    
-    const achievementsByVillage = { home: [], builderBase: [] };
-    
-    achievementsList.forEach(a => {
-      const key = a.village === 'builderBase' ? 'builderBase' : 'home';
-      achievementsByVillage[key].push({
-        ...a,
+    var achievementsList = playerData.achievements || [];
+
+    var achievementsByVillage = { home: [], builderBase: [] };
+
+    achievementsList.forEach(function(a) {
+      var key = a.village === 'builderBase' ? 'builderBase' : 'home';
+      achievementsByVillage[key].push(Object.assign({}, a, {
         nameText: translateAchievementName(a.name),
         infoText: translateAchievementInfo(a.name, a.info),
         progress: a.target ? Math.min(Math.round((a.value || 0) / a.target * 100), 100) : 0
-      });
+      }));
     });
 
     this.setData({
@@ -80,26 +90,35 @@ Page({
         expLevel: playerData.expLevel,
         levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
         leagueIcon: iconService.getLeagueTierIcon(playerData),
-        builderBaseLeagueIcon: playerData.builderBaseLeague?.iconUrls?.small || playerData.builderBaseLeague?.iconUrls?.tiny || ''
+        builderBaseLeagueIcon: playerData.builderBaseLeague && playerData.builderBaseLeague.iconUrls
+          ? (playerData.builderBaseLeague.iconUrls.small || playerData.builderBaseLeague.iconUrls.tiny || '')
+          : ''
       },
       achievements: achievementsByVillage
     });
   },
 
   switchTab(e) {
-    const tab = e.currentTarget.dataset.tab;
+    var tab = e.currentTarget.dataset.tab;
     if (this.data.currentTab !== tab) {
       this.setData({ currentTab: tab });
     }
   },
 
   copyTag(e) {
-    const tag = e.currentTarget.dataset.tag;
+    var tag = e.currentTarget.dataset.tag;
     if (tag) {
       wx.setClipboardData({
         data: tag,
-        success: () => wx.showToast({ title: '已复制标签', icon: 'success' })
+        success: function() { wx.showToast({ title: '已复制标签', icon: 'success' }); }
       });
     }
+  },
+
+  onPullDownRefresh() {
+    if (this._playerTag) {
+      this.fetchPlayerInfo(this._playerTag, { forceRefresh: true, preferCache: false });
+    }
+    wx.stopPullDownRefresh();
   }
 });

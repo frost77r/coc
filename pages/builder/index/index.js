@@ -1,20 +1,26 @@
-const cache = require('../../../utils/cache');
-const { translateItemName, translateAchievementName, translateBuilderBaseLeagueName, formatNumber } = require('../../../utils/cocI18n');
-const iconService = require('../../../utils/cocIconService');
+var cocDomain = require('../../../utils/cache/domains/coc');
+var cocI18n = require('../../../utils/cocI18n');
+var translateItemName = cocI18n.translateItemName;
+var translateAchievementName = cocI18n.translateAchievementName;
+var translateBuilderBaseLeagueName = cocI18n.translateBuilderBaseLeagueName;
+var formatNumber = cocI18n.formatNumber;
+var iconService = require('../../../utils/cocIconService');
+var storageKeys = require('../../../utils/storageKeys');
+var DEFAULT_PLAYER = storageKeys.DEFAULT_PLAYER;
 
 // ========== 建筑大师基地完整目录 ==========
 
-const BUILDER_TROOP_NAMES = [
+var BUILDER_TROOP_NAMES = [
   'Raged Barbarian', 'Sneaky Archer', 'Boxer Giant', 'Beta Minion',
   'Bomber', 'Baby Dragon', 'Cannon Cart', 'Night Witch',
   'Drop Ship', 'Power P.E.K.K.A', 'Hog Glider', 'Electrofire Wizard'
 ];
 
-const BUILDER_HERO_NAMES = [
+var BUILDER_HERO_NAMES = [
   'Battle Machine', 'Battle Copter'
 ];
 
-const BUILDER_ICON_MAP = {
+var BUILDER_ICON_MAP = {
   'Raged Barbarian': 'barbarian2',
   'Sneaky Archer': 'archer2',
   'Boxer Giant': 'giant2',
@@ -32,30 +38,29 @@ const BUILDER_ICON_MAP = {
 };
 
 function buildBuilderCatalog(catalogNames, ownedList) {
-  const ownedMap = {};
-  (ownedList || []).forEach(item => {
+  var ownedMap = {};
+  (ownedList || []).forEach(function(item) {
     if (item && item.name) ownedMap[item.name] = item;
   });
-  return catalogNames.map(name => {
-    const owned = ownedMap[name];
-    const iconUrl = iconService.getIconByType('building', BUILDER_ICON_MAP[name] || name);
+  return catalogNames.map(function(name) {
+    var owned = ownedMap[name];
+    var iconUrl = iconService.getIconByType('building', BUILDER_ICON_MAP[name] || name);
     if (owned) {
-      return {
-        ...owned,
+      return Object.assign({}, owned, {
         nameText: translateItemName(owned.name),
-        iconUrl,
+        iconUrl: iconUrl,
         isMaxed: owned.level >= owned.maxLevel,
         gap: (owned.maxLevel || 0) - (owned.level || 0),
         isMissing: false
-      };
+      });
     }
     return {
-      name,
+      name: name,
       nameText: translateItemName(name),
       level: 0,
       maxLevel: 0,
       village: 'builderBase',
-      iconUrl,
+      iconUrl: iconUrl,
       isMaxed: false,
       gap: 0,
       isMissing: true
@@ -72,94 +77,91 @@ Page({
     playerTag: ''
   },
 
+  _loadedOnce: false,
+
   onLoad(options) {
-    let playerTag = options.playerTag ? decodeURIComponent(options.playerTag) : '';
-    this.setData({ playerTag });
+    var playerTag = options.playerTag ? decodeURIComponent(options.playerTag) : '';
+    this.setData({ playerTag: playerTag });
     this.loadBuilderData(playerTag);
   },
 
-  loadBuilderData(playerTag) {
-    this.setData({ loading: true, error: '' });
+  loadBuilderData(playerTag, options) {
+    var self = this;
+    var opts = options || {};
 
     if (playerTag) {
-      this.loadPlayerFull(playerTag);
+      this.loadPlayerFull(playerTag, opts);
       return;
     }
 
     // 优先从本地读取 defaultPlayer 缓存加速渲染
-    const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
-    const localDefaultPlayer = wx.getStorageSync(DEFAULT_PLAYER);
+    var localDefaultPlayer = wx.getStorageSync(DEFAULT_PLAYER);
     if (localDefaultPlayer && localDefaultPlayer.playerTag) {
-      this.loadPlayerFull(localDefaultPlayer.playerTag);
+      this.loadPlayerFull(localDefaultPlayer.playerTag, opts);
       // 如果直接命中缓存并且应用成功，则无需再调用 listPlayers 阻塞页面
       if (this.data.player) return;
     }
 
     // 获取默认玩家标签
+    this.setData({ loading: !this._loadedOnce, error: '' });
     wx.cloud.callFunction({
       name: 'accountService',
       data: { action: 'listPlayers' },
-      success: (res) => {
-        const result = res.result || {};
+      success: function(res) {
+        var result = res.result || {};
         if (!result.ok || !result.players || result.players.length === 0) {
-          this.setData({ error: '请先绑定玩家账号', loading: false });
+          self.setData({ error: '请先绑定玩家账号', loading: false });
           return;
         }
-        const defaultTag = result.defaultPlayerTag || result.players[0].playerTag;
+        var defaultTag = result.defaultPlayerTag || result.players[0].playerTag;
         if (!defaultTag) {
-          this.setData({ error: '请先绑定玩家账号', loading: false });
+          self.setData({ error: '请先绑定玩家账号', loading: false });
           return;
         }
 
         // 更新本地缓存
-        const defaultPlayerInfo = result.players.find(p => p.playerTag === defaultTag) || result.players[0];
+        var defaultPlayerInfo = null;
+        for (var i = 0; i < result.players.length; i++) {
+          if (result.players[i].playerTag === defaultTag) {
+            defaultPlayerInfo = result.players[i];
+            break;
+          }
+        }
+        if (!defaultPlayerInfo) defaultPlayerInfo = result.players[0];
         wx.setStorageSync(DEFAULT_PLAYER, defaultPlayerInfo);
 
-        this.loadPlayerFull(defaultTag);
+        self.loadPlayerFull(defaultTag, opts);
       },
-      fail: () => {
-        if (!this.data.player) {
-          this.setData({ error: '网络请求失败', loading: false });
+      fail: function() {
+        if (!self._loadedOnce) {
+          self.setData({ error: '网络请求失败', loading: false });
         }
       }
     });
   },
 
-  loadPlayerFull(playerTag) {
-    const cacheKey = cache.makePlayerFullKey(playerTag);
+  loadPlayerFull(playerTag, options) {
+    var self = this;
+    var opts = options || {};
+    this.setData({ loading: !this._loadedOnce, error: '' });
 
-    // 优先读缓存
-    const cached = cache.getCache(cacheKey);
-    if (cached.hit && !cached.expired) {
-      this.applyPlayer(cached.data);
-      return;
-    }
-
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'getPlayerFull', playerTag },
-      success: (res) => {
-        const result = res.result || {};
-        if (result.ok && result.data) {
-          cache.setCache(cacheKey, result.data);
-          this.applyPlayer(result.data);
-        } else {
-          // 降级使用过期缓存
-          const expired = cache.getCache(cacheKey);
-          if (expired.hit) {
-            this.applyPlayer(expired.data);
-          } else {
-            this.setData({ error: result.message || '读取账号资料失败', loading: false });
-          }
+    cocDomain.getPlayerFull(playerTag, {
+      preferCache: opts.preferCache !== false,
+      forceRefresh: !!opts.forceRefresh,
+      staleOnError: true
+    }).then(function(res) {
+      var player = res.data;
+      if (player) {
+        self.applyPlayer(player);
+        self._loadedOnce = true;
+      } else {
+        if (!self._loadedOnce) {
+          self.setData({ error: '读取账号资料失败', loading: false });
         }
-      },
-      fail: () => {
-        const expired = cache.getCache(cacheKey);
-        if (expired.hit) {
-          this.applyPlayer(expired.data);
-        } else {
-          this.setData({ error: '网络请求失败', loading: false });
-        }
+      }
+    }).catch(function() {
+      if (!self._loadedOnce) {
+        self.setData({ error: '网络请求失败', loading: false });
       }
     });
   },
@@ -170,34 +172,34 @@ Page({
       return;
     }
 
-    const builderHallLevel = player.builderHallLevel || 0;
+    var builderHallLevel = player.builderHallLevel || 0;
     if (!builderHallLevel) {
-      this.setData({ player, builderData: null, loading: false, error: '' });
+      this.setData({ player: player, builderData: null, loading: false, error: '' });
       return;
     }
 
-    const ownedTroops = (player.troops || []).filter(t => t.village === 'builderBase');
-    const ownedHeroes = (player.heroes || []).filter(h => h.village === 'builderBase');
+    var ownedTroops = (player.troops || []).filter(function(t) { return t.village === 'builderBase'; });
+    var ownedHeroes = (player.heroes || []).filter(function(h) { return h.village === 'builderBase'; });
 
-    const troops = buildBuilderCatalog(BUILDER_TROOP_NAMES, ownedTroops);
-    const heroes = buildBuilderCatalog(BUILDER_HERO_NAMES, ownedHeroes);
+    var troops = buildBuilderCatalog(BUILDER_TROOP_NAMES, ownedTroops);
+    var heroes = buildBuilderCatalog(BUILDER_HERO_NAMES, ownedHeroes);
 
-    const rawLeagueName = player.builderBaseLeague && player.builderBaseLeague.name;
-    let leagueIcon = '';
+    var rawLeagueName = player.builderBaseLeague && player.builderBaseLeague.name;
+    var leagueIcon = '';
     if (rawLeagueName) {
-      const color = rawLeagueName.split(' ')[0].toLowerCase();
+      var color = rawLeagueName.split(' ')[0].toLowerCase();
       leagueIcon = iconService.getIconByType('building', color);
     }
 
-    const builderData = {
-      builderHallLevel,
+    var builderData = {
+      builderHallLevel: builderHallLevel,
       bhIcon: iconService.getIconByType('building', 'bh' + builderHallLevel),
       builderBaseTrophies: formatNumber(player.builderBaseTrophies || 0),
       bestBuilderBaseTrophies: formatNumber(player.bestBuilderBaseTrophies || 0),
       builderBaseLeagueName: translateBuilderBaseLeagueName(rawLeagueName),
-      leagueIcon,
-      troops,
-      heroes
+      leagueIcon: leagueIcon,
+      troops: troops,
+      heroes: heroes
     };
 
     this.setData({
@@ -207,23 +209,31 @@ Page({
         expLevel: player.expLevel,
         levelBgIconUrl: iconService.getStaticIcon('lv-bg')
       },
-      builderData,
+      builderData: builderData,
       loading: false,
       error: ''
     });
   },
 
   onRetry() {
-    this.loadBuilderData(this.data.playerTag);
+    this._loadedOnce = false;
+    this.loadBuilderData(this.data.playerTag, { forceRefresh: true, preferCache: false });
   },
 
   copyTag(e) {
-    const tag = e.currentTarget.dataset.tag;
+    var tag = e.currentTarget.dataset.tag;
     if (tag) {
       wx.setClipboardData({
         data: tag,
-        success: () => wx.showToast({ title: '已复制标签', icon: 'success' })
+        success: function() { wx.showToast({ title: '已复制标签', icon: 'success' }); }
       });
     }
+  },
+
+  onPullDownRefresh() {
+    if (this.data.playerTag) {
+      this.loadPlayerFull(this.data.playerTag, { forceRefresh: true, preferCache: false });
+    }
+    wx.stopPullDownRefresh();
   }
 });

@@ -1,114 +1,90 @@
 /**
  * 联盟(group) 相关缓存管理
- * 复用 utils/cache.js 的 getCache/setCache/removeCache
+ * 内部已改为调用 utils/cache 体系，对外 API 保持不变
+ * 现有页面 require('../../../utils/groupCache') 路径无需修改
  */
 
-var cache = require('./cache');
-var CACHE_PREFIX = 'coc_cache_';
+var core = require('./cache/core');
+var keys = require('./cache/keys');
+var policies = require('./cache/policies');
+var dirty = require('./cache/dirty');
 
-// ============ TTL ============
+// ============ TTL（导出供兼容） ============
 
-var GROUP_LIST_TTL = 5 * 60 * 1000;
-var GROUP_DETAIL_TTL = 3 * 60 * 1000;
-var GROUP_MEMBERS_TTL = 2 * 60 * 1000;
-var GROUP_CLANS_TTL = 5 * 60 * 1000;
-var GROUP_REQUESTS_TTL = 1 * 60 * 1000;
-
-// ============ Key 生成 ============
-
-function makeGroupListKey() {
-  return CACHE_PREFIX + 'group_list';
-}
-
-function makeGroupDetailKey(groupId) {
-  return CACHE_PREFIX + 'group_detail_' + normalizeId(groupId);
-}
-
-function makeGroupMembersKey(groupId) {
-  return CACHE_PREFIX + 'group_members_' + normalizeId(groupId);
-}
-
-function makeGroupClansKey(groupId) {
-  return CACHE_PREFIX + 'group_clans_' + normalizeId(groupId);
-}
-
-function makeGroupRequestsKey(groupId) {
-  return CACHE_PREFIX + 'group_requests_' + normalizeId(groupId);
-}
-
-function normalizeId(id) {
-  if (!id) return 'default';
-  return String(id).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-}
+var GROUP_LIST_TTL = policies.group.list;
+var GROUP_DETAIL_TTL = policies.group.detail;
+var GROUP_MEMBERS_TTL = policies.group.members;
+var GROUP_CLANS_TTL = policies.group.clans;
+var GROUP_REQUESTS_TTL = policies.group.requests;
 
 // ============ List ============
 
 function getGroupListCache() {
-  return cache.getCache(makeGroupListKey());
+  return core.get(keys.groupList());
 }
 
 function setGroupListCache(data) {
-  cache.setCache(makeGroupListKey(), data, GROUP_LIST_TTL);
+  core.set(keys.groupList(), data, GROUP_LIST_TTL);
 }
 
 function removeGroupListCache() {
-  cache.removeCache(makeGroupListKey());
+  core.remove(keys.groupList());
 }
 
 // ============ Detail ============
 
 function getGroupDetailCache(groupId) {
-  return cache.getCache(makeGroupDetailKey(groupId));
+  return core.get(keys.groupDetail(groupId));
 }
 
 function setGroupDetailCache(groupId, data) {
-  cache.setCache(makeGroupDetailKey(groupId), data, GROUP_DETAIL_TTL);
+  core.set(keys.groupDetail(groupId), data, GROUP_DETAIL_TTL);
 }
 
 function removeGroupDetailCache(groupId) {
-  cache.removeCache(makeGroupDetailKey(groupId));
+  core.remove(keys.groupDetail(groupId));
 }
 
 // ============ Members ============
 
 function getGroupMembersCache(groupId) {
-  return cache.getCache(makeGroupMembersKey(groupId));
+  return core.get(keys.groupMembers(groupId));
 }
 
 function setGroupMembersCache(groupId, data) {
-  cache.setCache(makeGroupMembersKey(groupId), data, GROUP_MEMBERS_TTL);
+  core.set(keys.groupMembers(groupId), data, GROUP_MEMBERS_TTL);
 }
 
 function removeGroupMembersCache(groupId) {
-  cache.removeCache(makeGroupMembersKey(groupId));
+  core.remove(keys.groupMembers(groupId));
 }
 
 // ============ Clans ============
 
 function getGroupClansCache(groupId) {
-  return cache.getCache(makeGroupClansKey(groupId));
+  return core.get(keys.groupClans(groupId));
 }
 
 function setGroupClansCache(groupId, data) {
-  cache.setCache(makeGroupClansKey(groupId), data, GROUP_CLANS_TTL);
+  core.set(keys.groupClans(groupId), data, GROUP_CLANS_TTL);
 }
 
 function removeGroupClansCache(groupId) {
-  cache.removeCache(makeGroupClansKey(groupId));
+  core.remove(keys.groupClans(groupId));
 }
 
 // ============ Requests ============
 
 function getGroupRequestsCache(groupId) {
-  return cache.getCache(makeGroupRequestsKey(groupId));
+  return core.get(keys.groupRequests(groupId));
 }
 
 function setGroupRequestsCache(groupId, data) {
-  cache.setCache(makeGroupRequestsKey(groupId), data, GROUP_REQUESTS_TTL);
+  core.set(keys.groupRequests(groupId), data, GROUP_REQUESTS_TTL);
 }
 
 function removeGroupRequestsCache(groupId) {
-  cache.removeCache(makeGroupRequestsKey(groupId));
+  core.remove(keys.groupRequests(groupId));
 }
 
 // ============ 批量失效 ============
@@ -124,116 +100,66 @@ function removeAllGroupCache() {
   removeGroupListCache();
 }
 
-// ============ Dirty 标记管理 ============
-
-function getGlobalData() {
-  try {
-    var app = getApp();
-    if (!app) return {};
-    if (!app.globalData) app.globalData = {};
-    return app.globalData;
-  } catch (e) {
-    return {};
-  }
-}
-
-function ensureDirtyMaps() {
-  var gd = getGlobalData();
-  if (!gd.groupDetailDirtyMap) gd.groupDetailDirtyMap = {};
-  if (!gd.groupMembersDirtyMap) gd.groupMembersDirtyMap = {};
-  if (!gd.groupClansDirtyMap) gd.groupClansDirtyMap = {};
-  if (!gd.groupRequestsDirtyMap) gd.groupRequestsDirtyMap = {};
-}
+// ============ Dirty 标记管理（委托给 dirty.js） ============
 
 function markGroupListDirty() {
-  var gd = getGlobalData();
-  gd.groupListDirty = true;
+  dirty.mark(keys.groupList());
 }
 
 function markGroupDetailDirty(groupId) {
-  ensureDirtyMaps();
-  getGlobalData().groupDetailDirtyMap[groupId] = true;
+  dirty.mark(keys.groupDetail(groupId));
 }
 
 function markGroupMembersDirty(groupId) {
-  ensureDirtyMaps();
-  getGlobalData().groupMembersDirtyMap[groupId] = true;
+  dirty.mark(keys.groupMembers(groupId));
 }
 
 function markGroupClansDirty(groupId) {
-  ensureDirtyMaps();
-  getGlobalData().groupClansDirtyMap[groupId] = true;
+  dirty.mark(keys.groupClans(groupId));
 }
 
 function markGroupRequestsDirty(groupId) {
-  ensureDirtyMaps();
-  getGlobalData().groupRequestsDirtyMap[groupId] = true;
+  dirty.mark(keys.groupRequests(groupId));
 }
 
-// peek: 只读不消费，用于 onShow 判断
 function peekGroupListDirty() {
-  var gd = getGlobalData();
-  return !!gd.groupListDirty;
+  return dirty.peek(keys.groupList());
 }
 
 function peekGroupDetailDirty(groupId) {
-  ensureDirtyMaps();
-  return !!getGlobalData().groupDetailDirtyMap[groupId];
+  return dirty.peek(keys.groupDetail(groupId));
 }
 
 function peekGroupMembersDirty(groupId) {
-  ensureDirtyMaps();
-  return !!getGlobalData().groupMembersDirtyMap[groupId];
+  return dirty.peek(keys.groupMembers(groupId));
 }
 
 function peekGroupClansDirty(groupId) {
-  ensureDirtyMaps();
-  return !!getGlobalData().groupClansDirtyMap[groupId];
+  return dirty.peek(keys.groupClans(groupId));
 }
 
 function peekGroupRequestsDirty(groupId) {
-  ensureDirtyMaps();
-  return !!getGlobalData().groupRequestsDirtyMap[groupId];
+  return dirty.peek(keys.groupRequests(groupId));
 }
 
-// consume: 读并清除，仅在请求真正发出后调用
 function consumeGroupListDirty() {
-  var gd = getGlobalData();
-  var val = !!gd.groupListDirty;
-  gd.groupListDirty = false;
-  return val;
+  return dirty.consume(keys.groupList());
 }
 
 function consumeGroupDetailDirty(groupId) {
-  ensureDirtyMaps();
-  var map = getGlobalData().groupDetailDirtyMap;
-  var val = !!map[groupId];
-  map[groupId] = false;
-  return val;
+  return dirty.consume(keys.groupDetail(groupId));
 }
 
 function consumeGroupMembersDirty(groupId) {
-  ensureDirtyMaps();
-  var map = getGlobalData().groupMembersDirtyMap;
-  var val = !!map[groupId];
-  map[groupId] = false;
-  return val;
+  return dirty.consume(keys.groupMembers(groupId));
 }
 
 function consumeGroupClansDirty(groupId) {
-  ensureDirtyMaps();
-  var map = getGlobalData().groupClansDirtyMap;
-  var val = !!map[groupId];
-  map[groupId] = false;
-  return val;
+  return dirty.consume(keys.groupClans(groupId));
 }
 
 function consumeGroupRequestsDirty(groupId) {
-  ensureDirtyMaps();
-  var map = getGlobalData().groupRequestsDirtyMap;
-  var val = !!map[groupId];
-  map[groupId] = false;
-  return val;
+  return dirty.consume(keys.groupRequests(groupId));
 }
 
 module.exports = {

@@ -2,6 +2,8 @@
 // 分配人员 - 按联赛种类分配部落，仅首领/副手可操作
 
 const { translateWarLeagueName } = require('../../../utils/cocI18n');
+var leagueDomain = require('../../../utils/cache/domains/league');
+var bindingDomain = require('../../../utils/cache/domains/binding');
 
 Page({
   data: {
@@ -30,6 +32,8 @@ Page({
     myAssignment: null
   },
 
+  _loadedOnce: false,
+
   onLoad(options) {
     // 优先使用 URL groupId
     if (options && options.groupId) {
@@ -42,14 +46,14 @@ Page({
 
   onShow() {
     if (this.data.eventId) {
-      this.loadData(this.data.eventId);
+      this.loadData(this.data.eventId, { preferCache: !this._loadedOnce, forceRefresh: false });
     }
   },
 
   // ========== 部落组自动解析 ==========
 
   resolveCurrentGroup() {
-    this.setData({ loading: true, error: '' });
+    this.setData({ loading: !this._loadedOnce, error: '' });
 
     const cachedGroupId = wx.getStorageSync('currentGroupId');
     if (cachedGroupId) {
@@ -106,53 +110,51 @@ Page({
       this.setData({ error: '请选择部落组', loading: false });
       return;
     }
-    this.setData({ loading: true, error: '' });
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'getOpenMonthlyLeague', groupId },
-      success: (res) => {
-        if (res.result && res.result.ok && res.result.event) {
-          const event = res.result.event;
+    this.setData({ loading: !this._loadedOnce, error: '' });
+
+    leagueDomain.getOpenEvent(groupId, { preferCache: !this._loadedOnce, forceRefresh: false })
+      .then((res) => {
+        const data = res.data;
+        if (data && data.ok && data.event) {
+          const event = data.event;
           this.setData({ eventId: event._id, event });
-          this.loadData(event._id);
+          this.loadData(event._id, { preferCache: !this._loadedOnce, forceRefresh: false });
         } else {
           this.setData({ error: '当前没有开启的联赛', loading: false });
         }
-      },
-      fail: () => { this.setData({ error: '网络请求失败', loading: false }); }
-    });
+      })
+      .catch(() => {
+        this.setData({ error: '网络请求失败', loading: false });
+      });
   },
 
-  loadData(eventId) {
-    let loaded = 0;
-    const checkDone = () => { loaded++; if (loaded >= 2) this.setData({ loading: false }); };
+  loadData(eventId, options) {
+    const opts = options || {};
+    const that = this;
 
-    // 加载赛事信息
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'getEvent', eventId },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          this.setData({ event: res.result.event });
+    const pEvent = leagueDomain.getEvent(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh })
+      .then((res) => {
+        if (res.data) {
+          that.setData({ event: res.data });
         }
-      },
-      complete: checkDone
-    });
+      })
+      .catch(() => {});
 
-    // 加载报名名单
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'listEventSignups', eventId },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const signups = (res.result.signups || []).map(s => this.normalizeSignup(s));
-          this.setData({ signups });
-          this.groupByLeague();
-          this.checkPermission(signups);
-          this.findMyAssignment(signups);
+    const pRoster = leagueDomain.getRoster(eventId, { preferCache: opts.preferCache !== false, forceRefresh: !!opts.forceRefresh })
+      .then((res) => {
+        if (res.data) {
+          const signups = res.data.map((s) => that.normalizeSignup(s));
+          that.setData({ signups });
+          that.groupByLeague();
+          that.checkPermission(signups);
+          that.findMyAssignment(signups);
         }
-      },
-      complete: checkDone
+      })
+      .catch(() => {});
+
+    return Promise.all([pEvent, pRoster]).then(() => {
+      that._loadedOnce = true;
+      that.setData({ loading: false });
     });
   },
 
@@ -170,32 +172,28 @@ Page({
 
   // 检查权限
   checkPermission(signups) {
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
-      success: (res) => {
-        const result = res.result || {};
-        if (result.ok && result.players && result.players.length > 0) {
-          const player = result.players[0];
+    bindingDomain.getPlayers({ preferCache: true })
+      .then((res) => {
+        const players = res.data;
+        if (players && players.length > 0) {
+          const player = players[0];
           if (player.clanTag && player.role) {
             const role = player.role.toLowerCase();
             const isLeader = role === 'leader' || role === 'coleader' || role === 'admin';
             this.setData({ isLeader });
           }
         }
-      }
-    });
+      })
+      .catch(() => {});
   },
 
   // 找到当前用户的分配结果
   findMyAssignment(signups) {
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
-      success: (res) => {
-        const result = res.result || {};
-        if (result.ok && result.players && result.players.length > 0) {
-          const playerTag = result.players[0].playerTag;
+    bindingDomain.getPlayers({ preferCache: true })
+      .then((res) => {
+        const players = res.data;
+        if (players && players.length > 0) {
+          const playerTag = players[0].playerTag;
           const mySignup = signups.find(s => s.playerTag === playerTag);
           if (mySignup && mySignup.assignedClanName) {
             this.setData({
@@ -206,8 +204,8 @@ Page({
             });
           }
         }
-      }
-    });
+      })
+      .catch(() => {});
   },
 
   // 按联赛种类分组
@@ -284,7 +282,8 @@ Page({
         if (res.result && res.result.ok) {
           wx.showToast({ title: '分配成功', icon: 'success' });
           this.closeAssignPanel();
-          this.loadData(this.data.eventId);
+          leagueDomain.invalidateAssignmentChanged(this.data.eventId);
+          this.loadData(this.data.eventId, { preferCache: false, forceRefresh: true });
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '分配失败', icon: 'none' });
         }
@@ -327,7 +326,7 @@ Page({
       row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
     ).join('\n');
 
-    const BOM = '\uFEFF';
+    const BOM = '﻿';
     const fs = wx.getFileSystemManager();
     const filePath = `${wx.env.USER_DATA_PATH}/CWL分配名单_${this.data.event ? this.data.event.season : '导出'}.csv`;
 
@@ -349,7 +348,16 @@ Page({
   },
 
   onPullDownRefresh() {
-    if (this.data.eventId) this.loadData(this.data.eventId);
-    wx.stopPullDownRefresh();
+    if (this.data.eventId) {
+      this.loadData(this.data.eventId, { preferCache: false, forceRefresh: true })
+        .then(() => {
+          wx.stopPullDownRefresh();
+        })
+        .catch(() => {
+          wx.stopPullDownRefresh();
+        });
+    } else {
+      wx.stopPullDownRefresh();
+    }
   }
 });

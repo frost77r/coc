@@ -1,6 +1,8 @@
 // pages/goldpass/index/index.js
 // 金票赛季页面
 
+var cocDomain = require('../../../utils/cache/domains/coc');
+
 Page({
   data: {
     loading: true,
@@ -11,6 +13,8 @@ Page({
     startTimeText: '',
     endTimeText: ''
   },
+
+  _loadedOnce: false,
 
   onLoad() {
     this.loadGoldPass();
@@ -30,57 +34,60 @@ Page({
     }
   },
 
-  loadGoldPass() {
-    this.setData({ loading: true, error: '' });
+  loadGoldPass(options) {
+    var opts = options || {};
+    var self = this;
+    this.setData({ loading: !this._loadedOnce, error: '' });
 
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getGoldPassSeason' },
-      success: (res) => {
-        const result = res.result || {};
-        if (!result.ok || !result.data) {
-          this.setData({ error: result.message || '获取金票信息失败', loading: false });
-          return;
-        }
+    cocDomain.getGoldPass({
+      preferCache: opts.preferCache !== false,
+      forceRefresh: !!opts.forceRefresh
+    }).then(function(res) {
+      var gp = res.data;
+      if (!gp) {
+        self.setData({ error: '获取金票信息失败', loading: false });
+        return;
+      }
 
-        const gp = result.data;
-        this.setData({
-          goldPass: gp,
-          startTimeText: this.formatCocDate(gp.startTime),
-          endTimeText: this.formatCocDate(gp.endTime),
-          loading: false
-        });
-        this.startCountdown();
-      },
-      fail: () => {
-        this.setData({ error: '网络请求失败', loading: false });
+      self.setData({
+        goldPass: gp,
+        startTimeText: self.formatCocDate(gp.startTime),
+        endTimeText: self.formatCocDate(gp.endTime),
+        loading: false
+      });
+      self._loadedOnce = true;
+      self.startCountdown();
+    }).catch(function() {
+      if (!self._loadedOnce) {
+        self.setData({ error: '网络请求失败', loading: false });
       }
     });
   },
 
   startCountdown() {
     this.stopCountdown();
-    const timer = setInterval(() => {
-      const { goldPass } = this.data;
+    var self = this;
+    var timer = setInterval(function() {
+      var goldPass = self.data.goldPass;
       if (!goldPass || !goldPass.endTime) return;
 
-      const end = this.parseCocTime(goldPass.endTime);
-      const now = Date.now();
-      const diff = end - now;
+      var end = self.parseCocTime(goldPass.endTime);
+      var now = Date.now();
+      var diff = end - now;
 
       if (diff <= 0) {
-        this.setData({ countdown: '赛季已结束' });
-        this.stopCountdown();
+        self.setData({ countdown: '赛季已结束' });
+        self.stopCountdown();
         return;
       }
 
-      const days = Math.floor(diff / 86400000);
-      const hours = Math.floor((diff % 86400000) / 3600000);
-      const minutes = Math.floor((diff % 3600000) / 60000);
-      const seconds = Math.floor((diff % 60000) / 1000);
+      var days = Math.floor(diff / 86400000);
+      var hours = Math.floor((diff % 86400000) / 3600000);
+      var minutes = Math.floor((diff % 3600000) / 60000);
+      var seconds = Math.floor((diff % 60000) / 1000);
 
-      this.setData({
-        countdown: `${days}天 ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+      self.setData({
+        countdown: days + '天 ' + String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0')
       });
     }, 1000);
 
@@ -105,17 +112,22 @@ Page({
 
   formatCocDate(timeStr) {
     if (!timeStr) return '';
-    const d = this.parseCocTime(timeStr);
+    var d = this.parseCocTime(timeStr);
     if (!d) return timeStr;
-    const date = new Date(d);
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    var date = new Date(d);
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0') + ' ' + String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
   },
 
   onRefresh() {
-    this.loadGoldPass();
+    this.loadGoldPass({ forceRefresh: true, preferCache: false });
   },
 
   onRetry() {
-    this.loadGoldPass();
+    this.loadGoldPass({ forceRefresh: true, preferCache: false });
+  },
+
+  onPullDownRefresh() {
+    this.loadGoldPass({ forceRefresh: true, preferCache: false });
+    wx.stopPullDownRefresh();
   }
 });

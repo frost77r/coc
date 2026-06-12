@@ -1,6 +1,10 @@
 // pages/search/index/index.js
 // 部落搜索页面
 
+var cache = require('../../../utils/cache');
+var keys = cache.keys;
+var policies = cache.policies;
+
 Page({
   data: {
     keyword: '',
@@ -32,17 +36,17 @@ Page({
   },
 
   setWarFrequency(e) {
-    const { value } = e.currentTarget.dataset;
+    var value = e.currentTarget.dataset.value;
     this.setData({ warFrequency: value });
   },
 
   setMinLevel(e) {
-    const val = parseInt(e.detail.value) || '';
+    var val = parseInt(e.detail.value) || '';
     this.setData({ minClanLevel: val });
   },
 
   setMinMembers(e) {
-    const val = parseInt(e.detail.value) || '';
+    var val = parseInt(e.detail.value) || '';
     this.setData({ minMembers: val });
   },
 
@@ -55,7 +59,7 @@ Page({
   },
 
   onSearch() {
-    const { keyword } = this.data;
+    var keyword = this.data.keyword;
     if (!keyword.trim()) {
       wx.showToast({ title: '请输入部落名称', icon: 'none' });
       return;
@@ -63,12 +67,17 @@ Page({
     this.doSearch();
   },
 
-  doSearch() {
-    const { keyword, warFrequency, minClanLevel, minMembers } = this.data;
+  doSearch(options) {
+    var opts = options || {};
+    var self = this;
+    var keyword = this.data.keyword;
+    var warFrequency = this.data.warFrequency;
+    var minClanLevel = this.data.minClanLevel;
+    var minMembers = this.data.minMembers;
 
     this.setData({ loading: true, error: '', results: [], hasSearched: true });
 
-    const query = {
+    var query = {
       name: keyword.trim(),
       limit: 20
     };
@@ -77,38 +86,54 @@ Page({
     if (minClanLevel) query.minClanLevel = minClanLevel;
     if (minMembers) query.minMembers = minMembers;
 
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'searchClans', ...query },
-      success: (res) => {
-        const result = res.result || {};
-        if (!result.ok || !result.data) {
-          this.setData({
-            error: result.message || '搜索失败',
-            loading: false
+    cache.cachedCall({
+      key: keys.searchResult(keyword.trim() + '|' + warFrequency + '|' + minClanLevel + '|' + minMembers),
+      ttl: policies.search.result,
+      request: function() {
+        return new Promise(function(resolve, reject) {
+          wx.cloud.callFunction({
+            name: 'cocApiService',
+            data: Object.assign({ action: 'searchClans' }, query),
+            success: function(res) { resolve(res.result || {}); },
+            fail: function(err) { reject(err); }
           });
-          return;
-        }
+        });
+      },
+      preferCache: opts.preferCache !== false,
+      forceRefresh: !!opts.forceRefresh,
+      staleOnError: true,
+      transform: function(result) {
+        if (result && result.ok) return result;
+        return null;
+      }
+    }).then(function(res) {
+      var result = res.data;
+      if (!result || !result.data) {
+        self.setData({
+          error: (result && result.message) || '搜索失败',
+          loading: false
+        });
+        return;
+      }
 
-        const items = (result.data.items || []).map(item => ({
-          ...item,
+      var items = (result.data.items || []).map(function(item) {
+        return Object.assign({}, item, {
           badgeUrl: item.badgeUrls
             ? (item.badgeUrls.small || item.badgeUrls.medium || '')
             : '',
-          warFrequencyText: this.translateWarFrequency(item.warFrequency),
-          typeText: this.translateType(item.type)
-        }));
+          warFrequencyText: self.translateWarFrequency(item.warFrequency),
+          typeText: self.translateType(item.type)
+        });
+      });
 
-        this.setData({ results: items, loading: false });
-      },
-      fail: () => {
-        this.setData({ error: '网络请求失败', loading: false });
-      }
+      self.setData({ results: items, loading: false });
+    }).catch(function() {
+      self.setData({ error: '网络请求失败', loading: false });
     });
   },
 
   translateWarFrequency(freq) {
-    const map = {
+    var map = {
       always: '始终开战',
       moreThanOncePerWeek: '一周多次',
       oncePerWeek: '一周一次',
@@ -119,7 +144,7 @@ Page({
   },
 
   translateType(type) {
-    const map = {
+    var map = {
       open: '开放',
       inviteOnly: '邀请制',
       closed: '关闭'
@@ -133,17 +158,17 @@ Page({
 
   onPullDownRefresh() {
     if (this.data.keyword) {
-      this.doSearch();
+      this.doSearch({ forceRefresh: true, preferCache: false });
     }
     wx.stopPullDownRefresh();
   },
 
   copyTag(e) {
-    const tag = e.currentTarget.dataset.tag;
+    var tag = e.currentTarget.dataset.tag;
     if (tag) {
       wx.setClipboardData({
         data: tag,
-        success: () => wx.showToast({ title: '已复制标签', icon: 'success' })
+        success: function() { wx.showToast({ title: '已复制标签', icon: 'success' }); }
       });
     }
   }

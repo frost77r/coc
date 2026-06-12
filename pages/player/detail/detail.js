@@ -1,12 +1,12 @@
 // ===== 工具函数 =====
-const cache = require('../../../utils/cache');
-const warStatus = require('../../../utils/warStatus');
-const {
+var cocDomain = require('../../../utils/cache/domains/coc');
+var warStatus = require('../../../utils/warStatus');
+var {
   formatRole, formatWarPreference, formatVillage, translateItemName,
   translateLeagueName, translateLeagueTierName, translateLeagueTierId, translateBuilderBaseLeagueName,
   translateAchievementName, formatNumber
 } = require('../../../utils/cocI18n');
-const iconService = require('../../../utils/cocIconService');
+var iconService = require('../../../utils/cocIconService');
 
 function isMaxed(item) {
   return item.level >= item.maxLevel;
@@ -45,16 +45,16 @@ function getOldLeagueIcon(player) {
 
 function getLegendBestTrophies(player) {
   if (!player || !player.legendStatistics) return 0;
-  const ls = player.legendStatistics;
-  const candidates = [
+  var ls = player.legendStatistics;
+  var candidates = [
     ls.bestSeason && ls.bestSeason.trophies,
     ls.previousSeason && ls.previousSeason.trophies,
     ls.currentSeason && ls.currentSeason.trophies,
     ls.legendTrophies,
     ls.bestTrophies
   ];
-  for (const v of candidates) {
-    const n = Number(v || 0);
+  for (var i = 0; i < candidates.length; i++) {
+    var n = Number(candidates[i] || 0);
     if (Number.isFinite(n) && n > 0) return n;
   }
   return 0;
@@ -64,25 +64,25 @@ function normalizePlayerData(player) {
   if (!player) return null;
 
   // 英雄总级 (home village)
-  const homeHeroes = (player.heroes || []).filter(h => h.village === 'home' || !h.village);
-  const heroTotalLevel = homeHeroes.reduce((sum, h) => sum + (h.level || 0), 0);
-  const heroMaxLevel = homeHeroes.reduce((sum, h) => sum + (h.maxLevel || 0), 0);
-  const heroTotalCount = homeHeroes.length;
+  var homeHeroes = (player.heroes || []).filter(function(h) { return h.village === 'home' || !h.village; });
+  var heroTotalLevel = homeHeroes.reduce(function(sum, h) { return sum + (h.level || 0); }, 0);
+  var heroMaxLevel = homeHeroes.reduce(function(sum, h) { return sum + (h.maxLevel || 0); }, 0);
+  var heroTotalCount = homeHeroes.length;
 
   // 兵种统计
-  const homeTroops = (player.troops || []).filter(t => t.village === 'home' || !t.village);
-  const troopMaxCount = homeTroops.filter(isMaxed).length;
-  const troopTotalCount = homeTroops.length;
+  var homeTroops = (player.troops || []).filter(function(t) { return t.village === 'home' || !t.village; });
+  var troopMaxCount = homeTroops.filter(isMaxed).length;
+  var troopTotalCount = homeTroops.length;
 
   // 法术统计
-  const homeSpells = (player.spells || []).filter(s => s.village === 'home' || !s.village);
-  const spellMaxCount = homeSpells.filter(isMaxed).length;
-  const spellTotalCount = homeSpells.length;
+  var homeSpells = (player.spells || []).filter(function(s) { return s.village === 'home' || !s.village; });
+  var spellMaxCount = homeSpells.filter(isMaxed).length;
+  var spellTotalCount = homeSpells.length;
 
   // 按 village 分组
-  const heroesByVillage = { home: [], builderBase: [] };
-  (player.heroes || []).forEach(h => {
-    const key = h.village === 'builderBase' ? 'builderBase' : 'home';
+  var heroesByVillage = { home: [], builderBase: [] };
+  (player.heroes || []).forEach(function(h) {
+    var key = h.village === 'builderBase' ? 'builderBase' : 'home';
     heroesByVillage[key].push({
       ...h,
       nameText: translateItemName(h.name),
@@ -92,9 +92,9 @@ function normalizePlayerData(player) {
     });
   });
 
-  const troopsByVillage = { home: [], builderBase: [] };
-  (player.troops || []).forEach(t => {
-    const key = t.village === 'builderBase' ? 'builderBase' : 'home';
+  var troopsByVillage = { home: [], builderBase: [] };
+  (player.troops || []).forEach(function(t) {
+    var key = t.village === 'builderBase' ? 'builderBase' : 'home';
     troopsByVillage[key].push({
       ...t,
       nameText: translateItemName(t.name),
@@ -104,9 +104,9 @@ function normalizePlayerData(player) {
     });
   });
 
-  const spellsByVillage = { home: [], builderBase: [] };
-  (player.spells || []).forEach(s => {
-    const key = s.village === 'builderBase' ? 'builderBase' : 'home';
+  var spellsByVillage = { home: [], builderBase: [] };
+  (player.spells || []).forEach(function(s) {
+    var key = s.village === 'builderBase' ? 'builderBase' : 'home';
     spellsByVillage[key].push({
       ...s,
       nameText: translateItemName(s.name),
@@ -116,13 +116,11 @@ function normalizePlayerData(player) {
     });
   });
 
-
-
   // 装备
-  const equipmentList = [];
-  (player.heroes || []).forEach(h => {
+  var equipmentList = [];
+  (player.heroes || []).forEach(function(h) {
     if (h.equipment && h.equipment.length > 0) {
-      h.equipment.forEach(eq => {
+      h.equipment.forEach(function(eq) {
         equipmentList.push({
           ...eq,
           village: h.village || 'home',
@@ -138,13 +136,13 @@ function normalizePlayerData(player) {
   });
 
   // 排名（API 不返回排名，显示"暂无"）
-  const rankText = player.rank ? formatNumber(player.rank) : '暂无';
+  var rankText = player.rank ? formatNumber(player.rank) : '暂无';
 
   // 历史最高双值：bestLegendTrophies / bestTrophies
-  let historyBestTrophiesText = '';
-  const bestLegend = getLegendBestTrophies(player);
-  const bestTrophies = Number(player.bestTrophies || 0);
-  const oldLeagueIconUrl = getOldLeagueIcon(player);
+  var historyBestTrophiesText = '';
+  var bestLegend = getLegendBestTrophies(player);
+  var bestTrophies = Number(player.bestTrophies || 0);
+  var oldLeagueIconUrl = getOldLeagueIcon(player);
   if (bestLegend > 0 && bestTrophies > 0) {
     historyBestTrophiesText = formatNumber(bestLegend) + '/' + formatNumber(bestTrophies);
   } else if (bestLegend > 0) {
@@ -227,11 +225,11 @@ Page({
     targetTag: ''
   },
 
-  onLoad(options) {
+  onLoad: function(options) {
     if (iconService.onManifestUpdated) {
       this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
         if (this.data.playerFull) {
-          const processed = normalizePlayerData(this.data.playerFull);
+          var processed = normalizePlayerData(this.data.playerFull);
           this.setData({ playerProcessed: processed });
         }
       });
@@ -239,7 +237,7 @@ Page({
 
     iconService.initIconManifest({ backgroundRefresh: true }).catch(console.warn);
 
-    const tag = options.tag;
+    var tag = options.tag;
     if (tag) {
       this.setData({ targetTag: decodeURIComponent(tag) });
       this.loadPlayerDetail(decodeURIComponent(tag));
@@ -248,83 +246,116 @@ Page({
     }
   },
 
-  onUnload() {
+  onUnload: function() {
     if (this.offIconManifestUpdated) {
       this.offIconManifestUpdated();
       this.offIconManifestUpdated = null;
     }
   },
 
-  loadPlayerDetail(tag) {
-    this.setData({ loading: true, error: null });
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getPlayer', tag: tag },
-      success: (res) => {
-        if (res.result && res.result.ok && res.result.data) {
-          const player = res.result.data;
-          const processed = normalizePlayerData(player);
-          this.setData({
-            loading: false,
-            playerFull: player,
-            playerProcessed: processed
-          });
-          this.loadClanWarStatus(player.clan ? player.clan.tag : '');
-        } else {
-          this.setData({ loading: false, error: (res.result && res.result.reason) || '获取玩家信息失败' });
-        }
-      },
-      fail: (err) => {
-        console.error('loadPlayerDetail fail', err);
-        this.setData({ loading: false, error: '网络请求失败，请重试' });
+  onShow: function() {
+    // 返回子页面时跳过 loading，直接从缓存刷新
+    if (this._loadedOnce && this.data.targetTag) {
+      this.loadPlayerDetail(this.data.targetTag, { skipLoading: true });
+    }
+  },
+
+  onPullDownRefresh: function() {
+    if (this.data.targetTag) {
+      this.loadPlayerDetail(this.data.targetTag, { forceRefresh: true, preferCache: false });
+    } else {
+      wx.stopPullDownRefresh();
+    }
+  },
+
+  loadPlayerDetail: function(tag, opts) {
+    var that = this;
+    var options = opts || {};
+    var skipLoading = !!options.skipLoading;
+    var isFirstLoad = !this._loadedOnce;
+
+    if (!skipLoading) {
+      this.setData({ loading: true, error: null });
+    }
+
+    cocDomain.getPlayerFull(tag, {
+      forceRefresh: !!options.forceRefresh,
+      preferCache: options.preferCache !== false
+    }).then(function(res) {
+      var result = res.data;
+      if (result && result.ok && result.data) {
+        var player = result.data;
+        var processed = normalizePlayerData(player);
+        that._loadedOnce = true;
+        that.setData({
+          loading: false,
+          playerFull: player,
+          playerProcessed: processed
+        });
+        that.loadClanWarStatus(player.clan ? player.clan.tag : '');
+      } else {
+        that.setData({
+          loading: false,
+          error: (result && result.reason) || '获取玩家信息失败'
+        });
       }
+      wx.stopPullDownRefresh();
+    }).catch(function(err) {
+      console.error('loadPlayerDetail fail', err);
+      // 如果是跳过 loading 的静默刷新失败，保留已有数据
+      if (!skipLoading || isFirstLoad) {
+        that.setData({ loading: false, error: '网络请求失败，请重试' });
+      }
+      wx.stopPullDownRefresh();
     });
   },
 
-  async loadClanWarStatus(clanTag) {
+  loadClanWarStatus: function(clanTag) {
+    var that = this;
     if (!clanTag) {
       this.setData({ clanWarStatus: 'none' });
       return;
     }
 
-    const requestTag = clanTag;
+    var requestTag = clanTag;
     this._warStatusTag = requestTag;
-    const status = await warStatus.getClanWarStatus(requestTag);
-    if (this._warStatusTag === requestTag) {
-      this.setData({ clanWarStatus: status });
-    }
+    warStatus.getClanWarStatus(requestTag).then(function(status) {
+      if (that._warStatusTag === requestTag) {
+        that.setData({ clanWarStatus: status });
+      }
+    });
   },
 
-  goHomeworld() {
-    const tag = this.data.targetTag;
+  goHomeworld: function() {
+    var tag = this.data.targetTag;
     if (tag) {
-      wx.navigateTo({ url: `/pages/homeworld/index/index?playerTag=${encodeURIComponent(tag)}` });
+      wx.navigateTo({ url: '/pages/homeworld/index/index?playerTag=' + encodeURIComponent(tag) });
     }
   },
 
-  goLeagueRecord() {
-    const tag = this.data.targetTag;
+  goLeagueRecord: function() {
+    var tag = this.data.targetTag;
     if (tag) {
-      wx.navigateTo({ url: `/pages/leaguerecord/index/index?playerTag=${encodeURIComponent(tag)}` });
+      wx.navigateTo({ url: '/pages/leaguerecord/index/index?playerTag=' + encodeURIComponent(tag) });
     }
   },
 
-  goBuilderBase() {
-    const tag = this.data.targetTag;
+  goBuilderBase: function() {
+    var tag = this.data.targetTag;
     if (tag) {
-      wx.navigateTo({ url: `/pages/builder/index/index?playerTag=${encodeURIComponent(tag)}` });
+      wx.navigateTo({ url: '/pages/builder/index/index?playerTag=' + encodeURIComponent(tag) });
     }
   },
 
-  goClanDetail() {
+  goClanDetail: function() {
     if (this.data.playerProcessed && this.data.playerProcessed.clan) {
-      const targetTag = this.data.playerProcessed.clan.tag;
-      const pages = getCurrentPages();
+      var targetTag = this.data.playerProcessed.clan.tag;
+      var pages = getCurrentPages();
 
       if (pages.length >= 2) {
-        const prevPage = pages[pages.length - 2];
+        var prevPage = pages[pages.length - 2];
         if (prevPage.route === 'pages/clan/detail/detail') {
-          const prevTag = prevPage.data.clanTag || prevPage.options.tag;
+          var prevTag = prevPage.data.clanTag || prevPage.options.tag;
           if (prevTag && decodeURIComponent(prevTag) === targetTag) {
             wx.navigateBack({ delta: 1 });
             return;
@@ -334,23 +365,21 @@ Page({
 
       if (pages.length >= 9) {
         wx.redirectTo({
-          url: `/pages/clan/detail/detail?tag=${encodeURIComponent(targetTag)}`
+          url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(targetTag)
         });
         return;
       }
 
       wx.navigateTo({
-        url: `/pages/clan/detail/detail?tag=${encodeURIComponent(targetTag)}`
+        url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(targetTag)
       });
     }
   },
 
-
-
-  goClanWarStatus() {
-    const clanTag = this.data.playerProcessed && this.data.playerProcessed.clan && this.data.playerProcessed.clan.tag;
+  goClanWarStatus: function() {
+    var clanTag = this.data.playerProcessed && this.data.playerProcessed.clan && this.data.playerProcessed.clan.tag;
     if (!clanTag) return;
-    const status = this.data.clanWarStatus;
+    var status = this.data.clanWarStatus;
     if (status === 'cwl') {
       wx.navigateTo({ url: '/pages/league/stats/stats?tag=' + encodeURIComponent(clanTag) });
     } else if (status === 'war') {
@@ -358,54 +387,54 @@ Page({
     }
   },
 
-  toggleCollapse(e) {
-    const key = e.currentTarget.dataset.key;
+  toggleCollapse: function(e) {
+    var key = e.currentTarget.dataset.key;
     this.setData({ [key]: !this.data[key] });
   },
 
-  toggleIncompleteOnly() {
+  toggleIncompleteOnly: function() {
     this.setData({ showIncompleteOnly: !this.data.showIncompleteOnly });
   },
 
-  copyTag(e) {
-    const tag = e.currentTarget.dataset.tag;
+  copyTag: function(e) {
+    var tag = e.currentTarget.dataset.tag;
     if (tag) {
       wx.setClipboardData({
         data: tag,
-        success: () => {
+        success: function() {
           wx.showToast({ title: '标签已复制', icon: 'success' });
         }
       });
     }
   },
 
-  copyCurrentTag() {
-    const tag = (this.data.playerProcessed && this.data.playerProcessed.tag) || this.data.targetTag;
+  copyCurrentTag: function() {
+    var tag = (this.data.playerProcessed && this.data.playerProcessed.tag) || this.data.targetTag;
     if (!tag) return;
     wx.setClipboardData({
       data: tag,
-      success: () => {
+      success: function() {
         wx.showToast({ title: '已复制', icon: 'success' });
       }
     });
   },
 
-  onRetry() {
+  onRetry: function() {
     if (this.data.targetTag) {
       this.loadPlayerDetail(this.data.targetTag);
     }
   },
 
-  goChiefPage() {
+  goChiefPage: function() {
     wx.switchTab({
       url: '/pages/index/index'
     });
   },
 
-  onShareAppMessage() {
+  onShareAppMessage: function() {
     return {
-      title: this.data.playerProcessed ? `${this.data.playerProcessed.name} 的玩家名片` : '玩家名片',
-      path: `/pages/player/detail/detail?tag=${encodeURIComponent(this.data.targetTag)}`
+      title: this.data.playerProcessed ? this.data.playerProcessed.name + ' 的玩家名片' : '玩家名片',
+      path: '/pages/player/detail/detail?tag=' + encodeURIComponent(this.data.targetTag)
     };
   }
 });

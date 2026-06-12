@@ -1,3 +1,6 @@
+var leagueDomain = require('../../../utils/cache/domains/league');
+var bindingDomain = require('../../../utils/cache/domains/binding');
+
 function pad2(n) {
   return String(n).padStart(2, '0');
 }
@@ -89,6 +92,8 @@ Page({
     setupError: ''
   },
 
+  _loadedOnce: false,
+
   onLoad(options) {
     const groupId = options && options.groupId ? options.groupId : '';
     if (groupId) {
@@ -97,6 +102,20 @@ Page({
       return;
     }
     this.resolveCurrentGroup();
+  },
+
+  onShow() {
+    if (this.data.groupId && this._loadedOnce) {
+      this.loadSetupStatus({ preferCache: true, backgroundRefresh: true });
+    }
+  },
+
+  onPullDownRefresh() {
+    if (this.data.groupId) {
+      this.loadSetupStatus({ forceRefresh: true, preferCache: false });
+    } else {
+      wx.stopPullDownRefresh();
+    }
   },
 
   // ========== 部落组自动解析 ==========
@@ -173,140 +192,143 @@ Page({
 
   loadSetupStatus(options) {
     const opts = options || {};
-    this.setData({ loading: true });
-    const data = { action: 'getLeagueSetupStatus' };
-    if (this.data.groupId) data.groupId = this.data.groupId;
 
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data,
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const { season, canManage, currentEvent, noteTemplates, myGroups, currentGroup, myGroupRole } = res.result;
+    if (!this._loadedOnce) {
+      this.setData({ loading: true });
+    }
 
-          let title = '';
-          if (currentEvent) {
-            title = currentEvent.title || '';
+    const groupId = this.data.groupId;
+    if (!groupId) {
+      this.setData({ loading: false });
+      wx.stopPullDownRefresh();
+      return;
+    }
+
+    leagueDomain.getSetupStatus(groupId, {
+      preferCache: opts.preferCache !== false,
+      forceRefresh: !!opts.forceRefresh,
+      backgroundRefresh: !!opts.backgroundRefresh,
+      staleOnError: opts.staleOnError !== false
+    })
+      .then((res) => {
+        const result = res.data || {};
+        const { season, canManage, currentEvent, noteTemplates, myGroups, currentGroup, myGroupRole } = result;
+
+        let title = '';
+        if (currentEvent) {
+          title = currentEvent.title || '';
+        }
+
+        // 新建联赛默认使用下一个月
+        const nextMonthSeason = getNextMonthSeason();
+        const finalSeason = currentEvent ? (currentEvent.season || season) : nextMonthSeason;
+
+        // 处理联赛部落：合并 manageableClans 和 currentEvent.clans
+        const rawManageableClans = result.manageableClans || [];
+        const savedEventClans = (currentEvent && currentEvent.clans) ? currentEvent.clans : [];
+        const savedClanTags = (currentEvent && currentEvent.clanTags) ? currentEvent.clanTags : [];
+        const isNewEvent = !currentEvent;
+
+        // 构建完整部落列表
+        const clanMap = {};
+
+        // 先放 manageableClans
+        rawManageableClans.forEach(c => {
+          const normalized = this.normalizeLeagueClan(c);
+          if (normalized.clanTag) clanMap[normalized.clanTag] = normalized;
+        });
+
+        // 再补 savedEventClans 中不在 manageableClans 的
+        savedEventClans.forEach(c => {
+          if (c.clanTag && !clanMap[c.clanTag]) {
+            clanMap[c.clanTag] = this.normalizeLeagueClan(c);
           }
+        });
 
-          // 新建联赛默认使用下一个月
-          const nextMonthSeason = getNextMonthSeason();
-          const finalSeason = currentEvent ? (currentEvent.season || season) : nextMonthSeason;
+        let clansForDisplay = Object.values(clanMap);
 
-          // 处理联赛部落：合并 manageableClans 和 currentEvent.clans
-          const rawManageableClans = res.result.manageableClans || [];
-          const savedEventClans = (currentEvent && currentEvent.clans) ? currentEvent.clans : [];
-          const savedClanTags = (currentEvent && currentEvent.clanTags) ? currentEvent.clanTags : [];
-          const isNewEvent = !currentEvent;
-
-          // 构建完整部落列表
-          const clanMap = {};
-
-          // 先放 manageableClans
-          rawManageableClans.forEach(c => {
-            const normalized = this.normalizeLeagueClan(c);
-            if (normalized.clanTag) clanMap[normalized.clanTag] = normalized;
-          });
-
-          // 再补 savedEventClans 中不在 manageableClans 的
-          savedEventClans.forEach(c => {
-            if (c.clanTag && !clanMap[c.clanTag]) {
-              clanMap[c.clanTag] = this.normalizeLeagueClan(c);
-            }
-          });
-
-          let clansForDisplay = Object.values(clanMap);
-
-          // 设置 selected 状态
-          if (savedClanTags.length > 0) {
-            // 编辑模式：回填已保存的选中
+        // 设置 selected 状态
+        if (savedClanTags.length > 0) {
+          // 编辑模式：回填已保存的选中
+          clansForDisplay = clansForDisplay.map(c => ({
+            ...c,
+            selected: savedClanTags.indexOf(c.clanTag) !== -1
+          }));
+        } else if (isNewEvent && clansForDisplay.length > 0) {
+          // 新建模式：默认选中管理部落，或只有一个部落时全选
+          if (clansForDisplay.length === 1) {
+            clansForDisplay = clansForDisplay.map(c => ({ ...c, selected: true }));
+          } else {
             clansForDisplay = clansForDisplay.map(c => ({
               ...c,
-              selected: savedClanTags.indexOf(c.clanTag) !== -1
+              selected: c.type === 'manage'
             }));
-          } else if (isNewEvent && clansForDisplay.length > 0) {
-            // 新建模式：默认选中管理部落，或只有一个部落时全选
-            if (clansForDisplay.length === 1) {
-              clansForDisplay = clansForDisplay.map(c => ({ ...c, selected: true }));
-            } else {
-              clansForDisplay = clansForDisplay.map(c => ({
-                ...c,
-                selected: c.type === 'manage'
-              }));
+          }
+        }
+
+        const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
+
+        this.setData({
+          season: finalSeason,
+          canManage,
+          manageableClans: rawManageableClans,
+          currentEvent,
+          noteTemplates: noteTemplates || [],
+          clansForDisplay,
+          myGroups: myGroups || [],
+          currentGroup: currentGroup || null,
+          myGroupRole: myGroupRole || '',
+          groupId: currentGroup ? currentGroup.groupId : this.data.groupId,
+          selectedClanTags,
+          title,
+          titleTouched: !!currentEvent,
+          description: currentEvent ? (currentEvent.description || '') : '',
+          joinCode: currentEvent ? (currentEvent.joinCode || '') : '',
+          joinToken: currentEvent ? (currentEvent.joinToken || '') : '',
+          loading: false,
+          setupError: ''
+        }, () => {
+          // 回填报名截止时间
+          if (currentEvent && currentEvent.signupDeadline) {
+            const d = new Date(currentEvent.signupDeadline);
+            if (!isNaN(d.getTime())) {
+              const dateStr = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+              const timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+              this.setData({
+                signupDeadlineDate: dateStr,
+                signupDeadlineTime: timeStr,
+                signupDeadline: currentEvent.signupDeadline
+              });
             }
           }
-
-          const selectedClanTags = clansForDisplay.filter(c => c.selected).map(c => c.clanTag);
-
-          this.setData({
-            season: finalSeason,
-            canManage,
-            manageableClans: rawManageableClans,
-            currentEvent,
-            noteTemplates: noteTemplates || [],
-            clansForDisplay,
-            myGroups: myGroups || [],
-            currentGroup: currentGroup || null,
-            myGroupRole: myGroupRole || '',
-            groupId: currentGroup ? currentGroup.groupId : this.data.groupId,
-            selectedClanTags,
-            title,
-            titleTouched: !!currentEvent,
-            description: currentEvent ? (currentEvent.description || '') : '',
-            joinCode: currentEvent ? (currentEvent.joinCode || '') : '',
-            joinToken: currentEvent ? (currentEvent.joinToken || '') : '',
-            loading: false,
-            setupError: ''
-          }, () => {
-            // 回填报名截止时间
-            if (currentEvent && currentEvent.signupDeadline) {
-              const d = new Date(currentEvent.signupDeadline);
-              if (!isNaN(d.getTime())) {
-                const dateStr = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-                const timeStr = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-                this.setData({
-                  signupDeadlineDate: dateStr,
-                  signupDeadlineTime: timeStr,
-                  signupDeadline: currentEvent.signupDeadline
-                });
-              }
-            }
-            this.updateSubmitState();
-            // 新建联赛时更新默认标题
-            if (!currentEvent) {
-              this.updateDefaultTitle();
-            }
-          });
-        } else {
-          const msg = (res.result && res.result.message) || '加载失败';
-          // 缓存 groupId 失效时回退到重新选择
-          if (opts.fallbackOnInvalidGroup && (
-            msg.includes('不是该部落组成员') ||
-            msg.includes('不存在') ||
-            msg.includes('停用')
-          )) {
-            wx.removeStorageSync('currentGroupId');
-            this.setData({ groupId: '' }, () => this.loadMyGroupsForSelect());
-            return;
+          this.updateSubmitState();
+          // 新建联赛时更新默认标题
+          if (!currentEvent) {
+            this.updateDefaultTitle();
           }
+        });
+
+        this._loadedOnce = true;
+      })
+      .catch((err) => {
+        const msg = (err && err.message) || '加载失败';
+        // 缓存 groupId 失效时回退到重新选择
+        if (opts.fallbackOnInvalidGroup && (
+          msg.includes('不是该部落组成员') ||
+          msg.includes('不存在') ||
+          msg.includes('停用')
+        )) {
+          wx.removeStorageSync('currentGroupId');
+          this.setData({ groupId: '' }, () => this.loadMyGroupsForSelect());
+          return;
+        }
+        if (!this._loadedOnce) {
           this.showNoGroupError(msg);
         }
-      },
-      fail: () => {
-        this.setData({
-          loading: false,
-          canManage: false,
-          currentEvent: null,
-          title: '',
-          description: '',
-          signupDeadline: '',
-          signupDeadlineDate: '',
-          signupDeadlineTime: '',
-          noteTemplates: [],
-          setupError: '网络请求失败'
-        });
-      }
-    });
+      })
+      .then(() => {
+        wx.stopPullDownRefresh();
+      });
   },
 
   // ========== 建议月份 ==========
@@ -535,6 +557,7 @@ Page({
               if (r.result && r.result.ok) {
                 const noteTemplates = this.data.noteTemplates.filter(t => t._id !== id);
                 this.setData({ noteTemplates });
+                leagueDomain.invalidateSetup(this.data.groupId);
                 wx.showToast({ title: '已删除', icon: 'success' });
               }
             }
@@ -571,6 +594,7 @@ Page({
           const newTemplate = res.result.template;
           const noteTemplates = [newTemplate].concat(this.data.noteTemplates);
           this.setData({ noteTemplates, showTemplatePanel: false });
+          leagueDomain.invalidateSetup(this.data.groupId);
           wx.showToast({ title: '已保存', icon: 'success' });
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '保存失败', icon: 'none' });
@@ -650,10 +674,12 @@ Page({
       data: submitData,
       success: (res) => {
         if (res.result && res.result.ok) {
-          const app = getApp();
-          app.globalData.needReloadWar = true;
-
+          const groupId = this.data.groupId;
           const evt = res.result.event || {};
+          const eventId = evt._id || '';
+
+          leagueDomain.invalidateLeagueChanged(groupId, eventId);
+
           // 保存后保持当前选择的部落状态
           const clansForDisplay = this.data.clansForDisplay;
           const selectedClanTags = this.data.selectedClanTags;
@@ -719,11 +745,10 @@ Page({
       },
       success: (res) => {
         if (res.result && res.result.ok) {
-          wx.showToast({ title: '报名已关闭', icon: 'success' });
+          const groupId = this.data.groupId;
+          leagueDomain.invalidateLeagueChanged(groupId, evt._id);
 
-          const app = getApp();
-          app.globalData.needReloadWar = true;
-          app.globalData.needReloadVillage = true;
+          wx.showToast({ title: '报名已关闭', icon: 'success' });
 
           setTimeout(() => {
             wx.navigateBack();
@@ -794,6 +819,7 @@ Page({
                   joinCode: r.result.joinCode,
                   joinToken: r.result.joinToken
                 });
+                leagueDomain.invalidateSetup(this.data.groupId);
                 wx.showToast({ title: '报名码已更新', icon: 'success' });
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });

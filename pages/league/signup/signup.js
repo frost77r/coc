@@ -1,4 +1,7 @@
 const iconService = require('../../../utils/cocIconService');
+var leagueDomain = require('../../../utils/cache/domains/league');
+var bindingDomain = require('../../../utils/cache/domains/binding');
+var cocDomain = require('../../../utils/cache/domains/coc');
 
 function formatWarLeagueName(name) {
   const map = {
@@ -142,6 +145,27 @@ Page({
     this.loadBoundPlayers();
   },
 
+  onPullDownRefresh() {
+    this._doRefresh(true);
+  },
+
+  _doRefresh(forceRefresh) {
+    const opts = forceRefresh ? { forceRefresh: true } : {};
+
+    // 重新加载赛事
+    if (this.data.groupId) {
+      this.loadOpenEvent(this.data.groupId, opts);
+    }
+
+    // 重新加载已绑定账号
+    this.loadBoundPlayers(opts);
+
+    // 如果已有玩家信息，重新读取
+    if (this.data.playerTag) {
+      this.fetchPlayerInfo(opts);
+    }
+  },
+
   // ========== 部落组自动解析 ==========
 
   resolveCurrentGroup() {
@@ -243,26 +267,24 @@ Page({
     });
   },
 
-  loadOpenEvent(groupId) {
+  loadOpenEvent(groupId, options) {
     const gid = groupId || this.data.groupId;
     if (!gid) {
       this.setData({ event: null, loadingEvent: false });
       return;
     }
     this.setData({ loadingEvent: true, eventError: false });
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'getOpenMonthlyLeague', groupId: gid },
-      success: (res) => {
-        if (res.result && res.result.ok && res.result.event) {
-          this.onEventLoaded(res.result.event, gid);
-        } else {
-          this.setData({ event: null, loadingEvent: false });
-        }
-      },
-      fail: () => {
-        this.setData({ event: null, loadingEvent: false, eventError: true });
+
+    leagueDomain.getOpenEvent(gid, options).then((res) => {
+      if (res && res.data) {
+        this.onEventLoaded(res.data.event || res.data, gid);
+      } else {
+        this.setData({ event: null, loadingEvent: false });
       }
+      wx.stopPullDownRefresh();
+    }).catch(() => {
+      this.setData({ event: null, loadingEvent: false, eventError: true });
+      wx.stopPullDownRefresh();
     });
   },
 
@@ -316,31 +338,24 @@ Page({
 
   // ========== 已绑定账号选择 ==========
 
-  loadBoundPlayers() {
+  loadBoundPlayers(options) {
     this.setData({ loadingBoundPlayers: true });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
-      success: (res) => {
-        const result = res.result || {};
-        if (result.ok) {
-          const players = (result.players || []).map(p => ({
-            ...p,
-            displayName: p.playerName || p.name || p.playerTag,
-            displayTag: p.playerTag || '',
-            thText: p.townHallLevel ? 'TH' + p.townHallLevel : '',
-            clanText: p.clanName || '暂无部落',
-            verifiedText: p.verified ? '已验证' : '未验证'
-          }));
-          this.setData({ boundPlayers: players }, () => this.loadCurrentPlayerForSignup());
-        }
-      },
-      fail: (err) => {
-        console.error('读取绑定账号失败:', err);
-      },
-      complete: () => {
-        this.setData({ loadingBoundPlayers: false });
-      }
+
+    bindingDomain.getPlayers(options).then((res) => {
+      const players = (res.data || []).map(p => ({
+        ...p,
+        displayName: p.playerName || p.name || p.playerTag,
+        displayTag: p.playerTag || '',
+        thText: p.townHallLevel ? 'TH' + p.townHallLevel : '',
+        clanText: p.clanName || '暂无部落',
+        verifiedText: p.verified ? '已验证' : '未验证'
+      }));
+      this.setData({ boundPlayers: players }, () => this.loadCurrentPlayerForSignup());
+    }).catch((err) => {
+      console.error('读取绑定账号失败:', err);
+    }).then(() => {
+      // finally
+      this.setData({ loadingBoundPlayers: false });
     });
   },
 
@@ -410,59 +425,58 @@ Page({
 
     this.setData({ loadingPlayer: true });
 
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getPlayer', tag: tag },
-      success: (res) => {
-        if (res.result && res.result.ok) {
-          const player = res.result.data;
-          const heroesForWar = (player.heroes || [])
-            .filter(h => h.village === 'home' || !h.village)
-            .map(h => ({
-              name: h.name,
-              nameText: this.getHeroNameText(h.name),
-              level: h.level || 0,
-              maxLevel: h.maxLevel || 0,
-              available: true
-            }));
-          const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + h.level, 0);
+    var fetchOpts = {};
+    if (options.forceRefresh) fetchOpts.forceRefresh = true;
 
-          const currentClanTag = player.clan ? player.clan.tag : '';
-          const currentClanName = player.clan ? player.clan.name : '';
-
-          this.setData({
-            playerInfo: {
-              name: player.name,
-              tag: player.tag,
-              townHallLevel: player.townHallLevel,
-              trophies: null,
-              avatarIconUrl: iconService.getLeagueTierIcon(player)
-            },
-            playerName: player.name,
-            townHallLevel: player.townHallLevel,
-            heroesForWar,
-            heroTotalLevel,
-            availableHeroTotalLevel: heroTotalLevel,
-            currentClanTag,
-            currentClanName,
-            step: 2,
-            verified: null
-          });
-          if (options.silent) return;
-
-          wx.showToast({ title: '读取成功', icon: 'success' });
-        } else {
-          if (options.silent) return;
-          this.handleApiError(res.result);
-        }
-      },
-      fail: () => {
+    cocDomain.getPlayerFull(tag, fetchOpts).then((res) => {
+      const player = res.data;
+      if (!player) {
         if (options.silent) return;
-        wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
-        this.setData({ loadingPlayer: false });
+        wx.showToast({ title: '获取玩家信息失败', icon: 'none' });
+        return;
       }
+
+      const heroesForWar = (player.heroes || [])
+        .filter(h => h.village === 'home' || !h.village)
+        .map(h => ({
+          name: h.name,
+          nameText: this.getHeroNameText(h.name),
+          level: h.level || 0,
+          maxLevel: h.maxLevel || 0,
+          available: true
+        }));
+      const heroTotalLevel = heroesForWar.reduce((sum, h) => sum + h.level, 0);
+
+      const currentClanTag = player.clan ? player.clan.tag : '';
+      const currentClanName = player.clan ? player.clan.name : '';
+
+      this.setData({
+        playerInfo: {
+          name: player.name,
+          tag: player.tag,
+          townHallLevel: player.townHallLevel,
+          trophies: null,
+          avatarIconUrl: iconService.getLeagueTierIcon(player)
+        },
+        playerName: player.name,
+        townHallLevel: player.townHallLevel,
+        heroesForWar,
+        heroTotalLevel,
+        availableHeroTotalLevel: heroTotalLevel,
+        currentClanTag,
+        currentClanName,
+        step: 2,
+        verified: null
+      });
+      if (options.silent) return;
+
+      wx.showToast({ title: '读取成功', icon: 'success' });
+    }).catch(() => {
+      if (options.silent) return;
+      wx.showToast({ title: '网络请求失败', icon: 'none' });
+    }).then(() => {
+      // finally
+      this.setData({ loadingPlayer: false });
     });
   },
 
@@ -622,11 +636,17 @@ Page({
     const apiToken = (this.data.apiToken || '').trim();
     if (apiToken) data.token = apiToken;
 
+    const self = this;
+    const eventId = this.data.event._id;
+
     wx.cloud.callFunction({
       name: 'signupService',
       data,
       success: (res) => {
         if (res.result && res.result.ok) {
+          // 失效报名相关缓存
+          leagueDomain.invalidateSignupChanged(eventId);
+
           const r = res.result;
           const submitResult = {
             created: r.created,
@@ -636,7 +656,7 @@ Page({
             matchStatus: r.matchStatus,
             preferredClanName: r.preferredClanName
           };
-          this.setData({ step: 3, submitResult });
+          self.setData({ step: 3, submitResult });
         } else {
           const msg = (res.result && res.result.message) || '提交失败';
           wx.showToast({ title: msg, icon: 'none' });
@@ -646,7 +666,7 @@ Page({
         wx.showToast({ title: '网络请求失败', icon: 'none' });
       },
       complete: () => {
-        this.setData({ loadingSubmit: false });
+        self.setData({ loadingSubmit: false });
       }
     });
   },

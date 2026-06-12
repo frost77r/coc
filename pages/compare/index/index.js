@@ -1,7 +1,10 @@
 // pages/compare/index/index.js
 // 玩家对比 - 输入两个玩家标签进行数据对比
 
-const { formatNumber, translateItemName } = require('../../../utils/cocI18n');
+var cocDomain = require('../../../utils/cache/domains/coc');
+var cocI18n = require('../../../utils/cocI18n');
+var formatNumber = cocI18n.formatNumber;
+var translateItemName = cocI18n.translateItemName;
 
 Page({
   data: {
@@ -18,8 +21,8 @@ Page({
   onInput2(e) { this.setData({ tag2: e.detail.value }); },
 
   onCompare() {
-    const tag1 = (this.data.tag1 || '').trim().replace(/^#/, '');
-    const tag2 = (this.data.tag2 || '').trim().replace(/^#/, '');
+    var tag1 = (this.data.tag1 || '').trim().replace(/^#/, '');
+    var tag2 = (this.data.tag2 || '').trim().replace(/^#/, '');
 
     if (!tag1 || !tag2) {
       wx.showToast({ title: '请输入两个玩家标签', icon: 'none' });
@@ -31,85 +34,85 @@ Page({
     }
 
     this.setData({ loading: true, error: '', compared: false });
+    this._doCompare(tag1, tag2);
+  },
 
-    let loaded = 0;
-    const results = [null, null];
-    const checkDone = () => {
-      loaded++;
-      if (loaded >= 2) {
-        this.setData({ loading: false });
-        if (results[0] && results[1]) {
-          // 预处理英雄对比
-          const h1 = results[0].heroList;
-          const h2 = results[1].heroList;
-          const allHeroNames = new Set([...h1.map(h => h.name), ...h2.map(h => h.name)]);
-          const heroCompare = [...allHeroNames].map(name => {
-            const a = h1.find(h => h.name === name);
-            const b = h2.find(h => h.name === name);
-            return {
-              nameText: a ? a.nameText : (b ? b.nameText : name),
-              level1: a ? a.level : 0,
-              level2: b ? b.level : 0
-            };
-          }).sort((a, b) => (b.level1 + b.level2) - (a.level1 + a.level2));
-
-          this.setData({
-            player1: results[0],
-            player2: results[1],
-            heroCompare,
-            compared: true
-          });
-        }
-      }
+  _doCompare(tag1, tag2) {
+    var self = this;
+    var opts = {
+      preferCache: true,
+      forceRefresh: false
     };
 
-    // 加载玩家1
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getPlayer', tag: tag1 },
-      success: (res) => {
-        if (res.result && res.result.ok && res.result.data) {
-          results[0] = this.normalizePlayer(res.result.data);
-        }
-      },
-      fail: () => { this.setData({ error: '加载玩家1失败', loading: false }); },
-      complete: checkDone
-    });
+    Promise.all([
+      cocDomain.getPlayerFull(tag1, opts),
+      cocDomain.getPlayerFull(tag2, opts)
+    ]).then(function(results) {
+      var res1 = results[0];
+      var res2 = results[1];
+      var p1 = res1.data;
+      var p2 = res2.data;
 
-    // 加载玩家2
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getPlayer', tag: tag2 },
-      success: (res) => {
-        if (res.result && res.result.ok && res.result.data) {
-          results[1] = this.normalizePlayer(res.result.data);
-        }
-      },
-      fail: () => { this.setData({ error: '加载玩家2失败', loading: false }); },
-      complete: checkDone
+      if (!p1 || !p2) {
+        self.setData({ error: '加载玩家数据失败', loading: false });
+        return;
+      }
+
+      var n1 = self.normalizePlayer(p1);
+      var n2 = self.normalizePlayer(p2);
+
+      // 预处理英雄对比
+      var h1 = n1.heroList;
+      var h2 = n2.heroList;
+      var allHeroNames = {};
+      h1.forEach(function(h) { allHeroNames[h.name] = true; });
+      h2.forEach(function(h) { allHeroNames[h.name] = true; });
+      var heroCompare = Object.keys(allHeroNames).map(function(name) {
+        var a = null, b = null;
+        for (var i = 0; i < h1.length; i++) { if (h1[i].name === name) { a = h1[i]; break; } }
+        for (var i = 0; i < h2.length; i++) { if (h2[i].name === name) { b = h2[i]; break; } }
+        return {
+          nameText: a ? a.nameText : (b ? b.nameText : name),
+          level1: a ? a.level : 0,
+          level2: b ? b.level : 0
+        };
+      }).sort(function(a, b) { return (b.level1 + b.level2) - (a.level1 + a.level2); });
+
+      self.setData({
+        player1: n1,
+        player2: n2,
+        heroCompare: heroCompare,
+        compared: true,
+        loading: false
+      });
+    }).catch(function() {
+      self.setData({ error: '加载玩家数据失败', loading: false });
     });
   },
 
   normalizePlayer(p) {
-    const heroes = (p.heroes || []).filter(h => h.village === 'home' || !h.village);
-    const heroTotal = heroes.reduce((s, h) => s + (h.level || 0), 0);
-    const heroMax = heroes.reduce((s, h) => s + (h.maxLevel || 0), 0);
+    var heroes = (p.heroes || []).filter(function(h) { return h.village === 'home' || !h.village; });
+    var heroTotal = 0;
+    var heroMax = 0;
+    heroes.forEach(function(h) { heroTotal += (h.level || 0); heroMax += (h.maxLevel || 0); });
 
-    const troops = (p.troops || []).filter(t => t.village === 'home' || !t.village);
-    const troopMaxed = troops.filter(t => t.level >= t.maxLevel).length;
+    var troops = (p.troops || []).filter(function(t) { return t.village === 'home' || !t.village; });
+    var troopMaxed = 0;
+    troops.forEach(function(t) { if (t.level >= t.maxLevel) troopMaxed++; });
 
-    const spells = (p.spells || []).filter(s => s.village === 'home' || !s.village);
-    const spellMaxed = spells.filter(s => s.level >= s.maxLevel).length;
+    var spells = (p.spells || []).filter(function(s) { return s.village === 'home' || !s.village; });
+    var spellMaxed = 0;
+    spells.forEach(function(s) { if (s.level >= s.maxLevel) spellMaxed++; });
 
     // 英雄列表（排序：按等级降序）
-    const heroList = heroes.map(h => ({
-      ...h,
-      nameText: translateItemName(h.name),
-      gap: (h.maxLevel || 0) - (h.level || 0)
-    })).sort((a, b) => b.level - a.level);
+    var heroList = heroes.map(function(h) {
+      return Object.assign({}, h, {
+        nameText: translateItemName(h.name),
+        gap: (h.maxLevel || 0) - (h.level || 0)
+      });
+    }).sort(function(a, b) { return b.level - a.level; });
 
     return {
-      ...p,
       name: p.name || '未知',
       tag: p.tag || '',
       expLevel: p.expLevel || 0,
@@ -125,12 +128,12 @@ Page({
       builderBaseTrophies: p.builderBaseTrophies || 0,
       clanName: (p.clan && p.clan.name) || '无',
       leagueName: (p.league && p.league.name) || '无',
-      heroTotal,
-      heroMax,
-      heroList,
-      troopMaxed,
+      heroTotal: heroTotal,
+      heroMax: heroMax,
+      heroList: heroList,
+      troopMaxed: troopMaxed,
       troopTotal: troops.length,
-      spellMaxed,
+      spellMaxed: spellMaxed,
       spellTotal: spells.length,
       // 预格式化
       warStarsText: formatNumber(p.warStars || 0),
@@ -154,12 +157,54 @@ Page({
   },
 
   copyTag(e) {
-    const tag = e.currentTarget.dataset.tag;
+    var tag = e.currentTarget.dataset.tag;
     if (tag) {
       wx.setClipboardData({
         data: tag,
-        success: () => wx.showToast({ title: '已复制标签', icon: 'success' })
+        success: function() { wx.showToast({ title: '已复制标签', icon: 'success' }); }
       });
     }
+  },
+
+  onPullDownRefresh() {
+    var tag1 = (this.data.tag1 || '').trim().replace(/^#/, '');
+    var tag2 = (this.data.tag2 || '').trim().replace(/^#/, '');
+    if (tag1 && tag2) {
+      this.setData({ loading: true, error: '', compared: false });
+      var self = this;
+      cocDomain.getPlayerFull(tag1, { forceRefresh: true, preferCache: false }).then(function(res1) {
+        return cocDomain.getPlayerFull(tag2, { forceRefresh: true, preferCache: false }).then(function(res2) {
+          return [res1, res2];
+        });
+      }).then(function(results) {
+        var p1 = results[0].data;
+        var p2 = results[1].data;
+        if (!p1 || !p2) {
+          self.setData({ error: '加载玩家数据失败', loading: false });
+          return;
+        }
+        var n1 = self.normalizePlayer(p1);
+        var n2 = self.normalizePlayer(p2);
+        var h1 = n1.heroList;
+        var h2 = n2.heroList;
+        var allHeroNames = {};
+        h1.forEach(function(h) { allHeroNames[h.name] = true; });
+        h2.forEach(function(h) { allHeroNames[h.name] = true; });
+        var heroCompare = Object.keys(allHeroNames).map(function(name) {
+          var a = null, b = null;
+          for (var i = 0; i < h1.length; i++) { if (h1[i].name === name) { a = h1[i]; break; } }
+          for (var i = 0; i < h2.length; i++) { if (h2[i].name === name) { b = h2[i]; break; } }
+          return {
+            nameText: a ? a.nameText : (b ? b.nameText : name),
+            level1: a ? a.level : 0,
+            level2: b ? b.level : 0
+          };
+        }).sort(function(a, b) { return (b.level1 + b.level2) - (a.level1 + a.level2); });
+        self.setData({ player1: n1, player2: n2, heroCompare: heroCompare, compared: true, loading: false });
+      }).catch(function() {
+        self.setData({ error: '加载玩家数据失败', loading: false });
+      });
+    }
+    wx.stopPullDownRefresh();
   }
 });
