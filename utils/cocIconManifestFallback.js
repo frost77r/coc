@@ -1,5 +1,5 @@
 module.exports = {
-  "version": "heroes-equipment-pets-2026-06-01-v1",
+  "version": "heroes-equipment-pets-2026-06-12-v2",
   "baseUrl": "https://636f-coc-d8gwox6bb6b09df4d-1437340589.tcb.qcloud.la/coc-icons/v1",
   "fallback": {
     "hero": "",

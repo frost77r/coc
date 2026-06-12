@@ -4,6 +4,18 @@
 var cocDomain = require('../../../utils/cache/domains/coc');
 var bindingDomain = require('../../../utils/cache/domains/binding');
 
+// CWL 联赛：只有 preparation / inWar 才算当前联赛入口
+function isActiveCwlGroup(group) {
+  if (!group || !group.state) return false;
+  return ['preparation', 'inWar'].indexOf(group.state) !== -1;
+}
+
+// 普通部落战：preparation / inWar / warEnded 都算有效
+function isActiveCurrentWar(war) {
+  if (!war || !war.state) return false;
+  return ['preparation', 'inWar', 'warEnded'].indexOf(war.state) !== -1;
+}
+
 /**
  * 解析 COC 时间格式 20240101T120000.000Z 为毫秒时间戳
  */
@@ -338,44 +350,42 @@ Page({
         }
         wx.setStorageSync('selectedClanTag', clanTag);
 
-        wx.cloud.callFunction({
-          name: 'cocApiService',
-          data: { action: 'getLeagueGroup', tag: clanTag },
-          success: function(cwlRes) {
-            var isCwl = false;
-            if (cwlRes.result && cwlRes.result.ok && cwlRes.result.data && cwlRes.result.data.state && cwlRes.result.data.state !== 'notInWar') {
-              isCwl = true;
-            }
-            if (isCwl) {
-              wx.hideLoading();
-              wx.redirectTo({ url: '/pages/league/stats/stats?tag=' + encodeURIComponent(clanTag) });
+        // 强制刷新 CWL 状态，避免读到旧缓存
+        cocDomain.getLeagueGroup(clanTag, {
+          preferCache: false,
+          forceRefresh: true,
+          staleOnError: true
+        }).then(function(cwlRes) {
+          var group = cwlRes.data;
+
+          if (isActiveCwlGroup(group)) {
+            // CWL 正在进行（preparation 或 inWar），进入联赛战绩页
+            wx.hideLoading();
+            wx.redirectTo({ url: '/pages/league/stats/stats?tag=' + encodeURIComponent(clanTag) });
+            return;
+          }
+
+          // CWL 已结束或不存在，检查普通部落战
+          cocDomain.getCurrentWar(clanTag, {
+            preferCache: false,
+            forceRefresh: true,
+            staleOnError: true
+          }).then(function(warRes) {
+            wx.hideLoading();
+            var warData = warRes.data;
+
+            if (isActiveCurrentWar(warData)) {
+              wx.redirectTo({ url: '/pages/currentwar/index/index?tag=' + encodeURIComponent(clanTag) });
             } else {
-              wx.cloud.callFunction({
-                name: 'cocApiService',
-                data: { action: 'getCurrentWar', tag: clanTag },
-                success: function(warRes) {
-                  wx.hideLoading();
-                  var isWar = false;
-                  if (warRes.result && warRes.result.ok && warRes.result.data && warRes.result.data.state && warRes.result.data.state !== 'notInWar') {
-                    isWar = true;
-                  }
-                  if (isWar) {
-                    wx.redirectTo({ url: '/pages/currentwar/index/index' });
-                  } else {
-                    wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
-                  }
-                },
-                fail: function() {
-                  wx.hideLoading();
-                  wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
-                }
-              });
+              wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
             }
-          },
-          fail: function() {
+          }).catch(function() {
             wx.hideLoading();
             wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
-          }
+          });
+        }).catch(function() {
+          wx.hideLoading();
+          wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
         });
       },
       fail: function() {
