@@ -72,7 +72,8 @@ Page({
     activeFilter: 'all',
     activeClanTag: '',
     isLeader: false,
-    loading: false
+    loading: false,
+    collapsedGroups: {}
   },
 
   _loadedOnce: false,
@@ -302,6 +303,14 @@ Page({
     this.setData({ activeFilter: filter, activeClanTag: clanTag }, function() {
       this.applySignupFilters();
     });
+  },
+
+  // 展开/收起部落分组
+  toggleGroup(e) {
+    var clanTag = e.currentTarget.dataset.clantag;
+    var key = 'collapsedGroups.' + clanTag;
+    var current = this.data.collapsedGroups[clanTag] || false;
+    this.setData({ [key]: !current });
   },
 
   applySignupFilters() {

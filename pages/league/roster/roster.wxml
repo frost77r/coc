@@ -13,31 +13,6 @@
 
   <block wx:else>
 
-    <!-- 概览卡 -->
-    <view class="card overview-card" wx:if="{{stats}}">
-      <view class="overview-top">
-        <text class="overview-title">分配概览</text>
-      </view>
-      <view class="stats-row">
-        <view class="stat-block">
-          <text class="stat-num">{{stats.total}}</text>
-          <text class="stat-lbl">总报名</text>
-        </view>
-        <view class="stat-block">
-          <text class="stat-num green">{{stats.defaultAssigned}}</text>
-          <text class="stat-lbl">默认分配</text>
-        </view>
-        <view class="stat-block">
-          <text class="stat-num purple">{{stats.adjusted}}</text>
-          <text class="stat-lbl">已调整</text>
-        </view>
-        <view class="stat-block" wx:if="{{stats.unassigned > 0}}">
-          <text class="stat-num orange">{{stats.unassigned}}</text>
-          <text class="stat-lbl">异常未分配</text>
-        </view>
-      </view>
-    </view>
-
     <!-- 操作栏 -->
     <view class="action-bar" wx:if="{{isLeader}}">
       <button class="action-btn secondary" bindtap="exportExcel">导出名单</button>
