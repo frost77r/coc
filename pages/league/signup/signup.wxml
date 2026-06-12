@@ -177,15 +177,6 @@
             </scroll-view>
           </view>
 
-          <!-- 提交结果 -->
-          <view class="card submit-results-card" wx:if="{{page.submitResults && page.submitResults.length > 0}}">
-            <text class="card-title">提交结果</text>
-            <view class="signup-result-list">
-              <view class="signup-result-item {{res.ok ? 'success' : 'error'}}" wx:for="{{page.submitResults}}" wx:key="playerTag" wx:for-item="res">
-                {{res.playerName || res.playerTag}}：{{res.message}}
-              </view>
-            </view>
-          </view>
 
           <!-- 备注与提交 -->
           <view class="card submit-card">

@@ -1,158 +1,185 @@
-<view style="{{themeStyle}}" class="page">
+<view style="{{themeStyle}}" class="roster-page">
 
   <!-- 加载中 -->
-  <view class="loading-wrap" wx:if="{{loading}}">
+  <view class="state-card" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text" user-select="true">加载联赛数据...</text>
+    <text class="loading-text">加载联赛数据...</text>
   </view>
 
   <!-- 错误 -->
-  <view class="error-wrap" wx:elif="{{error}}">
+  <view class="state-card" wx:elif="{{error}}">
     <text class="error-text">{{error}}</text>
   </view>
 
   <block wx:else>
 
-    <!-- 统计 -->
-    <view class="card stats-card" wx:if="{{stats}}">
-      <view class="stats-grid">
-        <view class="stats-item">
-          <text class="stats-num">{{stats.total}}</text>
-          <text class="stats-label">总报名</text>
+    <!-- 概览卡 -->
+    <view class="card overview-card" wx:if="{{stats}}">
+      <view class="overview-top">
+        <text class="overview-title">分配概览</text>
+      </view>
+      <view class="stats-row">
+        <view class="stat-block">
+          <text class="stat-num">{{stats.total}}</text>
+          <text class="stat-lbl">总报名</text>
         </view>
-        <view class="stats-item">
-          <text class="stats-num assigned">{{stats.assigned}}</text>
-          <text class="stats-label">已分配</text>
+        <view class="stat-block">
+          <text class="stat-num green">{{stats.assigned}}</text>
+          <text class="stat-lbl">已分配</text>
         </view>
-        <view class="stats-item">
-          <text class="stats-num unassigned">{{stats.unassigned}}</text>
-          <text class="stats-label">未分配</text>
+        <view class="stat-block">
+          <text class="stat-num orange">{{stats.unassigned}}</text>
+          <text class="stat-lbl">未分配</text>
         </view>
-        <view class="stats-item" wx:if="{{stats.missingMatchValue > 0}}">
-          <text class="stats-num warning">{{stats.missingMatchValue}}</text>
-          <text class="stats-label">缺匹配值</text>
+        <view class="stat-block" wx:if="{{stats.missingMatchValue > 0}}">
+          <text class="stat-num red">{{stats.missingMatchValue}}</text>
+          <text class="stat-lbl">缺匹配值</text>
         </view>
       </view>
     </view>
 
-    <!-- 首领操作栏 -->
-    <view class="toolbar" wx:if="{{isLeader}}">
-      <button class="btn-export" bindtap="exportExcel">📋 导出</button>
+    <!-- 操作栏 -->
+    <view class="action-bar" wx:if="{{isLeader}}">
+      <button class="action-btn secondary" bindtap="exportExcel">导出名单</button>
+      <button class="action-btn secondary" bindtap="goSignups">查看报名</button>
+    </view>
+    <view class="role-hint" wx:if="{{!isLeader && signups.length > 0}}">
+      <text>仅首领/副手可调整分配</text>
     </view>
 
     <!-- 未分配池 -->
-    <view class="section" wx:if="{{unassignedSignups.length > 0}}">
-      <view class="section-header">
-        <text class="section-title">未分配池 ({{unassignedSignups.length}})</text>
+    <view class="card pool-card">
+      <view class="pool-hd">
+        <view class="pool-hd-left">
+          <text class="pool-title">未分配池</text>
+          <text class="pool-sub" wx:if="{{unassignedSignups.length > 0}}">优先处理这些账号</text>
+          <text class="pool-sub" wx:else>所有账号都已分配</text>
+        </view>
+        <text class="pool-count" wx:if="{{unassignedSignups.length > 0}}">{{filteredUnassignedSignups.length}}</text>
       </view>
 
       <!-- 筛选 -->
-      <scroll-view scroll-x="true" class="filter-scroll">
-        <text class="filter-tag {{activeSignupClanFilter === 'all' ? 'active' : ''}}" bindtap="setSignupClanFilter" data-filter="all">全部</text>
+      <scroll-view scroll-x="true" class="filter-scroll" wx:if="{{unassignedSignups.length > 0}}">
+        <text class="filter-pill {{activeSignupClanFilter === 'all' ? 'active' : ''}}" bindtap="setSignupClanFilter" data-filter="all">全部</text>
         <block wx:for="{{assignmentGroups}}" wx:key="clanTag">
-          <text class="filter-tag {{activeSignupClanFilter === item.clanTag ? 'active' : ''}}"
+          <text class="filter-pill {{activeSignupClanFilter === item.clanTag ? 'active' : ''}}"
             bindtap="setSignupClanFilter" data-filter="{{item.clanTag}}" wx:if="{{item.requestedCount > 0}}">
-            {{item.clanName}}({{item.requestedCount}})
+            {{item.clanName}} {{item.requestedCount}}
           </text>
         </block>
       </scroll-view>
 
-      <view class="member-card" wx:for="{{filteredUnassignedSignups}}" wx:for-item="s" wx:key="_id">
-        <view class="member-header">
-          <view class="member-info">
-            <text class="member-name">{{s.playerName || '未知'}}</text>
-            <text class="member-tag">{{s.playerTag || ''}}</text>
+      <!-- 空态 -->
+      <view class="pool-empty" wx:if="{{filteredUnassignedSignups.length === 0}}">
+        <text class="pool-empty-icon">✓</text>
+        <text class="pool-empty-text">所有账号都已分配</text>
+      </view>
+
+      <!-- 未分配成员 -->
+      <view class="member-card unassigned" wx:for="{{filteredUnassignedSignups}}" wx:for-item="s" wx:key="_id">
+        <view class="mc-top">
+          <view class="mc-identity">
+            <text class="mc-name">{{s.playerName || '未知'}}</text>
+            <text class="mc-tag">{{s.playerTag}}</text>
           </view>
-          <view class="member-badges">
-            <text class="badge badge-th" user-select="true">TH{{s.townHallLevel}}</text>
-            <text class="badge badge-hero">王{{s.availableHeroTotalLevel}}</text>
+          <view class="mc-badges">
+            <text class="pill-badge th">TH{{s.townHallLevel}}</text>
+            <text class="pill-badge hero">王{{s.availableHeroTotalLevel}}</text>
+            <text class="pill-badge red-sm" wx:if="{{s.isMissingMatchValue}}">缺匹配值</text>
           </view>
         </view>
-
-        <view class="member-detail">
-          <view class="member-stat">
-            <text class="stat-label">报名部落</text>
-            <text class="stat-value">{{s.signupClanDisplayName}}</text>
+        <view class="mc-stats">
+          <view class="mc-stat">
+            <text class="mc-stat-lbl">报名部落</text>
+            <text class="mc-stat-val">{{s.signupClanDisplayName}}</text>
           </view>
-          <view class="member-stat" wx:if="{{s.currentClanName}}">
-            <text class="stat-label">当前部落</text>
-            <text class="stat-value">{{s.currentClanName}}</text>
+          <view class="mc-stat" wx:if="{{s.currentClanName}}">
+            <text class="mc-stat-lbl">当前部落</text>
+            <text class="mc-stat-val">{{s.currentClanName}}</text>
           </view>
-          <view class="member-stat">
-            <text class="stat-label">匹配值</text>
-            <text class="stat-value {{s.isMissingMatchValue ? 'warning' : ''}}">{{s.darkElixirMatchValue !== null ? s.darkElixirMatchValue : '未填'}}</text>
+          <view class="mc-stat">
+            <text class="mc-stat-lbl">匹配值</text>
+            <text class="mc-stat-val {{s.isMissingMatchValue ? 'red' : ''}}">{{s.darkElixirMatchValue !== null ? s.darkElixirMatchValue : '未填'}}</text>
           </view>
-          <view class="member-stat" wx:if="{{s.heroConfig}}">
-            <text class="stat-label">英雄配置</text>
-            <text class="stat-value">{{s.heroConfig}}</text>
+          <view class="mc-stat" wx:if="{{s.heroConfig}}">
+            <text class="mc-stat-lbl">英雄配置</text>
+            <text class="mc-stat-val">{{s.heroConfig}}</text>
           </view>
         </view>
-
-        <view class="member-note" wx:if="{{s.note}}">
+        <view class="mc-note" wx:if="{{s.note}}">
           <text>备注：{{s.note}}</text>
         </view>
-
-        <view class="member-actions" wx:if="{{isLeader}}">
+        <view class="mc-actions" wx:if="{{isLeader}}">
           <button class="btn-assign" bindtap="openAssign" data-item="{{s}}">分配</button>
         </view>
       </view>
     </view>
 
     <!-- 已分配部落组 -->
-    <view class="section" wx:for="{{assignmentGroups}}" wx:key="clanTag" wx:for-item="group">
-      <view class="section-header">
-        <image class="section-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" />
-        <view class="section-info">
-          <text class="section-title">{{group.clanName}}</text>
-          <text class="section-sub">{{group.warLeagueNameText}} · 已分配{{group.assignedCount}}/报名{{group.requestedCount}}</text>
+    <block wx:for="{{assignmentGroups}}" wx:key="clanTag" wx:for-item="group">
+      <view class="card assignment-card">
+        <view class="assign-hd">
+          <image class="assign-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" />
+          <view class="assign-info">
+            <text class="assign-name">{{group.clanName}}</text>
+            <text class="assign-meta">{{group.warLeagueNameText}}</text>
+          </view>
+          <view class="assign-count">
+            <text class="assign-count-num">{{group.assignedCount}}</text>
+            <text class="assign-count-sep">/</text>
+            <text class="assign-count-den">{{group.requestedCount}}</text>
+            <text class="assign-count-lbl">分配/报名</text>
+          </view>
+        </view>
+
+        <!-- 空态 -->
+        <view class="group-empty" wx:if="{{group.items.length === 0}}">
+          <text>暂无分配成员</text>
+        </view>
+
+        <!-- 已分配成员 -->
+        <view class="member-card assigned" wx:for="{{group.items}}" wx:for-item="s" wx:key="_id">
+          <view class="mc-top">
+            <view class="mc-identity">
+              <text class="mc-name">{{s.playerName || '未知'}}</text>
+              <text class="mc-tag">{{s.playerTag}}</text>
+            </view>
+            <view class="mc-badges">
+              <text class="pill-badge th">TH{{s.townHallLevel}}</text>
+              <text class="pill-badge hero">王{{s.availableHeroTotalLevel}}</text>
+            </view>
+          </view>
+          <view class="mc-stats">
+            <view class="mc-stat" wx:if="{{s.signupClanTag !== s.assignedClanTag}}">
+              <text class="mc-stat-lbl">报名部落</text>
+              <text class="mc-stat-val">{{s.signupClanDisplayName}}</text>
+            </view>
+            <view class="mc-stat">
+              <text class="mc-stat-lbl">匹配值</text>
+              <text class="mc-stat-val">{{s.darkElixirMatchValue !== null ? s.darkElixirMatchValue : '未填'}}</text>
+            </view>
+            <view class="mc-stat" wx:if="{{s.heroConfig}}">
+              <text class="mc-stat-lbl">英雄配置</text>
+              <text class="mc-stat-val">{{s.heroConfig}}</text>
+            </view>
+          </view>
+          <view class="adjust-hint" wx:if="{{s.signupClanTag && s.signupClanTag !== s.assignedClanTag && s.assignedClanTag}}">
+            由 {{s.signupClanDisplayName}} 调整至此
+          </view>
+          <view class="mc-note" wx:if="{{s.note}}">
+            <text>备注：{{s.note}}</text>
+          </view>
+          <view class="mc-actions" wx:if="{{isLeader}}">
+            <button class="btn-reassign" bindtap="openAssign" data-item="{{s}}">调整</button>
+            <button class="btn-unassign" bindtap="unassignPlayer" data-item="{{s}}">取消分配</button>
+          </view>
         </view>
       </view>
-
-      <view class="member-card" wx:for="{{group.items}}" wx:for-item="s" wx:key="_id">
-        <view class="member-header">
-          <view class="member-info">
-            <text class="member-name">{{s.playerName || '未知'}}</text>
-            <text class="member-tag">{{s.playerTag || ''}}</text>
-          </view>
-          <view class="member-badges">
-            <text class="badge badge-th" user-select="true">TH{{s.townHallLevel}}</text>
-            <text class="badge badge-hero">王{{s.availableHeroTotalLevel}}</text>
-          </view>
-        </view>
-
-        <view class="member-detail">
-          <view class="member-stat" wx:if="{{s.signupClanTag !== s.assignedClanTag}}">
-            <text class="stat-label">报名部落</text>
-            <text class="stat-value">{{s.signupClanDisplayName}}</text>
-          </view>
-          <view class="member-stat">
-            <text class="stat-label">匹配值</text>
-            <text class="stat-value">{{s.darkElixirMatchValue !== null ? s.darkElixirMatchValue : '未填'}}</text>
-          </view>
-          <view class="member-stat" wx:if="{{s.heroConfig}}">
-            <text class="stat-label">英雄配置</text>
-            <text class="stat-value">{{s.heroConfig}}</text>
-          </view>
-        </view>
-
-        <view class="adjust-hint" wx:if="{{s.signupClanTag !== s.assignedClanTag && s.assignedClanTag}}">
-          由首领从 {{s.signupClanDisplayName}} 调整至此
-        </view>
-
-        <view class="member-note" wx:if="{{s.note}}">
-          <text>备注：{{s.note}}</text>
-        </view>
-
-        <view class="member-actions" wx:if="{{isLeader}}">
-          <button class="btn-reassign" bindtap="openAssign" data-item="{{s}}">调整</button>
-          <button class="btn-unassign" bindtap="unassignPlayer" data-item="{{s}}">取消分配</button>
-        </view>
-      </view>
-    </view>
+    </block>
 
     <!-- 空状态 -->
-    <view class="empty-wrap" wx:if="{{signups.length === 0 && !loading}}">
-      <text class="empty-text">暂无报名记录</text>
+    <view class="card empty-card" wx:if="{{signups.length === 0 && !loading}}">
+      <text class="empty-title">暂无报名记录</text>
     </view>
 
   </block>
@@ -167,20 +194,22 @@
       <view class="assign-panel-body">
         <view class="assign-target-info" wx:if="{{assignTarget}}">
           <text class="assign-target-name">{{assignTarget.playerName}}</text>
-          <text class="assign-target-detail">TH{{assignTarget.townHallLevel}} · 王{{assignTarget.availableHeroTotalLevel}}级 · 报名：{{assignTarget.signupClanDisplayName}}</text>
+          <text class="assign-target-detail">TH{{assignTarget.townHallLevel}} · 王{{assignTarget.availableHeroTotalLevel}}级</text>
+          <text class="assign-target-clan">报名：{{assignTarget.signupClanDisplayName}}</text>
         </view>
         <view class="assign-clan-list" wx:if="{{assignClanOptions.length > 0}}">
           <view class="assign-clan-item {{item.isSignupClan ? 'signup-clan' : ''}}" wx:for="{{assignClanOptions}}" wx:key="tag"
             bindtap="selectClan" data-tag="{{item.tag}}" data-name="{{item.name}}">
             <image class="assign-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
             <view class="assign-clan-info">
-              <text class="assign-clan-name">{{item.name}}{{item.label}}</text>
-              <text class="assign-clan-meta">{{item.league}} · 已分配{{item.assignedCount}}人</text>
+              <text class="assign-clan-name">{{item.name}}</text>
+              <text class="assign-clan-meta">{{item.league}} · 已分配{{item.assignedCount}}人 · 报名{{item.requestedCount}}人</text>
             </view>
+            <text class="assign-clan-tag" wx:if="{{item.isSignupClan}}">报名部落</text>
           </view>
         </view>
-        <view class="empty-hint" wx:else>
-          <text>暂无可分配的部落</text>
+        <view class="pool-empty" wx:else>
+          <text class="pool-empty-text">暂无可分配的部落</text>
         </view>
       </view>
     </view>

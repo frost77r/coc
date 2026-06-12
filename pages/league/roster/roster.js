@@ -397,6 +397,11 @@ Page({
     });
   },
 
+  // 跳转报名名单页
+  goSignups() {
+    wx.navigateTo({ url: '/pages/league/manage/signups?id=' + this.data.eventId });
+  },
+
   // 导出
   exportExcel() {
     if (!this.data.isLeader) { wx.showToast({ title: '仅首领/副手可操作', icon: 'none' }); return; }

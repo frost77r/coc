@@ -334,6 +334,17 @@ Page({
     });
   },
 
+  // 复制标签
+  copyTag(e) {
+    var tag = e.currentTarget.dataset.tag;
+    if (tag) {
+      wx.setClipboardData({
+        data: tag,
+        success: function() { wx.showToast({ title: '标签已复制', icon: 'success' }); }
+      });
+    }
+  },
+
   // 跳转分配页
   goRoster() {
     wx.navigateTo({ url: '/pages/league/roster/roster?groupId=' + (this.data.event && this.data.event.groupId || '') });
