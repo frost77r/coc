@@ -41,7 +41,7 @@
       </view>
     </view>
 
-    <!-- 部落分组 -->
+    <!-- 部落分组（按最终分配部落） -->
     <block wx:for="{{filteredSignupClanGroups}}" wx:key="clanTag" wx:for-item="group">
       <view class="card group-card">
         <!-- 组头 -->
@@ -113,11 +113,6 @@
     <view class="card empty-card" wx:if="{{filteredSignupClanGroups.length === 0}}">
       <text class="empty-title">暂无报名记录</text>
       <text class="empty-sub">成员提交报名后会显示在这里</text>
-    </view>
-
-    <!-- 查看最终名单 -->
-    <view class="link-bar" wx:if="{{signups.length > 0}}">
-      <text class="link-text" bindtap="goRoster">查看最终名单 →</text>
     </view>
 
   </block>

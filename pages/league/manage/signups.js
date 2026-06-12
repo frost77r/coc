@@ -205,7 +205,7 @@ Page({
     });
   },
 
-  // 按报名部落分组
+  // 按最终分配部落分组
   buildSignupClanGroups() {
     var signups = this.data.signups;
     var event = this.data.event;
@@ -232,21 +232,26 @@ Page({
     // 未指定部落组
     var ungrouped = {
       clanTag: '',
-      clanName: '未指定部落',
+      clanName: '异常未分配',
       badgeUrl: '',
       warLeagueNameText: '',
       clanLevel: 0,
       total: 0,
-      assigned: 0,
+      defaultAssigned: 0,
+      adjusted: 0,
       unassigned: 0,
       missingMatchValue: 0,
       items: []
     };
 
-    // 把 signups 放到对应组
+    // 建立 eventClanTags 索引
+    var eventClanTags = {};
+    clans.forEach(function(c) { eventClanTags[normalizeTag(c.clanTag)] = c; });
+
+    // 按 assignedClanTag 分组
     signups.forEach(function(s) {
-      var key = s.signupClanTag;
-      var group = key && groups[key] ? groups[key] : ungrouped;
+      var assignedKey = normalizeTag(s.assignedClanTag);
+      var group = assignedKey && eventClanTags[assignedKey] ? groups[eventClanTags[assignedKey].clanTag] : ungrouped;
       group.items.push(s);
       group.total++;
       if (s.isAdjusted) group.adjusted++;
