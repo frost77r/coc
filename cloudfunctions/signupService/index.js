@@ -332,6 +332,7 @@ async function submitSignup(event, openid) {
     record.assignedClanTag = '';
     record.assignedClanName = '';
     record.assignedGroup = '';
+    record.assignedSource = 'signup';
   }
 
   // 10. 去重：eventId + playerTag
@@ -344,16 +345,29 @@ async function submitSignup(event, openid) {
     const existingDoc = existing.data[0];
     let warning = null;
 
-    // 保留首领已设置的分配字段
-    if (!resetAssigned) {
-      if (existingDoc.assignedClanTag) record.assignedClanTag = existingDoc.assignedClanTag;
-      if (existingDoc.assignedClanName) record.assignedClanName = existingDoc.assignedClanName;
-      if (existingDoc.assignedGroup) record.assignedGroup = existingDoc.assignedGroup;
+    const prevSignupClanTag = existingDoc.signupClanTag || existingDoc.preferredClanTag || '';
+    const prevAssignedClanTag = existingDoc.assignedClanTag || '';
+    // 首领手动调整过：assignedClanTag 和 signupClanTag 不同
+    const isManualAdjusted = prevAssignedClanTag
+      && prevSignupClanTag
+      && normalizeTag(prevAssignedClanTag) !== normalizeTag(prevSignupClanTag);
 
-      // 如果用户修改了报名部落，但首领已分配过，返回警告
-      if (existingDoc.assignedClanTag && normalizeTag(existingDoc.assignedClanTag) !== chosenClanTag) {
-        warning = '该账号已被首领分配，报名部落已修改但最终分配未自动改变。';
-      }
+    if (resetAssigned) {
+      // 明确重置，不保留
+    } else if (!prevAssignedClanTag || !isManualAdjusted) {
+      // 没有分配过，或当前分配就是报名部落 → 同步默认分配
+      record.assignedClanTag = chosenClanTag;
+      record.assignedClanName = signupClanName || chosenClanName || preferredClanName || '';
+      record.assignedSource = 'signup';
+    } else {
+      // 首领已手动调整，保留首领的分配
+      record.assignedClanTag = existingDoc.assignedClanTag;
+      record.assignedClanName = existingDoc.assignedClanName;
+      record.assignedSource = existingDoc.assignedSource || 'admin';
+      if (existingDoc.assignedGroup) record.assignedGroup = existingDoc.assignedGroup;
+      if (existingDoc.assignedAt) record.assignedAt = existingDoc.assignedAt;
+      if (existingDoc.assignedBy) record.assignedBy = existingDoc.assignedBy;
+      warning = '该账号已被首领调整分配，修改报名部落不会自动改变最终分配。';
     }
 
     await db.collection(COLLECTION).doc(existingDoc._id).update({ data: record });
@@ -373,8 +387,10 @@ async function submitSignup(event, openid) {
       signupClanName: record.signupClanName
     };
   } else {
-    record.assignedClanTag = '';
-    record.assignedClanName = '';
+    // 新记录：默认分配到报名部落
+    record.assignedClanTag = chosenClanTag;
+    record.assignedClanName = signupClanName || chosenClanName || preferredClanName || '';
+    record.assignedSource = 'signup';
     record.assignedGroup = '';
     record.createdAt = now;
     const result = await db.collection(COLLECTION).add({ data: record });

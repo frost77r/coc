@@ -11,6 +11,14 @@ function normalizeSignup(s) {
   var signupClanTag = s.signupClanTag || s.preferredClanTag || '';
   var signupClanName = s.signupClanName || s.preferredClanName || '未指定部落';
 
+  // 如果 assignedClanTag 为空但 signupClanTag 有值，则默认分配到报名部落
+  var assignedClanTag = s.assignedClanTag || signupClanTag || '';
+  var assignedClanName = s.assignedClanName || signupClanName || '';
+
+  var isAssigned = !!(assignedClanTag || assignedClanName);
+  var isAdjusted = !!(assignedClanTag && signupClanTag
+    && normalizeTag(assignedClanTag) !== normalizeTag(signupClanTag));
+
   return Object.assign({}, s, {
     availableHeroTotalLevel: availableHeroTotalLevel,
     darkElixirMatchValue: s.darkElixirMatchValue !== null && s.darkElixirMatchValue !== undefined ? s.darkElixirMatchValue : null,
@@ -19,15 +27,17 @@ function normalizeSignup(s) {
     signupClanName: signupClanName,
     signupClanDisplayName: signupClanName || signupClanTag || '未指定部落',
 
-    assignedClanTag: s.assignedClanTag || '',
-    assignedClanName: s.assignedClanName || '',
-    assignedClanDisplayName: s.assignedClanName || '未分配',
+    assignedClanTag: assignedClanTag,
+    assignedClanName: assignedClanName,
+    assignedClanDisplayName: assignedClanName || '未分配',
 
     currentClanName: s.currentClanName || '',
     heroConfig: s.heroConfig || '',
     note: s.note || '',
 
-    isAssigned: !!(s.assignedClanTag || s.assignedClanName),
+    isAssigned: isAssigned,
+    isAdjusted: isAdjusted,
+    assignedSource: s.assignedSource || (isAdjusted ? 'admin' : 'signup'),
     isMissingMatchValue: s.darkElixirMatchValue === null || s.darkElixirMatchValue === undefined || s.darkElixirMatchValue === ''
   });
 }
@@ -198,7 +208,8 @@ Page({
         warLeagueNameText: c.warLeagueNameText || formatWarLeagueName(c.warLeagueName || ''),
         clanLevel: c.clanLevel || 0,
         total: 0,
-        assigned: 0,
+        defaultAssigned: 0,
+        adjusted: 0,
         unassigned: 0,
         missingMatchValue: 0,
         items: []
@@ -225,7 +236,8 @@ Page({
       var group = key && groups[key] ? groups[key] : ungrouped;
       group.items.push(s);
       group.total++;
-      if (s.isAssigned) group.assigned++;
+      if (s.isAdjusted) group.adjusted++;
+      else if (s.assignedClanTag) group.defaultAssigned++;
       else group.unassigned++;
       if (s.isMissingMatchValue) group.missingMatchValue++;
     });
@@ -262,11 +274,16 @@ Page({
     var playerSet = {};
     signups.forEach(function(s) { playerSet[s.playerTag] = true; });
 
+    var adjusted = signups.filter(function(s) { return s.isAdjusted; }).length;
+    var unassigned = signups.filter(function(s) { return !s.assignedClanTag; }).length;
+    var defaultAssigned = signups.length - adjusted - unassigned;
+
     this.setData({
       stats: {
         total: signups.length,
-        assigned: signups.filter(function(s) { return s.isAssigned; }).length,
-        unassigned: signups.filter(function(s) { return !s.isAssigned; }).length,
+        defaultAssigned: defaultAssigned,
+        adjusted: adjusted,
+        unassigned: unassigned,
         missingMatchValue: signups.filter(function(s) { return s.isMissingMatchValue; }).length,
         clanCount: (event && event.clans) ? event.clans.length : 0,
         playerCount: Object.keys(playerSet).length
@@ -297,8 +314,8 @@ Page({
       if (filter === 'clan' && g.clanTag !== clanTag) return null;
 
       var filtered = g.items.filter(function(s) {
-        if (filter === 'unassigned') return !s.isAssigned;
-        if (filter === 'assigned') return s.isAssigned;
+        if (filter === 'unassigned') return !s.assignedClanTag;
+        if (filter === 'adjusted') return s.isAdjusted;
         if (filter === 'missing') return s.isMissingMatchValue;
         return true;
       });

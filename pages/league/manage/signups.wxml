@@ -29,16 +29,16 @@
           <text class="stat-lbl">报名</text>
         </view>
         <view class="stat-block">
-          <text class="stat-num green">{{stats.assigned}}</text>
-          <text class="stat-lbl">已分配</text>
+          <text class="stat-num green">{{stats.defaultAssigned}}</text>
+          <text class="stat-lbl">默认分配</text>
         </view>
         <view class="stat-block">
-          <text class="stat-num orange">{{stats.unassigned}}</text>
-          <text class="stat-lbl">未分配</text>
+          <text class="stat-num purple">{{stats.adjusted}}</text>
+          <text class="stat-lbl">已调整</text>
         </view>
-        <view class="stat-block" wx:if="{{stats.missingMatchValue > 0}}">
-          <text class="stat-num red">{{stats.missingMatchValue}}</text>
-          <text class="stat-lbl">缺匹配值</text>
+        <view class="stat-block" wx:if="{{stats.unassigned > 0}}">
+          <text class="stat-num orange">{{stats.unassigned}}</text>
+          <text class="stat-lbl">异常未分配</text>
         </view>
       </view>
     </view>
@@ -53,8 +53,8 @@
     <view class="card filter-card">
       <scroll-view scroll-x="true" class="filter-scroll">
         <text class="filter-pill {{activeFilter === 'all' ? 'active' : ''}}" bindtap="setFilter" data-filter="all">全部 {{signups.length}}</text>
-        <text class="filter-pill {{activeFilter === 'unassigned' ? 'active' : ''}}" bindtap="setFilter" data-filter="unassigned">未分配 {{stats ? stats.unassigned : 0}}</text>
-        <text class="filter-pill {{activeFilter === 'assigned' ? 'active' : ''}}" bindtap="setFilter" data-filter="assigned">已分配 {{stats ? stats.assigned : 0}}</text>
+        <text class="filter-pill {{activeFilter === 'unassigned' ? 'active' : ''}}" bindtap="setFilter" data-filter="unassigned">异常未分配 {{stats ? stats.unassigned : 0}}</text>
+        <text class="filter-pill {{activeFilter === 'adjusted' ? 'active' : ''}}" bindtap="setFilter" data-filter="adjusted">已调整 {{stats ? stats.adjusted : 0}}</text>
         <text class="filter-pill {{activeFilter === 'missing' ? 'active' : ''}}" bindtap="setFilter" data-filter="missing">缺匹配值 {{stats ? stats.missingMatchValue : 0}}</text>
       </scroll-view>
       <scroll-view scroll-x="true" class="filter-scroll clan-filter-scroll">
@@ -85,8 +85,9 @@
         </view>
         <!-- 组摘要 -->
         <view class="group-summary" wx:if="{{group.total > 0}}">
-          <text class="gs-item green" wx:if="{{group.assigned > 0}}">已分配 {{group.assigned}}</text>
-          <text class="gs-item orange" wx:if="{{group.unassigned > 0}}">未分配 {{group.unassigned}}</text>
+          <text class="gs-item green" wx:if="{{group.defaultAssigned > 0}}">默认分配 {{group.defaultAssigned}}</text>
+          <text class="gs-item purple" wx:if="{{group.adjusted > 0}}">已调整 {{group.adjusted}}</text>
+          <text class="gs-item orange" wx:if="{{group.unassigned > 0}}">异常 {{group.unassigned}}</text>
           <text class="gs-item red" wx:if="{{group.missingMatchValue > 0}}">缺匹配值 {{group.missingMatchValue}}</text>
         </view>
         <!-- 空态 -->
@@ -122,8 +123,9 @@
           </view>
           <view class="pc-clans" wx:if="{{s.isAssigned}}">
             <text class="clan-line">报名：{{s.signupClanDisplayName}}</text>
-            <text class="clan-line {{s.assignedClanTag !== s.signupClanTag ? 'adjusted' : ''}}">分配：{{s.assignedClanDisplayName}}</text>
-            <text class="adjust-note" wx:if="{{s.assignedClanTag && s.assignedClanTag !== s.signupClanTag}}">由首领调整</text>
+            <text class="clan-line {{s.isAdjusted ? 'adjusted' : ''}}">分配：{{s.assignedClanDisplayName}}</text>
+            <text class="adjust-note" wx:if="{{s.isAdjusted}}">首领已调整</text>
+            <text class="adjust-note default" wx:elif="{{s.assignedSource === 'signup'}}">默认分配</text>
           </view>
           <view class="pc-clans unassigned-line" wx:else>
             <text class="clan-line">报名：{{s.signupClanDisplayName}}</text>

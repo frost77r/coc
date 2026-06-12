@@ -11,19 +11,28 @@ function normalizeSignup(s) {
   var signupClanTag = s.signupClanTag || s.preferredClanTag || '';
   var signupClanName = s.signupClanName || s.preferredClanName || '未指定部落';
 
+  // 如果 assignedClanTag 为空但 signupClanTag 有值，则默认分配到报名部落
+  var assignedClanTag = s.assignedClanTag || signupClanTag || '';
+  var assignedClanName = s.assignedClanName || signupClanName || '';
+
+  var isAdjusted = !!(assignedClanTag && signupClanTag
+    && normalizeTag(assignedClanTag) !== normalizeTag(signupClanTag));
+
   return Object.assign({}, s, {
     availableHeroTotalLevel: availableHeroTotalLevel,
     darkElixirMatchValue: s.darkElixirMatchValue !== null && s.darkElixirMatchValue !== undefined ? s.darkElixirMatchValue : null,
     signupClanTag: signupClanTag,
     signupClanName: signupClanName,
     signupClanDisplayName: signupClanName || signupClanTag || '未指定部落',
-    assignedClanTag: s.assignedClanTag || '',
-    assignedClanName: s.assignedClanName || '',
-    assignedClanDisplayName: s.assignedClanName || '未分配',
+    assignedClanTag: assignedClanTag,
+    assignedClanName: assignedClanName,
+    assignedClanDisplayName: assignedClanName || '未分配',
     currentClanName: s.currentClanName || '',
     heroConfig: s.heroConfig || '',
     note: s.note || '',
-    isAssigned: !!(s.assignedClanTag || s.assignedClanName),
+    isAssigned: !!(assignedClanTag),
+    isAdjusted: isAdjusted,
+    assignedSource: s.assignedSource || (isAdjusted ? 'admin' : 'signup'),
     isMissingMatchValue: s.darkElixirMatchValue === null || s.darkElixirMatchValue === undefined || s.darkElixirMatchValue === ''
   });
 }
@@ -217,46 +226,37 @@ Page({
         capacity: 15,
         assignedCount: 0,
         requestedCount: 0,
+        adjustedCount: 0,
         items: []
       };
     });
 
-    // 未分配池
+    // 建立 eventClanTags 索引
+    const eventClanTags = {};
+    clans.forEach(c => { eventClanTags[normalizeTag(c.clanTag)] = c; });
+
+    // 未分配池：只有异常数据
     const unassigned = [];
 
-    // 统计请求和分配
     signups.forEach(s => {
-      // requestedCount: 报名该部落的人数
-      if (s.signupClanTag && groups[s.signupClanTag]) {
-        groups[s.signupClanTag].requestedCount++;
+      const assignedKey = normalizeTag(s.assignedClanTag);
+      const signupKey = normalizeTag(s.signupClanTag);
+
+      // 按 assignedClanTag 放入分配组
+      if (assignedKey && eventClanTags[assignedKey]) {
+        const groupTag = eventClanTags[assignedKey].clanTag;
+        groups[groupTag].items.push(s);
+        groups[groupTag].assignedCount++;
+        if (s.isAdjusted) groups[groupTag].adjustedCount++;
+      } else {
+        // 异常：没有 assignedClanTag 或不在 event.clans 中
+        unassigned.push(s);
       }
 
-      if (s.isAssigned) {
-        if (s.assignedClanTag && groups[s.assignedClanTag]) {
-          // 按 assignedClanTag 匹配
-          groups[s.assignedClanTag].assignedCount++;
-          groups[s.assignedClanTag].items.push(s);
-        } else if (s.assignedClanName) {
-          // 旧数据：只有 assignedClanName 没有 assignedClanTag，按名称匹配
-          var matched = false;
-          for (var tag in groups) {
-            if (groups[tag].clanName === s.assignedClanName) {
-              groups[tag].assignedCount++;
-              groups[tag].items.push(s);
-              matched = true;
-              break;
-            }
-          }
-          if (!matched) {
-            // 无法匹配到任何部落，视为未分配但标记为已分配
-            unassigned.push(s);
-          }
-        } else {
-          // isAssigned=true 但既没有 assignedClanTag 也没有 assignedClanName，放未分配池
-          unassigned.push(s);
-        }
-      } else {
-        unassigned.push(s);
+      // 统计 requestedCount（报名该部落的人数）
+      if (signupKey && eventClanTags[signupKey]) {
+        const signupGroupTag = eventClanTags[signupKey].clanTag;
+        groups[signupGroupTag].requestedCount++;
       }
     });
 
@@ -274,11 +274,16 @@ Page({
 
   calcStats() {
     const signups = this.data.signups;
+    const adjusted = signups.filter(s => s.isAdjusted).length;
+    const unassigned = signups.filter(s => !s.assignedClanTag).length;
+    const defaultAssigned = signups.length - adjusted - unassigned;
+
     this.setData({
       stats: {
         total: signups.length,
-        assigned: signups.filter(s => s.isAssigned).length,
-        unassigned: signups.filter(s => !s.isAssigned).length,
+        defaultAssigned: defaultAssigned,
+        adjusted: adjusted,
+        unassigned: unassigned,
         missingMatchValue: signups.filter(s => s.isMissingMatchValue).length,
         fullGroups: this.data.assignmentGroups.filter(g => g.assignedCount >= g.capacity).length
       }
@@ -333,6 +338,7 @@ Page({
     return event.clans.map(c => {
       const group = this.data.assignmentGroups.find(g => g.clanTag === c.clanTag);
       const isSignupClan = signup && signup.signupClanTag === c.clanTag;
+      const isCurrent = signup && normalizeTag(signup.assignedClanTag) === normalizeTag(c.clanTag);
       return {
         tag: c.clanTag,
         name: c.clanName || c.clanTag,
@@ -341,6 +347,7 @@ Page({
         assignedCount: group ? group.assignedCount : 0,
         requestedCount: group ? group.requestedCount : 0,
         isSignupClan: isSignupClan,
+        isCurrent: isCurrent,
         label: isSignupClan ? '（报名部落）' : ''
       };
     });
@@ -352,9 +359,15 @@ Page({
     const { tag, name } = e.currentTarget.dataset;
     const { assignTarget } = this.data;
 
+    // 如果点击的是当前已分配部落，不重复提交
+    if (normalizeTag(assignTarget.assignedClanTag) === normalizeTag(tag)) {
+      wx.showToast({ title: '已经分配到该部落', icon: 'none' });
+      return;
+    }
+
     wx.showModal({
-      title: '确认分配',
-      content: `将 ${assignTarget.playerName} 分配到 ${name}？`,
+      title: '确认调整',
+      content: `将 ${assignTarget.playerName} 调整到 ${name}？`,
       success: (res) => {
         if (res.confirm) this.doAssign(assignTarget._id, tag, name);
       }
@@ -381,14 +394,14 @@ Page({
     });
   },
 
-  // 取消分配
+  // 恢复报名部落
   unassignPlayer(e) {
     if (!this.data.isLeader) { wx.showToast({ title: '仅首领/副手可操作', icon: 'none' }); return; }
     const signup = e.currentTarget.dataset.item;
 
     wx.showModal({
-      title: '取消分配',
-      content: `确定要取消 ${signup.playerName} 的分配吗？该账号将回到未分配池。`,
+      title: '恢复报名部落',
+      content: `确定要将 ${signup.playerName} 恢复到报名部落 ${signup.signupClanDisplayName} 吗？`,
       success: (res) => {
         if (res.confirm) this.doUnassign(signup._id);
       }
@@ -403,7 +416,7 @@ Page({
       success: (res) => {
         wx.hideLoading();
         if (res.result && res.result.ok) {
-          wx.showToast({ title: '已取消分配', icon: 'success' });
+          wx.showToast({ title: '已恢复到报名部落', icon: 'success' });
           leagueDomain.invalidateAssignmentChanged(this.data.eventId);
           this.loadData(this.data.eventId, { preferCache: false, forceRefresh: true });
         } else {

@@ -80,6 +80,7 @@
 .stat-num.green { color: #059669; }
 .stat-num.orange { color: #D97706; }
 .stat-num.red { color: #DC2626; }
+.stat-num.purple { color: #7C3AED; }
 .stat-lbl {
   display: block;
   font-size: 20rpx;
@@ -227,6 +228,7 @@
 .gs-item.green { color: #059669; }
 .gs-item.orange { color: #D97706; }
 .gs-item.red { color: #DC2626; }
+.gs-item.purple { color: #7C3AED; }
 
 .group-empty {
   text-align: center;
@@ -332,6 +334,7 @@
   font-size: 20rpx;
   color: #9AA3B2;
 }
+.adjust-note.default { color: #059669; }
 
 .unassigned-line { opacity: 0.9; }
 

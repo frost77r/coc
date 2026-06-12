@@ -461,6 +461,7 @@ async function assignClan(event, openid) {
     assignedClanTag: assignedClanTag || '',
     assignedClanName: assignedClanName || '',
     assignedGroup: assignedGroup || '',
+    assignedSource: 'admin',
     assignedAt: db.serverDate(),
     assignedBy: openid,
     updatedAt: db.serverDate()
@@ -499,18 +500,34 @@ async function unassignClan(event, openid) {
     return { ok: false, message: '报名记录不属于当前联赛' };
   }
 
-  // 清空分配字段
+  // 恢复到报名部落（如果有的话）
+  const signupClanTag = signup.signupClanTag || signup.preferredClanTag || '';
+  const signupClanName = signup.signupClanName || signup.preferredClanName || '';
+
   const updateData = {
-    assignedClanTag: '',
-    assignedClanName: '',
     assignedGroup: '',
     assignedAt: db.serverDate(),
     assignedBy: openid,
     updatedAt: db.serverDate()
   };
 
-  await db.collection(SIGNUPS_COL).doc(signupId).update({ data: updateData });
-  return { ok: true };
+  if (signupClanTag) {
+    // 恢复到报名部落
+    updateData.assignedClanTag = signupClanTag;
+    updateData.assignedClanName = signupClanName;
+    updateData.assignedSource = 'signup';
+
+    await db.collection(SIGNUPS_COL).doc(signupId).update({ data: updateData });
+    return { ok: true, message: '已恢复到报名部落' };
+  } else {
+    // 没有报名部落，真正清空
+    updateData.assignedClanTag = '';
+    updateData.assignedClanName = '';
+    updateData.assignedSource = '';
+
+    await db.collection(SIGNUPS_COL).doc(signupId).update({ data: updateData });
+    return { ok: true, message: '已取消分配' };
+  }
 }
 
 // ========== 报名码工具 ==========
