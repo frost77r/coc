@@ -80,11 +80,28 @@ Page({
   _loadedOnce: false,
 
   onLoad(options) {
-    if (options && options.groupId) {
-      wx.setStorageSync('currentGroupId', options.groupId);
-      this.setData({ groupId: options.groupId }, () => this.loadCurrentEvent());
+    const eventId = options && (options.eventId || options.id);
+    const groupId = options && options.groupId;
+
+    if (groupId) {
+      wx.setStorageSync('currentGroupId', groupId);
+    }
+
+    if (eventId) {
+      this.setData({
+        eventId: eventId,
+        groupId: groupId || this.data.groupId || wx.getStorageSync('currentGroupId') || ''
+      }, () => {
+        this.loadData(eventId, { preferCache: true, backgroundRefresh: true });
+      });
       return;
     }
+
+    if (groupId) {
+      this.setData({ groupId }, () => this.loadCurrentEvent());
+      return;
+    }
+
     this.resolveCurrentGroup();
   },
 
@@ -397,9 +414,25 @@ Page({
     });
   },
 
-  // 跳转报名名单页
+  // 跳转报名名单页（防页面栈叠加）
   goSignups() {
-    wx.navigateTo({ url: '/pages/league/manage/signups?id=' + this.data.eventId });
+    var pages = getCurrentPages();
+    var prev = pages.length >= 2 ? pages[pages.length - 2] : null;
+    if (prev && prev.route === 'pages/league/manage/signups') {
+      wx.navigateBack({ delta: 1 });
+      return;
+    }
+
+    var event = this.data.event || {};
+    var eventId = this.data.eventId || event._id || '';
+    var groupId = this.data.groupId || event.groupId || '';
+    if (!eventId) {
+      wx.showToast({ title: '缺少联赛 ID', icon: 'none' });
+      return;
+    }
+    var params = ['id=' + encodeURIComponent(eventId)];
+    if (groupId) params.push('groupId=' + encodeURIComponent(groupId));
+    wx.redirectTo({ url: '/pages/league/manage/signups?' + params.join('&') });
   },
 
   // 导出

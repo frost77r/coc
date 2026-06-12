@@ -64,16 +64,29 @@ Page({
   _loadedOnce: false,
 
   onLoad(options) {
-    if (options && options.id) {
-      this.setData({ eventId: options.id });
-      this.loadData(options.id, { preferCache: true, backgroundRefresh: true });
-    } else if (options && options.groupId) {
-      wx.setStorageSync('currentGroupId', options.groupId);
-      this.setData({ groupId: options.groupId });
-      this.loadCurrentEvent(options.groupId);
-    } else {
-      this.resolveCurrentGroup();
+    var eventId = options && (options.id || options.eventId);
+    var groupId = options && options.groupId;
+
+    if (groupId) {
+      wx.setStorageSync('currentGroupId', groupId);
+      this.setData({ groupId: groupId });
     }
+
+    if (eventId) {
+      this.setData({
+        eventId: eventId,
+        groupId: groupId || this.data.groupId || wx.getStorageSync('currentGroupId') || ''
+      });
+      this.loadData(eventId, { preferCache: true, backgroundRefresh: true });
+      return;
+    }
+
+    if (groupId) {
+      this.loadCurrentEvent(groupId);
+      return;
+    }
+
+    this.resolveCurrentGroup();
   },
 
   onShow() {
@@ -345,8 +358,25 @@ Page({
     }
   },
 
-  // 跳转分配页
+  // 跳转分配页（防页面栈叠加）
   goRoster() {
-    wx.navigateTo({ url: '/pages/league/roster/roster?groupId=' + (this.data.event && this.data.event.groupId || '') });
+    var pages = getCurrentPages();
+    var prev = pages.length >= 2 ? pages[pages.length - 2] : null;
+    if (prev && prev.route === 'pages/league/roster/roster') {
+      wx.navigateBack({ delta: 1 });
+      return;
+    }
+
+    var event = this.data.event || {};
+    var eventId = this.data.eventId || event._id || '';
+    var groupId = event.groupId || this.data.groupId || '';
+    if (!eventId && !groupId) {
+      wx.showToast({ title: '缺少联赛信息', icon: 'none' });
+      return;
+    }
+    var params = [];
+    if (eventId) params.push('eventId=' + encodeURIComponent(eventId));
+    if (groupId) params.push('groupId=' + encodeURIComponent(groupId));
+    wx.navigateTo({ url: '/pages/league/roster/roster?' + params.join('&') });
   }
 });
