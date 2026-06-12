@@ -4,7 +4,7 @@
     radial-gradient(circle at top right, rgba(171, 213, 255, 0.26) 0%, rgba(171, 213, 255, 0) 34%),
     radial-gradient(circle at top left, rgba(212, 236, 255, 0.34) 0%, rgba(212, 236, 255, 0) 30%),
     linear-gradient(180deg, #F9FBFF 0%, #F4F7FB 42%, #F2F4F8 100%);
-  padding: 24rpx 24rpx calc(130rpx + env(safe-area-inset-bottom));
+  padding: 24rpx 24rpx calc(156rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 

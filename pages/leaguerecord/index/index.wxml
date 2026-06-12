@@ -15,7 +15,7 @@
   </view>
 
   <!-- 数据展示 -->
-  <block wx:elif="{{player}}">
+  <block wx:else>
     <!-- 顶部玩家概览卡 -->
     <view class="ranked-hero-card">
       <view class="ranked-hero-row">
@@ -23,11 +23,11 @@
                src="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}" mode="aspectFit" />
         <view class="ranked-hero-info">
           <view class="ranked-hero-header">
-            <text class="ranked-hero-name">{{player.name || playerName || '未知'}}</text>
+            <text class="ranked-hero-name">{{player.name || playerName || playerTag || '未知'}}</text>
           </view>
           <view class="ranked-hero-subheader">
-            <view class="ranked-hero-tag-wrap" bindlongpress="copyTag" data-tag="{{playerProcessed.tag}}">
-              <text class="ranked-hero-tag">{{playerProcessed.tag}}</text>
+            <view class="ranked-hero-tag-wrap" bindlongpress="copyTag" data-tag="{{playerProcessed.tag || playerTag}}">
+              <text class="ranked-hero-tag">{{playerProcessed.tag || playerTag}}</text>
             </view>
             <view class="btn-season-history" data-key="{{activeTab === 'history' ? 'battlelog' : 'history'}}" bindtap="switchTab">
               <text user-select="true">{{activeTab === 'history' ? '返回排位战' : '赛季历史 ❯'}}</text>

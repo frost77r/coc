@@ -1,4 +1,8 @@
 Component({
+  options: {
+    styleIsolation: 'apply-shared'
+  },
+
   data: {
     selected: 0,
     list: [
@@ -35,10 +39,40 @@ Component({
     ]
   },
 
+  lifetimes: {
+    attached() {
+      this.syncSelectedByRoute();
+    }
+  },
+
+  pageLifetimes: {
+    show() {
+      this.syncSelectedByRoute();
+    }
+  },
+
   methods: {
+    syncSelectedByRoute() {
+      const pages = getCurrentPages();
+      const currentPage = pages[pages.length - 1];
+      const currentRoute = currentPage && currentPage.route ? `/${currentPage.route}` : '';
+      const selected = this.data.list.findIndex(item => item.pagePath === currentRoute);
+
+      if (selected >= 0 && selected !== this.data.selected) {
+        this.setData({ selected });
+      }
+    },
+
     switchTab(e) {
       const data = e.currentTarget.dataset;
       const url = data.path;
+      const index = Number(data.index);
+      if (Number.isInteger(index) && index === this.data.selected) {
+        return;
+      }
+      if (Number.isInteger(index)) {
+        this.setData({ selected: index });
+      }
       wx.switchTab({ url });
     }
   }

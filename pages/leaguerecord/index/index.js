@@ -175,9 +175,7 @@ Page({
   },
 
   onLoad(options) {
-    console.log('[leaguerecord] onLoad options:', options);
     var tag = normalizeTag(options && (options.tag || options.playerTag));
-    console.log('[leaguerecord] resolved playerTag:', tag);
 
     if (tag) {
       this.setData({ playerTag: tag });
@@ -238,8 +236,6 @@ Page({
     var forceRefresh = !!options.forceRefresh;
     var playerTag = this.data.playerTag;
 
-    console.log('[leaguerecord] loadData playerTag:', playerTag);
-
     if (!playerTag) {
       this.resolveDefaultPlayerAndLoad();
       return Promise.resolve();
@@ -252,12 +248,40 @@ Page({
       this.loadBattleLog({ forceRefresh: forceRefresh }),
       this.loadLeagueHistory({ forceRefresh: forceRefresh })
     ]).then(function(results) {
-      var hasSuccess = results.some(r => r.status === 'fulfilled');
-      self.setData({ loading: false });
+      var playerResult = results[0];
+      var hasAnySuccess = results.some(function(r) { return r.status === 'fulfilled'; });
 
-      if (!hasSuccess) {
-        self.setData({ error: '战绩数据读取失败，请稍后重试' });
+      var update = { loading: false };
+
+      if (!hasAnySuccess) {
+        update.error = '战绩数据读取失败，请稍后重试';
       }
+
+      // player 失败时用 playerTag 兜底，确保页面不空白
+      if (playerResult.status === 'rejected' && !self.data.player) {
+        update.player = {
+          tag: playerTag,
+          name: playerTag,
+          trophies: 0,
+          bestTrophies: 0
+        };
+        update.playerProcessed = {
+          tag: playerTag,
+          name: playerTag,
+          trophies: 0,
+          trophiesText: '0',
+          bestTrophies: 0,
+          bestTrophiesText: '0',
+          leagueNameText: '未排名',
+          leagueTierNameText: '',
+          leagueIconUrl: '',
+          leagueTierIconUrl: ''
+        };
+        update.playerName = playerTag;
+        update.leagueName = '未排名';
+      }
+
+      self.setData(update);
     }).catch(function(err) {
       self.setData({
         loading: false,
@@ -279,8 +303,8 @@ Page({
       if (!player || !player.tag) throw new Error('玩家数据为空');
 
       var processed = self.normalizePlayerData(player);
-      self.setData({ 
-        player: player, 
+      self.setData({
+        player: player,
         playerProcessed: processed,
         playerName: player.name || '未知',
         trophies: player.trophies || 0,
@@ -288,8 +312,21 @@ Page({
         leagueName: player.league && player.league.name || '未排名',
         leagueIcon: player.league && player.league.iconUrls && (player.league.iconUrls.small || player.league.iconUrls.tiny) || ''
       });
-      console.log('[leaguerecord] player loaded:', player.tag, player.name);
       return player;
+    }).catch(function(err) {
+      // 不让页面空白，用 playerTag 兜底
+      if (!self.data.player) {
+        var fallback = { tag: tag, name: tag, trophies: 0, bestTrophies: 0 };
+        self.setData({
+          player: fallback,
+          playerProcessed: self.normalizePlayerData(fallback),
+          playerName: tag,
+          trophies: 0,
+          bestTrophies: 0,
+          leagueName: '未排名'
+        });
+      }
+      throw err;
     });
   },
 
@@ -309,13 +346,12 @@ Page({
         },
         success: function(res) {
           var result = res.result || {};
-          console.log('[leaguerecord] rank logs result:', result);
 
-          if (result.ok === false) {
-            console.warn('[leaguerecord] syncRankLogs failed', result);
+          var items = result.logs || result.data;
+          if (items && !Array.isArray(items)) {
+            items = items.logs || items.data || items.items;
           }
-
-          var items = result.logs || result.data || [];
+          if (!Array.isArray(items)) items = [];
           
           var currentPlayerLeagueIcon = self.data.playerProcessed
             ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl)
@@ -361,7 +397,11 @@ Page({
         },
         success: function(res) {
           var result = res.result || {};
-          var items = result.data || result.history || result.items || [];
+          var items = result.data || result.history || result.items;
+          if (items && !Array.isArray(items)) {
+            items = items.data || items.history || items.items;
+          }
+          if (!Array.isArray(items)) items = [];
           var history = items.map(normalizeLeagueHistoryItem)
             .sort(function(a, b) { return Number(b.leagueSeasonId || 0) - Number(a.leagueSeasonId || 0); });
           var historySummary = computeHistorySummary(history);
