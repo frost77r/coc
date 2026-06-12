@@ -87,7 +87,10 @@
               <image class="signup-clan-badge" src="{{clan.badgeUrl}}" mode="aspectFit" />
               <view class="signup-clan-main">
                 <text class="signup-clan-name">{{clan.clanName}}</text>
-                <text class="signup-clan-meta">Lv.{{clan.clanLevel}} · {{clan.warLeagueNameText}}</text>
+                <view class="signup-clan-meta-row">
+                  <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{clan.clanTag}}">{{clan.clanTag}}</text>
+                  <text class="badge badge-league">{{clan.warLeagueNameText}}</text>
+                </view>
               </view>
               <view class="signup-clan-check" wx:if="{{page.selectedClanTag === clan.clanTag}}">✓</view>
             </view>
@@ -112,7 +115,7 @@
                 <text class="account-select-name">{{bp.displayName}}</text>
                 <view class="account-select-info-row">
                   <text class="badge badge-th">{{bp.thText}}</text>
-                  <text class="account-select-meta">{{bp.displayTag}}</text>
+                  <text class="badge badge-tag" catchlongpress="copyTag" data-tag="{{bp.displayTag}}">{{bp.displayTag}}</text>
                 </view>
                 <text class="account-select-status" wx:if="{{bp.locked}}">{{bp.lockedText}}</text>
               </view>
