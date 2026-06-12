@@ -755,7 +755,7 @@ Page({
     }
 
     this.setData({ submittingPage: true });
-    
+
     let allSuccess = true;
     const submitResults = [];
 
@@ -766,18 +766,45 @@ Page({
     }
 
     this.setCurrentSignupPagePatch({
-      submitResults: submitResults,
-      status: allSuccess ? 'submitted' : 'editing' 
+      status: allSuccess ? 'submitted' : 'editing'
     });
 
     if (allSuccess) {
       leagueDomain.invalidateAfterSignupSubmit(this.data.event._id);
-      this.loadMySignups({ forceRefresh: true }); 
+      this.loadMySignups({ forceRefresh: true });
+      this.showSubmitResultModal(submitResults, true);
     } else {
-      wx.showToast({ title: '部分账号提交失败，请查看结果', icon: 'none' });
+      this.showSubmitResultModal(submitResults, false);
     }
 
     this.setData({ submittingPage: false });
+  },
+
+  showSubmitResultModal(results, allSuccess) {
+    const successCount = results.filter(r => r.ok).length;
+    const failCount = results.filter(r => !r.ok).length;
+
+    let content = '';
+    if (allSuccess) {
+      content = `全部提交成功！共 ${successCount} 个账号`;
+    } else {
+      content = `提交完成：成功 ${successCount} 个，失败 ${failCount} 个`;
+      const failResults = results.filter(r => !r.ok);
+      if (failResults.length > 0) {
+        content += '\n\n失败详情：';
+        failResults.forEach(r => {
+          content += `\n• ${r.playerName}：${r.message}`;
+        });
+      }
+    }
+
+    wx.showModal({
+      title: allSuccess ? '提交成功' : '部分失败',
+      content: content,
+      showCancel: false,
+      confirmText: '确定',
+      confirmColor: '#4A90E2'
+    });
   },
 
   async doSubmitOnePlayer(page, playerTag) {
