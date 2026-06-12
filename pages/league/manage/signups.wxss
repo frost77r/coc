@@ -222,6 +222,16 @@
   padding: 6rpx 16rpx;
   border-radius: 20rpx;
 }
+.group-arrow {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: #9AA3B2;
+  transition: transform 0.2s;
+  margin-left: 4rpx;
+}
+.group-arrow.collapsed {
+  transform: rotate(-90deg);
+}
 
 .group-summary {
   display: flex;

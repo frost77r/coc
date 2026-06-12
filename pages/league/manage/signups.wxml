@@ -44,21 +44,23 @@
     <!-- 部落分组（按最终分配部落） -->
     <block wx:for="{{filteredSignupClanGroups}}" wx:key="clanTag" wx:for-item="group">
       <view class="card group-card">
-        <!-- 组头 -->
-        <view class="group-hd">
+        <!-- 组头（可点击展开/收起） -->
+        <view class="group-hd" bindtap="toggleGroup" data-clantag="{{group.clanTag}}">
           <image class="group-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" />
           <view class="group-info">
             <text class="group-name">{{group.clanName}}</text>
             <text class="group-meta">{{group.warLeagueNameText}}</text>
           </view>
           <text class="group-count-pill">{{group.total}}人</text>
+          <text class="group-arrow {{collapsedGroups[group.clanTag] ? 'collapsed' : ''}}">▸</text>
         </view>
-        <!-- 空态 -->
-        <view class="group-empty" wx:if="{{group.items.length === 0}}">
-          <text>暂无成员报名该部落</text>
-        </view>
-        <!-- 成员列表 -->
+        <!-- 展开内容 -->
         <block wx:if="{{!collapsedGroups[group.clanTag]}}">
+          <!-- 空态 -->
+          <view class="group-empty" wx:if="{{group.items.length === 0}}">
+            <text>暂无成员报名该部落</text>
+          </view>
+          <!-- 成员列表 -->
           <view class="player-card" wx:for="{{group.items}}" wx:for-item="s" wx:key="_id">
             <view class="pc-top">
               <view class="pc-identity">
