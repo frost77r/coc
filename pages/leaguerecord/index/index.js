@@ -319,73 +319,71 @@ Page({
     var forceRefresh = !!options.forceRefresh;
     this.setData({ battleLoading: true, battleLogs: [], rankedLogs: [], filteredLogs: [] });
 
-    return new Promise(function(resolve, reject) {
-      wx.cloud.callFunction({
-        name: 'rankService',
-        data: { action: 'syncRankLogs', playerTag: requestTag, forceRefresh: forceRefresh },
-        success: function(res) {
-          var result = res.result || {};
+    return cocDomain.getPlayerBattleLog(requestTag, {
+      preferCache: !forceRefresh,
+      forceRefresh: forceRefresh,
+      staleOnError: true
+    }).then(function(res) {
+      var result = res.data || {};
+      var items = result.logs || result.data;
+      if (items && !Array.isArray(items)) {
+        items = items.logs || items.data || items.items;
+      }
+      if (!Array.isArray(items)) items = [];
 
-          var items = result.logs || result.data;
-          if (items && !Array.isArray(items)) {
-            items = items.logs || items.data || items.items;
-          }
-          if (!Array.isArray(items)) items = [];
+      // 只保留和当前 requestTag 相关的日志，并提取 rankData
+      items = items.filter(function(item) {
+        var log = item.rankData || item;
+        var p = normalizeTag(log.playerTag || log.tag || item.playerTag || '');
+        var attacker = normalizeTag(log.attackerTag || log.attackTag || '');
+        var defender = normalizeTag(log.defenderTag || log.defenseTag || '');
+        var opponent = normalizeTag(log.opponentTag || '');
+        if (!p && !attacker && !defender && !opponent) return true;
+        return p === requestTag || attacker === requestTag || defender === requestTag || opponent === requestTag;
+      }).map(function(item) {
+        return item.rankData || item;
+      });
 
-          // 只保留和当前 requestTag 相关的日志
-          items = items.filter(function(item) {
-            var p = normalizeTag(item.playerTag || item.tag || '');
-            var attacker = normalizeTag(item.attackerTag || item.attackTag || '');
-            var defender = normalizeTag(item.defenderTag || item.defenseTag || '');
-            var opponent = normalizeTag(item.opponentTag || '');
-            if (!p && !attacker && !defender && !opponent) return true;
-            return p === requestTag || attacker === requestTag || defender === requestTag || opponent === requestTag;
-          });
+      var currentPlayerLeagueIcon = self.data.playerProcessed
+        ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl)
+        : '';
 
-          var currentPlayerLeagueIcon = self.data.playerProcessed
-            ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl)
-            : '';
+      var logs = items.map(function(item, index) {
+        var normalized = normalizeBattleLogItem(item, index);
+        normalized.opponentLeagueIcon = currentPlayerLeagueIcon;
+        return normalized;
+      });
 
-          var logs = items.map(function(item, index) {
-            var normalized = normalizeBattleLogItem(item, index);
-            normalized.opponentLeagueIcon = currentPlayerLeagueIcon;
-            return normalized;
-          });
-
-          var attackLogs = [];
-          var defenseLogs = [];
-          logs.forEach(function(item) {
-            var type = String(item.battleType || item.direction || '').toLowerCase();
-            if (type === 'attack' || type === 'offense' || item.attack === true) {
-              attackLogs.push(item);
-            } else if (type === 'defense' || item.attack === false) {
-              defenseLogs.push(item);
-            }
-          });
-
-          var rankedLogs = logs.filter(function(item) {
-            return item.battleType === 'ranked' || item.battleType === 'attack' || item.battleType === 'defense' || item.attack !== undefined;
-          }).reverse();
-          var battleSummary = computeBattleSummary(rankedLogs);
-
-          // 请求期间 tag 已变，丢弃
-          if (self._requestTag !== requestTag) { resolve(); return; }
-
-          self.setData({
-            battleLogs: logs, attackLogs: attackLogs, defenseLogs: defenseLogs,
-            rankedLogs: rankedLogs,
-            filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
-            battleSummary: battleSummary, battleLoading: false, battleError: ''
-          });
-          resolve();
-        },
-        fail: function(err) {
-          if (self._requestTag === requestTag) {
-            self.setData({ battleLoading: false, battleError: '网络请求失败，无法读取近期战报' });
-          }
-          reject(err);
+      var attackLogs = [];
+      var defenseLogs = [];
+      logs.forEach(function(item) {
+        var type = String(item.battleType || item.direction || '').toLowerCase();
+        if (type === 'attack' || type === 'offense' || item.attack === true) {
+          attackLogs.push(item);
+        } else if (type === 'defense' || item.attack === false) {
+          defenseLogs.push(item);
         }
       });
+
+      var rankedLogs = logs.filter(function(item) {
+        return item.battleType === 'ranked' || item.battleType === 'attack' || item.battleType === 'defense' || item.attack !== undefined;
+      }).reverse();
+      var battleSummary = computeBattleSummary(rankedLogs);
+
+      // 请求期间 tag 已变，丢弃
+      if (self._requestTag !== requestTag) { return; }
+
+      self.setData({
+        battleLogs: logs, attackLogs: attackLogs, defenseLogs: defenseLogs,
+        rankedLogs: rankedLogs,
+        filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
+        battleSummary: battleSummary, battleLoading: false, battleError: ''
+      });
+    }).catch(function(err) {
+      if (self._requestTag === requestTag) {
+        self.setData({ battleLoading: false, battleError: '网络请求失败，无法读取近期战报' });
+      }
+      throw err;
     });
   },
 

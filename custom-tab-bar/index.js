@@ -1,3 +1,5 @@
+var bindingDomain = require('../utils/cache/domains/binding');
+
 Component({
   options: {
     styleIsolation: 'apply-shared'
@@ -36,44 +38,80 @@ Component({
         iconPath: "/images/tabbar/me.png",
         selectedIconPath: "/images/tabbar/me-active.png"
       }
-    ]
+    ],
+    _fullList: null,
+    _bindingChecked: false
   },
 
   lifetimes: {
     attached() {
+      if (!this.data._fullList) {
+        this.data._fullList = this.data.list.slice();
+      }
+      this.checkBindingAndFilter();
       this.syncSelectedByRoute();
     }
   },
 
   pageLifetimes: {
     show() {
+      this.checkBindingAndFilter();
       this.syncSelectedByRoute();
     }
   },
 
   methods: {
+    checkBindingAndFilter() {
+      var self = this;
+      var app = getApp();
+      if (!app) return;
+
+      bindingDomain.getPlayers({ preferCache: true }).then(function(res) {
+        var players = res.data || [];
+        var hasVerified = players.some(function(p) { return p.verified; });
+        app.globalData.hasVerifiedBinding = hasVerified;
+        self._applyFilter(hasVerified);
+      }).catch(function() {
+        if (!self.data._bindingChecked) {
+          self._applyFilter(false);
+        }
+      });
+    },
+
+    _applyFilter(hasVerified) {
+      var fullList = this.data._fullList || this.data.list;
+      var filtered = hasVerified
+        ? fullList
+        : fullList.filter(function(item) { return item.pagePath !== '/pages/group/index/index'; });
+
+      this.setData({
+        list: filtered,
+        _bindingChecked: true
+      });
+    },
+
     syncSelectedByRoute() {
-      const pages = getCurrentPages();
-      const currentPage = pages[pages.length - 1];
-      const currentRoute = currentPage && currentPage.route ? `/${currentPage.route}` : '';
-      const selected = this.data.list.findIndex(item => item.pagePath === currentRoute);
+      var pages = getCurrentPages();
+      var currentPage = pages[pages.length - 1];
+      var currentRoute = currentPage && currentPage.route ? '/' + currentPage.route : '';
+      var selected = this.data.list.findIndex(function(item) { return item.pagePath === currentRoute; });
 
       if (selected >= 0 && selected !== this.data.selected) {
-        this.setData({ selected });
+        this.setData({ selected: selected });
       }
     },
 
     switchTab(e) {
-      const data = e.currentTarget.dataset;
-      const url = data.path;
-      const index = Number(data.index);
+      var data = e.currentTarget.dataset;
+      var url = data.path;
+      var index = Number(data.index);
       if (Number.isInteger(index) && index === this.data.selected) {
         return;
       }
       if (Number.isInteger(index)) {
         this.setData({ selected: index });
       }
-      wx.switchTab({ url });
+      wx.switchTab({ url: url });
     }
   }
 });

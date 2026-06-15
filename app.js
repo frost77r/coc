@@ -40,7 +40,8 @@ App({
     needReloadClan: false,
     needReloadWar: false,
     currentTheme: 'default',
-    themeStyle: ''
+    themeStyle: '',
+    hasVerifiedBinding: false
   },
 
   onLaunch() {

@@ -27,12 +27,6 @@
       </view>
     </view>
 
-    <view class="profile-bottom">
-      <view class="profile-desc">
-        <text class="profile-desc-title">用于部落组成员展示</text>
-        <text class="profile-desc-text">头像和昵称会同步用于个人信息展示</text>
-      </view>
-    </view>
   </view>
 
   <view class="section-card">
