@@ -2,6 +2,14 @@ var groupCache = require('../../../utils/groupCache');
 
 var ROLE_TEXT_MAP = { leader: '首领', deputy: '副手', member: '成员' };
 var TYPE_TEXT_MAP = { main: '总部', branch: '分部' };
+var MANAGER_ROLES = ['leader', 'deputy', 'coLeader', 'admin'];
+var DEFAULT_AVATAR = '';
+var MEMBERS_PREVIEW_LIMIT = 5;
+var CLANS_PREVIEW_LIMIT = 5;
+
+function canManageGroupRole(role) {
+  return MANAGER_ROLES.indexOf(role) !== -1;
+}
 
 Page({
   data: {
@@ -10,10 +18,16 @@ Page({
     group: null,
     myRole: '',
     members: [],
+    membersPreview: [],
     clans: [],
+    clansPreview: [],
     isAdmin: false,
+    canEditGroup: false,
+    canManageGroup: false,
     pendingRequestCount: 0,
-    leavingGroup: false
+    leavingGroup: false,
+    membersCollapsed: false,
+    clansCollapsed: false
   },
 
   _loadingDetail: false,
@@ -51,11 +65,15 @@ Page({
     var members = result.members || [];
     var clans = result.clans || [];
     var isAdmin = myRole === 'leader' || myRole === 'deputy';
+    var canEdit = canManageGroupRole(myRole);
 
     var normalizedMembers = members.map(function(m) {
+      var displayName = m.displayName || m.nickName || m.wxNickName || m.playerName || m.playerTag || '成员';
+      var avatarUrl = m.avatarUrl || m.wxAvatarUrl || DEFAULT_AVATAR;
       return Object.assign({}, m, {
         roleText: ROLE_TEXT_MAP[m.role] || m.role,
-        displayName: m.displayName || m.nickName || m.playerName || ''
+        displayName: displayName,
+        avatarUrl: avatarUrl
       });
     });
 
@@ -67,24 +85,36 @@ Page({
       group: group,
       myRole: myRole,
       members: normalizedMembers,
+      membersPreview: normalizedMembers.slice(0, MEMBERS_PREVIEW_LIMIT),
       clans: normalizedClans,
+      clansPreview: normalizedClans.slice(0, CLANS_PREVIEW_LIMIT),
       isAdmin: isAdmin,
+      canEditGroup: canEdit,
+      canManageGroup: canEdit,
       pendingRequestCount: result.pendingRequestCount || 0
+    };
+  },
+
+  _buildSetDataFromNormalized(normalized) {
+    return {
+      group: normalized.group,
+      myRole: normalized.myRole,
+      members: normalized.members,
+      membersPreview: normalized.membersPreview,
+      clans: normalized.clans,
+      clansPreview: normalized.clansPreview,
+      isAdmin: normalized.isAdmin,
+      canEditGroup: normalized.canEditGroup,
+      canManageGroup: normalized.canManageGroup,
+      pendingRequestCount: normalized.pendingRequestCount,
+      loading: false
     };
   },
 
   _showCachedDetail(groupId) {
     var cacheResult = groupCache.getGroupDetailCache(groupId);
     if (cacheResult.hit && cacheResult.data) {
-      this.setData({
-        group: cacheResult.data.group,
-        myRole: cacheResult.data.myRole,
-        members: cacheResult.data.members,
-        clans: cacheResult.data.clans,
-        isAdmin: cacheResult.data.isAdmin,
-        pendingRequestCount: cacheResult.data.pendingRequestCount,
-        loading: false
-      });
+      this.setData(this._buildSetDataFromNormalized(cacheResult.data));
       return true;
     }
     return false;
@@ -110,15 +140,7 @@ Page({
       var cacheResult = groupCache.getGroupDetailCache(groupId);
       if (cacheResult.hit && cacheResult.data) {
         if (!this._loadedOnce) {
-          this.setData({
-            group: cacheResult.data.group,
-            myRole: cacheResult.data.myRole,
-            members: cacheResult.data.members,
-            clans: cacheResult.data.clans,
-            isAdmin: cacheResult.data.isAdmin,
-            pendingRequestCount: cacheResult.data.pendingRequestCount,
-            loading: false
-          });
+          this.setData(this._buildSetDataFromNormalized(cacheResult.data));
           this._loadedOnce = true;
         }
         if (!cacheResult.expired && !forceRefresh) {
@@ -156,15 +178,7 @@ Page({
             isAdmin: normalized.isAdmin,
             clans: normalized.clans
           });
-          self.setData({
-            group: normalized.group,
-            myRole: normalized.myRole,
-            members: normalized.members,
-            clans: normalized.clans,
-            isAdmin: normalized.isAdmin,
-            pendingRequestCount: normalized.pendingRequestCount,
-            loading: false
-          });
+          self.setData(self._buildSetDataFromNormalized(normalized));
           self._loadedOnce = true;
         } else {
           if (!self._loadedOnce) {
@@ -191,6 +205,8 @@ Page({
     });
   },
 
+  // ========== 导航 ==========
+
   goToMembers() {
     wx.navigateTo({ url: '/pages/group/members/members?groupId=' + this.data.groupId });
   },
@@ -199,8 +215,15 @@ Page({
     wx.navigateTo({ url: '/pages/group/clans/clans?groupId=' + this.data.groupId });
   },
 
-  goToEdit() {
-    wx.navigateTo({ url: '/pages/group/edit/edit?groupId=' + this.data.groupId });
+  goEditGroup() {
+    var groupId = this.data.groupId || (this.data.group && this.data.group._id);
+    if (!groupId) {
+      wx.showToast({ title: '缺少部落组 ID', icon: 'none' });
+      return;
+    }
+    wx.navigateTo({
+      url: '/pages/group/edit/edit?groupId=' + encodeURIComponent(groupId)
+    });
   },
 
   goToLeagueSetup() {
@@ -214,6 +237,18 @@ Page({
   goToJoinRequests() {
     wx.navigateTo({ url: '/pages/group/requests/requests?groupId=' + this.data.groupId });
   },
+
+  // ========== 展开/收起 ==========
+
+  toggleMembersCollapsed() {
+    this.setData({ membersCollapsed: !this.data.membersCollapsed });
+  },
+
+  toggleClansCollapsed() {
+    this.setData({ clansCollapsed: !this.data.clansCollapsed });
+  },
+
+  // ========== 设置 ==========
 
   onJoinApprovalChange(e) {
     var self = this;
@@ -244,6 +279,8 @@ Page({
       }
     });
   },
+
+  // ========== 退出 ==========
 
   onLeaveGroup() {
     var isLeader = this.data.myRole === 'leader';

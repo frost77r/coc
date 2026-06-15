@@ -49,6 +49,8 @@ exports.main = async (event, context) => {
       case 'updateGroupJoinSettings': return await updateGroupJoinSettings(event, openid);
       // 退出
       case 'leaveGroup': return await leaveGroup(event, openid);
+      // 编辑部落组信息
+      case 'updateGroup': return await updateGroup(event, openid);
       case 'health': {
         return {
           ok: true,
@@ -96,6 +98,7 @@ async function getGroupMember(groupId, openid) {
 
 function isGroupAdmin(role) { return role === 'leader' || role === 'deputy'; }
 function isGroupLeader(role) { return role === 'leader'; }
+function isGroupManager(role) { return ['leader', 'deputy', 'coLeader', 'admin'].includes(role); }
 
 async function requireGroupMember(groupId, openid) {
   const member = await getGroupMember(groupId, openid);
@@ -376,10 +379,95 @@ async function getGroupDetail(event, openid) {
       joinApprovalRequired: group.joinApprovalRequired !== false
     },
     myRole: memberCheck.member.role,
-    members,
+    members: await enrichMembersWithUserProfiles(members),
     clans,
     pendingRequestCount
   };
+}
+
+// ========== 批量获取用户资料合并到成员列表 ==========
+
+const USER_COL = 'coc_users';
+const DEFAULT_AVATAR = '';
+
+async function enrichMembersWithUserProfiles(members) {
+  if (!members || members.length === 0) return members;
+
+  // 收集所有唯一 openid
+  const openids = [];
+  const openidSet = {};
+  for (const m of members) {
+    const oid = m._openid;
+    if (oid && !openidSet[oid]) {
+      openidSet[oid] = true;
+      openids.push(oid);
+    }
+  }
+
+  if (openids.length === 0) return members;
+
+  // 批量查询用户资料（每次最多 20 条，分批）
+  const userMap = {};
+  for (let i = 0; i < openids.length; i += 20) {
+    const batch = openids.slice(i, i + 20);
+    try {
+      const res = await db.collection(USER_COL).where({
+        _openid: _.in(batch)
+      }).get();
+      for (const u of (res.data || [])) {
+        userMap[u._openid] = u;
+      }
+    } catch (e) {
+      console.warn('批量获取用户资料失败:', e.message);
+    }
+  }
+
+  // 合并
+  return members.map(function(m) {
+    const user = userMap[m._openid] || {};
+    const wxNickName = user.nickName || '';
+    const wxAvatarUrl = user.avatarUrl || '';
+
+    return Object.assign({}, m, {
+      wxNickName: wxNickName,
+      wxAvatarUrl: wxAvatarUrl,
+      displayName: m.displayName || m.nickName || wxNickName || m.playerName || m.playerTag || '成员',
+      avatarUrl: m.avatarUrl || wxAvatarUrl || DEFAULT_AVATAR
+    });
+  });
+}
+
+// ========== updateGroup ==========
+
+async function updateGroup(event, openid) {
+  const { groupId, name, description } = event;
+
+  if (!groupId) return { ok: false, message: '缺少部落组 ID' };
+
+  // 权限校验：leader/deputy/coLeader/admin
+  const member = await getGroupMember(groupId, openid);
+  if (!member) return { ok: false, message: '你不是该部落组成员' };
+  if (!isGroupManager(member.role)) {
+    return { ok: false, message: '仅首领或副手可以修改部落组信息' };
+  }
+
+  const updateData = { updatedAt: db.serverDate() };
+  if (name !== undefined) {
+    const trimmed = String(name).trim();
+    if (!trimmed) return { ok: false, message: '部落组名称不能为空' };
+    updateData.name = trimmed;
+  }
+  if (description !== undefined) {
+    updateData.description = String(description).trim();
+  }
+
+  try {
+    await db.collection(GROUPS_COL).doc(groupId).update({ data: updateData });
+    return { ok: true };
+  } catch (e) {
+    console.error('updateGroup 失败:', e);
+    return { ok: false, message: '保存失败，请稍后重试' };
+  }
 }
 
 // ========== addGroupMember (旧逻辑保留) ==========
@@ -1184,10 +1272,21 @@ async function handleJoinRequest(event, openid) {
   // 再次检查申请人是否已是 active 成员
   const existing = await getGroupMember(groupId, request._openid);
   if (!existing) {
+    // 尝试从用户资料获取微信昵称和头像
+    let wxNickName = '';
+    let wxAvatarUrl = '';
+    try {
+      const userRes = await db.collection(USER_COL).where({ _openid: request._openid }).limit(1).get();
+      if (userRes.data && userRes.data.length > 0) {
+        wxNickName = userRes.data[0].nickName || '';
+        wxAvatarUrl = userRes.data[0].avatarUrl || '';
+      }
+    } catch (e) {}
+
     const record = {
       groupId, _openid: request._openid,
-      displayName: request.displayName || '',
-      avatarUrl: request.avatarUrl || '',
+      displayName: request.displayName || wxNickName || '',
+      avatarUrl: request.avatarUrl || wxAvatarUrl || '',
       playerTag: request.playerTag || '',
       playerName: request.playerName || '',
       role: 'member', status: 'active',

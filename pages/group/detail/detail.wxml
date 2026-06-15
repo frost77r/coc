@@ -9,7 +9,12 @@
     <view class="card group-overview-card">
       <view class="group-header">
         <text class="group-name">{{group.name}}</text>
-        <text class="group-role-tag {{myRole}}">{{myRole === 'leader' ? '首领' : myRole === 'deputy' ? '副手' : '成员'}}</text>
+        <view class="group-header-right">
+          <view class="group-edit-capsule-wrap" wx:if="{{canEditGroup}}" bindtap="goEditGroup">
+            <text class="group-edit-capsule">✏️ 修改</text>
+          </view>
+          <text class="group-role-tag {{myRole}}">{{myRole === 'leader' ? '首领' : myRole === 'deputy' ? '副手' : '成员'}}</text>
+        </view>
       </view>
       <text class="group-desc" wx:if="{{group.description}}">{{group.description}}</text>
       <view class="group-tag-row" wx:if="{{group.groupTag}}">
@@ -72,44 +77,69 @@
       </view>
     </view>
 
-    <!-- 成员列表预览 -->
+    <!-- 成员列表（可收起） -->
     <view class="card section-card member-preview-card">
-      <view class="section-head">
-        <text class="card-title">成员</text>
-        <text class="link-btn" bindtap="goToMembers" wx:if="{{isAdmin}}">管理</text>
-      </view>
-      <view class="member-list-preview">
-        <view class="member-item" wx:for="{{members}}" wx:key="_id">
-          <image class="member-avatar-sm" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
-          <view class="member-avatar-sm-placeholder" wx:else>{{item.displayName ? item.displayName[0] : '?'}}</view>
-          <view class="member-info">
-            <text class="member-name">{{item.displayName || '未设置昵称'}}</text>
-            <text class="member-tag" wx:if="{{item.playerTag}}">{{item.playerTag}}</text>
-          </view>
-          <text class="member-role {{item.role}}" user-select="true">{{item.roleText}}</text>
+      <view class="section-header" bindtap="toggleMembersCollapsed">
+        <view class="section-title-wrap">
+          <text class="section-title">成员</text>
+          <text class="section-count">{{members.length}}</text>
         </view>
+        <view class="section-header-right">
+          <text class="section-link" catchtap="goToMembers" wx:if="{{isAdmin}}">管理</text>
+          <text class="section-arrow {{membersCollapsed ? 'collapsed' : ''}}">{{membersCollapsed ? '展开' : '收起'}}</text>
+        </view>
+      </view>
+      <view wx:if="{{!membersCollapsed}}" class="section-body">
+        <view class="member-list-preview">
+          <view class="member-preview-item" wx:for="{{membersPreview}}" wx:key="_id">
+            <image class="member-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
+            <view class="member-avatar-placeholder" wx:else>{{item.displayName ? item.displayName[0] : '?'}}</view>
+            <view class="member-main">
+              <view class="member-name-row">
+                <text class="member-name">{{item.displayName}}</text>
+                <text class="member-me-tag" wx:if="{{item._openid === group.ownerOpenid && item.role === 'leader'}}">首领</text>
+              </view>
+              <text class="member-sub" wx:if="{{item.playerTag}}">{{item.playerTag}}</text>
+            </view>
+            <text class="member-role {{item.role}}" user-select="true">{{item.roleText}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="section-footer" bindtap="goToMembers" wx:if="{{members.length > membersPreview.length || membersCollapsed}}">
+        <text class="section-footer-link">查看全部成员 ›</text>
       </view>
     </view>
 
-    <!-- 部落列表预览 -->
+    <!-- 部落列表（可收起） -->
     <view class="card section-card clan-preview-card">
-      <view class="section-head">
-        <text class="card-title">部落</text>
-        <text class="link-btn" bindtap="goToClans" wx:if="{{isAdmin}}">管理</text>
+      <view class="section-header" bindtap="toggleClansCollapsed">
+        <view class="section-title-wrap">
+          <text class="section-title">部落</text>
+          <text class="section-count">{{clans.length}}</text>
+        </view>
+        <view class="section-header-right">
+          <text class="section-link" catchtap="goToClans" wx:if="{{isAdmin}}">管理</text>
+          <text class="section-arrow {{clansCollapsed ? 'collapsed' : ''}}">{{clansCollapsed ? '展开' : '收起'}}</text>
+        </view>
       </view>
-      <view class="clan-list-preview">
-        <view class="clan-item" wx:for="{{clans}}" wx:key="_id">
-          <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
-          <view class="clan-badge-placeholder" wx:else></view>
-          <view class="clan-info">
-            <text class="clan-name">{{item.clanName}}</text>
-            <text class="clan-tag">{{item.clanTag}}</text>
+      <view wx:if="{{!clansCollapsed}}" class="section-body">
+        <view class="clan-list-preview">
+          <view class="clan-preview-item" wx:for="{{clansPreview}}" wx:key="_id">
+            <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+            <view class="clan-badge-placeholder" wx:else></view>
+            <view class="clan-main">
+              <text class="clan-name">{{item.clanName}}</text>
+              <text class="clan-sub">{{item.clanTag}}</text>
+            </view>
+            <text class="clan-type {{item.type}}">{{item.typeText}}</text>
           </view>
-          <text class="clan-type {{item.type}}">{{item.typeText}}</text>
+          <view class="empty-hint" wx:if="{{clans.length === 0}}">
+            <text>暂无部落</text>
+          </view>
         </view>
-        <view class="empty-hint" wx:if="{{clans.length === 0}}">
-          <text>暂无部落</text>
-        </view>
+      </view>
+      <view class="section-footer" bindtap="goToClans" wx:if="{{clans.length > clansPreview.length || clansCollapsed}}">
+        <text class="section-footer-link">查看全部部落 ›</text>
       </view>
     </view>
 

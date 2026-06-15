@@ -68,10 +68,11 @@
 .group-desc,
 .group-tag-row,
 .group-join-row,
-.section-head,
+.group-edit-capsule-wrap,
 .manage-list,
-.member-list-preview,
-.clan-list-preview,
+.section-header,
+.section-body,
+.section-footer,
 .danger-head,
 .btn-danger,
 .my-profile-text,
@@ -113,6 +114,13 @@
   justify-content: space-between;
   gap: 14rpx;
   margin-bottom: 12rpx;
+}
+
+.group-header-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
 }
 
 .group-name {
@@ -178,6 +186,32 @@
   color: #334155;
 }
 
+/* ========== 修改信息胶囊按钮 ========== */
+
+.group-edit-capsule-wrap {
+  display: inline-flex;
+}
+
+.group-edit-capsule {
+  display: inline-flex;
+  align-items: center;
+  height: 48rpx;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  background: rgba(99, 102, 241, 0.09);
+  border: 1rpx solid rgba(99, 102, 241, 0.18);
+  color: #4F46E5;
+  font-size: 23rpx;
+  font-weight: 800;
+  line-height: 48rpx;
+}
+
+.group-edit-capsule:active {
+  background: rgba(99, 102, 241, 0.16);
+}
+
+/* ========== 快捷入口 ========== */
+
 .overview-shortcut-card {
   display: flex;
   align-items: center;
@@ -206,6 +240,8 @@
     0 10rpx 20rpx rgba(54, 75, 99, 0.06),
     0 1rpx 0 rgba(255, 255, 255, 0.88) inset;
 }
+
+/* ========== 统计卡 ========== */
 
 .overview-stats-card {
   display: flex;
@@ -252,22 +288,20 @@
   display: none;
 }
 
+/* ========== 管理卡 ========== */
+
 .manage-card,
 .section-card {
   padding-top: 26rpx;
 }
 
-.manage-list,
-.member-list-preview,
-.clan-list-preview {
+.manage-list {
   display: flex;
   flex-direction: column;
   gap: 14rpx;
 }
 
-.manage-item,
-.member-item,
-.clan-item {
+.manage-item {
   position: relative;
   display: flex;
   align-items: center;
@@ -278,9 +312,6 @@
   box-shadow:
     0 10rpx 24rpx rgba(54, 75, 99, 0.06),
     0 1rpx 0 rgba(255, 255, 255, 0.90) inset;
-}
-
-.manage-item {
   padding: 20rpx 22rpx;
   border-bottom: none;
 }
@@ -321,14 +352,49 @@
   line-height: 1.45;
 }
 
-.section-head {
+/* ========== Section 通用（成员/部落 可收起） ========== */
+
+.section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 18rpx;
+  min-height: 72rpx;
+  padding-bottom: 4rpx;
 }
 
-.link-btn {
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.section-title {
+  color: #111827;
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40rpx;
+  height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  background: rgba(99, 102, 241, 0.10);
+  color: #6366F1;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.section-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.section-link {
   display: inline-flex;
   align-items: center;
   min-height: 42rpx;
@@ -341,21 +407,66 @@
   border: 1rpx solid rgba(160, 198, 255, 0.80);
 }
 
-.member-item,
-.clan-item {
-  padding: 18rpx 18rpx;
+.section-arrow {
+  color: #94A3B8;
+  font-size: 22rpx;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+.section-arrow.collapsed {
+  color: #64748B;
+}
+
+.section-body {
+  margin-top: 16rpx;
+}
+
+.section-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18rpx 0 6rpx;
+}
+
+.section-footer-link {
+  color: #4F6BED;
+  font-size: 25rpx;
+  font-weight: 800;
+}
+
+/* ========== 成员预览 ========== */
+
+.member-list-preview {
+  display: flex;
+  flex-direction: column;
   gap: 14rpx;
 }
 
-.member-avatar-sm,
-.member-avatar-sm-placeholder {
+.member-preview-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 24rpx;
+  padding: 18rpx;
+  gap: 14rpx;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(243, 247, 252, 0.54) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 10rpx 24rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.90) inset;
+}
+
+.member-avatar,
+.member-avatar-placeholder {
   width: 60rpx;
   height: 60rpx;
   border-radius: 20rpx;
   flex-shrink: 0;
 }
 
-.member-avatar-sm-placeholder {
+.member-avatar-placeholder {
   background: linear-gradient(135deg, #8BB7FF 0%, #6366F1 100%);
   color: #FFFFFF;
   font-size: 24rpx;
@@ -366,14 +477,18 @@
   box-shadow: 0 12rpx 24rpx rgba(99, 102, 241, 0.18);
 }
 
-.member-info,
-.clan-info {
+.member-main {
   flex: 1;
   min-width: 0;
 }
 
-.member-name,
-.clan-name {
+.member-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.member-name {
   display: block;
   color: #111827;
   font-size: 28rpx;
@@ -383,20 +498,53 @@
   white-space: nowrap;
 }
 
-.member-tag,
-.clan-tag {
+.member-me-tag {
+  flex-shrink: 0;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #6366F1;
+  padding: 0 10rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  border-radius: 8rpx;
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.member-sub {
   display: block;
-  margin-top: 6rpx;
+  margin-top: 4rpx;
   color: #6B7A8E;
   font-size: 22rpx;
   font-weight: 700;
 }
 
-.member-role,
-.clan-type {
+.member-role {
   flex-shrink: 0;
   font-size: 21rpx;
   font-weight: 800;
+}
+
+/* ========== 部落预览 ========== */
+
+.clan-list-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.clan-preview-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 24rpx;
+  padding: 18rpx;
+  gap: 14rpx;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(243, 247, 252, 0.54) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 10rpx 24rpx rgba(54, 75, 99, 0.06),
+    0 1rpx 0 rgba(255, 255, 255, 0.90) inset;
 }
 
 .clan-badge,
@@ -412,6 +560,35 @@
   border: 1rpx solid rgba(255, 255, 255, 0.84);
 }
 
+.clan-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.clan-name {
+  display: block;
+  color: #111827;
+  font-size: 28rpx;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clan-sub {
+  display: block;
+  margin-top: 4rpx;
+  color: #6B7A8E;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.clan-type {
+  flex-shrink: 0;
+  font-size: 21rpx;
+  font-weight: 800;
+}
+
 .empty-hint {
   padding: 34rpx 0 18rpx;
   text-align: center;
@@ -419,6 +596,8 @@
   font-size: 24rpx;
   font-weight: 700;
 }
+
+/* ========== 退出 ========== */
 
 .leave-card {
   background:

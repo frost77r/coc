@@ -59,9 +59,12 @@ Page({
   normalizeMembers(members, myRole) {
     var self = this;
     return (members || []).map(function(m) {
+      var displayName = m.displayName || m.nickName || m.wxNickName || m.playerName || m.playerTag || '成员';
+      var avatarUrl = m.avatarUrl || m.wxAvatarUrl || '';
       return Object.assign({}, m, {
         roleText: ROLE_TEXT_MAP[m.role] || m.role,
-        displayName: m.displayName || m.nickName || m.playerName || '',
+        displayName: displayName,
+        avatarUrl: avatarUrl,
         canEdit: self.canEditRole(myRole, m.role),
         canRemove: self.canRemove(myRole, m.role)
       });

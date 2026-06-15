@@ -1,5 +1,11 @@
 var groupCache = require('../../../utils/groupCache');
 
+var MANAGER_ROLES = ['leader', 'deputy', 'coLeader', 'admin'];
+
+function canManageGroupRole(role) {
+  return MANAGER_ROLES.indexOf(role) !== -1;
+}
+
 Page({
   data: {
     groupId: '',
@@ -10,7 +16,9 @@ Page({
     submitting: false,
     myClans: [],
     loadingClans: false,
-    selectedMainClanTag: ''
+    selectedMainClanTag: '',
+    authChecked: false,
+    authPassed: false
   },
 
   _loadingGroup: false,
@@ -22,6 +30,7 @@ Page({
       this.loadGroup({ preferCache: true });
     } else {
       this.loadMyClans();
+      this.setData({ authChecked: true, authPassed: true });
     }
   },
 
@@ -35,36 +44,59 @@ Page({
     var self = this;
     var groupId = this.data.groupId;
 
-    // 优先从 detail cache 读取 name/description
+    // 优先从 detail cache 读取 name/description/myRole
     if (preferCache) {
       var cacheResult = groupCache.getGroupDetailCache(groupId);
       if (cacheResult.hit && cacheResult.data) {
         var group = cacheResult.data.group;
+        var myRole = cacheResult.data.myRole || '';
         if (group) {
+          self._loadingGroup = false;
+          if (!canManageGroupRole(myRole)) {
+            self.setData({ authChecked: true, authPassed: false });
+            wx.showToast({ title: '仅首领或副手可以编辑', icon: 'none' });
+            setTimeout(function() { wx.navigateBack(); }, 800);
+            return;
+          }
           self.setData({
             name: group.name || '',
-            description: group.description || ''
+            description: group.description || '',
+            authChecked: true,
+            authPassed: true
           });
-          self._loadingGroup = false;
           return;
         }
       }
     }
 
+    // 缓存未命中，从后端加载
     wx.cloud.callFunction({
       name: 'groupService',
       data: { action: 'getGroupDetail', groupId: groupId },
       success: function(res) {
         if (res.result && res.result.ok) {
           var group = res.result.group;
+          var myRole = res.result.myRole || '';
+          if (!canManageGroupRole(myRole)) {
+            self.setData({ authChecked: true, authPassed: false });
+            wx.showToast({ title: '仅首领或副手可以编辑', icon: 'none' });
+            setTimeout(function() { wx.navigateBack(); }, 800);
+            return;
+          }
           self.setData({
             name: group.name || '',
-            description: group.description || ''
+            description: group.description || '',
+            authChecked: true,
+            authPassed: true
           });
+        } else {
+          wx.showToast({ title: '加载失败', icon: 'none' });
+          setTimeout(function() { wx.navigateBack(); }, 800);
         }
       },
       fail: function() {
         wx.showToast({ title: '加载失败', icon: 'none' });
+        setTimeout(function() { wx.navigateBack(); }, 800);
       },
       complete: function() {
         self._loadingGroup = false;
@@ -154,15 +186,22 @@ Page({
         },
         success: function(res) {
           if (res.result && res.result.ok) {
-            // 更新成功：失效 detail 和 list 缓存
+            // 更新成功：失效所有相关缓存
             groupCache.removeGroupDetailCache(groupId);
+            groupCache.removeGroupMembersCache(groupId);
+            groupCache.removeGroupClansCache(groupId);
             groupCache.removeGroupListCache();
             groupCache.markGroupDetailDirty(groupId);
             groupCache.markGroupListDirty();
             wx.showToast({ title: '保存成功', icon: 'success' });
             setTimeout(function() { wx.navigateBack(); }, 600);
           } else {
-            wx.showToast({ title: (res.result && res.result.message) || '保存失败', icon: 'none' });
+            var msg = (res.result && res.result.message) || '保存失败';
+            wx.showToast({ title: msg, icon: 'none' });
+            // 权限不足时返回
+            if (msg.indexOf('首领') !== -1 || msg.indexOf('副手') !== -1) {
+              setTimeout(function() { wx.navigateBack(); }, 800);
+            }
           }
         },
         fail: function() {
