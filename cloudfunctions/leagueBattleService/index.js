@@ -13,13 +13,15 @@ function getPlayerRankType(player) {
   const leagueName = player.league?.name || "";
   const tierName = player.leagueTier?.name || "";
   const tierId = player.leagueTier?.id;
+  const leagueId = player.league?.id;
 
   if (
     tierId === 105000036 ||
-    /Legend League I/i.test(tierName) ||
-    /Legend I/i.test(tierName) ||
-    /Legend League I/i.test(leagueName) ||
-    /Legend I/i.test(leagueName)
+    leagueId === 29000022 ||
+    /Legend League/i.test(tierName) ||
+    /Legend/i.test(tierName) ||
+    /Legend League/i.test(leagueName) ||
+    /Legend/i.test(leagueName)
   ) {
     return "legend_1";
   }

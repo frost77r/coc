@@ -50,21 +50,7 @@ function normalizeBattleLogItem(item, index) {
     directionText: (item.attack !== undefined ? !!item.attack : (item.type === 'attack' || item.battleType === 'attack' || item.direction === 'attack' || item.direction === 'offense')) ? '进攻' : '防守',
     directionClass: (item.attack !== undefined ? !!item.attack : (item.type === 'attack' || item.battleType === 'attack' || item.direction === 'attack' || item.direction === 'offense')) ? 'attack' : 'defense',
     armyShareCode: item.armyShareCode || '',
-    armyDetails: (function() {
-      var details = parseArmyShareCode(item.armyShareCode || '');
-      var makeCols = function(items) {
-        var cols = [];
-        for (var i = 0; i < items.length; i += 2) {
-          cols.push({ top: items[i], bottom: items[i + 1] || null });
-        }
-        return cols;
-      };
-      details.heroCols = makeCols(details.heroes);
-      details.troopCols = makeCols(details.troops);
-      details.spellCols = makeCols(details.spells);
-      details.ccCols = makeCols([].concat(details.clanCastleTroops, details.clanCastleSpells));
-      return details;
-    })(),
+    armyDetails: parseArmyShareCode(item.armyShareCode || ''),
     opponentPlayerTag: item.opponentPlayerTag || '',
     stars: stars,
     starsArray: makeStarsArray(stars),
@@ -337,8 +323,12 @@ Page({
         var p = normalizeTag(log.playerTag || log.tag || item.playerTag || '');
         var attacker = normalizeTag(log.attackerTag || log.attackTag || '');
         var defender = normalizeTag(log.defenderTag || log.defenseTag || '');
-        var opponent = normalizeTag(log.opponentTag || '');
-        if (!p && !attacker && !defender && !opponent) return true;
+        
+        // 官方 API 返回的 battleLog 没有 playerTag 字段，只有 opponent 字段
+        // 因此如果 log 里面没有明确的 p/attacker/defender 字段，说明是官方隐式关联的战报，直接保留
+        if (!p && !attacker && !defender) return true;
+        
+        var opponent = normalizeTag(log.opponentTag || log.opponentPlayerTag || '');
         return p === requestTag || attacker === requestTag || defender === requestTag || opponent === requestTag;
       }).map(function(item) {
         return item.rankData || item;
@@ -366,16 +356,18 @@ Page({
       });
 
       var rankedLogs = logs.filter(function(item) {
-        return item.battleType === 'ranked' || item.battleType === 'attack' || item.battleType === 'defense' || item.attack !== undefined;
+        var t = item.battleType;
+        return t === 'ranked' || t === 'homeVillage' || t === 'legend' || t === 'attack' || t === 'defense' || item.attack !== undefined;
       }).reverse();
       var battleSummary = computeBattleSummary(rankedLogs);
 
       // 请求期间 tag 已变，丢弃
       if (self._requestTag !== requestTag) { return; }
 
+      // 将不在 WXML 中使用的冗余日志对象存放在 this 实例上，避免 setData 传输大对象导致性能问题
+      self._rankedLogs = rankedLogs;
+
       self.setData({
-        battleLogs: logs, attackLogs: attackLogs, defenseLogs: defenseLogs,
-        rankedLogs: rankedLogs,
         filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
         battleSummary: battleSummary, battleLoading: false, battleError: ''
       });
@@ -498,7 +490,7 @@ Page({
     var filter = e.currentTarget.dataset.filter;
     this.setData({
       directionFilter: filter,
-      filteredLogs: this.applyDirectionFilter(this.data.rankedLogs, filter)
+      filteredLogs: this.applyDirectionFilter(this._rankedLogs, filter)
     });
   },
 

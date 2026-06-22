@@ -308,6 +308,7 @@ function translateLeagueTierName(name) {
 function translateBattleType(type) {
   const map = {
     ranked: '排位赛',
+    legend: '传奇联赛',
     homeVillage: '主世界',
     builderBase: '建筑大师'
   };
@@ -482,6 +483,7 @@ function translateItemName(name) {
     'Druid': '德鲁伊',
     'Thrower': '投矛手',
     'Meteor Golem': '陨石戈仑',
+    'Ruin Witch': '废墟女巫',
     'Minion': '亡灵',
     'Hog Rider': '野猪骑士',
     'Valkyrie': '瓦基丽武神',
@@ -569,6 +571,7 @@ function translateItemName(name) {
     'Revive Spell': '复活法术',
     'Ice Block Spell': '冰块法术',
     'Totem Spell': '图腾法术',
+    'Angry Spell': '愤怒法术',
 
     // 英雄装备
     'Giant Gauntlet': '巨型手套',

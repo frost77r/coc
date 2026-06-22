@@ -1,5 +1,5 @@
 module.exports = {
-  "version": "heroes-equipment-pets-2026-06-12-v2",
+  "version": "heroes-equipment-pets-2026-06-22-v3",
   "baseUrl": "https://636f-coc-d8gwox6bb6b09df4d-1437340589.tcb.qcloud.la/coc-icons/v1",
   "fallback": {
     "hero": "",
@@ -92,6 +92,7 @@ module.exports = {
     "Thrower": "troops/thrower.png",
     "Furnace": "troops/furnace.png",
     "Meteor Golem": "troops/meteor-golem.png",
+    "Ruin Witch": "troops/ruin-witch.png",
     "Super Barbarian": "superTroopIcons/super-barbarian.png",
     "Super Archer": "superTroopIcons/super-archer.png",
     "Super Wall Breaker": "superTroopIcons/super-wall-breaker.png",
@@ -127,7 +128,8 @@ module.exports = {
     "Overgrowth Spell": "spells/overgrowth-spell.png",
     "Revive Spell": "spells/revive-spell.png",
     "Ice Block Spell": "spells/ice-block-spell.png",
-    "Totem Spell": "spells/totem-spell.png"
+    "Totem Spell": "spells/totem-spell.png",
+    "Angry Spell": "spells/angry-spell.png"
   },
   "sieges": {
     "Wall Wrecker": "sieges/wall-wrecker.png",

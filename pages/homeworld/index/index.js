@@ -50,7 +50,7 @@ const HOME_TROOP_NAMES = [
   'Lava Hound', 'Bowler', 'Baby Dragon', 'Miner', 'Yeti',
   'Ice Golem', 'Electro Dragon', 'Dragon Rider', 'Headhunter',
   'Electro Titan', 'Apprentice Warden', 'Root Rider', 'Druid',
-  'Thrower', 'Furnace', 'Meteor Golem'
+  'Thrower', 'Furnace', 'Meteor Golem', 'Ruin Witch'
 ];
 
 const HOME_SPELL_NAMES = [
@@ -58,7 +58,7 @@ const HOME_SPELL_NAMES = [
   'Freeze Spell', 'Poison Spell', 'Earthquake Spell', 'Haste Spell',
   'Clone Spell', 'Skeleton Spell', 'Bat Spell', 'Invisibility Spell',
   'Recall Spell', 'Overgrowth Spell', 'Revive Spell', 'Ice Block Spell',
-  'Totem Spell'
+  'Totem Spell', 'Angry Spell'
 ];
 
 const HOME_SIEGE_NAMES = [

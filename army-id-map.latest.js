@@ -1,5 +1,5 @@
 module.exports = {
-  "version": "2026-06-04",
+  "version": "2026-06-22",
   "troops": {
     "0": {
       "fullId": 4000000,
@@ -240,6 +240,11 @@ module.exports = {
       "fullId": 4000177,
       "name": "Meteor Golem",
       "iconKey": "meteor-golem"
+    },
+    "109": {
+      "fullId": 4000109,
+      "name": "Ruin Witch",
+      "iconKey": "ruin-witch"
     }
   },
   "spells": {
@@ -327,6 +332,11 @@ module.exports = {
       "fullId": 26000120,
       "name": "Totem Spell",
       "iconKey": "totem-spell"
+    },
+    "123": {
+      "fullId": 26000123,
+      "name": "Angry Spell",
+      "iconKey": "angry-spell"
     }
   },
   "sieges": {
