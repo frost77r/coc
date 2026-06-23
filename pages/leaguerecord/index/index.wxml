@@ -74,15 +74,15 @@
 
     <!-- Tab 内容：近期战报 -->
     <block wx:if="{{activeTab === 'battlelog'}}">
-      <!-- 传奇每日战况 -->
-      <view class="legend-day-card">
+      <!-- 传奇每日战况（仅传奇1显示） -->
+      <view class="legend-day-card" wx:if="{{playerProcessed.isLegend1}}">
         <view class="legend-day-top">
           <view class="legend-player">
             <text class="legend-name">{{playerName || playerTag}}</text>
           </view>
           <view class="legend-total">
             <text>总计：</text>
-            <text class="legend-total-cups">{{trophies || 0}}</text>
+            <text class="legend-total-cups {{legendDailySummary.netTotal >= 0 ? 'positive' : 'negative'}}">{{legendDailySummary.netText}}</text>
             <text>🏆</text>
           </view>
         </view>
@@ -95,30 +95,6 @@
           </block>
         </view>
 
-        <view class="legend-day-summary">
-          <view class="summary-title">
-            <text>{{legendDayMode === 'previous' ? '上一联赛日' : '当前联赛日'}}</text>
-            <text class="summary-net {{legendDailySummary.netTotal >= 0 ? 'positive' : 'negative'}}">
-              {{legendDailySummary.netText}} 🏆
-            </text>
-          </view>
-
-          <view class="summary-split">
-            <view class="summary-attack">
-              <text>进攻</text>
-              <text>+{{legendDailySummary.attackTotal}} 🏆</text>
-            </view>
-            <view class="summary-defense">
-              <text>防守</text>
-              <text>{{legendDailySummary.defenseTotal}} 🏆</text>
-            </view>
-          </view>
-
-          <view class="summary-progress">
-            <text>已完成：攻 {{legendDailySummary.attackCount}}/8 · 防 {{legendDailySummary.defenseCount}}/8</text>
-          </view>
-        </view>
-
         <view wx:if="{{legendDailyEmptyText}}" class="legend-empty-tip">
           {{legendDailyEmptyText}}
         </view>
@@ -127,7 +103,7 @@
           <block wx:for="{{legendDailyRows}}" wx:key="index">
             <view class="legend-battle-row {{item.type === 'summary' ? 'summary-row' : ''}}">
               <!-- 进攻列 -->
-              <view class="battle-cell attack-cell {{item.attack.empty ? 'empty-cell' : ''}}">
+              <view class="battle-cell attack-cell {{item.type === 'summary' ? '' : (item.attack.empty ? 'empty-cell' : (item.attack.stars > 0 ? 'legend-result-good' : 'legend-result-bad'))}}">
                 <block wx:if="{{item.type === 'summary'}}">
                   <text class="battle-side-label">进攻</text>
                   <text class="battle-cups positive">{{item.attack.trophyText}} 🏆</text>
@@ -135,18 +111,17 @@
                 <block wx:else>
                   <view class="battle-left">
                     <text class="battle-name">{{item.attack.opponentName}}</text>
-                    <text class="battle-sub">{{item.attack.timeText}} {{item.attack.opponentTag}}</text>
-                  </view>
-                  <view class="battle-mid">
-                    <text>{{item.attack.destructionText}}</text>
-                    <text class="battle-stars">{{item.attack.starText}}</text>
+                    <view class="battle-sub battle-result-line">
+                      <text class="battle-percent">{{item.attack.destructionText}}</text>
+                      <text class="battle-stars">{{item.attack.starText}}</text>
+                    </view>
                   </view>
                   <text class="battle-cups {{item.attack.empty ? 'neutral' : 'positive'}}">{{item.attack.trophyText}} 🏆</text>
                 </block>
               </view>
 
               <!-- 防守列 -->
-              <view class="battle-cell defense-cell {{item.defense.empty ? 'empty-cell' : ''}}">
+              <view class="battle-cell defense-cell {{item.type === 'summary' ? '' : (item.defense.empty ? 'empty-cell' : (item.defense.stars === 0 ? 'legend-result-good' : 'legend-result-bad'))}}">
                 <block wx:if="{{item.type === 'summary'}}">
                   <text class="battle-side-label">防守</text>
                   <text class="battle-cups negative">{{item.defense.trophyText}} 🏆</text>
@@ -154,21 +129,16 @@
                 <block wx:else>
                   <view class="battle-left">
                     <text class="battle-name">{{item.defense.opponentName}}</text>
-                    <text class="battle-sub">{{item.defense.timeText}} {{item.defense.opponentTag}}</text>
-                  </view>
-                  <view class="battle-mid">
-                    <text>{{item.defense.destructionText}}</text>
-                    <text class="battle-stars">{{item.defense.starText}}</text>
+                    <view class="battle-sub battle-result-line">
+                      <text class="battle-percent">{{item.defense.destructionText}}</text>
+                      <text class="battle-stars">{{item.defense.starText}}</text>
+                    </view>
                   </view>
                   <text class="battle-cups {{item.defense.empty ? 'neutral' : 'negative'}}">{{item.defense.trophyText}} 🏆</text>
                 </block>
               </view>
             </view>
           </block>
-        </view>
-
-        <view class="legend-day-range">
-          <text>{{legendDayRangeText}}</text>
         </view>
       </view>
 

@@ -641,6 +641,9 @@ Page({
     if (!player) return null;
     var leagueTier = player.leagueTier || {};
     var league = player.league || {};
+    var tierId = Number(leagueTier.id) || 0;
+    // 传奇1 = tierId 105000036 (传奇联赛 I)
+    var isLegend1 = tierId === 105000036;
     return Object.assign({}, player, {
       name: player.name || '未知', tag: player.tag || '',
       trophies: Number(player.trophies) || 0, trophiesText: formatNumber(player.trophies || 0),
@@ -648,7 +651,8 @@ Page({
       leagueNameText: translateLeagueName(league.name),
       leagueTierNameText: (leagueTier && leagueTier.id) ? translateLeagueTierId(leagueTier.id) : translateLeagueTierName(leagueTier.name),
       leagueIconUrl: iconService.getLeagueTierIcon(player),
-      leagueTierIconUrl: iconService.getLeagueTierIcon(player)
+      leagueTierIconUrl: iconService.getLeagueTierIcon(player),
+      isLegend1: isLegend1
     });
   },
 
