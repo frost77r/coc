@@ -42,7 +42,11 @@ function getPlayerBattleLog(playerTag, options) {
     key: keys.playerBattleLog(playerTag),
     ttl: policies.coc.playerBattleLog,
     request: function() {
-      return cloud.callCloud('rankService', { action: 'syncRankLogs', playerTag: playerTag });
+      return cloud.callCloud('rankService', {
+        action: 'syncRankLogs',
+        playerTag: playerTag,
+        forceRefresh: !!opts.forceRefresh
+      });
     },
     preferCache: opts.preferCache !== false,
     forceRefresh: !!opts.forceRefresh,

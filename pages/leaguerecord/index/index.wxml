@@ -49,33 +49,12 @@
           <text class="ranked-stat-label">当前段位</text>
         </view>
       </view>
-
-      <!-- 合并排位赛统计（仅在排位战页面显示） -->
-      <block wx:if="{{activeTab === 'battlelog' && battleSummary}}">
-        <view class="summary-divider"></view>
-        <view class="ranked-hero-stats summary-row">
-          <view class="ranked-stat">
-            <text class="ranked-stat-value ranked-attack">{{battleSummary.attackCount}}</text>
-            <text class="ranked-stat-label">进攻</text>
-          </view>
-          <view class="ranked-stat-divider"></view>
-          <view class="ranked-stat">
-            <text class="ranked-stat-value ranked-defense">{{battleSummary.defenseCount}}</text>
-            <text class="ranked-stat-label">防守</text>
-          </view>
-          <view class="ranked-stat-divider"></view>
-          <view class="ranked-stat">
-            <text class="ranked-stat-value">{{battleSummary.avgDestructionText}}%</text>
-            <text class="ranked-stat-label">平均摧毁率</text>
-          </view>
-        </view>
-      </block>
     </view>
 
     <!-- Tab 内容：近期战报 -->
     <block wx:if="{{activeTab === 'battlelog'}}">
-      <!-- 传奇每日战况（仅传奇1显示） -->
-      <view class="legend-day-card" wx:if="{{playerProcessed.isLegend1}}">
+      <!-- 排位联赛状况 -->
+      <view class="legend-day-card" wx:if="{{playerProcessed.isRanked}}">
         <view class="legend-day-top">
           <view class="legend-player">
             <text class="legend-name">{{playerName || playerTag}}</text>
@@ -103,10 +82,10 @@
           <block wx:for="{{legendDailyRows}}" wx:key="index">
             <view class="legend-battle-row {{item.type === 'summary' ? 'summary-row' : ''}}">
               <!-- 进攻列 -->
-              <view class="battle-cell attack-cell {{item.type === 'summary' ? '' : (item.attack.empty ? 'empty-cell' : (item.attack.stars > 0 ? 'legend-result-good' : 'legend-result-bad'))}}">
+              <view class="battle-cell attack-cell {{item.type === 'summary' ? (item.attack.trophyClass === 'positive' ? 'legend-result-good' : '') : (item.attack.empty ? 'empty-cell' : (item.attack.stars > 0 ? 'legend-result-good' : 'legend-result-bad'))}}">
                 <block wx:if="{{item.type === 'summary'}}">
                   <text class="battle-side-label">进攻</text>
-                  <text class="battle-cups positive">{{item.attack.trophyText}} 🏆</text>
+                  <text class="battle-cups {{item.attack.trophyClass || 'positive'}}">{{item.attack.trophyText}} 🏆</text>
                 </block>
                 <block wx:else>
                   <view class="battle-left">
@@ -116,15 +95,15 @@
                       <text class="battle-stars">{{item.attack.starText}}</text>
                     </view>
                   </view>
-                  <text class="battle-cups {{item.attack.empty ? 'neutral' : 'positive'}}">{{item.attack.trophyText}} 🏆</text>
+                  <text class="battle-cups {{item.attack.trophyClass || (item.attack.empty ? 'neutral' : 'positive')}}">{{item.attack.trophyText}} 🏆</text>
                 </block>
               </view>
 
               <!-- 防守列 -->
-              <view class="battle-cell defense-cell {{item.type === 'summary' ? '' : (item.defense.empty ? 'empty-cell' : (item.defense.stars === 0 ? 'legend-result-good' : 'legend-result-bad'))}}">
+              <view class="battle-cell defense-cell {{item.type === 'summary' ? (item.defense.trophyClass === 'positive' ? 'legend-result-good' : '') : (item.defense.empty ? 'empty-cell' : (item.defense.stars === 0 ? 'legend-result-good' : 'legend-result-bad'))}}">
                 <block wx:if="{{item.type === 'summary'}}">
                   <text class="battle-side-label">防守</text>
-                  <text class="battle-cups negative">{{item.defense.trophyText}} 🏆</text>
+                  <text class="battle-cups {{item.defense.trophyClass || 'negative'}}">{{item.defense.trophyText}} 🏆</text>
                 </block>
                 <block wx:else>
                   <view class="battle-left">
@@ -134,11 +113,15 @@
                       <text class="battle-stars">{{item.defense.starText}}</text>
                     </view>
                   </view>
-                  <text class="battle-cups {{item.defense.empty ? 'neutral' : 'negative'}}">{{item.defense.trophyText}} 🏆</text>
+                  <text class="battle-cups {{item.defense.trophyClass || (item.defense.empty ? 'neutral' : 'negative')}}">{{item.defense.trophyText}} 🏆</text>
                 </block>
               </view>
             </view>
           </block>
+        </view>
+
+        <view class="legend-day-range" wx:if="{{legendDayRangeText}}">
+          <text>{{legendDayRangeText}}</text>
         </view>
       </view>
 

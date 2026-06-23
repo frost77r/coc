@@ -11,12 +11,14 @@ const RANK_LOGS_COL = 'rankLogs';
 
 async function syncRankLogs(event, openid) {
   let { playerTag } = event;
+  const forceRefresh = !!(event && event.forceRefresh);
   if (!playerTag) return { ok: false, message: '缺少 playerTag' };
   
   if (!playerTag.startsWith('#')) playerTag = '#' + playerTag;
   
   // 1. 获取官方战报
-  const logRes = await clashRequest(`/players/${encodeTag(playerTag)}/battlelog`);
+  const cacheBust = forceRefresh ? `?refresh=${Date.now()}` : '';
+  const logRes = await clashRequest(`/players/${encodeTag(playerTag)}/battlelog${cacheBust}`);
   if (!logRes.ok) return logRes;
   
   const items = logRes.data && Array.isArray(logRes.data.items) ? logRes.data.items : [];
