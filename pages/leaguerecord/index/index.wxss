@@ -572,3 +572,176 @@
   font-size: 25rpx;
   font-weight: 700;
 }
+
+/* ===== 传奇每日战况 ===== */
+
+.legend-daily-card {
+  margin: 0 0 24rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: var(--surface, #ffffff);
+  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.06);
+}
+
+.legend-daily-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.legend-daily-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--text-main, #111827);
+}
+
+.legend-daily-subtitle {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: var(--text-sub, #6b7280);
+}
+
+.legend-date-picker {
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  color: var(--primary, #2563eb);
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.legend-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12rpx;
+  margin-bottom: 18rpx;
+}
+
+.legend-summary-bar .summary-item {
+  padding: 14rpx 8rpx;
+  border-radius: 16rpx;
+  background: var(--surface-soft, #f6f7fb);
+  text-align: center;
+}
+
+.legend-summary-bar .summary-label {
+  display: block;
+  font-size: 20rpx;
+  color: var(--text-sub, #6b7280);
+}
+
+.legend-summary-bar .summary-value {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--text-main, #111827);
+}
+
+.legend-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.legend-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12rpx;
+}
+
+.legend-cell {
+  min-height: 132rpx;
+  padding: 16rpx;
+  border-radius: 18rpx;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+.attack-cell {
+  background: rgba(16, 185, 129, 0.08);
+  border-left: 6rpx solid #10b981;
+}
+
+.defense-cell {
+  background: rgba(239, 68, 68, 0.08);
+  border-left: 6rpx solid #ef4444;
+}
+
+.summary-row .legend-cell {
+  min-height: 96rpx;
+}
+
+.slot-label {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: var(--text-sub, #6b7280);
+}
+
+.opponent-name-daily {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--text-main, #111827);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opponent-tag-daily {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 20rpx;
+  color: var(--text-sub, #6b7280);
+}
+
+.battle-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--text-main, #111827);
+}
+
+.battle-time {
+  color: var(--text-sub, #6b7280);
+}
+
+.cell-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: var(--text-main, #111827);
+}
+
+.cell-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: var(--text-sub, #6b7280);
+}
+
+.cell-cups {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 34rpx;
+  font-weight: 900;
+}
+
+.cell-cups.positive {
+  color: #059669;
+}
+
+.cell-cups.negative {
+  color: #dc2626;
+}
+
+.cell-cups.neutral {
+  color: var(--text-sub, #6b7280);
+}

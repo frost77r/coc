@@ -142,6 +142,87 @@
     <!-- Tab 内容：近期战报 -->
     <block wx:if="{{activeTab === 'battlelog'}}">
       <view class="ranked-section">
+        <!-- 传奇每日战况 -->
+        <view class="legend-daily-card" wx:if="{{legendDailyRows.length > 0}}">
+          <view class="legend-daily-header">
+            <view>
+              <text class="legend-daily-title">传奇每日战况</text>
+              <text class="legend-daily-subtitle">{{legendDayRangeText}}</text>
+            </view>
+            <picker mode="date" value="{{selectedLegendDate}}" bindchange="onLegendDateChange">
+              <view class="legend-date-picker">{{selectedLegendDate}}</view>
+            </picker>
+          </view>
+
+          <view class="legend-summary-bar">
+            <view class="summary-item">
+              <text class="summary-label">净杯数</text>
+              <text class="summary-value {{legendDailySummary.netTotal >= 0 ? 'positive' : 'negative'}}">
+                {{legendDailySummary.netText}}
+              </text>
+            </view>
+            <view class="summary-item">
+              <text class="summary-label">进攻</text>
+              <text class="summary-value positive">+{{legendDailySummary.attackTotal}}</text>
+            </view>
+            <view class="summary-item">
+              <text class="summary-label">防守</text>
+              <text class="summary-value negative">{{legendDailySummary.defenseTotal}}</text>
+            </view>
+            <view class="summary-item">
+              <text class="summary-label">完成</text>
+              <text class="summary-value">
+                {{legendDailySummary.attackCount}}/8 · {{legendDailySummary.defenseCount}}/8
+              </text>
+            </view>
+          </view>
+
+          <view class="legend-grid">
+            <block wx:for="{{legendDailyRows}}" wx:key="index">
+              <view class="legend-row {{item.type === 'summary' ? 'summary-row' : ''}}">
+                <view class="legend-cell attack-cell">
+                  <block wx:if="{{item.type === 'summary'}}">
+                    <text class="cell-title">进攻</text>
+                    <text class="cell-sub">总增杯</text>
+                    <text class="cell-cups {{item.attack.trophyClass}}">{{item.attack.trophyText}}</text>
+                  </block>
+                  <block wx:else>
+                    <text class="slot-label">第{{item.index}}攻</text>
+                    <text class="opponent-name-daily">{{item.attack.opponentName}}</text>
+                    <text class="opponent-tag-daily">{{item.attack.opponentTag}}</text>
+                    <view class="battle-meta">
+                      <text wx:if="{{!item.attack.empty}}">{{item.attack.stars}}★ {{item.attack.destructionPercentage}}%</text>
+                      <text wx:else>—</text>
+                      <text class="battle-time">{{item.attack.timeText}}</text>
+                    </view>
+                    <text class="cell-cups {{item.attack.empty ? 'neutral' : 'positive'}}">{{item.attack.trophyText}}</text>
+                  </block>
+                </view>
+
+                <view class="legend-cell defense-cell">
+                  <block wx:if="{{item.type === 'summary'}}">
+                    <text class="cell-title">防守</text>
+                    <text class="cell-sub">总掉杯</text>
+                    <text class="cell-cups {{item.defense.trophyClass}}">{{item.defense.trophyText}}</text>
+                  </block>
+                  <block wx:else>
+                    <text class="slot-label">第{{item.index}}防</text>
+                    <text class="opponent-name-daily">{{item.defense.opponentName}}</text>
+                    <text class="opponent-tag-daily">{{item.defense.opponentTag}}</text>
+                    <view class="battle-meta">
+                      <text wx:if="{{!item.defense.empty}}">{{item.defense.stars}}★ {{item.defense.destructionPercentage}}%</text>
+                      <text wx:else>—</text>
+                      <text class="battle-time">{{item.defense.timeText}}</text>
+                    </view>
+                    <text class="cell-cups {{item.defense.empty ? 'neutral' : 'negative'}}">{{item.defense.trophyText}}</text>
+                  </block>
+                </view>
+              </view>
+            </block>
+          </view>
+        </view>
+      </view>
+      <view class="ranked-section">
         <!-- 加载提示 -->
         <view class="ranked-loading" wx:if="{{battleLoading}}">
           <text>加载战报中...</text>
