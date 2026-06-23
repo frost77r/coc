@@ -62,6 +62,12 @@ module.exports = {
     result: 1 * MIN
   },
 
+  legend: {
+    dailyReportCurrent: 1 * MIN,
+    dailyReportPrevious: 10 * MIN,
+    dailyReportHistory: DAY
+  },
+
   misc: {
     iconManifest: DAY
   }

@@ -37,12 +37,7 @@
   background: #FEE4E2; color: #F04438; font-size: 40rpx; font-weight: 800;
   display: flex; align-items: center; justify-content: center; margin-bottom: 24rpx;
 }
-.error-title {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #1E293B;
-  margin-bottom: 12rpx;
-}
+.error-title { font-size: 32rpx; font-weight: 700; color: #1E293B; margin-bottom: 12rpx; }
 .error-text { font-size: 28rpx; color: var(--text-sub); text-align: center; line-height: 1.6; }
 
 .btn-primary {
@@ -51,7 +46,7 @@
 }
 
 /* ===== 顶部玩家概览卡 ===== */
-/* 同步村庄页面的“深色渐变入口卡片”风格 */
+
 .ranked-hero-card {
   margin: 8rpx 32rpx;
   background: linear-gradient(145deg, #2D3250 0%, #3B3F6A 50%, var(--primary) 100%);
@@ -60,73 +55,31 @@
   color: var(--surface);
   box-shadow: 0 16rpx 40rpx rgba(45, 50, 80, 0.35);
 }
-.ranked-hero-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 24rpx;
-}
-.ranked-hero-icon {
-  width: 80rpx;
-  height: 80rpx;
-  margin-right: 20rpx;
-  flex-shrink: 0;
-}
+.ranked-hero-row { display: flex; align-items: center; margin-bottom: 24rpx; }
+.ranked-hero-icon { width: 80rpx; height: 80rpx; margin-right: 20rpx; flex-shrink: 0; }
 .ranked-hero-info { flex: 1; }
-
-.ranked-hero-header {
-  margin-bottom: 4rpx;
-}
+.ranked-hero-header { margin-bottom: 4rpx; }
 .ranked-hero-name { display: block; font-size: 32rpx; font-weight: 800; }
 
-.ranked-hero-subheader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+.ranked-hero-subheader { display: flex; justify-content: space-between; align-items: center; }
 .ranked-hero-tag { display: block; font-size: 24rpx; color: rgba(255,255,255,0.6); }
 
 .ranked-hero-tag-wrap {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10rpx;
-  padding: 6rpx 14rpx 6rpx 0;
-  border-radius: 10rpx;
-  transition: background 0.15s;
+  display: flex; flex-direction: row; align-items: center; gap: 10rpx;
+  padding: 6rpx 14rpx 6rpx 0; border-radius: 10rpx; transition: background 0.15s;
 }
-.ranked-hero-tag-wrap:active {
-  background: rgba(255, 255, 255, 0.12);
-}
-.ranked-hero-tag-hint {
-  font-size: 20rpx;
-  color: rgba(255, 255, 255, 0.35);
-  font-weight: 400;
-}
+.ranked-hero-tag-wrap:active { background: rgba(255, 255, 255, 0.12); }
 
 .btn-season-history {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1rpx solid rgba(255, 255, 255, 0.3);
-  padding: 8rpx 20rpx;
-  border-radius: 30rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: rgba(255, 255, 255, 0.15); border: 1rpx solid rgba(255, 255, 255, 0.3);
+  padding: 8rpx 20rpx; border-radius: 30rpx; display: flex; align-items: center; justify-content: center;
 }
-.btn-season-history text {
-  font-size: 22rpx;
-  color: var(--surface);
-  font-weight: 600;
-}
-.btn-season-history:active {
-  background: rgba(255, 255, 255, 0.25);
-}
+.btn-season-history text { font-size: 22rpx; color: var(--surface); font-weight: 600; }
+.btn-season-history:active { background: rgba(255, 255, 255, 0.25); }
 
 .ranked-hero-stats {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 20rpx;
-  border-top: 1rpx solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 20rpx; border-top: 1rpx solid rgba(255,255,255,0.15);
 }
 .ranked-stat { flex: 1; text-align: center; }
 .ranked-stat-value { display: block; font-size: 32rpx; font-weight: 800; }
@@ -134,50 +87,270 @@
 .ranked-stat-tier { font-size: 26rpx; }
 .ranked-stat-divider { width: 1rpx; height: 48rpx; background: rgba(255,255,255,0.2); }
 
-.summary-divider {
-  height: 1rpx;
-  background: rgba(255,255,255,0.15);
-  margin-top: 20rpx;
-}
-.summary-row {
-  border-top: none;
-}
+.summary-divider { height: 1rpx; background: rgba(255,255,255,0.15); margin-top: 20rpx; }
+.summary-row { border-top: none; }
 .summary-row .ranked-attack { color: #34D399; }
 .summary-row .ranked-defense { color: #B42318; }
 
+/* ===== 传奇每日战况 ===== */
+
+.legend-day-card {
+  margin: 24rpx 32rpx;
+  padding: 18rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(180deg, #6e2634 0%, #4d1e2a 100%);
+  box-shadow: 0 10rpx 24rpx rgba(0, 0, 0, 0.18);
+  color: #fff;
+}
+
+.legend-day-top {
+  height: 72rpx;
+  padding: 0 18rpx;
+  border-radius: 14rpx;
+  background: #e8ded2;
+  color: #2c241f;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.legend-player {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.legend-name {
+  font-size: 26rpx;
+  font-weight: 800;
+  max-width: 360rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend-total {
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.legend-total-cups {
+  font-size: 30rpx;
+  margin: 0 4rpx;
+  color: #111827;
+}
+
+.legend-tabs {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.legend-tab {
+  flex: 1;
+  height: 56rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.legend-tab.active {
+  background: #f0c55a;
+  color: #3b2600;
+}
+
+.legend-day-summary {
+  padding: 16rpx 18rpx;
+  border-radius: 14rpx;
+  background: rgba(70, 20, 30, 0.72);
+  margin-bottom: 18rpx;
+}
+
+.summary-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 26rpx;
+  font-weight: 900;
+}
+
+.summary-net {
+  font-size: 34rpx;
+  font-weight: 900;
+}
+
+.summary-split {
+  margin-top: 12rpx;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14rpx;
+}
+
+.summary-attack,
+.summary-defense {
+  height: 48rpx;
+  padding: 0 14rpx;
+  border-radius: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.summary-attack { background: rgba(246, 211, 107, 0.25); }
+.summary-defense { background: rgba(233, 161, 154, 0.25); }
+
+.summary-progress {
+  margin-top: 10rpx;
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.65);
+  text-align: center;
+}
+
+.legend-empty-tip {
+  margin: 12rpx 0;
+  padding: 12rpx 16rpx;
+  border-radius: 10rpx;
+  background: rgba(255,255,255,0.12);
+  color: rgba(255,255,255,0.78);
+  font-size: 22rpx;
+  text-align: center;
+}
+
+.legend-battle-table {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.legend-battle-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14rpx;
+}
+
+.battle-cell {
+  min-height: 68rpx;
+  padding: 10rpx 12rpx;
+  border-radius: 12rpx;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.attack-cell {
+  background: linear-gradient(180deg, #f9df8a 0%, #efc95f 100%);
+  color: #3c2a00;
+}
+
+.defense-cell {
+  background: linear-gradient(180deg, #f0b0a8 0%, #dd8178 100%);
+  color: #3b100d;
+}
+
+.empty-cell {
+  background: #cfc2b5;
+  color: rgba(43, 36, 30, 0.62);
+}
+
+.summary-row .battle-cell {
+  min-height: 60rpx;
+  grid-template-columns: 1fr auto;
+}
+
+.battle-side-label {
+  font-size: 24rpx;
+  font-weight: 900;
+}
+
+.battle-left { min-width: 0; }
+
+.battle-name {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.battle-sub {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 18rpx;
+  opacity: 0.72;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.battle-mid {
+  min-width: 94rpx;
+  text-align: right;
+  font-size: 22rpx;
+  font-weight: 900;
+}
+
+.battle-stars {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 20rpx;
+  color: #eef7ff;
+  text-shadow: 0 1rpx 2rpx rgba(0,0,0,0.45);
+}
+
+.attack-cell .battle-stars {
+  color: #5a4200;
+  text-shadow: none;
+}
+
+.defense-cell .battle-stars {
+  color: #5a1510;
+  text-shadow: none;
+}
+
+.battle-cups {
+  min-width: 70rpx;
+  text-align: right;
+  font-size: 24rpx;
+  font-weight: 900;
+}
+
+.positive { color: #214b0e; }
+.negative { color: #7a1410; }
+.neutral { color: #6b625a; }
+
+.legend-day-range {
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 20rpx;
+  color: rgba(255,255,255,0.5);
+}
+
 /* ===== Section ===== */
 
-.ranked-section {
-  padding: 0 32rpx;
-}
-
-.ranked-loading {
-  text-align: center;
-  padding: 48rpx 0;
-  color: var(--text-sub);
-  font-size: 26rpx;
-}
+.ranked-section { padding: 0 32rpx; }
+.ranked-loading { text-align: center; padding: 48rpx 0; color: var(--text-sub); font-size: 26rpx; }
 
 /* ===== 统计卡 ===== */
 
 .ranked-summary-card {
-  background: var(--surface);
-  border-radius: 24rpx;
-  padding: 28rpx;
-  margin-bottom: 24rpx;
-  box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06);
+  background: var(--surface); border-radius: 24rpx; padding: 28rpx;
+  margin-bottom: 24rpx; box-shadow: 0 8rpx 24rpx rgba(20,24,40,0.06);
 }
-.ranked-summary-title {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #334155;
-  margin-bottom: 20rpx;
-}
-.ranked-summary-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16rpx;
-}
+.ranked-summary-title { font-size: 28rpx; font-weight: 700; color: #334155; margin-bottom: 20rpx; }
+.ranked-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16rpx; }
 .ranked-summary-item { text-align: center; padding: 12rpx 0; }
 .ranked-summary-value { display: block; font-size: 32rpx; font-weight: 800; color: #1E293B; }
 .ranked-summary-label { display: block; font-size: 22rpx; color: var(--text-sub); margin-top: 4rpx; }
@@ -186,34 +359,22 @@
 .ranked-summary-value.ranked-tier { color: var(--primary); }
 
 /* ===== 战报与筛选容器 ===== */
+
 .ranked-logs-container {
-  background: var(--surface);
-  border: none;
-  border-radius: 24rpx;
-  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.04);
-  margin-bottom: 24rpx;
-  overflow: hidden;
+  background: var(--surface); border: none; border-radius: 24rpx;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.04); margin-bottom: 24rpx; overflow: hidden;
 }
 
 /* ===== 方向筛选 ===== */
 
 .ranked-filter-bar {
-  display: flex;
-  background: var(--surface-soft);
-  padding: 12rpx 24rpx;
+  display: flex; background: var(--surface-soft); padding: 12rpx 24rpx;
   border-bottom: 1rpx solid rgba(0, 0, 0, 0.04);
 }
 .ranked-filter {
-  flex: 1;
-  text-align: center;
-  padding: 12rpx 0;
-  border-radius: 12rpx;
-  transition: all 0.3s;
+  flex: 1; text-align: center; padding: 12rpx 0; border-radius: 12rpx; transition: all 0.3s;
 }
-.ranked-filter-active {
-  background: var(--surface);
-  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.06);
-}
+.ranked-filter-active { background: var(--surface); box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.06); }
 .ranked-filter-text { font-size: 24rpx; font-weight: 600; color: var(--text-muted); }
 .ranked-filter-active .ranked-filter-attack { color: #10B981; font-weight: 700; }
 .ranked-filter-active .ranked-filter-defense { color: #F04438; font-weight: 700; }
@@ -223,76 +384,35 @@
 .ranked-logs-list { }
 
 .ranked-log-card {
-  padding: 24rpx 20rpx;
-  border-bottom: 1rpx solid rgba(0, 0, 0, 0.04);
-  background: var(--surface);
+  padding: 24rpx 20rpx; border-bottom: 1rpx solid rgba(0, 0, 0, 0.04); background: var(--surface);
 }
-.ranked-log-card.attack {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0%, rgba(255, 255, 255, 1) 100%);
-}
-.ranked-log-card.defense {
-  background: linear-gradient(90deg, rgba(240, 68, 56, 0.06) 0%, rgba(255, 255, 255, 1) 100%);
-}
-.ranked-log-card:last-child {
-  border-bottom: none;
-}
-.ranked-log-layout {
-  display: flex;
-  flex-direction: column;
-}
+.ranked-log-card.attack { background: linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0%, rgba(255, 255, 255, 1) 100%); }
+.ranked-log-card.defense { background: linear-gradient(90deg, rgba(240, 68, 56, 0.06) 0%, rgba(255, 255, 255, 1) 100%); }
+.ranked-log-card:last-child { border-bottom: none; }
+.ranked-log-layout { display: flex; flex-direction: column; }
 .ranked-log-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1rpx;
+  display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rpx;
 }
 .ranked-log-opponent {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
-  padding-right: 24rpx;
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  justify-content: flex-start; align-items: flex-start; padding-right: 24rpx;
 }
 
 /* 顶部星数和摧毁率 */
 .ranked-log-stats-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-bottom: 12rpx;
+  display: flex; align-items: center; justify-content: flex-end; margin-bottom: 12rpx;
 }
-.ranked-log-stars {
-  display: flex;
-  align-items: center;
-  margin-right: 16rpx;
-}
+.ranked-log-stars { display: flex; align-items: center; margin-right: 16rpx; }
 .ranked-star { font-size: 28rpx; color: #CBD5E1; margin-right: 4rpx; line-height: 1; }
 .ranked-star-filled { color: #F6B73C !important; }
-
-.ranked-log-destruction {
-  font-size: 26rpx;
-  font-weight: 700;
-  color: #334155;
-  line-height: 1;
-}
+.ranked-log-destruction { font-size: 26rpx; font-weight: 700; color: #334155; line-height: 1; }
 
 /* 资源和复制按钮底部 */
 .ranked-log-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 1rpx;
-  padding-top: 1rpx;
-  border-top: 1rpx solid rgba(0,0,0,0.04);
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 1rpx; padding-top: 1rpx; border-top: 1rpx solid rgba(0,0,0,0.04);
 }
-.ranked-log-resources-row {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  flex-wrap: wrap;
-}
+.ranked-log-resources-row { display: flex; align-items: center; gap: 16rpx; flex-wrap: wrap; }
 .ranked-resource-line { font-size: 24rpx; color: var(--text-sub); }
 .ranked-resource-item-gold { color: #D97706; font-weight: 600; }
 .ranked-resource-item-elixir { color: #C026D3; font-weight: 600; }
@@ -302,240 +422,88 @@
 .ranked-log-opponent:active { background: rgba(0,0,0,0.04); }
 
 /* 左侧对手信息 */
-.opponent-player-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 8rpx;
-}
-.opponent-league-icon {
-  width: 40rpx;
-  height: 40rpx;
-  margin-right: 8rpx;
-}
+.opponent-player-row { display: flex; align-items: center; margin-bottom: 8rpx; }
+.opponent-league-icon { width: 40rpx; height: 40rpx; margin-right: 8rpx; }
 .opponent-name {
-  font-size: 26rpx;
-  font-weight: 700;
-  color: #1E293B;
-  margin-right: 6rpx;
-  max-width: 160rpx;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 26rpx; font-weight: 700; color: #1E293B; margin-right: 6rpx;
+  max-width: 160rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.opponent-tag {
-  font-size: 20rpx;
-  color: var(--text-muted);
-}
-.opponent-goto-arrow {
-  font-size: 32rpx;
-  color: var(--text-muted);
-  font-weight: 300;
-  margin-left: 6rpx;
-  flex-shrink: 0;
-}
+.opponent-tag { font-size: 20rpx; color: var(--text-muted); }
+.opponent-goto-arrow { font-size: 32rpx; color: var(--text-muted); font-weight: 300; margin-left: 6rpx; flex-shrink: 0; }
 
-.opponent-clan-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12rpx;
-}
-.opponent-clan-icon {
-  width: 32rpx;
-  height: 32rpx;
-  margin-right: 8rpx;
-}
+.opponent-clan-row { display: flex; align-items: center; margin-bottom: 12rpx; }
+.opponent-clan-icon { width: 32rpx; height: 32rpx; margin-right: 8rpx; }
 .opponent-clan-name {
-  font-size: 22rpx;
-  color: var(--text-sub);
-  max-width: 240rpx;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 22rpx; color: var(--text-sub);
+  max-width: 240rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-.ranked-log-action {
-  display: flex;
-  justify-content: flex-start;
-}
-.btn-share-army-wrap {
-  margin-top: 0rpx;
-  display: flex;
-  justify-content: flex-end;
-}
+.ranked-log-action { display: flex; justify-content: flex-start; }
+.btn-share-army-wrap { margin-top: 0rpx; display: flex; justify-content: flex-end; }
 .btn-share-army {
-  background: var(--surface-soft);
-  color: #4F46E5;
-  border: none;
-  padding: 8rpx 20rpx;
-  border-radius: 30rpx;
-  font-size: 22rpx;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
+  background: var(--surface-soft); color: #4F46E5; border: none;
+  padding: 8rpx 20rpx; border-radius: 30rpx; font-size: 22rpx; font-weight: 700;
+  display: flex; align-items: center;
 }
-.btn-share-army:active {
-  background: var(--surface-soft);
-}
+.btn-share-army:active { background: var(--surface-soft); }
 
 /* ===== 配兵详情 ===== */
-.ranked-log-army {
-  width: 100%;
-}
-
+.ranked-log-army { width: 100%; }
 .army-details {
-  background: var(--surface-soft);
-  border-radius: 16rpx;
-  padding: 12rpx;
-  width: 100%;
-  box-sizing: border-box;
+  background: var(--surface-soft); border-radius: 16rpx;
+  padding: 12rpx; width: 100%; box-sizing: border-box;
 }
-
-.army-heroes-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx;
-  align-items: flex-start;
-}
-
-.army-grid-divider-horizontal {
-  height: 2rpx;
-  background: rgba(0,0,0,0.06);
-  margin: 3rpx 1rpx;
-}
-
-.army-troops-flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10rpx;
-}
+.army-heroes-row { display: flex; flex-wrap: wrap; gap: 12rpx; align-items: flex-start; }
+.army-grid-divider-horizontal { height: 2rpx; background: rgba(0,0,0,0.06); margin: 3rpx 1rpx; }
+.army-troops-flow { display: flex; flex-wrap: wrap; gap: 10rpx; }
 
 .hero-col {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  background: var(--surface);
-  border-radius: 16rpx;
-  padding: 8rpx;
+  display: flex; flex-direction: row; align-items: center;
+  background: var(--surface); border-radius: 16rpx; padding: 8rpx;
   box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
 }
-
 .army-troop-mini {
-  position: relative;
-  width: 56rpx;
-  height: 56rpx;
-  border-radius: 12rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.02);
+  position: relative; width: 56rpx; height: 56rpx; border-radius: 12rpx;
+  display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.02);
 }
-
-.army-icon-mini-img {
-  width: 44rpx;
-  height: 44rpx;
-}
-
+.army-icon-mini-img { width: 44rpx; height: 44rpx; }
 .army-count-mini {
-  position: absolute;
-  bottom: -4rpx;
-  right: -4rpx;
-  font-size: 18rpx;
-  font-weight: 800;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.6);
-  padding: 0 6rpx;
-  border-radius: 6rpx;
-  line-height: 1.2;
+  position: absolute; bottom: -4rpx; right: -4rpx; font-size: 18rpx; font-weight: 800;
+  color: #fff; background: rgba(0, 0, 0, 0.6); padding: 0 6rpx; border-radius: 6rpx; line-height: 1.2;
 }
-
 
 .hero-icon-wrapper {
-  position: relative;
-  width: 76rpx;
-  height: 76rpx;
-  border-radius: 14rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.02);
+  position: relative; width: 76rpx; height: 76rpx; border-radius: 14rpx;
+  display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.02);
 }
-
-.army-icon {
-  width: 68rpx;
-  height: 68rpx;
-}
-
+.army-icon { width: 68rpx; height: 68rpx; }
 .pet-icon-mini {
-  position: absolute;
-  bottom: -8rpx;
-  right: -10rpx;
-  width: 36rpx;
-  height: 36rpx;
-  border-radius: 50%;
-  border: 2rpx solid var(--surface);
-  background: var(--surface-soft);
+  position: absolute; bottom: -8rpx; right: -10rpx; width: 36rpx; height: 36rpx;
+  border-radius: 50%; border: 2rpx solid var(--surface); background: var(--surface-soft);
 }
-
-.equip-icons {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-  margin-left: 6rpx;
-}
-
-.equip-wrapper {
-  position: relative;
-  width: 36rpx;
-  height: 36rpx;
-}
-
-.equip-icon-mini {
-  width: 100%;
-  height: 100%;
-  border-radius: 6rpx;
-  background: rgba(0, 0, 0, 0.03);
-}
-
+.equip-icons { display: flex; flex-direction: column; gap: 4rpx; margin-left: 6rpx; }
+.equip-wrapper { position: relative; width: 36rpx; height: 36rpx; }
+.equip-icon-mini { width: 100%; height: 100%; border-radius: 6rpx; background: rgba(0, 0, 0, 0.03); }
 .equip-level {
-  position: absolute;
-  bottom: -2rpx;
-  left: 0rpx;
-  font-size: 16rpx;
-  font-weight: 800;
-  color: #fff;
-  text-shadow: 1rpx 1rpx 2rpx rgba(0, 0, 0, 0.8), -1rpx -1rpx 2rpx rgba(0, 0, 0, 0.8);
-  line-height: 1;
-  transform: scale(0.85);
-  transform-origin: bottom left;
+  position: absolute; bottom: -2rpx; left: 0rpx; font-size: 16rpx; font-weight: 800;
+  color: #fff; text-shadow: 1rpx 1rpx 2rpx rgba(0, 0, 0, 0.8), -1rpx -1rpx 2rpx rgba(0, 0, 0, 0.8);
+  line-height: 1; transform: scale(0.85); transform-origin: bottom left;
 }
 
 /* ===== 赛季历史列表 ===== */
 
 .ranked-history-list { margin-bottom: 24rpx; }
-
 .ranked-history-card {
-  background: var(--surface);
-  border: none;
-  border-radius: 20rpx;
-  padding: 24rpx;
-  margin-bottom: 16rpx;
-  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.04);
+  background: var(--surface); border: none; border-radius: 20rpx;
+  padding: 24rpx; margin-bottom: 16rpx; box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.04);
 }
 .ranked-history-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16rpx;
-  padding-bottom: 12rpx;
-  border-bottom: 1rpx solid rgba(0,0,0,0.04);
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16rpx; padding-bottom: 12rpx; border-bottom: 1rpx solid rgba(0,0,0,0.04);
 }
 .ranked-history-season { font-size: 28rpx; font-weight: 700; color: #1E293B; }
 .ranked-history-tier { font-size: 26rpx; font-weight: 600; color: var(--primary); }
-
-.ranked-history-row {
-  display: flex;
-  justify-content: space-between;
-}
+.ranked-history-row { display: flex; justify-content: space-between; }
 .ranked-history-stat { flex: 1; text-align: center; }
 .ranked-history-stat-label { display: block; font-size: 22rpx; color: var(--text-sub); }
 .ranked-history-stat-value { display: block; font-size: 28rpx; font-weight: 700; color: #1E293B; margin-top: 4rpx; }
@@ -543,205 +511,15 @@
 .ranked-history-stat-value.ranked-defense { color: #F04438; }
 .ranked-history-stat-value.ranked-tier { color: var(--primary); }
 
-
 /* ===== 空状态 ===== */
 
-.ranked-empty {
-  text-align: center;
-  padding: 48rpx 0;
-}
+.ranked-empty { text-align: center; padding: 48rpx 0; }
 .ranked-empty-text { font-size: 26rpx; color: var(--text-muted); }
-
-/* ===== 说明文案 ===== */
-
-.ranked-disclaimer {
-  text-align: center;
-  padding: 24rpx 0;
-}
-.ranked-disclaimer-text { font-size: 22rpx; color: var(--text-muted); line-height: 1.5; }
 
 /* ===== 接口错误提示 ===== */
 
 .ranked-error-card {
-  background: #FEF2F2;
-  border: 1rpx solid #FECACA;
-  color: #B42318;
-  border-radius: 18rpx;
-  padding: 22rpx 24rpx;
-  margin-bottom: 24rpx;
-  font-size: 25rpx;
-  font-weight: 700;
-}
-
-/* ===== 传奇每日战况 ===== */
-
-.legend-daily-card {
-  margin: 0 0 24rpx;
-  padding: 24rpx;
-  border-radius: 24rpx;
-  background: var(--surface, #ffffff);
-  box-shadow: 0 8rpx 24rpx rgba(0,0,0,0.06);
-}
-
-.legend-daily-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20rpx;
-}
-
-.legend-daily-title {
-  display: block;
-  font-size: 32rpx;
-  font-weight: 700;
-  color: var(--text-main, #111827);
-}
-
-.legend-daily-subtitle {
-  display: block;
-  margin-top: 6rpx;
-  font-size: 22rpx;
-  color: var(--text-sub, #6b7280);
-}
-
-.legend-date-picker {
-  padding: 10rpx 18rpx;
-  border-radius: 999rpx;
-  font-size: 22rpx;
-  color: var(--primary, #2563eb);
-  background: rgba(37, 99, 235, 0.08);
-}
-
-.legend-summary-bar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12rpx;
-  margin-bottom: 18rpx;
-}
-
-.legend-summary-bar .summary-item {
-  padding: 14rpx 8rpx;
-  border-radius: 16rpx;
-  background: var(--surface-soft, #f6f7fb);
-  text-align: center;
-}
-
-.legend-summary-bar .summary-label {
-  display: block;
-  font-size: 20rpx;
-  color: var(--text-sub, #6b7280);
-}
-
-.legend-summary-bar .summary-value {
-  display: block;
-  margin-top: 6rpx;
-  font-size: 26rpx;
-  font-weight: 700;
-  color: var(--text-main, #111827);
-}
-
-.legend-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-}
-
-.legend-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12rpx;
-}
-
-.legend-cell {
-  min-height: 132rpx;
-  padding: 16rpx;
-  border-radius: 18rpx;
-  box-sizing: border-box;
-  position: relative;
-  overflow: hidden;
-}
-
-.attack-cell {
-  background: rgba(16, 185, 129, 0.08);
-  border-left: 6rpx solid #10b981;
-}
-
-.defense-cell {
-  background: rgba(239, 68, 68, 0.08);
-  border-left: 6rpx solid #ef4444;
-}
-
-.summary-row .legend-cell {
-  min-height: 96rpx;
-}
-
-.slot-label {
-  display: block;
-  font-size: 20rpx;
-  font-weight: 700;
-  color: var(--text-sub, #6b7280);
-}
-
-.opponent-name-daily {
-  display: block;
-  margin-top: 6rpx;
-  font-size: 26rpx;
-  font-weight: 700;
-  color: var(--text-main, #111827);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.opponent-tag-daily {
-  display: block;
-  margin-top: 2rpx;
-  font-size: 20rpx;
-  color: var(--text-sub, #6b7280);
-}
-
-.battle-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 8rpx;
-  font-size: 22rpx;
-  color: var(--text-main, #111827);
-}
-
-.battle-time {
-  color: var(--text-sub, #6b7280);
-}
-
-.cell-title {
-  display: block;
-  font-size: 28rpx;
-  font-weight: 800;
-  color: var(--text-main, #111827);
-}
-
-.cell-sub {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 20rpx;
-  color: var(--text-sub, #6b7280);
-}
-
-.cell-cups {
-  display: block;
-  margin-top: 8rpx;
-  font-size: 34rpx;
-  font-weight: 900;
-}
-
-.cell-cups.positive {
-  color: #059669;
-}
-
-.cell-cups.negative {
-  color: #dc2626;
-}
-
-.cell-cups.neutral {
-  color: var(--text-sub, #6b7280);
+  background: #FEF2F2; border: 1rpx solid #FECACA; color: #B42318;
+  border-radius: 18rpx; padding: 22rpx 24rpx; margin-bottom: 24rpx;
+  font-size: 25rpx; font-weight: 700;
 }

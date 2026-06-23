@@ -1,4 +1,7 @@
 var cocDomain = require('../../../utils/cache/domains/coc');
+var cache = require('../../../utils/cache/index');
+var keys = require('../../../utils/cache/keys');
+var policies = require('../../../utils/cache/policies');
 var formatNumber = require('../../../utils/cocI18n').formatNumber;
 var translateBattleType = require('../../../utils/cocI18n').translateBattleType;
 var translateResourceName = require('../../../utils/cocI18n').translateResourceName;
@@ -9,14 +12,62 @@ var translateLeagueTierName = require('../../../utils/cocI18n').translateLeagueT
 var parseArmyShareCode = require('../../../utils/cocArmy').parseArmyShareCode;
 var iconService = require('../../../utils/cocIconService');
 
-// ===== 传奇每日战况辅助函数 =====
+// ===== 传奇联赛日工具函数 =====
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function formatBJDateByUTCDate(date) {
+  var y = date.getUTCFullYear();
+  var m = pad2(date.getUTCMonth() + 1);
+  var d = pad2(date.getUTCDate());
+  return y + '-' + m + '-' + d;
+}
+
+function getCurrentLegendDate() {
+  var now = new Date();
+  var bjNow = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+  if (bjNow.getUTCHours() < 13) {
+    bjNow.setUTCDate(bjNow.getUTCDate() - 1);
+  }
+  return formatBJDateByUTCDate(bjNow);
+}
+
+function addDays(dateStr, delta) {
+  var parts = dateStr.split('-').map(Number);
+  var utc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  var next = new Date(utc + delta * 24 * 60 * 60 * 1000);
+  return formatBJDateByUTCDate(next);
+}
+
+function getLegendDayRange(dateStr) {
+  var parts = dateStr.split('-').map(Number);
+  var startMs = Date.UTC(parts[0], parts[1] - 1, parts[2], 5, 0, 0, 0);
+  var endMs = startMs + 24 * 60 * 60 * 1000;
+  return {
+    startMs: startMs,
+    endMs: endMs,
+    displayText: dateStr + ' 13:00 - ' + addDays(dateStr, 1) + ' 13:00'
+  };
+}
+
+function getLegendDailyReportTtl(date) {
+  var current = getCurrentLegendDate();
+  var previous = addDays(current, -1);
+  if (date === current) return policies.legend.dailyReportCurrent;
+  if (date === previous) return policies.legend.dailyReportPrevious;
+  return policies.legend.dailyReportHistory;
+}
+
+// ===== battleTimestamp 解析 =====
 
 function parseBattleTimestamp(value) {
   if (!value) return 0;
   if (typeof value === 'number') {
     return value > 1e12 ? value : value * 1000;
   }
-  var str = String(value);
+  var str = String(value).trim();
   var m = str.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(?:\.\d+)?Z$/);
   if (m) {
     return Date.UTC(
@@ -32,113 +83,60 @@ function parseBattleTimestamp(value) {
   return Number.isFinite(t) ? t : 0;
 }
 
-function formatDateByBJ(date) {
-  var y = date.getUTCFullYear();
-  var m = String(date.getUTCMonth() + 1).padStart(2, '0');
-  var d = String(date.getUTCDate()).padStart(2, '0');
-  return y + '-' + m + '-' + d;
+function formatBeijingTime(ms) {
+  if (!ms) return '';
+  var d = new Date(ms + 8 * 60 * 60 * 1000);
+  return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
 }
 
-function getDefaultLegendDate() {
-  var now = new Date();
-  var bjNow = new Date(now.getTime() + 8 * 60 * 60 * 1000);
-  var hour = bjNow.getUTCHours();
-  if (hour < 13) {
-    bjNow.setUTCDate(bjNow.getUTCDate() - 1);
-  }
-  return formatDateByBJ(bjNow);
-}
-
-function getLegendDayRange(dateStr) {
-  var parts = dateStr.split('-');
-  var y = Number(parts[0]);
-  var m = Number(parts[1]) - 1;
-  var d = Number(parts[2]);
-  // 北京时间 13:00 = UTC 05:00
-  var startMs = Date.UTC(y, m, d, 5, 0, 0, 0);
-  var endMs = Date.UTC(y, m, d + 1, 5, 0, 0, 0);
-  var startDate = new Date(startMs);
-  var endDate = new Date(endMs);
-  var startText = String(startDate.getUTCFullYear()) + '-' +
-    String(startDate.getUTCMonth() + 1).padStart(2, '0') + '-' +
-    String(startDate.getUTCDate()).padStart(2, '0') + ' 13:00';
-  var endText = String(endDate.getUTCFullYear()) + '-' +
-    String(endDate.getUTCMonth() + 1).padStart(2, '0') + '-' +
-    String(endDate.getUTCDate()).padStart(2, '0') + ' 13:00';
-  return {
-    startMs: startMs,
-    endMs: endMs,
-    startText: startText,
-    endText: endText,
-    displayText: '北京时间 ' + startText.split(' ')[1] + ' - 次日 ' + endText.split(' ')[1]
-  };
-}
-
-function isAttackSide(item) {
-  if (item.attack !== undefined) return !!item.attack;
-  var t = String(item.type || item.battleType || item.direction || '').toLowerCase();
-  return t === 'attack' || t === 'offense';
-}
-
-function filterLegendBattlesByDay(logs, selectedDate) {
-  var range = getLegendDayRange(selectedDate);
-  return logs.filter(function(item) {
-    if (item.battleType !== 'legend') return false;
-    var ts = parseBattleTimestamp(item.battleTimestamp || item.timestamp || item.time);
-    return ts >= range.startMs && ts < range.endMs;
-  });
-}
+// ===== 奖杯计算 =====
 
 function calcLegendTrophy(stars, destructionPercentage) {
   var s = Number(stars || 0);
   var p = Math.max(0, Math.min(100, Number(destructionPercentage || 0)));
-
-  if (s >= 3) {
-    return p >= 100 ? 40 : 0;
-  }
-
+  if (s >= 3) return p >= 100 ? 40 : 0;
   if (s === 2) {
     if (p < 50) return 0;
     return Math.min(32, 16 + Math.floor((p - 50) / 3));
   }
-
   if (s === 1) {
     if (p < 1) return 0;
     return Math.min(15, 5 + Math.floor((p - 1) / 9));
   }
-
   if (s === 0) {
     if (p < 10) return 0;
     return Math.min(4, Math.floor(p / 10));
   }
-
   return 0;
 }
 
 function formatSigned(num) {
   var n = Number(num || 0);
-  if (n > 0) return '+' + n;
-  return String(n);
+  return n > 0 ? '+' + n : String(n);
 }
 
-function formatBeijingTime(ms) {
-  if (!ms) return '';
-  var d = new Date(ms + 8 * 60 * 60 * 1000);
-  var hh = String(d.getUTCHours()).padStart(2, '0');
-  var mm = String(d.getUTCMinutes()).padStart(2, '0');
-  return hh + ':' + mm;
+function formatStars(stars) {
+  var s = Number(stars || 0);
+  if (s >= 3) return '★★★';
+  if (s === 2) return '★★☆';
+  if (s === 1) return '★☆☆';
+  return '☆☆☆';
+}
+
+// ===== 传奇每日战况构建 =====
+
+function isLegendBattle(item) {
+  return item && item.battleType === 'legend';
 }
 
 function byBattleTimeAsc(a, b) {
-  var ta = parseBattleTimestamp(a.battleTimestamp || a.timestamp || a.time);
-  var tb = parseBattleTimestamp(b.battleTimestamp || b.timestamp || b.time);
-  return ta - tb;
+  return (a.timeMs || 0) - (b.timeMs || 0);
 }
 
 function normalizeLegendBattle(item, index, side) {
+  var timeMs = parseBattleTimestamp(item.battleTimestamp || item.timestamp || item.time);
   var trophyValue = calcLegendTrophy(item.stars, item.destructionPercentage);
   var signed = side === 'attack' ? trophyValue : -trophyValue;
-  var timeMs = parseBattleTimestamp(item.battleTimestamp || item.timestamp || item.time);
 
   return {
     index: index,
@@ -147,10 +145,13 @@ function normalizeLegendBattle(item, index, side) {
     opponentName: item.opponentName || '未知玩家',
     opponentTag: item.opponentPlayerTag || '',
     stars: Number(item.stars || 0),
+    starText: formatStars(item.stars),
     destructionPercentage: Number(item.destructionPercentage || 0),
+    destructionText: Number(item.destructionPercentage || 0) + '%',
     trophyValue: trophyValue,
     trophyChange: signed,
     trophyText: formatSigned(signed),
+    timeMs: timeMs,
     timeText: formatBeijingTime(timeMs),
     battleTimestamp: item.battleTimestamp || ''
   };
@@ -164,49 +165,59 @@ function makeEmptyLegendSlot(index, side) {
     opponentName: '待完成',
     opponentTag: '',
     stars: null,
+    starText: '',
     destructionPercentage: null,
+    destructionText: '—',
     trophyValue: 0,
     trophyChange: 0,
     trophyText: '0',
+    timeMs: 0,
     timeText: ''
   };
 }
 
-function buildLegendDailyReport(logs, selectedDate) {
-  var legendLogs = filterLegendBattlesByDay(logs, selectedDate);
+function buildLegendDailyReportFromLogs(logs, selectedDate) {
+  var range = getLegendDayRange(selectedDate);
+
+  var legendLogs = (logs || [])
+    .map(function(item) {
+      return {
+        raw: item,
+        timeMs: parseBattleTimestamp(item.battleTimestamp || item.timestamp || item.time)
+      };
+    })
+    .filter(function(entry) {
+      if (!isLegendBattle(entry.raw)) return false;
+      if (!entry.timeMs) return false;
+      return entry.timeMs >= range.startMs && entry.timeMs < range.endMs;
+    })
+    .map(function(entry) {
+      entry.raw._timeMs = entry.timeMs;
+      return entry.raw;
+    });
 
   var attacks = legendLogs
-    .filter(function(x) { return isAttackSide(x); })
-    .sort(byBattleTimeAsc)
+    .filter(function(item) { return item.attack === true; })
+    .sort(function(a, b) { return (a._timeMs || 0) - (b._timeMs || 0); })
     .slice(0, 8)
-    .map(function(item, index) { return normalizeLegendBattle(item, index + 1, 'attack'); });
+    .map(function(item, idx) { return normalizeLegendBattle(item, idx + 1, 'attack'); });
 
   var defenses = legendLogs
-    .filter(function(x) { return !isAttackSide(x); })
-    .sort(byBattleTimeAsc)
+    .filter(function(item) { return item.attack === false; })
+    .sort(function(a, b) { return (a._timeMs || 0) - (b._timeMs || 0); })
     .slice(0, 8)
-    .map(function(item, index) { return normalizeLegendBattle(item, index + 1, 'defense'); });
+    .map(function(item, idx) { return normalizeLegendBattle(item, idx + 1, 'defense'); });
 
-  var rows = [];
-
-  var attackTotal = attacks.reduce(function(sum, x) { return sum + x.trophyValue; }, 0);
-  var defenseTotal = defenses.reduce(function(sum, x) { return sum - x.trophyValue; }, 0);
+  var attackTotal = attacks.reduce(function(sum, item) { return sum + item.trophyValue; }, 0);
+  var defenseTotal = defenses.reduce(function(sum, item) { return sum - item.trophyValue; }, 0);
   var netTotal = attackTotal + defenseTotal;
 
+  var rows = [];
   rows.push({
     type: 'summary',
-    attack: {
-      title: '进攻',
-      subtitle: '总增杯',
-      trophyText: formatSigned(attackTotal),
-      trophyClass: attackTotal >= 0 ? 'positive' : 'neutral'
-    },
-    defense: {
-      title: '防守',
-      subtitle: '总掉杯',
-      trophyText: formatSigned(defenseTotal),
-      trophyClass: defenseTotal < 0 ? 'negative' : 'neutral'
-    }
+    index: 0,
+    attack: { title: '进攻', subtitle: '总增杯', trophyText: formatSigned(attackTotal) },
+    defense: { title: '防守', subtitle: '总掉杯', trophyText: formatSigned(defenseTotal) }
   });
 
   for (var i = 0; i < 8; i++) {
@@ -219,22 +230,32 @@ function buildLegendDailyReport(logs, selectedDate) {
   }
 
   return {
+    date: selectedDate,
+    range: range,
     rows: rows,
     summary: {
       attackTotal: attackTotal,
       defenseTotal: defenseTotal,
       netTotal: netTotal,
+      netText: formatSigned(netTotal),
       attackCount: attacks.length,
       defenseCount: defenses.length
-    }
+    },
+    emptyText: (attacks.length + defenses.length === 0) ? '暂无该联赛日战斗日志' : ''
   };
 }
+
+// ===== 原有工具函数 =====
 
 function normalizeTag(tag) {
   if (!tag) return '';
   var t = decodeURIComponent(String(tag)).trim();
   if (!t) return '';
   return t.indexOf('#') === 0 ? t : '#' + t;
+}
+
+function normalizeTagForKey(tag) {
+  return String(tag || '').trim().toUpperCase().replace(/^#/, 'TAG_').replace(/[^A-Z0-9_-]/g, '_');
 }
 
 function getResourceAmount(list, name) {
@@ -278,12 +299,8 @@ function normalizeBattleLogItem(item, index) {
     starText: '★'.repeat(stars) + '☆'.repeat(3 - stars),
     destructionPercentage: safeDestruction,
     destructionText: safeDestruction.toFixed(1),
-    gold: gold,
-    elixir: elixir,
-    darkElixir: darkElixir,
-    goldText: formatNumber(gold),
-    elixirText: formatNumber(elixir),
-    darkElixirText: formatNumber(darkElixir),
+    gold: gold, elixir: elixir, darkElixir: darkElixir,
+    goldText: formatNumber(gold), elixirText: formatNumber(elixir), darkElixirText: formatNumber(darkElixir),
     availableGold: getResourceAmount(item.availableLoot, 'Gold'),
     availableElixir: getResourceAmount(item.availableLoot, 'Elixir'),
     availableDarkElixir: getResourceAmount(item.availableLoot, 'DarkElixir'),
@@ -301,12 +318,8 @@ function normalizeLeagueHistoryItem(item) {
     leagueTierId: item.leagueTierId,
     leagueTierName: translateLeagueTierId(item.leagueTierId),
     placement: Number(item.placement) || 0,
-    attackWins: Number(item.attackWins) || 0,
-    attackLosses: Number(item.attackLosses) || 0,
-    attackStars: Number(item.attackStars) || 0,
-    defenseWins: Number(item.defenseWins) || 0,
-    defenseLosses: Number(item.defenseLosses) || 0,
-    defenseStars: Number(item.defenseStars) || 0,
+    attackWins: Number(item.attackWins) || 0, attackLosses: Number(item.attackLosses) || 0, attackStars: Number(item.attackStars) || 0,
+    defenseWins: Number(item.defenseWins) || 0, defenseLosses: Number(item.defenseLosses) || 0, defenseStars: Number(item.defenseStars) || 0,
     maxBattles: Number(item.maxBattles) || 0
   };
 }
@@ -315,16 +328,12 @@ function computeBattleSummary(rankedLogs) {
   if (!rankedLogs.length) return null;
   var attackCount = 0, defenseCount = 0, attackStars = 0, defenseStars = 0;
   var totalDestruction = 0, totalGold = 0, totalElixir = 0, totalDarkElixir = 0;
-
   rankedLogs.forEach(function(log) {
     if (log.attack) { attackCount++; attackStars += log.stars; }
     else { defenseCount++; defenseStars += log.stars; }
     totalDestruction += log.destructionPercentage;
-    totalGold += log.gold;
-    totalElixir += log.elixir;
-    totalDarkElixir += log.darkElixir;
+    totalGold += log.gold; totalElixir += log.elixir; totalDarkElixir += log.darkElixir;
   });
-
   var avgDestruction = rankedLogs.length > 0 ? (totalDestruction / rankedLogs.length).toFixed(1) : '0.0';
   return {
     rankedCount: rankedLogs.length, attackCount: attackCount, defenseCount: defenseCount,
@@ -340,29 +349,23 @@ function computeHistorySummary(history) {
   if (!history.length) return null;
   var bestPlacement = Infinity, maxTrophies = 0;
   var totalAttackWins = 0, totalDefenseLosses = 0, totalDefenseStars = 0;
-
   history.forEach(function(h) {
     if (h.placement > 0 && h.placement < bestPlacement) bestPlacement = h.placement;
     if (h.leagueTrophies > maxTrophies) maxTrophies = h.leagueTrophies;
-    totalAttackWins += h.attackWins;
-    totalDefenseLosses += h.defenseLosses;
-    totalDefenseStars += h.defenseStars;
+    totalAttackWins += h.attackWins; totalDefenseLosses += h.defenseLosses; totalDefenseStars += h.defenseStars;
   });
-
   return {
     seasonCount: history.length,
     bestPlacement: bestPlacement === Infinity ? 0 : bestPlacement,
     bestPlacementText: bestPlacement === Infinity ? '-' : String(bestPlacement),
-    maxTrophies: maxTrophies,
-    maxTrophiesText: formatNumber(maxTrophies),
-    totalAttackWins: totalAttackWins,
-    totalAttackWinsText: formatNumber(totalAttackWins),
-    totalDefenseLosses: totalDefenseLosses,
-    totalDefenseLossesText: formatNumber(totalDefenseLosses),
-    totalDefenseStars: totalDefenseStars,
-    totalDefenseStarsText: formatNumber(totalDefenseStars)
+    maxTrophies: maxTrophies, maxTrophiesText: formatNumber(maxTrophies),
+    totalAttackWins: totalAttackWins, totalAttackWinsText: formatNumber(totalAttackWins),
+    totalDefenseLosses: totalDefenseLosses, totalDefenseLossesText: formatNumber(totalDefenseLosses),
+    totalDefenseStars: totalDefenseStars, totalDefenseStarsText: formatNumber(totalDefenseStars)
   };
 }
+
+// ===== Page =====
 
 Page({
   data: {
@@ -380,85 +383,107 @@ Page({
     leagueHistory: [], historySummary: null, historyLoading: false, historyError: '',
     tokenInput: '', verifyResult: null, verifying: false,
     // 传奇每日战况
+    currentLegendDate: '',
+    previousLegendDate: '',
     selectedLegendDate: '',
+    legendDayMode: 'current',
+    legendDayTabs: [
+      { key: 'current', label: '当前联赛日', active: true },
+      { key: 'previous', label: '上一联赛日', active: false }
+    ],
     legendDayRangeText: '',
     legendDailyRows: [],
+    legendDailyEmptyText: '',
     legendDailySummary: {
-      attackTotal: 0,
-      defenseTotal: 0,
-      netTotal: 0,
-      netText: '0',
-      attackCount: 0,
-      defenseCount: 0
+      attackTotal: 0, defenseTotal: 0, netTotal: 0, netText: '0',
+      attackCount: 0, defenseCount: 0
     }
   },
 
   _requestTag: '',
 
-  onLoad(options) {
+  onLoad: function(options) {
     var tag = normalizeTag(options && (options.tag || options.playerTag));
-
     if (tag) {
       this._requestTag = tag;
       this.setData({ playerTag: tag });
+      this.initLegendDayDates();
       this.loadData({ tag: tag, forceRefresh: false });
       return;
     }
-
     this.resolveDefaultPlayerAndLoad();
   },
 
-  resolveDefaultPlayerAndLoad() {
+  resolveDefaultPlayerAndLoad: function() {
     if (this._requestTag) {
+      this.initLegendDayDates();
       return this.loadData({ tag: this._requestTag, forceRefresh: false });
     }
-
     this.setData({ loading: true, error: '' });
     var self = this;
     var bindingDomain = require('../../../utils/cache/domains/binding');
-
     bindingDomain.getPlayers({ preferCache: true, backgroundRefresh: true }).then(function(res) {
       var players = res.data || [];
       var defaultPlayer = players.find(function(p) { return p.isDefault; }) || players[0];
-
       if (!defaultPlayer || !defaultPlayer.tag) {
         self.setData({ loading: false, error: '请先绑定游戏账号' });
         return;
       }
-
       var defaultTag = normalizeTag(defaultPlayer.tag);
       self._requestTag = defaultTag;
       self.setData({ playerTag: defaultTag });
+      self.initLegendDayDates();
       self.loadData({ tag: defaultTag, forceRefresh: false });
     }).catch(function(err) {
       self.setData({ loading: false, error: err.message || '读取绑定账号失败' });
     });
   },
 
-  onRetry() { this.loadData({ tag: this._requestTag || this.data.playerTag, forceRefresh: true }); },
+  onRetry: function() {
+    this.initLegendDayDates();
+    this.loadData({ tag: this._requestTag || this.data.playerTag, forceRefresh: true });
+  },
 
-  onShareAppMessage() {
+  onShareAppMessage: function() {
     return { title: 'COC万能助手 - 排位赛详情', path: '/pages/index/index' };
   },
 
-  onPullDownRefresh() {
+  onPullDownRefresh: function() {
+    var self = this;
+    this.invalidateLegendReportCache();
     this.loadData({ tag: this._requestTag || this.data.playerTag, forceRefresh: true }).finally(function() {
       wx.stopPullDownRefresh();
     });
   },
 
-  loadData(options = {}) {
+  // ===== 传奇联赛日初始化 =====
+
+  initLegendDayDates: function() {
+    var current = getCurrentLegendDate();
+    var previous = addDays(current, -1);
+    var mode = this.data.legendDayMode || 'current';
+    var selected = mode === 'previous' ? previous : current;
+    this.setData({
+      currentLegendDate: current,
+      previousLegendDate: previous,
+      selectedLegendDate: this.data.selectedLegendDate || selected,
+      legendDayTabs: [
+        { key: 'current', label: '当前联赛日', active: mode !== 'previous' },
+        { key: 'previous', label: '上一联赛日', active: mode === 'previous' }
+      ]
+    });
+  },
+
+  // ===== 数据加载 =====
+
+  loadData: function(options) {
     var self = this;
     var requestTag = normalizeTag(options.tag || this.data.playerTag || this._requestTag);
-
     if (!requestTag) {
       this.resolveDefaultPlayerAndLoad();
       return Promise.resolve();
     }
-
-    // 锁定本次请求的 tag
     this._requestTag = requestTag;
-
     this.setData({ loading: true, error: '', playerTag: requestTag });
 
     return Promise.allSettled([
@@ -466,20 +491,15 @@ Page({
       this.loadBattleLog(requestTag, { forceRefresh: !!options.forceRefresh }),
       this.loadLeagueHistory(requestTag, { forceRefresh: !!options.forceRefresh })
     ]).then(function(results) {
-      // 如果请求期间 tag 已变，丢弃旧结果
       if (self._requestTag !== requestTag) return;
-
       var playerResult = results[0];
       var hasAnySuccess = results.some(function(r) { return r.status === 'fulfilled'; });
-
       var update = { loading: false, playerTag: requestTag };
-
       if (!hasAnySuccess) {
         update.error = '战绩数据读取失败，请稍后重试';
       } else if (playerResult.status === 'rejected') {
         update.error = '玩家数据获取失败，请稍后重试';
       }
-
       self.setData(update);
     }).catch(function(err) {
       if (self._requestTag !== requestTag) return;
@@ -487,61 +507,43 @@ Page({
     });
   },
 
-  loadPlayer(playerTag, options = {}) {
+  loadPlayer: function(playerTag, options) {
     var self = this;
     var requestTag = normalizeTag(playerTag);
-    var forceRefresh = !!options.forceRefresh;
-
+    var forceRefresh = !!(options && options.forceRefresh);
     return cocDomain.getPlayerFull(requestTag, {
-      preferCache: !forceRefresh,
-      forceRefresh: forceRefresh,
-      staleOnError: true
+      preferCache: !forceRefresh, forceRefresh: forceRefresh, staleOnError: true
     }).then(function(res) {
       var result = res.data || {};
       var player = result.data || result.player || result;
       if (!player || !player.tag) {
-        console.warn('[leaguerecord] player empty. res:', res);
         throw new Error('玩家数据为空');
       }
-
       var returnedTag = normalizeTag(player.tag || requestTag);
-
-      // 校验返回的 tag 是否匹配请求的 tag
       if (returnedTag && returnedTag !== requestTag) {
         throw new Error('玩家缓存账号不匹配');
       }
-
-      // 请求期间 tag 已变，丢弃
       if (self._requestTag !== requestTag) return player;
-
       var processed = self.normalizePlayerData(player);
       self.setData({
-        player: player,
-        playerProcessed: processed,
-        playerTag: requestTag,
+        player: player, playerProcessed: processed, playerTag: requestTag,
         playerName: player.name || '未知',
-        trophies: player.trophies || 0,
-        bestTrophies: player.bestTrophies || 0,
+        trophies: player.trophies || 0, bestTrophies: player.bestTrophies || 0,
         leagueName: player.league && player.league.name || '未排名',
         leagueIcon: player.league && player.league.iconUrls && (player.league.iconUrls.small || player.league.iconUrls.tiny) || ''
       });
-
       return player;
-    }).catch(function(err) {
-      throw err;
     });
   },
 
-  loadBattleLog(playerTag, options = {}) {
+  loadBattleLog: function(playerTag, options) {
     var self = this;
     var requestTag = normalizeTag(playerTag);
-    var forceRefresh = !!options.forceRefresh;
+    var forceRefresh = !!(options && options.forceRefresh);
     this.setData({ battleLoading: true, battleLogs: [], rankedLogs: [], filteredLogs: [] });
 
     return cocDomain.getPlayerBattleLog(requestTag, {
-      preferCache: !forceRefresh,
-      forceRefresh: forceRefresh,
-      staleOnError: true
+      preferCache: !forceRefresh, forceRefresh: forceRefresh, staleOnError: true
     }).then(function(res) {
       var result = res.data || {};
       var items = result.logs || result.data;
@@ -550,17 +552,12 @@ Page({
       }
       if (!Array.isArray(items)) items = [];
 
-      // 只保留和当前 requestTag 相关的日志，并提取 rankData
       items = items.filter(function(item) {
         var log = item.rankData || item;
         var p = normalizeTag(log.playerTag || log.tag || item.playerTag || '');
         var attacker = normalizeTag(log.attackerTag || log.attackTag || '');
         var defender = normalizeTag(log.defenderTag || log.defenseTag || '');
-        
-        // 官方 API 返回的 battleLog 没有 playerTag 字段，只有 opponent 字段
-        // 因此如果 log 里面没有明确的 p/attacker/defender 字段，说明是官方隐式关联的战报，直接保留
         if (!p && !attacker && !defender) return true;
-        
         var opponent = normalizeTag(log.opponentTag || log.opponentPlayerTag || '');
         return p === requestTag || attacker === requestTag || defender === requestTag || opponent === requestTag;
       }).map(function(item) {
@@ -568,24 +565,12 @@ Page({
       });
 
       var currentPlayerLeagueIcon = self.data.playerProcessed
-        ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl)
-        : '';
+        ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl) : '';
 
       var logs = items.map(function(item, index) {
         var normalized = normalizeBattleLogItem(item, index);
         normalized.opponentLeagueIcon = currentPlayerLeagueIcon;
         return normalized;
-      });
-
-      var attackLogs = [];
-      var defenseLogs = [];
-      logs.forEach(function(item) {
-        var type = String(item.battleType || item.direction || '').toLowerCase();
-        if (type === 'attack' || type === 'offense' || item.attack === true) {
-          attackLogs.push(item);
-        } else if (type === 'defense' || item.attack === false) {
-          defenseLogs.push(item);
-        }
       });
 
       var rankedLogs = logs.filter(function(item) {
@@ -594,22 +579,19 @@ Page({
       }).reverse();
       var battleSummary = computeBattleSummary(rankedLogs);
 
-      // 请求期间 tag 已变，丢弃
-      if (self._requestTag !== requestTag) { return; }
+      if (self._requestTag !== requestTag) return;
 
-      // 将不在 WXML 中使用的冗余日志对象存放在 this 实例上，避免 setData 传输大对象导致性能问题
       self._rankedLogs = rankedLogs;
-
-      // 保存原始日志用于传奇每日战况
       self._rawBattleLogs = items;
 
       self.setData({
+        battleLogs: items,
         filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
         battleSummary: battleSummary, battleLoading: false, battleError: ''
       });
 
       // 构建传奇每日战况
-      self.rebuildLegendDailyReport();
+      self.rebuildLegendDailyReport({ forceRefresh: forceRefresh });
     }).catch(function(err) {
       if (self._requestTag === requestTag) {
         self.setData({ battleLoading: false, battleError: '网络请求失败，无法读取近期战报' });
@@ -618,10 +600,10 @@ Page({
     });
   },
 
-  loadLeagueHistory(playerTag, options = {}) {
+  loadLeagueHistory: function(playerTag, options) {
     var self = this;
     var requestTag = normalizeTag(playerTag);
-    var forceRefresh = !!options.forceRefresh;
+    var forceRefresh = !!(options && options.forceRefresh);
     this.setData({ historyLoading: true });
 
     return new Promise(function(resolve, reject) {
@@ -638,9 +620,7 @@ Page({
           var history = items.map(normalizeLeagueHistoryItem)
             .sort(function(a, b) { return Number(b.leagueSeasonId || 0) - Number(a.leagueSeasonId || 0); });
           var historySummary = computeHistorySummary(history);
-
           if (self._requestTag !== requestTag) { resolve(); return; }
-
           self.setData({
             leagueHistory: history, historySummary: historySummary,
             historyLoading: false, historyError: ''
@@ -657,17 +637,14 @@ Page({
     });
   },
 
-  normalizePlayerData(player) {
+  normalizePlayerData: function(player) {
     if (!player) return null;
     var leagueTier = player.leagueTier || {};
     var league = player.league || {};
     return Object.assign({}, player, {
-      name: player.name || '未知',
-      tag: player.tag || '',
-      trophies: Number(player.trophies) || 0,
-      trophiesText: formatNumber(player.trophies || 0),
-      bestTrophies: Number(player.bestTrophies) || 0,
-      bestTrophiesText: formatNumber(player.bestTrophies || 0),
+      name: player.name || '未知', tag: player.tag || '',
+      trophies: Number(player.trophies) || 0, trophiesText: formatNumber(player.trophies || 0),
+      bestTrophies: Number(player.bestTrophies) || 0, bestTrophiesText: formatNumber(player.bestTrophies || 0),
       leagueNameText: translateLeagueName(league.name),
       leagueTierNameText: (leagueTier && leagueTier.id) ? translateLeagueTierId(leagueTier.id) : translateLeagueTierName(leagueTier.name),
       leagueIconUrl: iconService.getLeagueTierIcon(player),
@@ -675,11 +652,89 @@ Page({
     });
   },
 
-  switchTab(e) {
+  // ===== 传奇每日战况 =====
+
+  rebuildLegendDailyReport: function(options) {
+    var opts = options || {};
+    var playerTag = this.data.playerTag || this._requestTag;
+    var selectedDate = this.data.selectedLegendDate || getCurrentLegendDate();
+    var logs = this._rawBattleLogs || this.data.battleLogs || [];
+
+    if (!playerTag) return;
+
+    var cacheKey = keys.legendDailyReport(playerTag, selectedDate);
+
+    // 优先读缓存
+    if (!opts.forceRefresh) {
+      var cached = cache.get(cacheKey);
+      if (cached.hit && cached.data && cached.data.playerTag === normalizeTag(playerTag) && cached.data.date === selectedDate) {
+        this.applyLegendDailyReport(cached.data);
+        return;
+      }
+    }
+
+    // 从日志构建
+    var report = buildLegendDailyReportFromLogs(logs, selectedDate);
+    var data = {
+      playerTag: normalizeTag(playerTag),
+      date: selectedDate,
+      builtAt: Date.now(),
+      range: report.range,
+      rows: report.rows,
+      summary: report.summary,
+      emptyText: report.emptyText
+    };
+
+    cache.set(cacheKey, data, getLegendDailyReportTtl(selectedDate));
+    this.applyLegendDailyReport(data);
+  },
+
+  applyLegendDailyReport: function(report) {
+    if (!report) return;
+    this.setData({
+      legendDayRangeText: (report.range && report.range.displayText) || '',
+      legendDailyRows: report.rows || [],
+      legendDailySummary: report.summary || this.data.legendDailySummary,
+      legendDailyEmptyText: report.emptyText || ''
+    });
+  },
+
+  invalidateLegendReportCache: function() {
+    var playerTag = this.data.playerTag || this._requestTag;
+    if (!playerTag) return;
+    var dates = [this.data.currentLegendDate, this.data.previousLegendDate, this.data.selectedLegendDate];
+    var seen = {};
+    dates.forEach(function(date) {
+      if (date && !seen[date]) {
+        seen[date] = true;
+        cache.remove(keys.legendDailyReport(playerTag, date));
+      }
+    });
+  },
+
+  switchLegendDay: function(e) {
+    var mode = e.currentTarget.dataset.mode;
+    var selectedDate = mode === 'previous'
+      ? this.data.previousLegendDate
+      : this.data.currentLegendDate;
+    this.setData({
+      legendDayMode: mode,
+      selectedLegendDate: selectedDate,
+      legendDayTabs: [
+        { key: 'current', label: '当前联赛日', active: mode === 'current' },
+        { key: 'previous', label: '上一联赛日', active: mode === 'previous' }
+      ]
+    });
+    this.rebuildLegendDailyReport({ useCache: true });
+  },
+
+  // ===== 原有方法 =====
+
+  switchTab: function(e) {
     this.setData({ activeTab: e.currentTarget.dataset.key });
   },
 
-  loadRankBattleOverview(e) {
+  loadRankBattleOverview: function(e) {
     var forceRefresh = false;
     if (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.force === 'true') {
       forceRefresh = true;
@@ -687,14 +742,13 @@ Page({
     this.loadRankBattleOverviewAsync(forceRefresh);
   },
 
-  loadRankBattleOverviewAsync(forceRefresh) {
+  loadRankBattleOverviewAsync: function(forceRefresh) {
     var self = this;
     var requestTag = this._requestTag || this.data.playerTag;
     return new Promise(function(resolve) {
       if (self.data.rankBattleLoading) { resolve(); return; }
       self.setData({ rankBattleLoading: true });
       if (forceRefresh) wx.showLoading({ title: '刷新战况...' });
-
       wx.cloud.callFunction({
         name: 'leagueBattleService',
         data: { action: 'getPlayerRankBattleOverview', playerTag: requestTag, forceRefresh: forceRefresh },
@@ -718,14 +772,14 @@ Page({
     });
   },
 
-  applyDirectionFilter(logs, filter) {
+  applyDirectionFilter: function(logs, filter) {
     var list = Array.isArray(logs) ? logs : [];
     if (filter === 'attack') return list.filter(function(log) { return log.attack; });
     if (filter === 'defense') return list.filter(function(log) { return !log.attack; });
     return list.slice();
   },
 
-  filterDirection(e) {
+  filterDirection: function(e) {
     var filter = e.currentTarget.dataset.filter;
     this.setData({
       directionFilter: filter,
@@ -733,50 +787,23 @@ Page({
     });
   },
 
-  goOpponentDetail(e) {
+  goOpponentDetail: function(e) {
     var tag = e.currentTarget.dataset.tag;
     if (tag) wx.navigateTo({ url: '/pages/player/detail/detail?tag=' + encodeURIComponent(tag) });
   },
 
-  copyArmyCode(e) {
+  copyArmyCode: function(e) {
     var code = e.currentTarget.dataset.code;
     if (!code) { wx.showToast({ title: '无配兵代码', icon: 'none' }); return; }
     var link = 'https://link.clashofclans.com/cn?action=CopyArmy&army=' + code;
     wx.setClipboardData({ data: link, success: function() { wx.showToast({ title: '配兵链接已复制', icon: 'success' }); } });
   },
 
-  copyTag(e) {
+  copyTag: function(e) {
     var tag = e.currentTarget.dataset.tag;
     if (tag) {
       wx.setClipboardData({ data: tag, success: function() { wx.showToast({ title: '已复制标签', icon: 'success' }); } });
     }
-  },
-
-  rebuildLegendDailyReport() {
-    var logs = this._rawBattleLogs || [];
-    var selectedDate = this.data.selectedLegendDate || getDefaultLegendDate();
-    var report = buildLegendDailyReport(logs, selectedDate);
-    var range = getLegendDayRange(selectedDate);
-
-    this.setData({
-      selectedLegendDate: selectedDate,
-      legendDayRangeText: range.displayText,
-      legendDailyRows: report.rows,
-      legendDailySummary: {
-        attackTotal: report.summary.attackTotal,
-        defenseTotal: report.summary.defenseTotal,
-        netTotal: report.summary.netTotal,
-        netText: formatSigned(report.summary.netTotal),
-        attackCount: report.summary.attackCount,
-        defenseCount: report.summary.defenseCount
-      }
-    });
-  },
-
-  onLegendDateChange(e) {
-    var selectedDate = e.detail.value;
-    this.setData({ selectedLegendDate: selectedDate });
-    this.rebuildLegendDailyReport();
   },
 
   formatNumber: formatNumber

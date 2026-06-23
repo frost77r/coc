@@ -5,8 +5,6 @@
     <text class="loading-text" user-select="true">加载排位赛数据中...</text>
   </view>
 
-  <!-- 删除了原有的绑定要求UI -->
-
   <!-- 其他错误状态 -->
   <view class="error-wrap" wx:elif="{{error}}">
     <view class="error-icon">!</view>
@@ -74,154 +72,106 @@
       </block>
     </view>
 
-    <!-- 单人排位概况 (ClashKing 数据) - 暂时注释掉 -->
-    <!--
-    <view class="ranked-section" style="margin-top: 24rpx;" wx:if="{{activeTab === 'battlelog'}}">
-      <view class="card" style="background: #FFFFFF; border-radius: 16rpx; padding: 32rpx; box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);">
-        <view style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24rpx;">
-          <text style="font-size: 32rpx; font-weight: 700; color: #111827;">排位大盘数据</text>
-          <view bindtap="loadRankBattleOverview" data-force="true" style="font-size: 24rpx; color: #5B5FEF; font-weight: 600; padding: 8rpx 16rpx; background: #EEF2FF; border-radius: 8rpx;">刷新战况</view>
-        </view>
-        <view style="font-size: 24rpx; color: #6B7280; margin-bottom: 24rpx;">*传奇联赛 1 显示今日数据；其他段位显示本赛季或近期统计。数据来源于 ClashKing。</view>
-        
-        <view wx:if="{{rankBattleLoading}}" style="text-align: center; padding: 24rpx 0; color: #6B7280; font-size: 26rpx;">
-          加载中...
-        </view>
-        
-        <view wx:elif="{{rankBattleOverview}}">
-          <view style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16rpx;">
-            <view>
-              <text wx:if="{{rankBattleOverview.type === 'legend_1'}}" style="font-size: 24rpx; color: #F59E0B; font-weight: 600;">传奇 1</text>
-              <text wx:else style="font-size: 24rpx; color: #374151; font-weight: 600;">其他段位</text>
-            </view>
-            <view style="text-align: right;">
-              <text wx:if="{{rankBattleOverview.sourceScope === 'today'}}" style="font-size: 22rpx; color: #10B981; background: #D1FAE5; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">今日数据</text>
-              <text wx:elif="{{rankBattleOverview.sourceScope === 'latest_day'}}" style="font-size: 22rpx; color: #F59E0B; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">最后活跃: {{rankBattleOverview.summary.date}}</text>
-              <text wx:elif="{{rankBattleOverview.sourceScope === 'currentSeason'}}" style="font-size: 22rpx; color: #5B5FEF; background: #EEF2FF; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">精确赛季</text>
-              <text wx:elif="{{rankBattleOverview.sourceScope === 'third_party_current_or_recent'}}" style="font-size: 22rpx; color: #F59E0B; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">第三方统计</text>
-              <text wx:elif="{{rankBattleOverview.sourceScope === 'empty'}}" style="font-size: 22rpx; color: #6B7280; background: #F3F4F6; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600;">暂无数据</text>
-              <text wx:if="{{rankBattleOverview.stale}}" style="font-size: 22rpx; color: #F59E0B; background: #FEF3C7; padding: 4rpx 12rpx; border-radius: 8rpx; font-weight: 600; margin-left: 8rpx;">缓存</text>
-            </view>
-          </view>
-          
-          <view wx:if="{{rankBattleOverview.sourceScope === 'third_party_current_or_recent'}}" style="font-size: 22rpx; color: #9CA3AF; margin-bottom: 12rpx; font-style: italic;">
-            *此数据为第三方近期/当前统计，并非官方精确赛季日志。
-          </view>
-
-          <view wx:if="{{rankBattleOverview.sourceScope !== 'empty'}}" style="display: flex; flex-wrap: wrap; gap: 16rpx;">
-            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 16rpx; border-radius: 8rpx; text-align: center;">
-              <view style="font-size: 22rpx; color: #6B7280;">攻/防次数</view>
-              <view style="font-size: 28rpx; font-weight: 700; color: #374151; margin-top: 4rpx;">{{rankBattleOverview.summary.attackCount}} / {{rankBattleOverview.summary.defenseCount}}</view>
-            </view>
-            <view wx:if="{{rankBattleOverview.type === 'legend_1'}}" style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 16rpx; border-radius: 8rpx; text-align: center;">
-              <view style="font-size: 22rpx; color: #6B7280;">攻/防星数</view>
-              <view style="font-size: 28rpx; font-weight: 700; color: #374151; margin-top: 4rpx;">+{{rankBattleOverview.summary.attackStars}} / -{{rankBattleOverview.summary.defenseStars}}</view>
-            </view>
-            <view style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 16rpx; border-radius: 8rpx; text-align: center;">
-              <view style="font-size: 22rpx; color: #6B7280;">净星数</view>
-              <view style="font-size: 28rpx; font-weight: 700; color: {{rankBattleOverview.summary.netStars > 0 ? '#10B981' : rankBattleOverview.summary.netStars < 0 ? '#EF4444' : '#374151'}}; margin-top: 4rpx;">{{rankBattleOverview.summary.netStars > 0 ? '+' : ''}}{{rankBattleOverview.summary.netStars}}</view>
-            </view>
-            <view wx:if="{{rankBattleOverview.type === 'legend_1'}}" style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 16rpx; border-radius: 8rpx; text-align: center;">
-              <view style="font-size: 22rpx; color: #6B7280;">平均摧毁率</view>
-              <view style="font-size: 28rpx; font-weight: 700; color: #374151; margin-top: 4rpx;">{{rankBattleOverview.summary.attackDestructionAvg}}%</view>
-            </view>
-            <view wx:if="{{rankBattleOverview.type === 'other_ranked'}}" style="flex: 1; min-width: 30%; background: #F9FAFB; padding: 16rpx; border-radius: 8rpx; text-align: center;">
-              <view style="font-size: 22rpx; color: #6B7280;">奖杯变化</view>
-              <view style="font-size: 28rpx; font-weight: 700; color: {{rankBattleOverview.summary.trophyChange > 0 ? '#10B981' : rankBattleOverview.summary.trophyChange < 0 ? '#EF4444' : '#374151'}}; margin-top: 4rpx;">{{rankBattleOverview.summary.trophyChange > 0 ? '+' : ''}}{{rankBattleOverview.summary.trophyChange}}</view>
-            </view>
-          </view>
-          
-          <view wx:else style="text-align: center; padding: 24rpx 0; color: #9CA3AF; font-size: 26rpx;">
-            未查询到今日或当前赛季数据
-          </view>
-        </view>
-      </view>
-    </view>
-    -->
-
     <!-- Tab 内容：近期战报 -->
     <block wx:if="{{activeTab === 'battlelog'}}">
-      <view class="ranked-section">
-        <!-- 传奇每日战况 -->
-        <view class="legend-daily-card" wx:if="{{legendDailyRows.length > 0}}">
-          <view class="legend-daily-header">
-            <view>
-              <text class="legend-daily-title">传奇每日战况</text>
-              <text class="legend-daily-subtitle">{{legendDayRangeText}}</text>
-            </view>
-            <picker mode="date" value="{{selectedLegendDate}}" bindchange="onLegendDateChange">
-              <view class="legend-date-picker">{{selectedLegendDate}}</view>
-            </picker>
+      <!-- 传奇每日战况 -->
+      <view class="legend-day-card">
+        <view class="legend-day-top">
+          <view class="legend-player">
+            <text class="legend-name">{{playerName || playerTag}}</text>
           </view>
-
-          <view class="legend-summary-bar">
-            <view class="summary-item">
-              <text class="summary-label">净杯数</text>
-              <text class="summary-value {{legendDailySummary.netTotal >= 0 ? 'positive' : 'negative'}}">
-                {{legendDailySummary.netText}}
-              </text>
-            </view>
-            <view class="summary-item">
-              <text class="summary-label">进攻</text>
-              <text class="summary-value positive">+{{legendDailySummary.attackTotal}}</text>
-            </view>
-            <view class="summary-item">
-              <text class="summary-label">防守</text>
-              <text class="summary-value negative">{{legendDailySummary.defenseTotal}}</text>
-            </view>
-            <view class="summary-item">
-              <text class="summary-label">完成</text>
-              <text class="summary-value">
-                {{legendDailySummary.attackCount}}/8 · {{legendDailySummary.defenseCount}}/8
-              </text>
-            </view>
-          </view>
-
-          <view class="legend-grid">
-            <block wx:for="{{legendDailyRows}}" wx:key="index">
-              <view class="legend-row {{item.type === 'summary' ? 'summary-row' : ''}}">
-                <view class="legend-cell attack-cell">
-                  <block wx:if="{{item.type === 'summary'}}">
-                    <text class="cell-title">进攻</text>
-                    <text class="cell-sub">总增杯</text>
-                    <text class="cell-cups {{item.attack.trophyClass}}">{{item.attack.trophyText}}</text>
-                  </block>
-                  <block wx:else>
-                    <text class="slot-label">第{{item.index}}攻</text>
-                    <text class="opponent-name-daily">{{item.attack.opponentName}}</text>
-                    <text class="opponent-tag-daily">{{item.attack.opponentTag}}</text>
-                    <view class="battle-meta">
-                      <text wx:if="{{!item.attack.empty}}">{{item.attack.stars}}★ {{item.attack.destructionPercentage}}%</text>
-                      <text wx:else>—</text>
-                      <text class="battle-time">{{item.attack.timeText}}</text>
-                    </view>
-                    <text class="cell-cups {{item.attack.empty ? 'neutral' : 'positive'}}">{{item.attack.trophyText}}</text>
-                  </block>
-                </view>
-
-                <view class="legend-cell defense-cell">
-                  <block wx:if="{{item.type === 'summary'}}">
-                    <text class="cell-title">防守</text>
-                    <text class="cell-sub">总掉杯</text>
-                    <text class="cell-cups {{item.defense.trophyClass}}">{{item.defense.trophyText}}</text>
-                  </block>
-                  <block wx:else>
-                    <text class="slot-label">第{{item.index}}防</text>
-                    <text class="opponent-name-daily">{{item.defense.opponentName}}</text>
-                    <text class="opponent-tag-daily">{{item.defense.opponentTag}}</text>
-                    <view class="battle-meta">
-                      <text wx:if="{{!item.defense.empty}}">{{item.defense.stars}}★ {{item.defense.destructionPercentage}}%</text>
-                      <text wx:else>—</text>
-                      <text class="battle-time">{{item.defense.timeText}}</text>
-                    </view>
-                    <text class="cell-cups {{item.defense.empty ? 'neutral' : 'negative'}}">{{item.defense.trophyText}}</text>
-                  </block>
-                </view>
-              </view>
-            </block>
+          <view class="legend-total">
+            <text>总计：</text>
+            <text class="legend-total-cups">{{trophies || 0}}</text>
+            <text>🏆</text>
           </view>
         </view>
+
+        <view class="legend-tabs">
+          <block wx:for="{{legendDayTabs}}" wx:key="key">
+            <view class="legend-tab {{item.active ? 'active' : ''}}" data-mode="{{item.key}}" bindtap="switchLegendDay">
+              {{item.label}}
+            </view>
+          </block>
+        </view>
+
+        <view class="legend-day-summary">
+          <view class="summary-title">
+            <text>{{legendDayMode === 'previous' ? '上一联赛日' : '当前联赛日'}}</text>
+            <text class="summary-net {{legendDailySummary.netTotal >= 0 ? 'positive' : 'negative'}}">
+              {{legendDailySummary.netText}} 🏆
+            </text>
+          </view>
+
+          <view class="summary-split">
+            <view class="summary-attack">
+              <text>进攻</text>
+              <text>+{{legendDailySummary.attackTotal}} 🏆</text>
+            </view>
+            <view class="summary-defense">
+              <text>防守</text>
+              <text>{{legendDailySummary.defenseTotal}} 🏆</text>
+            </view>
+          </view>
+
+          <view class="summary-progress">
+            <text>已完成：攻 {{legendDailySummary.attackCount}}/8 · 防 {{legendDailySummary.defenseCount}}/8</text>
+          </view>
+        </view>
+
+        <view wx:if="{{legendDailyEmptyText}}" class="legend-empty-tip">
+          {{legendDailyEmptyText}}
+        </view>
+
+        <view class="legend-battle-table">
+          <block wx:for="{{legendDailyRows}}" wx:key="index">
+            <view class="legend-battle-row {{item.type === 'summary' ? 'summary-row' : ''}}">
+              <!-- 进攻列 -->
+              <view class="battle-cell attack-cell {{item.attack.empty ? 'empty-cell' : ''}}">
+                <block wx:if="{{item.type === 'summary'}}">
+                  <text class="battle-side-label">进攻</text>
+                  <text class="battle-cups positive">{{item.attack.trophyText}} 🏆</text>
+                </block>
+                <block wx:else>
+                  <view class="battle-left">
+                    <text class="battle-name">{{item.attack.opponentName}}</text>
+                    <text class="battle-sub">{{item.attack.timeText}} {{item.attack.opponentTag}}</text>
+                  </view>
+                  <view class="battle-mid">
+                    <text>{{item.attack.destructionText}}</text>
+                    <text class="battle-stars">{{item.attack.starText}}</text>
+                  </view>
+                  <text class="battle-cups {{item.attack.empty ? 'neutral' : 'positive'}}">{{item.attack.trophyText}} 🏆</text>
+                </block>
+              </view>
+
+              <!-- 防守列 -->
+              <view class="battle-cell defense-cell {{item.defense.empty ? 'empty-cell' : ''}}">
+                <block wx:if="{{item.type === 'summary'}}">
+                  <text class="battle-side-label">防守</text>
+                  <text class="battle-cups negative">{{item.defense.trophyText}} 🏆</text>
+                </block>
+                <block wx:else>
+                  <view class="battle-left">
+                    <text class="battle-name">{{item.defense.opponentName}}</text>
+                    <text class="battle-sub">{{item.defense.timeText}} {{item.defense.opponentTag}}</text>
+                  </view>
+                  <view class="battle-mid">
+                    <text>{{item.defense.destructionText}}</text>
+                    <text class="battle-stars">{{item.defense.starText}}</text>
+                  </view>
+                  <text class="battle-cups {{item.defense.empty ? 'neutral' : 'negative'}}">{{item.defense.trophyText}} 🏆</text>
+                </block>
+              </view>
+            </view>
+          </block>
+        </view>
+
+        <view class="legend-day-range">
+          <text>{{legendDayRangeText}}</text>
+        </view>
       </view>
+
       <view class="ranked-section">
         <!-- 加载提示 -->
         <view class="ranked-loading" wx:if="{{battleLoading}}">
@@ -231,7 +181,7 @@
         <block wx:else>
           <!-- 战报与筛选容器 -->
           <view class="ranked-logs-container">
-            <!-- 方向筛选 (恢复原始顺序：进攻在前，防守在后) -->
+            <!-- 方向筛选 -->
             <view class="ranked-filter-bar">
               <view class="ranked-filter {{directionFilter === 'attack' ? 'ranked-filter-active' : ''}}"
                     data-filter="attack" bindtap="filterDirection">
@@ -247,7 +197,6 @@
             <view class="ranked-logs-list" wx:if="{{filteredLogs.length > 0}}">
               <view class="ranked-log-card {{item.directionClass}}" wx:for="{{filteredLogs}}" wx:key="id">
                 <view class="ranked-log-layout">
-                  <!-- 顶部：对手信息(左) + 星数摧毁率(右) -->
                   <view class="ranked-log-header">
                     <view class="ranked-log-opponent" bindtap="goOpponentDetail" data-tag="{{item.opponentPlayerTag}}">
                       <view class="opponent-player-row">
@@ -264,7 +213,6 @@
                         <text class="opponent-clan-name">无部落</text>
                       </view>
                     </view>
-                    
                     <view class="ranked-log-stats-row">
                       <view class="ranked-log-stars">
                         <text class="ranked-star {{star.filled ? 'ranked-star-filled' : ''}}" wx:for="{{item.starsArray}}" wx:for-item="star" wx:key="index">{{star.text}}</text>
@@ -275,11 +223,9 @@
                     </view>
                   </view>
 
-                  <!-- 中间：配兵信息 -->
+                  <!-- 配兵信息 -->
                   <view class="ranked-log-army" wx:if="{{item.armyShareCode}}">
                     <view class="army-details" wx:if="{{item.armyDetails && (item.armyDetails.heroes.length > 0 || item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0)}}">
-                      
-                      <!-- 英雄排成一行 -->
                       <view class="army-heroes-row" wx:if="{{item.armyDetails.heroes.length > 0}}">
                         <view class="hero-col" wx:for="{{item.armyDetails.heroes}}" wx:for-item="hero" wx:key="name">
                           <view class="hero-icon-wrapper">
@@ -293,11 +239,7 @@
                           </view>
                         </view>
                       </view>
-
-                      <!-- 分割线 -->
                       <view class="army-grid-divider-horizontal" wx:if="{{item.armyDetails.heroes.length > 0 && (item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0)}}"></view>
-
-                      <!-- 换行展示兵种法术攻城和援军，缩小图标流式布局 -->
                       <view class="army-troops-flow" wx:if="{{item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0}}">
                         <view class="army-troop-mini" wx:for="{{item.armyDetails.troops}}" wx:for-item="troop" wx:key="name">
                           <image class="army-icon-mini-img" src="{{troop.iconUrl}}" mode="aspectFit"></image>
@@ -319,7 +261,7 @@
                     </view>
                   </view>
 
-                  <!-- 底部：资源和复制按钮排成一行 -->
+                  <!-- 底部：资源和复制按钮 -->
                   <view class="ranked-log-footer">
                     <view class="ranked-log-resources-row" wx:if="{{item.gold > 0 || item.elixir > 0 || item.darkElixir > 0}}">
                       <view class="ranked-resource-line ranked-resource-item-gold" wx:if="{{item.gold > 0}}">
@@ -341,11 +283,10 @@
                       </view>
                     </view>
                   </view>
-
                 </view>
               </view>
             </view>
-            
+
             <!-- 无战报 -->
             <view class="ranked-empty" wx:if="{{!battleError && filteredLogs.length === 0}}">
               <text class="ranked-empty-text">暂无此类战报</text>
@@ -356,13 +297,6 @@
           <view class="ranked-error-card" wx:if="{{battleError}}">
             <text>{{battleError}}</text>
           </view>
-
-          <!-- 说明文案 -->
-          <view class="ranked-disclaimer">
-            <!-- <text class="ranked-disclaimer-text">
-              近期战报来自官方 battlelog 接口。若接口未返回具体战斗发生时间，本工具不会伪造时间。
-            </text> -->
-          </view>
         </block>
       </view>
     </block>
@@ -370,13 +304,11 @@
     <!-- Tab 内容：赛季历史 -->
     <block wx:if="{{activeTab === 'history'}}">
       <view class="ranked-section">
-        <!-- 加载提示 -->
         <view class="ranked-loading" wx:if="{{historyLoading}}">
           <text>加载赛季历史中...</text>
         </view>
 
         <block wx:else>
-          <!-- 历史汇总 -->
           <view class="ranked-summary-card" wx:if="{{historySummary}}">
             <view class="ranked-summary-title">赛季历史统计</view>
             <view class="ranked-summary-grid">
@@ -395,7 +327,6 @@
             </view>
           </view>
 
-          <!-- 赛季历史列表 -->
           <view class="ranked-history-list" wx:if="{{leagueHistory.length > 0}}">
             <view class="ranked-history-card" wx:for="{{leagueHistory}}" wx:key="leagueSeasonId">
               <view class="ranked-history-header">
@@ -421,26 +352,19 @@
                     <text class="ranked-history-stat-value ranked-defense">{{item.defenseLosses}}负</text>
                   </view>
                 </view>
-
               </view>
             </view>
           </view>
 
-          <!-- 接口失败提示 -->
           <view class="ranked-error-card" wx:if="{{historyError}}">
             <text>{{historyError}}</text>
           </view>
 
-          <!-- 无历史 -->
           <view class="ranked-empty" wx:elif="{{!historyError && leagueHistory.length === 0}}">
             <text class="ranked-empty-text">暂无赛季历史</text>
           </view>
-
-          <!-- 说明文案 -->
         </block>
       </view>
     </block>
-
-
   </block>
 </view>

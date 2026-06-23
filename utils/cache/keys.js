@@ -60,6 +60,11 @@ module.exports = {
   homeworld: function(playerTag) { return 'homeworld:' + normalizeId(playerTag); },
   builder: function(playerTag) { return 'builder:' + normalizeId(playerTag); },
 
+  // ========== Legend Daily Report ==========
+  legendDailyReport: function(playerTag, date) {
+    return 'rank:legendDailyReport:v1:' + normalizeId(playerTag) + ':' + date;
+  },
+
   // ========== Misc ==========
   iconManifest: function() { return 'misc:iconManifest'; }
 };
