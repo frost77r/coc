@@ -27,8 +27,13 @@
             <view class="ranked-hero-tag-wrap" bindlongpress="copyTag" data-tag="{{playerProcessed.tag || playerTag}}">
               <text class="ranked-hero-tag">{{playerProcessed.tag || playerTag}}</text>
             </view>
-            <view class="btn-season-history" data-key="{{activeTab === 'history' ? 'battlelog' : 'history'}}" bindtap="switchTab">
-              <text user-select="true">{{activeTab === 'history' ? '返回排位战' : '赛季历史 ❯'}}</text>
+            <view class="ranked-hero-actions">
+              <view class="btn-season-history {{activeTab === 'history' ? 'active' : ''}}" data-key="history" bindtap="switchTab">
+                <text user-select="true">{{activeTab === 'history' ? '返回战况' : '赛季历史 ❯'}}</text>
+              </view>
+              <view class="btn-season-history {{activeTab === 'logs' ? 'active' : ''}}" data-key="logs" bindtap="switchTab">
+                <text user-select="true">{{activeTab === 'logs' ? '返回战况' : '对战日志 ❯'}}</text>
+              </view>
             </view>
           </view>
         </view>
@@ -51,7 +56,7 @@
       </view>
     </view>
 
-    <!-- Tab 内容：近期战报 -->
+    <!-- Tab 内容：联赛战况 -->
     <block wx:if="{{activeTab === 'battlelog'}}">
       <!-- 排位联赛状况 -->
       <view class="legend-day-card" wx:if="{{playerProcessed.isRanked}}">
@@ -124,7 +129,10 @@
           <text>{{legendDayRangeText}}</text>
         </view>
       </view>
+    </block>
 
+    <!-- Tab 内容：对战日志 -->
+    <block wx:if="{{activeTab === 'logs'}}">
       <view class="ranked-section">
         <!-- 加载提示 -->
         <view class="ranked-loading" wx:if="{{battleLoading}}">

@@ -22,7 +22,7 @@ async function syncRankLogs(event, openid) {
   if (!logRes.ok) return logRes;
   
   const items = logRes.data && Array.isArray(logRes.data.items) ? logRes.data.items : [];
-  const rankedItems = items.filter(item => item.battleType === 'ranked' || item.battleType === 'homeVillage' || item.battleType === 'legend');
+  const rankedItems = items.filter(item => item.battleType === 'ranked' || item.battleType === 'legend');
   
   if (rankedItems.length === 0) {
     return { ok: true, data: [] };

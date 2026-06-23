@@ -1230,6 +1230,13 @@ page {
   border-color: rgba(252, 165, 165, 0.78) !important;
 }
 
+.ranked-log-card.attack {
+  background:
+    linear-gradient(180deg, rgba(232, 250, 243, 0.94) 0%, rgba(255, 255, 255, 0.68) 100%) !important;
+  color: #0F9C6B !important;
+  border-color: rgba(110, 231, 183, 0.78) !important;
+}
+
 .ranked-log-card.attack,
 .war-overview-card.result-win,
 .warlog-result-badge.win,

@@ -210,11 +210,12 @@ function getRankedWeeklyBattleLimit(tierNumber) {
   return 0;
 }
 
-function isRankedBattle(item) {
+function isRankedBattle(item, playerProcessed) {
   if (!item) return false;
   var t = item.battleType || item.type || item.direction || '';
-  return t === 'ranked' || t === 'homeVillage' || t === 'legend' ||
-    t === 'attack' || t === 'defense' || item.attack !== undefined;
+  if (playerProcessed && playerProcessed.isLegend1) return t === 'legend';
+  if (playerProcessed && playerProcessed.isRanked) return t === 'ranked';
+  return t === 'legend' || t === 'ranked';
 }
 
 function getReportScope(playerProcessed) {
@@ -309,7 +310,7 @@ function buildRankedReportFromLogs(logs, selectedDate, playerProcessed) {
       };
     })
     .filter(function(entry) {
-      if (scope === 'legendDay' ? !isLegendBattle(entry.raw) : !isRankedBattle(entry.raw)) return false;
+      if (!isRankedBattle(entry.raw, playerProcessed)) return false;
       if (!entry.timeMs) return false;
       return entry.reportDate === selectedDate;
     })
@@ -436,7 +437,10 @@ function normalizeBattleLogItem(item, index) {
     availableDarkElixir: getResourceAmount(item.availableLoot, 'DarkElixir'),
     opponentName: item.opponentName || '未知玩家',
     opponentClanName: item.opponentClanName || '未知部落',
-    opponentClanIcon: item.opponentClanIcon || ''
+    opponentClanIcon: item.opponentClanIcon || '',
+    battleTimestamp: item.battleTimestamp || '',
+    timestamp: item.timestamp || 0,
+    time: item.time || ''
   };
 }
 
@@ -503,7 +507,8 @@ Page({
     player: null, playerProcessed: null,
     activeTab: 'battlelog',
     tabs: [
-      { key: 'battlelog', name: '近期战报' },
+      { key: 'battlelog', name: '联赛战况' },
+      { key: 'logs', name: '对战日志' },
       { key: 'history', name: '赛季历史' },
       { key: 'verify', name: '账号验证' }
     ],
@@ -682,7 +687,7 @@ Page({
         leagueIcon: player.league && player.league.iconUrls && (player.league.iconUrls.small || player.league.iconUrls.tiny) || ''
       }, function() {
         self.initLegendDayDates(processed);
-        if (self._rawBattleLogs) {
+        if (self._rankedLogs) {
           self.rebuildLegendDailyReport({ useCache: true });
         }
       });
@@ -718,8 +723,9 @@ Page({
         return item.rankData || item;
       });
 
-      var currentPlayerLeagueIcon = self.data.playerProcessed
-        ? (self.data.playerProcessed.leagueTierIconUrl || self.data.playerProcessed.leagueIconUrl) : '';
+      var playerProcessed = self.data.playerProcessed;
+      var currentPlayerLeagueIcon = playerProcessed
+        ? (playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl) : '';
 
       var logs = items.map(function(item, index) {
         var normalized = normalizeBattleLogItem(item, index);
@@ -728,8 +734,7 @@ Page({
       });
 
       var rankedLogs = logs.filter(function(item) {
-        var t = item.battleType;
-        return t === 'ranked' || t === 'homeVillage' || t === 'legend' || t === 'attack' || t === 'defense' || item.attack !== undefined;
+        return isRankedBattle(item, playerProcessed);
       }).reverse();
       var battleSummary = computeBattleSummary(rankedLogs);
 
@@ -740,6 +745,7 @@ Page({
 
       self.setData({
         battleLogs: items,
+        rankedLogs: rankedLogs,
         filteredLogs: self.applyDirectionFilter(rankedLogs, self.data.directionFilter),
         battleSummary: battleSummary, battleLoading: false, battleError: ''
       });
@@ -825,7 +831,7 @@ Page({
     if (!playerProcessed || !playerProcessed.isRanked) return;
     var scope = getReportScope(playerProcessed);
     var selectedDate = getSelectedReportDate(scope, this.data.legendDayMode);
-    var logs = this._rawBattleLogs || this.data.battleLogs || [];
+    var logs = this._rankedLogs || this.data.rankedLogs || [];
 
     if (!playerTag) return;
 
@@ -909,7 +915,8 @@ Page({
   // ===== 原有方法 =====
 
   switchTab: function(e) {
-    this.setData({ activeTab: e.currentTarget.dataset.key });
+    var key = e.currentTarget.dataset.key || 'battlelog';
+    this.setData({ activeTab: this.data.activeTab === key ? 'battlelog' : key });
   },
 
   loadRankBattleOverview: function(e) {

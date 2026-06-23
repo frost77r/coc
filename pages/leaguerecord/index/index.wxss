@@ -70,11 +70,24 @@
 }
 .ranked-hero-tag-wrap:active { background: rgba(255, 255, 255, 0.12); }
 
+.ranked-hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
 .btn-season-history {
   background: rgba(255, 255, 255, 0.15); border: 1rpx solid rgba(255, 255, 255, 0.3);
-  padding: 8rpx 20rpx; border-radius: 30rpx; display: flex; align-items: center; justify-content: center;
+  padding: 8rpx 18rpx; border-radius: 30rpx; display: flex; align-items: center; justify-content: center;
 }
 .btn-season-history text { font-size: 22rpx; color: var(--surface); font-weight: 600; }
+.btn-season-history.active {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.12);
+}
 .btn-season-history:active { background: rgba(255, 255, 255, 0.25); }
 
 .ranked-hero-stats {
@@ -470,10 +483,11 @@
 .ranked-logs-list { }
 
 .ranked-log-card {
-  padding: 24rpx 20rpx; border-bottom: 1rpx solid rgba(0, 0, 0, 0.04); background: var(--surface);
+  padding: 24rpx 20rpx;
+  border-bottom: 1rpx solid rgba(0, 0, 0, 0.04);
+  background: var(--surface, #fff);
 }
-.ranked-log-card.attack { background: linear-gradient(90deg, rgba(16, 185, 129, 0.06) 0%, rgba(255, 255, 255, 1) 100%); }
-.ranked-log-card.defense { background: linear-gradient(90deg, rgba(240, 68, 56, 0.06) 0%, rgba(255, 255, 255, 1) 100%); }
+/* attack/defense 样式由 app.wxss 全局 !important 统一控制 */
 .ranked-log-card:last-child { border-bottom: none; }
 .ranked-log-layout { display: flex; flex-direction: column; }
 .ranked-log-header {
