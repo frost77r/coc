@@ -13,11 +13,11 @@
       </view>
     </view>
     <view class="battle-clan-actions">
-      <view class="battle-clan-btn" bindtap="onSwitchClan">
-        <text class="battle-clan-btn-text">切换</text>
-      </view>
       <view class="battle-clan-btn" bindtap="onRefresh">
         <text class="battle-clan-btn-text">刷新</text>
+      </view>
+      <view class="battle-clan-btn" bindtap="onSwitchClan">
+        <text class="battle-clan-btn-text">切换</text>
       </view>
     </view>
   </view>

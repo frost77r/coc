@@ -986,3 +986,54 @@
   padding: 22rpx 26rpx;
   border-radius: 22rpx;
 }
+
+/* ===== CWL 报表入口 ===== */
+.cwl-report-bar {
+  background: var(--surface);
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cwl-report-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.cwl-report-btns {
+  display: flex;
+  gap: 12rpx;
+}
+
+.cwl-report-btn {
+  padding: 10rpx 24rpx;
+  border-radius: 18rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cwl-report-btn.export {
+  background: #27AE60;
+}
+
+.cwl-report-btn.card {
+  background: #F39C12;
+}
+
+.cwl-report-btn-text {
+  font-size: 22rpx;
+  color: #FFF;
+  font-weight: 700;
+}
+
+.share-card-canvas {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 750px;
+  height: 1050px;
+}

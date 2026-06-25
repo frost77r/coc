@@ -17,8 +17,11 @@ Page({
     clanCwlIconUrl: iconService.getStaticIcon('clan-cwl'),
     capitalSeasons: [],
     collapseCapital: true,
-    expandedCapitalIndex: -1
+    expandedCapitalIndex: -1,
+    cwlActive: false
   },
+
+  shareCardData: null,
 
   // ... imports or utils
   formatCocTime(str) {
@@ -170,9 +173,18 @@ Page({
 
   onShareAppMessage() {
     const clan = this.data.clan;
+    var title = clan ? `${clan.name} - 部落详情` : 'COC部落详情';
+    var imageUrl = '';
+
+    if (this.shareCardData && this.shareCardData.imageUrl) {
+      title = 'CWL MVP: ' + (this.shareCardData.mvp ? this.shareCardData.mvp.name : (clan ? clan.name : 'COC'));
+      imageUrl = this.shareCardData.imageUrl;
+    }
+
     return {
-      title: clan ? `${clan.name} - 部落详情` : 'COC部落详情',
-      path: `/pages/clan/detail/detail?tag=${encodeURIComponent(clan ? clan.tag : '')}`
+      title: title,
+      path: `/pages/clan/detail/detail?tag=${encodeURIComponent(clan ? clan.tag : '')}`,
+      imageUrl: imageUrl
     };
   },
 
@@ -305,6 +317,340 @@ Page({
         }
       });
     }
+  },
+
+  // ===== CWL 报表功能 =====
+
+  onExportReport() {
+    var self = this;
+    var clanTag = this.data.clanTag;
+    if (!clanTag) {
+      wx.showToast({ title: '请先选择部落', icon: 'none' });
+      return;
+    }
+
+    wx.showModal({
+      title: '导出 CWL 报表',
+      content: '将生成完整的 Excel 报表（包含进攻和防守明细），需要等待片刻。',
+      confirmText: '开始导出',
+      confirmColor: '#27AE60',
+      success: function(modalRes) {
+        if (!modalRes.confirm) return;
+        wx.showLoading({ title: '生成报表中...', mask: true });
+
+        wx.cloud.callFunction({
+          name: 'cwlReportService',
+          data: { action: 'generateCWLReport', clanTag: clanTag },
+          success: function(res) {
+            wx.hideLoading();
+            var result = res.result || {};
+            if (!result.ok) {
+              wx.showToast({ title: result.message || '导出失败', icon: 'none', duration: 3000 });
+              return;
+            }
+            if (result.cached) {
+              wx.showToast({ title: '已从缓存获取', icon: 'success', duration: 1500 });
+            }
+            if (result.url) {
+              wx.downloadFile({
+                url: result.url,
+                success: function(dlRes) {
+                  if (dlRes.statusCode === 200) {
+                    wx.openDocument({
+                      filePath: dlRes.tempFilePath,
+                      fileType: 'xlsx',
+                      showMenu: true,
+                      success: function() { wx.showToast({ title: '报表已打开', icon: 'success' }); },
+                      fail: function() { wx.showToast({ title: '文件已下载，请在文件管理中查看', icon: 'none', duration: 3000 }); }
+                    });
+                  } else {
+                    wx.showToast({ title: '文件下载失败', icon: 'none' });
+                  }
+                },
+                fail: function() { wx.showToast({ title: '文件下载失败', icon: 'none' }); }
+              });
+            }
+          },
+          fail: function(err) {
+            wx.hideLoading();
+            console.error('cwlReportService error:', err);
+            wx.showToast({ title: '云函数调用失败，请检查是否已部署', icon: 'none', duration: 3000 });
+          }
+        });
+      }
+    });
+  },
+
+  onGenerateShareCard() {
+    var self = this;
+    var clanTag = this.data.clanTag;
+    if (!clanTag) {
+      wx.showToast({ title: '请先选择部落', icon: 'none' });
+      return;
+    }
+
+    wx.showLoading({ title: '生成战报中...', mask: true });
+
+    wx.cloud.callFunction({
+      name: 'cwlReportService',
+      data: { action: 'generateCWLShareCard', clanTag: clanTag },
+      success: function(res) {
+        var result = res.result || {};
+        if (!result.ok) {
+          wx.hideLoading();
+          wx.showToast({ title: result.message || '生成战报失败', icon: 'none' });
+          return;
+        }
+
+        var ranking = result.ranking;
+        if (!ranking || !ranking.mvp) {
+          wx.hideLoading();
+          wx.showToast({ title: '排名数据异常', icon: 'none' });
+          return;
+        }
+
+        self.drawShareCard(ranking, function(tempFilePath) {
+          wx.hideLoading();
+          if (!tempFilePath) {
+            wx.showToast({ title: '图片生成失败', icon: 'none' });
+            return;
+          }
+
+          self.shareCardData = {
+            imageUrl: tempFilePath,
+            ranking: ranking,
+            mvp: ranking.mvp
+          };
+
+          wx.previewImage({
+            urls: [tempFilePath],
+            current: tempFilePath
+          });
+        });
+      },
+      fail: function() {
+        wx.hideLoading();
+        wx.showToast({ title: '网络请求失败', icon: 'none' });
+      }
+    });
+  },
+
+  drawShareCard(ranking, callback) {
+    var self = this;
+    var clanName = ranking.clanName || 'COC 部落';
+    var seasonId = ranking.seasonId || '';
+    var mvp = ranking.mvp;
+    var topAttackers = ranking.topAttackers || [];
+    var topDefenders = ranking.topDefenders || [];
+    var topStable = ranking.topStable || [];
+    var stats = ranking.stats || {};
+
+    var query = wx.createSelectorQuery();
+    query.select('#shareCardCanvas')
+      .fields({ node: true, size: true })
+      .exec(function(res) {
+        if (!res || !res[0] || !res[0].node) {
+          callback(null);
+          return;
+        }
+
+        var canvas = res[0].node;
+        var ctx = canvas.getContext('2d');
+        var dpr = wx.getWindowInfo().pixelRatio || 2;
+        var W = 750, H = 1050;
+
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.scale(dpr, dpr);
+
+        // 背景渐变
+        var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#1a1a2e');
+        bgGrad.addColorStop(0.5, '#16213e');
+        bgGrad.addColorStop(1, '#0f3460');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        var y = 50;
+
+        // 标题
+        ctx.fillStyle = '#f5c518';
+        ctx.font = 'bold 56px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CWL 战报', W / 2, y + 56);
+        y += 80;
+
+        // 赛季
+        ctx.fillStyle = '#8899aa';
+        ctx.font = '28px sans-serif';
+        var seasonText = seasonId ? seasonId.replace('-', '年') + '月赛季' : '赛季';
+        ctx.fillText(clanName + ' · ' + seasonText, W / 2, y + 28);
+        y += 55;
+
+        self._drawDivider(ctx, W, y, '#f5c518');
+        y += 30;
+
+        // MVP
+        if (mvp) {
+          self._drawMVP(ctx, mvp, W, y);
+          y += 160;
+        }
+
+        self._drawDivider(ctx, W, y, '#334466');
+        y += 20;
+
+        // 最强进攻
+        y = self._drawRankSection(ctx, '最强进攻', topAttackers, W, y, '#3498db', function(p) {
+          return p.totalStars + '星  摧毁 ' + p.avgDestruction + '%';
+        });
+        self._drawDivider(ctx, W, y, '#334466');
+        y += 20;
+
+        // 最强防守
+        y = self._drawRankSection(ctx, '最强防守', topDefenders, W, y, '#e74c3c', function(p) {
+          var successRate = p.defenseCount > 0 ? Math.round((p.defenseCount - p.defenseStar3 - p.defenseStar2 - p.defenseStar1) / p.defenseCount * 100) : 0;
+          return '被3星 ' + p.defenseStar3 + '次  成功率 ' + successRate + '%';
+        });
+        self._drawDivider(ctx, W, y, '#334466');
+        y += 20;
+
+        // 最稳定
+        y = self._drawRankSection(ctx, '最稳定', topStable, W, y, '#27ae60', function(p) {
+          return '波动 ' + p.stabilityStdDev.toFixed(1) + '  评分 ' + Math.round(p.stabilityScore);
+        });
+        self._drawDivider(ctx, W, y, '#334466');
+        y += 20;
+
+        // 数据统计
+        y = self._drawStatsSection(ctx, stats, W, y);
+
+        // 底部
+        ctx.fillStyle = '#556677';
+        ctx.font = '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('COC 部落助手 · 自动生成', W / 2, H - 30);
+
+        // 导出为临时文件
+        setTimeout(function() {
+          wx.canvasToTempFilePath({
+            canvas: canvas,
+            x: 0, y: 0,
+            width: W * dpr, height: H * dpr,
+            destWidth: W * 2, destHeight: H * 2,
+            fileType: 'png', quality: 1,
+            success: function(imgRes) { callback(imgRes.tempFilePath); },
+            fail: function() { callback(null); }
+          });
+        }, 200);
+      });
+  },
+
+  _drawMVP(ctx, mvp, W, y) {
+    this._drawRoundedRect(ctx, 30, y, W - 60, 140, 16, '#2a2a4a');
+    ctx.fillStyle = '#f5c518';
+    ctx.fillRect(30, y, 6, 140);
+
+    ctx.fillStyle = '#f5c518';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('MVP', 52, y + 35);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillText(mvp.name || '未知', 52, y + 82);
+
+    ctx.fillStyle = '#aabbcc';
+    ctx.font = '24px sans-serif';
+    ctx.fillText(
+      'TH' + (mvp.townHallLevel || '?') + '  ★' + mvp.totalStars + '  摧毁 ' + mvp.avgDestruction + '%  评分 ' + mvp.powerScore,
+      52, y + 118
+    );
+  },
+
+  _drawRankSection(ctx, title, players, W, y, color, infoFn) {
+    ctx.fillStyle = color;
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(title, 40, y + 28);
+    y += 42;
+
+    var medals = ['1.', '2.', '3.'];
+    for (var i = 0; i < Math.min(3, players.length); i++) {
+      var p = players[i];
+      this._drawRoundedRect(ctx, 40, y, W - 80, 50, 10, '#1e2d45');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(medals[i] + '  ' + p.name, 58, y + 33);
+
+      ctx.fillStyle = '#8899aa';
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(infoFn(p), W - 58, y + 33);
+
+      y += 58;
+    }
+    return y;
+  },
+
+  _drawStatsSection(ctx, stats, W, y) {
+    ctx.fillStyle = '#f5c518';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('数据统计', 40, y + 28);
+    y += 48;
+
+    this._drawRoundedRect(ctx, 40, y, W - 80, 100, 14, '#1e2d45');
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.fillText((stats.winRate || 0) + '%', W / 4, y + 42);
+    ctx.fillStyle = '#8899aa';
+    ctx.font = '20px sans-serif';
+    ctx.fillText('胜率 ' + (stats.wins || 0) + '/' + (stats.totalWars || 0), W / 4, y + 70);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.fillText((stats.threeStarRate || 0) + '%', W * 3 / 4, y + 42);
+    ctx.fillStyle = '#8899aa';
+    ctx.font = '20px sans-serif';
+    ctx.fillText('三星率 ' + (stats.total3Stars || 0) + '/' + (stats.totalAttacks || 0), W * 3 / 4, y + 70);
+
+    ctx.strokeStyle = '#334466';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W / 2, y + 15);
+    ctx.lineTo(W / 2, y + 85);
+    ctx.stroke();
+
+    return y + 100;
+  },
+
+  _drawDivider(ctx, W, y, color) {
+    ctx.strokeStyle = color || '#334466';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(30, y);
+    ctx.lineTo(W - 30, y);
+    ctx.stroke();
+  },
+
+  _drawRoundedRect(ctx, x, y, w, h, r, fill) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
   }
 });
 

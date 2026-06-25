@@ -110,6 +110,22 @@
           <image src="{{clanWarStatus === 'cwl' ? clanCwlIconUrl : clanWarIconUrl}}" mode="aspectFit" style="width: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; height: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
         </view>
       </view>
+
+      <!-- CWL 报表入口 -->
+      <view class="cwl-report-bar" style="margin-top: 24rpx;">
+        <text class="cwl-report-title">CWL 联赛报表</text>
+        <view class="cwl-report-btns">
+          <view class="cwl-report-btn export" bindtap="onExportReport">
+            <text class="cwl-report-btn-text">导出Excel</text>
+          </view>
+          <view class="cwl-report-btn card" bindtap="onGenerateShareCard">
+            <text class="cwl-report-btn-text">生成战报</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 隐藏 Canvas 用于绘制分享卡片 -->
+      <canvas type="2d" id="shareCardCanvas" class="share-card-canvas"></canvas>
     </view>
 
 
