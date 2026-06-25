@@ -1,0 +1,155 @@
+/* pages/tools/cwl_analysis/index.wxss */
+.page {
+  min-height: 100vh;
+  background-color: var(--bg-color, #F5F7FA);
+  color: var(--text-color, #333333);
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 30rpx;
+}
+
+.search-box {
+  display: flex;
+  background: var(--card-bg, #FFFFFF);
+  border-radius: 16rpx;
+  padding: 20rpx;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
+}
+
+.search-input {
+  flex: 1;
+  height: 80rpx;
+  background: var(--input-bg, #F0F2F5);
+  border-radius: 8rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  margin-right: 20rpx;
+}
+
+.search-btn {
+  width: 200rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  background-color: var(--primary-color, #3B82F6);
+  color: #fff;
+  font-size: 28rpx;
+  border-radius: 8rpx;
+  padding: 0;
+  margin: 0;
+}
+
+.preview-card {
+  background: var(--card-bg, #FFFFFF);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid var(--border-color, #EEEEEE);
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.card-status {
+  font-size: 24rpx;
+  color: var(--primary-color, #3B82F6);
+  background: rgba(59, 130, 246, 0.1);
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.clan-list-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+  color: var(--text-color-secondary, #666666);
+}
+
+.clan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.clan-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 20rpx;
+  background: var(--bg-color, #F5F7FA);
+  border-radius: 8rpx;
+}
+
+.clan-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.clan-name {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.clan-tag {
+  font-size: 24rpx;
+  color: var(--text-color-secondary, #666666);
+  margin-top: 4rpx;
+}
+
+.clan-level {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #E67E22;
+}
+
+.card-footer {
+  margin-top: 30rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid var(--border-color, #EEEEEE);
+}
+
+.export-btn {
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  background-color: #27AE60;
+  color: #fff;
+  font-size: 30rpx;
+  border-radius: 44rpx;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 40rpx;
+  color: var(--text-color-secondary, #666666);
+}
+
+.empty-text {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  text-align: center;
+  line-height: 1.5;
+}

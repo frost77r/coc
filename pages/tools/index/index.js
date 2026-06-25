@@ -21,7 +21,8 @@ Page({
           { title: '标签查询', desc: '玩家和部落标签', icon: '签', url: '/pages/labels/index/index' },
           { title: '金票赛季', desc: '当前金票开始和结束时间', icon: '金', url: '/pages/goldpass/index/index' },
           { title: '部落搜索', desc: '搜索部落', icon: '搜', url: '/pages/search/index/index' },
-          { title: '对比工具', desc: '账号、部落或数据对比', icon: '比', url: '/pages/compare/index/index' }
+          { title: '对比工具', desc: '账号、部落或数据对比', icon: '比', url: '/pages/compare/index/index' },
+          { title: '部落联赛数据分析', desc: '根据部落标签分析CWL数据', icon: '联', url: '/pages/tools/cwl_analysis/index' }
         ]
       },
     ],

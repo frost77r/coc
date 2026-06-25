@@ -33,6 +33,7 @@
     "pages/search/index/index",
     "pages/compare/index/index",
     "pages/tools/index/index",
+    "pages/tools/cwl_analysis/index",
     "pages/achievement/index/index",
     "pages/homeworld/index/index",
     "pages/leaguerecord/index/index",
