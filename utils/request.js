@@ -3,6 +3,7 @@
  * 特点：统一错误处理、自动重试、超时控制、友好错误提示
  */
 
+const { callApi } = require('./api');
 const DEFAULT_TIMEOUT = 15000;
 const MAX_RETRY = 2;
 
@@ -61,11 +62,7 @@ function callCloud(name, data = {}, options = {}) {
         }
       }, DEFAULT_TIMEOUT);
 
-      wx.cloud.callFunction({
-        name,
-        data,
-        config: { timeout: DEFAULT_TIMEOUT }
-      }).then(res => {
+      callApi(name, data, DEFAULT_TIMEOUT).then(res => {
         if (finished || timedOut) return;
         clearTimeout(timer);
 
