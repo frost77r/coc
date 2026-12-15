@@ -1,0 +1,1 @@
+{"description":"frost助手后端：12 个 CloudBase 云函数合并为单个 Node 服务（零依赖，Node >=18）","engines":{"node":">=18"},"name":"coc-api","private":true,"scripts":{"check":"for f in src/*.js src/handlers/*.js ecosystem.config.js; do node --check \"$f\" || exit 1; done; echo OK","start":"node src/index.js"},"version":"0.2.0"}
