@@ -30,5 +30,8 @@ desktop.ini
 *.tmp
 *.temp
 
+# 图标由脚本生成或单独部署
+/server/public/icons/
+
 .claude
 
