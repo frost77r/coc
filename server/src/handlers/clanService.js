@@ -9,7 +9,7 @@ const ts=()=>typeof now==='function'?now():Date.now();
 const database=()=>typeof getDb==='function'?getDb():getDb;
 const parse=(v,d)=>{try{return v==null||v===''?d:JSON.parse(v)}catch{return d}};
 function col(k){return J[k]||({createdAt:'created_at',updatedAt:'updated_at'}[k]||k)}
-function mapped(r){if(!r)return r;const x={...r,_id:String(r.id)};for(const[a,b]of Object.entries(J)){x[a]=parse(x[b],a==='labels'?[]:{});delete x[b]}if('isWarLogPublic'in x)x.isWarLogPublic=!!x.isWarLogPublic;if('created_at'in x){x.createdAt=x.created_at;delete x.created_at}if('updated_at'in x){x.updatedAt=x.updated_at;delete x.updated_at}return x}
+function mapped(r){if(!r)return r;const x={...r,_id:String(r.id)};delete x.id;for(const[a,b]of Object.entries(J)){x[a]=parse(x[b],a==='labels'?[]:{});delete x[b]}if('isWarLogPublic'in x)x.isWarLogPublic=!!x.isWarLogPublic;if('created_at'in x){x.createdAt=x.created_at;delete x.created_at}if('updated_at'in x){x.updatedAt=x.updated_at;delete x.updated_at}return x}
 function encode(k,v){return J[k]?JSON.stringify(v===undefined?(k==='labels'?[]:{}):v):B.has(k)?(v?1:0):v}
 function rows(table,where,args,order=''){return database().prepare(`SELECT * FROM ${table} WHERE ${where}${order}`).all(...args).map(mapped)}
 function update(table,obj,where,args){const e=Object.entries(obj);if(e.length)database().prepare(`UPDATE ${table} SET ${e.map(([k])=>`${col(k)}=?`).join(',')} WHERE ${where}`).run(...e.map(([k,v])=>encode(k,v)),...args)}
