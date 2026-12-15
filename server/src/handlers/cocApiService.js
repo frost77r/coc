@@ -233,7 +233,7 @@ async function cocApiService(ctx) {
         return {
           ok: true,
           service: 'cocApiService',
-          cacheCollection: 'memory', // 原 coc_api_cache，本阶段内存缓存
+          cacheCollection: 'coc_api_cache', // SQLite 持久化加进程内 LRU
           cacheEntries: cache.size(),
           cacheableActions: Object.keys(CACHE_SPECS),
           proxyEnabled: !!config.cocProxyBaseUrl,

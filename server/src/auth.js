@@ -45,7 +45,7 @@ function devLogin(openid) {
     throw err;
   }
   const value = String(openid || 'dev-openid').trim();
-  if (!value || value.length > 128) {
+  if (!value || value.length > 128 || !value.startsWith('dev-')) {
     const err = new Error('非法开发 openid');
     err.status = 400;
     throw err;
