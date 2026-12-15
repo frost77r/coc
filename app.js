@@ -1,4 +1,4 @@
-const CLOUD_ENV = 'coc-d8gwox6bb6b09df4d';
+const { callApi } = require('./utils/api');
 const themeManager = require('./utils/themeManager.js');
 
 // 全局覆写 Page 函数以注入主题样式
@@ -46,15 +46,38 @@ App({
 
   onLaunch() {
     themeManager.initTheme(this);
+    this.login();
+  },
 
-    if (!wx.cloud) {
-      console.error('请使用支持云开发的微信基础库');
-      return;
-    }
-    console.log('[CloudBase] 当前初始化环境 =', CLOUD_ENV);
-    wx.cloud.init({
-      env: CLOUD_ENV,
-      traceUser: true
+  login(retry = true) {
+    wx.login({
+      success: ({ code }) => {
+        if (!code) {
+          if (retry) this.login(false);
+          return;
+        }
+        wx.request({
+          url: 'https://api.frost77r.cn/api/auth/login',
+          method: 'POST',
+          data: { code },
+          header: { 'content-type': 'application/json' },
+          success: (res) => {
+            const body = res.data || {};
+            if (res.statusCode === 200 && body.ok && body.token) {
+              wx.setStorageSync('authToken', body.token);
+              if (body.openid) wx.setStorageSync('openid', body.openid);
+            } else if (retry) {
+              this.login(false);
+            }
+          },
+          fail: () => {
+            if (retry) this.login(false);
+          }
+        });
+      },
+      fail: () => {
+        if (retry) this.login(false);
+      }
     });
   }
 });
