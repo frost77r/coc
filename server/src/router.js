@@ -19,7 +19,7 @@ function serveIcon(req, res, pathname) {
   let relative;
   try { relative = decodeURIComponent(pathname.slice('/icons/'.length)); }
   catch { return send(res, 400, { ok: false, message: '非法图标路径' }); }
-  if (!relative || relative.includes('\\0')) return send(res, 400, { ok: false, message: '非法图标路径' });
+  if (!relative || relative.includes('\0')) return send(res, 400, { ok: false, message: '非法图标路径' });
   const file = path.resolve(ICON_ROOT, ...relative.split('/'));
   if (!file.startsWith(ICON_ROOT + path.sep)) return send(res, 400, { ok: false, message: '非法图标路径' });
   const ext = path.extname(file).toLowerCase();
