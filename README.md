@@ -13,6 +13,8 @@
 - **轻量服务器代理**：持有 Clash API Key，转发请求到 Clash API，返回结果
 - **Clash API Key**：仅存放在轻量服务器 `/opt/coc-proxy/.env`，不放在 CloudBase
 
+> 图标素材署名：ClashKing Assets（主要来源）；Blizzard Axe 图标来自 Goblins Farm COC Wiki。
+
 ## 底部 Tab 结构
 
 | Tab | 页面路径 | 功能说明 |

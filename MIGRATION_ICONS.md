@@ -2,40 +2,50 @@
 
 ## 当前状态
 
-- 图标 manifest 已由后端本地提供：`server/data/icon-manifest.json`。
-- 当前 197 个图标均为占位图，不是真实游戏图标；真实图标待项目负责人逐个核对确认后再提供。
-- 占位图只用于先打通 manifest、缓存和静态资源链路，未下载或热链任何真实游戏图标。
-- manifest 的 `baseUrl` 为 `https://api.frost77r.cn/icons`，版本为 `heroes-equipment-pets-2026-12-15-v4`。
+- 真实图标已部署到自托管后端 `/opt/coc-api/public/icons/`，由 `coc-api` 的 `/icons/*` 静态路由提供。
+- manifest 位于 `server/data/icon-manifest.json`，当前版本为 `heroes-equipment-pets-2026-12-16-v5`，共 224 项（含 1 个默认部落徽章）。
+- manifest 的 `baseUrl` 保持为 `https://api.frost77r.cn/icons`；版本号已递增，用于刷新小程序端 manifest 和图标缓存。
+- 本次实际部署 224 个 PNG 文件，总大小 12,117,215 bytes（约 11.55 MiB）。图标二进制不提交仓库，保留在服务器自托管目录；仓库仅保留 `images/default-badge.png`、manifest、转换部署脚本和说明。
+- `rainbow` 条目已删除；魔法零食未加入 manifest，也未部署。
+- 后端仍只监听 `127.0.0.1:3100`；本次未改动 `coc-proxy`、Metapi、muse2api、小说进程或 PostgreSQL。
 
-## 生成占位图
+## 来源与清单
 
-生成脚本：`server/scripts/generate-placeholder-icons.js`。脚本只使用 Node 内置模块，按 manifest 清单生成分类配色的 PNG：普通图标为 160x160，默认部落徽章为 64x64。
+- 真实图标以 ClashKing Assets 为主，候选清单和来源记录在部署机 `/root/coc-icons/icon-list.json`。
+- `Blizzard Axe` 使用 Goblins Farm COC Wiki 的图标（ClashKing 暂无该项）。
+- 新增并纳入 manifest 的内容包括 squads、guardians、19 本及 19 本驻防外观、th19 建筑/防御和新增装备、法术等。
+- manifest 中保留原有相对路径（`.png`）；部署脚本将候选 WebP 转为 PNG，以匹配静态路由和客户端现有 URL。
+
+## 20 项存疑内容
+
+负责人已确认按当前候选版本部署，20 项存疑不再阻塞上线：
+
+- 夜世界相关 12 项：`babydragon`（夜世界飞龙宝宝与主村同图）以及 11 个夜世界联赛徽章（`brass`、`emerald`、`iron`、`platinum`、`ruby`、`steel`、`stone`、`titanium`、`wood`、`clay`、`copper`）；徽章候选采用带数字标记的 1 档图。
+- 功能图标 7 项：`battle`、`clan-cwl`、`clan-war`、`league_i`、`league_ii`、`league_iii`、`lv-bg`；按当前候选图标部署。
+- 默认徽章 1 项：`default-badge`；使用候选游戏内盾牌图标，并同步到仓库 `images/default-badge.png`。
+
+## 生成与部署
+
+真实图标部署脚本：`server/scripts/deploy-real-icons.py`。脚本使用系统 `libwebp` 解码 WebP，生成带 RGBA 的 PNG，并严格校验候选清单、manifest 路径和 224 项数量。
 
 ```bash
-# 在仓库根目录执行；生成到默认的 server/public/icons/（该目录被 gitignore）
-node server/scripts/generate-placeholder-icons.js \
-  --output server/public/icons \
-  --default-badge images/default-badge.png
+# 在部署机执行；二进制写入后端目录，默认徽章同时写入仓库
+python3 -I server/scripts/deploy-real-icons.py \
+  /root/coc-icons \
+  /opt/coc-api/public/icons \
+  images/default-badge.png
 
-# 直接生成到后端运行目录（部署机执行）
-node server/scripts/generate-placeholder-icons.js \
-  --output /opt/coc-api/public/icons
+# 更新后端 manifest 后，仅重启这一项服务使 Node 重新加载 JSON
+cp server/data/icon-manifest.json /opt/coc-api/data/icon-manifest.json
+pm2 restart coc-api --update-env
 ```
 
-脚本只创建缺失文件，不覆盖已有文件。manifest 中每个相对路径必须是安全的 `目录/文件.png` 格式；重复路径会失败。生成完成后，把 `server/public/icons/`（或指定目录）的产物同步到 `/opt/coc-api/public/icons/`。图标产物不提交进仓库。
+图标产物不要提交仓库（`server/public/icons/` 已被 gitignore）；服务器上的 `/opt/coc-api/public/icons/` 是自托管运行目录。
 
-## 替换为真实图标
+## 接口与实测
 
-负责人确认真实图标后，只需：
-
-1. 用同名文件覆盖 `/opt/coc-api/public/icons/` 下对应占位图；不要修改前端页面逻辑，也不要改 manifest 中的相对路径。
-2. 将 `server/data/icon-manifest.json` 的 `version` 递增 1（例如改为 `...-v5`），以便小程序缓存失效并重新拉取。
-3. 提交 manifest 版本变更并同步 `server/`；如需让客户端使用新版本，重启 `coc-api`。
-
-无需改 `baseUrl`，也无需开放新的公网端口。静态路由会返回正确的 PNG content type，并设置 `Cache-Control: public, max-age=300`；manifest 版本负责客户端缓存换代。
-
-## 接口与安全
-
-- `GET /icons/<manifest 相对路径>`：从 `/opt/coc-api/public/icons/` 提供图标，限制在图标根目录内，拒绝目录穿越和未知扩展名。
-- `POST /api/cocApiService`，body `{ "action": "getIconManifest" }`：返回本地 manifest。
-- 生产服务仍只监听 `127.0.0.1:3100`，本次未改动 `coc-proxy`、Metapi、muse2api 或小说进程。
+- `POST http://127.0.0.1:3100/api/cocApiService`，body `{ "action": "getIconManifest" }`：返回本地 manifest。
+- `GET http://127.0.0.1:3100/icons/<manifest 相对路径>`：返回 PNG 图标，限制在图标根目录内，拒绝目录穿越和未知扩展名。
+- 实测 manifest 返回版本 `heroes-equipment-pets-2026-12-16-v5`、224 项，`baseUrl` 为 `https://api.frost77r.cn/icons`，不含 `rainbow` 或魔法零食。
+- 已按每个 manifest URL 实测 HTTP 200、PNG 响应和文件大小；每个分类至少抽查 2 项（默认徽章分类仅 1 项）。所有真实文件大小均明显大于原占位图。
+- 静态路由设置 `Content-Type: image/png`、`Content-Length` 和 `Cache-Control: public, max-age=300`；manifest 版本负责客户端缓存换代。
