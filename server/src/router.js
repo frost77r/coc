@@ -1,4 +1,6 @@
 'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
 /**
  * 路由分发（盘点结论的扁平协议）：
  *   POST /api/:name       body: { action, ...字段 }（兼容 { data: {action,...} }）
@@ -10,6 +12,25 @@
 const { handlers } = require('./handlers');
 const auth = require('./auth');
 const config = require('./config');
+const ICON_ROOT = path.resolve(__dirname, '../public/icons');
+const ICON_TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
+
+function serveIcon(req, res, pathname) {
+  let relative;
+  try { relative = decodeURIComponent(pathname.slice('/icons/'.length)); }
+  catch { return send(res, 400, { ok: false, message: '非法图标路径' }); }
+  if (!relative || relative.includes('\\0')) return send(res, 400, { ok: false, message: '非法图标路径' });
+  const file = path.resolve(ICON_ROOT, ...relative.split('/'));
+  if (!file.startsWith(ICON_ROOT + path.sep)) return send(res, 400, { ok: false, message: '非法图标路径' });
+  const ext = path.extname(file).toLowerCase();
+  if (!ICON_TYPES[ext]) return send(res, 404, { ok: false, message: '图标不存在' });
+  let stat;
+  try { stat = fs.statSync(file); } catch { return send(res, 404, { ok: false, message: '图标不存在' }); }
+  if (!stat.isFile()) return send(res, 404, { ok: false, message: '图标不存在' });
+  if (!fs.realpathSync(file).startsWith(fs.realpathSync(ICON_ROOT) + path.sep)) return send(res, 400, { ok: false, message: '非法图标路径' });
+  res.writeHead(200, { 'Content-Type': ICON_TYPES[ext], 'Content-Length': stat.size, 'Cache-Control': 'public, max-age=300' });
+  fs.createReadStream(file).pipe(res);
+}
 
 const buckets = new Map(); // ip -> {count, resetAt}
 function rateLimited(ip) {
@@ -44,6 +65,9 @@ async function readJson(req) {
 async function route(req, res) {
   const url = new URL(req.url, 'http://localhost');
   try {
+    if (req.method === 'GET' && url.pathname.startsWith('/icons/')) {
+      return serveIcon(req, res, url.pathname);
+    }
     if (req.method === 'GET' && url.pathname === '/health') {
       return send(res, 200, { ok: true, service: 'coc-api', ts: Date.now() });
     }

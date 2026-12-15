@@ -8,7 +8,7 @@ const { encodeTag, buildPath, clashRequest } = require('../clashClient');
 const cache = require('../cache');
 const config = require('../config');
 
-const ICON_MANIFEST_URL = 'https://636f-coc-d8gwox6bb6b09df4d-1437340589.tcb.qcloud.la/coc-icons/v1/manifest.json';
+const ICON_MANIFEST = require('../../data/icon-manifest.json');
 
 const ACTIONS = [
   'getPlayer', 'verifyToken', 'getPlayerBattleLog', 'getPlayerLeagueHistory',
@@ -322,16 +322,7 @@ function sortValue(value) {
 }
 
 async function getIconManifest() {
-  try {
-    // 注：原 manifest 托管在已回收的 CloudBase 环境域名下，大概率已失效；
-    // 保留原 URL 与失败形态，图标资源迁服务器/CDN 后改此地址（遗留项）。
-    const res = await fetch(ICON_MANIFEST_URL, { signal: AbortSignal.timeout(10000) });
-    const manifest = await res.json();
-    return { ok: true, data: manifest };
-  } catch (err) {
-    console.warn('getIconManifest failed:', err.message);
-    return { ok: false, message: err.message || '读取图标配置失败' };
-  }
+  return { ok: true, data: ICON_MANIFEST };
 }
 
 module.exports = { cocApiService, ACTIONS };
