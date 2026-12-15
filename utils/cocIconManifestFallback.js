@@ -1,6 +1,6 @@
 module.exports = {
-  "version": "heroes-equipment-pets-2026-06-22-v3",
-  "baseUrl": "https://636f-coc-d8gwox6bb6b09df4d-1437340589.tcb.qcloud.la/coc-icons/v1",
+  "version": "heroes-equipment-pets-2026-12-16-v5",
+  "baseUrl": "https://api.frost77r.cn/icons",
   "fallback": {
     "hero": "",
     "unit": "",
@@ -18,7 +18,6 @@ module.exports = {
     "Frost Flake": "equipment/frost-flake.png",
     "Rocket Spear": "equipment/rocket-spear.png",
     "Electro Fangs": "equipment/electro-fangs.png",
-
     "Archer Puppet": "equipment/archer-puppet.png",
     "Barbarian Puppet": "equipment/barbarian-puppet.png",
     "Earthquake Boots": "equipment/earthquake-boots.png",
@@ -29,7 +28,6 @@ module.exports = {
     "Invisibility Vial": "equipment/invisibility-vial.png",
     "Life Gem": "equipment/life-gem.png",
     "Rage Gem": "equipment/rage-gem.png",
-
     "Rage Vial": "equipment/rage-vial.png",
     "Royal Gem": "equipment/royal-gem.png",
     "Seeking Shield": "equipment/seeking-shield.png",
@@ -43,7 +41,6 @@ module.exports = {
     "Dark Orb": "equipment/dark-orb.png",
     "Electro Boots": "equipment/electro-boots.png",
     "Fireball": "equipment/fireball.png",
-
     "Frozen Arrow": "equipment/frozen-arrow.png",
     "Giant Gauntlet": "equipment/giant-gauntlet.png",
     "Haste Vial": "equipment/haste-vial.png",
@@ -58,7 +55,10 @@ module.exports = {
     "Rocket Backpack": "equipment/rocket-backpack.png",
     "Stick Horse": "equipment/stick-horse.png",
     "Stun Blaster": "equipment/stun-blaster.png",
-    "Monolith Arrow": "equipment/monolith-arrow.png"
+    "Monolith Arrow": "equipment/monolith-arrow.png",
+    "Blizzard Axe": "equipment/blizzard-axe.png",
+    "Portal Pendant": "equipment/portal-pendant.png",
+    "Revenge Deck": "equipment/revenge-deck.png"
   },
   "troops": {
     "Barbarian": "troops/barbarian.png",
@@ -129,7 +129,8 @@ module.exports = {
     "Revive Spell": "spells/revive-spell.png",
     "Ice Block Spell": "spells/ice-block-spell.png",
     "Totem Spell": "spells/totem-spell.png",
-    "Angry Spell": "spells/angry-spell.png"
+    "Angry Spell": "spells/angry-spell.png",
+    "Heroic Spell": "spells/heroic-spell.png"
   },
   "sieges": {
     "Wall Wrecker": "sieges/wall-wrecker.png",
@@ -174,7 +175,11 @@ module.exports = {
     "15": "townhalls/th15.png",
     "16": "townhalls/th16.png",
     "17": "townhalls/th17.png",
-    "18": "townhalls/th18.png"
+    "18": "townhalls/th18.png",
+    "19": "townhalls/th19.png",
+    "19-barbarian": "townhalls/th19-barbarian.png",
+    "19-archer": "townhalls/th19-archer.png",
+    "19-wizard": "townhalls/th19-wizard.png"
   },
   "building": {
     "pekka2": "building/pekka2.png",
@@ -205,7 +210,6 @@ module.exports = {
     "emerald": "building/emerald.png",
     "iron": "building/iron.png",
     "platinum": "building/platinum.png",
-    "rainbow": "building/rainbow.png",
     "ruby": "building/ruby.png",
     "steel": "building/steel.png",
     "stone": "building/stone.png",
@@ -213,7 +217,11 @@ module.exports = {
     "wood": "building/wood.png",
     "clay": "building/clay.png",
     "copper": "building/copper.png",
-    "diamond": "building/diamond.png"
+    "diamond": "building/diamond.png",
+    "spiky-tower": "building/spiky-tower.png",
+    "firecracker-tower": "building/firecracker-tower.png",
+    "guardian-shrine": "building/guardian-shrine.png",
+    "squad-barracks": "building/squad-barracks.png"
   },
   "icons": {
     "battle": "icons/battle.png",
@@ -223,5 +231,27 @@ module.exports = {
     "league_ii": "icons/league_ii.png",
     "league_iii": "icons/league_iii.png",
     "lv-bg": "icons/lv-bg.png"
+  },
+  "squads": {
+    "Barch Squad": "squads/barch-squad.png",
+    "Giant Wizard Squad": "squads/giant-wizard-squad.png",
+    "Wall Breaker Squad": "squads/wall-breaker-squad.png",
+    "Minion Squad": "squads/minion-squad.png",
+    "Balloon Squad": "squads/balloon-squad.png",
+    "Golem Witch Squad": "squads/golem-witch-squad.png",
+    "Hog Rider Squad": "squads/hog-rider-squad.png",
+    "Miner Squad": "squads/miner-squad.png",
+    "Healer Squad": "squads/healer-squad.png",
+    "P.E.K.K.A Titan Squad": "squads/pekka-titan-squad.png",
+    "Dragons Squad": "squads/dragons-squad.png",
+    "Baby Dragon Squad": "squads/baby-dragon-squad.png"
+  },
+  "guardians": {
+    "Smasher": "guardians/smasher.png",
+    "Logger": "guardians/logger.png",
+    "Longshot": "guardians/longshot.png"
+  },
+  "misc": {
+    "default-badge": "images/default-badge.png"
   }
 };
