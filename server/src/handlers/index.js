@@ -76,7 +76,7 @@ for (const name of Object.keys(ACTIONS)) {
 }
 
 function isAnonymous(name, action) {
-  return action === 'health' || (ANON[name] || []).includes(action);
+  return name === 'cocApiService' || action === 'health' || (ANON[name] || []).includes(action);
 }
 
 module.exports = { handlers, NAMES: Object.keys(handlers), ACTIONS, isAnonymous };
