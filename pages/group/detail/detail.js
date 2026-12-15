@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
 
 var ROLE_TEXT_MAP = { leader: '首领', deputy: '副手', member: '成员' };
@@ -159,10 +160,8 @@ Page({
     // 请求发出前 consume dirty
     if (forceRefresh) groupCache.consumeGroupDetailDirty(groupId);
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'getGroupDetail', groupId: groupId },
-      success: function(res) {
+    callApi('groupService', { action: 'getGroupDetail', groupId: groupId })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var normalized = self.normalizeDetailResult(res.result);
           groupCache.setGroupDetailCache(groupId, normalized);
@@ -186,14 +185,13 @@ Page({
             wx.showToast({ title: (res.result && res.result.message) || '加载失败', icon: 'none' });
           }
         }
-      },
-      fail: function() {
+      }, function() {
         if (!self._loadedOnce) {
           self.setData({ loading: false });
           wx.showToast({ title: '网络请求失败', icon: 'none' });
         }
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self._loadingDetail = false;
         wx.stopPullDownRefresh();
         // 请求完成后检查是否有 pending refresh
@@ -201,8 +199,7 @@ Page({
           self._pendingDetailRefresh = false;
           self.loadDetail({ forceRefresh: true, preferCache: false, showLoading: false });
         }
-      }
-    });
+      });
   },
 
   // ========== 导航 ==========
@@ -253,14 +250,12 @@ Page({
   onJoinApprovalChange(e) {
     var self = this;
     var required = e.detail.value;
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: {
-        action: 'updateGroupJoinSettings',
-        groupId: this.data.groupId,
-        joinApprovalRequired: required
-      },
-      success: function(res) {
+    callApi('groupService', {
+      action: 'updateGroupJoinSettings',
+      groupId: this.data.groupId,
+      joinApprovalRequired: required
+    })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           self.setData({ 'group.joinApprovalRequired': required });
           groupCache.removeGroupDetailCache(self.data.groupId);
@@ -272,12 +267,10 @@ Page({
           wx.showToast({ title: '设置失败', icon: 'none' });
           self.setData({ 'group.joinApprovalRequired': !required });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
         self.setData({ 'group.joinApprovalRequired': !required });
-      }
-    });
+      });
   },
 
   // ========== 退出 ==========
@@ -317,10 +310,8 @@ Page({
     this.setData({ leavingGroup: true });
 
     var self = this;
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'leaveGroup', groupId: this.data.groupId },
-      success: function(res) {
+    callApi('groupService', { action: 'leaveGroup', groupId: this.data.groupId })
+      .then(function(res) {
         var result = res.result || {};
         if (!result.ok) {
           wx.showModal({ title: '退出失败', content: result.message || '请稍后重试', showCancel: false });
@@ -338,13 +329,11 @@ Page({
         setTimeout(function() {
           wx.switchTab({ url: '/pages/group/index/index' });
         }, 500);
-      },
-      fail: function() {
+      }, function() {
         wx.showModal({ title: '退出失败', content: '网络异常，请稍后重试', showCancel: false });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ leavingGroup: false });
-      }
-    });
+      });
   }
 });

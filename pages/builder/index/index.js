@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var cocDomain = require('../../../utils/cache/domains/coc');
 var cocI18n = require('../../../utils/cocI18n');
 var translateItemName = cocI18n.translateItemName;
@@ -104,10 +105,8 @@ Page({
 
     // 获取默认玩家标签
     this.setData({ loading: !this._loadedOnce, error: '' });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
-      success: function(res) {
+    callApi('accountService', { action: 'listPlayers' })
+      .then(function(res) {
         var result = res.result || {};
         if (!result.ok || !result.players || result.players.length === 0) {
           self.setData({ error: '请先绑定玩家账号', loading: false });
@@ -131,13 +130,11 @@ Page({
         wx.setStorageSync(DEFAULT_PLAYER, defaultPlayerInfo);
 
         self.loadPlayerFull(defaultTag, opts);
-      },
-      fail: function() {
+      }, function() {
         if (!self._loadedOnce) {
           self.setData({ error: '网络请求失败', loading: false });
         }
-      }
-    });
+      });
   },
 
   loadPlayerFull(playerTag, options) {

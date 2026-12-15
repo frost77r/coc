@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 // pages/ranking/index/index.js
 // 排行榜页面 - 支持地区选择、多种排行榜类型切换
 
@@ -60,10 +61,8 @@ Page({
   loadLocations() {
     this.setData({ loading: true, error: '' });
 
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getLocations', limit: 300 }, // 获取更多地区
-      success: (res) => {
+    callApi('cocApiService', { action: 'getLocations', limit: 300 })
+      .then((res) => {
         const result = res.result || {};
         if (!result.ok || !result.data) {
           this.setData({ error: result.message || '获取地区列表失败', loading: false });
@@ -107,11 +106,9 @@ Page({
         }
 
         this.loadRankings();
-      },
-      fail: () => {
+      }, () => {
         this.setData({ error: '网络请求失败', loading: false });
-      }
-    });
+      });
   },
 
   toggleLocationPicker() {
@@ -173,10 +170,8 @@ Page({
 
     this.setData({ rankingsLoading: true, error: '' });
 
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action, locationId: selectedLocationId, limit: 200 },
-      success: (res) => {
+    callApi('cocApiService', { action, locationId: selectedLocationId, limit: 200 })
+      .then((res) => {
         const result = res.result || {};
         if (!result.ok || !result.data) {
           this.setData({
@@ -217,11 +212,9 @@ Page({
           hasMore: items.length > 50,
           rankingsLoading: false 
         });
-      },
-      fail: () => {
+      }, () => {
         this.setData({ error: '网络请求失败', rankingsLoading: false });
-      }
-    });
+      });
   },
 
   onRefresh() {

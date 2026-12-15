@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
 
 var MANAGER_ROLES = ['leader', 'deputy', 'coLeader', 'admin'];
@@ -70,10 +71,8 @@ Page({
     }
 
     // 缓存未命中，从后端加载
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'getGroupDetail', groupId: groupId },
-      success: function(res) {
+    callApi('groupService', { action: 'getGroupDetail', groupId: groupId })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var group = res.result.group;
           var myRole = res.result.myRole || '';
@@ -93,24 +92,20 @@ Page({
           wx.showToast({ title: '加载失败', icon: 'none' });
           setTimeout(function() { wx.navigateBack(); }, 800);
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showToast({ title: '加载失败', icon: 'none' });
         setTimeout(function() { wx.navigateBack(); }, 800);
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self._loadingGroup = false;
-      }
-    });
+      });
   },
 
   loadMyClans() {
     this.setData({ loadingClans: true });
     var self = this;
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: { action: 'listClans' },
-      success: function(res) {
+    callApi('clanService', { action: 'listClans' })
+      .then(function(res) {
         var result = res.result || {};
         if (result.ok) {
           var clans = (result.clans || []).map(function(c) {
@@ -126,14 +121,12 @@ Page({
           });
           self.setData({ myClans: clans });
         }
-      },
-      fail: function(err) {
+      }, function(err) {
         console.error('读取我的部落失败:', err);
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ loadingClans: false });
-      }
-    });
+      });
   },
 
   onNameInput(e) {
@@ -176,15 +169,13 @@ Page({
 
     if (isEdit) {
       // 编辑模式：调用 updateGroup 接口
-      wx.cloud.callFunction({
-        name: 'groupService',
-        data: {
-          action: 'updateGroup',
-          groupId: groupId,
-          name: name.trim(),
-          description: description.trim()
-        },
-        success: function(res) {
+      callApi('groupService', {
+        action: 'updateGroup',
+        groupId: groupId,
+        name: name.trim(),
+        description: description.trim()
+      })
+        .then(function(res) {
           if (res.result && res.result.ok) {
             // 更新成功：失效所有相关缓存
             groupCache.removeGroupDetailCache(groupId);
@@ -203,14 +194,12 @@ Page({
               setTimeout(function() { wx.navigateBack(); }, 800);
             }
           }
-        },
-        fail: function() {
+        }, function() {
           wx.showToast({ title: '网络请求失败', icon: 'none' });
-        },
-        complete: function() {
+        })
+        .finally(function() {
           self.setData({ submitting: false });
-        }
-      });
+        });
       return;
     }
 
@@ -224,10 +213,8 @@ Page({
     if (finalTag && !finalTag.startsWith('#')) finalTag = '#' + finalTag;
     if (finalTag) data.mainClanTag = finalTag;
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: data,
-      success: function(res) {
+    callApi('groupService', data)
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var newGroupId = res.result.groupId || res.result.id;
           if (newGroupId) {
@@ -245,13 +232,11 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '创建失败', icon: 'none' });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ submitting: false });
-      }
-    });
+      });
   }
 });

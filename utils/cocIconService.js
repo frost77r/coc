@@ -4,6 +4,7 @@
  * 支持 wx storage 缓存 + 版本号校验 + 后台自动刷新 + 事件通知
  */
 
+const { callApi } = require('./api');
 const fallbackManifest = require('./cocIconManifestFallback');
 const iconCacheService = require('./iconCacheService');
 
@@ -35,25 +36,15 @@ function notifyManifestUpdated(oldVersion, newVersion) {
 // ========== 核心函数 ==========
 
 function fetchRemoteManifest(options = {}) {
-  return new Promise((resolve, reject) => {
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: {
-        action: 'getIconManifest',
-        forceRefresh: !!options.forceRefresh,
-        noCache: !!options.forceRefresh,
-        debugCache: !!options.debugCache
-      },
-      success(res) {
-        const result = res.result || {};
-        if (result.ok && result.data) {
-          resolve(result.data);
-        } else {
-          reject(new Error(result.message || '读取图标配置失败'));
-        }
-      },
-      fail: reject
-    });
+  return callApi('cocApiService', {
+    action: 'getIconManifest',
+    forceRefresh: !!options.forceRefresh,
+    noCache: !!options.forceRefresh,
+    debugCache: !!options.debugCache
+  }).then(res => {
+    const result = res.result || {};
+    if (result.ok && result.data) return result.data;
+    throw new Error(result.message || '读取图标配置失败');
   });
 }
 

@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 // utils
 const { maskOpenid } = require('../../../utils/cocFormat');
 const { DEFAULT_PLAYER, DEFAULT_CLAN, USER_PROFILE } = require('../../../utils/storageKeys');
@@ -53,10 +54,8 @@ Page({
       });
       wx.setStorageSync(USER_PROFILE, profile);
     } else {
-      wx.cloud.callFunction({
-        name: 'userService',
-        data: { action: 'getProfile' },
-        success: (res) => {
+      callApi('userService', { action: 'getProfile' })
+        .then((res) => {
           if (res.result && res.result.ok) {
             const profile = res.result.profile;
             cache.setCache(profileCacheKey, profile);
@@ -71,46 +70,35 @@ Page({
           } else {
             this.setData({ loading: false, loadedOnce: true });
           }
-        },
-        fail: () => {
+        }, () => {
           this.setData({ loading: false, loadedOnce: true });
-        }
-      });
+        });
     }
 
     // 获取 openid 打码
-    wx.cloud.callFunction({
-      name: 'userService',
-      data: { action: 'getLoginState' },
-      success: (res) => {
+    callApi('userService', { action: 'getLoginState' })
+      .then((res) => {
         if (res.result && res.result.ok) {
           this.setData({ openidMasked: res.result.openidMasked || '' });
         }
-      }
-    });
+      }, () => {});
   },
 
   loadStats() {
     // 玩家数
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
-      success: (res) => {
+    callApi('accountService', { action: 'listPlayers' })
+      .then((res) => {
         if (res.result && res.result.ok) {
           this.setData({ playerCount: (res.result.players || []).length });
         }
-      }
-    });
+      }, () => {});
     // 部落数
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: { action: 'listClans' },
-      success: (res) => {
+    callApi('clanService', { action: 'listClans' })
+      .then((res) => {
         if (res.result && res.result.ok) {
           this.setData({ clanCount: (res.result.clans || []).length });
         }
-      }
-    });
+      }, () => {});
   },
 
   loadDefaultPlayer() {
@@ -142,14 +130,12 @@ Page({
   onSaveProfile() {
     const { nickName, avatarUrl } = this.data;
     wx.showLoading({ title: '保存中...' });
-    wx.cloud.callFunction({
-      name: 'userService',
-      data: {
-        action: 'updateProfile',
-        nickName: nickName.trim(),
-        avatarUrl: avatarUrl
-      },
-      success: (res) => {
+    callApi('userService', {
+      action: 'updateProfile',
+      nickName: nickName.trim(),
+      avatarUrl: avatarUrl
+    })
+      .then((res) => {
         if (res.result && res.result.ok) {
           wx.showToast({ title: '保存成功', icon: 'success' });
           // 更新 profile 缓存
@@ -160,14 +146,12 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '保存失败', icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         wx.hideLoading();
-      }
-    });
+      });
   },
 
   // 清除缓存
@@ -188,10 +172,8 @@ Page({
   // 重新同步
   onResync() {
     wx.showLoading({ title: '同步中...' });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
-      success: (res) => {
+    callApi('accountService', { action: 'listPlayers' })
+      .then((res) => {
         if (res.result && res.result.ok && res.result.players && res.result.players.length > 0) {
           const defaultTag = res.result.defaultPlayerTag;
           const player = res.result.players.find(p => p.playerTag === defaultTag) || res.result.players[0];
@@ -202,14 +184,12 @@ Page({
         } else {
           wx.showToast({ title: '无绑定数据', icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '同步失败', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         wx.hideLoading();
-      }
-    });
+      });
   },
 
   // 跳转

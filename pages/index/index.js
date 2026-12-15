@@ -1,3 +1,4 @@
+const { callApi } = require('../../utils/api');
 // ===== 工具函数 =====
 const cache = require('../../utils/cache');
 const warStatus = require('../../utils/warStatus');
@@ -287,10 +288,8 @@ Page({
 
   loadData() {
     this.setData({ loading: true, error: null });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'listPlayers' },
-      success: (res) => {
+    callApi('accountService', { action: 'listPlayers' })
+      .then((res) => {
         if (!res.result || !res.result.ok || !res.result.players || res.result.players.length === 0) {
           this.setData({ loading: false, hasPlayer: false, playerList: [], defaultPlayerTag: '' });
           return;
@@ -306,11 +305,9 @@ Page({
         });
 
         this.loadPlayerFull();
-      },
-      fail: () => {
+      }, () => {
         this.setData({ loading: false, error: '网络请求失败，请检查网络后重试' });
-      }
-    });
+      });
   },
 
   loadPlayerFull(options = {}) {
@@ -349,10 +346,8 @@ Page({
     }
 
     // 缓存未命中或已过期，请求云函数
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'getPlayerFull', playerTag: tag, forceRefresh },
-      success: (res) => {
+    callApi('accountService', { action: 'getPlayerFull', playerTag: tag, forceRefresh })
+      .then((res) => {
         if (!res.result || !res.result.ok) {
           const msg = (res.result && res.result.message) || '获取玩家资料失败';
           // 网络失败时降级使用过期缓存
@@ -394,8 +389,7 @@ Page({
         if (showToast) wx.showToast({ title: '已刷新', icon: 'success' });
         this.loadLeagueSignupEntry(player);
         this.loadClanWarStatus(player.clan ? player.clan.tag : '', { forceRefresh });
-      },
-      fail: () => {
+      }, () => {
         const cached = cache.getCache(cacheKey);
         if (cached.hit) {
           const processed = normalizePlayerData(cached.data);
@@ -412,8 +406,7 @@ Page({
           this.setData({ loading: false, error: '网络请求失败，请重试' });
         }
         if (showToast) wx.showToast({ title: '刷新失败', icon: 'none' });
-      }
-    });
+      });
   },
 
   // 下拉刷新
@@ -463,10 +456,8 @@ Page({
 
   _setDefaultPlayer(player) {
     wx.showLoading({ title: '切换中...' });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'setDefaultPlayer', playerTag: player.playerTag },
-      success: (res) => {
+    callApi('accountService', { action: 'setDefaultPlayer', playerTag: player.playerTag })
+      .then((res) => {
         wx.hideLoading();
         if (!res.result || !res.result.ok) {
           wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
@@ -486,12 +477,10 @@ Page({
         });
         this.loadPlayerFull();
         wx.showToast({ title: '已切换账号', icon: 'success' });
-      },
-      fail: () => {
+      }, () => {
         wx.hideLoading();
         wx.showToast({ title: '切换失败，请重试', icon: 'none' });
-      }
-    });
+      });
   },
 
   // 新增账号
@@ -526,13 +515,11 @@ Page({
     }
 
     this.setData({ loadingLeagueSignupEntry: true });
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: {
-        action: 'getSignupEntryForPlayer',
-        playerTag: playerTag
-      },
-      success: (res) => {
+    callApi('leagueService', {
+      action: 'getSignupEntryForPlayer',
+      playerTag: playerTag
+    })
+      .then((res) => {
         if (res.result && res.result.ok && res.result.visible && res.result.entry) {
           this.setData({
             leagueSignupEntry: res.result.entry,
@@ -548,16 +535,14 @@ Page({
             leagueSignupEntryPlayerTag: playerTag
           });
         }
-      },
-      fail: () => {
+      }, () => {
         this.setData({
           leagueSignupEntry: null,
           loadingLeagueSignupEntry: false,
           leagueSignupEntryLoadedAt: now,
           leagueSignupEntryPlayerTag: playerTag
         });
-      }
-    });
+      });
   },
 
   // 获取部落战状态

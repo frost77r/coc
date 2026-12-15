@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 // pages/league/manage/signups.js
 // 名单分配 - 按报名部落 signupClan 分组
 
@@ -138,10 +139,8 @@ Page({
       this.loadCurrentEvent(cachedGroupId);
       return;
     }
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'listMyGroups' },
-      success: function(res) {
+    callApi('groupService', { action: 'listMyGroups' })
+      .then(function(res) {
         var result = res.result || {};
         if (!result.ok) { self.setData({ loading: false }); return; }
         var groups = result.groups || [];
@@ -153,9 +152,7 @@ Page({
           return;
         }
         self.setData({ loading: false, availableGroups: groups, groupSelectVisible: true });
-      },
-      fail: function() { self.setData({ loading: false }); }
-    });
+      }, function() { self.setData({ loading: false }); });
   },
 
   loadCurrentEvent(groupId) {
@@ -429,10 +426,8 @@ Page({
   doAssign(signupId, clanTag, clanName) {
     var self = this;
     wx.showLoading({ title: '调整中...' });
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'assignClan', signupId: signupId, assignedClanTag: clanTag, assignedClanName: clanName },
-      success: function(res) {
+    callApi('leagueService', { action: 'assignClan', signupId: signupId, assignedClanTag: clanTag, assignedClanName: clanName })
+      .then(function(res) {
         wx.hideLoading();
         if (res.result && res.result.ok) {
           wx.showToast({ title: '调整成功', icon: 'success' });
@@ -442,9 +437,7 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '调整失败', icon: 'none' });
         }
-      },
-      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
+      }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
 
   restoreSignupClan(e) {

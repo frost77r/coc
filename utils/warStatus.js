@@ -1,12 +1,10 @@
+const { callApi } = require('./api');
 const cache = require('./cache');
 
 const WAR_STATUS_TTL = 60 * 1000;
 
 function callCocApi(action, tag) {
-  return wx.cloud.callFunction({
-    name: 'cocApiService',
-    data: { action, tag }
-  }).catch(() => null);
+  return callApi('cocApiService', { action, tag }).catch(() => null);
 }
 
 // 普通部落战：preparation / inWar / warEnded 都算有效

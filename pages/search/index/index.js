@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 // pages/search/index/index.js
 // 部落搜索页面
 
@@ -91,12 +92,8 @@ Page({
       ttl: policies.search.result,
       request: function() {
         return new Promise(function(resolve, reject) {
-          wx.cloud.callFunction({
-            name: 'cocApiService',
-            data: Object.assign({ action: 'searchClans' }, query),
-            success: function(res) { resolve(res.result || {}); },
-            fail: function(err) { reject(err); }
-          });
+          callApi('cocApiService', Object.assign({ action: 'searchClans' }, query))
+            .then(function(res) { resolve(res.result || {}); }, function(err) { reject(err); });
         });
       },
       preferCache: opts.preferCache !== false,

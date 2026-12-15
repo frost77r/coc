@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 // pages/league/stats/stats.js
 // 联赛战绩统计 - 联赛结束后的数据汇总
 
@@ -703,10 +704,8 @@ Page({
     var self = this;
     var clanTag = clan.clanTag || clan.tag;
     wx.showLoading({ title: '切换中...' });
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: { action: 'setDefaultClan', clanTag: clanTag },
-      success: function(res) {
+    callApi('clanService', { action: 'setDefaultClan', clanTag: clanTag })
+      .then(function(res) {
         if (!res.result || !res.result.ok) {
           wx.hideLoading();
           wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
@@ -751,12 +750,10 @@ Page({
           wx.hideLoading();
           wx.redirectTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(clanTag) });
         });
-      },
-      fail: function() {
+      }, function() {
         wx.hideLoading();
         wx.showToast({ title: '切换失败，请重试', icon: 'none' });
-      }
-    });
+      });
   },
 
   // 添加折叠/展开功能

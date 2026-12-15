@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
 
 Page({
@@ -105,10 +106,8 @@ Page({
     // 请求发出前 consume dirty
     if (forceRefresh) groupCache.consumeGroupListDirty();
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'listMyGroups' },
-      success: function(res) {
+    callApi('groupService', { action: 'listMyGroups' })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var groups = res.result.groups || [];
           groupCache.setGroupListCache(groups);
@@ -117,14 +116,13 @@ Page({
         } else if (!self.data.groups || !self.data.groups.length) {
           self.setData({ loading: false });
         }
-      },
-      fail: function() {
+      }, function() {
         if (!self.data.groups || !self.data.groups.length) {
           self.setData({ loading: false });
           wx.showToast({ title: '加载失败', icon: 'none' });
         }
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self._loadingGroups = false;
         wx.stopPullDownRefresh();
         // 请求完成后检查是否有 pending refresh
@@ -132,8 +130,7 @@ Page({
           self._pendingGroupsRefresh = false;
           self.loadGroups({ forceRefresh: true, preferCache: false, showLoading: false });
         }
-      }
-    });
+      });
   },
 
   onSwitchGroup() {
@@ -182,10 +179,8 @@ Page({
       this._checkingLeagueSignup = true;
 
       var self = this;
-      wx.cloud.callFunction({
-        name: 'leagueService',
-        data: { action: 'getOpenMonthlyLeague', groupId: groupId },
-        success: function(res) {
+      callApi('leagueService', { action: 'getOpenMonthlyLeague', groupId: groupId })
+        .then(function(res) {
           var result = res.result || {};
           if (result.ok && result.event) {
             wx.navigateTo({
@@ -194,14 +189,12 @@ Page({
           } else {
             wx.showToast({ title: '当前部落组还没有开启联赛报名', icon: 'none' });
           }
-        },
-        fail: function() {
+        }, function() {
           wx.showToast({ title: '读取报名入口失败', icon: 'none' });
-        },
-        complete: function() {
+        })
+        .finally(function() {
           self._checkingLeagueSignup = false;
-        }
-      });
+        });
       return;
     }
 

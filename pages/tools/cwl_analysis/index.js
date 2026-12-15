@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 const { safeCall } = require('../../../utils/request');
 const themeManager = require('../../../utils/themeManager');
 
@@ -57,10 +58,8 @@ Page({
         if (!modalRes.confirm) return;
         wx.showLoading({ title: '生成报表中...', mask: true });
 
-        wx.cloud.callFunction({
-          name: 'cwlReportService',
-          data: { action: 'generateCWLReport', clanTag: clanTag },
-          success: function(res) {
+        callApi('cwlReportService', { action: 'generateCWLReport', clanTag: clanTag })
+          .then(function(res) {
             wx.hideLoading();
             var result = res.result || {};
             if (!result.ok) {
@@ -83,12 +82,10 @@ Page({
                 }
               });
             }
-          },
-          fail: function() {
+          }, function() {
             wx.hideLoading();
             wx.showToast({ title: '请求失败', icon: 'none' });
-          }
-        });
+          });
       }
     });
   }

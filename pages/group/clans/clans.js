@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
 
 var TYPE_TEXT_MAP = { main: '总部', branch: '分部' };
@@ -110,10 +111,8 @@ Page({
     // 请求发出前 consume dirty
     if (forceRefresh) groupCache.consumeGroupClansDirty(groupId);
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'getGroupDetail', groupId: groupId },
-      success: function(res) {
+    callApi('groupService', { action: 'getGroupDetail', groupId: groupId })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var myRole = res.result.myRole;
           var clans = res.result.clans || [];
@@ -134,14 +133,13 @@ Page({
             self.setData({ loading: false });
           }
         }
-      },
-      fail: function() {
+      }, function() {
         if (!self._loadedOnce) {
           self.setData({ loading: false });
           wx.showToast({ title: '加载失败', icon: 'none' });
         }
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self._loadingClans = false;
         wx.stopPullDownRefresh();
         // 请求完成后检查是否有 pending refresh
@@ -149,8 +147,7 @@ Page({
           self._pendingClansRefresh = false;
           self.loadClans({ forceRefresh: true, preferCache: false, showLoading: false });
         }
-      }
-    });
+      });
   },
 
   _invalidateGroupCaches() {
@@ -171,10 +168,8 @@ Page({
   loadMyClans() {
     this.setData({ loadingMyClans: true });
     var self = this;
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: { action: 'listClans' },
-      success: function(res) {
+    callApi('clanService', { action: 'listClans' })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var existingTags = self.data.clans.map(function(c) { return c.clanTag; });
           var selectedTags = self.data.selectedClanTags || [];
@@ -185,11 +180,10 @@ Page({
             });
           self.setData({ myClans: list });
         }
-      },
-      complete: function() {
+      }, () => {})
+      .finally(function() {
         self.setData({ loadingMyClans: false });
-      }
-    });
+      });
   },
 
   selectMyClan(e) {
@@ -240,22 +234,19 @@ Page({
     var pending = selectedTags.length;
 
     selectedTags.forEach(function(tag) {
-      wx.cloud.callFunction({
-        name: 'groupService',
-        data: { action: 'addGroupClan', groupId: self.data.groupId, clanTag: tag, type: self.data.addClanType },
-        success: function(res) {
+      callApi('groupService', { action: 'addGroupClan', groupId: self.data.groupId, clanTag: tag, type: self.data.addClanType })
+        .then(function(res) {
           if (res.result && res.result.ok) {
             results.success++;
           } else {
             results.fail++;
             results.failMsgs.push((res.result && res.result.message) || tag);
           }
-        },
-        fail: function() {
+        }, function() {
           results.fail++;
           results.failMsgs.push(tag);
-        },
-        complete: function() {
+        })
+        .finally(function() {
           pending--;
           if (pending === 0) {
             self.setData({ adding: false, showAddPanel: false, addClanTag: '', selectedClanTags: [] });
@@ -266,8 +257,7 @@ Page({
             self._loadedOnce = false;
             self.loadClans({ forceRefresh: true, preferCache: false, showLoading: false });
           }
-        }
-      });
+        });
     });
   },
 
@@ -322,10 +312,8 @@ Page({
     }
 
     this.setData({ adding: true });
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'addGroupClan', groupId: groupId, clanTag: addClanTag.trim(), type: addClanType },
-      success: function(res) {
+    callApi('groupService', { action: 'addGroupClan', groupId: groupId, clanTag: addClanTag.trim(), type: addClanType })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           wx.showToast({ title: '添加成功', icon: 'success' });
           self.setData({ showAddPanel: false, addClanTag: '' });
@@ -336,14 +324,12 @@ Page({
           var msg = (res.result && res.result.message) || '添加失败';
           wx.showModal({ title: '添加失败', content: msg, showCancel: false });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showModal({ title: '添加失败', content: '网络请求失败，请检查网络后重试', showCancel: false });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ adding: false });
-      }
-    });
+      });
   },
 
   changeType(e) {
@@ -360,10 +346,8 @@ Page({
       itemList: options.map(function(o) { return o.label; }),
       success: function(res) {
         var selected = options[res.tapIndex];
-        wx.cloud.callFunction({
-          name: 'groupService',
-          data: { action: 'updateGroupClanType', groupId: groupId, groupClanId: id, type: selected.value },
-          success: function(r) {
+        callApi('groupService', { action: 'updateGroupClanType', groupId: groupId, groupClanId: id, type: selected.value })
+          .then(function(r) {
             if (r.result && r.result.ok) {
               wx.showToast({ title: '已更新', icon: 'success' });
               self._invalidateGroupCaches();
@@ -372,8 +356,7 @@ Page({
             } else {
               wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
             }
-          }
-        });
+          }, () => {});
       }
     });
   },
@@ -387,10 +370,8 @@ Page({
       confirmText: '移除', confirmColor: '#EF4444',
       success: function(res) {
         if (res.confirm) {
-          wx.cloud.callFunction({
-            name: 'groupService',
-            data: { action: 'removeGroupClan', groupId: groupId, groupClanId: clanId },
-            success: function(r) {
+          callApi('groupService', { action: 'removeGroupClan', groupId: groupId, groupClanId: clanId })
+            .then(function(r) {
               if (r.result && r.result.ok) {
                 wx.showToast({ title: '已移除', icon: 'success' });
                 self._invalidateGroupCaches();
@@ -399,8 +380,7 @@ Page({
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }
-            }
-          });
+            }, () => {});
         }
       }
     });

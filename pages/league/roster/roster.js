@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 // pages/league/roster/roster.js
 // 联赛名单 - 按最终分配部落 assignedClan 分组
 
@@ -136,10 +137,8 @@ Page({
   },
 
   loadMyGroupsForSelect() {
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'listMyGroups' },
-      success: (res) => {
+    callApi('groupService', { action: 'listMyGroups' })
+      .then((res) => {
         const result = res.result || {};
         if (!result.ok) { this.setData({ error: '读取部落组失败', loading: false }); return; }
         const groups = result.groups || [];
@@ -151,9 +150,7 @@ Page({
           return;
         }
         this.setData({ loading: false, availableGroups: groups, groupSelectVisible: true });
-      },
-      fail: () => { this.setData({ error: '读取部落组失败', loading: false }); }
-    });
+      }, () => { this.setData({ error: '读取部落组失败', loading: false }); });
   },
 
   selectAvailableGroup(e) {

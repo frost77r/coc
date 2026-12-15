@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupDomain = require('../../../utils/cache/domains/group');
 
 Page({
@@ -38,16 +39,14 @@ Page({
     var group = searchResult.group;
     this.setData({ joining: true });
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: {
-        action: 'joinGroupByTag',
-        groupId: group.groupId,
-        displayName: '',
-        avatarUrl: '',
-        playerTag: ''
-      },
-      success: function(res) {
+    callApi('groupService', {
+      action: 'joinGroupByTag',
+      groupId: group.groupId,
+      displayName: '',
+      avatarUrl: '',
+      playerTag: ''
+    })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           // 加入成功后失效联盟列表缓存
           groupDomain.invalidateList();
@@ -65,14 +64,12 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '操作失败', icon: 'none' });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ joining: false });
-      }
-    });
+      });
   },
 
   goToDetail: function() {

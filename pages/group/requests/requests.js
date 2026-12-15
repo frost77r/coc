@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
 
 Page({
@@ -70,10 +71,8 @@ Page({
     // 请求发出前 consume dirty
     if (forceRefresh) groupCache.consumeGroupRequestsDirty(groupId);
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'listJoinRequests', groupId: groupId, status: 'pending' },
-      success: function(res) {
+    callApi('groupService', { action: 'listJoinRequests', groupId: groupId, status: 'pending' })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var requests = res.result.requests || [];
           groupCache.setGroupRequestsCache(groupId, { requests: requests });
@@ -85,14 +84,13 @@ Page({
             wx.showToast({ title: (res.result && res.result.message) || '加载失败', icon: 'none' });
           }
         }
-      },
-      fail: function() {
+      }, function() {
         if (!self._loadedOnce) {
           self.setData({ loading: false });
           wx.showToast({ title: '网络请求失败', icon: 'none' });
         }
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self._loadingRequests = false;
         wx.stopPullDownRefresh();
         // 请求完成后检查是否有 pending refresh
@@ -100,8 +98,7 @@ Page({
           self._pendingRequestsRefresh = false;
           self.loadRequests({ forceRefresh: true, preferCache: false, showLoading: false });
         }
-      }
-    });
+      });
   },
 
   handleRequest(e) {
@@ -118,10 +115,8 @@ Page({
       confirmColor: action === 'approve' ? '#6366F1' : '#EF4444',
       success: function(res) {
         if (res.confirm) {
-          wx.cloud.callFunction({
-            name: 'groupService',
-            data: { action: 'handleJoinRequest', groupId: groupId, requestId: id, actionType: action },
-            success: function(r) {
+          callApi('groupService', { action: 'handleJoinRequest', groupId: groupId, requestId: id, actionType: action })
+            .then(function(r) {
               if (r.result && r.result.ok) {
                 wx.showToast({ title: '已' + actionText, icon: 'success' });
                 // 失效相关缓存
@@ -138,8 +133,7 @@ Page({
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }
-            }
-          });
+            }, () => {});
         }
       }
     });

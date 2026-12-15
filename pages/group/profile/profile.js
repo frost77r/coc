@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
 
 Page({
@@ -59,25 +60,21 @@ Page({
       this.setData({ loading: true });
     }
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'getGroupDetail', groupId: groupId },
-      success: function(res) {
+    callApi('groupService', { action: 'getGroupDetail', groupId: groupId })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           self.setData({ loading: false });
           self._loadedOnce = true;
         } else {
           self.setData({ loading: false });
         }
-      },
-      fail: function() {
+      }, function() {
         self.setData({ loading: false });
         wx.showToast({ title: '加载失败', icon: 'none' });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self._loadingProfile = false;
-      }
-    });
+      });
   },
 
   _applyProfileFromCache(cacheData) {
@@ -101,16 +98,14 @@ Page({
     var playerTag = this.data.playerTag;
     this.setData({ saving: true });
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: {
-        action: 'updateMyGroupProfile',
-        groupId: groupId,
-        displayName: displayName.trim(),
-        avatarUrl: avatarUrl,
-        playerTag: playerTag.trim()
-      },
-      success: function(res) {
+    callApi('groupService', {
+      action: 'updateMyGroupProfile',
+      groupId: groupId,
+      displayName: displayName.trim(),
+      avatarUrl: avatarUrl,
+      playerTag: playerTag.trim()
+    })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           // 保存成功：完整失效相关缓存
           groupCache.removeGroupMembersCache(groupId);
@@ -124,13 +119,11 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '保存失败', icon: 'none' });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ saving: false });
-      }
-    });
+      });
   }
 });

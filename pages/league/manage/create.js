@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var leagueDomain = require('../../../utils/cache/domains/league');
 var cocDomain = require('../../../utils/cache/domains/coc');
 
@@ -93,10 +94,8 @@ Page({
     };
     if (this.data.editMode) data.eventId = this.data.eventId;
 
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: data,
-      success: function(res) {
+    callApi('leagueService', data)
+      .then(function(res) {
         if (res.result && res.result.ok) {
           // 失效联赛缓存
           leagueDomain.invalidateLeagueChanged(null, self.data.eventId);
@@ -105,13 +104,11 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '操作失败', icon: 'none' });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ loading: false });
-      }
-    });
+      });
   }
 });

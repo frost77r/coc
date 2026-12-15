@@ -1,13 +1,14 @@
+const { callApi } = require('../../../utils/api');
 const cache = require('../../../utils/cache');
 const { translateItemName, formatNumber, formatRole, translateLeagueTierName, translateLeagueTierId } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 const iconCacheService = require('../../../utils/iconCacheService');
 const leagueStats = require('../../../utils/cocLeagueStats');
 
-// ========== 云函数封装 ==========
+// ========== 接口封装 ==========
 
 function callCloud(name, data) {
-  return wx.cloud.callFunction({ name, data });
+  return callApi(name, data);
 }
 
 // ========== 完整目录 ==========

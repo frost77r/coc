@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var leagueDomain = require('../../../utils/cache/domains/league');
 var bindingDomain = require('../../../utils/cache/domains/binding');
 
@@ -135,10 +136,8 @@ Page({
   },
 
   loadMyGroupsForSelect() {
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'listMyGroups' },
-      success: (res) => {
+    callApi('groupService', { action: 'listMyGroups' })
+      .then((res) => {
         const result = res.result || {};
         if (!result.ok) {
           this.showNoGroupError(result.message || '读取部落组失败');
@@ -160,11 +159,9 @@ Page({
 
         // 多个部落组：让用户选择
         this.setData({ loading: false, availableGroups: groups, groupSelectVisible: true, setupError: '' });
-      },
-      fail: () => {
+      }, () => {
         this.showNoGroupError('读取部落组失败，请稍后重试');
-      }
-    });
+      });
   },
 
   showNoGroupError(message) {
@@ -500,10 +497,8 @@ Page({
 
     this.setData({ manualClanLoading: true });
 
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: { action: 'fetchClanForLeague', clanTag: tag },
-      success: (res) => {
+    callApi('leagueService', { action: 'fetchClanForLeague', clanTag: tag })
+      .then((res) => {
         if (res.result && res.result.ok && res.result.clan) {
           const clan = res.result.clan;
           const newClan = this.normalizeLeagueClan(clan, { source: 'manual', sourceText: '手动添加', selected: true });
@@ -518,14 +513,12 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '部落不存在或标签错误', icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ manualClanLoading: false });
-      }
-    });
+      });
   },
 
   // ========== 模板 ==========
@@ -550,18 +543,15 @@ Page({
       content: '确定删除这条常用备注？',
       success: (res) => {
         if (res.confirm) {
-          wx.cloud.callFunction({
-            name: 'leagueService',
-            data: { action: 'deleteNoteTemplate', templateId: id },
-            success: (r) => {
+          callApi('leagueService', { action: 'deleteNoteTemplate', templateId: id })
+            .then((r) => {
               if (r.result && r.result.ok) {
                 const noteTemplates = this.data.noteTemplates.filter(t => t._id !== id);
                 this.setData({ noteTemplates });
                 leagueDomain.invalidateSetup(this.data.groupId);
                 wx.showToast({ title: '已删除', icon: 'success' });
               }
-            }
-          });
+            }, () => {});
         }
       }
     });
@@ -581,15 +571,13 @@ Page({
     const title = this.data.templateTitle.trim() || '常用备注';
     if (!content) return;
 
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: {
-        action: 'saveNoteTemplate',
-        title: title,
-        content: content,
-        groupId: this.data.groupId
-      },
-      success: (res) => {
+    callApi('leagueService', {
+      action: 'saveNoteTemplate',
+      title: title,
+      content: content,
+      groupId: this.data.groupId
+    })
+      .then((res) => {
         if (res.result && res.result.ok) {
           const newTemplate = res.result.template;
           const noteTemplates = [newTemplate].concat(this.data.noteTemplates);
@@ -599,11 +587,9 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '保存失败', icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      }
-    });
+      });
   },
 
   cancelTemplatePanel() {
@@ -669,10 +655,8 @@ Page({
     };
     if (this.data.groupId) submitData.groupId = this.data.groupId;
 
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: submitData,
-      success: (res) => {
+    callApi('leagueService', submitData)
+      .then((res) => {
         if (res.result && res.result.ok) {
           const groupId = this.data.groupId;
           const evt = res.result.event || {};
@@ -696,17 +680,15 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '操作失败', icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ submitting: false }, () => {
           this.updateSubmitState();
           this.updateSubmitText();
         });
-      }
-    });
+      });
   },
 
   // ========== 关闭报名 ==========
@@ -737,13 +719,11 @@ Page({
 
     this.setData({ closingLeague: true }, () => this.updateSubmitState());
 
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data: {
-        action: 'closeMonthlyLeague',
-        eventId: evt._id
-      },
-      success: (res) => {
+    callApi('leagueService', {
+      action: 'closeMonthlyLeague',
+      eventId: evt._id
+    })
+      .then((res) => {
         if (res.result && res.result.ok) {
           const groupId = this.data.groupId;
           leagueDomain.invalidateLeagueChanged(groupId, evt._id);
@@ -759,14 +739,12 @@ Page({
             icon: 'none'
           });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ closingLeague: false }, () => this.updateSubmitState());
-      }
-    });
+      });
   },
 
   // ========== 报名码操作 ==========
@@ -807,13 +785,11 @@ Page({
       content: '重新生成报名码后，旧的报名码和链接将失效。确定继续？',
       success: (res) => {
         if (res.confirm) {
-          wx.cloud.callFunction({
-            name: 'leagueService',
-            data: {
-              action: 'regenerateJoinCode',
-              eventId: this.data.currentEvent._id
-            },
-            success: (r) => {
+          callApi('leagueService', {
+            action: 'regenerateJoinCode',
+            eventId: this.data.currentEvent._id
+          })
+            .then((r) => {
               if (r.result && r.result.ok) {
                 this.setData({
                   joinCode: r.result.joinCode,
@@ -824,11 +800,9 @@ Page({
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }
-            },
-            fail: () => {
+            }, () => {
               wx.showToast({ title: '网络请求失败', icon: 'none' });
-            }
-          });
+            });
         }
       }
     });

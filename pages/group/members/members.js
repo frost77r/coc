@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
 
 var ROLE_TEXT_MAP = { leader: '首领', deputy: '副手', member: '成员' };
@@ -134,10 +135,8 @@ Page({
     // 请求发出前 consume dirty
     if (forceRefresh) groupCache.consumeGroupMembersDirty(groupId);
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'getGroupDetail', groupId: groupId },
-      success: function(res) {
+    callApi('groupService', { action: 'getGroupDetail', groupId: groupId })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var group = res.result.group;
           var myRole = res.result.myRole;
@@ -171,14 +170,13 @@ Page({
             self.setData({ loading: false });
           }
         }
-      },
-      fail: function() {
+      }, function() {
         if (!self._loadedOnce) {
           self.setData({ loading: false });
           wx.showToast({ title: '加载失败', icon: 'none' });
         }
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self._loadingMembers = false;
         wx.stopPullDownRefresh();
         // 请求完成后检查是否有 pending refresh
@@ -186,8 +184,7 @@ Page({
           self._pendingMembersRefresh = false;
           self.loadMembers({ forceRefresh: true, preferCache: false, showLoading: false });
         }
-      }
-    });
+      });
   },
 
   _invalidateGroupCaches() {
@@ -244,10 +241,8 @@ Page({
     var groupId = this.data.groupId;
     this.setData({ inviteLoading: true });
 
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'createGroupInvite', groupId: groupId, role: inviteRole },
-      success: function(res) {
+    callApi('groupService', { action: 'createGroupInvite', groupId: groupId, role: inviteRole })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           var path = res.result.path;
           var groupName = res.result.groupName;
@@ -267,14 +262,12 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '生成邀请失败', icon: 'none' });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ inviteLoading: false });
-      }
-    });
+      });
   },
 
   copyInviteLink() {
@@ -320,10 +313,8 @@ Page({
     }
 
     this.setData({ adding: true });
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'addGroupMember', groupId: groupId, playerTag: addPlayerTag.trim(), role: addRole },
-      success: function(res) {
+    callApi('groupService', { action: 'addGroupMember', groupId: groupId, playerTag: addPlayerTag.trim(), role: addRole })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           wx.showToast({ title: '添加成功', icon: 'success' });
           self.setData({ showAddPanel: false, addPlayerTag: '' });
@@ -334,14 +325,12 @@ Page({
           var msg = (res.result && res.result.message) || '添加失败';
           wx.showModal({ title: '添加失败', content: msg, showCancel: false });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showModal({ title: '添加失败', content: '网络请求失败', showCancel: false });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ adding: false });
-      }
-    });
+      });
   },
 
   // ========== 修改角色 / 转让 / 移除 ==========
@@ -363,10 +352,8 @@ Page({
       itemList: options.map(function(o) { return o.label; }),
       success: function(res) {
         var selected = options[res.tapIndex];
-        wx.cloud.callFunction({
-          name: 'groupService',
-          data: { action: 'updateMemberRole', groupId: groupId, memberId: id, role: selected.value },
-          success: function(r) {
+        callApi('groupService', { action: 'updateMemberRole', groupId: groupId, memberId: id, role: selected.value })
+          .then(function(r) {
             if (r.result && r.result.ok) {
               wx.showToast({ title: '已更新', icon: 'success' });
               self._invalidateGroupCaches();
@@ -375,8 +362,7 @@ Page({
             } else {
               wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
             }
-          }
-        });
+          }, () => {});
       }
     });
   },
@@ -390,10 +376,8 @@ Page({
       confirmText: '转让', confirmColor: '#EF4444',
       success: function(res) {
         if (res.confirm) {
-          wx.cloud.callFunction({
-            name: 'groupService',
-            data: { action: 'transferLeader', groupId: groupId, targetMemberId: memberId },
-            success: function(r) {
+          callApi('groupService', { action: 'transferLeader', groupId: groupId, targetMemberId: memberId })
+            .then(function(r) {
               if (r.result && r.result.ok) {
                 wx.showToast({ title: '转让成功', icon: 'success' });
                 self._invalidateGroupCaches();
@@ -402,8 +386,7 @@ Page({
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }
-            }
-          });
+            }, () => {});
         }
       }
     });
@@ -418,10 +401,8 @@ Page({
       confirmText: '移除', confirmColor: '#EF4444',
       success: function(res) {
         if (res.confirm) {
-          wx.cloud.callFunction({
-            name: 'groupService',
-            data: { action: 'removeGroupMember', groupId: groupId, memberId: memberId },
-            success: function(r) {
+          callApi('groupService', { action: 'removeGroupMember', groupId: groupId, memberId: memberId })
+            .then(function(r) {
               if (r.result && r.result.ok) {
                 wx.showToast({ title: '已移除', icon: 'success' });
                 self._invalidateGroupCaches();
@@ -430,8 +411,7 @@ Page({
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }
-            }
-          });
+            }, () => {});
         }
       }
     });

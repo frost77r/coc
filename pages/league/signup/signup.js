@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 const iconService = require('../../../utils/cocIconService');
 var leagueDomain = require('../../../utils/cache/domains/league');
 var bindingDomain = require('../../../utils/cache/domains/binding');
@@ -112,10 +113,8 @@ Page({
   },
 
   loadMyGroupsForSelect() {
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'listMyGroups' },
-      success: (res) => {
+    callApi('groupService', { action: 'listMyGroups' })
+      .then((res) => {
         const result = res.result || {};
         if (!result.ok) {
           this.setData({ event: null, loadingEvent: false, eventError: true });
@@ -134,11 +133,9 @@ Page({
           return;
         }
         this.setData({ loadingEvent: false, availableGroups: groups, groupSelectVisible: true });
-      },
-      fail: () => {
+      }, () => {
         this.setData({ event: null, loadingEvent: false, eventError: true });
-      }
-    });
+      });
   },
 
   selectAvailableGroup(e) {
@@ -169,10 +166,8 @@ Page({
     if (joinCode) data.joinCode = joinCode;
 
     const self = this;
-    wx.cloud.callFunction({
-      name: 'leagueService',
-      data,
-      success: (res) => {
+    callApi('leagueService', data)
+      .then((res) => {
         if (res.result && res.result.ok && res.result.event) {
           self.onEventLoaded(res.result.event);
         } else {
@@ -182,15 +177,13 @@ Page({
             self.setData({ event: null, loadingEvent: false, eventError: true });
           }
         }
-      },
-      fail: () => {
+      }, () => {
         if (self._fallbackGroupId) {
           self.loadOpenEvent(self._fallbackGroupId);
         } else {
           self.setData({ event: null, loadingEvent: false, eventError: true });
         }
-      }
-    });
+      });
   },
 
   loadOpenEvent(groupId, options) {
@@ -899,13 +892,10 @@ Page({
   async doCancelSignupPlayer(playerTag) {
     wx.showLoading({ title: '取消中...' });
     try {
-      const res = await wx.cloud.callFunction({
-        name: 'signupService',
-        data: {
-          action: 'deleteSignup',
-          eventId: this.data.event._id,
-          playerTag: playerTag
-        }
+      const res = await callApi('signupService', {
+        action: 'deleteSignup',
+        eventId: this.data.event._id,
+        playerTag: playerTag
       });
       wx.hideLoading();
 
@@ -982,7 +972,7 @@ Page({
     if (evt.joinCode) data.joinCode = evt.joinCode;
 
     try {
-      const res = await wx.cloud.callFunction({ name: 'signupService', data });
+      const res = await callApi('signupService', data);
       if (res.result && res.result.ok) {
         return { ok: true, playerTag, playerName: form.playerName, message: res.result.updated ? '更新成功' : '报名成功' };
       } else {

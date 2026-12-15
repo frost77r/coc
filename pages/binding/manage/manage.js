@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var bindingDomain = require('../../../utils/cache/domains/binding');
 var cocDomain = require('../../../utils/cache/domains/coc');
 var iconService = require('../../../utils/cocIconService');
@@ -148,10 +149,8 @@ Page({
     var self = this;
     var tag = e.currentTarget.dataset.tag;
     wx.showLoading({ title: '设置中...' });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'setDefaultPlayer', playerTag: tag },
-      success: function(res) {
+    callApi('accountService', { action: 'setDefaultPlayer', playerTag: tag })
+      .then(function(res) {
         wx.hideLoading();
         if (res.result && res.result.ok) {
           wx.showToast({ title: '已设为默认', icon: 'success' });
@@ -162,19 +161,15 @@ Page({
         } else {
           wx.showToast({ title: '设置失败', icon: 'none' });
         }
-      },
-      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
+      }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
 
   refreshPlayer: function(e) {
     var self = this;
     var tag = e.currentTarget.dataset.tag;
     wx.showLoading({ title: '刷新中...' });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'syncPlayer', playerTag: tag },
-      success: function(res) {
+    callApi('accountService', { action: 'syncPlayer', playerTag: tag })
+      .then(function(res) {
         wx.hideLoading();
         if (res.result && res.result.ok) {
           wx.showToast({ title: '刷新成功', icon: 'success' });
@@ -185,9 +180,7 @@ Page({
         } else {
           wx.showToast({ title: '刷新失败', icon: 'none' });
         }
-      },
-      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
+      }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
 
   confirmDeletePlayer: function(e) {
@@ -206,10 +199,8 @@ Page({
   deletePlayer: function(tag) {
     var self = this;
     wx.showLoading({ title: '删除中...' });
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: { action: 'removePlayer', playerTag: tag },
-      success: function(res) {
+    callApi('accountService', { action: 'removePlayer', playerTag: tag })
+      .then(function(res) {
         wx.hideLoading();
         if (res.result && res.result.ok) {
           wx.showToast({ title: '删除成功', icon: 'success' });
@@ -220,19 +211,15 @@ Page({
         } else {
           wx.showToast({ title: '删除失败', icon: 'none' });
         }
-      },
-      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
+      }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
 
   setDefaultClan: function(e) {
     var self = this;
     var tag = e.currentTarget.dataset.tag;
     wx.showLoading({ title: '设置中...' });
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: { action: 'setDefaultClan', clanTag: tag },
-      success: function(res) {
+    callApi('clanService', { action: 'setDefaultClan', clanTag: tag })
+      .then(function(res) {
         wx.hideLoading();
         if (res.result && res.result.ok) {
           wx.showToast({ title: '已设为默认', icon: 'success' });
@@ -242,19 +229,15 @@ Page({
         } else {
           wx.showToast({ title: '设置失败', icon: 'none' });
         }
-      },
-      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
+      }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
 
   refreshClan: function(e) {
     var self = this;
     var tag = e.currentTarget.dataset.tag;
     wx.showLoading({ title: '刷新中...' });
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: { action: 'syncClan', clanTag: tag },
-      success: function(res) {
+    callApi('clanService', { action: 'syncClan', clanTag: tag })
+      .then(function(res) {
         wx.hideLoading();
         if (res.result && res.result.ok) {
           wx.showToast({ title: '刷新成功', icon: 'success' });
@@ -265,9 +248,7 @@ Page({
         } else {
           wx.showToast({ title: '刷新失败', icon: 'none' });
         }
-      },
-      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
+      }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
 
   confirmDeleteClan: function(e) {
@@ -288,10 +269,8 @@ Page({
   deleteClan: function(tag) {
     var self = this;
     wx.showLoading({ title: '删除中...' });
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: { action: 'removeClan', clanTag: tag },
-      success: function(res) {
+    callApi('clanService', { action: 'removeClan', clanTag: tag })
+      .then(function(res) {
         wx.hideLoading();
         if (res.result && res.result.ok) {
           wx.showToast({ title: '已移除', icon: 'success' });
@@ -302,9 +281,7 @@ Page({
         } else {
           wx.showToast({ title: '操作失败', icon: 'none' });
         }
-      },
-      fail: function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-    });
+      }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
 
   goPlayerDetail: function(e) {

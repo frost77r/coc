@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var cocDomain = require('../../../utils/cache/domains/coc');
 var cache = require('../../../utils/cache/index');
 var keys = require('../../../utils/cache/keys');
@@ -767,10 +768,8 @@ Page({
     this.setData({ historyLoading: true });
 
     return new Promise(function(resolve, reject) {
-      wx.cloud.callFunction({
-        name: 'cocApiService',
-        data: { action: 'getPlayerLeagueHistory', playerTag: requestTag, forceRefresh: forceRefresh },
-        success: function(res) {
+      callApi('cocApiService', { action: 'getPlayerLeagueHistory', playerTag: requestTag, forceRefresh: forceRefresh })
+        .then(function(res) {
           var result = res.result || {};
           var items = result.data || result.history || result.items;
           if (items && !Array.isArray(items)) {
@@ -786,14 +785,12 @@ Page({
             historyLoading: false, historyError: ''
           });
           resolve();
-        },
-        fail: function(err) {
+        }, function(err) {
           if (self._requestTag === requestTag) {
             self.setData({ historyLoading: false, historyError: '网络请求失败，无法读取赛季历史' });
           }
           reject(err);
-        }
-      });
+        });
     });
   },
 
@@ -934,10 +931,8 @@ Page({
       if (self.data.rankBattleLoading) { resolve(); return; }
       self.setData({ rankBattleLoading: true });
       if (forceRefresh) wx.showLoading({ title: '刷新战况...' });
-      wx.cloud.callFunction({
-        name: 'leagueBattleService',
-        data: { action: 'getPlayerRankBattleOverview', playerTag: requestTag, forceRefresh: forceRefresh },
-        success: function(res) {
+      callApi('leagueBattleService', { action: 'getPlayerRankBattleOverview', playerTag: requestTag, forceRefresh: forceRefresh })
+        .then(function(res) {
           if (forceRefresh) wx.hideLoading();
           if (self._requestTag !== requestTag) { resolve(); return; }
           if (res.result && res.result.ok && res.result.data) {
@@ -947,13 +942,11 @@ Page({
             if (forceRefresh) wx.showToast({ title: '刷新失败', icon: 'none' });
           }
           resolve();
-        },
-        fail: function() {
+        }, function() {
           if (forceRefresh) { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); }
           resolve();
-        },
-        complete: function() { self.setData({ rankBattleLoading: false }); }
-      });
+        })
+        .finally(function() { self.setData({ rankBattleLoading: false }); });
     });
   },
 

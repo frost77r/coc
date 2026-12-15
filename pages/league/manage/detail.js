@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var leagueDomain = require('../../../utils/cache/domains/league');
 
 Page({
@@ -79,25 +80,21 @@ Page({
 
     if (forceRefresh) wx.showLoading({ title: '刷新战况...' });
 
-    wx.cloud.callFunction({
-      name: 'leagueBattleService',
-      data: { action: 'getLeagueRankBattleOverview', eventId: this.data.eventId, forceRefresh: forceRefresh },
-      success: function(res) {
+    callApi('leagueBattleService', { action: 'getLeagueRankBattleOverview', eventId: this.data.eventId, forceRefresh: forceRefresh })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           self.setData({ rankBattleOverview: res.result });
           if (forceRefresh) wx.showToast({ title: '刷新成功', icon: 'success' });
         } else {
           if (forceRefresh) wx.showToast({ title: '刷新失败', icon: 'none' });
         }
-      },
-      fail: function() {
+      }, function() {
         if (forceRefresh) wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ rankBattleLoading: false });
         if (forceRefresh) wx.hideLoading();
-      }
-    });
+      });
   },
 
   switchRankBattleTab: function(e) {
@@ -115,10 +112,8 @@ Page({
   setEventStatus: function(action, confirmMsg) {
     var self = this;
     var doAction = function() {
-      wx.cloud.callFunction({
-        name: 'leagueService',
-        data: { action: action, eventId: self.data.eventId },
-        success: function(res) {
+      callApi('leagueService', { action: action, eventId: self.data.eventId })
+        .then(function(res) {
           if (res.result && res.result.ok) {
             wx.showToast({ title: '操作成功', icon: 'success' });
             // 失效联赛缓存
@@ -127,9 +122,7 @@ Page({
           } else {
             wx.showToast({ title: (res.result && res.result.message) || '操作失败', icon: 'none' });
           }
-        },
-        fail: function() { wx.showToast({ title: '网络请求失败', icon: 'none' }); }
-      });
+        }, function() { wx.showToast({ title: '网络请求失败', icon: 'none' }); });
     };
 
     if (confirmMsg) {

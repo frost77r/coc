@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 var groupDomain = require('../../../utils/cache/domains/group');
 
 Page({
@@ -19,10 +20,8 @@ Page({
 
   loadInviteInfo: function() {
     var self = this;
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: { action: 'getInviteInfo', groupId: this.data.groupId, token: this.data.token },
-      success: function(res) {
+    callApi('groupService', { action: 'getInviteInfo', groupId: this.data.groupId, token: this.data.token })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           self.setData({
             groupName: res.result.groupName,
@@ -37,11 +36,9 @@ Page({
         } else {
           self.setData({ loading: false, error: (res.result && res.result.message) || '邀请无效' });
         }
-      },
-      fail: function() {
+      }, function() {
         self.setData({ loading: false, error: '网络请求失败' });
-      }
-    });
+      });
   },
 
   onDisplayNameInput: function(e) { this.setData({ displayName: e.detail.value }); },
@@ -61,16 +58,14 @@ Page({
     }
 
     this.setData({ submitting: true });
-    wx.cloud.callFunction({
-      name: 'groupService',
-      data: {
-        action: 'acceptGroupInvite',
-        groupId: groupId, token: token,
-        profileNickName: displayName.trim(),
-        profileAvatarUrl: avatarUrl,
-        playerTag: playerTag.trim()
-      },
-      success: function(res) {
+    callApi('groupService', {
+      action: 'acceptGroupInvite',
+      groupId: groupId, token: token,
+      profileNickName: displayName.trim(),
+      profileAvatarUrl: avatarUrl,
+      playerTag: playerTag.trim()
+    })
+      .then(function(res) {
         if (res.result && res.result.ok) {
           // 加入成功后失效联盟列表缓存
           groupDomain.invalidateList();
@@ -84,14 +79,12 @@ Page({
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '加入失败', icon: 'none' });
         }
-      },
-      fail: function() {
+      }, function() {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: function() {
+      })
+      .finally(function() {
         self.setData({ submitting: false });
-      }
-    });
+      });
   },
 
   goToDetail: function() {

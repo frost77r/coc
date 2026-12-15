@@ -1,3 +1,4 @@
+const { callApi } = require('../../utils/api');
 Page({
   data: {
     clanTag: '',
@@ -42,10 +43,8 @@ Page({
 
     this.setData({ loadingPlayer: true });
 
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getPlayer', tag: tag },
-      success: (res) => {
+    callApi('cocApiService', { action: 'getPlayer', tag: tag })
+      .then((res) => {
         if (res.result && res.result.ok) {
           const player = res.result.data;
           let heroTotalLevel = 0;
@@ -74,14 +73,12 @@ Page({
         } else {
           this.handleApiError(res.result);
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败，请稍后重试', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ loadingPlayer: false });
-      }
-    });
+      });
   },
 
   verifyPlayer() {
@@ -100,10 +97,8 @@ Page({
 
     this.setData({ loadingVerify: true });
 
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'verifyToken', tag: tag, token: token },
-      success: (res) => {
+    callApi('cocApiService', { action: 'verifyToken', tag: tag, token: token })
+      .then((res) => {
         if (res.result && res.result.ok) {
           const status = res.result.data && res.result.data.status;
           if (status === 'ok' || status === 'OK' || status === 'valid') {
@@ -118,15 +113,13 @@ Page({
           const msg = (res.result && res.result.message) || '验证失败';
           wx.showToast({ title: msg + '，但仍可提交', icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         this.setData({ verified: false });
         wx.showToast({ title: '网络请求失败，但仍可提交', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ loadingVerify: false });
-      }
-    });
+      });
   },
 
   submitSignup() {
@@ -182,10 +175,8 @@ Page({
       data.token = token;
     }
 
-    wx.cloud.callFunction({
-      name: 'signupService',
-      data: data,
-      success: (res) => {
+    callApi('signupService', data)
+      .then((res) => {
         if (res.result && res.result.ok) {
           const playerName = res.result.playerName || '';
           const verified = res.result.verified;
@@ -200,14 +191,12 @@ Page({
           const msg = (res.result && res.result.message) || '提交失败';
           wx.showToast({ title: msg, icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败，请稍后重试', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ loadingSubmit: false });
-      }
-    });
+      });
   },
 
   handleApiError(result) {

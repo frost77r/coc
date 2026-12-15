@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 // pages/binding/add/index.js
 // 添加绑定页面 - 合并新增账号 & 新增部落（逻辑与原两个独立页保持一致）
 
@@ -67,15 +68,13 @@ Page({
 
     this.setData({ loading: true });
 
-    wx.cloud.callFunction({
-      name: 'accountService',
-      data: {
-        action: 'bindPlayer',
-        playerTag: tag,
-        token: token,
-        bindType: bindType
-      },
-      success: (res) => {
+    callApi('accountService', {
+      action: 'bindPlayer',
+      playerTag: tag,
+      token: token,
+      bindType: bindType
+    })
+      .then((res) => {
         if (res.result && res.result.ok) {
           const player = res.result.player;
           this.setData({
@@ -106,14 +105,12 @@ Page({
           const msg = (res.result && res.result.message) || '操作失败';
           wx.showToast({ title: msg, icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ loading: false });
-      }
-    });
+      });
   },
 
   // 完成，跳到首领页
@@ -145,10 +142,8 @@ Page({
 
     this.setData({ loadingFetch: true, clanInfo: null });
 
-    wx.cloud.callFunction({
-      name: 'cocApiService',
-      data: { action: 'getClan', tag: tag },
-      success: (res) => {
+    callApi('cocApiService', { action: 'getClan', tag: tag })
+      .then((res) => {
         if (res.result && res.result.ok) {
           this.setData({ clanInfo: res.result.data });
           wx.showToast({ title: '读取成功', icon: 'success' });
@@ -156,14 +151,12 @@ Page({
           const msg = (res.result && res.result.message) || '读取失败';
           wx.showToast({ title: msg, icon: 'none' });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ loadingFetch: false });
-      }
-    });
+      });
   },
 
   doBindClan() {
@@ -175,13 +168,11 @@ Page({
 
     this.setData({ loadingBind: true });
 
-    wx.cloud.callFunction({
-      name: 'clanService',
-      data: {
-        action: action,
-        clanTag: clan.tag
-      },
-      success: (res) => {
+    callApi('clanService', {
+      action: action,
+      clanTag: clan.tag
+    })
+      .then((res) => {
         if (res.result && res.result.ok) {
           const clanData = res.result.clan;
           // 缓存到本地
@@ -203,13 +194,11 @@ Page({
           const msg = (res.result && res.result.message) || '操作失败';
           wx.showModal({ title: '提示', content: msg, showCancel: false });
         }
-      },
-      fail: () => {
+      }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });
-      },
-      complete: () => {
+      })
+      .finally(() => {
         this.setData({ loadingBind: false });
-      }
-    });
+      });
   }
 });
