@@ -7,6 +7,7 @@
  */
 const crypto = require('crypto');
 const config = require('./config');
+const { getDb, now: dbNow } = require('./db');
 
 function signToken(payload) {
   if (!config.tokenSecret) throw new Error('TOKEN_SECRET 未配置');
@@ -30,6 +31,29 @@ function verifyToken(token) {
   } catch { return null; }
 }
 
+function persistLogin(openid) {
+  const timestamp = dbNow();
+  getDb().prepare(`INSERT INTO coc_users (_openid, created_at, updated_at, last_login_at)
+    VALUES (?, ?, ?, ?) ON CONFLICT(_openid) DO UPDATE SET updated_at=excluded.updated_at, last_login_at=excluded.last_login_at`).run(openid, timestamp, timestamp, timestamp);
+}
+
+function devLogin(openid) {
+  if (!config.allowDevLogin) {
+    const err = new Error('开发登录未启用');
+    err.status = 404;
+    throw err;
+  }
+  const value = String(openid || 'dev-openid').trim();
+  if (!value || value.length > 128) {
+    const err = new Error('非法开发 openid');
+    err.status = 400;
+    throw err;
+  }
+  persistLogin(value);
+  const issuedAt = Math.floor(Date.now() / 1000);
+  return { token: signToken({ openid: value, iat: issuedAt, exp: issuedAt + config.tokenTtlSeconds }), expiresIn: config.tokenTtlSeconds };
+}
+
 async function login(code) {
   if (!config.wxAppId || !config.wxAppSecret) {
     const err = new Error('微信登录未就绪：WX_APPID/WX_APPSECRET 未配置（AppSecret 需管理员在小程序后台生成后写入服务器环境变量）');
@@ -48,10 +72,10 @@ async function login(code) {
     err.status = 401;
     throw err;
   }
-  // TODO(数据层阶段): 按 openid upsert users，session_key 只存服务器、绝不下发
+  persistLogin(data.openid);
   const now = Math.floor(Date.now() / 1000);
   const token = signToken({ openid: data.openid, iat: now, exp: now + config.tokenTtlSeconds });
   return { token, expiresIn: config.tokenTtlSeconds };
 }
 
-module.exports = { login, verifyToken };
+module.exports = { login, devLogin, verifyToken };

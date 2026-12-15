@@ -32,4 +32,6 @@ module.exports = {
   databaseUrl: process.env.DATABASE_URL || '',
   rateLimitPerMinute: Number(process.env.RATE_LIMIT_PER_MINUTE || 120),
   cacheMaxEntries: Number(process.env.CACHE_MAX_ENTRIES || 500),
+  sqlitePath: process.env.SQLITE_PATH || '/opt/coc-api/data/coc.db',
+  allowDevLogin: process.env.ALLOW_DEV_LOGIN === '1',
 };

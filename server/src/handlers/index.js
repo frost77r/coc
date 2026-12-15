@@ -7,6 +7,10 @@
  * 需 OPENID 的 action 无 token 返回 401（原云函数靠 getWXContext 自动注入，无此形态，迁移新增）。
  */
 const { cocApiService } = require('./cocApiService');
+const { userService } = require('./userService');
+const { accountService } = require('./accountService');
+const { clanService } = require('./clanService');
+const { signupService } = require('./signupService');
 const config = require('../config');
 
 // 各函数已知 action（第二阶段盘点，含 health；原无 health 的 4 个也补 health）
@@ -60,7 +64,19 @@ function makeStub(name) {
   };
 }
 
-const handlers = { cocApiService };
-for (const name of Object.keys(ACTIONS)) handlers[name] = makeStub(name);
+const handlers = {
+  cocApiService,
+  userService,
+  accountService,
+  clanService,
+  signupService,
+};
+for (const name of Object.keys(ACTIONS)) {
+  if (!handlers[name]) handlers[name] = makeStub(name);
+}
 
-module.exports = { handlers, NAMES: Object.keys(handlers), ACTIONS };
+function isAnonymous(name, action) {
+  return action === 'health' || (ANON[name] || []).includes(action);
+}
+
+module.exports = { handlers, NAMES: Object.keys(handlers), ACTIONS, isAnonymous };

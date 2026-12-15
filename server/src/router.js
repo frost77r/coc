@@ -9,7 +9,7 @@ const path = require('node:path');
  * 返回与原云函数一致：{ok,...}；错误 {ok:false,message} + 对应 HTTP 状态。
  * 鉴权：Authorization: Bearer <自发 token>，解出 openid 注入 ctx。
  */
-const { handlers } = require('./handlers');
+const { handlers, isAnonymous } = require('./handlers');
 const auth = require('./auth');
 const config = require('./config');
 const ICON_ROOT = path.resolve(__dirname, '../public/icons');
@@ -79,6 +79,11 @@ async function route(req, res) {
       const result = await auth.login(body.code);
       return send(res, 200, { ok: true, ...result });
     }
+    if (req.method === 'POST' && url.pathname === '/api/auth/dev-login') {
+      const body = await readJson(req);
+      const result = auth.devLogin(body.openid);
+      return send(res, 200, { ok: true, ...result });
+    }
     const m = url.pathname.match(/^\/api\/([A-Za-z]+)$/);
     if (req.method === 'POST' && m) {
       if (!handlers[m[1]]) return send(res, 404, { ok: false, message: `未知服务: ${m[1]}` });
@@ -86,6 +91,9 @@ async function route(req, res) {
       const data = body && body.data && typeof body.data === 'object' && !body.action ? body.data : (body || {});
       const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
       const payload = auth.verifyToken(token);
+      if (!payload && !isAnonymous(m[1], data.action)) {
+        return send(res, 401, { ok: false, message: '未登录或登录已过期' });
+      }
       const result = await handlers[m[1]]({
         action: data.action,
         data,

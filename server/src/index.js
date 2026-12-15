@@ -2,6 +2,9 @@
 const http = require('http');
 const config = require('./config');
 const { route } = require('./router');
+const { initDatabase } = require('./db');
+
+initDatabase();
 
 const server = http.createServer((req, res) => {
   route(req, res).catch((err) => {

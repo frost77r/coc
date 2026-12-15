@@ -29,6 +29,11 @@ desktop.ini
 # 临时文件
 *.tmp
 *.temp
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
 
 # 图标由脚本生成或单独部署
 /server/public/icons/
