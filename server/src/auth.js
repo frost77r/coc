@@ -27,6 +27,7 @@ function verifyToken(token) {
   try {
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString());
     if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null;
+    if (payload.dev && !config.allowDevLogin) return null;
     return payload;
   } catch { return null; }
 }
@@ -51,7 +52,7 @@ function devLogin(openid) {
   }
   persistLogin(value);
   const issuedAt = Math.floor(Date.now() / 1000);
-  return { token: signToken({ openid: value, iat: issuedAt, exp: issuedAt + config.tokenTtlSeconds }), expiresIn: config.tokenTtlSeconds };
+  return { token: signToken({ openid: value, dev: true, iat: issuedAt, exp: issuedAt + config.tokenTtlSeconds }), expiresIn: config.tokenTtlSeconds };
 }
 
 async function login(code) {

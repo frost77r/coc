@@ -12,9 +12,18 @@ function initDatabase() {
   const file = config.sqlitePath;
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   db = new Database(file);
+  try { fs.chmodSync(file, 0o600); } catch { /* file permissions may be managed by the deployment unit */ }
   db.pragma('journal_mode = WAL');
   db.pragma('synchronous = NORMAL');
   db.pragma('foreign_keys = ON');
+  try {
+    const dir = path.dirname(file);
+    fs.chmodSync(dir, 0o700);
+    for (const suffix of ['-wal', '-shm']) {
+      const sidecar = `${file}${suffix}`;
+      if (fs.existsSync(sidecar)) fs.chmodSync(sidecar, 0o600);
+    }
+  } catch { /* deployment permissions remain authoritative */ }
   db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)');
   const migrationsDir = path.resolve(__dirname, '../migrations');
   const migrations = fs.readdirSync(migrationsDir).filter((name) => /^\d+_.+\.sql$/.test(name)).sort();
