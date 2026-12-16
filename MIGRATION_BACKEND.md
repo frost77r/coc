@@ -66,7 +66,7 @@
 - 原 6 个匿名业务 action 继续匿名：`listOpenEvents`、`getEvent`、`getOpenMonthlyLeague`、`verifyJoinAccess`、`fetchClanForLeague`、`getSignupEntryForPlayer`；其他 action 需要登录。
 - 赛事、报名和备注分别落在 `cwl_events`、`cwl_signups`、`cwl_note_templates`，组联赛管理以 active group membership 授权。
 
-累计 **106 个已迁移 action**（12 个服务含 health），其中 `cocApiService` 的 34 个 action（含 health）和其他服务 72 个 action；12 个服务 `health` 均可用。
+累计 **121 个已迁移 action**（12 个服务含 health），其中 `cocApiService` 的 34 个 action（含 health）和其他服务 87 个 action；12 个服务 `health` 均可用。
 
 ### `adminService`（3）
 
