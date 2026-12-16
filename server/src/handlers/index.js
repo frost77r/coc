@@ -13,6 +13,7 @@ const { clanService } = require('./clanService');
 const { signupService } = require('./signupService');
 const { groupService } = require('./groupService');
 const { leagueService } = require('./leagueService');
+const { adminService } = require('./adminService');
 const { leagueBattleService } = require('./leagueBattleService');
 const { rankService } = require('./rankService');
 const { cacheWarmService } = require('./cacheWarmService');
@@ -78,6 +79,7 @@ const handlers = {
   signupService,
   groupService,
   leagueService,
+  adminService,
   leagueBattleService,
   rankService,
   cacheWarmService,
