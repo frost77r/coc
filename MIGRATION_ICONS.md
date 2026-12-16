@@ -5,7 +5,7 @@
 - 真实图标已部署到自托管后端 `/opt/coc-api/public/icons/`，由 `coc-api` 的 `/icons/*` 静态路由提供。
 - manifest 位于 `server/data/icon-manifest.json`，当前版本为 `heroes-equipment-pets-2026-12-16-v6-webp`，共 224 项（含 1 个默认部落徽章）。真实素材图标使用 WebP；默认徽章保留 PNG 兼容前端硬编码路径。
 - manifest 的 `baseUrl` 保持为 `https://api.frost77r.cn/icons`；版本号已递增，用于刷新小程序端 manifest 和图标缓存。
-- 本次实际部署 223 个 WebP 图标及 1 个 PNG 默认徽章；候选 WebP 总大小约 2.4 MB，图标二进制不提交仓库，保留在服务器自托管目录；仓库仅保留 `images/default-badge.png`、manifest、部署脚本和说明。此前 224 个 PNG 共 12,117,215 bytes（约 11.55 MiB）。
+- 本次实际部署 223 个 WebP 图标（1,996,566 bytes）及 1 个 PNG 默认徽章；图标二进制不提交仓库，保留在服务器自托管目录；仓库仅保留 `images/default-badge.png`、manifest、部署脚本和说明。此前 224 个 PNG 共 12,117,215 bytes（约 11.55 MiB）。
 - `rainbow` 条目已删除；魔法零食未加入 manifest，也未部署。
 - 后端仍只监听 `127.0.0.1:3100`；本次未改动 `coc-proxy`、Metapi、muse2api、小说进程或 PostgreSQL。
 
