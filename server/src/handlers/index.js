@@ -11,6 +11,8 @@ const { userService } = require('./userService');
 const { accountService } = require('./accountService');
 const { clanService } = require('./clanService');
 const { signupService } = require('./signupService');
+const { groupService } = require('./groupService');
+const { leagueService } = require('./leagueService');
 const config = require('../config');
 
 // 各函数已知 action（第二阶段盘点，含 health；原无 health 的 4 个也补 health）
@@ -70,6 +72,8 @@ const handlers = {
   accountService,
   clanService,
   signupService,
+  groupService,
+  leagueService,
 };
 for (const name of Object.keys(ACTIONS)) {
   if (!handlers[name]) handlers[name] = makeStub(name);
