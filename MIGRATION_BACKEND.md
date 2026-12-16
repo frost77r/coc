@@ -78,8 +78,9 @@
 ## 实测结果（2026-12-16）
 
 - Node `v18.20.8`，`better-sqlite3@11.10.0` 安装及 SQLite 初始化成功；本次 group/league handler 语法检查及临时 SQLite 创建组、列表、详情、邀请、邀请查询、open monthly event 与 signup status smoke test 通过。
-- 真实后端部署、路由鉴权回归及匿名/需登录 HTTP 验证仍待执行。
-- 图标切换至 223 WebP + 1 个 PNG fallback；部署目录约 2.5 MB（先前 13 MB），静态接口抽查待执行。
+- 后续完成部署回归：12/12 health 为 ok；groupService 创建组、详情、邀请及联赛 setup/openMonthlyLeague action 成功；leagueService 六个匿名 action 均无需令牌可达，受保护的 `getMySignupStatus` 无令牌返回 HTTP 401。匿名 `getOpenMonthlyLeague` 对空 groupId 返回预期 `missingGroupId`；本组自测传 groupId 的匿名请求返回非成员错误，符合内部成员限制。
+- 真实 `cocApiService/getLocations` 再次返回 Europe 数据。WebP 图标 manifest v6 为 224 项，223 WebP + 1 PNG 默认徽章；分类抽查 12 个路径均 HTTP 200，WebP 返回 `image/webp`，badge 返回 `image/png`。目录从 12,117,215 bytes PNG（约 11.55 MiB）瘦身至 WebP/PNG 合计 2,024,718 bytes（约 1.93 MiB）。
+- 临时 `ALLOW_DEV_LOGIN` 已从服务器 `.env` 移除并以 `ALLOW_DEV_LOGIN=0` 重启；旧开发 token 返回 401，开发登录接口返回 404。测试创建的 SQLite 组/赛事/用户记录已清理。服务只监听 `127.0.0.1:3100`。
 - `npm run check` 通过；在临时库验证创建用户、更新资料、玩家/部落空列表、有效成员报名查询。
 - 部署至 `/opt/coc-api`，保留服务器原 `.env`、`public/icons`、`data`；PM2 `coc-api` 重启后在线，监听 `127.0.0.1:3100`。
 - `GET /health` 成功；12 个函数的 `health` action 全部成功。
