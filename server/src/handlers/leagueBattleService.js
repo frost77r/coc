@@ -36,7 +36,6 @@ function normalizeLegendSeason(raw) {
     attackDestructionAvg: Number(stats.averageOffense) || 0, defenseDestructionAvg: Number(stats.averageDefense) || 0,
     trophyChange: 0, rankChange: 0
   };
-  if (!summary.attackCount && !summary.defenseCount) return emptyResult();
   return { sourceScope: 'currentSeason', summary, battles: [] };
 }
 function normalizeLegendDay(raw, dayKey) {
