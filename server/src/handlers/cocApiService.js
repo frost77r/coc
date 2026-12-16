@@ -67,7 +67,7 @@ const CACHE_SPECS = {
   getClanLabels: { ttlMs: TTL.day, key: (e) => pick(e, ['limit', 'after', 'before']) },
   getPlayerLabels: { ttlMs: TTL.day, key: (e) => pick(e, ['limit', 'after', 'before']) },
   getGoldPassSeason: { ttlMs: TTL.sixHours, key: () => ({ scope: 'current' }) },
-  getIconManifest: { ttlMs: TTL.day, key: () => ({ scope: 'manifest-v2' }) },
+  getIconManifest: { ttlMs: TTL.day, key: () => ({ scope: 'manifest-v3-webp' }) },
 };
 
 async function cocApiService(ctx) {
