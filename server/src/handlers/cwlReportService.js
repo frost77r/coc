@@ -221,6 +221,7 @@ async function generateCWLReport(event) {
   const { clanTag } = event;
   if (!clanTag) return { ok: false, message: '请提供 clanTag' };
 
+  cleanupExpiredReports();
   const warData = await fetchWarData(clanTag);
   if (!warData.ok) return warData;
 
@@ -553,6 +554,17 @@ function safeSegment(value) {
 function reportPath(name) {
   if (!/^[A-Za-z0-9_-]+\.xlsx$/.test(name)) throw new Error('非法报表文件名');
   return path.join(REPORT_ROOT, name);
+}
+function cleanupExpiredReports() {
+  try {
+    if (!fs.existsSync(REPORT_ROOT)) return;
+    const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    for (const entry of fs.readdirSync(REPORT_ROOT, { withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.xlsx')) continue;
+      const file = path.join(REPORT_ROOT, entry.name);
+      if (fs.statSync(file).mtimeMs < cutoff) fs.unlinkSync(file);
+    }
+  } catch (err) { console.warn('report cleanup failed:', err.message); }
 }
 function makeDownloadUrl(fileName) {
   const expires = Date.now() + REPORT_TOKEN_TTL_MS;
