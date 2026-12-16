@@ -17,57 +17,66 @@ function rankType(player) {
     ? 'legend_1' : 'other_ranked';
 }
 
-function todayKey() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(new Date()); }
-function normalizeLegend(raw) {
-  if (!raw) return { sourceScope: 'empty', summary: {}, battles: [] };
-  const key = todayKey();
-  let usedKey = key, day = raw[key], isToday = !!day;
-  if (!day && raw.days?.[key]) { day = raw.days[key]; isToday = true; }
-  if (!day && raw.days && Object.keys(raw.days).length) {
-    usedKey = Object.keys(raw.days).sort().at(-1);
-    day = raw.days[usedKey];
-  }
-  if (!day || typeof day !== 'object') { day = raw; isToday = false; }
-  const attacks = Array.isArray(day.attacks) ? day.attacks : null;
-  const defenses = Array.isArray(day.defenses) ? day.defenses : null;
-  const attackCount = attacks ? attacks.length : (day.attackCount ?? day.attacks ?? day.offense ?? day.num_attacks ?? 0);
-  const defenseCount = defenses ? defenses.length : (day.defenseCount ?? day.defenses ?? day.defense ?? 0);
-  const attackStars = day.attackStars ?? day.stars ?? 0;
-  const defenseStars = day.defenseStars ?? 0;
-  let trophyChange = day.trophyChange ?? 0;
-  if (attacks) trophyChange = attacks.reduce((sum, item) => sum + (Number(item.change ?? item) || 0), 0) - (defenses || []).reduce((sum, item) => sum + (Number(item.change ?? item) || 0), 0);
-  const summary = { date: usedKey, attackCount, defenseCount, attackStars, defenseStars,
-    netStars: day.netStars ?? day.net ?? attackStars - defenseStars,
-    attackDestructionAvg: day.attackDestructionAvg ?? day.destructionPercentage ?? day.destruction ?? 0,
-    defenseDestructionAvg: day.defenseDestructionAvg ?? 0, trophyChange, rankChange: day.rankChange ?? 0 };
-  if (!attackCount && !defenseCount && !trophyChange) return { sourceScope: 'empty', summary: {}, battles: [] };
-  const diff = Math.abs(Date.parse(`${key}T00:00:00Z`) - Date.parse(`${usedKey}T00:00:00Z`)) / 86400000;
-  return { sourceScope: isToday || diff <= 2 ? 'today' : 'latest_day', summary, battles: day.battles || [] };
+function todayKey() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
-function normalizeSeason(raw, player) {
-  if (!raw) return { sourceScope: 'empty', summary: {}, battles: [] };
-  let season = null, exact = false;
-  if (raw.seasonId && String(raw.seasonId) === String(player.currentLeagueSeasonId)) { season = raw; exact = true; }
-  else if (Array.isArray(raw.seasons)) { season = raw.seasons.find(item => String(item.seasonId) === String(player.currentLeagueSeasonId)) || null; exact = !!season; }
-  if (!season && (raw.attackCount !== undefined || raw.attacks !== undefined || raw.net !== undefined)) season = raw;
-  if (!season) return { sourceScope: 'currentSeason', summary: { attackCount: player.attackWins || 0, defenseCount: player.defenseWins || 0, attackStars: 0, defenseStars: 0, netStars: 0, attackDestructionAvg: 0, defenseDestructionAvg: 0, trophyChange: 0, rankChange: 0 }, battles: [] };
-  const attackCount = season.attackCount ?? season.attacks ?? season.offense ?? 0;
-  const defenseCount = season.defenseCount ?? season.defenses ?? season.defense ?? 0;
-  const attackStars = season.attackStars ?? season.stars ?? 0, defenseStars = season.defenseStars ?? 0;
-  const summary = { attackCount, defenseCount, attackStars, defenseStars, netStars: season.netStars ?? season.net ?? attackStars - defenseStars,
-    attackDestructionAvg: season.attackDestructionAvg ?? season.destructionPercentage ?? season.destruction ?? 0,
-    defenseDestructionAvg: season.defenseDestructionAvg ?? 0, trophyChange: season.trophyChange ?? 0, rankChange: season.rankChange ?? 0 };
-  if (!attackCount && !defenseCount && !summary.trophyChange) return { sourceScope: 'empty', summary: {}, battles: [] };
-  return { sourceScope: exact ? 'currentSeason' : 'third_party_current_or_recent', summary, battles: season.battles || [] };
+function emptyResult() { return { sourceScope: 'empty', summary: {}, battles: [] }; }
+function normalizeLegendSeason(raw) {
+  const stats = raw?.stats;
+  if (!stats) return emptyResult();
+  const offenseStars = stats.offenseStars || {};
+  const defenseStars = stats.defenseStars || {};
+  const attackStars = Number(offenseStars.one || 0) + Number(offenseStars.two || 0) * 2 + Number(offenseStars.three || 0) * 3;
+  const defenseStarsTotal = Number(defenseStars.one || 0) + Number(defenseStars.two || 0) * 2 + Number(defenseStars.three || 0) * 3;
+  const summary = {
+    date: raw.seasonStart || todayKey(), attackCount: Number(stats.attacks) || 0, defenseCount: Number(stats.defenses) || 0,
+    attackStars, defenseStars: defenseStarsTotal, netStars: attackStars - defenseStarsTotal,
+    attackDestructionAvg: Number(stats.averageOffense) || 0, defenseDestructionAvg: Number(stats.averageDefense) || 0,
+    trophyChange: 0, rankChange: 0
+  };
+  if (!summary.attackCount && !summary.defenseCount) return emptyResult();
+  return { sourceScope: 'currentSeason', summary, battles: [] };
+}
+function normalizeLegendDay(raw, dayKey) {
+  if (!raw || (!Array.isArray(raw.attacks) && !Array.isArray(raw.defenses))) return emptyResult();
+  const attacks = raw.attacks || [], defenses = raw.defenses || [];
+  const attackStars = attacks.reduce((sum, battle) => sum + (Number(battle.stars) || 0), 0);
+  const defenseStars = defenses.reduce((sum, battle) => sum + (Number(battle.stars) || 0), 0);
+  const attackDestructionAvg = attacks.length ? attacks.reduce((sum, battle) => sum + (Number(battle.destructionPercentage) || 0), 0) / attacks.length : 0;
+  const defenseDestructionAvg = defenses.length ? defenses.reduce((sum, battle) => sum + (Number(battle.destructionPercentage) || 0), 0) / defenses.length : 0;
+  const trophyChange = (Number(raw.attackTrophies) || 0) + (Number(raw.defenseTrophies) || 0);
+  const summary = { date: raw.day || dayKey, attackCount: attacks.length, defenseCount: defenses.length, attackStars, defenseStars,
+    netStars: attackStars - defenseStars, attackDestructionAvg, defenseDestructionAvg, trophyChange, rankChange: 0 };
+  if (!attacks.length && !defenses.length && !trophyChange) return emptyResult();
+  const battles = attacks.map(battle => ({ ...battle, attack: true, battleType: 'legend', time: battle.time, opponentPlayerTag: battle.opponent?.tag || '', opponentName: battle.opponent?.name || '', armyShareCode: battle.shareCode || '' }))
+    .concat(defenses.map(battle => ({ ...battle, attack: false, battleType: 'legend', time: battle.time, opponentPlayerTag: battle.opponent?.tag || '', opponentName: battle.opponent?.name || '', armyShareCode: battle.shareCode || '' })));
+  return { sourceScope: 'today', summary, battles };
+}
+function normalizeRanked(raw, player) {
+  const attacks = Array.isArray(raw?.attacks) ? raw.attacks : [];
+  const defenses = Array.isArray(raw?.defenses) ? raw.defenses.filter(item => !item.automatic) : [];
+  if (!attacks.length && !defenses.length) return emptyResult();
+  const attackStars = attacks.reduce((sum, battle) => sum + (Number(battle.stars) || 0), 0);
+  const defenseStars = defenses.reduce((sum, battle) => sum + (Number(battle.stars) || 0), 0);
+  const avg = list => list.length ? list.reduce((sum, battle) => sum + (Number(battle.destructionPercentage) || 0), 0) / list.length : 0;
+  const summary = { date: raw.seasonId || player.currentLeagueSeasonId || '', attackCount: Number(raw.registeredAttacks) || attacks.length,
+    defenseCount: Number(raw.registeredDefenses) || defenses.length, attackStars, defenseStars, netStars: attackStars - defenseStars,
+    attackDestructionAvg: avg(attacks), defenseDestructionAvg: avg(defenses),
+    trophyChange: (Number(raw.attackTrophies) || 0) + (Number(raw.defenseTrophies) || 0), rankChange: 0 };
+  const battles = attacks.map(battle => ({ ...battle, attack: true, battleType: 'ranked', time: battle.time, opponentPlayerTag: battle.opponent?.tag || '', opponentName: battle.opponent?.name || '', armyShareCode: battle.shareCode || '' }))
+    .concat(defenses.map(battle => ({ ...battle, attack: false, battleType: 'ranked', time: battle.time, opponentPlayerTag: battle.opponent?.tag || '', opponentName: battle.opponent?.name || '', armyShareCode: battle.shareCode || '' })));
+  return { sourceScope: 'currentSeason', summary, battles };
 }
 
 async function clashKing(playerTag, endpoint) {
-  if (!config.clashKingToken) return { ok: false, message: '后端未配置 CLASHKING_TOKEN 环境变量' };
   const encoded = encodeURIComponent(playerTag.startsWith('#') ? playerTag : `#${playerTag}`);
   try {
-    const response = await fetch(`https://api.clashk.ing/player/${encoded}/${endpoint}`, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${config.clashKingToken}` },
-      signal: AbortSignal.timeout(10000),
+    const headers = { Accept: 'application/json' };
+    if (config.clashKingToken) headers.Authorization = `Bearer ${config.clashKingToken}`;
+    const response = await fetch(`https://api.clashk.ing/v2/player/${encoded}/${endpoint}`, {
+      headers, signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) return { ok: false, status: response.status, message: `ClashKing 请求失败 (${response.status})` };
     return { ok: true, data: await response.json() };
@@ -101,17 +110,32 @@ async function processPlayer(tag, name, eventId, forceRefresh) {
   const cached = row ? parse(row.payload_json, {}) : null;
   const now = Date.now();
   if (cached && !forceRefresh && row.expires_at_ms > now) return { ...cached, stale: false };
-  const endpoint = type === 'legend_1' ? 'legends' : 'stats';
-  const fetched = await clashKing(tag, endpoint);
+  const seasonId = String(player.currentLeagueSeasonId || '');
+  let fetched;
+  if (type === 'legend_1') {
+    const dayKey = todayKey();
+    const [season, day] = await Promise.all([
+      clashKing(tag, 'legend/season'), clashKing(tag, `legend/${encodeURIComponent(dayKey)}/battlelog`)
+    ]);
+    fetched = season.ok ? { ok: true, data: { season: season.data, day: day.ok ? day.data : null } } : season;
+  } else if (seasonId) {
+    fetched = await clashKing(tag, `ranked/${encodeURIComponent(seasonId)}/battlelog`);
+  } else {
+    fetched = { ok: false, message: '当前玩家没有排位赛季标识' };
+  }
   if (!fetched.ok) {
     if (cached) return { ...cached, stale: true };
-    return { playerTag: tag, playerName: player.name || name, type, trophies: player.trophies || 0, leagueName: player.league?.name || '', leagueTierName: player.leagueTier?.name || '', currentLeagueSeasonId: player.currentLeagueSeasonId || 0, currentLeagueGroupTag: player.currentLeagueGroupTag || '', sourceScope: 'empty', stale: false, summary: {}, isEmpty: true, error: fetched.message };
+    return { playerTag: tag, playerName: player.name || name, type, trophies: player.trophies || 0, leagueName: player.league?.name || '', leagueTierName: player.leagueTier?.name || '', currentLeagueSeasonId: player.currentLeagueSeasonId || 0, currentLeagueGroupTag: player.currentLeagueGroupTag || '', sourceScope: 'empty', stale: false, summary: {}, battles: [], isEmpty: true, error: fetched.message };
   }
-  const parsed = type === 'legend_1' ? normalizeLegend(fetched.data) : normalizeSeason(fetched.data, player);
+  let parsed;
+  if (type === 'legend_1') {
+    parsed = normalizeLegendDay(fetched.data.day, todayKey());
+    if (parsed.sourceScope === 'empty') parsed = normalizeLegendSeason(fetched.data.season);
+  } else parsed = normalizeRanked(fetched.data, player);
   const result = { playerTag: tag, playerName: player.name || name, type, trophies: player.trophies || 0,
     leagueName: player.league?.name || '', leagueTierName: player.leagueTier?.name || '',
     currentLeagueSeasonId: player.currentLeagueSeasonId || 0, currentLeagueGroupTag: player.currentLeagueGroupTag || '',
-    sourceScope: parsed.sourceScope, stale: false, summary: parsed.summary, isEmpty: parsed.sourceScope === 'empty' };
+    sourceScope: parsed.sourceScope, stale: false, summary: parsed.summary, battles: parsed.battles, isEmpty: parsed.sourceScope === 'empty' };
   const record = { ...result, raw: fetched.data, fetchedAt: now };
   database().prepare(`INSERT INTO player_rank_battle_cache(cache_key,playerTag,payload_json,expires_at_ms,created_at,updated_at)
     VALUES(?,?,?,?,?,?) ON CONFLICT(cache_key) DO UPDATE SET playerTag=excluded.playerTag,payload_json=excluded.payload_json,expires_at_ms=excluded.expires_at_ms,updated_at=excluded.updated_at`)
@@ -126,11 +150,16 @@ async function getLeagueOverview(e) {
   let staleCount = 0, emptyCount = 0;
   for (let i = 0; i < signups.length; i += 5) {
     await Promise.all(signups.slice(i, i + 5).map(async signup => {
-      const result = await processPlayer(signup.playerTag, signup.playerName || '未知', e.eventId, !!e.forceRefresh);
-      if (!result) { emptyCount++; return; }
-      if (result.isEmpty) emptyCount++;
-      if (result.stale) staleCount++;
-      (result.type === 'legend_1' ? legendOnePlayers : otherRankedPlayers).push(result);
+      try {
+        const result = await processPlayer(signup.playerTag, signup.playerName || '未知', e.eventId, !!e.forceRefresh);
+        if (!result) { emptyCount++; return; }
+        if (result.isEmpty) emptyCount++;
+        if (result.stale) staleCount++;
+        (result.type === 'legend_1' ? legendOnePlayers : otherRankedPlayers).push(result);
+      } catch (err) {
+        console.error('leagueBattleService 玩家处理失败:', signup.playerTag, err?.message || err);
+        emptyCount++;
+      }
     }));
   }
   legendOnePlayers.sort((a, b) => b.trophies - a.trophies);
@@ -140,9 +169,14 @@ async function getLeagueOverview(e) {
 async function getPlayerOverview(e) {
   if (!e.playerTag) return { ok: false, message: 'Missing playerTag' };
   const tag = String(e.playerTag).trim().startsWith('#') ? String(e.playerTag).trim() : `#${String(e.playerTag).trim()}`;
-  const data = await processPlayer(tag, '未知', 'single_player', !!e.forceRefresh);
-  if (!data) return { ok: false, message: 'Failed to fetch player info' };
-  return { ok: true, playerTag: tag, updatedAt: new Date(), data };
+  try {
+    const data = await processPlayer(tag, '未知', 'single_player', !!e.forceRefresh);
+    if (!data) return { ok: false, message: 'Failed to fetch player info' };
+    return { ok: true, playerTag: tag, updatedAt: new Date(), data };
+  } catch (err) {
+    console.error('leagueBattleService 单玩家处理失败:', tag, err?.message || err);
+    return { ok: true, playerTag: tag, updatedAt: new Date(), data: { playerTag: tag, playerName: '未知', type: 'other_ranked', sourceScope: 'empty', stale: false, summary: {}, battles: [], isEmpty: true, error: '查询玩家战绩失败' } };
+  }
 }
 async function leagueBattleService(ctx) {
   const e = ctx.data || {};

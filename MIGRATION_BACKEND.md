@@ -80,7 +80,8 @@
 
 ### `leagueBattleService`（3）
 
-- 两个榜单 action 与 `health` 已迁移；缓存使用 `player_rank_battle_cache`。ClashKing token 从服务器环境变量读；未配置明确返回配置错误。
+- 两个榜单 action 与 `health` 已迁移；缓存使用 `player_rank_battle_cache`。ClashKing 改用免认证 v2：Legend 读取 `/v2/player/{playerTag}/legend/season`，并请求 `/v2/player/{playerTag}/legend/{day}/battlelog` 补齐当日对战；普通排位读取 `/v2/player/{playerTag}/ranked/{seasonId}/battlelog`。按 OpenAPI，`/history/stats` 的 `type` 仅支持 donated、received、clan_games、capital_gold_donated，不适用于战斗统计，因此不调用。
+- ClashKing v2 无需 token；如环境中仍配置 `CLASHKING_TOKEN`，仅作为兼容可选 Authorization header。接口失败时优先返回缓存，否则玩家战绩返回完整空结果与错误，不让单个玩家失败中断整个批次。
 
 ### `rankService`（2）
 
