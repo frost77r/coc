@@ -52,6 +52,11 @@ def main():
                 raise FileNotFoundError("preserved PNG default badge is required")
             total_bytes += target.stat().st_size
             continue
+        if entry["key"] == "default-badge":
+            if not target.is_file() or not args.default_badge.is_file():
+                raise FileNotFoundError("preserved PNG default badge is required")
+            total_bytes += target.stat().st_size
+            continue
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         old_png = args.icon_root / Path(relative[:-5] + ".png")
