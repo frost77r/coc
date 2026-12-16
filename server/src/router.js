@@ -10,6 +10,7 @@ const path = require('node:path');
  * 鉴权：Authorization: Bearer <自发 token>，解出 openid 注入 ctx。
  */
 const { handlers, isAnonymous } = require('./handlers');
+const { resolveDownload } = require('./handlers/cwlReportService');
 const auth = require('./auth');
 const config = require('./config');
 const ICON_ROOT = path.resolve(__dirname, '../public/icons');
@@ -70,6 +71,19 @@ async function route(req, res) {
     }
     if (req.method === 'GET' && url.pathname === '/health') {
       return send(res, 200, { ok: true, service: 'coc-api', ts: Date.now() });
+    }
+    if (req.method === 'GET' && url.pathname === '/api/cwlReportService/download') {
+      const file = resolveDownload(url.searchParams.get('file') || '', url.searchParams.get('expires') || '', url.searchParams.get('token') || '');
+      if (!file) return send(res, 404, { ok: false, message: '下载链接无效或已过期' });
+      const stat = fs.statSync(file);
+      res.writeHead(200, {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Length': stat.size,
+        'Content-Disposition': `attachment; filename="${path.basename(file)}"`,
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      return fs.createReadStream(file).pipe(res);
     }
     if (rateLimited(req.socket.remoteAddress || 'unknown')) {
       return send(res, 429, { ok: false, message: '请求过于频繁' });

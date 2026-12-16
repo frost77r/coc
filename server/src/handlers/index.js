@@ -15,6 +15,8 @@ const { groupService } = require('./groupService');
 const { leagueService } = require('./leagueService');
 const { leagueBattleService } = require('./leagueBattleService');
 const { rankService } = require('./rankService');
+const { cacheWarmService } = require('./cacheWarmService');
+const { cwlReportService } = require('./cwlReportService');
 const config = require('../config');
 
 // 各函数已知 action（第二阶段盘点，含 health；原无 health 的 4 个也补 health）
@@ -78,6 +80,8 @@ const handlers = {
   leagueService,
   leagueBattleService,
   rankService,
+  cacheWarmService,
+  cwlReportService,
 };
 for (const name of Object.keys(ACTIONS)) {
   if (!handlers[name]) handlers[name] = makeStub(name);
