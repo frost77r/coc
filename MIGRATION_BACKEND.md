@@ -55,7 +55,18 @@
 - `submitSignup`、`getMySignups`、`deleteSignup`、`health`。
 - 报名入口读取 `cwl_events` 和 `clan_group_members`；玩家资料和可选 Token 验证沿用 Clash API。
 
-合计 **23 个 action**；其余服务维持迁移骨架/stub，12 个服务 `health` 都可用。`cocApiService` 原有查询继续按匿名查询协议提供。
+### `groupService`（22）
+
+- 全部 21 个业务 action 与 `health` 已实现：部落组创建/详情/搜索/编辑、成员角色和退出、部落关联、邀请、加入申请及审核。
+- 数据写入 `clan_groups`、`clan_group_members`、`clan_group_clans`、`clan_group_invites`、`clan_group_join_requests`；成员与附加字段保存在 JSON 列，移除操作保留软删除状态。
+
+### `leagueService`（27）
+
+- 注册 action 现为原 26 个（含 `health`）及前端调用补充 `getMySignupStatus`；后者返回 `{ ok, signedUp, signup }`，报名数据按当前用户与 eventId 检索。
+- 原 6 个匿名业务 action 继续匿名：`listOpenEvents`、`getEvent`、`getOpenMonthlyLeague`、`verifyJoinAccess`、`fetchClanForLeague`、`getSignupEntryForPlayer`；其他 action 需要登录。
+- 赛事、报名和备注分别落在 `cwl_events`、`cwl_signups`、`cwl_note_templates`，组联赛管理以 active group membership 授权。
+
+累计 **72 个已迁移 action**（user/account/clan/signup/group/league），不含 `cocApiService` 的 34 个原有查询；12 个服务 `health` 均可用。
 
 ## 登录与开发开关
 
@@ -66,7 +77,9 @@
 
 ## 实测结果（2026-12-16）
 
-- Node `v18.20.8`，`better-sqlite3@11.10.0` 安装及 SQLite 初始化成功。
+- Node `v18.20.8`，`better-sqlite3@11.10.0` 安装及 SQLite 初始化成功；本次 group/league handler 语法检查及临时 SQLite 创建组、列表、详情、邀请、邀请查询、open monthly event 与 signup status smoke test 通过。
+- 真实后端部署、路由鉴权回归及匿名/需登录 HTTP 验证仍待执行。
+- 图标切换至 223 WebP + 1 个 PNG fallback；部署目录约 2.5 MB（先前 13 MB），静态接口抽查待执行。
 - `npm run check` 通过；在临时库验证创建用户、更新资料、玩家/部落空列表、有效成员报名查询。
 - 部署至 `/opt/coc-api`，保留服务器原 `.env`、`public/icons`、`data`；PM2 `coc-api` 重启后在线，监听 `127.0.0.1:3100`。
 - `GET /health` 成功；12 个函数的 `health` action 全部成功。
@@ -77,7 +90,7 @@
 
 ## 遗留与限制
 
-- 本步骤只迁移 `userService`、`accountService`、`clanService`、`signupService`；`adminService`、`groupService`、`leagueService`、`cwlReportService`、`leagueBattleService`、`rankService`、`cacheWarmService` 业务 action 尚未迁移。
+- `adminService`、`cwlReportService`、`leagueBattleService`、`rankService`、`cacheWarmService` 业务 action 尚未迁移；12 个函数 `health` 已可用。
 - schema 已为其常见集合准备表，但没有云端旧数据导入工具；全新 SQLite 库不会自动导入 CloudBase 数据。上线切流前应确认是否需要受控导出/导入及字段兼容测试。
 - `cwl_report_cache`、`player_rank_battle_cache` 当前只建表，尚未接入各服务读写。`coc_api_cache` 已供通用 API 缓存及玩家详情缓存使用。
 - 微信 AppID/AppSecret 未通过线上真实 wx.login 交换验证；服务器缺失 AppSecret 时 503 的逻辑保持有效。真实 Clash 查询通过现有代理验证成功。
