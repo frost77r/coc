@@ -29,6 +29,7 @@ module.exports = {
   // Clash API：优先走现有 coc-proxy（Key 只在代理侧），直连为备选
   cocProxyBaseUrl: (process.env.COC_PROXY_BASE_URL || 'http://127.0.0.1:3000').replace(/\/+$/, ''),
   cocApiKey: process.env.COC_API_KEY || '',
+  clashKingToken: process.env.CLASHKING_TOKEN || '',
   databaseUrl: process.env.DATABASE_URL || '',
   rateLimitPerMinute: Number(process.env.RATE_LIMIT_PER_MINUTE || 120),
   cacheMaxEntries: Number(process.env.CACHE_MAX_ENTRIES || 500),
