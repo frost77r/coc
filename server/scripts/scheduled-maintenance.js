@@ -1,0 +1,27 @@
+'use strict';
+// Internal systemd entrypoint; never exposed through an HTTP listener.
+const { initDatabase } = require('../src/db');
+const { handlers } = require('../src/handlers');
+
+async function run() {
+  initDatabase();
+  const action = process.argv[2];
+  if (action === 'warm') {
+    const result = await handlers.cacheWarmService({ action: 'warmHotData', data: { playerLimit: 20, clanLimit: 20, eventClanLimit: 20, concurrency: 4 } });
+    if (!result || !result.ok) throw new Error((result && result.message) || 'cache warm failed');
+    console.log(JSON.stringify({ action, playerSummary: result.playerSummary, clanSummary: result.clanSummary }));
+    return;
+  }
+  if (action === 'close-expired') {
+    const result = await handlers.leagueService({ action: 'closeExpiredLeagueSignups', data: {} });
+    if (!result || !result.ok) throw new Error((result && result.message) || 'close expired signups failed');
+    console.log(JSON.stringify({ action, closedCount: result.closedCount }));
+    return;
+  }
+  throw new Error('usage: scheduled-maintenance.js warm|close-expired');
+}
+
+run().catch((err) => {
+  console.error('scheduled maintenance failed:', err.message);
+  process.exitCode = 1;
+});

@@ -1,0 +1,16 @@
+[Unit]
+Description=Warm hot application data cache
+After=network.target
+
+[Service]
+Type=oneshot
+User=coc-api
+Group=coc-api
+WorkingDirectory=/opt/coc-api
+EnvironmentFile=-/opt/coc-api/.env
+ExecStart=/usr/bin/node /opt/coc-api/scripts/scheduled-maintenance.js warm
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/coc-api/data

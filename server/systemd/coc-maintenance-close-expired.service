@@ -1,0 +1,16 @@
+[Unit]
+Description=Close expired league signups
+After=network.target
+
+[Service]
+Type=oneshot
+User=coc-api
+Group=coc-api
+WorkingDirectory=/opt/coc-api
+EnvironmentFile=-/opt/coc-api/.env
+ExecStart=/usr/bin/node /opt/coc-api/scripts/scheduled-maintenance.js close-expired
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/coc-api/data

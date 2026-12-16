@@ -1,0 +1,11 @@
+[Unit]
+Description=Close expired league signups daily at 00:05 China Standard Time
+
+[Timer]
+OnCalendar=*-*-* 00:05:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=0
+Unit=coc-maintenance-close-expired.service
+
+[Install]
+WantedBy=timers.target
