@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 Type=oneshot
-User=coc-api
-Group=coc-api
+User=root
+Group=root
 WorkingDirectory=/opt/coc-api
 EnvironmentFile=-/opt/coc-api/.env
 ExecStart=/usr/bin/node /opt/coc-api/scripts/scheduled-maintenance.js warm

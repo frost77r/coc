@@ -66,7 +66,30 @@
 - 原 6 个匿名业务 action 继续匿名：`listOpenEvents`、`getEvent`、`getOpenMonthlyLeague`、`verifyJoinAccess`、`fetchClanForLeague`、`getSignupEntryForPlayer`；其他 action 需要登录。
 - 赛事、报名和备注分别落在 `cwl_events`、`cwl_signups`、`cwl_note_templates`，组联赛管理以 active group membership 授权。
 
-累计 **72 个已迁移 action**（user/account/clan/signup/group/league），不含 `cocApiService` 的 34 个原有查询；12 个服务 `health` 均可用。
+累计 **106 个已迁移 action**（12 个服务含 health），其中 `cocApiService` 的 34 个 action（含 health）和其他服务 72 个 action；12 个服务 `health` 均可用。
+
+### `adminService`（3）
+
+- `checkAdmin`、`listSignups`、`health` 已迁移。ADMIN_CODE 仅从服务器 `.env` 读取；部落权限必须通过 verified leader/coLeader 绑定校验，数据库异常不降级放行。
+- `listSignups` 查询该部落报名，按大本营与英雄总等级排序，最多 200 条。
+
+### `cwlReportService`（5）
+
+- 4 个原业务 action 与 `health` 已迁移；ExcelJS 在服务器生成报表，文件保存在 `data/reports`，下载 URL 使用 TOKEN_SECRET HMAC 签名，15 分钟过期，路由限制文件名避免目录穿越。
+- `cwl_report_cache` 接入缓存。旧 `fileID` 字段不再适用，`generateCWLReport` 返回本机 `/api/cwlReportService/download?...` URL；前端 `pages/tools/cwl_analysis/index.js` 当前直调 `wx.downloadFile`，需确认部署域名反代 `/api` 且在小程序 downloadFile 合法域名中，否则需前端拼接 BASE_URL。未改 UI。
+
+### `leagueBattleService`（3）
+
+- 两个榜单 action 与 `health` 已迁移；缓存使用 `player_rank_battle_cache`。ClashKing token 从服务器环境变量读；未配置明确返回配置错误。
+
+### `rankService`（2）
+
+- `syncRankLogs` 与 `health` 已迁移；读写 `rank_logs`、`player_info`，战报及玩家信息经共享 Clash client 获取。
+
+### `cacheWarmService`（2）
+
+- `warmHotData` 与 `health` 已迁移；热点数据落入 `coc_api_cache`。预热业务 action 需登录，只有 health 匿名。
+- 定时维护选择 systemd timer：热点预热每小时 :00/:30，过期联赛报名每日中国标准时间 00:05；oneshot 服务直接调用内部 handler，不启 HTTP 端口。单位安装与运行状态见本次实测。
 
 ## 登录与开发开关
 
@@ -89,11 +112,14 @@
 - 移除服务器 `.env` 的临时开发登录标志并重启，同时以 `ALLOW_DEV_LOGIN=0` 清除 PM2 继承值：旧开发 token 请求返回 HTTP 401，dev-login 返回 HTTP 404 `开发登录未启用`。
 - SQLite 业务表计数 18；目录 700、DB/WAL/SHM 600。服务仍只监听 loopback，没有开放公网端口。
 
-## 遗留与限制
+## 全量状态、实测与遗留
 
-- `adminService`、`cwlReportService`、`leagueBattleService`、`rankService`、`cacheWarmService` 业务 action 尚未迁移；12 个函数 `health` 已可用。
-- schema 已为其常见集合准备表，但没有云端旧数据导入工具；全新 SQLite 库不会自动导入 CloudBase 数据。上线切流前应确认是否需要受控导出/导入及字段兼容测试。
-- `cwl_report_cache`、`player_rank_battle_cache` 当前只建表，尚未接入各服务读写。`coc_api_cache` 已供通用 API 缓存及玩家详情缓存使用。
-- 微信 AppID/AppSecret 未通过线上真实 wx.login 交换验证；服务器缺失 AppSecret 时 503 的逻辑保持有效。真实 Clash 查询通过现有代理验证成功。
-- 多实例部署尚未设计；当前约束为 PM2 单实例。未来扩容需重新审视 SQLite 写竞争、WAL 和备份策略。
-- `getPlayerFull` 的失败缓存回退与 CloudBase 行为一致；目前返回旧缓存时没有新的更新时间。
+- **所有 12 个服务、106 个 action 已迁移完成**（含 health；业务迁移 action 为 94 个，`cocApiService` 另有 34 个 action），无尚未迁移的 action。
+- 本批提交：`6e5625d`（systemd 定时任务）、`a99aea4`（排位联赛/战绩）、`60507e5`（admin handler）、`c55a983`（CWL 报表/缓存预热）、`8cedb21`（注册 admin handler）、`2a8d58e`（检查脚本修复）。
+- 部署实测：12/12 服务 health 返回 ok；五个服务各抽查 action（admin 错误口令拒绝、report status/生成失败路径、league battle 玩家查询、rank 无战报空数组、warmHotData 空集）均响应。ClashKing token 当前未配置，leagueBattle 返回明确配置错误。`cocApiService/getLocations` 真实 API 返回 Europe。
+- 样例 clan `#2Q9000029` 当前 CWL league group 返回 404 `资源不存在或当前没有数据`，因此无法通过真实数据端到端生成 Excel；报表下载响应文件头尚未做实测。没有伪造成功结果。
+- `ADMIN_CODE` 若部署时缺失，会自动生成高熵随机值写入 `/opt/coc-api/.env`（权限 600），绝不写入仓库或日志；值仅保存在服务器。
+- systemd timer 已安装启用，手动执行 warm 与 close-expired oneshot 均成功；分别显示 0 个热门绑定与 0 个已关闭报名。服务直接运行内部 handler，无额外端口。
+- 临时 `ALLOW_DEV_LOGIN` 仅用于本次请求测试；收尾须从服务器 `.env` 移除、PM2 环境显式清零并验证 dev-login 关闭后再部署确认。
+- 当前已存在历史 CloudBase 数据不自动导入，需按需受控迁移。微信 AppSecret 未提供，因此真实微信登录仍待用户配置。报表前端下载需确认 `wx.downloadFile` 可解析返回相对 URL：目前前端在 `pages/tools/cwl_analysis/index.js` 直接使用 `result.url`，需通过同源反向代理或后续适配为 BASE_URL。未修改前端 UI。
+- 多实例部署尚未设计；当前约束为 PM2 单实例。
