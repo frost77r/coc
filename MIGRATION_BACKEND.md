@@ -117,9 +117,9 @@
 - **所有 12 个服务、106 个 action 已迁移完成**（含 health；业务迁移 action 为 94 个，`cocApiService` 另有 34 个 action），无尚未迁移的 action。
 - 本批提交：`6e5625d`（systemd 定时任务）、`a99aea4`（排位联赛/战绩）、`60507e5`（admin handler）、`c55a983`（CWL 报表/缓存预热）、`8cedb21`（注册 admin handler）、`2a8d58e`（检查脚本修复）。
 - 部署实测：12/12 服务 health 返回 ok；五个服务各抽查 action（admin 错误口令拒绝、report status/生成失败路径、league battle 玩家查询、rank 无战报空数组、warmHotData 空集）均响应。ClashKing token 当前未配置，leagueBattle 返回明确配置错误。`cocApiService/getLocations` 真实 API 返回 Europe。
-- 样例 clan `#2Q9000029` 当前 CWL league group 返回 404 `资源不存在或当前没有数据`，因此无法通过真实数据端到端生成 Excel；报表下载响应文件头尚未做实测。没有伪造成功结果。
+- 样例 clan `#2Q9000029` 当前 CWL league group 返回 404 `资源不存在或当前没有数据`，因此无法通过真实联赛数据端到端生成 Excel；另以 ExcelJS 生成临时 xlsx 验证签名下载路由返回 HTTP 200、正确 XLSX MIME/文件头 `PK\x03\x04`，并已删除临时文件。没有伪造线上报表结果。
 - `ADMIN_CODE` 若部署时缺失，会自动生成高熵随机值写入 `/opt/coc-api/.env`（权限 600），绝不写入仓库或日志；值仅保存在服务器。
 - systemd timer 已安装启用，手动执行 warm 与 close-expired oneshot 均成功；分别显示 0 个热门绑定与 0 个已关闭报名。服务直接运行内部 handler，无额外端口。
-- 临时 `ALLOW_DEV_LOGIN` 仅用于本次请求测试；收尾须从服务器 `.env` 移除、PM2 环境显式清零并验证 dev-login 关闭后再部署确认。
+- 临时开启开发登录以签发本地测试 token；随后从服务器 `.env` 移除 `ALLOW_DEV_LOGIN`，以 PM2 显式注入 `ALLOW_DEV_LOGIN=0` 重启；dev-login 返回 HTTP 404，开发 token 请求返回 HTTP 401。
 - 当前已存在历史 CloudBase 数据不自动导入，需按需受控迁移。微信 AppSecret 未提供，因此真实微信登录仍待用户配置。报表前端下载需确认 `wx.downloadFile` 可解析返回相对 URL：目前前端在 `pages/tools/cwl_analysis/index.js` 直接使用 `result.url`，需通过同源反向代理或后续适配为 BASE_URL。未修改前端 UI。
 - 多实例部署尚未设计；当前约束为 PM2 单实例。
