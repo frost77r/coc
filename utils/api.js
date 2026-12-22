@@ -55,6 +55,10 @@ function callApi(name, data, timeout) {
             refreshLogin().then(nextToken => request(nextToken, true)).then(resolve, reject);
             return;
           }
+          if (res.statusCode !== 200 && res.data && res.data.ok === false) {
+            resolve({ result: res.data });
+            return;
+          }
           if (res.statusCode !== 200) {
             const error = new Error(`请求失败（HTTP ${res.statusCode}）`);
             error.statusCode = res.statusCode;

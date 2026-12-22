@@ -128,7 +128,8 @@ async function route(req, res) {
         data,
         openid: payload && payload.openid,
       });
-      return send(res, 200, result);
+      const status = result && result.retryable ? 409 : result && result.ok === false ? 400 : 200;
+      return send(res, status, result);
     }
     return send(res, 404, { ok: false, message: 'not found' });
   } catch (err) {
