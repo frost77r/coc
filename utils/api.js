@@ -1,4 +1,30 @@
 const BASE_URL = 'https://api.frost77r.cn/api';
+let loginPromise = null;
+
+function refreshLogin() {
+  if (loginPromise) return loginPromise;
+  loginPromise = new Promise((resolve, reject) => {
+    wx.login({
+      success: ({ code }) => {
+        if (!code) { reject(new Error('登录已失效，请重新打开小程序')); return; }
+        wx.request({
+          url: 'https://api.frost77r.cn/api/auth/login', method: 'POST', data: { code },
+          header: { 'content-type': 'application/json' },
+          success(res) {
+            const body = res.data || {};
+            if (res.statusCode !== 200 || !body.ok || !body.token) { reject(new Error('登录已失效，请重新登录')); return; }
+            wx.setStorageSync('authToken', body.token);
+            if (body.openid) wx.setStorageSync('openid', body.openid);
+            resolve(body.token);
+          },
+          fail: () => reject(new Error('重新登录失败，请检查网络'))
+        });
+      },
+      fail: () => reject(new Error('重新登录失败，请稍后重试'))
+    });
+  }).finally(() => { loginPromise = null; });
+  return loginPromise;
+}
 
 /**
  * 调用自有后端接口，沿用原有的 res.result 返回结构。
@@ -8,34 +34,45 @@ const BASE_URL = 'https://api.frost77r.cn/api';
  * @returns {Promise<{result: object}>}
  */
 function callApi(name, data, timeout) {
-  return new Promise((resolve, reject) => {
-    const token = wx.getStorageSync('authToken');
-    const header = {
-      'content-type': 'application/json'
-    };
-    if (token) header.Authorization = `Bearer ${token}`;
-
-    wx.request({
-      url: `${BASE_URL}/${name}`,
-      method: 'POST',
-      data: data || {},
-      header,
-      ...(timeout ? { timeout } : {}),
-      success(res) {
-        if (res.statusCode !== 200) {
-          reject(new Error(`请求失败（HTTP ${res.statusCode}）`));
-          return;
+  function request(token, retried) {
+    return new Promise((resolve, reject) => {
+      const header = { 'content-type': 'application/json' };
+      if (token) header.Authorization = `Bearer ${token}`;
+      wx.request({
+        url: `${BASE_URL}/${name}`,
+        method: 'POST',
+        data: data || {},
+        header,
+        ...(timeout ? { timeout } : {}),
+        success(res) {
+          if (res.statusCode === 401 && !retried && token) {
+            wx.removeStorageSync('authToken');
+            wx.removeStorageSync('openid');
+            refreshLogin().then(nextToken => request(nextToken, true)).then(resolve, reject);
+            return;
+          }
+          if (res.statusCode === 401 && !retried && !token) {
+            refreshLogin().then(nextToken => request(nextToken, true)).then(resolve, reject);
+            return;
+          }
+          if (res.statusCode !== 200) {
+            const error = new Error(`请求失败（HTTP ${res.statusCode}）`);
+            error.statusCode = res.statusCode;
+            reject(error);
+            return;
+          }
+          resolve({ result: res.data });
+        },
+        fail(err) {
+          const message = (err && (err.errMsg || err.message)) || '网络请求失败';
+          const error = new Error(message);
+          error.errMsg = message;
+          reject(error);
         }
-        resolve({ result: res.data });
-      },
-      fail(err) {
-        const message = (err && (err.errMsg || err.message)) || '网络请求失败';
-        const error = new Error(message);
-        error.errMsg = message;
-        reject(error);
-      }
+      });
     });
-  });
+  }
+  return request(wx.getStorageSync('authToken'), false);
 }
 
 module.exports = {
