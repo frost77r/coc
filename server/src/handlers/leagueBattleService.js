@@ -156,7 +156,7 @@ async function getLeagueOverview(e) {
         if (result.stale) staleCount++;
         (result.type === 'legend_1' ? legendOnePlayers : otherRankedPlayers).push(result);
       } catch (err) {
-        console.error('leagueBattleService 玩家处理失败:', signup.playerTag, err?.message || err);
+        console.error('leagueBattleService 玩家处理失败:', err?.name || 'Error');
         emptyCount++;
       }
     }));
@@ -173,7 +173,7 @@ async function getPlayerOverview(e) {
     if (!data) return { ok: false, message: 'Failed to fetch player info' };
     return { ok: true, playerTag: tag, updatedAt: new Date(), data };
   } catch (err) {
-    console.error('leagueBattleService 单玩家处理失败:', tag, err?.message || err);
+    console.error('leagueBattleService 单玩家处理失败:', err?.name || 'Error');
     return { ok: true, playerTag: tag, updatedAt: new Date(), data: { playerTag: tag, playerName: '未知', type: 'other_ranked', sourceScope: 'empty', stale: false, summary: {}, battles: [], isEmpty: true, error: '查询玩家战绩失败' } };
   }
 }
