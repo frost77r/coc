@@ -1,0 +1,63 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const net = require('node:net');
+const { setTimeout: delay } = require('node:timers/promises');
+
+const root = path.resolve(__dirname, '..');
+let work, app, base, clash, appOutput = '';
+async function freePort() {
+  const srv = net.createServer(); srv.listen(0, '127.0.0.1'); await once(srv, 'listening');
+  const port = srv.address().port; await new Promise(r => srv.close(r)); return port;
+}
+async function waitHealth() {
+  for (let i = 0; i < 100; i++) {
+    if (app.exitCode !== null) throw new Error(`app exited ${app.exitCode}: ${appOutput}`);
+    try { const r = await fetch(`${base}/health`); if (r.ok) return; } catch {}
+    await delay(50);
+  }
+  throw new Error('app did not become healthy');
+}
+async function api(name, data, token) {
+  const r = await fetch(`${base}/api/${name}`, { method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(data) });
+  return { status: r.status, body: await r.json() };
+}
+
+test('isolated HTTP integration smoke', async t => {
+  work = fs.mkdtempSync(path.join(os.tmpdir(), 'coc-api-test-'));
+  const port = await freePort(), clashPort = await freePort();
+  clash = require('node:http').createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(req.url.includes('/players/') ? { tag: '#TEST1', name: 'Test Player', townHallLevel: 16, heroes: [] } : { items: [], paging: {} }));
+  }).listen(clashPort, '127.0.0.1');
+  await once(clash, 'listening');
+  base = `http://127.0.0.1:${port}`;
+  app = spawn('/opt/node22/bin/node', ['src/index.js'], { cwd: root, env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', SQLITE_PATH: path.join(work, 'isolated.sqlite'), TOKEN_SECRET: 'test-secret-not-production', ALLOW_DEV_LOGIN: '1', COC_PROXY_BASE_URL: `http://127.0.0.1:${clashPort}`, ENV_FILE: path.join(work, 'no-env-file') }, stdio: 'pipe' });
+  t.after(async () => { if (app && app.exitCode === null) { app.kill('SIGTERM'); await Promise.race([once(app, 'exit'), delay(2000)]); } if (clash?.listening) await new Promise(r => clash.close(r)); fs.rmSync(work, { recursive: true, force: true }); });
+  app.stderr.on('data', b => { appOutput += b.toString(); }); app.stdout.on('data', b => { appOutput += b.toString(); });
+  await waitHealth();
+  const services = ['cocApiService','userService','accountService','clanService','signupService','groupService','leagueService','adminService','leagueBattleService','rankService','cacheWarmService','cwlReportService'];
+  for (const name of services) { const r = await api(name, { action: 'health' }); assert.equal(r.status, 200, name); assert.equal(r.body.ok, true, name); }
+  assert.equal((await api('userService', { action: 'getProfile' })).status, 401);
+  const login = await fetch(`${base}/api/auth/dev-login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ openid: 'dev-smoke-user' }) });
+  assert.equal(login.status, 200); const token = (await login.json()).token; assert.ok(token);
+  const profile = await api('userService', { action: 'updateProfile', nickName: 'Smoke User' }, token); assert.equal(profile.body.ok, true);
+  assert.equal((await api('userService', { action: 'getProfile' }, token)).body.profile.nickName, 'Smoke User');
+  const group = await api('groupService', { action: 'createGroup', name: 'Smoke Group' }, token); assert.equal(group.body.ok, true); const groupId = group.body.groupId;
+  const invite = await api('groupService', { action: 'createGroupInvite', groupId }, token); assert.equal(invite.body.ok, true);
+  const inviteInfo = await api('groupService', { action: 'getInviteInfo', groupId, token: invite.body.inviteToken }, token); assert.equal(inviteInfo.body.ok, true, JSON.stringify({ invite: invite.body, inviteInfo }));
+  const league = await api('leagueService', { action: 'openMonthlyLeague', groupId, title: 'Smoke League', season: '2099-01', signupDeadline: '2099-01-31T23:59:00Z', clans: [{ clanTag: '#TEST1', clanName: 'Test Clan' }] }, token);
+  assert.equal(league.body.ok, true); const eventId = league.body.id;
+  const joined = await api('signupService', { action: 'submitSignup', eventId, playerTag: '#TEST2', signupClanTag: '#TEST1' }, token);
+  assert.equal(joined.body.ok, true);
+  const status = await api('leagueService', { action: 'getMySignupStatus', eventId, playerTag: '#TEST2' }, token); assert.equal(status.body.signedUp, true);
+  const denied = await api('adminService', { action: 'checkAdmin', adminCode: 'definitely-wrong' }, token); assert.equal(denied.body.ok, false);
+  const manifest = await api('cocApiService', { action: 'getIconManifest' }); assert.equal(manifest.status, 200); assert.equal(manifest.body.ok, true);
+  const icon = await fetch(`${base}/icons/heroes/archer-queen.png`); assert.equal(icon.status, 200);
+  const external = await api('cocApiService', { action: 'getLocations', limit: 1 }); assert.equal(external.status, 200); assert.equal(external.body.ok, true); assert.ok(external.body.data && typeof external.body.data === 'object');
+});
