@@ -41,6 +41,7 @@ test('isolated HTTP integration smoke', async t => {
   t.after(async () => { if (app && app.exitCode === null) { app.kill('SIGTERM'); await Promise.race([once(app, 'exit'), delay(2000)]); } if (clash?.listening) await new Promise(r => clash.close(r)); fs.rmSync(work, { recursive: true, force: true }); });
   app.stderr.on('data', b => { appOutput += b.toString(); }); app.stdout.on('data', b => { appOutput += b.toString(); });
   await waitHealth();
+  const healthResponse = await fetch(`${base}/health`); assert.equal(healthResponse.headers.get('x-content-type-options'), 'nosniff'); assert.equal(healthResponse.headers.get('x-frame-options'), 'DENY');
   const services = ['cocApiService','userService','accountService','clanService','signupService','groupService','leagueService','adminService','leagueBattleService','rankService','cacheWarmService','cwlReportService'];
   for (const name of services) { const r = await api(name, { action: 'health' }); assert.equal(r.status, 200, name); assert.equal(r.body.ok, true, name); }
   assert.equal((await api('userService', { action: 'getProfile' })).status, 401);

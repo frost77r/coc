@@ -29,7 +29,7 @@ function serveIcon(req, res, pathname) {
   try { stat = fs.statSync(file); } catch { return send(res, 404, { ok: false, message: '图标不存在' }); }
   if (!stat.isFile()) return send(res, 404, { ok: false, message: '图标不存在' });
   if (!fs.realpathSync(file).startsWith(fs.realpathSync(ICON_ROOT) + path.sep)) return send(res, 400, { ok: false, message: '非法图标路径' });
-  res.writeHead(200, { 'Content-Type': ICON_TYPES[ext], 'Content-Length': stat.size, 'Cache-Control': 'public, max-age=300' });
+  res.writeHead(200, { 'Content-Type': ICON_TYPES[ext], 'Content-Length': stat.size, 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" });
   fs.createReadStream(file).pipe(res);
 }
 
@@ -43,7 +43,14 @@ function rateLimited(ip) {
 }
 
 function send(res, status, obj) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'Cache-Control': 'no-store',
+  });
   res.end(JSON.stringify(obj));
 }
 
