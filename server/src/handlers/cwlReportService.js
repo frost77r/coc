@@ -10,7 +10,7 @@ const REPORT_ROOT = path.resolve(__dirname, '../../data/reports');
 const REPORT_TOKEN_TTL_MS = 15 * 60 * 1000;
 const ACTIONS = ['getCwlReportStatus', 'generateCWLReport', 'generateCWLPowerRanking', 'generateCWLShareCard', 'health'];
 
-async function cwlReportService(ctx) {
+async async function cwlReportService(ctx) {
   const event = ctx.data || {};
   const action = ctx.action;
   try {
@@ -259,13 +259,13 @@ async function generateCWLReport(event) {
   buildWarSummarySheet(workbook, warSummary);
 
   const maxFiles = 100;
+  const fileName = `${safeSegment(tag)}-${safeSegment(seasonId || 'unknown')}.xlsx`;
   if (fs.existsSync(REPORT_ROOT)) {
     const reports = fs.readdirSync(REPORT_ROOT, { withFileTypes: true }).filter(entry => entry.isFile() && entry.name.endsWith('.xlsx'));
-    if (reports.length >= maxFiles) return { ok: false, message: '报表存储已达上限，请稍后重试' };
+    if (reports.length >= maxFiles && !reports.some(entry => entry.name === fileName)) return { ok: false, message: '报表存储已达上限，请稍后重试' };
   }
   const buffer = await workbook.xlsx.writeBuffer();
   if (buffer.length > 20 * 1024 * 1024) return { ok: false, message: '报表文件超过大小限制' };
-  const fileName = `${safeSegment(tag)}-${safeSegment(seasonId || 'unknown')}.xlsx`;
   const destination = reportPath(fileName);
   fs.mkdirSync(REPORT_ROOT, { recursive: true, mode: 0o700 });
   fs.writeFileSync(destination, buffer, { mode: 0o600 });
