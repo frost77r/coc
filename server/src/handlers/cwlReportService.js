@@ -10,7 +10,7 @@ const REPORT_ROOT = path.resolve(__dirname, '../../data/reports');
 const REPORT_TOKEN_TTL_MS = 15 * 60 * 1000;
 const ACTIONS = ['getCwlReportStatus', 'generateCWLReport', 'generateCWLPowerRanking', 'generateCWLShareCard', 'health'];
 
-async async function cwlReportService(ctx) {
+async function cwlReportService(ctx) {
   const event = ctx.data || {};
   const action = ctx.action;
   try {
