@@ -37,8 +37,16 @@ const buckets = new Map(); // ip -> {count, resetAt}
 function rateLimited(ip) {
   const now = Date.now();
   let b = buckets.get(ip);
-  if (!b || b.resetAt < now) { b = { count: 0, resetAt: now + 60000 }; buckets.set(ip, b); }
-  if (buckets.size > 10000) buckets.clear();
+  if (!b || b.resetAt < now) {
+    if (buckets.size >= 10000) {
+      for (const [key, entry] of buckets) if (entry.resetAt < now) buckets.delete(key);
+      while (buckets.size >= 10000) buckets.delete(buckets.keys().next().value);
+    }
+    b = { count: 0, resetAt: now + 60000 };
+  } else {
+    buckets.delete(ip);
+  }
+  buckets.set(ip, b);
   return ++b.count > config.rateLimitPerMinute;
 }
 
