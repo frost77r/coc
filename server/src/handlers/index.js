@@ -40,7 +40,7 @@ const ANON = {
   cacheWarmService: ['health'], // warmHotData 迁移后只允许内部触发，不再匿名开放
   cwlReportService: ACTIONS.cwlReportService,
   leagueBattleService: ACTIONS.leagueBattleService,
-  leagueService: ['listOpenEvents', 'getEvent', 'getOpenMonthlyLeague', 'verifyJoinAccess', 'fetchClanForLeague', 'getSignupEntryForPlayer', 'health'],
+  leagueService: ['listOpenEvents', 'getEvent', 'getOpenMonthlyLeague', 'verifyJoinAccess', 'fetchClanForLeague', 'health'],
 };
 
 function healthOf(name) {
