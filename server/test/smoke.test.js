@@ -54,6 +54,11 @@ test('isolated HTTP integration smoke', async t => {
   const inviteInfo = await api('groupService', { action: 'getInviteInfo', groupId, token: invite.body.inviteToken }, token); assert.equal(inviteInfo.body.ok, true, JSON.stringify({ invite: invite.body, inviteInfo }));
   const league = await api('leagueService', { action: 'openMonthlyLeague', groupId, title: 'Smoke League', season: '2099-01', signupDeadline: '2099-01-31T23:59:00Z', clans: [{ clanTag: '#TEST1', clanName: 'Test Clan' }] }, token);
   assert.equal(league.body.ok, true); const eventId = league.body.id;
+  const publicEvents = await api('leagueService', { action: 'listOpenEvents' });
+  assert.equal(publicEvents.body.ok, true);
+  assert.equal(publicEvents.body.events.some(item => item._id === eventId), true);
+  assert.equal(JSON.stringify(publicEvents.body.events).includes(league.body.event.joinToken), false);
+  assert.equal(JSON.stringify(publicEvents.body.events).includes(league.body.event.joinCode), false);
   const joined = await api('signupService', { action: 'submitSignup', eventId, playerTag: '#TEST2', signupClanTag: '#TEST1' }, token);
   assert.equal(joined.body.ok, true);
   const status = await api('leagueService', { action: 'getMySignupStatus', eventId, playerTag: '#TEST2' }, token); assert.equal(status.body.signedUp, true);
