@@ -5,6 +5,7 @@ module.exports = {
     name: 'coc-api',
     script: 'src/index.js',
     cwd: __dirname,
+    interpreter: '/opt/node22/bin/node',
     instances: 1,
     exec_mode: 'fork',
     autorestart: true,
