@@ -26,7 +26,6 @@
 
     "pages/me/index/index",
     "pages/theme/index/index",
-    "pages/signup/signup",
     "pages/ranking/index/index",
     "pages/labels/index/index",
     "pages/goldpass/index/index",
