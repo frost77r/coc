@@ -142,9 +142,22 @@ async function processPlayer(tag, name, eventId, forceRefresh) {
   return result;
 }
 
-async function getLeagueOverview(e) {
+async function getLeagueOverview(e, openid) {
   if (!e.eventId) return { ok: false, message: 'Missing eventId' };
-  const signups = database().prepare("SELECT playerTag,playerName FROM cwl_signups WHERE eventId=? AND adminReviewStatus='approved' ORDER BY created_at").all(e.eventId);
+  const event = database().prepare('SELECT _openid,groupId FROM cwl_events WHERE id=?').get(e.eventId);
+  if (!event) return { ok: false, message: '赛事不存在' };
+  let allowed = event._openid === openid;
+  let member = null;
+  if (event.groupId) {
+    member = database().prepare("SELECT role FROM clan_group_members WHERE groupId=? AND _openid=? AND status='active'").get(event.groupId, openid);
+    allowed = !!member;
+  }
+  if (!allowed) return { ok: false, message: '无权查看此赛事战况' };
+  if (e.forceRefresh && event.groupId && !['leader', 'deputy'].includes(member?.role)) return { ok: false, message: '仅首领或副手可强制刷新战况' };
+  const offset = Math.max(0, Math.min(10000, Number(e.offset) || 0));
+  const limit = Math.max(1, Math.min(100, Number(e.limit) || 100));
+  const signups = database().prepare("SELECT playerTag,playerName FROM cwl_signups WHERE eventId=? AND adminReviewStatus='approved' ORDER BY created_at LIMIT ? OFFSET ?").all(e.eventId, limit, offset);
+  if (e.forceRefresh && signups.length > 20) return { ok: false, message: '强制刷新最多处理 20 名玩家，请分页刷新' };
   const legendOnePlayers = [], otherRankedPlayers = [];
   let staleCount = 0, emptyCount = 0;
   for (let i = 0; i < signups.length; i += 5) {
@@ -165,11 +178,14 @@ async function getLeagueOverview(e) {
   otherRankedPlayers.sort((a, b) => b.trophies - a.trophies);
   return { ok: true, eventId: e.eventId, updatedAt: new Date(), summary: { totalPlayers: signups.length, legendOneCount: legendOnePlayers.length, otherRankedCount: otherRankedPlayers.length, emptyCount, staleCount }, legendOnePlayers, otherRankedPlayers };
 }
-async function getPlayerOverview(e) {
+async function getPlayerOverview(e, openid) {
   if (!e.playerTag) return { ok: false, message: 'Missing playerTag' };
   const tag = String(e.playerTag).trim().startsWith('#') ? String(e.playerTag).trim() : `#${String(e.playerTag).trim()}`;
+  const binding = database().prepare('SELECT 1 FROM coc_player_bindings WHERE _openid=? AND playerTag=? LIMIT 1').get(openid, tag);
+  if (!binding) return { ok: false, message: '只能查看已绑定的玩家战况' };
+  if (e.forceRefresh) return { ok: false, message: '单玩家战况暂不支持强制刷新' };
   try {
-    const data = await processPlayer(tag, '未知', 'single_player', !!e.forceRefresh);
+    const data = await processPlayer(tag, '未知', 'single_player', false);
     if (!data) return { ok: false, message: 'Failed to fetch player info' };
     return { ok: true, playerTag: tag, updatedAt: new Date(), data };
   } catch (err) {
@@ -181,8 +197,8 @@ async function leagueBattleService(ctx) {
   const e = ctx.data || {};
   try {
     if (ctx.action === 'health') return { ok: true, service: 'leagueBattleService' };
-    if (ctx.action === 'getLeagueRankBattleOverview') return await getLeagueOverview(e);
-    if (ctx.action === 'getPlayerRankBattleOverview') return await getPlayerOverview(e);
+    if (ctx.action === 'getLeagueRankBattleOverview') return await getLeagueOverview(e, ctx.openid);
+    if (ctx.action === 'getPlayerRankBattleOverview') return await getPlayerOverview(e, ctx.openid);
     return { ok: false, message: `未知 action: ${ctx.action}` };
   } catch (err) {
     console.error('leagueBattleService 异常:', err);
