@@ -1,0 +1,17 @@
+[Unit]
+Description=Online SQLite backup for coc-api
+After=network.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/opt/coc-api
+Environment=SQLITE_PATH=/opt/coc-api/data/coc.db
+Environment=SQLITE_BACKUP_DIR=/opt/coc-api/data/backups
+ExecStart=/opt/node22/bin/node /opt/coc-api/scripts/backup-sqlite.js
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/coc-api/data/backups

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily 03:30 Asia/Shanghai SQLite backup for coc-api
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Asia/Shanghai
+Persistent=true
+Unit=coc-api-backup.service
+
+[Install]
+WantedBy=timers.target
