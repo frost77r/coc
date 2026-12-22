@@ -38,7 +38,7 @@ const ACTIONS = {
 // 匿名可达 action（盘点结论）；未列出的函数/action 均需登录。health 全部匿名。
 const ANON = {
   cacheWarmService: ['health'], // warmHotData 迁移后只允许内部触发，不再匿名开放
-  cwlReportService: ACTIONS.cwlReportService,
+  cwlReportService: ['health'],
   leagueBattleService: ACTIONS.leagueBattleService,
   leagueService: ['listOpenEvents', 'getEvent', 'getOpenMonthlyLeague', 'verifyJoinAccess', 'fetchClanForLeague', 'health'],
 };

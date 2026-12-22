@@ -14,6 +14,7 @@ async function cwlReportService(ctx) {
   const event = ctx.data || {};
   const action = ctx.action;
   try {
+    if (action !== 'health' && !canAccessClan(event.clanTag, ctx.openid)) return { ok: false, message: '仅部落管理者可查询或生成报表' };
     switch (action) {
       case 'getCwlReportStatus': return await getCwlReportStatus(event);
       case 'generateCWLReport': return await generateCWLReport(event);
@@ -59,6 +60,16 @@ async function getCwlReportStatus(event) {
  * 获取 CWL 战斗数据（leagueGroup + 每场 war 详情）
  * 返回 { leagueGroup, warResults, seasonId, tag, allWarTags }
  */
+function canAccessClan(clanTag, openid) {
+  if (!clanTag || !openid) return false;
+  const db = getDb();
+  const tag = normalizeTag(clanTag);
+  const binding = db.prepare("SELECT 1 FROM coc_player_bindings WHERE _openid=? AND verified=1 AND clanTag=? AND role IN ('leader','coLeader') LIMIT 1").get(openid, tag);
+  if (binding) return true;
+  const group = db.prepare("SELECT 1 FROM clan_group_clans c JOIN clan_group_members m ON m.groupId=c.groupId WHERE c.clanTag=? AND c.status='active' AND m._openid=? AND m.status='active' AND m.role IN ('leader','deputy') LIMIT 1").get(tag, openid);
+  return !!group;
+}
+
 async function fetchWarData(clanTag) {
   const tag = normalizeTag(clanTag);
 
@@ -80,6 +91,8 @@ async function fetchWarData(clanTag) {
     return { ok: false, message: '未找到任何对战记录' };
   }
 
+  const maxWars = 35;
+  if (allWarTags.length > maxWars) return { ok: false, message: '本次报表战斗数量超过上限（35）' };
   const warResults = [];
   for (const wTag of allWarTags) {
     const res = await clashRequest(`/clanwarleague/wars/${encodeTag(wTag)}`);
@@ -245,7 +258,13 @@ async function generateCWLReport(event) {
   buildDefenseLogSheet(workbook, defenseLog);
   buildWarSummarySheet(workbook, warSummary);
 
+  const maxFiles = 100;
+  if (fs.existsSync(REPORT_ROOT)) {
+    const reports = fs.readdirSync(REPORT_ROOT, { withFileTypes: true }).filter(entry => entry.isFile() && entry.name.endsWith('.xlsx'));
+    if (reports.length >= maxFiles) return { ok: false, message: '报表存储已达上限，请稍后重试' };
+  }
   const buffer = await workbook.xlsx.writeBuffer();
+  if (buffer.length > 20 * 1024 * 1024) return { ok: false, message: '报表文件超过大小限制' };
   const fileName = `${safeSegment(tag)}-${safeSegment(seasonId || 'unknown')}.xlsx`;
   const destination = reportPath(fileName);
   fs.mkdirSync(REPORT_ROOT, { recursive: true, mode: 0o700 });
