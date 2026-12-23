@@ -141,7 +141,7 @@ Page({
     var opts = options || {};
     this.setData({ loading: !this._loadedOnce, error: '', clanTag: tag });
 
-    cocDomain.getCurrentWar(tag, {
+    return cocDomain.getCurrentWar(tag, {
       preferCache: opts.preferCache !== false,
       forceRefresh: !!opts.forceRefresh,
       backgroundRefresh: !!opts.backgroundRefresh
@@ -301,12 +301,12 @@ Page({
   },
 
   onPullDownRefresh: function() {
-    var self = this;
-    if (this.data.clanTag) {
-      this.loadCurrentWar(this.data.clanTag, { forceRefresh: true, preferCache: false });
+    if (!this.data.clanTag) {
+      wx.stopPullDownRefresh();
+      return;
     }
-    // 等请求完成后停止下拉刷新
-    setTimeout(function() { wx.stopPullDownRefresh(); }, 1000);
+    Promise.resolve(this.loadCurrentWar(this.data.clanTag, { forceRefresh: true, preferCache: false }))
+      .finally(function() { wx.stopPullDownRefresh(); });
   },
 
   onRetry: function() {

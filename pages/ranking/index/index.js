@@ -164,13 +164,13 @@ Page({
           rankingsLoading: false, 
           error: '' 
         });
-        return;
+        return Promise.resolve();
       }
     }
 
     this.setData({ rankingsLoading: true, error: '' });
 
-    callApi('cocApiService', { action, locationId: selectedLocationId, limit: 200 })
+    return callApi('cocApiService', { action, locationId: selectedLocationId, limit: 200 })
       .then((res) => {
         const result = res.result || {};
         if (!result.ok || !result.data) {
@@ -226,8 +226,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadRankings(true);
-    wx.stopPullDownRefresh();
+    Promise.resolve(this.loadRankings(true)).finally(() => wx.stopPullDownRefresh());
   },
 
   onReachBottom() {

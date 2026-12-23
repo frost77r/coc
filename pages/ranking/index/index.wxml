@@ -73,7 +73,7 @@
 
         <!-- 徽章/头像 -->
         <view class="ranking-badge" wx:if="{{activeTab !== 'player'}}">
-          <image wx:if="{{item.avatarUrl}}" class="badge-img" src="{{item.avatarUrl}}" mode="aspectFit" />
+          <image wx:if="{{item.avatarUrl}}" class="badge-img" src="{{item.avatarUrl}}" mode="aspectFit" lazy-load />
           <view wx:else class="badge-placeholder">
             <text>{{item.name[0]}}</text>
           </view>

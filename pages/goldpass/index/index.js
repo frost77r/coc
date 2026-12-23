@@ -9,12 +9,12 @@ Page({
     error: '',
     goldPass: null,
     countdown: '',
-    countdownTimer: null,
     startTimeText: '',
     endTimeText: ''
   },
 
   _loadedOnce: false,
+  countdownTimer: null,
 
   onLoad() {
     this.loadGoldPass();
@@ -67,14 +67,11 @@ Page({
   startCountdown() {
     this.stopCountdown();
     var self = this;
-    var timer = setInterval(function() {
+    var updateCountdown = function() {
       var goldPass = self.data.goldPass;
       if (!goldPass || !goldPass.endTime) return;
 
-      var end = self.parseCocTime(goldPass.endTime);
-      var now = Date.now();
-      var diff = end - now;
-
+      var diff = self.parseCocTime(goldPass.endTime) - Date.now();
       if (diff <= 0) {
         self.setData({ countdown: '赛季已结束' });
         self.stopCountdown();
@@ -85,19 +82,19 @@ Page({
       var hours = Math.floor((diff % 86400000) / 3600000);
       var minutes = Math.floor((diff % 3600000) / 60000);
       var seconds = Math.floor((diff % 60000) / 1000);
-
       self.setData({
         countdown: days + '天 ' + String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0')
       });
-    }, 1000);
+    };
 
-    this.data.countdownTimer = timer;
+    updateCountdown();
+    this.countdownTimer = setInterval(updateCountdown, 1000);
   },
 
   stopCountdown() {
-    if (this.data.countdownTimer) {
-      clearInterval(this.data.countdownTimer);
-      this.setData({ countdownTimer: null });
+    if (this.countdownTimer) {
+      clearInterval(this.countdownTimer);
+      this.countdownTimer = null;
     }
   },
 
