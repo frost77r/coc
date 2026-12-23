@@ -1,9 +1,0 @@
-{
-  "name": "leagueService",
-  "version": "1.0.0",
-  "description": "CWL 赛事管理云函数",
-  "main": "index.js",
-  "dependencies": {
-    "wx-server-sdk": "latest"
-  }
-}
