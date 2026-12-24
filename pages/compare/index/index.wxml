@@ -83,7 +83,10 @@
       </view>
       <view class="hero-list">
         <view class="hero-row" wx:for="{{heroCompare}}" wx:key="nameText">
-          <text class="hero-name">{{item.nameText}}</text>
+          <view class="hero-name-wrap">
+            <image class="hero-mini-icon" wx:if="{{item.iconUrl}}" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
+            <text class="hero-name">{{item.nameText}}</text>
+          </view>
           <text class="hero-level {{item.level1 > item.level2 ? 'better' : item.level1 < item.level2 ? 'worse' : 'equal'}}">{{item.level1}}</text>
           <text class="hero-vs">vs</text>
           <text class="hero-level {{item.level2 > item.level1 ? 'better' : item.level2 < item.level1 ? 'worse' : 'equal'}}">{{item.level2}}</text>
@@ -91,9 +94,19 @@
       </view>
     </view>
 
-    <!-- 兵种/法术满级对比 -->
+    <!-- 兵种/装备/宠物/攻城/法术满级对比 -->
     <view class="compare-card">
       <text class="compare-title">满级进度</text>
+      <view class="compare-row">
+        <text class="compare-val {{player1.equipmentMaxed > player2.equipmentMaxed ? 'better' : player1.equipmentMaxed < player2.equipmentMaxed ? 'worse' : 'equal'}}">{{player1.equipmentMaxed}}/{{player1.equipmentTotal}}</text>
+        <text class="compare-label">英雄装备</text>
+        <text class="compare-val {{player2.equipmentMaxed > player1.equipmentMaxed ? 'better' : player2.equipmentMaxed < player1.equipmentMaxed ? 'worse' : 'equal'}}">{{player2.equipmentMaxed}}/{{player2.equipmentTotal}}</text>
+      </view>
+      <view class="compare-row">
+        <text class="compare-val {{player1.petMaxed > player2.petMaxed ? 'better' : player1.petMaxed < player2.petMaxed ? 'worse' : 'equal'}}">{{player1.petMaxed}}/{{player1.petTotal}}</text>
+        <text class="compare-label">英雄宠物</text>
+        <text class="compare-val {{player2.petMaxed > player1.petMaxed ? 'better' : player2.petMaxed < player1.petMaxed ? 'worse' : 'equal'}}">{{player2.petMaxed}}/{{player2.petTotal}}</text>
+      </view>
       <view class="compare-row">
         <text class="compare-val {{player1.troopMaxed > player2.troopMaxed ? 'better' : player1.troopMaxed < player2.troopMaxed ? 'worse' : 'equal'}}">{{player1.troopMaxed}}/{{player1.troopTotal}}</text>
         <text class="compare-label">兵种满级</text>
@@ -103,6 +116,11 @@
         <text class="compare-val {{player1.spellMaxed > player2.spellMaxed ? 'better' : player1.spellMaxed < player2.spellMaxed ? 'worse' : 'equal'}}">{{player1.spellMaxed}}/{{player1.spellTotal}}</text>
         <text class="compare-label">法术满级</text>
         <text class="compare-val {{player2.spellMaxed > player1.spellMaxed ? 'better' : player2.spellMaxed < player1.spellMaxed ? 'worse' : 'equal'}}">{{player2.spellMaxed}}/{{player2.spellTotal}}</text>
+      </view>
+      <view class="compare-row">
+        <text class="compare-val {{player1.siegeMaxed > player2.siegeMaxed ? 'better' : player1.siegeMaxed < player2.siegeMaxed ? 'worse' : 'equal'}}">{{player1.siegeMaxed}}/{{player1.siegeTotal}}</text>
+        <text class="compare-label">攻城器械</text>
+        <text class="compare-val {{player2.siegeMaxed > player1.siegeMaxed ? 'better' : player2.siegeMaxed < player1.siegeMaxed ? 'worse' : 'equal'}}">{{player2.siegeMaxed}}/{{player2.siegeTotal}}</text>
       </view>
     </view>
 

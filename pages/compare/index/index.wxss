@@ -99,6 +99,8 @@
   padding: 8rpx 0;
   border-bottom: 1rpx solid #F0F2F7;
 }
+.hero-name-wrap { flex: 1; display: flex; align-items: center; gap: 12rpx; }
+.hero-mini-icon { width: 44rpx; height: 44rpx; border-radius: 10rpx; flex-shrink: 0; }
 .hero-name { flex: 1; font-size: 22rpx; color: var(--text-main); }
 .hero-level { width: 80rpx; text-align: center; font-size: 24rpx; font-weight: 700; }
 .hero-level.better { color: #059669; }

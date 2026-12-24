@@ -40,10 +40,14 @@ var BUILDER_ICON_MAP = {
 
 function buildBuilderCatalog(catalogNames, ownedList) {
   var ownedMap = {};
+  var fullNames = catalogNames.slice();
   (ownedList || []).forEach(function(item) {
-    if (item && item.name) ownedMap[item.name] = item;
+    if (item && item.name) {
+      ownedMap[item.name] = item;
+      if (fullNames.indexOf(item.name) === -1) fullNames.push(item.name);
+    }
   });
-  return catalogNames.map(function(name) {
+  return fullNames.map(function(name) {
     var owned = ownedMap[name];
     var iconUrl = iconService.getIconByType('building', BUILDER_ICON_MAP[name] || name);
     if (owned) {
@@ -81,9 +85,23 @@ Page({
   _loadedOnce: false,
 
   onLoad(options) {
+    var self = this;
+    if (iconService.onManifestUpdated) {
+      this._offManifest = iconService.onManifestUpdated(function() {
+        if (self._rawPlayer) self.applyPlayer(self._rawPlayer);
+      });
+    }
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(function() {});
     var playerTag = options.playerTag ? decodeURIComponent(options.playerTag) : '';
     this.setData({ playerTag: playerTag });
     this.loadBuilderData(playerTag);
+  },
+
+  onUnload() {
+    if (this._offManifest) {
+      this._offManifest();
+      this._offManifest = null;
+    }
   },
 
   loadBuilderData(playerTag, options) {
@@ -169,6 +187,7 @@ Page({
       this.setData({ error: '玩家数据为空', loading: false });
       return;
     }
+    this._rawPlayer = player;
 
     var builderHallLevel = player.builderHallLevel || 0;
     if (!builderHallLevel) {

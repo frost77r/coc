@@ -21,7 +21,7 @@ const HOME_HERO_NAMES = [
 const HERO_EQUIPMENT_CATALOG = {
   'Barbarian King': [
     'Barbarian Puppet', 'Rage Vial', 'Earthquake Boots', 'Vampstache',
-    'Giant Gauntlet', 'Spiky Ball', 'Snake Bracelet', 'Stick Horse'
+    'Giant Gauntlet', 'Spiky Ball', 'Snake Bracelet', 'Stick Horse', 'Blizzard Axe'
   ],
   'Archer Queen': [
     'Archer Puppet', 'Invisibility Vial', 'Giant Arrow', 'Healer Puppet',
@@ -37,10 +37,11 @@ const HERO_EQUIPMENT_CATALOG = {
   ],
   'Minion Prince': [
     'Henchmen Puppet', 'Dark Orb', 'Metal Pants', 'Noble Iron',
-    'Meteor Staff', 'Dark Crown'
+    'Meteor Staff', 'Dark Crown', 'Portal Pendant'
   ],
   'Dragon Duke': [
-    'Fire Heart', 'Stun Blaster', 'Flame Blower', 'Rocket Backpack', 'Electro Fangs'
+    'Fire Heart', 'Stun Blaster', 'Flame Blower', 'Rocket Backpack',
+    'Electro Fangs', 'Revenge Deck'
   ]
 };
 
@@ -54,12 +55,19 @@ const HOME_TROOP_NAMES = [
   'Thrower', 'Furnace', 'Meteor Golem', 'Ruin Witch'
 ];
 
+const HOME_SUPER_TROOP_NAMES = [
+  'Super Barbarian', 'Super Archer', 'Super Wall Breaker', 'Super Giant',
+  'Sneaky Goblin', 'Rocket Balloon', 'Super Wizard', 'Super Dragon',
+  'Inferno Dragon', 'Super Minion', 'Super Valkyrie', 'Super Witch',
+  'Ice Hound', 'Super Bowler', 'Super Miner', 'Super Hog Rider', 'Super Yeti'
+];
+
 const HOME_SPELL_NAMES = [
   'Lightning Spell', 'Healing Spell', 'Rage Spell', 'Jump Spell',
   'Freeze Spell', 'Poison Spell', 'Earthquake Spell', 'Haste Spell',
   'Clone Spell', 'Skeleton Spell', 'Bat Spell', 'Invisibility Spell',
   'Recall Spell', 'Overgrowth Spell', 'Revive Spell', 'Ice Block Spell',
-  'Totem Spell', 'Angry Spell'
+  'Totem Spell', 'Angry Spell', 'Heroic Spell'
 ];
 
 const HOME_SIEGE_NAMES = [
@@ -71,6 +79,12 @@ const HOME_PET_NAMES = [
   'L.A.S.S.I', 'Mighty Yak', 'Electro Owl', 'Unicorn',
   'Frosty', 'Diggy', 'Poison Lizard', 'Phoenix',
   'Spirit Fox', 'Angry Jelly', 'Sneezy', 'Greedy Raven'
+];
+
+const HOME_SQUAD_NAMES = [
+  'Barch Squad', 'Giant Wizard Squad', 'Wall Breaker Squad', 'Minion Squad',
+  'Balloon Squad', 'Golem Witch Squad', 'Hog Rider Squad', 'Miner Squad',
+  'Healer Squad', 'P.E.K.K.A Titan Squad', 'Dragons Squad', 'Baby Dragon Squad'
 ];
 
 const HERO_ORDER = [
@@ -109,12 +123,20 @@ function buildOwnedMap(list) {
 
 function buildCatalogUnits(catalogNames, ownedList, type) {
   const ownedMap = buildOwnedMap(ownedList);
-  return catalogNames.map(name => {
+  const fullNames = catalogNames.slice();
+  // 动态追加 API 新增但尚未进入静态目录的单位，避免静默漏显
+  (ownedList || []).forEach(item => {
+    if (item && item.name && fullNames.indexOf(item.name) === -1) {
+      fullNames.push(item.name);
+    }
+  });
+  return fullNames.map(name => {
     const owned = ownedMap[name];
     const base = owned || { name, level: 0, maxLevel: 0, village: 'home' };
     const unit = normalizeUnit(base, type);
     unit.isOwned = !!owned;
     unit.isMissing = !owned;
+    unit.isSuperActive = !!(owned && owned.superTroopIsActive);
     if (!owned) {
       unit.level = 0; unit.maxLevel = 0; unit.isMax = false; unit.diff = 0;
       unit.levelText = '-'; unit.statusText = '未解锁';
@@ -145,13 +167,33 @@ function buildHeroEquipmentGroups(player) {
   const ownedEquipmentMap = buildOwnedMap(ownedEquipmentList);
   const equippedSet = getEquippedEquipmentSet(player);
 
+  const ownedHeroesList = (player.heroes || []).filter(h => h.village === 'home' || !h.village);
+  const ownedHeroesMap = buildOwnedMap(ownedHeroesList);
+
   const sortedHeroNames = HOME_HERO_NAMES.slice().sort((a, b) => {
     return HERO_ORDER.indexOf(a) - HERO_ORDER.indexOf(b);
   });
+  ownedHeroesList.forEach(h => {
+    if (h && h.name && sortedHeroNames.indexOf(h.name) === -1) {
+      sortedHeroNames.push(h.name);
+    }
+  });
 
-  const ownedHeroesMap = buildOwnedMap(
-    (player.heroes || []).filter(h => h.village === 'home' || !h.village)
-  );
+  // 记录已归属到目录的装备，动态归属新装备
+  const catalogEquipmentSet = new Set();
+  Object.keys(HERO_EQUIPMENT_CATALOG).forEach(hName => {
+    (HERO_EQUIPMENT_CATALOG[hName] || []).forEach(eqName => catalogEquipmentSet.add(eqName));
+  });
+  const dynamicHeroEquipMap = {};
+  ownedHeroesList.forEach(h => {
+    (h.equipment || []).forEach(eq => {
+      if (eq && eq.name && !catalogEquipmentSet.has(eq.name)) {
+        if (!dynamicHeroEquipMap[h.name]) dynamicHeroEquipMap[h.name] = [];
+        if (dynamicHeroEquipMap[h.name].indexOf(eq.name) === -1) dynamicHeroEquipMap[h.name].push(eq.name);
+        catalogEquipmentSet.add(eq.name);
+      }
+    });
+  });
 
   const heroCards = sortedHeroNames.map(heroName => {
     const ownedHero = ownedHeroesMap[heroName];
@@ -166,7 +208,7 @@ function buildHeroEquipmentGroups(player) {
       heroUnit.statusText = heroUnit.isMax ? '满级' : `差${heroUnit.diff}`;
     }
 
-    const catalogNames = HERO_EQUIPMENT_CATALOG[heroName] || [];
+    const catalogNames = (HERO_EQUIPMENT_CATALOG[heroName] || []).concat(dynamicHeroEquipMap[heroName] || []);
     const equipmentList = catalogNames.map(eqName => {
       const owned = ownedEquipmentMap[eqName];
       const base = owned || { name: eqName, level: 0, maxLevel: 0, village: 'home' };
@@ -197,6 +239,43 @@ function buildHeroEquipmentGroups(player) {
     };
   });
 
+  // 兜底：若 API 返回了尚未归属英雄的新装备，单独显示以免漏显
+  const uncategorizedEquipment = ownedEquipmentList.filter(eq => eq && eq.name && !catalogEquipmentSet.has(eq.name));
+  if (uncategorizedEquipment.length > 0) {
+    const extraList = uncategorizedEquipment.map(owned => {
+      const normalized = normalizeUnit(owned, 'equipment');
+      normalized.ownerHeroName = '';
+      normalized.isOwned = true;
+      normalized.isMissing = false;
+      normalized.isEquipped = false;
+      normalized.levelText = String(normalized.level);
+      normalized.statusText = normalized.isMax ? '满级' : `差${normalized.diff}`;
+      return normalized;
+    });
+    const maxCount = extraList.filter(eq => eq.isMax).length;
+    heroCards.push({
+      name: 'Other Equipment',
+      nameCn: '新增装备',
+      shortName: '新',
+      level: extraList.length,
+      maxLevel: extraList.length,
+      isMax: maxCount === extraList.length,
+      diff: 0,
+      iconUrl: '',
+      iconError: false,
+      type: 'hero',
+      isOwned: true,
+      isMissing: false,
+      levelText: String(extraList.length),
+      statusText: `${maxCount}/${extraList.length} 满级`,
+      equipmentList: extraList,
+      equipmentProgressText: `${maxCount}/${extraList.length} 满级`,
+      ownedEquipmentCount: extraList.length,
+      totalEquipmentCount: extraList.length,
+      equippedCount: 0
+    });
+  }
+
   return heroCards;
 }
 
@@ -220,8 +299,18 @@ function buildHomeworldSections(player) {
     });
   }
 
-  const ownedTroops = (player.troops || [])
-    .filter(t => (t.village === 'home' || !t.village) && HOME_TROOP_NAMES.includes(t.name));
+  const allHomeTroops = (player.troops || []).filter(t => t.village === 'home' || !t.village);
+  const specialTroopSet = new Set([
+    ...HOME_SUPER_TROOP_NAMES,
+    ...HOME_SIEGE_NAMES,
+    ...HOME_PET_NAMES,
+    ...HOME_SQUAD_NAMES
+  ]);
+
+  // 常规兵种（含未知新增非特殊兵种，避免漏显）
+  const ownedTroops = allHomeTroops.filter(t =>
+    HOME_TROOP_NAMES.includes(t.name) || !specialTroopSet.has(t.name)
+  );
   const troops = buildCatalogUnits(HOME_TROOP_NAMES, ownedTroops, 'troop');
   sections.push({
     key: 'troops', title: '兵种',
@@ -230,8 +319,19 @@ function buildHomeworldSections(player) {
     category: 'troops'
   });
 
-  const ownedSpells = (player.spells || [])
-    .filter(s => (s.village === 'home' || !s.village) && HOME_SPELL_NAMES.includes(s.name));
+  // 超级兵种
+  const ownedSuperTroops = allHomeTroops.filter(t => HOME_SUPER_TROOP_NAMES.includes(t.name));
+  const superTroops = buildCatalogUnits(HOME_SUPER_TROOP_NAMES, ownedSuperTroops, 'troop');
+  const activeSuperCount = superTroops.filter(t => t.isSuperActive).length;
+  sections.push({
+    key: 'superTroops', title: '超级兵',
+    desc: activeSuperCount > 0 ? `${superTroops.filter(t => t.isOwned).length}/${superTroops.length} 已解锁 · ${activeSuperCount} 生效中` : `${superTroops.filter(t => t.isOwned).length}/${superTroops.length} 已解锁`,
+    items: superTroops, progressText: `${superTroops.filter(t => t.isOwned && t.isMax).length}/${superTroops.filter(t => t.isOwned).length} 满级`,
+    category: 'superTroops'
+  });
+
+  // 法术（含未知新增法术）
+  const ownedSpells = (player.spells || []).filter(s => s.village === 'home' || !s.village);
   const spells = buildCatalogUnits(HOME_SPELL_NAMES, ownedSpells, 'spell');
   sections.push({
     key: 'spells', title: '法术',
@@ -240,8 +340,7 @@ function buildHomeworldSections(player) {
     category: 'spells'
   });
 
-  const ownedSieges = (player.troops || [])
-    .filter(t => (t.village === 'home' || !t.village) && HOME_SIEGE_NAMES.includes(t.name));
+  const ownedSieges = allHomeTroops.filter(t => HOME_SIEGE_NAMES.includes(t.name));
   const sieges = buildCatalogUnits(HOME_SIEGE_NAMES, ownedSieges, 'siege');
   sections.push({
     key: 'sieges', title: '攻城器械',
@@ -250,8 +349,7 @@ function buildHomeworldSections(player) {
     category: 'sieges'
   });
 
-  const ownedPets = (player.troops || [])
-    .filter(t => (t.village === 'home' || !t.village) && HOME_PET_NAMES.includes(t.name));
+  const ownedPets = allHomeTroops.filter(t => HOME_PET_NAMES.includes(t.name));
   const pets = buildCatalogUnits(HOME_PET_NAMES, ownedPets, 'pet');
   sections.push({
     key: 'pets', title: '宠物',
@@ -259,6 +357,18 @@ function buildHomeworldSections(player) {
     items: pets, progressText: `${pets.filter(p => p.isOwned && p.isMax).length}/${pets.filter(p => p.isOwned).length} 满级`,
     category: 'pets'
   });
+
+  // 19本小队（有解锁或19本时展示，保持低本页面简洁）
+  const ownedSquads = allHomeTroops.filter(t => HOME_SQUAD_NAMES.includes(t.name));
+  if (ownedSquads.length > 0 || (player.townHallLevel || 0) >= 19) {
+    const squads = buildCatalogUnits(HOME_SQUAD_NAMES, ownedSquads, 'squad');
+    sections.push({
+      key: 'squads', title: '小队',
+      desc: `${squads.filter(s => s.isOwned).length}/${squads.length} 已解锁`,
+      items: squads, progressText: `${squads.filter(s => s.isOwned && s.isMax).length}/${squads.filter(s => s.isOwned).length} 满级`,
+      category: 'squads'
+    });
+  }
 
   const heroTotalLevel = heroCards.reduce((sum, h) => sum + h.level, 0);
   const heroMaxLevel = heroCards.reduce((sum, h) => sum + (h.maxLevel || 0), 0);
@@ -302,9 +412,11 @@ Page({
       { key: 'all', name: '全部' },
       { key: 'heroes', name: '英雄' },
       { key: 'troops', name: '兵种' },
+      { key: 'superTroops', name: '超级兵' },
       { key: 'spells', name: '法术' },
       { key: 'sieges', name: '攻城' },
-      { key: 'pets', name: '宠物' }
+      { key: 'pets', name: '宠物' },
+      { key: 'squads', name: '小队' }
     ],
     activeCategory: 'all'
   },
@@ -456,27 +568,48 @@ Page({
       return;
     }
 
+    this._rawPlayer = player;
     const { sections, summary } = buildHomeworldSections(player);
+    this._allSections = sections;
+    const hasSquads = sections.some(s => s.category === 'squads');
+    const categories = [
+      { key: 'all', name: '全部' },
+      { key: 'heroes', name: '英雄' },
+      { key: 'troops', name: '兵种' },
+      { key: 'superTroops', name: '超级兵' },
+      { key: 'spells', name: '法术' },
+      { key: 'sieges', name: '攻城' },
+      { key: 'pets', name: '宠物' }
+    ];
+    if (hasSquads) categories.push({ key: 'squads', name: '小队' });
+
     const activeCategory = this.data.activeCategory || 'all';
     const visibleSections = this.getVisibleSections(sections, activeCategory);
+    const initialTopProfile = this.buildTopProfile(player, { items: [] });
 
-    let leagueHistory = { items: [] };
-    try {
-      leagueHistory = await this.fetchLeagueHistory(player.tag || '');
-    } catch (err) {
-      console.warn('[homeworld] league history ignored:', err);
-    }
-
-    const topProfile = this.buildTopProfile(player, leagueHistory);
-
+    // 先渲染主体与全部单位，再异步补齐联赛历史，避免首屏被 leagueHistory 阻塞
     this.setData({
-      playerProcessed: player,
-      sections, visibleSections, summary, topProfile,
-      loading: false, error: ''
+      playerProcessed: { tag: player.tag || '' },
+      categories,
+      visibleSections,
+      summary,
+      topProfile: initialTopProfile,
+      loading: false,
+      error: ''
     });
 
     this.preloadVisibleIcons(visibleSections);
     this.schedulePreloadOtherCategoryIcons();
+
+    try {
+      const leagueHistory = await this.fetchLeagueHistory(player.tag || '');
+      if (this._rawPlayer === player && leagueHistory && leagueHistory.items && leagueHistory.items.length > 0) {
+        const enrichedTop = this.buildTopProfile(player, leagueHistory);
+        this.setData({ topProfile: enrichedTop });
+      }
+    } catch (err) {
+      console.warn('[homeworld] league history ignored:', err);
+    }
   },
 
   // ========== leagueHistory 缓存 ==========
@@ -508,10 +641,13 @@ Page({
   // ========== 仅刷新图标（manifest 更新后） ==========
 
   refreshIconsOnly() {
-    const player = this.data.playerProcessed;
+    const player = this._rawPlayer;
     const old = this.data.topProfile;
     if (!player || !old) return;
 
+    const { sections } = buildHomeworldSections(player);
+    this._allSections = sections;
+    const visibleSections = this.getVisibleSections(sections, this.data.activeCategory || 'all');
     const iconProfile = this.buildTopProfile(player, { items: [] });
 
     const nextRows = (old.rightLeagueRows || []).map(row => {
@@ -520,10 +656,11 @@ Page({
     });
 
     this.setData({
+      visibleSections,
       topProfile: { ...old, townHallIconUrl: iconProfile.townHallIconUrl, rightLeagueRows: nextRows }
     });
 
-    this.preloadVisibleIcons(this.data.visibleSections);
+    this.preloadVisibleIcons(visibleSections);
   },
 
   // ========== 顶部资料卡 ==========
@@ -588,7 +725,7 @@ Page({
 
   setCategory(e) {
     const key = e.currentTarget.dataset.key;
-    const visibleSections = this.getVisibleSections(this.data.sections, key);
+    const visibleSections = this.getVisibleSections(this._allSections || [], key);
     this.setData({ activeCategory: key, visibleSections });
     this.preloadVisibleIcons(visibleSections);
   },
@@ -666,7 +803,7 @@ Page({
 
   async preloadCategoryIcons(categoryKey) {
     try {
-      const sections = this.data.sections.filter(s => s.category === categoryKey);
+      const sections = (this._allSections || []).filter(s => s.category === categoryKey);
       const urls = this.collectIconUrls(sections);
       if (urls.length === 0) return;
       const manifestVersion = iconService.getManifestVersion ? iconService.getManifestVersion() : '';
@@ -680,7 +817,7 @@ Page({
     }
     this.preloadTimers = [];
 
-    const otherCategories = ['troops', 'spells', 'sieges', 'pets'];
+    const otherCategories = ['troops', 'superTroops', 'spells', 'sieges', 'pets', 'squads'];
     otherCategories.forEach((cat, i) => {
       const timer = setTimeout(() => this.preloadCategoryIcons(cat), 1200 + i * 1200);
       this.preloadTimers.push(timer);
@@ -691,7 +828,34 @@ Page({
 
   onIconError(e) {
     const { unitName, heroName, equipmentName } = e.currentTarget.dataset;
-    console.warn('[homeworld image error]', unitName || heroName || equipmentName);
+    const visible = this.data.visibleSections || [];
+    const patch = {};
+    visible.forEach((sec, sIdx) => {
+      if (sec.heroCards) {
+        sec.heroCards.forEach((hero, hIdx) => {
+          if (heroName && hero.name === heroName) {
+            patch[`visibleSections[${sIdx}].heroCards[${hIdx}].iconError`] = true;
+          }
+          if (equipmentName && hero.equipmentList) {
+            hero.equipmentList.forEach((eq, eIdx) => {
+              if (eq.name === equipmentName) {
+                patch[`visibleSections[${sIdx}].heroCards[${hIdx}].equipmentList[${eIdx}].iconError`] = true;
+              }
+            });
+          }
+        });
+      }
+      if (unitName && sec.items) {
+        sec.items.forEach((u, uIdx) => {
+          if (u.name === unitName) {
+            patch[`visibleSections[${sIdx}].items[${uIdx}].iconError`] = true;
+          }
+        });
+      }
+    });
+    if (Object.keys(patch).length > 0) {
+      this.setData(patch);
+    }
   },
 
   openUnitDetail(e) {

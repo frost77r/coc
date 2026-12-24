@@ -3,8 +3,27 @@
 
 var cocDomain = require('../../../utils/cache/domains/coc');
 var cocI18n = require('../../../utils/cocI18n');
+var iconService = require('../../../utils/cocIconService');
 var formatNumber = cocI18n.formatNumber;
 var translateItemName = cocI18n.translateItemName;
+
+var SIEGE_NAMES = new Set([
+  'Wall Wrecker', 'Battle Blimp', 'Stone Slammer', 'Siege Barracks',
+  'Log Launcher', 'Flame Flinger', 'Battle Drill', 'Troop Launcher', 'Sky Wagon'
+]);
+var PET_NAMES = new Set([
+  'L.A.S.S.I', 'Mighty Yak', 'Electro Owl', 'Unicorn', 'Frosty', 'Diggy',
+  'Poison Lizard', 'Phoenix', 'Spirit Fox', 'Angry Jelly', 'Sneezy', 'Greedy Raven'
+]);
+var SUPER_OR_SQUAD_NAMES = new Set([
+  'Super Barbarian', 'Super Archer', 'Super Wall Breaker', 'Super Giant',
+  'Sneaky Goblin', 'Rocket Balloon', 'Super Wizard', 'Super Dragon',
+  'Inferno Dragon', 'Super Minion', 'Super Valkyrie', 'Super Witch',
+  'Ice Hound', 'Super Bowler', 'Super Miner', 'Super Hog Rider', 'Super Yeti',
+  'Barch Squad', 'Giant Wizard Squad', 'Wall Breaker Squad', 'Minion Squad',
+  'Balloon Squad', 'Golem Witch Squad', 'Hog Rider Squad', 'Miner Squad',
+  'Healer Squad', 'P.E.K.K.A Titan Squad', 'Dragons Squad', 'Baby Dragon Squad'
+]);
 
 Page({
   data: {
@@ -15,6 +34,10 @@ Page({
     player1: null,
     player2: null,
     compared: false
+  },
+
+  onLoad() {
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(function() {});
   },
 
   onInput1(e) { this.setData({ tag1: e.detail.value }); },
@@ -72,7 +95,9 @@ Page({
         for (var i = 0; i < h1.length; i++) { if (h1[i].name === name) { a = h1[i]; break; } }
         for (var i = 0; i < h2.length; i++) { if (h2[i].name === name) { b = h2[i]; break; } }
         return {
+          name: name,
           nameText: a ? a.nameText : (b ? b.nameText : name),
+          iconUrl: iconService.getHeroIcon(name),
           level1: a ? a.level : 0,
           level2: b ? b.level : 0
         };
@@ -96,13 +121,23 @@ Page({
     var heroMax = 0;
     heroes.forEach(function(h) { heroTotal += (h.level || 0); heroMax += (h.maxLevel || 0); });
 
-    var troops = (p.troops || []).filter(function(t) { return t.village === 'home' || !t.village; });
-    var troopMaxed = 0;
-    troops.forEach(function(t) { if (t.level >= t.maxLevel) troopMaxed++; });
+    var allHomeTroops = (p.troops || []).filter(function(t) { return t.village === 'home' || !t.village; });
+    var troops = allHomeTroops.filter(function(t) {
+      return !SIEGE_NAMES.has(t.name) && !PET_NAMES.has(t.name) && !SUPER_OR_SQUAD_NAMES.has(t.name);
+    });
+    var troopMaxed = troops.filter(function(t) { return t.maxLevel > 0 && t.level >= t.maxLevel; }).length;
+
+    var sieges = allHomeTroops.filter(function(t) { return SIEGE_NAMES.has(t.name); });
+    var siegeMaxed = sieges.filter(function(t) { return t.maxLevel > 0 && t.level >= t.maxLevel; }).length;
+
+    var pets = allHomeTroops.filter(function(t) { return PET_NAMES.has(t.name); });
+    var petMaxed = pets.filter(function(t) { return t.maxLevel > 0 && t.level >= t.maxLevel; }).length;
+
+    var equipment = (p.heroEquipment || []).filter(function(eq) { return eq.village === 'home' || !eq.village; });
+    var equipmentMaxed = equipment.filter(function(eq) { return eq.maxLevel > 0 && eq.level >= eq.maxLevel; }).length;
 
     var spells = (p.spells || []).filter(function(s) { return s.village === 'home' || !s.village; });
-    var spellMaxed = 0;
-    spells.forEach(function(s) { if (s.level >= s.maxLevel) spellMaxed++; });
+    var spellMaxed = spells.filter(function(s) { return s.maxLevel > 0 && s.level >= s.maxLevel; }).length;
 
     // 英雄列表（排序：按等级降序）
     var heroList = heroes.map(function(h) {
@@ -135,6 +170,12 @@ Page({
       troopTotal: troops.length,
       spellMaxed: spellMaxed,
       spellTotal: spells.length,
+      equipmentMaxed: equipmentMaxed,
+      equipmentTotal: equipment.length,
+      petMaxed: petMaxed,
+      petTotal: pets.length,
+      siegeMaxed: siegeMaxed,
+      siegeTotal: sieges.length,
       // 预格式化
       warStarsText: formatNumber(p.warStars || 0),
       trophiesText: formatNumber(p.trophies || 0),
