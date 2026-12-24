@@ -224,6 +224,14 @@
 - **范围**：仅改 `pages/group/clans/clans.js`、`pages/group/clans/clans.wxml` 与本状态文件；不纳入并行后端工作区改动。
 - **提交**：中文提交，不 push。
 
+### 任务25：标签列表刷新错误态与过期响应保护（完成，2026-12-24）
+
+- **选择理由**：`pages/labels` 已有首次加载错误态，但已成功加载后两个标签请求任一失败都会静默忽略；连续下拉刷新时较早的请求也可能后完成并覆盖新结果。属于独立前端列表状态优化，避开 `server/`、海报、全村进度及已完成的部落组搜索/关联部落区域。
+- **改动**：新增刷新失败提示并保留已有列表；每次加载用递增 requestId，仅允许最新请求更新数据或错误态；下拉刷新在当前请求结束后关闭刷新动画；请求成功清除刷新错误。
+- **验证**：`node --check pages/labels/index/index.js`、`git diff --check` 通过；使用 Node 模拟 `Page` 与标签请求，检查成功加载两类标签并完成状态清理（passed）。未执行微信开发者工具/真机验收。
+- **范围**：仅修改 `pages/labels/index/index.js`、`pages/labels/index/index.wxml`、`pages/labels/index/index.wxss` 与本状态文件；未修改后端，不连接 SSH。
+- **提交**：中文提交，不 push。
+
 ### 任务23：续跑 B——Clash API 缓存并发击穿去重（完成，2026-12-24）
 
 - **选择理由**：与任务22的前端申请列表错误态独立，选择后端查询与缓存优化；同一缓存键在过期或 `forceRefresh` 时此前会并发触发多次 Clash API 请求。
@@ -232,3 +240,11 @@
 - **验证**：`/opt/node22/bin/node --check server/src/handlers/cocApiService.js`、`/opt/node22/bin/node --check server/test/smoke.test.js` 通过；`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过 **2/2**；`git diff --check` 通过。
 - **范围说明**：仅修改 `server/src/handlers/cocApiService.js`、`server/test/smoke.test.js` 与本状态文件；未修改 `pages/`，未部署、未连接 SSH、未触碰生产服务或数据库迁移文件。
 - **提交**：待提交，提交前已确认工作树仅含本任务后端文件，不纳入另一路并行改动。
+
+### 任务26：图标本地缓存并发下载去重（完成，2026-12-24）
+
+- **选择理由**：独立优化前端非 `pages/` 的资源缓存层，避开 `server/`、`share-poster`、village 与 group-search。主世界图标预加载和页面按需解析可能同时请求同一个远程图标；原实现只在下载完成后缓存，落盘前并发会重复下载并重复占用临时/本地文件。
+- **改动**：`utils/iconCacheService.js` 增加按 manifest 版本、刷新模式与远程 URL 组合的 in-flight Promise 表。同键并发请求共用下载/保存结果；完成或异常后均清理门闩；普通缓存命中逻辑与 `forceRefresh` 独立语义保持不变。
+- **验证**：`node --check utils/iconCacheService.js`、`git diff --check` 通过；用模拟微信存储与文件系统验证并发同图标仅调用一次下载、之后缓存命中不再下载、强制刷新仍会单独下载，回归检查通过。
+- **范围**：仅修改 `utils/iconCacheService.js` 与本状态文件；未修改 `pages/`、`server/`，未连接 SSH 或触碰生产服务。
+- **提交**：中文提交，不 push。

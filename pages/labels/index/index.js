@@ -7,12 +7,14 @@ Page({
   data: {
     loading: true,
     error: '',
+    refreshError: '',
     activeTab: 'clan', // clan | player
     clanLabels: [],
     playerLabels: []
   },
 
   _loadedOnce: false,
+  _requestId: 0,
 
   onLoad() {
     this.loadLabels();
@@ -26,7 +28,13 @@ Page({
   loadLabels(options) {
     var opts = options || {};
     var self = this;
-    this.setData({ loading: !this._loadedOnce, error: '' });
+    var requestId = ++this._requestId;
+    var hasLoaded = this._loadedOnce;
+    this.setData({
+      loading: !hasLoaded,
+      error: '',
+      refreshError: ''
+    });
 
     var clanOpts = {
       preferCache: opts.preferCache !== false,
@@ -41,6 +49,7 @@ Page({
       cocDomain.getLabels('clan', clanOpts),
       cocDomain.getLabels('player', playerOpts)
     ]).then(function(results) {
+      if (requestId !== self._requestId) return;
       var clanRes = results[0];
       var playerRes = results[1];
       var clanData = clanRes.data || {};
@@ -49,13 +58,20 @@ Page({
       self.setData({
         clanLabels: clanData.items || clanData || [],
         playerLabels: playerData.items || playerData || [],
-        loading: false
+        loading: false,
+        error: '',
+        refreshError: ''
       });
       self._loadedOnce = true;
     }).catch(function() {
-      if (!self._loadedOnce) {
+      if (requestId !== self._requestId) return;
+      if (self._loadedOnce) {
+        self.setData({ loading: false, refreshError: '刷新标签失败，请下拉重试' });
+      } else {
         self.setData({ error: '获取标签失败', loading: false });
       }
+    }).then(function() {
+      if (requestId === self._requestId) wx.stopPullDownRefresh();
     });
   },
 

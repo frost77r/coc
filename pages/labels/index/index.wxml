@@ -16,6 +16,7 @@
 
   <!-- 主内容 -->
   <block wx:else>
+    <view class="refresh-error" wx:if="{{refreshError}}">{{refreshError}}</view>
     <!-- Tab 切换 -->
     <view class="tab-bar">
       <view

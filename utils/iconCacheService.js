@@ -11,6 +11,8 @@ const MAX_ICON_CACHE_COUNT = 120;
 const ICON_CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // 7 天
 
 let currentIconVersion = '';
+// 同一图标在本地文件落盘前被多个页面/预加载任务请求时复用同一下载。
+const pendingIconDownloads = Object.create(null);
 
 function getCacheMap() {
   try {
@@ -124,7 +126,29 @@ function cleanupCacheMap(map, version) {
 /**
  * 获取带 version 感知的缓存图标 URL，支持重试
  */
-async function getCachedIconUrl(remoteUrl, options = {}) {
+function getCachedIconUrl(remoteUrl, options = {}) {
+  if (!remoteUrl || remoteUrl.indexOf('http') !== 0) return Promise.resolve(remoteUrl || '');
+
+  const version = options.version || currentIconVersion || wx.getStorageSync(CACHE_VERSION_KEY) || '';
+  const forceRefresh = !!options.forceRefresh;
+  const pendingKey = `${version}|${forceRefresh ? 'refresh|' : ''}${remoteUrl}`;
+  if (pendingIconDownloads[pendingKey]) return pendingIconDownloads[pendingKey];
+
+  const pending = resolveCachedIconUrl(remoteUrl, options).then(
+    result => {
+      delete pendingIconDownloads[pendingKey];
+      return result;
+    },
+    error => {
+      delete pendingIconDownloads[pendingKey];
+      throw error;
+    }
+  );
+  pendingIconDownloads[pendingKey] = pending;
+  return pending;
+}
+
+async function resolveCachedIconUrl(remoteUrl, options = {}) {
   if (!remoteUrl || remoteUrl.indexOf('http') !== 0) return remoteUrl || '';
 
   const version = options.version || currentIconVersion || wx.getStorageSync(CACHE_VERSION_KEY) || '';
