@@ -63,81 +63,6 @@ function getLegendBestTrophies(player) {
 function normalizePlayerData(player) {
   if (!player) return null;
 
-  // 英雄总级 (home village)
-  var homeHeroes = (player.heroes || []).filter(function(h) { return h.village === 'home' || !h.village; });
-  var heroTotalLevel = homeHeroes.reduce(function(sum, h) { return sum + (h.level || 0); }, 0);
-  var heroMaxLevel = homeHeroes.reduce(function(sum, h) { return sum + (h.maxLevel || 0); }, 0);
-  var heroTotalCount = homeHeroes.length;
-
-  // 兵种统计
-  var homeTroops = (player.troops || []).filter(function(t) { return t.village === 'home' || !t.village; });
-  var troopMaxCount = homeTroops.filter(isMaxed).length;
-  var troopTotalCount = homeTroops.length;
-
-  // 法术统计
-  var homeSpells = (player.spells || []).filter(function(s) { return s.village === 'home' || !s.village; });
-  var spellMaxCount = homeSpells.filter(isMaxed).length;
-  var spellTotalCount = homeSpells.length;
-
-  // 按 village 分组
-  var heroesByVillage = { home: [], builderBase: [] };
-  (player.heroes || []).forEach(function(h) {
-    var key = h.village === 'builderBase' ? 'builderBase' : 'home';
-    heroesByVillage[key].push({
-      ...h,
-      nameText: translateItemName(h.name),
-      villageText: formatVillage(h.village || 'home'),
-      isMaxed: isMaxed(h),
-      gap: (h.maxLevel || 0) - (h.level || 0)
-    });
-  });
-
-  var troopsByVillage = { home: [], builderBase: [] };
-  (player.troops || []).forEach(function(t) {
-    var key = t.village === 'builderBase' ? 'builderBase' : 'home';
-    troopsByVillage[key].push({
-      ...t,
-      nameText: translateItemName(t.name),
-      villageText: formatVillage(t.village || 'home'),
-      isMaxed: isMaxed(t),
-      gap: (t.maxLevel || 0) - (t.level || 0)
-    });
-  });
-
-  var spellsByVillage = { home: [], builderBase: [] };
-  (player.spells || []).forEach(function(s) {
-    var key = s.village === 'builderBase' ? 'builderBase' : 'home';
-    spellsByVillage[key].push({
-      ...s,
-      nameText: translateItemName(s.name),
-      villageText: formatVillage(s.village || 'home'),
-      isMaxed: isMaxed(s),
-      gap: (s.maxLevel || 0) - (s.level || 0)
-    });
-  });
-
-  // 装备
-  var equipmentList = [];
-  (player.heroes || []).forEach(function(h) {
-    if (h.equipment && h.equipment.length > 0) {
-      h.equipment.forEach(function(eq) {
-        equipmentList.push({
-          ...eq,
-          village: h.village || 'home',
-          villageText: formatVillage(h.village || 'home'),
-          heroName: h.name,
-          heroNameText: translateItemName(h.name),
-          nameText: translateItemName(eq.name),
-          isMaxed: isMaxed(eq),
-          gap: (eq.maxLevel || 0) - (eq.level || 0)
-        });
-      });
-    }
-  });
-
-  // 排名（API 不返回排名，显示"暂无"）
-  var rankText = player.rank ? formatNumber(player.rank) : '暂无';
-
   // 历史最高双值：bestLegendTrophies / bestTrophies
   var historyBestTrophiesText = '';
   var bestLegend = getLegendBestTrophies(player);
@@ -152,55 +77,37 @@ function normalizePlayerData(player) {
   }
 
   return {
-    ...player,
-    heroTotalLevel,
-    heroMaxLevel,
-    heroTotalCount,
-    troopMaxCount,
-    troopTotalCount,
-    spellMaxCount,
-    spellTotalCount,
-    heroesByVillage,
-    troopsByVillage,
-    spellsByVillage,
-
-    equipmentList,
-    // 头像：优先赛季段位图标
-    avatarIconUrl: getPlayerAvatarIcon(player),
+    tag: player.tag || '',
+    name: player.name || '',
+    expLevel: player.expLevel || 0,
+    townHallLevel: player.townHallLevel || 0,
+    builderHallLevel: player.builderHallLevel || 0,
+    verified: !!player.verified,
+    clan: player.clan ? {
+      tag: player.clan.tag || '',
+      name: player.clan.name || '',
+      clanLevel: player.clan.clanLevel || 0
+    } : null,
     clanBadgeUrl: getClanBadgeUrl(player.clan),
-    // 普通联赛图标（用于 chip）
-    leagueIconUrl: getLeagueIcon(player),
     leagueTierIconUrl: getLeagueTierIcon(player),
-    oldLeagueIconUrl,
-    // 赛季段位图标（用于 chip 和头像区）
+    oldLeagueIconUrl: oldLeagueIconUrl,
     levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
     battleIconUrl: iconService.getStaticIcon('battle'),
     clanWarIconUrl: iconService.getStaticIcon('clan-war'),
     clanCwlIconUrl: iconService.getStaticIcon('clan-cwl'),
-    // 联赛名中文
-    leagueNameText: translateLeagueName(player.league && player.league.name),
-    leagueTierNameText: (player.leagueTier && player.leagueTier.id) ? translateLeagueTierId(player.leagueTier.id) : translateLeagueTierName(player.leagueTier && player.leagueTier.name),
-    builderBaseLeagueNameText: translateBuilderBaseLeagueName(player.builderBaseLeague && player.builderBaseLeague.name),
     roleText: formatRole(player.role),
     warPreferenceText: formatWarPreference(player.warPreference),
     warPreferenceClass: player.warPreference === 'in' ? 'war-in' : 'war-out',
-    // 数字格式化
-    hasLegendData: !!player.legendStatistics,
     trophiesText: formatNumber(player.trophies),
     bestLegendTrophiesText: formatNumber(bestLegend),
     bestTrophiesText: formatNumber(player.bestTrophies),
-    historyBestTrophiesText,
-    bestTrophiesPairText: historyBestTrophiesText,
+    historyBestTrophiesText: historyBestTrophiesText,
     warStarsText: formatNumber(player.warStars),
     donationsText: formatNumber(player.donations),
     donationsReceivedText: formatNumber(player.donationsReceived),
-    clanCapitalContributionsText: formatNumber(player.clanCapitalContributions),
     attackWinsText: formatNumber(player.attackWins),
     defenseWinsText: formatNumber(player.defenseWins),
-    rankText,
-    // 大本营图标
     townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
-    // 夜世界建筑大厅图标
     builderHallIconUrl: player.builderHallLevel ? iconService.getIconByType('building', 'bh' + player.builderHallLevel) : null
   };
 }
@@ -211,25 +118,17 @@ Page({
   data: {
     loading: true,
     error: null,
-    playerFull: null,
     playerProcessed: null,
-    collapseHeroes: false,
-    collapseEquipment: true,
-    collapseTroops: true,
-    collapseSpells: true,
-    collapseLabels: true,
-    collapsePlayerHouse: true,
-    collapseBuilderBase: true,
-    showIncompleteOnly: false,
     clanWarStatus: 'none',
     targetTag: ''
   },
 
   onLoad: function(options) {
+    this._playerFull = null;
     if (iconService.onManifestUpdated) {
       this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
-        if (this.data.playerFull) {
-          var processed = normalizePlayerData(this.data.playerFull);
+        if (this._playerFull) {
+          var processed = normalizePlayerData(this._playerFull);
           this.setData({ playerProcessed: processed });
         }
       });
@@ -285,11 +184,11 @@ Page({
       var result = res.data || {};
       var player = result.data || result.player || result;
       if (player && player.tag) {
+        that._playerFull = player;
         var processed = normalizePlayerData(player);
         that._loadedOnce = true;
         that.setData({
           loading: false,
-          playerFull: player,
           playerProcessed: processed
         });
         that.loadClanWarStatus(player.clan ? player.clan.tag : '');
@@ -373,17 +272,24 @@ Page({
       wx.navigateTo({
         url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(targetTag)
       });
+    } else {
+      wx.showToast({ title: '当前玩家暂无部落信息', icon: 'none' });
     }
   },
 
   goClanWarStatus: function() {
     var clanTag = this.data.playerProcessed && this.data.playerProcessed.clan && this.data.playerProcessed.clan.tag;
-    if (!clanTag) return;
+    if (!clanTag) {
+      wx.showToast({ title: '当前玩家暂无部落信息', icon: 'none' });
+      return;
+    }
     var status = this.data.clanWarStatus;
     if (status === 'cwl') {
       wx.navigateTo({ url: '/pages/league/stats/stats?tag=' + encodeURIComponent(clanTag) });
     } else if (status === 'war') {
       wx.navigateTo({ url: '/pages/currentwar/index/index?tag=' + encodeURIComponent(clanTag) });
+    } else {
+      wx.showToast({ title: '当前未处于部落战或联赛状态', icon: 'none' });
     }
   },
 

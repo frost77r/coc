@@ -1,5 +1,6 @@
 const { callApi } = require('../../../utils/api');
 var leagueDomain = require('../../../utils/cache/domains/league');
+var cache = require('../../../utils/cache');
 
 Page({
   data: {
@@ -20,23 +21,40 @@ Page({
 
   onShow() {
     if (this.data.eventId) {
-      this.loadSignups({ preferCache: true, backgroundRefresh: true });
+      var eventDirty = cache.peek(cache.keys.leagueEvent(this.data.eventId));
+      if (eventDirty) {
+        this.loadEvent(this.data.eventId, { forceRefresh: true, preferCache: false });
+      }
+      var signupsDirty = cache.peek(cache.keys.leagueSignups(this.data.eventId));
+      this.loadSignups({
+        preferCache: !signupsDirty,
+        forceRefresh: !!signupsDirty,
+        backgroundRefresh: !signupsDirty
+      });
     }
   },
 
   onPullDownRefresh() {
     if (this.data.eventId) {
-      this.loadEvent(this.data.eventId);
-      this.loadSignups({ forceRefresh: true, preferCache: false });
+      Promise.all([
+        this.loadEvent(this.data.eventId, { forceRefresh: true, preferCache: false }),
+        this.loadSignups({ forceRefresh: true, preferCache: false })
+      ]).finally(function() { wx.stopPullDownRefresh(); });
+    } else {
+      wx.stopPullDownRefresh();
     }
-    setTimeout(function() { wx.stopPullDownRefresh(); }, 1000);
   },
 
-  loadEvent: function(eventId) {
+  loadEvent: function(eventId, options) {
     var self = this;
-    this.setData({ loading: true });
+    var opts = options || {};
+    if (!this._loadedOnce) this.setData({ loading: true });
 
-    leagueDomain.getEvent(eventId, { preferCache: true, backgroundRefresh: true })
+    return leagueDomain.getEvent(eventId, {
+      preferCache: opts.preferCache !== false,
+      forceRefresh: !!opts.forceRefresh,
+      backgroundRefresh: opts.backgroundRefresh !== false && !opts.forceRefresh
+    })
       .then(function(res) {
         self.setData({ event: res.data });
       })
@@ -50,7 +68,7 @@ Page({
     var self = this;
     var opts = options || {};
 
-    leagueDomain.getSignups(this.data.eventId, {
+    return leagueDomain.getSignups(this.data.eventId, {
       preferCache: opts.preferCache !== false,
       forceRefresh: !!opts.forceRefresh,
       backgroundRefresh: !!opts.backgroundRefresh

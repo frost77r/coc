@@ -13,14 +13,16 @@ Page({
   onGroupTagInput: function(e) { this.setData({ groupTag: e.detail.value, searchResult: null, searchError: '' }); },
 
   doSearch: function() {
+    if (this.data.searching) return;
     var self = this;
-    var tag = this.data.groupTag.trim();
+    var tag = (this.data.groupTag || '').trim().toUpperCase();
     if (!tag) {
       wx.showToast({ title: '请输入部落组标签', icon: 'none' });
       return;
     }
+    if (!tag.startsWith('#')) tag = '#' + tag;
 
-    this.setData({ searching: true, searchResult: null, searchError: '' });
+    this.setData({ groupTag: tag, searching: true, searchResult: null, searchError: '' });
 
     groupDomain.searchGroups(tag, { preferCache: true, forceRefresh: false })
       .then(function(res) {
@@ -32,6 +34,7 @@ Page({
   },
 
   doJoin: function() {
+    if (this.data.joining) return;
     var self = this;
     var searchResult = this.data.searchResult;
     if (!searchResult || !searchResult.group) return;

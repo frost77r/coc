@@ -133,7 +133,9 @@ Page({
               } else {
                 wx.showToast({ title: (r.result && r.result.message) || '操作失败', icon: 'none' });
               }
-            }, () => {});
+            }, function() {
+              wx.showToast({ title: '网络请求失败，请重试', icon: 'none' });
+            });
         }
       }
     });

@@ -63,10 +63,10 @@ Page({
     callApi('groupService', { action: 'getGroupDetail', groupId: groupId })
       .then(function(res) {
         if (res.result && res.result.ok) {
-          self.setData({ loading: false });
-          self._loadedOnce = true;
+          self._applyProfileFromCache(res.result);
         } else {
           self.setData({ loading: false });
+          wx.showToast({ title: (res.result && res.result.message) || '加载失败', icon: 'none' });
         }
       }, function() {
         self.setData({ loading: false });
@@ -78,12 +78,23 @@ Page({
   },
 
   _applyProfileFromCache(cacheData) {
-    // cacheData 可能是 detail cache 或 members cache 格式
-    // 两者都有 members 数组，从中找到当前用户
-    var members = cacheData.members || [];
-    // 没有 openId 信息，无法精确匹配当前用户，只做基础展示
-    // 实际的 displayName/playerTag 等字段需要从服务端获取
-    this.setData({ loading: false });
+    var members = (cacheData && cacheData.members) || [];
+    var myOpenid = wx.getStorageSync('openid') || '';
+    var me = null;
+    if (myOpenid) {
+      me = members.find(function(m) { return m._openid === myOpenid || m.openid === myOpenid; }) || null;
+    }
+    if (!me) {
+      me = members.find(function(m) { return m.isSelf; }) || null;
+    }
+    var patch = { loading: false };
+    if (me) {
+      patch.displayName = me.displayName || me.nickName || '';
+      patch.avatarUrl = me.avatarUrl || '';
+      patch.playerTag = me.playerTag || '';
+      patch.playerName = me.playerName || '';
+    }
+    this.setData(patch);
     this._loadedOnce = true;
   },
 
@@ -91,19 +102,31 @@ Page({
   onPlayerTagInput(e) { this.setData({ playerTag: e.detail.value }); },
 
   save() {
+    if (this.data.saving) return;
     var self = this;
     var groupId = this.data.groupId;
-    var displayName = this.data.displayName;
-    var avatarUrl = this.data.avatarUrl;
-    var playerTag = this.data.playerTag;
-    this.setData({ saving: true });
+    var displayName = (this.data.displayName || '').trim();
+    var avatarUrl = this.data.avatarUrl || '';
+    var playerTag = (this.data.playerTag || '').trim().toUpperCase();
+    if (!displayName) {
+      wx.showToast({ title: '请输入昵称', icon: 'none' });
+      return;
+    }
+    if (displayName.length > 20) {
+      wx.showToast({ title: '昵称最多 20 个字', icon: 'none' });
+      return;
+    }
+    if (playerTag && !playerTag.startsWith('#')) {
+      playerTag = '#' + playerTag;
+    }
+    this.setData({ saving: true, displayName: displayName, playerTag: playerTag });
 
     callApi('groupService', {
       action: 'updateMyGroupProfile',
       groupId: groupId,
-      displayName: displayName.trim(),
+      displayName: displayName,
       avatarUrl: avatarUrl,
-      playerTag: playerTag.trim()
+      playerTag: playerTag
     })
       .then(function(res) {
         if (res.result && res.result.ok) {

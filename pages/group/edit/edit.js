@@ -1,5 +1,6 @@
 const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
+var bindingDomain = require('../../../utils/cache/domains/binding');
 
 var MANAGER_ROLES = ['leader', 'deputy', 'coLeader', 'admin'];
 
@@ -104,23 +105,20 @@ Page({
   loadMyClans() {
     this.setData({ loadingClans: true });
     var self = this;
-    callApi('clanService', { action: 'listClans' })
+    bindingDomain.getClans({ preferCache: true })
       .then(function(res) {
-        var result = res.result || {};
-        if (result.ok) {
-          var clans = (result.clans || []).map(function(c) {
-            var tag = c.clanTag || c.tag || '';
-            return Object.assign({}, c, {
-              clanTag: tag,
-              clanName: c.clanName || c.name || '未命名部落',
-              clanLevel: c.clanLevel || 0,
-              badgeUrl: c.badgeUrl || (c.badgeUrls && (c.badgeUrls.small || c.badgeUrls.medium)) || '',
-              warLeagueName: c.warLeague || c.warLeagueName || '',
-              typeText: c.type === 'managed' ? '绑定部落' : (c.type === 'follow' ? '关注部落' : '部落')
-            });
+        var clans = (res.data || []).map(function(c) {
+          var tag = c.clanTag || c.tag || '';
+          return Object.assign({}, c, {
+            clanTag: tag,
+            clanName: c.clanName || c.name || '未命名部落',
+            clanLevel: c.clanLevel || 0,
+            badgeUrl: c.badgeUrl || (c.badgeUrls && (c.badgeUrls.small || c.badgeUrls.medium)) || '',
+            warLeagueName: c.warLeague || c.warLeagueName || '',
+            typeText: (c.type === 'manage' || c.type === 'managed') ? '管理部落' : (c.type === 'follow' ? '关注部落' : '部落')
           });
-          self.setData({ myClans: clans });
-        }
+        });
+        self.setData({ myClans: clans });
       }, function(err) {
         console.error('读取我的部落失败:', err);
       })
@@ -154,6 +152,7 @@ Page({
   },
 
   submit() {
+    if (this.data.submitting) return;
     var self = this;
     var name = this.data.name;
     var description = this.data.description;

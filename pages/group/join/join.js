@@ -45,25 +45,29 @@ Page({
   onPlayerTagInput: function(e) { this.setData({ playerTag: e.detail.value }); },
 
   doJoin: function() {
+    if (this.data.submitting) return;
     var self = this;
     var groupId = this.data.groupId;
     var token = this.data.token;
-    var displayName = this.data.displayName;
+    var displayName = (this.data.displayName || '').trim();
     var avatarUrl = this.data.avatarUrl;
-    var playerTag = this.data.playerTag;
+    var playerTag = (this.data.playerTag || '').trim().toUpperCase();
 
-    if (!displayName.trim()) {
+    if (!displayName) {
       wx.showToast({ title: '请输入昵称', icon: 'none' });
       return;
     }
+    if (playerTag && !playerTag.startsWith('#')) {
+      playerTag = '#' + playerTag;
+    }
 
-    this.setData({ submitting: true });
+    this.setData({ submitting: true, playerTag: playerTag });
     callApi('groupService', {
       action: 'acceptGroupInvite',
       groupId: groupId, token: token,
-      profileNickName: displayName.trim(),
+      profileNickName: displayName,
       profileAvatarUrl: avatarUrl,
-      playerTag: playerTag.trim()
+      playerTag: playerTag
     })
       .then(function(res) {
         if (res.result && res.result.ok) {

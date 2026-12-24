@@ -1,4 +1,5 @@
 var leagueDomain = require('../../../utils/cache/domains/league');
+var cache = require('../../../utils/cache');
 
 Page({
   data: {
@@ -9,7 +10,12 @@ Page({
   _loadedOnce: false,
 
   onShow() {
-    this.loadEvents({ preferCache: true, backgroundRefresh: true });
+    var dirty = cache.peek(cache.keys.leagueEvents(null));
+    this.loadEvents({
+      preferCache: !dirty,
+      forceRefresh: !!dirty,
+      backgroundRefresh: !dirty
+    });
   },
 
   onPullDownRefresh() {

@@ -94,12 +94,18 @@ Page({
   },
 
   async submitLayout() {
+    if (this.data.isSubmitting) return;
     const { name, type, link, tempFilePath } = this.data.uploadForm;
-    if (!name.trim()) {
+    const trimmedName = (name || '').trim();
+    const trimmedLink = (link || '').trim();
+    if (!trimmedName) {
       return wx.showToast({ title: '请输入阵型名称', icon: 'none' });
     }
-    if (!link.trim()) {
+    if (!trimmedLink) {
       return wx.showToast({ title: '请输入分享链接', icon: 'none' });
+    }
+    if (!/^https?:\/\//i.test(trimmedLink)) {
+      return wx.showToast({ title: '请输入有效的 http/https 分享链接', icon: 'none' });
     }
     if (!tempFilePath) {
       return wx.showToast({ title: '请上传阵型预览图', icon: 'none' });
@@ -111,9 +117,9 @@ Page({
       const imageUrl = await this.savePreviewImage(tempFilePath);
       const newLayout = {
         _id: 'layout_' + Date.now(),
-        name,
+        name: trimmedName,
         type,
-        link,
+        link: trimmedLink,
         imageUrl,
         createTime: Date.now()
       };

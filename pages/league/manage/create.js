@@ -18,11 +18,11 @@ Page({
     if (options && options.id) {
       this.setData({ editMode: true, eventId: options.id });
       this.loadEvent(options.id);
-    }
-
-    var defaultClan = wx.getStorageSync('defaultClan');
-    if (defaultClan && defaultClan.clanTag) {
-      this.setData({ clanTag: defaultClan.clanTag, clanName: defaultClan.clanName || '' });
+    } else {
+      var defaultClan = wx.getStorageSync('defaultClan');
+      if (defaultClan && defaultClan.clanTag) {
+        this.setData({ clanTag: defaultClan.clanTag, clanName: defaultClan.clanName || '' });
+      }
     }
   },
 
@@ -72,23 +72,25 @@ Page({
   },
 
   submit: function() {
+    if (this.data.loading) return;
     var self = this;
-    var clanTag = this.data.clanTag;
+    var clanTag = (this.data.clanTag || '').trim().toUpperCase();
     var title = this.data.title;
     var season = this.data.season;
     var description = this.data.description;
     var maxPlayers = this.data.maxPlayers;
     var leaguePreference = this.data.leaguePreference;
 
-    if (!clanTag.trim()) { wx.showToast({ title: '请输入部落标签', icon: 'none' }); return; }
+    if (!clanTag) { wx.showToast({ title: '请输入部落标签', icon: 'none' }); return; }
+    if (!clanTag.startsWith('#')) clanTag = '#' + clanTag;
     if (!title.trim()) { wx.showToast({ title: '请输入赛事名称', icon: 'none' }); return; }
     if (!season.trim()) { wx.showToast({ title: '请输入赛季', icon: 'none' }); return; }
 
-    this.setData({ loading: true });
+    this.setData({ loading: true, clanTag: clanTag });
 
     var action = this.data.editMode ? 'updateEvent' : 'createEvent';
     var data = {
-      action: action, clanTag: clanTag.trim(), title: title.trim(),
+      action: action, clanTag: clanTag, title: title.trim(),
       description: description.trim(), season: season.trim(),
       maxPlayers: maxPlayers, leaguePreference: leaguePreference
     };
