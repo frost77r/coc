@@ -1,4 +1,4 @@
-const { callApi } = require('./utils/api');
+const { ensureLogin, refreshLogin } = require('./utils/api');
 const themeManager = require('./utils/themeManager.js');
 
 // 全局覆写 Page 函数以注入主题样式
@@ -50,33 +50,9 @@ App({
   },
 
   login(retry = true) {
-    wx.login({
-      success: ({ code }) => {
-        if (!code) {
-          if (retry) this.login(false);
-          return;
-        }
-        wx.request({
-          url: 'https://api.frost77r.cn/api/auth/login',
-          method: 'POST',
-          data: { code },
-          header: { 'content-type': 'application/json' },
-          success: (res) => {
-            const body = res.data || {};
-            if (res.statusCode === 200 && body.ok && body.token) {
-              wx.setStorageSync('authToken', body.token);
-              if (body.openid) wx.setStorageSync('openid', body.openid);
-            } else if (retry) {
-              this.login(false);
-            }
-          },
-          fail: () => {
-            if (retry) this.login(false);
-          }
-        });
-      },
-      fail: () => {
-        if (retry) this.login(false);
+    ensureLogin().catch(() => {
+      if (retry) {
+        refreshLogin().catch(() => {});
       }
     });
   }

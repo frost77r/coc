@@ -26,6 +26,12 @@ function refreshLogin() {
   return loginPromise;
 }
 
+function ensureLogin() {
+  const token = wx.getStorageSync('authToken');
+  if (token) return Promise.resolve(token);
+  return refreshLogin();
+}
+
 /**
  * 调用自有后端接口，沿用原有的 res.result 返回结构。
  * @param {string} name - 后端接口名
@@ -76,10 +82,16 @@ function callApi(name, data, timeout) {
       });
     });
   }
-  return request(wx.getStorageSync('authToken'), false);
+  const existingToken = wx.getStorageSync('authToken');
+  if (!existingToken && loginPromise) {
+    return loginPromise.then(nextToken => request(nextToken, false), () => request('', false));
+  }
+  return request(existingToken, false);
 }
 
 module.exports = {
   BASE_URL,
-  callApi
+  callApi,
+  ensureLogin,
+  refreshLogin
 };
