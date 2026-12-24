@@ -1512,3 +1512,133 @@ page {
   border-radius: 24rpx 24rpx 64rpx 64rpx;
   pointer-events: none;
 }
+
+/* ===== Unified Minimal UI Icons (replaces system emoji) ===== */
+
+.ui-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.ui-icon-xs { width: 24rpx; height: 24rpx; }
+.ui-icon-sm { width: 28rpx; height: 28rpx; }
+.ui-icon-md { width: 36rpx; height: 36rpx; }
+.ui-icon-lg { width: 48rpx; height: 48rpx; }
+.ui-icon-xl { width: 72rpx; height: 72rpx; }
+
+.ui-star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  vertical-align: middle;
+}
+.ui-star-icon {
+  width: 26rpx;
+  height: 26rpx;
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.ui-star-icon.xs { width: 20rpx; height: 20rpx; }
+.ui-star-icon.sm { width: 24rpx; height: 24rpx; }
+.ui-star-icon.lg { width: 32rpx; height: 32rpx; }
+
+.ui-inline-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.ui-check {
+  display: inline-block;
+  width: 14rpx;
+  height: 8rpx;
+  border-left: 3.5rpx solid currentColor;
+  border-bottom: 3.5rpx solid currentColor;
+  transform: rotate(-45deg);
+  margin-bottom: 4rpx;
+  flex-shrink: 0;
+}
+.ui-check.lg {
+  width: 36rpx;
+  height: 20rpx;
+  border-left-width: 6rpx;
+  border-bottom-width: 6rpx;
+  color: #10B981;
+}
+
+.ui-close {
+  position: relative;
+  display: inline-block;
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+}
+.ui-close::before,
+.ui-close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24rpx;
+  height: 3.5rpx;
+  border-radius: 2rpx;
+  background: currentColor;
+}
+.ui-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+.ui-close::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.ui-close.sm { width: 22rpx; height: 22rpx; }
+.ui-close.sm::before,
+.ui-close.sm::after { width: 18rpx; height: 3rpx; }
+
+.ui-chevron-right {
+  display: inline-block;
+  width: 12rpx;
+  height: 12rpx;
+  border-top: 3rpx solid currentColor;
+  border-right: 3rpx solid currentColor;
+  transform: rotate(45deg);
+  margin-left: 4rpx;
+  flex-shrink: 0;
+}
+.ui-chevron-right.sm {
+  width: 10rpx;
+  height: 10rpx;
+  border-top-width: 2.5rpx;
+  border-right-width: 2.5rpx;
+}
+
+.ui-medal {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+.ui-medal-1 {
+  background: linear-gradient(135deg, #FBBF24 0%, #D97706 100%);
+  box-shadow: 0 4rpx 10rpx rgba(217, 119, 6, 0.28);
+}
+.ui-medal-2 {
+  background: linear-gradient(135deg, #CBD5E1 0%, #64748B 100%);
+  box-shadow: 0 4rpx 10rpx rgba(100, 116, 139, 0.25);
+}
+.ui-medal-3 {
+  background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%);
+  box-shadow: 0 4rpx 10rpx rgba(180, 83, 9, 0.25);
+}
+
+.tab-submitted-badge {
+  display: inline-block;
+  margin-left: 8rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
