@@ -151,33 +151,45 @@ Page({
     const pointsField = POINTS_FIELD_MAP[activeTab];
     if (!action) return;
 
-    const cacheKey = `coc_ranking_${action}_${selectedLocationId}`;
+    const requestKey = `${action}_${selectedLocationId}`;
+    // 防止 onShow、切换筛选和下拉刷新同时为同一榜单发起重复请求。
+    this._rankingsRequests = this._rankingsRequests || {};
+    // 先标记当前榜单，切换筛选后旧请求不得再写入页面。
+    this._rankingsRequestKey = requestKey;
+    if (this._rankingsRequests[requestKey]) {
+      return this._rankingsRequests[requestKey];
+    }
+
+    const cacheKey = `coc_ranking_${requestKey}`;
     if (!force) {
       const cached = getCache(cacheKey);
       if (cached.hit && !cached.expired && cached.data && cached.data.length > 0) {
         const items = cached.data;
-        this.setData({ 
+        this.setData({
           allRankings: items,
           rankings: items.slice(0, 50),
           page: 1,
           hasMore: items.length > 50,
-          rankingsLoading: false, 
-          error: '' 
+          rankingsLoading: false,
+          error: ''
         });
         return Promise.resolve();
       }
     }
 
+    this._rankingsRequestKey = requestKey;
     this.setData({ rankingsLoading: true, error: '' });
 
-    return callApi('cocApiService', { action, locationId: selectedLocationId, limit: 200 })
+    const request = callApi('cocApiService', { action, locationId: selectedLocationId, limit: 200 })
       .then((res) => {
         const result = res.result || {};
         if (!result.ok || !result.data) {
-          this.setData({
-            error: result.message || '获取排行榜失败',
-            rankingsLoading: false
-          });
+          if (this._rankingsRequestKey === requestKey) {
+            this.setData({
+              error: result.message || '获取排行榜失败',
+              rankingsLoading: false
+            });
+          }
           return;
         }
 
@@ -185,7 +197,7 @@ Page({
           const rankChange = item.previousRank && item.rank
             ? item.previousRank - item.rank
             : 0;
-            
+
           let avatarUrl = '';
           if (item.badgeUrls) {
             avatarUrl = item.badgeUrls.small || item.badgeUrls.medium || item.badgeUrls.large || '';
@@ -205,16 +217,25 @@ Page({
         });
 
         setCache(cacheKey, items, 15 * 60 * 1000); // 缓存 15 分钟
-        this.setData({ 
+        // 用户已切换榜单时，旧请求只能写缓存，不能覆盖当前页面。
+        if (this._rankingsRequestKey !== requestKey) return;
+        this.setData({
           allRankings: items,
           rankings: items.slice(0, 50),
           page: 1,
           hasMore: items.length > 50,
-          rankingsLoading: false 
+          rankingsLoading: false
         });
       }, () => {
-        this.setData({ error: '网络请求失败', rankingsLoading: false });
+        if (this._rankingsRequestKey === requestKey) {
+          this.setData({ error: '网络请求失败', rankingsLoading: false });
+        }
+      }).finally(() => {
+        delete this._rankingsRequests[requestKey];
       });
+
+    this._rankingsRequests[requestKey] = request;
+    return request;
   },
 
   onRefresh() {
