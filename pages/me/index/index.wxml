@@ -37,7 +37,9 @@
 
     <view class="bind-grid">
       <view class="bind-card" bindtap="goBindingManage" data-tab="player">
-        <view class="bind-icon player">👤</view>
+        <view class="bind-icon player">
+          <image class="ui-icon ui-icon-md" src="/images/icons/user.png" mode="aspectFit" />
+        </view>
         <view class="bind-main">
           <text class="bind-num">{{playerCount}}</text>
           <text class="bind-label">绑定玩家</text>
@@ -45,7 +47,9 @@
       </view>
 
       <view class="bind-card" bindtap="goBindingManage" data-tab="clan">
-        <view class="bind-icon clan">🛡️</view>
+        <view class="bind-icon clan">
+          <image class="ui-icon ui-icon-md" src="/images/icons/shield.png" mode="aspectFit" />
+        </view>
         <view class="bind-main">
           <text class="bind-num">{{clanCount}}</text>
           <text class="bind-label">关注部落</text>
@@ -82,12 +86,14 @@
 
     <view class="menu-list">
       <view class="menu-item" bindtap="onClearCache">
-        <view class="menu-icon clean">🗑️</view>
+        <view class="menu-icon clean">
+          <image class="ui-icon ui-icon-md" src="/images/icons/trash.png" mode="aspectFit" />
+        </view>
         <view class="menu-main">
           <text class="menu-title">清除本地临时数据</text>
           <text class="menu-desc">清理缓存，不影响云端绑定</text>
         </view>
-        <text class="menu-arrow">❯</text>
+        <view class="menu-arrow"><view class="ui-chevron-right"></view></view>
       </view>
     </view>
   </view>
@@ -99,12 +105,14 @@
 
     <view class="menu-list">
       <view class="menu-item" bindtap="onResync">
-        <view class="menu-icon sync">🔄</view>
+        <view class="menu-icon sync">
+          <image class="ui-icon ui-icon-md" src="/images/icons/sync.png" mode="aspectFit" />
+        </view>
         <view class="menu-main">
           <text class="menu-title">重新同步资料</text>
           <text class="menu-desc">重新读取账号和部落信息</text>
         </view>
-        <text class="menu-arrow">❯</text>
+        <view class="menu-arrow"><view class="ui-chevron-right"></view></view>
       </view>
     </view>
   </view>

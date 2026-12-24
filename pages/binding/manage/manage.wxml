@@ -47,7 +47,10 @@
             <text class="card-tag" catchlongpress="copyTag" data-tag="{{item.playerTag}}">{{item.playerTag}}</text>
             <view class="card-meta">
               <text class="meta-item" wx:if="{{item.townHallLevel}}" user-select="true">TH{{item.townHallLevel}}</text>
-              <text class="meta-item" wx:if="{{item.trophies}}">🏆 {{item.trophies}}</text>
+              <view class="meta-item ui-inline-meta" wx:if="{{item.trophies}}">
+                <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                <text>{{item.trophies}}</text>
+              </view>
               <text class="meta-item" wx:if="{{item.clanName}}">{{item.clanName}}</text>
             </view>
           </view>
@@ -103,7 +106,10 @@
             <text class="card-tag" catchlongpress="copyTag" data-tag="{{item.clanTag}}">{{item.clanTag}}</text>
             <view class="card-meta">
               <text class="meta-item" wx:if="{{item.clanLevel}}" user-select="true">Lv{{item.clanLevel}}</text>
-              <text class="meta-item" wx:if="{{item.members}}">👥 {{item.members}}</text>
+              <view class="meta-item ui-inline-meta" wx:if="{{item.members}}">
+                <image class="ui-icon ui-icon-xs" src="/images/icons/users.png" mode="aspectFit" />
+                <text>{{item.members}}</text>
+              </view>
               <text class="meta-item" wx:if="{{item.warLeague}}">{{item.warLeague}}</text>
             </view>
           </view>

@@ -5,7 +5,9 @@
   </view>
 
   <view class="empty-state" wx:elif="{{requests.length === 0}}">
-    <text class="empty-icon">📋</text>
+    <view class="empty-icon">
+      <image class="ui-icon ui-icon-xl" src="/images/icons/clipboard.png" mode="aspectFit" />
+    </view>
     <text class="empty-title">暂无待审核申请</text>
   </view>
 

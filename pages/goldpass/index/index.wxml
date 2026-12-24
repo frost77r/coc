@@ -18,7 +18,9 @@
   <block wx:elif="{{goldPass}}">
     <!-- 金票卡片 -->
     <view class="gp-hero-card">
-      <view class="gp-hero-icon">🎫</view>
+      <view class="gp-hero-icon">
+        <image class="ui-icon ui-icon-lg" src="/images/icons/ticket.png" mode="aspectFit" />
+      </view>
       <view class="gp-hero-info">
         <text class="gp-hero-title">黄金令牌</text>
         <text class="gp-hero-subtitle">当前赛季</text>
@@ -49,7 +51,7 @@
 
     <!-- 提示 -->
     <view class="gp-tip-card">
-      <text class="gp-tip-icon">💡</text>
+      <image class="gp-tip-icon ui-icon ui-icon-sm" src="/images/icons/bulb.png" mode="aspectFit" />
       <text class="gp-tip-text">购买黄金令牌可解锁额外奖励，包括建筑工人药水、资源加成等。赛季结束后未完成的进度将清零。</text>
     </view>
   </block>

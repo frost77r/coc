@@ -11,7 +11,7 @@
 
   <view wx:elif="{{joined}}">
     <view class="success-card">
-      <text class="success-icon">✓</text>
+      <view class="success-icon"><view class="ui-check lg"></view></view>
       <text class="success-title">你已是部落组成员</text>
       <button class="btn-primary" bindtap="goToDetail">进入部落组</button>
     </view>

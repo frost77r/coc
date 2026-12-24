@@ -2,7 +2,9 @@
 
   <!-- 多部落组选择 -->
   <view class="empty-state" wx:if="{{groupSelectVisible}}">
-    <view class="empty-icon">📋</view>
+    <view class="empty-icon">
+      <image class="ui-icon ui-icon-xl" src="/images/icons/clipboard.png" mode="aspectFit" />
+    </view>
     <text class="empty-title" user-select="true">选择部落组</text>
     <text class="empty-desc">请选择要管理联赛报名的部落组</text>
 
@@ -25,7 +27,9 @@
 
   <!-- 错误状态 -->
   <view class="empty-state" wx:elif="{{setupError}}">
-    <view class="empty-icon">⚠️</view>
+    <view class="empty-icon">
+      <image class="ui-icon ui-icon-xl" src="/images/icons/warning.png" mode="aspectFit" />
+    </view>
     <text class="empty-title">{{setupError}}</text>
     <button class="btn-primary" wx:if="{{setupError.includes('部落组')}}" bindtap="goToGroupList">创建部落组</button>
     <button class="btn-primary" wx:else bindtap="goBack">返回</button>
@@ -39,7 +43,9 @@
 
   <!-- 无权限 -->
   <view class="empty-state" wx:elif="{{!canManage}}">
-    <view class="empty-icon">🔒</view>
+    <view class="empty-icon">
+      <image class="ui-icon ui-icon-xl" src="/images/icons/lock.png" mode="aspectFit" />
+    </view>
     <text class="empty-title" wx:if="{{myGroups.length === 0}}">请先创建或加入部落组</text>
     <text class="empty-title" wx:else>仅首领或副手可以开启联赛</text>
     <text class="empty-desc" wx:if="{{myGroups.length === 0}}">部落组是管理联赛报名的基础，请先创建或加入一个部落组</text>
@@ -73,7 +79,7 @@
 
     <!-- 已开启提示 -->
     <view class="notice-card" wx:if="{{currentEvent}}">
-      <text class="notice-icon">✏️</text>
+      <image class="notice-icon ui-icon ui-icon-sm" src="/images/icons/edit.png" mode="aspectFit" />
       <text class="notice-text">当前赛季已开启联赛，修改后将更新配置</text>
     </view>
 
@@ -156,7 +162,7 @@
             </view>
           </view>
           <view class="clan-check">
-            <text wx:if="{{item.selected}}">✓</text>
+            <view class="ui-check" wx:if="{{item.selected}}"></view>
           </view>
         </view>
       </view>
@@ -221,7 +227,7 @@
         <view class="template-list">
           <view class="template-item" wx:for="{{noteTemplates}}" wx:key="_id">
             <text class="template-title" bindtap="applyTemplate" data-content="{{item.content}}">{{item.title}}</text>
-            <text class="template-delete" bindtap="deleteTemplate" data-id="{{item._id}}">✕</text>
+            <view class="template-delete" bindtap="deleteTemplate" data-id="{{item._id}}"><view class="ui-close sm"></view></view>
           </view>
         </view>
       </view>

@@ -71,7 +71,7 @@
               <text class="bind-clan-tag">{{item.clanTag}}</text>
             </view>
             <view class="bind-clan-check">
-              <text wx:if="{{item.selected}}">✓</text>
+              <view class="ui-check" wx:if="{{item.selected}}"></view>
             </view>
           </view>
         </scroll-view>

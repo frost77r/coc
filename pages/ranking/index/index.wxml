@@ -67,7 +67,7 @@
       <view class="ranking-item" wx:for="{{rankings}}" wx:key="tag" bindtap="onItemTap" data-item="{{item}}">
         <!-- 排名 -->
         <view class="ranking-rank rank-{{item.rank <= 3 ? item.rank : 'normal'}}">
-          <text wx:if="{{item.rank <= 3}}" class="rank-medal">{{item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : '🥉'}}</text>
+          <view wx:if="{{item.rank <= 3}}" class="ui-medal ui-medal-{{item.rank}}">{{item.rank}}</view>
           <text wx:else class="rank-number">{{item.rank}}</text>
         </view>
 

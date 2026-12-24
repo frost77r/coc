@@ -139,7 +139,10 @@
             <view class="member-meta-row">
               <text class="member-role {{item.role}}">{{item.roleText}}</text>
               <text class="member-league-name" wx:if="{{item.leagueNameText || item.leagueTierNameText}}">{{item.leagueTierNameText || item.leagueNameText}}</text>
-              <text class="member-trophy">🏆 {{item.trophiesText}}</text>
+              <view class="member-trophy ui-inline-meta">
+                <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                <text>{{item.trophiesText}}</text>
+              </view>
             </view>
           </view>
           <view class="member-donate">
@@ -250,18 +253,21 @@
               <!-- 奖励汇总 -->
               <view class="reward-row">
                 <view class="reward-item">
-                  <text class="reward-icon">⚔️</text>
+                  <image class="reward-icon ui-icon ui-icon-sm" src="/images/icons/sword.png" mode="aspectFit" />
                   <text class="reward-text">进攻奖励: {{item.offensiveReward}}</text>
                 </view>
                 <view class="reward-item">
-                  <text class="reward-icon">🛡️</text>
+                  <image class="reward-icon ui-icon ui-icon-sm" src="/images/icons/shield.png" mode="aspectFit" />
                   <text class="reward-text">防守奖励: {{item.defensiveReward}}</text>
                 </view>
               </view>
     
               <!-- MVP -->
               <view class="mvp-section" wx:if="{{item.mvp}}">
-                <text class="section-title">⭐ 掠夺 MVP</text>
+                <view class="section-title ui-inline-meta">
+                  <image class="ui-icon ui-icon-sm" src="/images/icons/star-filled.png" mode="aspectFit" />
+                  <text>掠夺 MVP</text>
+                </view>
                 <view class="mvp-card">
                   <text class="mvp-name">{{item.mvp.name}}</text>
                   <text class="mvp-loot">{{item.mvpLootText}}</text>
@@ -270,7 +276,10 @@
     
               <!-- 成员战绩 -->
               <view class="members-section">
-                <text class="section-title">👥 成员战绩 ({{item.members.length}}人)</text>
+                <view class="section-title ui-inline-meta">
+                  <image class="ui-icon ui-icon-sm" src="/images/icons/users.png" mode="aspectFit" />
+                  <text>成员战绩 ({{item.members.length}}人)</text>
+                </view>
                 <view class="member-row header">
                   <text class="col-name">玩家</text>
                   <text class="col-attack">进攻</text>

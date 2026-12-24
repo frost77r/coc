@@ -75,7 +75,7 @@
           <view class="signup-page-tab {{currentSignupPageIndex === index ? 'active' : ''}} {{item.status === 'submitted' ? 'submitted' : ''}}"
             wx:for="{{signupPages}}" wx:key="id" bindtap="switchSignupPage" data-index="{{index}}">
             <text class="tab-name">{{item.selectedClanName || '第' + (index+1) + '组 未选择'}}</text>
-            <text class="tab-icon" wx:if="{{item.status === 'submitted'}}"> ✅</text>
+            <text class="tab-submitted-badge" wx:if="{{item.status === 'submitted'}}">已报</text>
           </view>
           <view class="signup-page-add" bindtap="addSignupPage">
             <text>+继续报名</text>
@@ -105,7 +105,9 @@
                   </view>
                   <text class="signup-clan-locked-text" wx:if="{{clan.locked}}">{{clan.lockedText}}</text>
                 </view>
-                <view class="signup-clan-check" wx:if="{{page.selectedClanTag === clan.clanTag}}">✓</view>
+                <view class="signup-clan-check" wx:if="{{page.selectedClanTag === clan.clanTag}}">
+                  <view class="ui-check"></view>
+                </view>
               </view>
             </scroll-view>
           </view>
@@ -135,7 +137,7 @@
                       <text class="account-select-status" wx:if="{{bp.locked}}">{{bp.lockedText}}</text>
                     </view>
                     <view class="account-check">
-                      <text wx:if="{{bp.selected}}">✓</text>
+                      <view class="ui-check" wx:if="{{bp.selected}}"></view>
                     </view>
                   </view>
 

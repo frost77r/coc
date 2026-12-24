@@ -705,7 +705,7 @@ Page({
       wx.showModal({ title: unit.nameCn || unit.name, content, showCancel: false });
       return;
     }
-    let content = `当前等级：${unit.level}\n最高等级：${unit.maxLevel || '-'}\n状态：${unit.isMax ? '满级 ✓' : '差 ' + unit.diff + ' 级'}`;
+    let content = `当前等级：${unit.level}\n最高等级：${unit.maxLevel || '-'}\n状态：${unit.isMax ? '已满级' : '差 ' + unit.diff + ' 级'}`;
     if (unit.type === 'equipment') {
       if (unit.ownerHeroName) content += `\n所属英雄：${translateItemName(unit.ownerHeroName)}`;
       content += `\n装备状态：${unit.isEquipped ? '已装备' : '未装备'}`;

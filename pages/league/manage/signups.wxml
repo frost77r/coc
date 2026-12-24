@@ -130,7 +130,7 @@
     <view class="assign-panel" catchtap="">
       <view class="assign-panel-header">
         <text class="assign-panel-title">调整分配部落</text>
-        <text class="assign-panel-close" bindtap="closeAssignPanel">✕</text>
+        <view class="assign-panel-close" bindtap="closeAssignPanel"><view class="ui-close"></view></view>
       </view>
       <view class="assign-panel-body">
         <view class="assign-target-info" wx:if="{{assignTarget}}">

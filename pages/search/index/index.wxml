@@ -4,7 +4,7 @@
   <!-- 搜索栏 -->
   <view class="search-header">
     <view class="search-bar">
-      <text class="search-icon" user-select="true">🔍</text>
+      <image class="search-icon ui-icon ui-icon-sm" src="/images/icons/search.png" mode="aspectFit" />
       <input
         class="search-input"
         placeholder="输入部落名称搜索..."
@@ -15,11 +15,11 @@
         focus="{{true}}"
       />
       <view class="search-clear" wx:if="{{keyword}}" bindtap="onClear">
-        <text>✕</text>
+        <view class="ui-close sm"></view>
       </view>
     </view>
     <view class="filter-toggle" bindtap="toggleFilter">
-      <text class="filter-icon">⚙</text>
+      <image class="filter-icon ui-icon ui-icon-sm" src="/images/icons/filter.png" mode="aspectFit" />
       <view class="filter-badge" wx:if="{{warFrequency || minClanLevel || minMembers}}"></view>
     </view>
   </view>
@@ -70,7 +70,9 @@
 
     <!-- 初始状态 -->
     <view class="empty-state" wx:elif="{{!hasSearched}}">
-      <view class="search-hint-icon">🔍</view>
+      <view class="search-hint-icon">
+        <image class="ui-icon ui-icon-xl" src="/images/icons/search.png" mode="aspectFit" />
+      </view>
       <text class="empty-title">搜索部落</text>
       <text class="empty-desc">输入部落名称，快速找到你想要的部落</text>
     </view>

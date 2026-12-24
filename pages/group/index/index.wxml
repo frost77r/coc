@@ -22,7 +22,7 @@
   <block wx:elif="{{groups.length === 0}}">
     <view class="empty-state">
       <view class="empty-icon-wrap">
-        <text class="empty-icon-text">🏠</text>
+        <image class="ui-icon ui-icon-xl" src="/images/icons/home.png" mode="aspectFit" />
       </view>
       <text class="empty-title">还没有部落组</text>
       <text class="empty-desc">你可以创建自己的部落组，或通过总部标签搜索加入已有部落组</text>

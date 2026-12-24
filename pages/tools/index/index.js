@@ -10,7 +10,7 @@ Page({
         title: '账号资料',
         items: [
           { title: '我的绑定管理', desc: '管理绑定的账号与关注的部落', icon: '绑', url: '/pages/binding/manage/manage' },
-          { title: '游戏成就', desc: '主世界与建筑大师基地成就进度', icon: '★', url: '/pages/achievement/index/index', needPlayerTag: true },
+          { title: '游戏成就', desc: '主世界与建筑大师基地成就进度', icon: '成', url: '/pages/achievement/index/index', needPlayerTag: true },
           { title: '新增账号或部落', desc: '绑定账号或关注部落', icon: '+', url: '/pages/binding/add/index' }
         ]
       },

@@ -85,7 +85,7 @@ Page({
           id: 'global',
           name: '全球',
           isCountry: false,
-          countryCode: '🌍'
+          countryCode: 'GLOBAL'
         });
 
         // 默认选中中国，未找到则选全球，合并为单次 setData

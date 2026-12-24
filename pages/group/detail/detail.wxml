@@ -11,7 +11,10 @@
         <text class="group-name">{{group.name}}</text>
         <view class="group-header-right">
           <view class="group-edit-capsule-wrap" wx:if="{{canEditGroup}}" bindtap="goEditGroup">
-            <text class="group-edit-capsule">✏️ 修改</text>
+            <view class="group-edit-capsule ui-inline-meta">
+              <image class="ui-icon ui-icon-xs" src="/images/icons/edit.png" mode="aspectFit" />
+              <text>修改</text>
+            </view>
           </view>
           <text class="group-role-tag {{myRole}}">{{myRole === 'leader' ? '首领' : myRole === 'deputy' ? '副手' : '成员'}}</text>
         </view>

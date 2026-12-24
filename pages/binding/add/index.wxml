@@ -54,7 +54,10 @@
         <text class="info-value">{{playerInfo.clan.name}}</text>
       </view>
       <view class="verify-status" wx:if="{{verified !== null}}">
-        <text class="{{verified ? 'verified' : 'unverified'}}">{{verified ? '✓ 身份已验证' : '未验证身份'}}</text>
+        <view class="ui-inline-meta {{verified ? 'verified' : 'unverified'}}">
+          <view class="ui-check" wx:if="{{verified}}"></view>
+          <text>{{verified ? '身份已验证' : '未验证身份'}}</text>
+        </view>
       </view>
       <view class="action-buttons">
         <button class="btn-gold" bindtap="doBind">前往首领页</button>
