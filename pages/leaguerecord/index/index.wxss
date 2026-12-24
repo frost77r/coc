@@ -539,7 +539,13 @@
 }
 
 .ranked-log-action { display: flex; justify-content: flex-start; }
-.btn-share-army-wrap { margin-top: 0rpx; display: flex; justify-content: flex-end; }
+.btn-share-army-wrap { margin-top: 0rpx; display: flex; justify-content: flex-end; gap: 10rpx; }
+.btn-save-army {
+  background: rgba(59, 130, 246, 0.12); color: #2563EB; border: none;
+  padding: 8rpx 18rpx; border-radius: 30rpx; font-size: 22rpx; font-weight: 700;
+  display: flex; align-items: center;
+}
+.btn-save-army:active { opacity: 0.78; }
 .btn-share-army {
   background: var(--surface-soft); color: #4F46E5; border: none;
   padding: 8rpx 20rpx; border-radius: 30rpx; font-size: 22rpx; font-weight: 700;

@@ -974,6 +974,46 @@ Page({
     wx.setClipboardData({ data: link, success: function() { wx.showToast({ title: '配兵链接已复制', icon: 'success' }); } });
   },
 
+  saveArmyToBook: function(e) {
+    var ds = e.currentTarget.dataset || {};
+    var code = ds.code;
+    if (!code) { wx.showToast({ title: '无配兵代码', icon: 'none' }); return; }
+    var key = 'coc_saved_armies_v1';
+    var list = [];
+    try {
+      var stored = wx.getStorageSync(key);
+      if (Array.isArray(stored)) list = stored;
+    } catch (err) {
+      list = [];
+    }
+    var exists = list.some(function(item) { return item && item.code === code; });
+    if (exists) {
+      wx.showToast({ title: '该配兵已在收藏库', icon: 'none' });
+      return;
+    }
+    var opponent = ds.opponent || '未知对手';
+    var stars = ds.stars !== undefined ? ds.stars : '';
+    var dest = ds.destruction !== undefined ? ds.destruction : '';
+    var isAtk = ds.attack === '1';
+    var title = (isAtk ? '进攻配兵 · ' : '对手配兵 · ') + opponent;
+    var sourceText = '排位战报 · ' + stars + '星 ' + dest + '%';
+    list.unshift({
+      id: 'army_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      title: title.slice(0, 24),
+      category: 'legend',
+      code: code,
+      note: '',
+      sourceText: sourceText,
+      createdAt: Date.now()
+    });
+    try {
+      wx.setStorageSync(key, list);
+      wx.showToast({ title: '已收藏到配兵库', icon: 'success' });
+    } catch (err) {
+      wx.showToast({ title: '收藏失败', icon: 'none' });
+    }
+  },
+
   copyTag: function(e) {
     var tag = e.currentTarget.dataset.tag;
     if (tag) {

@@ -51,7 +51,8 @@
       "name": "toolbox",
       "pages": [
         "ore-calc/index",
-        "zap-calc/index"
+        "zap-calc/index",
+        "army-book/index"
       ]
     }
   ],

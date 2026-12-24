@@ -1,0 +1,149 @@
+<view class="page">
+  <!-- 顶部栏 -->
+  <view class="header-card">
+    <view class="header-left">
+      <text class="header-title">我的配兵库</text>
+      <text class="header-sub">已收藏 {{totalCount}} 套 · 支持战报一键收藏与外链导入</text>
+    </view>
+    <view class="add-btn" bindtap="onOpenCreate">+ 导入</view>
+  </view>
+
+  <!-- 分类筛选 -->
+  <view class="cat-bar">
+    <view
+      class="cat-pill {{activeCategory === item.key ? 'active' : ''}}"
+      wx:for="{{categories}}"
+      wx:key="key"
+      data-cat="{{item.key}}"
+      bindtap="onSelectCategory"
+    >{{item.label}}</view>
+  </view>
+
+  <!-- 列表 -->
+  <view class="army-list" wx:if="{{visibleList.length > 0}}">
+    <view class="army-card" wx:for="{{visibleList}}" wx:key="id">
+      <view class="army-head">
+        <view class="army-title-wrap">
+          <text class="army-title">{{item.title}}</text>
+          <text class="army-cat-badge">{{item.categoryLabel}}</text>
+        </view>
+        <text class="army-time">{{item.timeText}}</text>
+      </view>
+
+      <view class="army-meta-row" wx:if="{{item.sourceText || item.note}}">
+        <text class="army-source" wx:if="{{item.sourceText}}">{{item.sourceText}}</text>
+        <text class="army-note" wx:if="{{item.note}}">{{item.note}}</text>
+      </view>
+
+      <!-- 配兵视觉预览 -->
+      <view class="army-visual">
+        <!-- 英雄 + 战宠 + 装备 -->
+        <view class="heroes-row" wx:if="{{item.army.heroes.length > 0}}">
+          <view class="hero-box" wx:for="{{item.army.heroes}}" wx:for-item="hero" wx:key="id">
+            <view class="hero-avatar-wrap">
+              <image wx:if="{{hero.iconUrl}}" class="hero-avatar" src="{{hero.iconUrl}}" mode="aspectFit" lazy-load />
+              <view wx:else class="hero-avatar fallback">{{hero.shortName || '英'}}</view>
+              <image wx:if="{{hero.pet && hero.pet.iconUrl}}" class="pet-badge" src="{{hero.pet.iconUrl}}" mode="aspectFit" lazy-load />
+            </view>
+            <view class="equip-col" wx:if="{{hero.equipment && hero.equipment.length > 0}}">
+              <view class="equip-slot" wx:for="{{hero.equipment}}" wx:for-item="eq" wx:key="id">
+                <image wx:if="{{eq.iconUrl}}" class="equip-img" src="{{eq.iconUrl}}" mode="aspectFit" lazy-load />
+                <view wx:else class="equip-img fallback mini">{{eq.shortName || '装'}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view class="visual-divider" wx:if="{{item.army.heroes.length > 0 && (item.army.troops.length > 0 || item.army.spells.length > 0)}}"></view>
+
+        <!-- 兵种/法术/援兵 -->
+        <view class="units-flow">
+          <view class="unit-tile" wx:for="{{item.army.troops}}" wx:for-item="u" wx:key="id">
+            <image wx:if="{{u.iconUrl}}" class="unit-img" src="{{u.iconUrl}}" mode="aspectFit" lazy-load />
+            <view wx:else class="unit-img fallback">{{u.shortName || '兵'}}</view>
+            <text class="unit-count">x{{u.count}}</text>
+          </view>
+          <view class="unit-tile spell" wx:for="{{item.army.spells}}" wx:for-item="s" wx:key="id">
+            <image wx:if="{{s.iconUrl}}" class="unit-img" src="{{s.iconUrl}}" mode="aspectFit" lazy-load />
+            <view wx:else class="unit-img fallback">{{s.shortName || '术'}}</view>
+            <text class="unit-count">x{{s.count}}</text>
+          </view>
+          <view class="unit-tile cc" wx:for="{{item.army.clanCastleTroops}}" wx:for-item="cu" wx:key="id">
+            <image wx:if="{{cu.iconUrl}}" class="unit-img" src="{{cu.iconUrl}}" mode="aspectFit" lazy-load />
+            <view wx:else class="unit-img fallback">{{cu.shortName || '援'}}</view>
+            <text class="unit-count">x{{cu.count}}</text>
+          </view>
+          <view class="unit-tile cc" wx:for="{{item.army.clanCastleSpells}}" wx:for-item="cs" wx:key="id">
+            <image wx:if="{{cs.iconUrl}}" class="unit-img" src="{{cs.iconUrl}}" mode="aspectFit" lazy-load />
+            <view wx:else class="unit-img fallback">{{cs.shortName || '术'}}</view>
+            <text class="unit-count">x{{cs.count}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 操作条 -->
+      <view class="army-actions">
+        <view class="act-btn ghost" data-id="{{item.id}}" bindtap="onEditItem">编辑</view>
+        <view class="act-btn danger" data-id="{{item.id}}" data-title="{{item.title}}" bindtap="onDeleteItem">删除</view>
+        <view class="act-btn primary" data-code="{{item.code}}" bindtap="onCopyLink">复制直达链接</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty-card" wx:else>
+    <text class="empty-title">{{totalCount === 0 ? '还没有收藏配兵' : '该分类下暂无配兵'}}</text>
+    <text class="empty-desc">可在「排位日志」中点击战报右下角的「收藏」按钮，或点击右上角「+ 导入」直接粘贴部落冲突配兵链接。</text>
+    <view class="empty-btn" bindtap="onOpenCreate">立即导入第一套配兵</view>
+  </view>
+
+  <!-- 导入/编辑弹窗 -->
+  <view class="modal-mask" wx:if="{{showModal}}" bindtap="onCloseModal">
+    <view class="modal-sheet" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">{{editingId ? '编辑配兵' : '导入新配兵'}}</text>
+        <view class="modal-close" bindtap="onCloseModal">关闭</view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">配兵名称</text>
+        <input class="form-input" placeholder="如：19本电龙火球 / 根骑矿工" value="{{formTitle}}" bindinput="onTitleInput" maxlength="24" />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">分类标签</text>
+        <view class="form-cats">
+          <view
+            class="form-cat-pill {{formCategory === item.key ? 'active' : ''}}"
+            wx:for="{{editCategories}}"
+            wx:key="key"
+            data-cat="{{item.key}}"
+            bindtap="onSelectFormCategory"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <view class="form-label-row">
+          <text class="form-label">配兵链接或代码</text>
+          <text class="paste-link" bindtap="onPasteClipboard">从剪贴板粘贴</text>
+        </view>
+        <textarea
+          class="form-textarea"
+          placeholder="粘贴 https://link.clashofclans.com/...army=... 或纯配兵代码"
+          value="{{formRawCode}}"
+          bindinput="onCodeInput"
+          maxlength="600"
+        />
+        <text class="preview-hint {{previewValid ? 'ok' : ''}}">{{previewText}}</text>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">备注（选填）</text>
+        <input class="form-input" placeholder="打法要点、援兵配置或适用阵型" value="{{formNote}}" bindinput="onNoteInput" maxlength="60" />
+      </view>
+
+      <view class="modal-submit" bindtap="onSaveForm">{{editingId ? '保存修改' : '保存到配兵库'}}</view>
+    </view>
+  </view>
+</view>

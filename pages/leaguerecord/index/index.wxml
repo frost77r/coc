@@ -268,6 +268,17 @@
                       <view class="ranked-resource-line"><text>无资源掠夺</text></view>
                     </view>
                     <view class="btn-share-army-wrap" wx:if="{{item.armyShareCode}}">
+                      <view
+                        class="btn-save-army"
+                        data-code="{{item.armyShareCode}}"
+                        data-opponent="{{item.opponentName}}"
+                        data-stars="{{item.stars}}"
+                        data-destruction="{{item.destructionPercentage}}"
+                        data-attack="{{item.attack ? '1' : '0'}}"
+                        bindtap="saveArmyToBook"
+                      >
+                        <text>收藏</text>
+                      </view>
                       <view class="btn-share-army" data-code="{{item.armyShareCode}}" bindtap="copyArmyCode">
                         <text>复制配兵</text>
                       </view>
