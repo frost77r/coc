@@ -2,6 +2,7 @@ const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const iconService = require('../../../utils/cocIconService');
 const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
+const themeManager = require('../../../utils/themeManager');
 const zapData = require('../data/zapData');
 
 const TH_PRESETS = [19, 18, 17, 16, 15, 14, 13];
@@ -25,6 +26,7 @@ function getMaxLevelForTh(def, th) {
 
 Page({
   data: {
+    themeStyle: '',
     mode: 'zap', // 'zap' | 'fireball'
     syncing: false,
     syncedPlayerName: '',
@@ -70,6 +72,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
     this._syncIcons();
     this._recomputeAll();

@@ -3,11 +3,13 @@
 
 const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
 const iconService = require('../../../utils/cocIconService');
+const themeManager = require('../../../utils/themeManager');
 
 const ARMY_BOOK_KEY = 'coc_saved_armies_v1';
 
 Page({
   data: {
+    themeStyle: '',
     defaultPlayer: null,
     defaultPlayerTag: '',
     defaultClanTag: '',
@@ -121,6 +123,7 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar() && this.getTabBar().syncSelectedByRoute) {
       this.getTabBar().syncSelectedByRoute();
     }
+    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     this.loadDefaults();
   },
 

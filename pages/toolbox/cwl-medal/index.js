@@ -1,6 +1,7 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const { DEFAULT_CLAN } = require('../../../utils/storageKeys');
+const themeManager = require('../../../utils/themeManager');
 const cwlData = require('../data/cwlMedalData');
 
 const RANKS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -40,6 +41,7 @@ async function mapLimit(items, limit, worker) {
 
 Page({
   data: {
+    themeStyle: '',
     activeTab: 'calc', // 'calc' | 'bonus'
 
     // 奖章计算器
@@ -75,6 +77,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     this._recomputeCalc();
     this._loadBoundClans();
   },

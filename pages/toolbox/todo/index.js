@@ -1,6 +1,7 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const warStatus = require('../../../utils/warStatus');
+const themeManager = require('../../../utils/themeManager');
 
 function normalizeTag(raw) {
   const s = String(raw || '').trim().toUpperCase();
@@ -38,6 +39,7 @@ function formatRemain(targetMs) {
 
 Page({
   data: {
+    themeStyle: '',
     loading: true,
     refreshing: false,
     error: '',
@@ -52,6 +54,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     this._loadAll(false);
   },
 

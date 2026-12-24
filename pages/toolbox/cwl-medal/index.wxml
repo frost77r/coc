@@ -1,4 +1,4 @@
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <!-- 顶部页签切换 -->
   <view class="tab-bar">
     <view class="tab-btn {{activeTab === 'calc' ? 'active' : ''}}" data-tab="calc" bindtap="onSelectTab">奖章估算</view>
