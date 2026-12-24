@@ -514,6 +514,7 @@ Page({
     rankBattleOverview: null, rankBattleLoading: false,
     directionFilter: 'attack', battleLoading: false, battleError: '',
     leagueHistory: [], historySummary: null, historyLoading: false, historyError: '',
+    trendMode: 'season', seasonTrend: null, dailyTrend: null, activeTrend: null,
     tokenInput: '', verifyResult: null, verifying: false,
     // 排位联赛状况
     currentLegendDate: '',
@@ -776,11 +777,17 @@ Page({
           var history = items.map(normalizeLeagueHistoryItem)
             .sort(function(a, b) { return Number(b.leagueSeasonId || 0) - Number(a.leagueSeasonId || 0); });
           var historySummary = computeHistorySummary(history);
+          var seasonTrend = self.buildSeasonTrend(history);
           if (self._requestTag !== requestTag) { resolve(); return; }
+          var nextMode = (self.data.dailyTrend && self.data.dailyTrend.points.length >= 2 && self.data.trendMode === 'daily') ? 'daily' : 'season';
           self.setData({
             leagueHistory: history, historySummary: historySummary,
+            seasonTrend: seasonTrend,
+            trendMode: nextMode,
+            activeTrend: nextMode === 'daily' ? self.data.dailyTrend : seasonTrend,
             historyLoading: false, historyError: ''
           });
+          self.loadDailySnapshots(requestTag);
           resolve();
         }, function(err) {
           if (self._requestTag === requestTag) {
@@ -1021,6 +1028,86 @@ Page({
     if (tag) {
       wx.setClipboardData({ data: tag, success: function() { wx.showToast({ title: '已复制标签', icon: 'success' }); } });
     }
+  },
+
+  buildTrendData: function(rawPoints, unitLabel) {
+    if (!Array.isArray(rawPoints) || rawPoints.length < 2) return null;
+    var values = rawPoints.map(function(p) { return Number(p.value) || 0; });
+    var maxVal = Math.max.apply(null, values);
+    var minVal = Math.min.apply(null, values);
+    var span = Math.max(1, maxVal - minVal);
+    var points = rawPoints.map(function(p, idx) {
+      var v = Number(p.value) || 0;
+      var pct = maxVal === minVal ? 68 : Math.round(22 + ((v - minVal) / span) * 74);
+      return {
+        key: p.key || ('pt_' + idx),
+        label: p.label || '',
+        value: v,
+        valueText: formatNumber(v),
+        heightPct: pct,
+        isPeak: v === maxVal && maxVal > 0
+      };
+    });
+    var delta = values[values.length - 1] - values[0];
+    return {
+      points: points,
+      maxText: formatNumber(maxVal),
+      minText: formatNumber(minVal),
+      delta: delta,
+      deltaText: (delta > 0 ? '+' : '') + formatNumber(delta),
+      deltaClass: delta > 0 ? 'positive' : (delta < 0 ? 'negative' : 'neutral'),
+      unitLabel: unitLabel || ''
+    };
+  },
+
+  buildSeasonTrend: function(history) {
+    if (!Array.isArray(history) || history.length < 2) return null;
+    var recent = history.slice(0, 10).reverse();
+    var pts = recent.map(function(h) {
+      var raw = String(h.seasonText || h.leagueSeasonId || '');
+      var shortLabel = raw.length >= 5 ? raw.slice(-5) : raw;
+      return {
+        key: String(h.leagueSeasonId || raw),
+        label: shortLabel,
+        value: Number(h.leagueTrophies) || 0
+      };
+    });
+    return this.buildTrendData(pts, '赛季奖杯');
+  },
+
+  loadDailySnapshots: function(playerTag) {
+    var self = this;
+    var requestTag = normalizeTag(playerTag);
+    if (!requestTag) return;
+    callApi('accountService', { action: 'getPlayerSnapshots', playerTag: requestTag, days: 14 })
+      .then(function(res) {
+        if (self._requestTag !== requestTag) return;
+        var r = res && res.result;
+        if (!r || !r.ok || !Array.isArray(r.snapshots) || r.snapshots.length < 2) return;
+        var pts = r.snapshots.slice(-10).map(function(s) {
+          return {
+            key: s.snapDate,
+            label: String(s.snapDate || '').slice(5),
+            value: Number(s.trophies) || 0
+          };
+        });
+        var dailyTrend = self.buildTrendData(pts, '每日奖杯');
+        if (!dailyTrend) return;
+        var updates = { dailyTrend: dailyTrend };
+        if (!self.data.seasonTrend || self.data.trendMode === 'daily') {
+          updates.trendMode = 'daily';
+          updates.activeTrend = dailyTrend;
+        }
+        self.setData(updates);
+      }).catch(function() {});
+  },
+
+  switchTrendMode: function(e) {
+    var mode = e.currentTarget.dataset.mode;
+    if (!mode || mode === this.data.trendMode) return;
+    var next = mode === 'daily' ? this.data.dailyTrend : this.data.seasonTrend;
+    if (!next) return;
+    this.setData({ trendMode: mode, activeTrend: next });
   },
 
   formatNumber: formatNumber

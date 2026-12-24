@@ -328,6 +328,31 @@
             </view>
           </view>
 
+          <!-- 奖杯趋势图 -->
+          <view class="trend-card" wx:if="{{activeTrend}}">
+            <view class="trend-head">
+              <view class="trend-title-wrap">
+                <text class="trend-title">奖杯趋势</text>
+                <text class="trend-delta {{activeTrend.deltaClass}}">{{activeTrend.deltaText}}</text>
+              </view>
+              <view class="trend-switch" wx:if="{{seasonTrend && dailyTrend}}">
+                <view class="trend-tab {{trendMode === 'season' ? 'active' : ''}}" data-mode="season" bindtap="switchTrendMode">赛季</view>
+                <view class="trend-tab {{trendMode === 'daily' ? 'active' : ''}}" data-mode="daily" bindtap="switchTrendMode">每日</view>
+              </view>
+              <text class="trend-range" wx:else>高 {{activeTrend.maxText}} · 低 {{activeTrend.minText}}</text>
+            </view>
+
+            <view class="trend-bars">
+              <view class="trend-col" wx:for="{{activeTrend.points}}" wx:key="key">
+                <text class="trend-val {{item.isPeak ? 'peak' : ''}}">{{item.valueText}}</text>
+                <view class="trend-track">
+                  <view class="trend-bar {{item.isPeak ? 'peak' : ''}}" style="height: {{item.heightPct}}%;"></view>
+                </view>
+                <text class="trend-lbl">{{item.label}}</text>
+              </view>
+            </view>
+          </view>
+
           <view class="ranked-history-list" wx:if="{{leagueHistory.length > 0}}">
             <view class="ranked-history-card" wx:for="{{leagueHistory}}" wx:key="leagueSeasonId">
               <view class="ranked-history-header">
