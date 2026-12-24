@@ -5,6 +5,12 @@
     <text class="loading-text" user-select="true">加载中...</text>
   </view>
 
+  <view class="empty-state" wx:elif="{{error && !clans.length}}">
+    <text class="empty-title">部落列表加载失败</text>
+    <text class="empty-desc">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重新加载</button>
+  </view>
+
   <block wx:else>
     <view class="clan-list">
       <view class="clan-card" wx:for="{{clans}}" wx:key="_id">

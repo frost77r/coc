@@ -7,6 +7,7 @@ Page({
   data: {
     groupId: '',
     loading: true,
+    error: '',
     myRole: '',
     clans: [],
     isAdmin: false,
@@ -42,6 +43,11 @@ Page({
 
   onPullDownRefresh() {
     this.loadClans({ forceRefresh: true, preferCache: false, showLoading: false, source: 'pull' });
+  },
+
+  onRetry() {
+    this._loadedOnce = false;
+    this.loadClans({ forceRefresh: true, preferCache: false, showLoading: true });
   },
 
   normalizeClans(clans) {
@@ -126,16 +132,16 @@ Page({
             var updated = Object.assign({}, detailCache.data, { clans: normalizedClans, myRole: myRole, isAdmin: isAdmin });
             groupCache.setGroupDetailCache(groupId, updated);
           }
-          self.setData({ myRole: myRole, isAdmin: isAdmin, clans: normalizedClans, loading: false });
+          self.setData({ myRole: myRole, isAdmin: isAdmin, clans: normalizedClans, loading: false, error: '' });
           self._loadedOnce = true;
         } else {
           if (!self._loadedOnce) {
-            self.setData({ loading: false });
+            self.setData({ loading: false, error: (res.result && res.result.message) || '加载部落列表失败，请重试' });
           }
         }
       }, function() {
         if (!self._loadedOnce) {
-          self.setData({ loading: false });
+          self.setData({ loading: false, error: '网络请求失败，请检查网络后重试' });
           wx.showToast({ title: '加载失败', icon: 'none' });
         }
       })
