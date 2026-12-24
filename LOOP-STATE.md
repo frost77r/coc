@@ -87,6 +87,13 @@
 
 ---
 
+## 任务19：海报 WebP 验收与真机前检查（完成，2026-12-24）
+
+- **公网资源逐个验收**：`https://api.frost77r.cn/poster-bg/` 下 9 张 WebP 全部 HTTP `200`，响应类型均为 `image/webp`；体积如下：`profile-1` 19,206 B、`profile-2` 38,150 B、`profile-3` 45,960 B、`ranked-1` 25,296 B、`ranked-2` 44,180 B、`ranked-3` 36,712 B、`war-1` 26,852 B、`war-2` 43,620 B、`war-3` 27,182 B，均小于 350 KB。
+- **前端核对**：`pages/toolbox/share-poster/index.js` 已统一引用 `.webp`；`profile` / `ranked` / `war` 三种 mode 均从 `[1, 2, 3]` 随机选择背景，生成代次门闩可避免旧图片覆盖新绘制；背景加载失败继续走渐变兜底。现有 Canvas 导出、保存相册与 `wx.showShareImageMenu` / 预览回退代码完整保留，未发现问题。
+- **语法与差异检查**：`/opt/node22/bin/node --check pages/toolbox/share-poster/index.js` 通过；`git diff --check` 通过。
+- **范围约束**：本任务未修改任何 `village` 相关文件、后端源码或海报资源文件，仅追加本状态记录。
+
 ## 校验结果
 
 - 全仓 JS 语法检查（`app.js`、`pages/`、`utils/`、`components/`、`custom-tab-bar/`、`server/src/` 共 96 个文件）：`96/96` 通过（`fail=0`）。
