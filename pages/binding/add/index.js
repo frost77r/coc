@@ -1,4 +1,5 @@
 const { callApi } = require('../../../utils/api');
+const bindingDomain = require('../../../utils/cache/domains/binding');
 // pages/binding/add/index.js
 // 添加绑定页面 - 合并新增账号 & 新增部落（逻辑与原两个独立页保持一致）
 
@@ -95,6 +96,7 @@ Page({
           }
 
           // 保存到本地缓存，通知相关页面刷新
+          bindingDomain.invalidatePlayers();
           wx.setStorageSync('defaultPlayer', player);
           const app = getApp();
           if (app && app.globalData) {
@@ -175,6 +177,7 @@ Page({
       .then((res) => {
         if (res.result && res.result.ok) {
           const clanData = res.result.clan;
+          bindingDomain.invalidateClans();
           // 缓存到本地
           wx.setStorageSync('defaultClan', {
             clanTag: clanData.clanTag || clan.tag,
