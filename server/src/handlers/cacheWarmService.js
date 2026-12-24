@@ -5,6 +5,9 @@ const { encodeTag, clashRequest } = require('../clashClient');
 const config = require('../config');
 const CACHE_COL = 'coc_api_cache';
 const ACTIONS = ['warmHotData', 'health'];
+const MAX_INPUT_TAGS = 100;
+const MAX_TAG_LENGTH = 16;
+const TAG_PATTERN = /^#[0289PYLQGRJCUV]{3,15}$/;
 
 const TTL = {
   minute: 60 * 1000,
@@ -47,15 +50,17 @@ async function warmHotData(event) {
   const includeLeagueHistory = event.includeLeagueHistory !== false;
   const includeClanStatus = event.includeClanStatus !== false;
 
+  const playerTagInput = normalizeTagList(event.playerTags);
+  const clanTagInput = normalizeTagList(event.clanTags);
   const playerTags = uniqueTags([
     ...(await loadHotPlayerTags(playerLimit)),
-    ...normalizeTagList(event.playerTags)
+    ...playerTagInput.tags
   ]);
 
   const clanTags = uniqueTags([
     ...(await loadHotClanTags(clanLimit)),
     ...(await loadOpenEventClanTags(eventClanLimit)),
-    ...normalizeTagList(event.clanTags)
+    ...clanTagInput.tags
   ]);
 
   const playerResults = await mapWithConcurrency(playerTags, concurrency, async (tag) => {
@@ -74,6 +79,10 @@ async function warmHotData(event) {
     durationMs: Date.now() - startedAt,
     playerTags,
     clanTags,
+    inputFeedback: {
+      playerTags: playerTagInput.feedback,
+      clanTags: clanTagInput.feedback
+    },
     playerSummary: summarizeResults(playerResults),
     clanSummary: summarizeResults(clanResults)
   };
@@ -256,8 +265,24 @@ function normalizeTag(tag) {
 }
 
 function normalizeTagList(list) {
-  if (!Array.isArray(list)) return [];
-  return list.map(normalizeTag).filter(Boolean);
+  const feedback = { received: 0, accepted: 0, truncated: 0, rejected: 0, rejectedItems: [] };
+  if (!Array.isArray(list)) return { tags: [], feedback };
+
+  feedback.received = list.length;
+  const tags = [];
+  list.slice(0, MAX_INPUT_TAGS).forEach((item, index) => {
+    const raw = String(item ?? '').trim().toUpperCase();
+    const tag = raw.startsWith('#') ? raw : `#${raw}`;
+    if (tag.length > MAX_TAG_LENGTH || !TAG_PATTERN.test(tag)) {
+      feedback.rejected += 1;
+      if (feedback.rejectedItems.length < 10) feedback.rejectedItems.push({ index, reason: '标签格式无效' });
+      return;
+    }
+    tags.push(tag);
+    feedback.accepted += 1;
+  });
+  feedback.truncated = Math.max(0, list.length - MAX_INPUT_TAGS);
+  return { tags, feedback };
 }
 
 function uniqueTags(list) {

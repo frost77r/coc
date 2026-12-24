@@ -8,6 +8,9 @@ const { getDb } = require('../db');
 
 const REPORT_ROOT = path.resolve(__dirname, '../../data/reports');
 const REPORT_TOKEN_TTL_MS = 15 * 60 * 1000;
+const MAX_WARS = 35;
+const WAR_FETCH_CONCURRENCY = 5;
+const REPORT_FETCH_TIMEOUT_MS = 90 * 1000;
 const ACTIONS = ['getCwlReportStatus', 'generateCWLReport', 'generateCWLPowerRanking', 'generateCWLShareCard', 'health'];
 
 async function cwlReportService(ctx) {
@@ -72,8 +75,11 @@ function canAccessClan(clanTag, openid) {
 
 async function fetchWarData(clanTag) {
   const tag = normalizeTag(clanTag);
-
-  const groupRes = await clashRequest(`/clans/${encodeTag(tag)}/currentwar/leaguegroup`);
+  const deadline = Date.now() + REPORT_FETCH_TIMEOUT_MS;
+  const groupRes = await withTimeout(
+    clashRequest(`/clans/${encodeTag(tag)}/currentwar/leaguegroup`),
+    remainingTime(deadline)
+  );
   if (!groupRes.ok || !groupRes.data) {
     return { ok: false, message: groupRes.message || '获取联赛信息失败' };
   }
@@ -91,20 +97,78 @@ async function fetchWarData(clanTag) {
     return { ok: false, message: '未找到任何对战记录' };
   }
 
-  const maxWars = 35;
-  if (allWarTags.length > maxWars) return { ok: false, message: '本次报表战斗数量超过上限（35）' };
+  if (allWarTags.length > MAX_WARS) return { ok: false, message: '本次报表战斗数量超过上限（35）' };
+  const detailResults = await mapWithConcurrency(allWarTags, WAR_FETCH_CONCURRENCY, async (wTag) => {
+    const timeoutMs = remainingTime(deadline);
+    if (timeoutMs <= 0) return { ok: false, message: '报表获取超时' };
+    const res = await withTimeout(
+      clashRequest(`/clanwarleague/wars/${encodeTag(wTag)}`),
+      timeoutMs
+    );
+    if (!res.ok || !res.data) return { ok: false, message: res.message || '获取对战详情失败' };
+    return { ok: true, war: res.data };
+  });
+
   const warResults = [];
-  for (const wTag of allWarTags) {
-    const res = await clashRequest(`/clanwarleague/wars/${encodeTag(wTag)}`);
-    if (res.ok && res.data) {
-      warResults.push({ warTag: wTag, war: res.data });
-    }
-  }
+  const failedWars = [];
+  detailResults.forEach((result, index) => {
+    const warTag = allWarTags[index];
+    if (result.ok) warResults.push({ warTag, war: result.war });
+    else failedWars.push({ warTag, message: result.message || '获取对战详情失败' });
+  });
   if (warResults.length === 0) {
-    return { ok: false, message: '无法获取任何对战详情' };
+    return { ok: false, message: '无法获取任何对战详情', failedWars };
   }
 
-  return { ok: true, leagueGroup, warResults, seasonId, tag, allWarTags };
+  return {
+    ok: true,
+    leagueGroup,
+    warResults,
+    seasonId,
+    tag,
+    allWarTags,
+    partial: failedWars.length > 0,
+    failedWars
+  };
+}
+
+function remainingTime(deadline) {
+  return Math.max(0, deadline - Date.now());
+}
+
+function withTimeout(promise, timeoutMs) {
+  if (timeoutMs <= 0) return Promise.resolve({ ok: false, message: '报表获取超时' });
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise(resolve => {
+      timer = setTimeout(() => resolve({ ok: false, message: '报表获取超时' }), timeoutMs);
+    })
+  ]).finally(() => clearTimeout(timer));
+}
+
+async function mapWithConcurrency(items, concurrency, worker) {
+  const results = new Array(items.length);
+  let index = 0;
+
+  async function run() {
+    while (true) {
+      const current = index;
+      index += 1;
+      if (current >= items.length) return;
+      try {
+        results[current] = await worker(items[current], current);
+      } catch (err) {
+        results[current] = { ok: false, message: err.message || '获取对战详情失败' };
+      }
+    }
+  }
+
+  const runners = [];
+  const size = Math.min(concurrency, items.length);
+  for (let i = 0; i < size; i += 1) runners.push(run());
+  await Promise.all(runners);
+  return results;
 }
 
 /**
@@ -243,7 +307,7 @@ async function generateCWLReport(event) {
   const cacheKey = `cwlReport:${tag}:${seasonId}`;
   const cached = readCache(cacheKey);
   if (cached && cached.fileName && fs.existsSync(reportPath(cached.fileName))) {
-    return { ok: true, url: makeDownloadUrl(cached.fileName), seasonId, stats: cached.stats, cached: true };
+    return { ok: true, url: makeDownloadUrl(cached.fileName), seasonId, stats: cached.stats, cached: true, partial: warData.partial, failedWars: warData.failedWars };
   }
 
   const { playerStatsMap, attackLog, defenseLog, warSummary } = aggregateWarData(warData);
@@ -278,7 +342,14 @@ async function generateCWLReport(event) {
   };
 
   writeCache(cacheKey, { fileName, seasonId, clanTag: tag, stats });
-  return { ok: true, url: makeDownloadUrl(fileName), seasonId, stats };
+  return {
+    ok: true,
+    url: makeDownloadUrl(fileName),
+    seasonId,
+    stats,
+    partial: warData.partial,
+    failedWars: warData.failedWars
+  };
 }
 
 // ========== 战力排行 ==========
@@ -294,14 +365,28 @@ async function generateCWLPowerRanking(event) {
 
   const cacheKey = `cwlRanking:${tag}:${seasonId}`;
   const cached = readCache(cacheKey);
-  if (cached && cached.ranking) return { ok: true, ranking: cached.ranking, seasonId, cached: true };
+  if (cached && cached.ranking) {
+    return {
+      ok: true,
+      ranking: cached.ranking,
+      seasonId,
+      cached: true,
+      partial: warData.partial,
+      failedWars: warData.failedWars
+    };
+  }
 
   const { playerStatsMap, warSummary } = aggregateWarData(warData);
   const ranking = calculatePowerRanking(playerStatsMap, warSummary);
 
   writeCache(cacheKey, { ranking, seasonId, clanTag: tag, ttl: '24h' });
-
-  return { ok: true, ranking, seasonId };
+  return {
+    ok: true,
+    ranking,
+    seasonId,
+    partial: warData.partial,
+    failedWars: warData.failedWars
+  };
 }
 
 function calculatePowerRanking(playerStatsMap, warSummary) {
@@ -391,7 +476,17 @@ async function generateCWLShareCard(event) {
 
   const cacheKey = `cwlShareCard:${tag}:${seasonId}`;
   const cached = readCache(cacheKey);
-  if (cached && cached.ranking) return { ok: true, ranking: cached.ranking, mvp: cached.mvp || null, seasonId, cached: true };
+  if (cached && cached.ranking) {
+    return {
+      ok: true,
+      ranking: cached.ranking,
+      mvp: cached.mvp || null,
+      seasonId,
+      cached: true,
+      partial: warData.partial,
+      failedWars: warData.failedWars
+    };
+  }
 
   const { playerStatsMap, warSummary } = aggregateWarData(warData);
   const ranking = calculatePowerRanking(playerStatsMap, warSummary);
@@ -405,8 +500,14 @@ async function generateCWLShareCard(event) {
   ranking.clanName = clanName;
 
   writeCache(cacheKey, { ranking, mvp: ranking.mvp, seasonId, clanTag: tag });
-
-  return { ok: true, ranking, mvp: ranking.mvp, seasonId };
+  return {
+    ok: true,
+    ranking,
+    mvp: ranking.mvp,
+    seasonId,
+    partial: warData.partial,
+    failedWars: warData.failedWars
+  };
 }
 
 // ========== Excel 构建函数 ==========
