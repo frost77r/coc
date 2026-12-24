@@ -13,12 +13,6 @@ Component({
         selectedIconPath: "/images/tabbar/village-active.png"
       },
       {
-        pagePath: "/pages/clan/index/index",
-        text: "阵型",
-        iconPath: "/images/tabbar/clan.png",
-        selectedIconPath: "/images/tabbar/clan-active.png"
-      },
-      {
         pagePath: "/pages/tools/index/index",
         text: "工具",
         iconPath: "/images/tabbar/tools.png",

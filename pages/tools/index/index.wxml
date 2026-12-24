@@ -12,7 +12,7 @@
             <text class="hero-player-name">{{defaultPlayer.name}}</text>
             <text class="hero-th-pill" wx:if="{{defaultPlayer.townHallLevel}}">TH{{defaultPlayer.townHallLevel}}</text>
           </view>
-          <text class="hero-strip-sub">{{defaultPlayer.clanName ? defaultPlayer.clanName + ' · ' : ''}}工具将自动同步该账号数据</text>
+          <text class="hero-strip-sub">{{defaultPlayer.clanName || defaultPlayer.tag}}</text>
         </view>
       </view>
       <view class="hero-strip-action">
@@ -28,7 +28,7 @@
         </view>
         <view class="hero-strip-info">
           <text class="hero-player-name">绑定游戏账号</text>
-          <text class="hero-strip-sub">绑定后矿石、闪震与待办工具自动同步等级</text>
+          <text class="hero-strip-sub">同步账号数据与装备等级</text>
         </view>
       </view>
       <view class="hero-strip-action primary">
@@ -39,8 +39,7 @@
     <!-- 高频战斗与成长神器（2×2 精装渐变卡） -->
     <view class="section-block">
       <view class="section-head">
-        <text class="section-title">战斗与成长神器</text>
-        <text class="section-sub">支持 19 本最新数据</text>
+        <text class="section-title">战斗与规划</text>
       </view>
       <view class="featured-grid">
         <view
@@ -66,8 +65,7 @@
     <!-- 实用查询与辅助（双列分色图标卡） -->
     <view class="section-block">
       <view class="section-head">
-        <text class="section-title">实用查询与辅助</text>
-        <text class="section-sub">数据查询 · 战绩导出</text>
+        <text class="section-title">常用工具</text>
       </view>
       <view class="utility-grid">
         <view

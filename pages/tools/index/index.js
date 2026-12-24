@@ -17,52 +17,59 @@ Page({
 
     utilityTools: [
       {
-        title: '多号待办与催刀',
-        desc: '全账号开战与未出刀清单',
+        title: '阵型库',
+        desc: '收藏与复制阵型',
+        iconPath: '/images/icons/shield.png',
+        tone: 'blue',
+        url: '/pages/clan/index/index'
+      },
+      {
+        title: '多号待办',
+        desc: '开战与催刀清单',
         iconPath: '/images/icons/checklist.png',
         tone: 'green',
         url: '/pages/toolbox/todo/index'
       },
       {
-        title: 'CWL 报表导出',
-        desc: '生成联赛完整 Excel 报表',
+        title: 'CWL 报表',
+        desc: '导出联赛 Excel',
         iconPath: '/images/icons/chart.png',
-        tone: 'blue',
+        tone: 'sky',
         url: '/pages/tools/cwl_analysis/index'
       },
       {
         title: '排行榜',
-        desc: '部落/玩家/夜世界/都城榜',
+        desc: '全球与地区榜单',
         iconPath: '/images/icons/trophy.png',
         tone: 'amber',
         url: '/pages/ranking/index/index'
       },
       {
         title: '部落搜索',
-        desc: '按名称与条件筛选部落',
+        desc: '筛选与查找部落',
         iconPath: '/images/icons/search.png',
-        tone: 'sky',
+        tone: 'cyan',
         url: '/pages/search/index/index'
       },
       {
         title: '玩家对比',
-        desc: '双账号英雄/装备/满级对比',
+        desc: '双账号属性对比',
         iconPath: '/images/icons/compare.png',
         tone: 'indigo',
         url: '/pages/compare/index/index'
       },
       {
         title: '金票赛季',
-        desc: '当前赛季剩余倒计时',
+        desc: '赛季倒计时',
         iconPath: '/images/icons/ticket.png',
         tone: 'gold',
         url: '/pages/goldpass/index/index'
       },
       {
         title: '标签查询',
-        desc: '官方玩家与部落标签一览',
+        desc: '玩家与部落标签',
         iconPath: '/images/icons/tag.png',
-        tone: 'cyan',
+        tone: 'purple',
         url: '/pages/labels/index/index'
       }
     ],
@@ -122,17 +129,17 @@ Page({
     const featuredTools = [
       {
         title: '装备矿石计算',
-        desc: '自动读装备算蓝/紫/星矿缺口',
-        badge: '矿石规划',
+        desc: '蓝 / 紫 / 星矿缺口',
+        badge: '矿石',
         tone: 'violet',
         iconUrl: iconService.getEquipmentIcon('Spiky Ball'),
         subIconUrl: iconService.getEquipmentIcon('Electro Boots'),
         url: '/pages/toolbox/ore-calc/index'
       },
       {
-        title: '闪震 / 火球计算',
-        desc: '13-19本核心防御精准配法术',
-        badge: '19本血量',
+        title: '闪震 / 火球',
+        desc: '13-19 本防御配法术',
+        badge: '配法术',
         tone: 'electric',
         iconUrl: iconService.getSpellIcon('Lightning Spell'),
         subIconUrl: iconService.getEquipmentIcon('Fireball'),
@@ -140,8 +147,8 @@ Page({
       },
       {
         title: '配兵收藏库',
-        desc: '战报一键收藏与直达链接复制',
-        badge: count > 0 ? ('已藏 ' + count + ' 套') : '一键导入',
+        desc: '收藏与复制配兵',
+        badge: count > 0 ? (count + ' 套') : '配兵',
         tone: 'ocean',
         iconUrl: iconService.getHeroIcon('Dragon Duke'),
         subIconUrl: iconService.getSquadIcon('Balloon Squad'),
@@ -149,8 +156,8 @@ Page({
       },
       {
         title: 'CWL 奖章助手',
-        desc: '18段位奖章估算与发奖名单',
-        badge: '发奖推荐',
+        desc: '奖章估算与发奖',
+        badge: '联赛',
         tone: 'amber',
         iconUrl: iconService.getStaticIcon('clan-cwl'),
         subIconUrl: '',

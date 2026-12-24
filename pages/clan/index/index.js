@@ -16,9 +16,6 @@ Page({
   },
 
   onShow() {
-    if (typeof this.getTabBar === 'function' && this.getTabBar() && this.getTabBar().syncSelectedByRoute) {
-      this.getTabBar().syncSelectedByRoute();
-    }
     this.loadLayouts();
   },
 
