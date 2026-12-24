@@ -156,6 +156,12 @@
 - **生产部署未执行**：连接 `root@api.frost77r.cn` 时 SSH 返回 `Host key verification failed`。为避免未经验证的服务器身份而关闭校验或覆盖 known_hosts，未同步源码、备份/重启 PM2 或执行线上 URL 验收。待恢复/确认服务器主机密钥后，按用户要求仅备份并同步 `server/src`，再执行健康、匿名 401、9 张背景 URL 200、icons 与 loopback 验收。
 - **提交未执行**：部署验收仍未完成；当前工作树仅含本任务的 `pages/toolbox/share-poster/index.js`、`server/src/router.js` 与本状态文件。
 
+### 第五批：海报背景瘦身与排版精修（任务 17）
+
+- `/opt/coc-api/public/poster-bg/` 的 9 张 PNG 保留作为回退；新增同名 WebP，统一缩放至宽 750、质量 80，单张约 19–45 KB（全部小于 350 KB）。前端 `pages/toolbox/share-poster/index.js` 已切换为 `.webp`，mode 随机选择逻辑保持不变。
+- 海报 Canvas 排版已精修三种 mode：背景整体压暗并增加高对比深色信息容器与描边；名片强化昵称/副标题、指标标签与数值层级和进度条区；排位/部落战增强指标卡与战绩区对比度；统一页脚深色底、描边、品牌文案与日期对齐。
+- **验证结果**：9 个公网 WebP URL 逐个 `curl` 返回 HTTP `200`；`/opt/node22/bin/node --check pages/toolbox/share-poster/index.js` 通过；`git diff --check` 通过。未修改 `village-progress`、`villageMeta`、manifest 文件、后端路由或 PNG 回退资产。
+
 ---
 
 ## 剩余待用户决策 / 真机验证事项

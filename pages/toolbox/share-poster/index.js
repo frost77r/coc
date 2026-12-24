@@ -207,7 +207,7 @@ Page({
     const mode = this.data.mode;
     const choices = [1, 2, 3];
     const pick = choices[Math.floor(Math.random() * choices.length)];
-    const background = `https://api.frost77r.cn/poster-bg/${mode}-${pick}.png`;
+    const background = `https://api.frost77r.cn/poster-bg/${mode}-${pick}.webp`;
     const generation = (this._posterGeneration || 0) + 1;
     this._posterGeneration = generation;
     this._loadedBackground = null;
@@ -241,10 +241,14 @@ Page({
       const sw = W / scale;
       const sh = H / scale;
       ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, 0, 0, W, H);
-      ctx.fillStyle = 'rgba(5, 10, 22, 0.34)';
+      // 先压暗背景，再用高对比深色信息区稳定承载文字。
+      ctx.fillStyle = 'rgba(5, 10, 22, 0.46)';
       ctx.fillRect(0, 0, W, H);
-      // 中下部信息区使用深色玻璃底，背景主体仍可见。
-      fillRoundRect(ctx, 24, 210, W - 48, 710, 30, 'rgba(7, 13, 27, 0.74)');
+      fillRoundRect(ctx, 28, 214, W - 56, 704, 30, 'rgba(5, 10, 22, 0.82)');
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2;
+      drawRoundRect(ctx, 28, 214, W - 56, 704, 30);
+      ctx.stroke();
       return;
     }
     const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -262,12 +266,16 @@ Page({
   },
 
   _drawFooter(ctx, label) {
-    fillRoundRect(ctx, 40, H - 96, W - 80, 64, 18, 'rgba(255,255,255,0.12)');
+    fillRoundRect(ctx, 40, H - 98, W - 80, 66, 18, 'rgba(5,10,22,0.72)');
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 2;
+    drawRoundRect(ctx, 40, H - 98, W - 80, 66, 18);
+    ctx.stroke();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 24px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('frost助手 · ' + label, 64, H - 56);
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
     ctx.font = '22px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(todayStr(), W - 64, H - 56);
@@ -285,6 +293,7 @@ Page({
     ctx.fillText('TH' + (p.townHallLevel || '-'), 95, 75);
 
     fillRoundRect(ctx, 164, 44, 118, 46, 23, 'rgba(255,255,255,0.16)');
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
     ctx.fillText('Lv.' + (p.expLevel || '-'), 223, 75);
 
     ctx.textAlign = 'left';
@@ -292,7 +301,7 @@ Page({
     ctx.font = 'bold 52px sans-serif';
     ctx.fillText(truncText(ctx, p.name || p.tag, 650), 40, 158);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
     ctx.font = '26px sans-serif';
     const subLine = (p.tag || '') + (p.clan && p.clan.name ? ('  ·  ' + p.clan.name) : '');
     ctx.fillText(truncText(ctx, subLine, 660), 40, 204);
@@ -312,8 +321,8 @@ Page({
       const row = Math.floor(i / 2);
       const x = 40 + col * 345;
       const y = 242 + row * 136;
-      fillRoundRect(ctx, x, y, 325, 118, 22, 'rgba(255,255,255,0.1)');
-      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      fillRoundRect(ctx, x, y, 325, 118, 22, 'rgba(255,255,255,0.12)');
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
       ctx.font = '23px sans-serif';
       ctx.fillText(st.label, x + 26, y + 42);
       ctx.fillStyle = st.color;
@@ -322,13 +331,13 @@ Page({
     });
 
     // 英雄等级进度条区
-    fillRoundRect(ctx, 40, 526, W - 80, 386, 26, 'rgba(255,255,255,0.08)');
+    fillRoundRect(ctx, 40, 526, W - 80, 386, 26, 'rgba(255,255,255,0.10)');
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 28px sans-serif';
     ctx.fillText('主世界英雄等级', 68, 574);
 
     const eqCount = (p.heroEquipment || []).filter(e => e.village === 'home' || !e.village).length;
-    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
     ctx.font = '22px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('已解锁装备 ' + eqCount + ' 件', W - 68, 574);
@@ -346,7 +355,7 @@ Page({
       ctx.font = '24px sans-serif';
       ctx.fillText(truncText(ctx, nameCn, 160), 68, y + 26);
 
-      fillRoundRect(ctx, 236, y + 10, 330, 18, 9, 'rgba(255,255,255,0.14)');
+      fillRoundRect(ctx, 236, y + 10, 330, 18, 9, 'rgba(255,255,255,0.16)');
       fillRoundRect(ctx, 236, y + 10, Math.max(18, Math.round(330 * pct)), 18, 9, pct >= 1 ? '#F59E0B' : '#3B82F6');
 
       ctx.fillStyle = pct >= 1 ? '#FCD34D' : '#FFFFFF';
@@ -385,8 +394,8 @@ Page({
     ];
     metrics.forEach((m, i) => {
       const x = 40 + i * 230;
-      fillRoundRect(ctx, x, 232, 212, 126, 22, 'rgba(255,255,255,0.12)');
-      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      fillRoundRect(ctx, x, 232, 212, 126, 22, 'rgba(255,255,255,0.14)');
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
       ctx.font = '22px sans-serif';
       ctx.fillText(m.label, x + 22, 272);
       ctx.fillStyle = m.color;
@@ -395,7 +404,7 @@ Page({
     });
 
     // 赛季奖杯柱状图
-    fillRoundRect(ctx, 40, 392, W - 80, 510, 26, 'rgba(255,255,255,0.09)');
+    fillRoundRect(ctx, 40, 392, W - 80, 510, 26, 'rgba(255,255,255,0.11)');
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 28px sans-serif';
     ctx.fillText('近赛季奖杯走势', 68, 444);
@@ -459,7 +468,7 @@ Page({
     ctx.fillText((war.teamSize || 0) + 'v' + (war.teamSize || 0) + ' · ' + stateText, 115, 74);
 
     // 比分大面板
-    fillRoundRect(ctx, 40, 114, W - 80, 260, 26, 'rgba(255,255,255,0.11)');
+    fillRoundRect(ctx, 40, 114, W - 80, 260, 26, 'rgba(255,255,255,0.14)');
 
     // 我方
     ctx.textAlign = 'center';
@@ -490,7 +499,7 @@ Page({
     ctx.fillText((Number(enemy.destructionPercentage || 0)).toFixed(1) + '%  ·  ' + (enemy.attacks || 0) + '刀', W - 196, 318);
 
     // 我方前 6 进攻之星
-    fillRoundRect(ctx, 40, 406, W - 80, 496, 26, 'rgba(255,255,255,0.08)');
+    fillRoundRect(ctx, 40, 406, W - 80, 496, 26, 'rgba(255,255,255,0.11)');
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 28px sans-serif';
