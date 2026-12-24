@@ -128,7 +128,20 @@ async function route(req, res) {
         data,
         openid: payload && payload.openid,
       });
-      const status = result && result.retryable ? 409 : result && result.ok === false ? 400 : 200;
+      // 正常业务态无数据（如非联赛期 notFound、私密战绩 accessDenied、未绑定默认账号等）返回 HTTP 200，消除小程序控制台非异常 400 红字
+      const SOFT_BUSINESS_REASONS = new Set(['notFound', 'accessDenied', 'notInWar', 'noDefaultPlayer']);
+      const isSoftBusinessEmpty = !!(
+        result &&
+        result.ok === false &&
+        (
+          result.softFail === true ||
+          SOFT_BUSINESS_REASONS.has(result.reason) ||
+          (m[1] === 'cocApiService' && (result.status === 404 || result.status === 403))
+        )
+      );
+      const status = result && result.retryable
+        ? 409
+        : (result && result.ok === false && !isSoftBusinessEmpty ? 400 : 200);
       return send(res, status, result);
     }
     return send(res, 404, { ok: false, message: 'not found' });

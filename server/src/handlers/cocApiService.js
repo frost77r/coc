@@ -4,11 +4,14 @@
  * 差异：缓存由 coc_api_cache 集合改为进程内存缓存（src/cache.js），重启即失；
  * Clash 请求经本机 coc-proxy（127.0.0.1:3000）转发，返回 {ok,data} 与原一致。
  */
+const fs = require('node:fs');
+const path = require('node:path');
 const { encodeTag, buildPath, clashRequest } = require('../clashClient');
 const cache = require('../cache');
 const config = require('../config');
 
 const ICON_MANIFEST = require('../../data/icon-manifest.json');
+const ARMY_ID_MAP_FILE = path.resolve(__dirname, '../../data/army-id-map.json');
 
 const ACTIONS = [
   'getPlayer', 'verifyToken', 'getPlayerBattleLog', 'getPlayerLeagueHistory',
@@ -19,7 +22,7 @@ const ACTIONS = [
   'getLeagues', 'getLeague', 'getLeagueSeasons', 'getLeagueSeason',
   'getWarLeagues', 'getWarLeague', 'getCapitalLeagues', 'getCapitalLeague',
   'getBuilderBaseLeagues', 'getBuilderBaseLeague', 'getClanLabels',
-  'getPlayerLabels', 'getGoldPassSeason', 'getIconManifest', 'health',
+  'getPlayerLabels', 'getGoldPassSeason', 'getIconManifest', 'getArmyIdMap', 'health',
 ];
 
 const TTL = {
@@ -68,6 +71,7 @@ const CACHE_SPECS = {
   getPlayerLabels: { ttlMs: TTL.day, key: (e) => pick(e, ['limit', 'after', 'before']) },
   getGoldPassSeason: { ttlMs: TTL.sixHours, key: () => ({ scope: 'current' }) },
   getIconManifest: { ttlMs: TTL.day, key: () => ({ scope: 'manifest-v3-webp' }) },
+  getArmyIdMap: { ttlMs: TTL.sixHours, key: () => ({ scope: 'army-id-map' }) },
 };
 
 async function cocApiService(ctx) {
@@ -229,6 +233,8 @@ async function cocApiService(ctx) {
         return await requestWithCache(action, event, async () => clashRequest('/goldpass/seasons/current'));
       case 'getIconManifest':
         return await requestWithCache(action, event, getIconManifest, { allowStaleOnError: true });
+      case 'getArmyIdMap':
+        return await requestWithCache(action, event, getArmyIdMap, { allowStaleOnError: true });
       case 'health':
         return {
           ok: true,
@@ -323,6 +329,15 @@ function sortValue(value) {
 
 async function getIconManifest() {
   return { ok: true, data: ICON_MANIFEST };
+}
+
+async function getArmyIdMap() {
+  try {
+    const raw = fs.readFileSync(ARMY_ID_MAP_FILE, 'utf8');
+    return { ok: true, data: JSON.parse(raw) };
+  } catch (err) {
+    return { ok: false, message: '读取单位字典失败' };
+  }
 }
 
 module.exports = { cocApiService, ACTIONS };

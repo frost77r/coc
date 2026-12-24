@@ -65,6 +65,7 @@ test('isolated HTTP integration smoke', async t => {
   const status = await api('leagueService', { action: 'getMySignupStatus', eventId, playerTag: '#TEST2' }, token); assert.equal(status.body.signedUp, true);
   const denied = await api('adminService', { action: 'checkAdmin', adminCode: 'definitely-wrong' }, token); assert.equal(denied.body.ok, false);
   const manifest = await api('cocApiService', { action: 'getIconManifest' }); assert.equal(manifest.status, 200); assert.equal(manifest.body.ok, true);
+  const armyMap = await api('cocApiService', { action: 'getArmyIdMap' }); assert.equal(armyMap.status, 200); assert.equal(armyMap.body.ok, true); assert.ok(armyMap.body.data && armyMap.body.data.heroes);
   const icon = await fetch(`${base}/icons/heroes/archer-queen.png`); assert.equal(icon.status, 200);
   const external = await api('cocApiService', { action: 'getLocations', limit: 1 }); assert.equal(external.status, 200); assert.equal(external.body.ok, true); assert.ok(external.body.data && typeof external.body.data === 'object');
   const syncA = await api('toolboxService', { action: 'syncArmies', armies: [{ title: 'Smoke Army', category: 'legend', code: 'u10x5s2x2' }] }, token);

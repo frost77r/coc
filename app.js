@@ -1,5 +1,6 @@
 const { ensureLogin, refreshLogin } = require('./utils/api');
 const themeManager = require('./utils/themeManager.js');
+const { initArmyIdMap } = require('./utils/cocArmy');
 
 // 全局覆写 Page 函数以注入主题样式
 const originalPage = Page;
@@ -47,6 +48,7 @@ App({
   onLaunch() {
     themeManager.initTheme(this);
     this.login();
+    initArmyIdMap({ backgroundRefresh: true }).catch(() => {});
   },
 
   login(retry = true) {
