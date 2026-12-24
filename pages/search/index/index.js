@@ -65,6 +65,9 @@ Page({
       wx.showToast({ title: '请输入部落名称', icon: 'none' });
       return;
     }
+    if (this.data.showFilter) {
+      this.setData({ showFilter: false });
+    }
     this.doSearch();
   },
 
@@ -87,7 +90,7 @@ Page({
     if (minClanLevel) query.minClanLevel = minClanLevel;
     if (minMembers) query.minMembers = minMembers;
 
-    cache.cachedCall({
+    return cache.cachedCall({
       key: keys.searchResult(keyword.trim() + '|' + warFrequency + '|' + minClanLevel + '|' + minMembers),
       ttl: policies.search.result,
       request: function() {
@@ -154,10 +157,19 @@ Page({
   },
 
   onPullDownRefresh() {
-    if (this.data.keyword) {
-      this.doSearch({ forceRefresh: true, preferCache: false });
+    if (this.data.keyword && this.data.keyword.trim()) {
+      Promise.resolve(this.doSearch({ forceRefresh: true, preferCache: false }))
+        .finally(function() { wx.stopPullDownRefresh(); });
+    } else {
+      wx.stopPullDownRefresh();
     }
-    wx.stopPullDownRefresh();
+  },
+
+  goClanDetail(e) {
+    var tag = e.currentTarget.dataset.tag;
+    if (tag) {
+      wx.navigateTo({ url: '/pages/clan/detail/detail?tag=' + encodeURIComponent(tag) });
+    }
   },
 
   copyTag(e) {

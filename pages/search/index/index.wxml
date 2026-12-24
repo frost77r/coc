@@ -85,7 +85,7 @@
 
     <!-- 结果列表 -->
     <view class="clan-list" wx:else>
-      <view class="clan-item" wx:for="{{results}}" wx:key="tag">
+      <view class="clan-item" wx:for="{{results}}" wx:key="tag" bindtap="goClanDetail" data-tag="{{item.tag}}">
         <view class="clan-badge">
           <image wx:if="{{item.badgeUrl}}" class="badge-img" src="{{item.badgeUrl}}" mode="aspectFit" lazy-load />
           <view wx:else class="badge-placeholder">

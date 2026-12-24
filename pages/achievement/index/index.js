@@ -17,7 +17,8 @@ Page({
       builderBase: []
     },
     currentTab: 'home',
-    loading: false
+    loading: false,
+    error: ''
   },
 
   _loadedOnce: false,
@@ -46,9 +47,9 @@ Page({
   fetchPlayerInfo(playerTag, options) {
     var opts = options || {};
     var self = this;
-    this.setData({ loading: !this._loadedOnce });
+    this.setData({ loading: !this._loadedOnce, error: '' });
 
-    cocDomain.getPlayerFull(playerTag, {
+    return cocDomain.getPlayerFull(playerTag, {
       preferCache: opts.preferCache !== false,
       forceRefresh: !!opts.forceRefresh
     }).then(function(res) {
@@ -58,16 +59,24 @@ Page({
         self.processAchievements(player);
         self._loadedOnce = true;
       } else {
+        if (!self._loadedOnce) self.setData({ error: '获取成就数据失败，请重试' });
         wx.showToast({ title: '获取成就失败', icon: 'none' });
       }
     }).catch(function() {
       if (!self._loadedOnce) {
+        self.setData({ error: '网络请求失败，请检查网络后重试' });
         wx.showToast({ title: '网络请求失败', icon: 'none' });
       }
     }).then(function() {
       // finally
       self.setData({ loading: false });
     });
+  },
+
+  onRetry() {
+    if (this._playerTag) {
+      this.fetchPlayerInfo(this._playerTag, { forceRefresh: true, preferCache: false });
+    }
   },
 
   processAchievements(playerData) {
@@ -118,8 +127,10 @@ Page({
 
   onPullDownRefresh() {
     if (this._playerTag) {
-      this.fetchPlayerInfo(this._playerTag, { forceRefresh: true, preferCache: false });
+      Promise.resolve(this.fetchPlayerInfo(this._playerTag, { forceRefresh: true, preferCache: false }))
+        .finally(function() { wx.stopPullDownRefresh(); });
+    } else {
+      wx.stopPullDownRefresh();
     }
-    wx.stopPullDownRefresh();
   }
 });

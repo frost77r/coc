@@ -309,6 +309,15 @@ Page({
       .finally(function() { wx.stopPullDownRefresh(); });
   },
 
+  onRefresh: function() {
+    if (this.data.clanTag) {
+      this.loadCurrentWar({ forceRefresh: true, preferCache: false });
+      wx.showToast({ title: '已刷新', icon: 'success' });
+    } else {
+      this.onRetry();
+    }
+  },
+
   onRetry: function() {
     this.setData({ error: '', loading: true });
     this._loadedOnce = false;
@@ -354,6 +363,7 @@ Page({
           wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
           return;
         }
+        bindingDomain.invalidateClans();
         wx.setStorageSync('selectedClanTag', clanTag);
 
         // 强制刷新 CWL 状态，避免读到旧缓存

@@ -50,7 +50,7 @@ Page({
   openTool(e) {
     const item = e.currentTarget.dataset.item;
     if (!item || !item.url) {
-      wx.showToast({ title: '敬请期待', icon: 'none' });
+      wx.showToast({ title: '功能入口无效', icon: 'none' });
       return;
     }
 
@@ -61,7 +61,7 @@ Page({
         content: '该功能需要您先绑定一个游戏账号。',
         confirmText: '去绑定',
         success: (res) => {
-          if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index' });
+          if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
         }
       });
       return;
@@ -72,7 +72,7 @@ Page({
         content: '该功能需要您先关注至少一个部落。',
         confirmText: '去关注',
         success: (res) => {
-          if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index' });
+          if (res.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=clan' });
         }
       });
       return;
@@ -81,7 +81,7 @@ Page({
     wx.navigateTo({
       url: item.url,
       fail: () => {
-        wx.showToast({ title: '页面暂未开放', icon: 'none' });
+        wx.showToast({ title: '页面打开失败，请稍后重试', icon: 'none' });
       }
     });
   }

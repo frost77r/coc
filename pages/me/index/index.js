@@ -153,13 +153,33 @@ Page({
     this.setData({ nickName: e.detail.value });
   },
 
+  onPullDownRefresh() {
+    bindingDomain.invalidateAll();
+    this.setData({ loadedOnce: false });
+    this.loadProfile();
+    Promise.all([
+      bindingDomain.getPlayers({ forceRefresh: true, preferCache: false }).catch(() => null),
+      bindingDomain.getClans({ forceRefresh: true, preferCache: false }).catch(() => null)
+    ]).then(() => {
+      this.loadStats();
+      this.loadDefaultPlayer();
+    }).finally(() => {
+      wx.stopPullDownRefresh();
+    });
+  },
+
   // 保存资料
   onSaveProfile() {
-    const { nickName, avatarUrl } = this.data;
+    const trimmedNick = (this.data.nickName || '').trim();
+    const avatarUrl = this.data.avatarUrl || '';
+    if (trimmedNick.length > 20) {
+      wx.showToast({ title: '昵称最多 20 个字', icon: 'none' });
+      return;
+    }
     wx.showLoading({ title: '保存中...' });
     callApi('userService', {
       action: 'updateProfile',
-      nickName: nickName.trim(),
+      nickName: trimmedNick,
       avatarUrl: avatarUrl
     })
       .then((res) => {
@@ -167,9 +187,9 @@ Page({
           wx.showToast({ title: '保存成功', icon: 'success' });
           // 更新 profile 缓存
           const profileCacheKey = cache.makeUserProfileKey();
-          const updatedProfile = { ...this.data.profile, nickName: nickName.trim(), avatarUrl };
+          const updatedProfile = { ...this.data.profile, nickName: trimmedNick, avatarUrl };
           cache.setCache(profileCacheKey, updatedProfile);
-          this.setData({ profile: updatedProfile });
+          this.setData({ profile: updatedProfile, nickName: trimmedNick });
         } else {
           wx.showToast({ title: (res.result && res.result.message) || '保存失败', icon: 'none' });
         }

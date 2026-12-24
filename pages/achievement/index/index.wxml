@@ -4,6 +4,12 @@
     <text class="loading-text" user-select="true">加载成就数据...</text>
   </view>
 
+  <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-title">加载失败</text>
+    <text class="empty-desc">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重试</button>
+  </view>
+
   <block wx:else>
     <view class="header-container">
       <view class="player-card">

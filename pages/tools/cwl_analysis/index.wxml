@@ -1,20 +1,20 @@
 <view style="{{themeStyle}}" class="page">
   <view class="container">
     <view class="search-box">
-      <input class="search-input" placeholder="输入部落标签 (如 #2Q9000029)" value="{{clanTag}}" bindinput="onInputTag" />
-      <button class="search-btn" bindtap="onSearch">查询联赛信息</button>
+      <input class="search-input" placeholder="输入部落标签 (如 #2Q9000029)" value="{{clanTag}}" bindinput="onInputTag" bindconfirm="onSearch" confirm-type="search" />
+      <button class="search-btn" bindtap="onSearch" disabled="{{loading}}">{{loading ? '查询中...' : '查询联赛信息'}}</button>
     </view>
 
     <view class="preview-card" wx:if="{{leagueGroup}}">
       <view class="card-header">
         <text class="card-title">联赛赛季: {{leagueGroup.season}}</text>
-        <text class="card-status">{{leagueGroup.state}}</text>
+        <text class="card-status">{{stateText || leagueGroup.state}}</text>
       </view>
       
       <view class="card-content">
         <view class="clan-list-title">本组参战部落:</view>
         <view class="clan-list">
-          <view class="clan-item" wx:for="{{leagueGroup.clans}}" wx:key="tag">
+          <view class="clan-item" wx:for="{{leagueGroup.clans}}" wx:key="tag" bindtap="goClanDetail" data-tag="{{item.tag}}">
             <view class="clan-info">
               <text class="clan-name">{{item.name}}</text>
               <text class="clan-tag">{{item.tag}}</text>
@@ -25,12 +25,12 @@
       </view>
       
       <view class="card-footer">
-        <button class="export-btn" bindtap="onExportReport">导出完整Excel报表</button>
+        <button class="export-btn" bindtap="onExportReport" disabled="{{exporting}}">{{exporting ? '导出中...' : '导出完整Excel报表'}}</button>
       </view>
     </view>
 
-    <view class="empty-state" wx:if="{{!leagueGroup && hasSearched}}">
-      <text class="empty-text">未找到联赛信息</text>
+    <view class="empty-state" wx:if="{{!leagueGroup && hasSearched && !loading}}">
+      <text class="empty-text">{{error || '未找到联赛信息'}}</text>
       <text class="empty-desc">该部落可能没有参加当前的部落对战联赛，或API暂无数据。</text>
     </view>
   </view>

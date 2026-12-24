@@ -15,6 +15,7 @@ Page({
       { title: '联赛名单', iconText: '联', desc: '按联赛种类分配部落', url: '/pages/league/roster/roster', disabled: false, status: '' }
     ],
     loading: true,
+    error: '',
     groups: []
   },
 
@@ -112,14 +113,14 @@ Page({
         if (res.result && res.result.ok) {
           var groups = res.result.groups || [];
           groupCache.setGroupListCache(groups);
-          self.setData({ groups: groups, loading: false });
+          self.setData({ groups: groups, loading: false, error: '' });
           self.syncCurrentGroup(groups);
         } else if (!self.data.groups || !self.data.groups.length) {
-          self.setData({ loading: false });
+          self.setData({ loading: false, error: (res.result && res.result.message) || '加载失败，请重试' });
         }
       }, function() {
         if (!self.data.groups || !self.data.groups.length) {
-          self.setData({ loading: false });
+          self.setData({ loading: false, error: '网络请求失败，请检查网络后重试' });
           wx.showToast({ title: '加载失败', icon: 'none' });
         }
       })
@@ -164,8 +165,8 @@ Page({
   onLeagueActionTap(e) {
     var url = e.currentTarget.dataset.url;
     var disabled = e.currentTarget.dataset.disabled;
-    if (disabled) {
-      wx.showToast({ title: '暂未开放', icon: 'none' });
+    if (disabled || !url) {
+      wx.showToast({ title: '功能不可用', icon: 'none' });
       return;
     }
     var groupId = this.data.currentGroupId || (this.data.groups && this.data.groups.length > 0 ? this.data.groups[0].groupId : '');
@@ -220,8 +221,17 @@ Page({
     wx.navigateTo({ url: '/pages/group/detail/detail?groupId=' + groupId });
   },
 
+  onCreateGroup() {
+    this.goToCreate();
+  },
+
   goToCreate() {
     wx.navigateTo({ url: '/pages/group/edit/edit' });
+  },
+
+  onRetry() {
+    this.setData({ error: '', loading: true });
+    this.loadGroups({ forceRefresh: true, preferCache: false, showLoading: true });
   },
 
   goSearchGroup() {

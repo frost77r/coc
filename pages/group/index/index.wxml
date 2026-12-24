@@ -19,6 +19,17 @@
     <text class="loading-text">加载中...</text>
   </view>
 
+  <block wx:elif="{{error && groups.length === 0}}">
+    <view class="empty-state">
+      <view class="empty-icon-wrap">
+        <image class="ui-icon ui-icon-xl" src="/images/icons/warning.png" mode="aspectFit" />
+      </view>
+      <text class="empty-title">加载失败</text>
+      <text class="empty-desc">{{error}}</text>
+      <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重试</button>
+    </view>
+  </block>
+
   <block wx:elif="{{groups.length === 0}}">
     <view class="empty-state">
       <view class="empty-icon-wrap">
