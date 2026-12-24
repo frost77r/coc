@@ -245,7 +245,7 @@ page {
   margin-bottom: 12rpx;
   padding: 22rpx 24rpx 20rpx;
   border-radius: 28rpx;
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 52%, #6D5DF6 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #2563EB 52%, #3B82F6 100%);
   color: var(--surface);
   box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.22);
 }
@@ -486,7 +486,7 @@ page {
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
   background: var(--surface-soft);
-  color: #4F46E5;
+  color: #2563EB;
   font-size: 24rpx;
   font-weight: 800;
 }
@@ -821,7 +821,7 @@ page {
   display: block;
   font-size: 25rpx;
   font-weight: 900;
-  color: #4F46E5;
+  color: #2563EB;
   line-height: 1.1;
 }
 
@@ -1335,9 +1335,9 @@ page {
 .tab-item.active {
   background:
     linear-gradient(180deg, rgba(230, 240, 255, 0.96) 0%, rgba(214, 231, 255, 0.88) 100%) !important;
-  color: #4F46E5 !important;
+  color: #2563EB !important;
   box-shadow:
-    0 8rpx 18rpx rgba(79, 70, 229, 0.12),
+    0 8rpx 18rpx rgba(37, 99, 235, 0.12),
     0 1rpx 0 rgba(255, 255, 255, 0.92) inset !important;
 }
 

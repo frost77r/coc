@@ -182,7 +182,7 @@
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: var(--surface-soft);
-  color: #6366F1;
+  color: #3B82F6;
   font-size: 22rpx;
   font-weight: 800;
 }
@@ -283,13 +283,13 @@
 
 .btn-bound-player {
   background: var(--surface-soft);
-  color: #6366F1;
+  color: #3B82F6;
 }
 
 .btn-read-player {
-  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%);
   color: var(--surface);
-  box-shadow: 0 12rpx 26rpx rgba(99,102,241,0.22);
+  box-shadow: 0 12rpx 26rpx rgba(59, 130, 246,0.22);
 }
 
 .btn-bound-player::after,
@@ -360,7 +360,7 @@
 }
 
 .bound-player-item.active {
-  border-color: #6366F1;
+  border-color: #3B82F6;
   background: var(--surface-soft);
 }
 
@@ -390,7 +390,7 @@
   padding: 4rpx 10rpx;
   border-radius: 10rpx;
   background: var(--surface-soft);
-  color: #6366F1;
+  color: #3B82F6;
   font-size: 20rpx;
   font-weight: 800;
 }

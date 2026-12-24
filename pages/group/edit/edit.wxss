@@ -12,7 +12,7 @@
 .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16rpx; }
 .section-title { font-size: 26rpx; font-weight: 900; color: var(--text-main); }
 .section-subtitle { font-size: 22rpx; color: var(--text-sub); }
-.refresh-link { color: #6366F1; font-size: 24rpx; font-weight: 800; }
+.refresh-link { color: #3B82F6; font-size: 24rpx; font-weight: 800; }
 
 .empty-clans { padding: 22rpx; border-radius: 18rpx; background: var(--surface-soft); color: var(--text-muted); font-size: 24rpx; text-align: center; }
 
@@ -21,12 +21,12 @@
   display: flex; align-items: center; padding: 20rpx;
   border-radius: 22rpx; background: var(--surface-soft); border: 2rpx solid transparent;
 }
-.clan-option.active { border-color: #6366F1; background: var(--surface-soft); }
+.clan-option.active { border-color: #3B82F6; background: var(--surface-soft); }
 
 .clan-badge-img { width: 64rpx; height: 64rpx; border-radius: 16rpx; margin-right: 18rpx; flex-shrink: 0; }
 .clan-badge-ph {
   width: 64rpx; height: 64rpx; border-radius: 16rpx; margin-right: 18rpx; flex-shrink: 0;
-  background: var(--surface-soft); color: #6366F1;
+  background: var(--surface-soft); color: #3B82F6;
   display: flex; align-items: center; justify-content: center;
   font-size: 24rpx; font-weight: 900;
 }
@@ -39,7 +39,7 @@
 }
 .clan-level {
   padding: 4rpx 10rpx; border-radius: 10rpx;
-  background: var(--surface-soft); color: #6366F1; font-size: 20rpx; font-weight: 800;
+  background: var(--surface-soft); color: #3B82F6; font-size: 20rpx; font-weight: 800;
 }
 .clan-meta { display: block; margin-top: 6rpx; font-size: 23rpx; color: var(--text-sub); }
 
@@ -49,5 +49,5 @@
 }
 
 .submit-section { margin: 36rpx 0; }
-.btn-primary { width: 100%; height: 88rpx; line-height: 88rpx; background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%); color: var(--surface); border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
+.btn-primary { width: 100%; height: 88rpx; line-height: 88rpx; background: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%); color: var(--surface); border-radius: 20rpx; font-size: 30rpx; font-weight: 700; border: none; }
 .btn-primary::after { border: none; }

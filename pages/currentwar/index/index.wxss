@@ -303,7 +303,7 @@
   margin: 12rpx 24rpx;
   padding: 22rpx 24rpx 20rpx;
   border-radius: 28rpx;
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 52%, #6D5DF6 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #2563EB 52%, #3B82F6 100%);
   color: var(--surface);
   box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.22);
 }
@@ -518,7 +518,7 @@
   padding: 8rpx 18rpx;
   border-radius: 999rpx;
   background: var(--surface-soft);
-  color: #4F46E5;
+  color: #2563EB;
   font-size: 24rpx;
   font-weight: 800;
 }
@@ -587,7 +587,7 @@
   margin-top: 8rpx;
   font-size: 26rpx;
   font-weight: 800;
-  color: #4F46E5;
+  color: #2563EB;
 }
 
 /* ===== 部落战成员（紧凑卡片 + 攻击明细） ===== */
@@ -692,7 +692,7 @@
   display: block;
   font-size: 25rpx;
   font-weight: 900;
-  color: #4F46E5;
+  color: #2563EB;
   line-height: 1.1;
 }
 

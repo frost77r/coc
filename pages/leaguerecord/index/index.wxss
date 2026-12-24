@@ -583,7 +583,7 @@
 .btn-save-army:active { opacity: 0.78; }
 .btn-share-army {
   background: var(--surface-soft);
-  color: #4F46E5;
+  color: #2563EB;
   border: none;
   padding: 8rpx 20rpx;
   border-radius: 30rpx;

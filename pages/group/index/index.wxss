@@ -162,14 +162,14 @@
 
 .group-switch-role.leader { background: rgba(245, 158, 11, 0.12); border: 1rpx solid rgba(245, 158, 11, 0.18); }
 .group-switch-role.leader .group-switch-role-text { color: #D97706; }
-.group-switch-role.deputy { background: rgba(99, 102, 241, 0.12); border: 1rpx solid rgba(99, 102, 241, 0.16); }
+.group-switch-role.deputy { background: rgba(59, 130, 246, 0.12); border: 1rpx solid rgba(59, 130, 246, 0.16); }
 .group-switch-role.deputy .group-switch-role-text { color: var(--primary); }
 .group-switch-role.member { background: rgba(16, 185, 129, 0.12); border: 1rpx solid rgba(16, 185, 129, 0.16); }
 .group-switch-role.member .group-switch-role-text { color: #059669; }
 
 /* 加载 */
 .loading-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120rpx 0; }
-.loading-spinner { width: 48rpx; height: 48rpx; border: 4rpx solid var(--border-color); border-top-color: #6366F1; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.loading-spinner { width: 48rpx; height: 48rpx; border: 4rpx solid var(--border-color); border-top-color: #3B82F6; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .loading-text { margin-top: 16rpx; color: var(--text-sub); font-size: 26rpx; }
 
@@ -241,7 +241,7 @@
   bottom: 32rpx;
   width: 6rpx;
   border-radius: 0 999rpx 999rpx 0;
-  background: linear-gradient(180deg, #6366F1 0%, #8B5CF6 100%);
+  background: linear-gradient(180deg, #3B82F6 0%, #8B5CF6 100%);
   opacity: 0.88;
 }
 
@@ -303,7 +303,7 @@
 }
 .group-role-tag.leader { background: rgba(245, 158, 11, 0.12); border: 1rpx solid rgba(245, 158, 11, 0.18); }
 .group-role-tag.leader .group-role-text { color: #D97706; }
-.group-role-tag.deputy { background: rgba(99, 102, 241, 0.12); border: 1rpx solid rgba(99, 102, 241, 0.16); }
+.group-role-tag.deputy { background: rgba(59, 130, 246, 0.12); border: 1rpx solid rgba(59, 130, 246, 0.16); }
 .group-role-tag.deputy .group-role-text { color: var(--primary); }
 .group-role-tag.member { background: rgba(16, 185, 129, 0.12); border: 1rpx solid rgba(16, 185, 129, 0.16); }
 .group-role-tag.member .group-role-text { color: #059669; }
@@ -410,7 +410,7 @@
   flex-shrink: 0;
   border-radius: 16rpx;
   background: rgba(238, 244, 252, 0.92);
-  color: #6366F1;
+  color: #3B82F6;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -478,7 +478,7 @@
 .action-item-icon-text {
   font-size: 22rpx;
   font-weight: 800;
-  color: #6366F1;
+  color: #3B82F6;
 }
 
 .action-item-content {

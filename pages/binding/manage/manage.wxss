@@ -290,7 +290,7 @@
   bottom: 64rpx;
   width: 112rpx;
   height: 112rpx;
-  background: linear-gradient(135deg, var(--primary) 0%, #4338CA 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #1D4ED8 100%);
   border-radius: 56rpx;
   display: flex;
   align-items: center;

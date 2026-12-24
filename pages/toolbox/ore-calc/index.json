@@ -1,4 +1,5 @@
-﻿{
-  "navigationBarTitleText": "瑁呭鐭跨煶璁＄畻鍣?,
-  "enablePullDownRefresh": false
+{
+  "navigationBarTitleText": "装备矿石计算器",
+  "enablePullDownRefresh": false,
+  "backgroundColor": "#F5F9FF"
 }

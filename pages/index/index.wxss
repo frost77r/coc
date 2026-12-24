@@ -228,8 +228,8 @@
 .th-badge-text {
   font-size: 20rpx;
   font-weight: 800;
-  color: #6366F1;
-  background: rgba(99, 102, 241, 0.15);
+  color: #3B82F6;
+  background: rgba(59, 130, 246, 0.15);
   padding: 2rpx 10rpx;
   border-radius: 6rpx;
   flex-shrink: 0;
@@ -640,7 +640,7 @@
 
 /* 新增按钮 - 主级操作 */
 .profile-btn:last-child {
-  background: linear-gradient(135deg, var(--primary-2) 0%, #6366F1 100%);
+  background: linear-gradient(135deg, var(--primary-2) 0%, #3B82F6 100%);
 }
 
 .profile-btn:last-child:active {
@@ -833,7 +833,7 @@
 
 .world-league-name {
   font-size: 24rpx;
-  color: #4F46E5;
+  color: #2563EB;
   font-weight: 800;
 }
 
@@ -1198,7 +1198,7 @@
 }
 
 .village-quick-card.group-card {
-  background: linear-gradient(145deg, var(--primary) 0%, #7C5CFF 100%);
+  background: linear-gradient(145deg, var(--primary) 0%, #60A5FA 100%);
   color: var(--surface);
 }
 
@@ -1362,7 +1362,7 @@
 
 /* 绑定管理卡 (清新深蓝) */
 .home-entry-card.binding {
-  background: linear-gradient(145deg, #1E1B4B 0%, #4338CA 100%);
+  background: linear-gradient(145deg, #1E1B4B 0%, #1D4ED8 100%);
   border: 2rpx solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 16rpx 36rpx rgba(30, 27, 75, 0.2), inset 0 2rpx 10rpx rgba(255, 255, 255, 0.05);
 }

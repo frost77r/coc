@@ -19,7 +19,7 @@
   width: 48rpx;
   height: 48rpx;
   border: 4rpx solid var(--border-color);
-  border-top-color: #6366F1;
+  border-top-color: #3B82F6;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -50,7 +50,7 @@
 .btn-primary {
   height: 88rpx;
   line-height: 88rpx;
-  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%);
   color: var(--surface);
   border-radius: 20rpx;
   font-size: 30rpx;
@@ -982,13 +982,13 @@
 .section-progress,
 .collapse-btn-text,
 .collapse-arrow {
-  color: #4F46E5 !important;
+  color: #2563EB !important;
 }
 
 .collapse-btn {
-  background: rgba(99, 102, 241, 0.10) !important;
+  background: rgba(59, 130, 246, 0.10) !important;
   border: 1rpx solid rgba(165, 180, 252, 0.34);
-  box-shadow: 0 6rpx 16rpx rgba(99, 102, 241, 0.08);
+  box-shadow: 0 6rpx 16rpx rgba(59, 130, 246, 0.08);
 }
 
 .hero-equipment-card {

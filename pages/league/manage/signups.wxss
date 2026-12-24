@@ -90,7 +90,7 @@
 .stat-num.green { color: #059669; }
 .stat-num.orange { color: #D97706; }
 .stat-num.red { color: #DC2626; }
-.stat-num.purple { color: #7C3AED; }
+.stat-num.purple { color: #2563EB; }
 .stat-lbl {
   display: block;
   font-size: 20rpx;
@@ -117,7 +117,7 @@
 }
 .action-btn::after { border: none; }
 .action-btn.primary {
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #2563EB 100%);
   color: #fff;
   box-shadow: 0 8rpx 20rpx rgba(37, 99, 235, 0.2);
 }
@@ -248,7 +248,7 @@
 .gs-item.green { color: #059669; }
 .gs-item.orange { color: #D97706; }
 .gs-item.red { color: #DC2626; }
-.gs-item.purple { color: #7C3AED; }
+.gs-item.purple { color: #2563EB; }
 
 .group-empty {
   text-align: center;
@@ -376,7 +376,7 @@
   color: var(--text-sub);
   font-weight: 500;
 }
-.clan-line.adjusted { color: #7C3AED; font-weight: 700; }
+.clan-line.adjusted { color: #2563EB; font-weight: 700; }
 .clan-line.orange { color: #D97706; font-weight: 600; }
 .adjust-note {
   font-size: 20rpx;
@@ -397,7 +397,7 @@
   font-weight: 600;
 }
 .assign-status.default { background: rgba(18, 183, 106, 0.08); color: #059669; }
-.assign-status.adjusted { background: rgba(79, 70, 229, 0.08); color: #4F46E5; }
+.assign-status.adjusted { background: rgba(37, 99, 235, 0.08); color: #2563EB; }
 .assign-status.unassigned { background: rgba(245, 158, 11, 0.08); color: #D97706; }
 .assign-status-label { font-weight: 700; }
 .assign-status-text { font-weight: 500; }
@@ -424,7 +424,7 @@
   line-height: 1;
 }
 .btn-adjust {
-  background: linear-gradient(135deg, #4F46E5 0%, #7C5CFF 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%);
   color: var(--surface);
 }
 .btn-restore {
@@ -505,7 +505,7 @@
 }
 .assign-clan-item:active { border-color: #2563EB; }
 .assign-clan-item.signup-clan { border-color: #059669; background: rgba(18, 183, 106, 0.06); }
-.assign-clan-item.current-assigned { border-color: #7C3AED; background: rgba(124, 58, 237, 0.06); }
+.assign-clan-item.current-assigned { border-color: #2563EB; background: rgba(124, 58, 237, 0.06); }
 .assign-clan-badge { width: 48rpx; height: 48rpx; flex-shrink: 0; border-radius: 10rpx; }
 .assign-clan-info { flex: 1; }
 .assign-clan-name { display: block; font-size: 28rpx; font-weight: 600; color: var(--text-main); }
@@ -518,7 +518,7 @@
   border-radius: 8rpx;
 }
 .assign-clan-tag.signup { color: #059669; background: rgba(18, 183, 106, 0.12); }
-.assign-clan-tag.current { color: #7C3AED; background: rgba(124, 58, 237, 0.1); }
+.assign-clan-tag.current { color: #2563EB; background: rgba(124, 58, 237, 0.1); }
 .pool-empty { text-align: center; padding: 32rpx 0; }
 .pool-empty-text { font-size: 26rpx; color: #9AA3B2; font-weight: 500; }
 

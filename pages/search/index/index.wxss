@@ -230,7 +230,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--primary) 0, #7C5CFF 100%);
+  background: linear-gradient(135deg, var(--primary) 0, #60A5FA 100%);
   color: var(--surface);
   font-size: 36rpx;
   font-weight: 900;
