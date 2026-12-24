@@ -81,11 +81,31 @@
 
 ## 校验结果
 
-- 全仓 JS 语法检查（`app.js`、`pages/`、`utils/`、`components/`、`custom-tab-bar/`、`server/src/` 共 88 个文件）：`88/88` 通过（`fail=0`）。
-- 38 页静态核对（事件处理器、导航路由、TabBar 跳转、下拉刷新、占位文案）：死按钮 `0`、断链 `0`、Tab 误跳 `0`、占位文案 `0`。
-- 全仓 UI Emoji/符号复扫：`0` 文件、`0` 行、`0` 字符。
+- 全仓 JS 语法检查（`app.js`、`pages/`、`utils/`、`components/`、`custom-tab-bar/`、`server/src/` 共 96 个文件）：`96/96` 通过（`fail=0`）。
+- 43 页静态核对（30 主包页 + `pages/league` 8 页 + `pages/toolbox` 5 页）：缺文件 `0`、死按钮 `0`、断链 `0`、占位文案 `0`。
+- 全仓 UI Emoji/符号复扫（95 个页面/组件文件）：`0` 命中。
+- 微信开发者工具 CLI 实测构建预览（`cli.bat preview --port 60923`）：`√ preview` 零报错；总包体 `1.2 MB`（主包 `840.3 KB`，`/pages/league/` `244.4 KB`，`/pages/toolbox/` `110.0 KB`）。
 - 生产服务只读校验：`GET https://api.frost77r.cn/health` 返回 `200`；匿名 `POST /api/accountService` (`listPlayers`) 返回 `401`；224 个生产图标 URL 全部 `GET 200`。
-- 后端源码 `server/src/` 本轮未改动，未重启或触碰服务器其他服务。
+- 后端源码 `server/src/` 未改动，未重启或触碰服务器其他服务。
+
+---
+
+### 后续增强：视觉修复与「工具中心 + 5 大新实用工具分包」开发（`30b84fe..HEAD`）
+
+1. **体验与界面细节修复** — `30b84fe`、`84c5c33`、`5b6114b`、`6eb936a`
+   - `utils/warStatus.js`：普通部落战进行中时跳过多余 `getLeagueGroup` 调用，消除控制台 400 报错日志。
+   - `army-id-map.latest.js` / `utils/cocArmy.js` / `pages/leaguerecord`：补全 19 本 12 个小队、新装备/法术与活动单位映射，并为未知单位提供可读回退徽章。
+   - 7 个页面修复 `lv-bg.webp` 经验等级徽标过度缩放问题；首页与玩家详情顶部玩家卡片重排为双行 + 右轨布局，适配超长用户名省略显示。
+2. **工具页重塑与官方数值库** — `7139c01`
+   - 新增 7 枚 64×64 扁平图标至 `images/icons/`（`compare/tag/chart/checklist/medal/plus/award.png`）。
+   - 重构 `pages/tools/index` 为「顶部默认绑定账号快捷条 + 2×2 游戏原图渐变特色主卡 + 2 列彩色图标网格 + 底部 3 列账号快捷条」。
+   - 基于官方静态数据在 `pages/toolbox/data/` 建立 `oreData.js`（普通 1–18 / 史诗 1–27 矿石表）、`zapData.js`（13–19 本 15 种核心/合并防御与闪电 1–14 / 地震 1–8 / 火球 1–27 数值）与 `cwlMedalData.js`（18 段位官方奖章与发奖名额表）。
+3. **独立分包 `pages/toolbox` 5 大新工具与跨页联动** — `baa99c1`、`7eca3a0`、`8482eda`、`8c35102`、`7baeb19`
+   - **英雄装备矿石计算器** (`pages/toolbox/ore-calc/index`)：自动读取绑定账号装备与等级，按英雄筛选/勾选目标等级，结合背包存矿、星级奖励与部落战频率估算蓝/紫/星矿缺口与瓶颈天数。
+   - **闪震 / 火球计算器** (`pages/toolbox/zap-calc/index`)：支持闪震与大火球双模式、绑定账号法术/火球等级同步、TH13–TH19 满级预设、全部备选组合对比及当前大本全防御一图速查表。
+   - **配兵收藏库 & 战报一键收藏** (`pages/toolbox/army-book/index` + `pages/leaguerecord/index`)：本地 `coc_saved_armies_v1` 分类管理，支持直接粘贴分享链接/代码可视化预览与直达链接复制；排位日志战报底部新增「收藏」按钮直通收藏库。
+   - **CWL 奖章估算与部落发奖助手** (`pages/toolbox/cwl-medal/index`)：18 段位奖章/之锤换算，并支持拉取当前赛季 CWL 全部场次统计成员星数/出刀/均毁/漏刀，自动预选发奖名额并一键复制群发名单。
+   - **多号待办与催刀 + 跨页快捷选择** (`pages/toolbox/todo/index` + `currentwar` / `compare` / `cwl_analysis`)：汇总全部绑定账号开战状态与待出刀数、生成部落未出刀催刀名单；当前部落战新增「复制催刀」并修复刷新传参；玩家对比与 CWL 报表导出新增已绑账号/部落快捷选择条。
 
 ## 剩余待用户决策 / 真机验证事项
 
