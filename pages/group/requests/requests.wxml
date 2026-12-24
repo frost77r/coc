@@ -4,6 +4,12 @@
     <text class="loading-text" user-select="true">加载中...</text>
   </view>
 
+  <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-title">读取申请失败</text>
+    <text class="empty-desc">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重新加载</button>
+  </view>
+
   <view class="empty-state" wx:elif="{{requests.length === 0}}">
     <view class="empty-icon">
       <image class="ui-icon ui-icon-xl" src="/images/icons/clipboard.png" mode="aspectFit" />

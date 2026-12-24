@@ -207,3 +207,11 @@
 - **验证**：Node 22 下相关 JS `node --check` 通过，`git diff --check` 通过；`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过 **2/2**。
 - **范围说明**：未连接 SSH、未触碰生产服务/数据库；本轮不涉及 share-poster、village 和其它页面。
 - **提交**：待提交（提交前发现工作区另有并行改动 `pages/group/search/search.js`，不纳入本轮提交）。
+
+### 任务22：续跑 A——部落组申请列表错误态与重试（完成，2026-12-24）
+
+- **选择理由**：`pages/group/requests` 仅在首次列表加载失败时收起 loading 并提示 toast，页面随后被误显示为“暂无待审核申请”，无法区分真实空列表与请求失败；属于独立页面交互/错误状态完善，避开了任务约束中的搜索、海报、全村进度与后端范围。
+- **改动**：`pages/group/requests/requests.js` 增加显式 `error` 状态和 `onRetry`；首次业务失败/网络失败显示可读错误文案，成功响应清除错误，重试强制刷新并恢复 loading。`pages/group/requests/requests.wxml` 将错误态置于空态之前，提供“重新加载”操作；保留已加载缓存数据时后台刷新失败不清空旧列表。
+- **验证**：`/opt/node22/bin/node --check pages/group/requests/requests.js` 通过；通过模拟 `Page`/`callApi` 的回归脚本确认网络失败显示错误、真实空结果显示空态且成功重试清除错误；`git diff --check` 通过。未执行微信开发者工具/真机验收。
+- **范围说明**：仅修改本页面 JS/WXML 与本状态文件；未触碰后端、搜索、海报或全村进度相关文件。
+- **提交**：中文提交，不 push。

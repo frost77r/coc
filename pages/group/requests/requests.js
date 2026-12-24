@@ -5,6 +5,7 @@ Page({
   data: {
     groupId: '',
     loading: true,
+    error: '',
     requests: []
   },
 
@@ -31,6 +32,12 @@ Page({
 
   onPullDownRefresh() {
     this.loadRequests({ forceRefresh: true, preferCache: false, showLoading: false, source: 'pull' });
+  },
+
+  onRetry() {
+    this._loadedOnce = false;
+    this.setData({ loading: true, error: '' });
+    this.loadRequests({ forceRefresh: true, preferCache: false, showLoading: true });
   },
 
   loadRequests(options) {
@@ -76,18 +83,16 @@ Page({
         if (res.result && res.result.ok) {
           var requests = res.result.requests || [];
           groupCache.setGroupRequestsCache(groupId, { requests: requests });
-          self.setData({ requests: requests, loading: false });
+          self.setData({ requests: requests, loading: false, error: '' });
           self._loadedOnce = true;
         } else {
           if (!self._loadedOnce) {
-            self.setData({ loading: false });
-            wx.showToast({ title: (res.result && res.result.message) || '加载失败', icon: 'none' });
+            self.setData({ loading: false, error: (res.result && res.result.message) || '加载失败，请重试' });
           }
         }
       }, function() {
         if (!self._loadedOnce) {
-          self.setData({ loading: false });
-          wx.showToast({ title: '网络请求失败', icon: 'none' });
+          self.setData({ loading: false, error: '网络请求失败，请检查网络后重试' });
         }
       })
       .finally(function() {
