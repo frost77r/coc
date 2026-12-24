@@ -3,7 +3,7 @@
   <view class="header-card">
     <view class="header-left">
       <text class="header-title">我的配兵库</text>
-      <text class="header-sub">已收藏 {{totalCount}} 套 · 支持战报一键收藏与外链导入</text>
+      <text class="header-sub">共 {{totalCount}} 套配兵</text>
     </view>
     <view class="add-btn" bindtap="onOpenCreate">+ 导入</view>
   </view>
@@ -92,9 +92,8 @@
 
   <!-- 空态 -->
   <view class="empty-card" wx:else>
-    <text class="empty-title">{{totalCount === 0 ? '还没有收藏配兵' : '该分类下暂无配兵'}}</text>
-    <text class="empty-desc">可在「排位日志」中点击战报右下角的「收藏」按钮，或点击右上角「+ 导入」直接粘贴部落冲突配兵链接。</text>
-    <view class="empty-btn" bindtap="onOpenCreate">立即导入第一套配兵</view>
+    <text class="empty-title">{{totalCount === 0 ? '暂无收藏配兵' : '该分类下暂无配兵'}}</text>
+    <view class="empty-btn" bindtap="onOpenCreate">导入配兵</view>
   </view>
 
   <!-- 导入/编辑弹窗 -->

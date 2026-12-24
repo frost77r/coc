@@ -56,7 +56,7 @@ Page({
       daysGlowy: 0,
       daysStarry: 0,
       maxDaysText: '0 天',
-      bottleneckText: '请勾选要升级的装备'
+      bottleneckText: '勾选装备开始计算'
     }
   },
 
@@ -356,15 +356,15 @@ Page({
     const daysStarry = defStarry === 0 ? 0 : (dailyStarry > 0 ? Math.ceil(defStarry / dailyStarry) : -1);
 
     let maxDaysText = '0 天';
-    let bottleneckText = '点击下方装备勾选升级目标';
+    let bottleneckText = '勾选装备开始计算';
 
     if (selected.length > 0) {
       if (defShiny === 0 && defGlowy === 0 && defStarry === 0) {
         maxDaysText = '已足够';
-        bottleneckText = '背包矿石已满足当前升级计划';
+        bottleneckText = '存矿已满足升级需求';
       } else if (daysStarry === -1) {
         maxDaysText = '缺星矿来源';
-        bottleneckText = '需参加部落战或提升段位获取星光矿石';
+        bottleneckText = '需部落战或高段位获取星矿';
       } else {
         const candidates = [
           { name: '闪亮矿石', days: daysShiny },
@@ -374,7 +374,7 @@ Page({
         candidates.sort((a, b) => b.days - a.days);
         const top = candidates[0];
         maxDaysText = top.days + ' 天';
-        bottleneckText = `已选 ${selected.length} 件装备 · 瓶颈：${top.name}`;
+        bottleneckText = `已选 ${selected.length} 件 · 瓶颈：${top.name}`;
       }
     }
 

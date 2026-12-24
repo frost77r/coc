@@ -183,13 +183,13 @@
                   <view class="ranked-log-header">
                     <view class="ranked-log-opponent" bindtap="goOpponentDetail" data-tag="{{item.opponentPlayerTag}}">
                       <view class="opponent-player-row">
-                        <image class="opponent-league-icon" src="{{item.opponentLeagueIcon}}" wx:if="{{item.opponentLeagueIcon}}" lazy-load></image>
+                        <image class="opponent-league-icon" src="{{item.opponentLeagueIcon}}" wx:if="{{item.opponentLeagueIcon}}" mode="aspectFit" lazy-load></image>
                         <text class="opponent-name">{{item.opponentName || '加载中...'}}</text>
                         <text class="opponent-tag">({{item.opponentPlayerTag}})</text>
                         <text class="opponent-goto-arrow">›</text>
                       </view>
                       <view class="opponent-clan-row" wx:if="{{item.opponentClanName}}">
-                        <image class="opponent-clan-icon" src="{{item.opponentClanIcon}}" wx:if="{{item.opponentClanIcon}}" lazy-load></image>
+                        <image class="opponent-clan-icon" src="{{item.opponentClanIcon}}" wx:if="{{item.opponentClanIcon}}" mode="aspectFit" lazy-load></image>
                         <text class="opponent-clan-name">{{item.opponentClanName}}</text>
                       </view>
                       <view class="opponent-clan-row" wx:elif="{{item.opponentFetched && !item.opponentClanName}}">

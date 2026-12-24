@@ -104,7 +104,6 @@
   <view class="card">
     <view class="section-row">
       <text class="section-title">目标防御建筑</text>
-      <text class="section-sub">按对手大本自动设满级</text>
     </view>
 
     <scroll-view class="pill-scroll" scroll-x enable-flex>
@@ -147,8 +146,7 @@
   <!-- 当前大本全防御速查表 -->
   <view class="card">
     <view class="section-row">
-      <text class="section-title">TH{{activeTh}} {{mode === 'zap' ? '闪震' : '火球'}}一图速查</text>
-      <text class="section-sub">点击任意行切换查看</text>
+      <text class="section-title">TH{{activeTh}} {{mode === 'zap' ? '闪震' : '火球'}}速查表</text>
     </view>
 
     <view class="quick-table">

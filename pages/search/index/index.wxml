@@ -73,8 +73,7 @@
       <view class="search-hint-icon">
         <image class="ui-icon ui-icon-xl" src="/images/icons/search.png" mode="aspectFit" />
       </view>
-      <text class="empty-title">搜索部落</text>
-      <text class="empty-desc">输入部落名称，快速找到你想要的部落</text>
+      <text class="empty-title">输入关键词搜索部落</text>
     </view>
 
     <!-- 无结果 -->

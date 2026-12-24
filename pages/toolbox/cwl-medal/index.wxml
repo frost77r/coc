@@ -56,7 +56,7 @@
       </view>
 
       <!-- 1-8名奖励速览 -->
-      <view class="sub-label">预计小组排名（点击切换）</view>
+      <view class="sub-label">预计小组排名</view>
       <view class="rank-grid">
         <view
           class="rank-cell {{item.active ? 'active' : ''}}"
@@ -74,8 +74,8 @@
     <!-- 个人星数 & 部落胜场 -->
     <view class="card">
       <view class="section-row">
-        <text class="section-title">个人获得星数</text>
-        <text class="section-sub">满 8 星即可拿 100% 全额奖章</text>
+        <text class="section-title">个人星数</text>
+        <text class="section-sub">8 星满额</text>
       </view>
       <view class="pill-grid-9">
         <view
@@ -88,8 +88,8 @@
       </view>
 
       <view class="section-row" style="margin-top: 24rpx;">
-        <text class="section-title">部落总胜场数</text>
-        <text class="section-sub">每赢 1 场额外增加 1 个发奖名额</text>
+        <text class="section-title">部落胜场</text>
+        <text class="section-sub">每胜 +1 名额</text>
       </view>
       <view class="pill-grid-8">
         <view
@@ -107,8 +107,7 @@
   <block wx:if="{{activeTab === 'bonus'}}">
     <view class="card">
       <view class="section-row">
-        <text class="section-title">选择或输入部落标签</text>
-        <text class="section-sub">自动统计本季联赛星数与出刀</text>
+        <text class="section-title">部落标签</text>
       </view>
 
       <!-- 快捷选部落 -->
@@ -169,7 +168,7 @@
 
       <view class="card member-list-card">
         <view class="section-row">
-          <text class="section-title">成员战绩排行（点击勾选发奖）</text>
+          <text class="section-title">成员排行</text>
           <text class="section-sub">已选 {{selectedBonusCount}} / {{bonusSlots}}</text>
         </view>
 

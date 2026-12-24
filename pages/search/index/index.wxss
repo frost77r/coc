@@ -175,7 +175,12 @@
 
 /* 搜索提示 */
 .search-hint-icon {
-  font-size: 80rpx;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 24rpx;
 }
 
@@ -208,11 +213,15 @@
   margin-right: 20rpx;
   flex-shrink: 0;
   background: var(--surface-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .badge-img {
-  width: 100%;
-  height: 100%;
+  width: 82%;
+  height: 82%;
+  display: block;
 }
 
 .badge-placeholder {

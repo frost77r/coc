@@ -598,8 +598,9 @@
 }
 .army-icon { width: 68rpx; height: 68rpx; }
 .pet-icon-mini {
-  position: absolute; bottom: -8rpx; right: -10rpx; width: 36rpx; height: 36rpx;
-  border-radius: 50%; border: 2rpx solid var(--surface); background: var(--surface-soft);
+  position: absolute; bottom: -8rpx; right: -10rpx; width: 38rpx; height: 38rpx;
+  padding: 3rpx; box-sizing: border-box;
+  border-radius: 10rpx; border: 2rpx solid var(--surface); background: var(--surface-soft);
 }
 .equip-icons { display: flex; flex-direction: column; gap: 4rpx; margin-left: 6rpx; }
 .equip-wrapper { position: relative; width: 36rpx; height: 36rpx; }

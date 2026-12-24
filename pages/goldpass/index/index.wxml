@@ -48,11 +48,5 @@
         </view>
       </view>
     </view>
-
-    <!-- 提示 -->
-    <view class="gp-tip-card">
-      <image class="gp-tip-icon ui-icon ui-icon-sm" src="/images/icons/bulb.png" mode="aspectFit" />
-      <text class="gp-tip-text">购买黄金令牌可解锁额外奖励，包括建筑工人药水、资源加成等。赛季结束后未完成的进度将清零。</text>
-    </view>
   </block>
 </view>

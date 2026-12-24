@@ -32,7 +32,7 @@
 
     <!-- 展开：背包与收益参数 -->
     <view class="income-panel" wx:if="{{showIncomePanel}}">
-      <text class="panel-sub-title">背包现有矿石（自动扣减）</text>
+      <text class="panel-sub-title">背包存矿</text>
       <view class="owned-inputs">
         <view class="owned-item">
           <text class="owned-label">蓝矿</text>
