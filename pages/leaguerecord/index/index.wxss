@@ -509,11 +509,28 @@
 
 /* 资源和复制按钮底部 */
 .ranked-log-footer {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-top: 1rpx; padding-top: 1rpx; border-top: 1rpx solid rgba(0,0,0,0.04);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  row-gap: 10rpx;
+  column-gap: 12rpx;
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 1rpx solid rgba(0, 0, 0, 0.05);
 }
-.ranked-log-resources-row { display: flex; align-items: center; gap: 16rpx; flex-wrap: wrap; }
-.ranked-resource-line { font-size: 24rpx; color: var(--text-sub); }
+.ranked-log-resources-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.ranked-resource-line {
+  font-size: 22rpx;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
 .ranked-resource-item-gold { color: #D97706; font-weight: 600; }
 .ranked-resource-item-elixir { color: #C026D3; font-weight: 600; }
 .ranked-resource-item-dark { color: #4B5563; font-weight: 600; }
@@ -539,19 +556,47 @@
 }
 
 .ranked-log-action { display: flex; justify-content: flex-start; }
-.btn-share-army-wrap { margin-top: 0rpx; display: flex; justify-content: flex-end; gap: 10rpx; }
+.btn-share-army-wrap {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  gap: 10rpx;
+}
 .btn-save-army {
-  background: rgba(59, 130, 246, 0.12); color: #2563EB; border: none;
-  padding: 8rpx 18rpx; border-radius: 30rpx; font-size: 22rpx; font-weight: 700;
-  display: flex; align-items: center;
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563EB;
+  border: none;
+  padding: 8rpx 18rpx;
+  border-radius: 30rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .btn-save-army:active { opacity: 0.78; }
 .btn-share-army {
-  background: var(--surface-soft); color: #4F46E5; border: none;
-  padding: 8rpx 20rpx; border-radius: 30rpx; font-size: 22rpx; font-weight: 700;
-  display: flex; align-items: center;
+  background: var(--surface-soft);
+  color: #4F46E5;
+  border: none;
+  padding: 8rpx 20rpx;
+  border-radius: 30rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
-.btn-share-army:active { background: var(--surface-soft); }
+.btn-share-army:active { opacity: 0.8; }
 
 /* ===== 配兵详情 ===== */
 .ranked-log-army { width: 100%; }
