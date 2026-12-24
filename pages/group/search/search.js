@@ -10,7 +10,10 @@ Page({
     joining: false
   },
 
-  onGroupTagInput: function(e) { this.setData({ groupTag: e.detail.value, searchResult: null, searchError: '' }); },
+  onGroupTagInput: function(e) {
+    this._searchRequestId = (this._searchRequestId || 0) + 1;
+    this.setData({ groupTag: e.detail.value, searching: false, searchResult: null, searchError: '' });
+  },
 
   doSearch: function() {
     if (this.data.searching) return;
@@ -22,13 +25,17 @@ Page({
     }
     if (!tag.startsWith('#')) tag = '#' + tag;
 
+    var requestId = (this._searchRequestId || 0) + 1;
+    this._searchRequestId = requestId;
     this.setData({ groupTag: tag, searching: true, searchResult: null, searchError: '' });
 
     groupDomain.searchGroups(tag, { preferCache: true, forceRefresh: false })
       .then(function(res) {
+        if (self._searchRequestId !== requestId) return;
         self.setData({ searchResult: res.data, searching: false });
       })
       .catch(function() {
+        if (self._searchRequestId !== requestId) return;
         self.setData({ searchError: '搜索失败', searching: false });
       });
   },
