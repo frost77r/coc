@@ -1110,5 +1110,12 @@ Page({
     this.setData({ trendMode: mode, activeTrend: next });
   },
 
+  onOpenRankedPoster: function() {
+    var tag = this.data.playerTag || this._requestTag || '';
+    wx.navigateTo({
+      url: '/pages/toolbox/share-poster/index?mode=ranked&playerTag=' + encodeURIComponent(tag)
+    });
+  },
+
   formatNumber: formatNumber
 });

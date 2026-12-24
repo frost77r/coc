@@ -335,11 +335,13 @@
                 <text class="trend-title">奖杯趋势</text>
                 <text class="trend-delta {{activeTrend.deltaClass}}">{{activeTrend.deltaText}}</text>
               </view>
-              <view class="trend-switch" wx:if="{{seasonTrend && dailyTrend}}">
-                <view class="trend-tab {{trendMode === 'season' ? 'active' : ''}}" data-mode="season" bindtap="switchTrendMode">赛季</view>
-                <view class="trend-tab {{trendMode === 'daily' ? 'active' : ''}}" data-mode="daily" bindtap="switchTrendMode">每日</view>
+              <view class="trend-head-right">
+                <view class="trend-switch" wx:if="{{seasonTrend && dailyTrend}}">
+                  <view class="trend-tab {{trendMode === 'season' ? 'active' : ''}}" data-mode="season" bindtap="switchTrendMode">赛季</view>
+                  <view class="trend-tab {{trendMode === 'daily' ? 'active' : ''}}" data-mode="daily" bindtap="switchTrendMode">每日</view>
+                </view>
+                <view class="trend-poster-btn" bindtap="onOpenRankedPoster">战报图</view>
               </view>
-              <text class="trend-range" wx:else>高 {{activeTrend.maxText}} · 低 {{activeTrend.minText}}</text>
             </view>
 
             <view class="trend-bars">

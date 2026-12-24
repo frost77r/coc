@@ -1,0 +1,30 @@
+<view style="{{themeStyle}}" class="page">
+  <!-- 模板切换 -->
+  <view class="mode-bar">
+    <view class="mode-pill {{mode === 'profile' ? 'active' : ''}}" data-mode="profile" bindtap="onSelectMode">首领名片</view>
+    <view class="mode-pill {{mode === 'ranked' ? 'active' : ''}}" data-mode="ranked" bindtap="onSelectMode">排位战报</view>
+    <view class="mode-pill {{mode === 'war' ? 'active' : ''}}" data-mode="war" bindtap="onSelectMode">部落战报</view>
+  </view>
+
+  <!-- 加载 / 错误 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">生成海报中...</text>
+  </view>
+
+  <view class="err-card" wx:elif="{{error}}">
+    <text class="err-text">{{error}}</text>
+    <view class="retry-btn" bindtap="onRetry">重试</view>
+  </view>
+
+  <!-- Canvas 2D 海报预览区（始终挂载保证节点就绪） -->
+  <view class="canvas-shell" hidden="{{loading || !!error}}">
+    <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="action-bar" wx:if="{{!loading && !error}}">
+    <view class="act-btn secondary" bindtap="onSaveAlbum">{{saving ? '处理中...' : '保存到相册'}}</view>
+    <view class="act-btn primary" bindtap="onShareImage">发给微信好友 / 群</view>
+  </view>
+</view>

@@ -318,6 +318,13 @@ Page({
     }
   },
 
+  onOpenWarPoster: function() {
+    var tag = this.data.clanTag || '';
+    wx.navigateTo({
+      url: '/pages/toolbox/share-poster/index?mode=war&clanTag=' + encodeURIComponent(tag)
+    });
+  },
+
   onCopyMissingAttacks: function() {
     var war = this.data.war;
     if (!war || !war.ourSide || !Array.isArray(war.ourSide.members)) return;

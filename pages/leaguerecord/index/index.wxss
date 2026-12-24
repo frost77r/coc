@@ -694,6 +694,19 @@
   color: var(--text-muted);
   font-weight: 600;
 }
+.trend-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.trend-poster-btn {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #EFF6FF;
+  color: #2563EB;
+  font-size: 20rpx;
+  font-weight: 800;
+}
 .trend-switch {
   display: flex;
   padding: 4rpx;

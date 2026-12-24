@@ -235,6 +235,16 @@
   gap: 12rpx;
 }
 
+.war-poster-btn {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #EFF6FF;
+  color: #2563EB;
+  border: 1rpx solid #BFDBFE;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
 .war-ping-btn {
   padding: 6rpx 18rpx;
   border-radius: 999rpx;
