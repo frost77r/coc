@@ -11,10 +11,14 @@
    - 前后对比：相同绑定状态下每次检查的列表 `setData` 从 1 次降为 0 次；绑定状态变化仍为 1 次。尚无真机/开发者工具计时与 setData 字节数据，本轮不声称端上速度提升已测。
    - 校验：`node --check custom-tab-bar/index.js`、`node --check pages/index/index.js`、`git diff --check` 均通过。
    - 提交：`cd2307e 避免TabBar绑定状态不变时重复setData`
+3. P0 小步：首页同一玩家 full 资料在请求进行中时直接返回，不再为相同标签发起并发请求；请求成功或失败后释放进行中标记。缓存命中路径仍保持原有行为。
+   - 前后对比：同一玩家存在未完成 full 请求时重复触发从最多每次新增 1 个并发请求降为 0 个新增请求；正常单次请求及不同标签流程不变。静态逻辑验证，无真机网络瀑布数据。
+   - 校验：`node --check pages/index/index.js`、`git diff --check` 均通过。
+   - 提交：`eac8194 首页玩家资料请求增加并发去重`
 
 ## 下一步
 
-继续 P0：首页绑定列表已改为复用统一 `bindingDomain.getPlayers` 缓存域，避免首页独立调用 `callApi('accountService', listPlayers)` 绕过统一缓存；下一步检查首页 `listPlayers` 缓存命中与 player full 请求是否还存在竞态/重复触发，并补齐校验。然后按 roadmap 做性能优化前后基线，逐步验证首页、排行榜、联盟、联赛报名链路。
+继续 P0：对照真实页面触发顺序验证首页绑定列表与 player full 的请求链路，检查其他重复请求及可用的缓存复用点；避免重复改造已有缓存域。然后按 roadmap 做性能优化前后基线，逐步验证首页、排行榜、联盟、联赛报名链路。
 
 ## 阻塞项/待验证
 

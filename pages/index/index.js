@@ -320,6 +320,9 @@ Page({
       return;
     }
 
+    // 同一玩家的完整资料请求进行中时复用当前请求，避免重复 onShow/刷新触发并发请求。
+    if (this._playerFullLoadingTag === tag) return;
+
     const cacheKey = cache.makePlayerFullKey(tag);
 
     // 非强制刷新时，优先读取缓存
@@ -348,8 +351,10 @@ Page({
     }
 
     // 缓存未命中或已过期，请求云函数
+    this._playerFullLoadingTag = tag;
     callApi('accountService', { action: 'getPlayerFull', playerTag: tag, forceRefresh })
       .then((res) => {
+        if (this._playerFullLoadingTag === tag) this._playerFullLoadingTag = '';
         if (!res.result || !res.result.ok) {
           const msg = (res.result && res.result.message) || '获取玩家资料失败';
           // 网络失败时降级使用过期缓存
@@ -392,6 +397,7 @@ Page({
         this.loadLeagueSignupEntry(player);
         this.loadClanWarStatus(player.clan ? player.clan.tag : '', { forceRefresh });
       }, () => {
+        if (this._playerFullLoadingTag === tag) this._playerFullLoadingTag = '';
         const cached = cache.getCache(cacheKey);
         if (cached.hit) {
           const processed = normalizePlayerData(cached.data);
