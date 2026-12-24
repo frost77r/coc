@@ -7,6 +7,12 @@ function callCocApi(action, tag) {
   return callApi('cocApiService', { action, tag }).catch(() => null);
 }
 
+// 正在进行中的普通部落战：preparation / inWar（同一部落不可能同时进行 CWL）
+function isLiveCurrentWar(data) {
+  if (!data || !data.state) return false;
+  return data.state === 'preparation' || data.state === 'inWar';
+}
+
 // 普通部落战：preparation / inWar / warEnded 都算有效
 function isActiveCurrentWar(data) {
   if (!data || !data.state) return false;
@@ -29,12 +35,15 @@ async function getClanWarStatus(clanTag, options = {}) {
     return cached.data || 'none';
   }
 
-  const [warRes, cwlRes] = await Promise.all([
-    callCocApi('getCurrentWar', clanTag),
-    callCocApi('getLeagueGroup', clanTag)
-  ]);
-
+  // 先查普通部落战：若正在准备日/战斗日，直接返回 'war'，跳过多余的 getLeagueGroup 请求
+  const warRes = await callCocApi('getCurrentWar', clanTag);
   const warResult = warRes && warRes.result;
+  if (warResult && warResult.ok && isLiveCurrentWar(warResult.data)) {
+    cache.setCache(cacheKey, 'war', WAR_STATUS_TTL);
+    return 'war';
+  }
+
+  const cwlRes = await callCocApi('getLeagueGroup', clanTag);
   const cwlResult = cwlRes && cwlRes.result;
   const isWar = !!(warResult && warResult.ok && isActiveCurrentWar(warResult.data));
   const isCwl = !!(cwlResult && cwlResult.ok && isActiveCwlGroup(cwlResult.data));
