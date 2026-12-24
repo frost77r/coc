@@ -16,8 +16,17 @@ const CAT_DEFS = [
 
 function getMetaIcon(meta) {
   if (!meta) return '';
-  if (meta.c === 'hero') return getIconByType('heroes', meta.e);
+  if (meta.c === 'hero') {
+    return /^(Smasher|Logger|Longshot)$/.test(meta.e)
+      ? getIconByType('guardians', meta.e)
+      : getIconByType('heroes', meta.e);
+  }
   if (meta.c === 'pet') return getIconByType('pets', meta.e);
+  if (meta.c === 'squad' || / Squad$/.test(meta.e)) return getIconByType('squads', meta.e);
+  if (meta.c === 'guardian') return getIconByType('guardians', meta.e);
+  if (meta.c === 'bld' || meta.c === 'wall' || meta.c === 'trap') {
+    return getIconByType('village', meta.e);
+  }
   if (meta.c === 'lab') {
     const name = meta.e;
     return getIconByType(/Spell$/.test(name) ? 'spells' : (/Siege|Wrecker|Blimp|Slammer|Launcher|Drill|Flinger|Wagon|Barracks/.test(name) ? 'sieges' : 'troops'), name);

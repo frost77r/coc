@@ -3,6 +3,13 @@
 - 当前阶段：P0–P3 全面优化已完成（分支 `migration/self-hosted`）
 - 最近更新：2026-12-24
 
+## 任务16：全村建筑图标（部分完成，待补资源）
+- 已完成步骤1：从 `pages/toolbox/data/villageMeta.js` 提取建筑/城墙/陷阱共 **55** 个英文名与 ID，清单落盘于 `/tmp/village-missing.json`（不纳入 git）。
+- 已完成前端接线：`getMetaIcon` 增加 village 分类查找，并让现有 squads / guardians 图标可用于对应条目。
+- **未完成图标资产与线上部署**：ClashKing CDN `assets.clashk.ing` 请求持续超时（静态数据下载 20s、120s 均中断；探测图标地址也无响应/404），未获得可转 WebP 的官方建筑资源。因此成功下载/部署/公网验证数量均为 **0/55**；未修改生产 `/opt/coc-api`、未重启服务，也未伪造图像或将非官方占位图冒充官方图标。
+- **校验限制**：前端 `node --check pages/toolbox/village-progress/index.js` 通过；后端 `cd server && npm test` 两项均因现有 `better-sqlite3` 原生模块是 NODE_MODULE_VERSION 127、当前 Node 18 要求 108 而启动失败，未通过（未重建依赖）。
+- 后续仍需：恢复 CDN 连通后按清单串行下载并记录失败；补齐 manifest 生成与 fallback 的 village 路径及版本；部署并逐条 HTTP 200 验证；使用匹配 Node 版本运行后端测试。
+
 ## 本轮完成汇总（`750fe89..HEAD`）
 
 ### 前置已完成（`750fe89` 及之前）
