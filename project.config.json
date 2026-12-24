@@ -3,24 +3,76 @@
   "packOptions": {
     "ignore": [
       {
-        "type": "folder",
-        "value": "coc-proxy-api"
+        "value": "coc-proxy-api",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "docs"
+        "value": "server",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "demo-site"
+        "value": "scripts",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": ".claude"
+        "value": "pages/signup",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": ".git"
+        "value": "docs",
+        "type": "folder"
+      },
+      {
+        "value": "demo-site",
+        "type": "folder"
+      },
+      {
+        "value": ".claude",
+        "type": "folder"
+      },
+      {
+        "value": ".git",
+        "type": "folder"
+      },
+      {
+        "value": "md",
+        "type": "suffix"
+      },
+      {
+        "value": "add_user_select.js",
+        "type": "file"
+      },
+      {
+        "value": "apply_theme.js",
+        "type": "file"
+      },
+      {
+        "value": "download_icons.js",
+        "type": "file"
+      },
+      {
+        "value": "generate_icons.js",
+        "type": "file"
+      },
+      {
+        "value": "replace_cards.js",
+        "type": "file"
+      },
+      {
+        "value": "replace_wxss_colors.js",
+        "type": "file"
+      },
+      {
+        "value": "append_styles.css",
+        "type": "file"
+      },
+      {
+        "value": "army-id-map.latest.json",
+        "type": "file"
+      },
+      {
+        "value": "images/tabbar/*.svg",
+        "type": "glob"
       }
     ],
     "include": []

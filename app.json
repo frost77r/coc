@@ -5,14 +5,6 @@
     "pages/clan/index/index",
     "pages/clan/detail/detail",
     "pages/clan/manage/manage",
-    "pages/league/signup/signup",
-    "pages/league/setup/setup",
-    "pages/league/manage/events",
-    "pages/league/manage/create",
-    "pages/league/manage/detail",
-    "pages/league/manage/signups",
-    "pages/league/roster/roster",
-    "pages/league/stats/stats",
     "pages/group/index/index",
     "pages/group/detail/detail",
     "pages/group/edit/edit",
@@ -23,7 +15,6 @@
     "pages/group/search/search",
     "pages/group/requests/requests",
     "pages/builder/index/index",
-
     "pages/me/index/index",
     "pages/theme/index/index",
     "pages/ranking/index/index",
@@ -39,6 +30,22 @@
     "pages/binding/manage/manage",
     "pages/binding/add/index",
     "pages/currentwar/index/index"
+  ],
+  "subPackages": [
+    {
+      "root": "pages/league",
+      "name": "league",
+      "pages": [
+        "signup/signup",
+        "setup/setup",
+        "manage/events",
+        "manage/create",
+        "manage/detail",
+        "manage/signups",
+        "roster/roster",
+        "stats/stats"
+      ]
+    }
   ],
   "window": {
     "navigationBarTitleText": "",
