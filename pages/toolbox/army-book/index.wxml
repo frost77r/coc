@@ -92,6 +92,7 @@
 
   <!-- 空态 -->
   <view class="empty-card" wx:else>
+    <image class="empty-art-img" src="/images/art/empty-village-art.webp" mode="aspectFit" lazy-load />
     <text class="empty-title">{{totalCount === 0 ? '暂无收藏配兵' : '该分类下暂无配兵'}}</text>
     <view class="empty-btn" bindtap="onOpenCreate">导入配兵</view>
   </view>

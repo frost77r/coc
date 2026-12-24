@@ -12,6 +12,7 @@ var translateLeagueName = require('../../../utils/cocI18n').translateLeagueName;
 var translateLeagueTierName = require('../../../utils/cocI18n').translateLeagueTierName;
 var parseArmyShareCode = require('../../../utils/cocArmy').parseArmyShareCode;
 var iconService = require('../../../utils/cocIconService');
+var haptics = require('../../../utils/haptics');
 
 // ===== 传奇联赛日工具函数 =====
 
@@ -978,7 +979,7 @@ Page({
     var code = e.currentTarget.dataset.code;
     if (!code) { wx.showToast({ title: '无配兵代码', icon: 'none' }); return; }
     var link = 'https://link.clashofclans.com/cn?action=CopyArmy&army=' + code;
-    wx.setClipboardData({ data: link, success: function() { wx.showToast({ title: '配兵链接已复制', icon: 'success' }); } });
+    wx.setClipboardData({ data: link, success: function() { haptics.success(); wx.showToast({ title: '配兵链接已复制', icon: 'success' }); } });
   },
 
   saveArmyToBook: function(e) {
@@ -1017,6 +1018,7 @@ Page({
     try {
       wx.setStorageSync(key, list);
       require('../../../utils/toolboxSync').pushSaveArmy(newEntry);
+      haptics.success();
       wx.showToast({ title: '已收藏到配兵库', icon: 'success' });
     } catch (err) {
       wx.showToast({ title: '收藏失败', icon: 'none' });
@@ -1107,6 +1109,7 @@ Page({
     if (!mode || mode === this.data.trendMode) return;
     var next = mode === 'daily' ? this.data.dailyTrend : this.data.seasonTrend;
     if (!next) return;
+    haptics.tap();
     this.setData({ trendMode: mode, activeTrend: next });
   },
 

@@ -2,6 +2,7 @@ const { parseArmyShareCode, onArmyMapUpdated } = require('../../../utils/cocArmy
 const iconService = require('../../../utils/cocIconService');
 const toolboxSync = require('../../../utils/toolboxSync');
 const themeManager = require('../../../utils/themeManager');
+const haptics = require('../../../utils/haptics');
 
 const ARMY_BOOK_KEY = toolboxSync.ARMY_BOOK_KEY;
 
@@ -174,6 +175,7 @@ Page({
   onSelectCategory(e) {
     const cat = e.currentTarget.dataset.cat;
     if (!cat || cat === this.data.activeCategory) return;
+    haptics.tap();
     this.setData({ activeCategory: cat }, () => this._reloadList());
   },
 
@@ -336,6 +338,7 @@ Page({
     wx.setClipboardData({
       data: link,
       success: () => {
+        haptics.success();
         wx.showToast({ title: '配兵直达链接已复制', icon: 'success' });
       }
     });

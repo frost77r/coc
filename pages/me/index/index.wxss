@@ -67,6 +67,10 @@
   bottom: -88rpx;
 }
 
+.profile-art-bg {
+  opacity: 0.88;
+}
+
 .profile-top {
   position: relative;
   z-index: 1;

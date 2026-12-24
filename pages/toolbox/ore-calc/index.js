@@ -4,6 +4,7 @@ const iconService = require('../../../utils/cocIconService');
 const { translateItemName, formatNumber } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
 const themeManager = require('../../../utils/themeManager');
+const haptics = require('../../../utils/haptics');
 const oreData = require('../data/oreData');
 
 const INVENTORY_KEY = 'coc_ore_inventory_v1';
@@ -226,11 +227,13 @@ Page({
   },
 
   setHeroFilter(e) {
+    haptics.tap();
     const key = e.currentTarget.dataset.key;
     this.setData({ activeHero: key }, () => this._applyFilterAndRecalc());
   },
 
   toggleIncomePanel() {
+    haptics.tap();
     this.setData({ showIncomePanel: !this.data.showIncomePanel });
   },
 
@@ -258,6 +261,7 @@ Page({
   },
 
   toggleSelectEquipment(e) {
+    haptics.tap();
     const name = e.currentTarget.dataset.name;
     this._allEquipment = (this._allEquipment || []).map((item) => {
       if (item.name !== name || item.isMaxed) return item;
@@ -277,6 +281,7 @@ Page({
   },
 
   stepTargetLevel(e) {
+    haptics.tap();
     const { name, delta } = e.currentTarget.dataset;
     const step = Number(delta) || 0;
     this._allEquipment = (this._allEquipment || []).map((item) => {
@@ -297,6 +302,7 @@ Page({
   },
 
   selectAllUnmaxed() {
+    haptics.tap();
     const activeHero = this.data.activeHero;
     this._allEquipment = (this._allEquipment || []).map((item) => {
       if (item.isMaxed) return item;
@@ -315,6 +321,7 @@ Page({
   },
 
   clearSelection() {
+    haptics.tap();
     this._allEquipment = (this._allEquipment || []).map(item => ({ ...item, selected: false }));
     this._applyFilterAndRecalc();
   },

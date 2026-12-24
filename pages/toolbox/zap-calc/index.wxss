@@ -139,6 +139,8 @@
 
 /* 结果卡 */
 .result-card {
+  position: relative;
+  overflow: hidden;
   padding: 24rpx;
   border-radius: 26rpx;
   background: linear-gradient(145deg, rgba(232, 244, 255, 0.96) 0%, rgba(255, 255, 255, 0.94) 65%, rgba(224, 242, 254, 0.92) 100%);
@@ -149,11 +151,25 @@
 
 .result-card.fire {
   background: linear-gradient(145deg, rgba(255, 243, 232, 0.96) 0%, rgba(255, 255, 255, 0.94) 65%, rgba(254, 243, 199, 0.92) 100%);
-  border-color: rgba(251, 191, 36, 0.5);
-  box-shadow: 0 12rpx 28rpx rgba(245, 158, 11, 0.1);
+  border-color: rgba(251, 191, 36, 0.65) !important;
+  box-shadow: 0 12rpx 28rpx rgba(245, 158, 11, 0.12) !important;
+}
+
+.zap-art-bg {
+  opacity: 0.72;
+}
+
+.zap-art-scrim {
+  background: linear-gradient(95deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.34) 58%, rgba(255, 255, 255, 0.08) 100%);
+}
+
+.result-card.fire .zap-art-scrim {
+  background: linear-gradient(95deg, rgba(255, 251, 235, 0.82) 0%, rgba(255, 247, 237, 0.45) 58%, rgba(254, 215, 170, 0.18) 100%);
 }
 
 .result-head {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -175,18 +191,22 @@
 }
 
 .best-banner {
+  position: relative;
+  z-index: 1;
   margin-top: 18rpx;
   padding: 18rpx 20rpx;
   border-radius: 20rpx;
-  background: #1D4ED8;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  box-shadow: 0 8rpx 20rpx rgba(29, 78, 216, 0.24);
 }
 
 .result-card.fire .best-banner {
   background: linear-gradient(135deg, #D97706 0%, #EA580C 100%);
+  box-shadow: 0 8rpx 20rpx rgba(234, 88, 12, 0.24);
 }
 
 .best-tag {
@@ -220,6 +240,8 @@
 }
 
 .plan-list {
+  position: relative;
+  z-index: 1;
   margin-top: 16rpx;
   display: flex;
   flex-direction: column;

@@ -6,11 +6,17 @@
 }
 
 .summary-card {
+  position: relative;
+  overflow: hidden;
   padding: 26rpx 24rpx;
   border-radius: 26rpx;
   color: #FFFFFF;
   margin-bottom: 18rpx;
   box-shadow: 0 12rpx 28rpx rgba(37, 99, 235, 0.2);
+}
+
+.todo-art-bg {
+  opacity: 0.92;
 }
 
 .summary-card.calm {
@@ -24,6 +30,8 @@
 }
 
 .summary-top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;

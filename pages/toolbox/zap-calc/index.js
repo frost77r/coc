@@ -3,6 +3,7 @@ const bindingDomain = require('../../../utils/cache/domains/binding');
 const iconService = require('../../../utils/cocIconService');
 const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
 const themeManager = require('../../../utils/themeManager');
+const haptics = require('../../../utils/haptics');
 const zapData = require('../data/zapData');
 
 const TH_PRESETS = [19, 18, 17, 16, 15, 14, 13];
@@ -172,6 +173,7 @@ Page({
   onSelectMode(e) {
     const mode = e.currentTarget.dataset.mode;
     if (!mode || mode === this.data.mode) return;
+    haptics.tap();
     this.setData({ mode }, () => this._recomputeAll());
   },
 
@@ -179,6 +181,7 @@ Page({
     const delta = Number(e.currentTarget.dataset.delta) || 0;
     const next = Math.max(1, Math.min(this.data.maxLightningLv, this.data.lightningLv + delta));
     if (next === this.data.lightningLv) return;
+    haptics.tap();
     this.setData({ lightningLv: next }, () => this._recomputeAll());
   },
 
@@ -186,6 +189,7 @@ Page({
     const delta = Number(e.currentTarget.dataset.delta) || 0;
     const next = Math.max(1, Math.min(this.data.maxEqLv, this.data.eqLv + delta));
     if (next === this.data.eqLv) return;
+    haptics.tap();
     this.setData({ eqLv: next }, () => this._recomputeAll());
   },
 
@@ -193,12 +197,14 @@ Page({
     const delta = Number(e.currentTarget.dataset.delta) || 0;
     const next = Math.max(1, Math.min(this.data.maxFireballLv, this.data.fireballLv + delta));
     if (next === this.data.fireballLv) return;
+    haptics.tap();
     this.setData({ fireballLv: next }, () => this._recomputeAll());
   },
 
   onSelectTh(e) {
     const th = Number(e.currentTarget.dataset.th);
     if (!th || th === this.data.activeTh) return;
+    haptics.tap();
     this._applyThToSelectedDef(th);
   },
 
@@ -214,6 +220,7 @@ Page({
   onSelectCategory(e) {
     const cat = e.currentTarget.dataset.cat;
     if (!cat || cat === this.data.activeCategory) return;
+    haptics.tap();
     this.setData({ activeCategory: cat }, () => this._recomputeAll());
   },
 
@@ -221,6 +228,7 @@ Page({
     const name = e.currentTarget.dataset.name;
     const def = zapData.DEFENSES.find(d => d.name === name);
     if (!def) return;
+    haptics.tap();
     const lvObj = getMaxLevelForTh(def, this.data.activeTh);
     this.setData({
       selectedDefName: def.name,
@@ -236,6 +244,7 @@ Page({
     const maxLv = def.levels[def.levels.length - 1].level;
     const next = Math.max(minLv, Math.min(maxLv, this.data.selectedDefLv + delta));
     if (next === this.data.selectedDefLv) return;
+    haptics.tap();
     this.setData({ selectedDefLv: next }, () => this._recomputeAll());
   },
 

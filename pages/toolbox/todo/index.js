@@ -2,6 +2,7 @@ const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const warStatus = require('../../../utils/warStatus');
 const themeManager = require('../../../utils/themeManager');
+const haptics = require('../../../utils/haptics');
 
 function normalizeTag(raw) {
   const s = String(raw || '').trim().toUpperCase();
@@ -316,6 +317,7 @@ Page({
     wx.setClipboardData({
       data: text,
       success: () => {
+        haptics.success();
         wx.showToast({ title: '催刀名单已复制，可直接发群', icon: 'success' });
       }
     });

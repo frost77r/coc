@@ -49,9 +49,7 @@
 
   <!-- 空状态 -->
   <view class="empty-state" wx:else>
-    <view class="empty-icon-wrap">
-      <image class="ui-icon ui-icon-xl" src="/images/icons/shield.png" mode="aspectFit" />
-    </view>
+    <image class="empty-art-img" src="/images/art/empty-village-art.webp" mode="aspectFit" lazy-load />
     <text class="empty-title">暂无阵型</text>
   </view>
 

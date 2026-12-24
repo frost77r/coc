@@ -1,6 +1,8 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部矿石总览卡 -->
   <view class="summary-card">
+    <image class="hero-art-bg ore-art-bg" src="../assets/banner-ore.webp" mode="aspectFill" />
+    <view class="hero-art-scrim ore-art-scrim"></view>
     <view class="summary-top">
       <view>
         <text class="summary-label">预计达成时间</text>

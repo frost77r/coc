@@ -1,4 +1,5 @@
 const themeManager = require('../../../utils/themeManager');
+const haptics = require('../../../utils/haptics');
 const { translateItemName } = require('../../../utils/cocI18n');
 const villageMeta = require('../data/villageMeta');
 const iconService = require('../../../utils/cocIconService');
@@ -328,12 +329,14 @@ Page({
   onSelectBuilders(e) {
     const n = Number(e.currentTarget.dataset.count) || 6;
     if (n === this.data.builderCount) return;
+    haptics.tap();
     this.setData({ builderCount: n }, () => this._rebuildReport());
   },
 
   onSelectCat(e) {
     const cat = e.currentTarget.dataset.cat;
     if (!cat) return;
+    haptics.tap();
     const next = cat === this.data.activeCat ? 'all' : cat;
     this.setData({ activeCat: next }, () => this._filterUnmaxed());
   },

@@ -1,7 +1,6 @@
 <view style="{{themeStyle}}" class="page">
   <view class="profile-card">
-    <view class="profile-glow glow-a"></view>
-    <view class="profile-glow glow-b"></view>
+    <image class="hero-art-bg profile-art-bg" src="/images/art/hero-me-banner.webp" mode="aspectFill" />
 
     <view class="profile-top">
       <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">

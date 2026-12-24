@@ -2,6 +2,7 @@ const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const { DEFAULT_CLAN } = require('../../../utils/storageKeys');
 const themeManager = require('../../../utils/themeManager');
+const haptics = require('../../../utils/haptics');
 const cwlData = require('../data/cwlMedalData');
 
 const RANKS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -99,6 +100,7 @@ Page({
   onSelectTab(e) {
     const tab = e.currentTarget.dataset.tab;
     if (!tab || tab === this.data.activeTab) return;
+    haptics.tap();
     this.setData({ activeTab: tab });
     if (tab === 'bonus' && this.data.members.length === 0 && !this.data.loadingCwl && this.data.clanTagInput) {
       this.onFetchCwlBonus();
@@ -111,21 +113,25 @@ Page({
   },
 
   onQuickGroupTap(e) {
+    haptics.tap();
     const idx = Number(e.currentTarget.dataset.index) || 0;
     this.setData({ leagueIndex: idx }, () => this._recomputeCalc());
   },
 
   onSelectRank(e) {
+    haptics.tap();
     const rank = Number(e.currentTarget.dataset.rank) || 1;
     this.setData({ selectedRank: rank }, () => this._recomputeCalc());
   },
 
   onSelectStars(e) {
+    haptics.tap();
     const stars = Number(e.currentTarget.dataset.stars);
     this.setData({ selectedStars: isNaN(stars) ? 8 : stars }, () => this._recomputeCalc());
   },
 
   onSelectWins(e) {
+    haptics.tap();
     const wins = Number(e.currentTarget.dataset.wins);
     this.setData({ selectedWins: isNaN(wins) ? 0 : wins }, () => this._recomputeCalc());
   },
@@ -341,6 +347,7 @@ Page({
   },
 
   onTogglePenalize() {
+    haptics.tap();
     this.setData({ penalizeMissed: !this.data.penalizeMissed }, () => {
       this._sortAndAutoPick();
     });
@@ -350,10 +357,12 @@ Page({
     const delta = Number(e.currentTarget.dataset.delta) || 0;
     const next = Math.max(1, Math.min(15, this.data.bonusSlots + delta));
     if (next === this.data.bonusSlots) return;
+    haptics.tap();
     this.setData({ bonusSlots: next }, () => this._sortAndAutoPick());
   },
 
   onToggleMember(e) {
+    haptics.tap();
     const tag = e.currentTarget.dataset.tag;
     const next = this.data.members.map(m => {
       if (m.tag !== tag) return m;
@@ -380,6 +389,7 @@ Page({
     wx.setClipboardData({
       data: text,
       success: () => {
+        haptics.success();
         wx.showToast({ title: '发奖名单已复制，可直接发群', icon: 'success' });
       }
     });

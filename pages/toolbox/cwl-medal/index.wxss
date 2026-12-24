@@ -32,6 +32,8 @@
 }
 
 .hero-card {
+  position: relative;
+  overflow: hidden;
   padding: 26rpx 24rpx;
   border-radius: 26rpx;
   background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
@@ -40,7 +42,13 @@
   margin-bottom: 18rpx;
 }
 
+.cwl-art-scrim {
+  background: linear-gradient(95deg, rgba(217, 119, 6, 0.52) 0%, rgba(217, 119, 6, 0.2) 60%, rgba(180, 83, 9, 0.06) 100%);
+}
+
 .hero-top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -49,7 +57,7 @@
 .hero-label {
   display: block;
   font-size: 22rpx;
-  opacity: 0.9;
+  opacity: 0.94;
 }
 
 .hero-num {
@@ -64,13 +72,14 @@
   text-align: right;
   padding: 10rpx 18rpx;
   border-radius: 16rpx;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
+  border: 1rpx solid rgba(255, 255, 255, 0.24);
 }
 
 .hero-bonus-tag {
   display: block;
   font-size: 20rpx;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .hero-bonus-num {
@@ -80,6 +89,8 @@
 }
 
 .hero-metrics {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10rpx;

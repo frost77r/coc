@@ -1,6 +1,7 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const themeManager = require('../../../utils/themeManager');
+const haptics = require('../../../utils/haptics');
 const { formatNumber, translateItemName } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
 
@@ -182,6 +183,7 @@ Page({
   onSelectMode(e) {
     const mode = e.currentTarget.dataset.mode;
     if (!mode || mode === this.data.mode) return;
+    haptics.tap();
     this.setData({ mode });
     this._loadModeData(mode, this.data.playerTag, this.data.clanTag);
   },
@@ -561,6 +563,7 @@ Page({
       wx.saveImageToPhotosAlbum({
         filePath,
         success: () => {
+          haptics.success();
           wx.showToast({ title: '已保存到相册', icon: 'success' });
         },
         fail: (err) => {

@@ -12,15 +12,18 @@
 
 /* ===== 顶部当前账号快捷卡 ===== */
 .hero-strip {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20rpx 22rpx;
+  padding: 22rpx 22rpx;
   margin-bottom: 28rpx;
   border-radius: 26rpx;
   background: linear-gradient(135deg, rgba(232, 243, 255, 0.96) 0%, rgba(255, 255, 255, 0.88) 55%, rgba(236, 246, 255, 0.92) 100%);
   border: 1rpx solid rgba(255, 255, 255, 0.92);
   box-shadow: 0 12rpx 28rpx rgba(54, 75, 99, 0.08), 0 1rpx 0 rgba(255, 255, 255, 0.95) inset;
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .hero-strip:active {
@@ -29,6 +32,8 @@
 }
 
 .hero-strip-left {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   flex: 1;
@@ -104,12 +109,14 @@
 }
 
 .hero-strip-action {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
   margin-left: 14rpx;
   height: 52rpx;
   padding: 0 18rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   border: 1rpx solid rgba(203, 213, 225, 0.85);
   color: #334155;
   font-size: 23rpx;
