@@ -1,17 +1,29 @@
 const themeManager = require('../../../utils/themeManager');
 const { translateItemName } = require('../../../utils/cocI18n');
 const villageMeta = require('../data/villageMeta');
+const { getIconByType, getTownHallIcon } = require('../../../utils/cocIconService');
 
 const STORAGE_KEY = 'coc_village_export_v1';
 
 const CAT_DEFS = [
-  { key: 'bld', label: '建筑' },
-  { key: 'wall', label: '城墙' },
-  { key: 'trap', label: '陷阱' },
-  { key: 'hero', label: '英雄' },
-  { key: 'lab', label: '实验室' },
-  { key: 'pet', label: '战宠' }
+  { key: 'bld', label: '建筑', iconType: 'townhalls', iconName: '19', badge: '建' },
+  { key: 'wall', label: '城墙', badge: '墙' },
+  { key: 'trap', label: '陷阱', badge: '陷' },
+  { key: 'hero', label: '英雄', iconType: 'heroes', iconName: 'Barbarian King', badge: '英' },
+  { key: 'lab', label: '实验室', iconType: 'troops', iconName: 'Barbarian', badge: '研' },
+  { key: 'pet', label: '战宠', iconType: 'pets', iconName: 'L.A.S.S.I', badge: '宠' }
 ];
+
+function getMetaIcon(meta) {
+  if (!meta) return '';
+  if (meta.c === 'hero') return getIconByType('heroes', meta.e);
+  if (meta.c === 'pet') return getIconByType('pets', meta.e);
+  if (meta.c === 'lab') {
+    const name = meta.e;
+    return getIconByType(/Spell$/.test(name) ? 'spells' : (/Siege|Wrecker|Blimp|Slammer|Launcher|Drill|Flinger|Wagon|Barracks/.test(name) ? 'sieges' : 'troops'), name);
+  }
+  return '';
+}
 
 const SAMPLE_EXPORT = {
   tag: '#DEMO19TH',
@@ -170,6 +182,8 @@ function parseVillageExport(rawObj, builderCount) {
         activeUpgrades.push({
           key: secKey + '_' + id + '_' + idx,
           name: displayName,
+          iconUrl: getMetaIcon(meta),
+          iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
           fromLv: curLv,
           toLv: curLv + 1,
           remSec,
@@ -184,6 +198,8 @@ function parseVillageExport(rawObj, builderCount) {
           key: secKey + '_' + id + '_' + curLv + '_' + idx,
           cat: meta.c,
           name: displayName,
+          iconUrl: getMetaIcon(meta),
+          iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
           count: cnt,
           curLv,
           maxLv: calc.maxLv,
@@ -206,9 +222,12 @@ function parseVillageExport(rawObj, builderCount) {
     const s = catStats[c.key];
     const pct = s.totalLv > 0 ? Number(((s.doneLv / s.totalLv) * 100).toFixed(1)) : 100;
     const workers = (c.key === 'lab' || c.key === 'pet') ? 1 : builderCount;
+    const def = CAT_DEFS.find(x => x.key === c.key) || {};
     return {
       key: c.key,
       label: c.label,
+      iconUrl: def.iconType === 'townhalls' ? getTownHallIcon(def.iconName) : (def.iconType ? getIconByType(def.iconType, def.iconName) : ''),
+      iconBadge: def.badge,
       pct,
       hasData: s.totalLv > 0,
       unmaxedCount: s.unmaxedCount,
@@ -235,6 +254,7 @@ function parseVillageExport(rawObj, builderCount) {
 Page({
   data: {
     themeStyle: '',
+    townHallIcon: '',
     builderCount: 6,
     activeCat: 'all',
     report: null,
@@ -269,7 +289,7 @@ Page({
       const report = parseVillageExport(this._rawExport, this.data.builderCount);
       this._allUnmaxed = report.unmaxedItems;
       const summaryReport = { ...report, unmaxedItems: undefined };
-      this.setData({ report: summaryReport }, () => this._filterUnmaxed());
+      this.setData({ report: summaryReport, townHallIcon: getTownHallIcon(report.th) }, () => this._filterUnmaxed());
     } catch (e) {
       wx.showToast({ title: e.message || '解析失败', icon: 'none' });
     }

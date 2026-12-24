@@ -442,3 +442,11 @@
   font-size: 22rpx;
   color: #DC2626;
 }
+
+/* Village progress icon and layout refinements */
+.empty-mark{width:88rpx;height:88rpx;margin:0 auto 20rpx;display:flex;align-items:center;justify-content:center;border-radius:26rpx;color:#2563EB;background:#EFF6FF;border:2rpx solid #DBEAFE;font-size:36rpx;font-weight:900}
+.hero-identity{min-width:0;display:flex;align-items:center;gap:14rpx}.hero-icon,.hero-icon-fallback{width:92rpx;height:92rpx;flex:0 0 92rpx;border-radius:22rpx;padding:6rpx;box-sizing:border-box;background:rgba(255,255,255,.18)}.hero-copy{min-width:0}.hero-tag{max-width:210rpx;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-fallback{display:flex;align-items:center;justify-content:center;color:#2563EB;font-size:23rpx;font-weight:900}.upgrade-row{min-height:82rpx;justify-content:flex-start;gap:14rpx}.up-left,.item-left{min-width:0;flex:1}.up-name,.item-name{max-width:320rpx;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.up-timer{flex:0 0 auto;margin-left:auto;white-space:nowrap}
+.item-icon-wrap{width:72rpx;height:72rpx;flex:0 0 72rpx;margin-right:14rpx;display:flex;align-items:center;justify-content:center;border-radius:18rpx;background:#EFF6FF;border:1rpx solid #DBEAFE;overflow:hidden}.item-icon{width:60rpx;height:60rpx}.cat-tile{min-width:0;padding:14rpx 12rpx}.cat-heading{min-width:0;display:flex;align-items:center;gap:8rpx}.cat-icon-wrap{width:42rpx;height:42rpx;flex:0 0 42rpx;display:flex;align-items:center;justify-content:center;border-radius:12rpx;background:#FFF;border:1rpx solid #DBEAFE;overflow:hidden}.cat-icon{width:36rpx;height:36rpx}.cat-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cat-top{justify-content:flex-end;margin-top:7rpx}.cat-meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-row{min-height:94rpx;gap:0}.item-name-line{min-width:0}.item-name{min-width:0;flex:1}.item-right{flex:0 0 auto;max-width:180rpx;margin-left:12rpx}.item-time,.item-cost{white-space:nowrap}
+@media(prefers-color-scheme:dark){.cat-tile.active,.item-icon-wrap,.cat-icon-wrap,.empty-mark{background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.28)}}
