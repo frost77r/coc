@@ -54,7 +54,8 @@
         "zap-calc/index",
         "army-book/index",
         "cwl-medal/index",
-        "todo/index"
+        "todo/index",
+        "village-progress/index"
       ]
     }
   ],

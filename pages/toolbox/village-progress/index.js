@@ -1,0 +1,375 @@
+const themeManager = require('../../../utils/themeManager');
+const { translateItemName } = require('../../../utils/cocI18n');
+const villageMeta = require('../data/villageMeta');
+
+const STORAGE_KEY = 'coc_village_export_v1';
+
+const CAT_DEFS = [
+  { key: 'bld', label: '建筑' },
+  { key: 'wall', label: '城墙' },
+  { key: 'trap', label: '陷阱' },
+  { key: 'hero', label: '英雄' },
+  { key: 'lab', label: '实验室' },
+  { key: 'pet', label: '战宠' }
+];
+
+const SAMPLE_EXPORT = {
+  tag: '#DEMO19TH',
+  timestamp: Math.floor(Date.now() / 1000),
+  buildings: [
+    { data: 1000001, lvl: 19 },
+    { data: 1000010, lvl: 19, cnt: 220 },
+    { data: 1000010, lvl: 20, cnt: 105 },
+    { data: 1000012, lvl: 16, cnt: 3 },
+    { data: 1000012, lvl: 17, cnt: 1, timer: 432000 },
+    { data: 1000027, lvl: 11, cnt: 3 },
+    { data: 1000021, lvl: 13, cnt: 4 },
+    { data: 1000067, lvl: 6, cnt: 2 },
+    { data: 1000077, lvl: 4, cnt: 1, timer: 518400 },
+    { data: 1000107, lvl: 1, cnt: 2 },
+    { data: 1000014, lvl: 14, cnt: 1 }
+  ],
+  traps: [
+    { data: 12000000, lvl: 13, cnt: 8 },
+    { data: 12000002, lvl: 10, cnt: 7 },
+    { data: 12000006, lvl: 6, cnt: 9 }
+  ],
+  heroes: [
+    { data: 28000000, lvl: 102 },
+    { data: 28000001, lvl: 104, timer: 259200 },
+    { data: 28000002, lvl: 78 },
+    { data: 28000004, lvl: 52 }
+  ],
+  units: [
+    { data: 4000000, lvl: 12 },
+    { data: 4000005, lvl: 12 },
+    { data: 4000008, lvl: 12, timer: 604800 },
+    { data: 4000015, lvl: 11 }
+  ],
+  spells: [
+    { data: 26000000, lvl: 13 },
+    { data: 26000002, lvl: 6 },
+    { data: 26000005, lvl: 7 }
+  ],
+  pets: [
+    { data: 73000000, lvl: 12 },
+    { data: 73000003, lvl: 10 },
+    { data: 73000009, lvl: 10 }
+  ]
+};
+
+function formatCostShort(n) {
+  const v = Number(n) || 0;
+  if (v <= 0) return '0';
+  if (v >= 100000000) return (v / 100000000).toFixed(2) + '亿';
+  if (v >= 10000) return Math.round(v / 10000) + '万';
+  return String(v);
+}
+
+function formatDuration(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  if (s === 0) return '已完成';
+  const totalHours = Math.ceil(s / 3600);
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  if (days > 0) return days + '天' + (hours > 0 ? (hours + '时') : '');
+  return Math.max(1, hours) + '小时';
+}
+
+function formatDays(sec, workers) {
+  const s = Math.max(0, Number(sec) || 0);
+  if (s === 0) return '0天';
+  const d = s / 86400 / Math.max(1, workers || 1);
+  if (d < 1) return Math.ceil(d * 24) + '时';
+  return (d >= 10 ? Math.round(d) : d.toFixed(1)) + '天';
+}
+
+function parseVillageExport(rawObj, builderCount) {
+  if (!rawObj || typeof rawObj !== 'object') {
+    throw new Error('无效的 JSON 数据');
+  }
+  const sections = ['buildings', 'traps', 'heroes', 'units', 'spells', 'pets', 'guardians'];
+  const hasAny = sections.some(k => Array.isArray(rawObj[k]) && rawObj[k].length > 0);
+  if (!hasAny) {
+    throw new Error('未识别到部落冲突村庄导出字段（buildings/heroes/units）');
+  }
+
+  // 识别大本等级
+  let th = 0;
+  (rawObj.buildings || []).forEach(b => {
+    if (b && Number(b.data) === 1000001) {
+      th = Math.max(th, Number(b.lvl || b.level || 0));
+    }
+  });
+  if (!th) th = 19;
+
+  const exportTs = Number(rawObj.timestamp || 0);
+  const elapsedSec = exportTs > 1000000000 ? Math.max(0, Math.floor(Date.now() / 1000) - exportTs) : 0;
+
+  const catStats = {};
+  CAT_DEFS.forEach(c => {
+    catStats[c.key] = {
+      key: c.key,
+      label: c.label,
+      doneLv: 0,
+      totalLv: 0,
+      costGold: 0,
+      costElixir: 0,
+      costDark: 0,
+      timeSec: 0,
+      unmaxedCount: 0
+    };
+  });
+
+  const activeUpgrades = [];
+  const unmaxedItems = [];
+  let totalDoneLv = 0;
+  let totalAllLv = 0;
+  let totalGold = 0;
+  let totalElixir = 0;
+  let totalDark = 0;
+  let builderTimeSec = 0;
+  let labTimeSec = 0;
+  let petTimeSec = 0;
+
+  sections.forEach(secKey => {
+    const arr = Array.isArray(rawObj[secKey]) ? rawObj[secKey] : [];
+    arr.forEach((entry, idx) => {
+      if (!entry || typeof entry !== 'object') return;
+      const id = Number(entry.data);
+      const meta = villageMeta.VILLAGE_META[id];
+      if (!meta) return;
+      const curLv = Number(entry.lvl != null ? entry.lvl : (entry.level || 0));
+      const cnt = Math.max(1, Number(entry.cnt || 1));
+      const calc = villageMeta.calcRemainingForItem(meta, curLv, th, cnt);
+      if (calc.maxLv <= 0) return;
+
+      const displayName = meta.n === meta.e ? translateItemName(meta.e) : meta.n;
+      const cs = catStats[meta.c];
+      if (cs) {
+        cs.doneLv += calc.doneLv;
+        cs.totalLv += calc.totalLv;
+        cs.timeSec += calc.timeSec;
+        if (meta.r === 'g') cs.costGold += calc.cost;
+        else if (meta.r === 'e') cs.costElixir += calc.cost;
+        else if (meta.r === 'd') cs.costDark += calc.cost;
+      }
+
+      totalDoneLv += calc.doneLv;
+      totalAllLv += calc.totalLv;
+      if (meta.r === 'g') totalGold += calc.cost;
+      else if (meta.r === 'e') totalElixir += calc.cost;
+      else if (meta.r === 'd') totalDark += calc.cost;
+
+      if (meta.c === 'lab') labTimeSec += calc.timeSec;
+      else if (meta.c === 'pet') petTimeSec += calc.timeSec;
+      else if (meta.c !== 'wall') builderTimeSec += calc.timeSec;
+
+      if (entry.timer && Number(entry.timer) > 0) {
+        const remSec = Math.max(0, Number(entry.timer) - elapsedSec);
+        activeUpgrades.push({
+          key: secKey + '_' + id + '_' + idx,
+          name: displayName,
+          fromLv: curLv,
+          toLv: curLv + 1,
+          remSec,
+          remText: formatDuration(remSec),
+          done: remSec === 0
+        });
+      }
+
+      if (curLv < calc.maxLv) {
+        if (cs) cs.unmaxedCount += cnt;
+        unmaxedItems.push({
+          key: secKey + '_' + id + '_' + curLv + '_' + idx,
+          cat: meta.c,
+          name: displayName,
+          count: cnt,
+          curLv,
+          maxLv: calc.maxLv,
+          cost: calc.cost,
+          costText: formatCostShort(calc.cost),
+          resLabel: meta.r === 'g' ? '金币' : (meta.r === 'e' ? '圣水' : (meta.r === 'd' ? '黑油' : '')),
+          resCode: meta.r,
+          timeSec: calc.timeSec,
+          timeText: calc.timeSec > 0 ? formatDuration(calc.timeSec) : '瞬间'
+        });
+      }
+    });
+  });
+
+  activeUpgrades.sort((a, b) => a.remSec - b.remSec);
+  unmaxedItems.sort((a, b) => b.timeSec - a.timeSec || b.cost - a.cost);
+
+  const overallPct = totalAllLv > 0 ? Number(((totalDoneLv / totalAllLv) * 100).toFixed(1)) : 0;
+  const categories = CAT_DEFS.map(c => {
+    const s = catStats[c.key];
+    const pct = s.totalLv > 0 ? Number(((s.doneLv / s.totalLv) * 100).toFixed(1)) : 100;
+    const workers = (c.key === 'lab' || c.key === 'pet') ? 1 : builderCount;
+    return {
+      key: c.key,
+      label: c.label,
+      pct,
+      hasData: s.totalLv > 0,
+      unmaxedCount: s.unmaxedCount,
+      timeText: c.key === 'wall' ? (s.unmaxedCount + ' 块待升') : formatDays(s.timeSec, workers)
+    };
+  });
+
+  return {
+    tag: rawObj.tag || '未标明标签',
+    th,
+    overallPct,
+    builderDaysText: formatDays(builderTimeSec, builderCount),
+    labDaysText: formatDays(labTimeSec, 1),
+    petDaysText: formatDays(petTimeSec, 1),
+    totalGoldText: formatCostShort(totalGold),
+    totalElixirText: formatCostShort(totalElixir),
+    totalDarkText: formatCostShort(totalDark),
+    activeUpgrades,
+    categories,
+    unmaxedItems
+  };
+}
+
+Page({
+  data: {
+    themeStyle: '',
+    builderCount: 6,
+    activeCat: 'all',
+    report: null,
+    visibleUnmaxed: [],
+
+    showModal: false,
+    jsonInput: '',
+    importError: ''
+  },
+
+  onLoad() {
+    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
+    this._restoreSaved();
+  },
+
+  _restoreSaved() {
+    try {
+      const saved = wx.getStorageSync(STORAGE_KEY);
+      if (saved && typeof saved === 'object') {
+        this._rawExport = saved;
+        this._rebuildReport();
+      }
+    } catch (e) {}
+  },
+
+  _rebuildReport() {
+    if (!this._rawExport) {
+      this.setData({ report: null, visibleUnmaxed: [] });
+      return;
+    }
+    try {
+      const report = parseVillageExport(this._rawExport, this.data.builderCount);
+      this._allUnmaxed = report.unmaxedItems;
+      const summaryReport = { ...report, unmaxedItems: undefined };
+      this.setData({ report: summaryReport }, () => this._filterUnmaxed());
+    } catch (e) {
+      wx.showToast({ title: e.message || '解析失败', icon: 'none' });
+    }
+  },
+
+  _filterUnmaxed() {
+    const all = this._allUnmaxed || [];
+    const cat = this.data.activeCat;
+    const filtered = cat === 'all' ? all : all.filter(it => it.cat === cat);
+    this.setData({ visibleUnmaxed: filtered.slice(0, 60) });
+  },
+
+  onSelectBuilders(e) {
+    const n = Number(e.currentTarget.dataset.count) || 6;
+    if (n === this.data.builderCount) return;
+    this.setData({ builderCount: n }, () => this._rebuildReport());
+  },
+
+  onSelectCat(e) {
+    const cat = e.currentTarget.dataset.cat;
+    if (!cat) return;
+    const next = cat === this.data.activeCat ? 'all' : cat;
+    this.setData({ activeCat: next }, () => this._filterUnmaxed());
+  },
+
+  onQuickPaste() {
+    wx.getClipboardData({
+      success: (res) => {
+        const text = String((res && res.data) || '').trim();
+        if (!text) {
+          wx.showToast({ title: '剪贴板为空', icon: 'none' });
+          return;
+        }
+        this._applyJsonText(text);
+      },
+      fail: () => {
+        wx.showToast({ title: '读取剪贴板失败', icon: 'none' });
+      }
+    });
+  },
+
+  onOpenModal() {
+    this.setData({ showModal: true, jsonInput: '', importError: '' });
+  },
+
+  onCloseModal() {
+    this.setData({ showModal: false });
+  },
+
+  noop() {},
+
+  onJsonInput(e) {
+    this.setData({ jsonInput: e.detail.value, importError: '' });
+  },
+
+  onSubmitJson() {
+    const text = String(this.data.jsonInput || '').trim();
+    if (!text) {
+      this.setData({ importError: '请粘贴游戏内导出的 JSON 内容' });
+      return;
+    }
+    if (this._applyJsonText(text)) {
+      this.setData({ showModal: false });
+    }
+  },
+
+  _applyJsonText(text) {
+    try {
+      const obj = JSON.parse(text);
+      parseVillageExport(obj, this.data.builderCount);
+      this._rawExport = obj;
+      try { wx.setStorageSync(STORAGE_KEY, obj); } catch (e) {}
+      this.setData({ activeCat: 'all', importError: '' }, () => this._rebuildReport());
+      wx.showToast({ title: '全村进度已更新', icon: 'success' });
+      return true;
+    } catch (e) {
+      const msg = e.message && e.message.includes('JSON') ? 'JSON 格式有误，请完整复制游戏导出数据' : (e.message || '解析失败');
+      this.setData({ importError: msg });
+      wx.showToast({ title: msg, icon: 'none' });
+      return false;
+    }
+  },
+
+  onLoadSample() {
+    this._rawExport = SAMPLE_EXPORT;
+    this.setData({ activeCat: 'all' }, () => this._rebuildReport());
+    wx.showToast({ title: '已载入 19 本示例数据', icon: 'none' });
+  },
+
+  onClearSaved() {
+    wx.showModal({
+      title: '清除进度数据',
+      content: '确认清除本地保存的村庄导出数据吗？',
+      success: (res) => {
+        if (!res.confirm) return;
+        this._rawExport = null;
+        this._allUnmaxed = [];
+        try { wx.removeStorageSync(STORAGE_KEY); } catch (e) {}
+        this.setData({ report: null, visibleUnmaxed: [] });
+      }
+    });
+  }
+});

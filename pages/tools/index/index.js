@@ -19,10 +19,24 @@ Page({
 
     utilityTools: [
       {
+        title: '全村进度追踪',
+        desc: '导入 JSON 算满本',
+        iconPath: '/images/icons/home.png',
+        tone: 'blue',
+        url: '/pages/toolbox/village-progress/index'
+      },
+      {
+        title: '名片与战报图',
+        desc: '生成海报发部落群',
+        iconPath: '/images/icons/camera.png',
+        tone: 'purple',
+        url: '/pages/toolbox/share-poster/index'
+      },
+      {
         title: '阵型库',
         desc: '收藏与复制阵型',
         iconPath: '/images/icons/shield.png',
-        tone: 'blue',
+        tone: 'cyan',
         url: '/pages/clan/index/index'
       },
       {
@@ -50,7 +64,7 @@ Page({
         title: '部落搜索',
         desc: '筛选与查找部落',
         iconPath: '/images/icons/search.png',
-        tone: 'cyan',
+        tone: 'blue',
         url: '/pages/search/index/index'
       },
       {
@@ -71,7 +85,7 @@ Page({
         title: '标签查询',
         desc: '玩家与部落标签',
         iconPath: '/images/icons/tag.png',
-        tone: 'purple',
+        tone: 'cyan',
         url: '/pages/labels/index/index'
       }
     ],

@@ -1,0 +1,145 @@
+<view style="{{themeStyle}}" class="page">
+  <!-- 未导入状态 -->
+  <view class="empty-card" wx:if="{{!report}}">
+    <text class="empty-title">全村满本进度追踪</text>
+    <text class="empty-sub">在游戏内「设置 → 更多设置 → 导出数据」复制 JSON</text>
+    <view class="empty-actions">
+      <view class="btn-main" bindtap="onQuickPaste">从剪贴板一键导入</view>
+      <view class="btn-sub-row">
+        <view class="btn-ghost" bindtap="onOpenModal">手动粘贴</view>
+        <view class="btn-ghost" bindtap="onLoadSample">体验 19 本示例</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已导入分析结果 -->
+  <block wx:else>
+    <!-- 顶部总览卡 -->
+    <view class="hero-card">
+      <view class="hero-top">
+        <view>
+          <view class="hero-tag-row">
+            <text class="hero-th">TH{{report.th}}</text>
+            <text class="hero-tag">{{report.tag}}</text>
+          </view>
+          <text class="hero-pct">{{report.overallPct}}%</text>
+        </view>
+        <view class="hero-btns">
+          <view class="mini-btn" bindtap="onQuickPaste">重新导入</view>
+          <view class="mini-btn ghost" bindtap="onClearSaved">清除</view>
+        </view>
+      </view>
+
+      <view class="hero-bar-bg">
+        <view class="hero-bar-fill" style="width: {{report.overallPct}}%;"></view>
+      </view>
+
+      <view class="hero-metrics">
+        <view class="metric-item">
+          <text class="metric-val">{{report.builderDaysText}}</text>
+          <text class="metric-lbl">{{builderCount}}工人建筑</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-val">{{report.labDaysText}}</text>
+          <text class="metric-lbl">实验室</text>
+        </view>
+        <view class="metric-item">
+          <text class="metric-val">{{report.petDaysText}}</text>
+          <text class="metric-lbl">战宠小屋</text>
+        </view>
+      </view>
+
+      <view class="res-strip">
+        <text class="res-chip gold">金 {{report.totalGoldText}}</text>
+        <text class="res-chip elixir">水 {{report.totalElixirText}}</text>
+        <text class="res-chip dark">黑 {{report.totalDarkText}}</text>
+        <view class="worker-toggle">
+          <text class="wt-opt {{builderCount === 5 ? 'active' : ''}}" data-count="5" bindtap="onSelectBuilders">5工</text>
+          <text class="wt-opt {{builderCount === 6 ? 'active' : ''}}" data-count="6" bindtap="onSelectBuilders">6工</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 正在升级中 -->
+    <view class="card" wx:if="{{report.activeUpgrades.length > 0}}">
+      <view class="sec-head">
+        <text class="sec-title">正在升级（{{report.activeUpgrades.length}}）</text>
+      </view>
+      <view class="upgrade-list">
+        <view class="upgrade-row" wx:for="{{report.activeUpgrades}}" wx:key="key">
+          <view class="up-left">
+            <text class="up-name">{{item.name}}</text>
+            <text class="up-lv">Lv.{{item.fromLv}} → Lv.{{item.toLv}}</text>
+          </view>
+          <text class="up-timer {{item.done ? 'done' : ''}}">{{item.remText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 6大维度进度 -->
+    <view class="card">
+      <view class="sec-head">
+        <text class="sec-title">分类进度</text>
+        <text class="sec-right" wx:if="{{activeCat !== 'all'}}" data-cat="all" bindtap="onSelectCat">查看全部</text>
+      </view>
+      <view class="cat-grid">
+        <view
+          class="cat-tile {{activeCat === item.key ? 'active' : ''}}"
+          wx:for="{{report.categories}}"
+          wx:key="key"
+          data-cat="{{item.key}}"
+          bindtap="onSelectCat"
+        >
+          <view class="cat-top">
+            <text class="cat-name">{{item.label}}</text>
+            <text class="cat-pct">{{item.pct}}%</text>
+          </view>
+          <view class="cat-bar-bg">
+            <view class="cat-bar-fill" style="width: {{item.pct}}%;"></view>
+          </view>
+          <text class="cat-meta">{{item.timeText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 未满级明细 -->
+    <view class="card" wx:if="{{visibleUnmaxed.length > 0}}">
+      <view class="sec-head">
+        <text class="sec-title">待升级明细</text>
+        <text class="sec-right">共 {{visibleUnmaxed.length}} 项</text>
+      </view>
+      <view class="item-row" wx:for="{{visibleUnmaxed}}" wx:key="key">
+        <view class="item-left">
+          <view class="item-name-line">
+            <text class="item-name">{{item.name}}</text>
+            <text class="item-cnt" wx:if="{{item.count > 1}}">x{{item.count}}</text>
+          </view>
+          <text class="item-lv">Lv.{{item.curLv}} / {{item.maxLv}}</text>
+        </view>
+        <view class="item-right">
+          <text class="item-time">{{item.timeText}}</text>
+          <text class="item-cost {{item.resCode}}" wx:if="{{item.cost > 0}}">{{item.resLabel}} {{item.costText}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 手动粘贴弹窗 -->
+  <view class="modal-mask" wx:if="{{showModal}}" bindtap="onCloseModal">
+    <view class="modal-sheet" catchtap="noop">
+      <view class="modal-head">
+        <text class="modal-title">粘贴游戏导出 JSON</text>
+        <text class="modal-close" bindtap="onCloseModal">关闭</text>
+      </view>
+      <textarea
+        class="json-textarea"
+        placeholder="粘贴游戏内「更多设置 → 导出数据」复制的完整 JSON"
+        value="{{jsonInput}}"
+        bindinput="onJsonInput"
+        maxlength="-1"
+      />
+      <text class="err-text" wx:if="{{importError}}">{{importError}}</text>
+      <view class="btn-main" style="margin-top: 18rpx;" bindtap="onSubmitJson">解析进度</view>
+    </view>
+  </view>
+</view>
