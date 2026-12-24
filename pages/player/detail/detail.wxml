@@ -48,6 +48,7 @@
   <block wx:elif="{{playerProcessed}}">
     <!-- ===== 顶部 COC 风格玩家资料面板 ===== -->
     <view class="profile-card">
+      <image class="hero-art-bg" style="opacity: 0.42;" src="/images/art/hero-me-banner.jpg" mode="aspectFill" />
       <!-- 玩家行 -->
       <view class="profile-player-row">
         <view class="profile-exp-badge">

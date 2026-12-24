@@ -22,7 +22,7 @@
 
     <!-- 空状态 -->
     <view class="empty-wrap" wx:if="{{players.length === 0}}">
-      <view class="empty-icon">?</view>
+      <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
       <text class="empty-title">还没有添加账号</text>
       <text class="empty-desc">添加玩家账号后可查看资料和排位赛详情</text>
     </view>
@@ -81,7 +81,7 @@
 
     <!-- 空状态 -->
     <view class="empty-wrap" wx:if="{{clans.length === 0}}">
-      <view class="empty-icon">?</view>
+      <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
       <text class="empty-title" user-select="true">还没有添加部落</text>
       <text class="empty-desc">添加管理部落或关注部落</text>
     </view>

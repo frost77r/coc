@@ -312,7 +312,7 @@ Page({
     try {
       const report = parseVillageExport(this._rawExport, this.data.builderCount);
       this._allUnmaxed = report.unmaxedItems;
-      const summaryReport = { ...report, unmaxedItems: undefined };
+      const { unmaxedItems, ...summaryReport } = report;
       this.setData({ report: summaryReport, townHallIcon: getTownHallIcon(report.th) }, () => this._filterUnmaxed());
     } catch (e) {
       wx.showToast({ title: e.message || '解析失败', icon: 'none' });

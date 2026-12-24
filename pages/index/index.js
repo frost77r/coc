@@ -9,6 +9,7 @@ const {
   formatNumber
 } = require('../../utils/cocI18n');
 const iconService = require('../../utils/cocIconService');
+const haptics = require('../../utils/haptics');
 
 function isMaxed(item) {
   return item.level >= item.maxLevel;
@@ -500,6 +501,7 @@ Page({
       wx.setClipboardData({
         data: tag,
         success: () => {
+          haptics.success();
           wx.showToast({ title: '标签已复制', icon: 'success' });
         }
       });
@@ -507,19 +509,23 @@ Page({
   },
 
   goGroup() {
+    haptics.tap();
     wx.navigateTo({ url: '/pages/group/index/index' });
   },
 
   goHomeworld() {
+    haptics.tap();
     wx.navigateTo({ url: '/pages/homeworld/index/index' });
   },
 
   // 跳转到绑定管理页
   goBindingManage() {
+    haptics.tap();
     wx.navigateTo({ url: '/pages/binding/manage/manage' });
   },
 
   goBuilderBase() {
+    haptics.tap();
     const playerTag = this.data.playerProcessed && this.data.playerProcessed.tag;
     if (playerTag) {
       wx.navigateTo({ url: `/pages/builder/index/index?playerTag=${encodeURIComponent(playerTag)}` });

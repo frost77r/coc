@@ -35,7 +35,7 @@
 
 .loading-text {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-sub);
 }
 
 .error-wrap {
@@ -43,8 +43,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
-  padding: 0 48rpx;
+  margin: 48rpx 28rpx;
+  padding: 64rpx 36rpx;
 }
 
 .error-icon {
@@ -63,8 +63,9 @@
 
 .error-text {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-sub);
   text-align: center;
+  line-height: 1.6;
 }
 
 .empty-wrap {
@@ -72,15 +73,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
-  padding: 0 48rpx;
+  margin: 48rpx 28rpx;
+  padding: 64rpx 36rpx;
 }
 
 .empty-icon-wrap {
   width: 100rpx;
   height: 100rpx;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(59, 130, 246, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -90,21 +91,26 @@
 .empty-icon-text {
   font-size: 48rpx;
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--primary);
 }
 
 .empty-title {
   font-size: 34rpx;
-  font-weight: 700;
-  color: var(--surface);
-  margin-bottom: 16rpx;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 14rpx;
 }
 
 .empty-desc {
   font-size: 26rpx;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-sub);
   text-align: center;
   line-height: 1.6;
+}
+
+.empty-btns {
+  width: 100%;
+  margin-top: 32rpx;
 }
 
 /* ===== 1. 顶部 COC 风格玩家资料面板 ===== */
@@ -1113,7 +1119,7 @@
 
 .achievement-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), #7B68EE);
+  background: linear-gradient(90deg, var(--primary), #60A5FA);
   border-radius: 6rpx;
   transition: width 0.3s;
 }
@@ -1530,6 +1536,10 @@
   pointer-events: none;
 }
 
+.home-profile-art {
+  opacity: 0.42;
+}
+
 .profile-player-row,
 .profile-clan-focus,
 .profile-trophy-row,
@@ -1537,6 +1547,13 @@
 .profile-btn-row {
   position: relative;
   z-index: 1;
+}
+
+.profile-clan-focus,
+.profile-btn,
+.home-entry-card,
+.league-entry-mini {
+  transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
 .profile-player-row {

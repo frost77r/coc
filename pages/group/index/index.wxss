@@ -241,7 +241,7 @@
   bottom: 32rpx;
   width: 6rpx;
   border-radius: 0 999rpx 999rpx 0;
-  background: linear-gradient(180deg, #3B82F6 0%, #8B5CF6 100%);
+  background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
   opacity: 0.88;
 }
 

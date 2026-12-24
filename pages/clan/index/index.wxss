@@ -13,8 +13,10 @@
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 32rpx;
-  background: var(--surface);
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.02);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 4rpx 20rpx rgba(54, 75, 99, 0.04);
 }
 
 .header-title {
@@ -60,8 +62,10 @@
 /* ===== 过滤器 ===== */
 .filter-scroll {
   width: 100%;
-  background: var(--surface);
-  border-bottom: 1rpx solid var(--border-color);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1rpx solid rgba(203, 213, 225, 0.55);
 }
 
 .filter-tabs {
@@ -149,7 +153,7 @@
 }
 
 .layout-tag.fun { background: #10B981; }
-.layout-tag.ranked { background: #8B5CF6; }
+.layout-tag.ranked { background: #3B82F6; }
 .layout-tag.war { background: #EF4444; }
 
 .layout-info {
@@ -211,7 +215,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: 160rpx;
+  margin: 36rpx 28rpx;
+  padding: 72rpx 36rpx;
 }
 
 .empty-icon-wrap {
