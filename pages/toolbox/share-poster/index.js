@@ -192,7 +192,7 @@ Page({
 
   _scheduleDraw() {
     if (this._ctx) {
-      this._renderCurrentPoster();
+      this._renderPromise = this._renderCurrentPoster();
     } else {
       this._pendingDraw = true;
       this._initCanvas();
@@ -202,7 +202,6 @@ Page({
   async _renderCurrentPoster() {
     const ctx = this._ctx;
     if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
 
     const mode = this.data.mode;
     const choices = [1, 2, 3];
@@ -234,20 +233,22 @@ Page({
     }
   },
 
-  _drawBg(ctx, c1, c2) {
+  _drawBg(ctx, c1, c2, panelTop) {
     if (this._loadedBackground) {
       const image = this._loadedBackground;
       const scale = Math.max(W / image.width, H / image.height);
       const sw = W / scale;
       const sh = H / scale;
       ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, 0, 0, W, H);
-      // 先压暗背景，再用高对比深色信息区稳定承载文字。
-      ctx.fillStyle = 'rgba(5, 10, 22, 0.46)';
+      // 先压暗背景，再用高对比深色信息区稳定承载文字（按各模式内容起点自适应顶部位置）
+      ctx.fillStyle = 'rgba(5, 10, 22, 0.48)';
       ctx.fillRect(0, 0, W, H);
-      fillRoundRect(ctx, 28, 214, W - 56, 704, 30, 'rgba(5, 10, 22, 0.82)');
+      const topY = typeof panelTop === 'number' ? panelTop : 214;
+      const panelH = Math.max(300, 918 - topY);
+      fillRoundRect(ctx, 28, topY, W - 56, panelH, 30, 'rgba(5, 10, 22, 0.80)');
       ctx.strokeStyle = 'rgba(255,255,255,0.16)';
       ctx.lineWidth = 2;
-      drawRoundRect(ctx, 28, 214, W - 56, 704, 30);
+      drawRoundRect(ctx, 28, topY, W - 56, panelH, 30);
       ctx.stroke();
       return;
     }
@@ -454,7 +455,7 @@ Page({
   },
 
   _drawWarPoster(ctx, war) {
-    this._drawBg(ctx, '#7F1D1D', '#1E293B');
+    this._drawBg(ctx, '#7F1D1D', '#1E293B', 100);
 
     const our = war.clan || {};
     const enemy = war.opponent || {};
@@ -533,7 +534,10 @@ Page({
     this._drawFooter(ctx, '部落战战报');
   },
 
-  _exportTempFile() {
+  async _exportTempFile() {
+    if (this._renderPromise) {
+      try { await this._renderPromise; } catch (e) {}
+    }
     return new Promise((resolve, reject) => {
       if (!this._canvas) {
         reject(new Error('画布尚未就绪'));

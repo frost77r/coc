@@ -52,9 +52,18 @@
       <view class="sec-head"><text class="sec-title">分类进度</text><text class="sec-right" wx:if="{{activeCat !== 'all'}}" data-cat="all" bindtap="onSelectCat">查看全部</text></view>
       <view class="cat-grid">
         <view class="cat-tile {{activeCat === item.key ? 'active' : ''}}" wx:for="{{report.categories}}" wx:key="key" data-cat="{{item.key}}" bindtap="onSelectCat">
-          <view class="cat-heading"><view class="cat-icon-wrap"><image class="cat-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" /><view class="icon-fallback cat-icon" wx:else>{{item.iconBadge}}</view></view><text class="cat-name">{{item.label}}</text></view>
-          <view class="cat-top"><text class="cat-pct">{{item.pct}}%</text></view>
-          <view class="cat-bar-bg"><view class="cat-bar-fill" style="width: {{item.pct}}%;"></view></view><text class="cat-meta">{{item.timeText}}</text>
+          <view class="cat-head-row">
+            <view class="cat-heading">
+              <view class="cat-icon-wrap">
+                <image class="cat-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" />
+                <view class="icon-fallback cat-icon" wx:else>{{item.iconBadge}}</view>
+              </view>
+              <text class="cat-name">{{item.label}}</text>
+            </view>
+            <text class="cat-pct">{{item.pct}}%</text>
+          </view>
+          <view class="cat-bar-bg"><view class="cat-bar-fill" style="width: {{item.pct}}%;"></view></view>
+          <text class="cat-meta">{{item.timeText}}</text>
         </view>
       </view>
     </view>

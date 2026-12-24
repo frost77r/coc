@@ -1,14 +1,15 @@
 const themeManager = require('../../../utils/themeManager');
 const { translateItemName } = require('../../../utils/cocI18n');
 const villageMeta = require('../data/villageMeta');
-const { getIconByType, getTownHallIcon } = require('../../../utils/cocIconService');
+const iconService = require('../../../utils/cocIconService');
+const { getIconByType, getTownHallIcon } = iconService;
 
 const STORAGE_KEY = 'coc_village_export_v1';
 
 const CAT_DEFS = [
   { key: 'bld', label: '建筑', iconType: 'townhalls', iconName: '19', badge: '建' },
-  { key: 'wall', label: '城墙', badge: '墙' },
-  { key: 'trap', label: '陷阱', badge: '陷' },
+  { key: 'wall', label: '城墙', iconType: 'village', iconName: 'Wall', badge: '墙' },
+  { key: 'trap', label: '陷阱', iconType: 'village', iconName: 'Bomb', badge: '陷' },
   { key: 'hero', label: '英雄', iconType: 'heroes', iconName: 'Barbarian King', badge: '英' },
   { key: 'lab', label: '实验室', iconType: 'troops', iconName: 'Barbarian', badge: '研' },
   { key: 'pet', label: '战宠', iconType: 'pets', iconName: 'L.A.S.S.I', badge: '宠' }
@@ -276,7 +277,20 @@ Page({
 
   onLoad() {
     this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
+    if (iconService.onManifestUpdated) {
+      this._offManifest = iconService.onManifestUpdated(() => {
+        if (this._rawExport) this._rebuildReport();
+      });
+    }
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
     this._restoreSaved();
+  },
+
+  onUnload() {
+    if (this._offManifest) {
+      this._offManifest();
+      this._offManifest = null;
+    }
   },
 
   _restoreSaved() {

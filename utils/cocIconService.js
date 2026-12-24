@@ -243,17 +243,24 @@ function getUnitIcon(type, name) {
   }
 
   const normalizedType = normalizeType(type);
-  const path = manifest[normalizedType] && manifest[normalizedType][name];
-  
+  let path = manifest[normalizedType] && manifest[normalizedType][name];
+  let baseUrl = manifest.baseUrl || '';
+
+  // 若本地缓存的旧 manifest 尚未刷新到新版导致新分类/新单位缺失，兜底回落内置最新清单
+  if (!path && fallbackManifest[normalizedType] && fallbackManifest[normalizedType][name]) {
+    path = fallbackManifest[normalizedType][name];
+    baseUrl = fallbackManifest.baseUrl || baseUrl;
+  }
+
   if (!path) {
     if (normalizedType === 'troops' || normalizedType === 'sieges') return manifest.fallback?.unit || '';
     if (normalizedType === 'heroes') return manifest.fallback?.hero || '';
     if (normalizedType === 'equipment') return manifest.fallback?.equipment || '';
     return '';
   }
-  
+
   if (/^https?:\/\//.test(path) || /^cloud:\/\//.test(path)) return path;
-  return joinUrl(manifest.baseUrl || '', path);
+  return joinUrl(baseUrl, path);
 }
 
 function getIconByType(type, name) {
