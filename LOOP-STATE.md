@@ -11,6 +11,13 @@
 - **测试**：`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过 **2/2**；JS 语法、manifest JSON 与 `git diff --check` 通过。
 - **前端接线**：`bc4008c` 已完成 `getMetaIcon` 的 village/squads/guardians 分类接线；本轮不重复改动。
 
+## 任务18：全村图标公网验收与 manifest 核对（完成）
+- **公网 URL**：使用 `curl --noproxy '*'` 直连 `https://api.frost77r.cn/icons/village/*.webp`，55 个 manifest URL 全部 **HTTP 200（55/55）**，失败 **0**。此前任务16受代理/TLS 影响的验收阻塞已由本轮直连复验解除。
+- **公网 manifest**：直连 POST `getIconManifest` 返回 HTTP 200，版本为 `heroes-equipment-pets-village-2026-12-24-v7-webp`，含 `village` 分类 **55 项**。
+- **本地核对**：`server/data/icon-manifest.json` 与 `utils/cocIconManifestFallback.js` 的版本一致，village 分类各 55 项且名称/路径逐项完全相同；`server/src/handlers/cocApiService.js` manifest 缓存 scope 已为 `manifest-v4-village-webp`。无差异需要修复，未触碰 `/opt/coc-api` 或 PM2。
+- **测试**：`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过 **2/2**；`git diff --check` 通过。未修改 `share-poster`。
+- **提交**：本轮验收结果仅更新本状态文件并提交；不 push。
+
 ## 本轮完成汇总（`750fe89..HEAD`）
 
 ### 前置已完成（`750fe89` 及之前）
