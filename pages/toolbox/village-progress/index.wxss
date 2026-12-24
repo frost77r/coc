@@ -67,7 +67,7 @@
 .hero-card {
   padding: 24rpx;
   border-radius: 26rpx;
-  background: linear-gradient(135deg, #2563EB 0%, #4F46E5 100%);
+  background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
   color: #FFFFFF;
   box-shadow: 0 14rpx 30rpx rgba(37, 99, 235, 0.24);
   margin-bottom: 18rpx;

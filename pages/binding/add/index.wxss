@@ -127,13 +127,13 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, #4338CA 100%);
-  color: var(--surface);
-  font-size: 30rpx;
-  font-weight: 700;
-  height: 96rpx;
-  line-height: 96rpx;
-  border-radius: 16rpx;
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%);
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 800;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 999rpx;
   text-align: center;
   border: none;
 }
@@ -143,13 +143,13 @@
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  color: var(--surface);
-  font-size: 30rpx;
-  font-weight: 700;
-  height: 96rpx;
-  line-height: 96rpx;
-  border-radius: 16rpx;
+  background: linear-gradient(180deg, #FFD36B 0%, #F6B73C 54%, #E8A62A 100%);
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 800;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 999rpx;
   text-align: center;
   border: none;
 }
