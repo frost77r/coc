@@ -1540,14 +1540,15 @@
 }
 
 .profile-player-row {
-  min-height: 92rpx;
+  min-height: 84rpx;
   margin-bottom: 16rpx;
+  padding: 4rpx 2rpx;
 }
 
 .profile-exp-badge {
   width: 76rpx;
   height: 76rpx;
-  margin-right: 18rpx;
+  margin-right: 16rpx;
 }
 
 .profile-exp-text {
@@ -1557,13 +1558,58 @@
   text-shadow: 0 2rpx 6rpx rgba(15, 23, 42, 0.55);
 }
 
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+}
+
 .profile-name {
-  max-width: 340rpx;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   color: #111827;
-  font-size: 36rpx;
+  font-size: 34rpx;
   font-weight: 900;
-  line-height: 1.12;
+  line-height: 1.18;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   text-shadow: none;
+}
+
+.profile-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10rpx;
+  margin-top: 10rpx;
+  min-width: 0;
+}
+
+.profile-right-rail {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8rpx;
+  margin-left: 14rpx;
+}
+
+.profile-th-pill {
+  height: 46rpx;
+  line-height: 46rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #225DC9;
+  background: linear-gradient(180deg, rgba(232, 242, 255, 0.98) 0%, rgba(214, 231, 255, 0.9) 100%);
+  border: 1rpx solid rgba(160, 198, 255, 0.85);
+  box-shadow: 0 6rpx 16rpx rgba(59, 130, 246, 0.12), 0 1rpx 0 rgba(255, 255, 255, 0.9) inset;
+  white-space: nowrap;
 }
 
 .profile-tag,
@@ -1572,12 +1618,13 @@
 .profile-th-simple,
 .profile-clan-level-inline,
 .profile-verified {
-  height: 38rpx;
-  line-height: 38rpx;
-  padding: 0 14rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  padding: 0 12rpx;
   border-radius: 10rpx;
   box-sizing: border-box;
   font-weight: 800;
+  flex-shrink: 0;
 }
 
 .profile-tag,
@@ -1602,16 +1649,19 @@
 }
 
 .league-entry-mini {
-  top: 42rpx;
-  right: 0;
-  height: 58rpx;
-  min-width: 132rpx;
+  position: static;
+  top: auto;
+  right: auto;
+  height: 46rpx;
+  min-width: 118rpx;
+  padding: 0 20rpx;
+  font-size: 22rpx;
   color: #0a7a57;
   background:
     linear-gradient(180deg, rgba(235, 255, 247, 0.96) 0%, rgba(209, 250, 229, 0.88) 100%);
   border: 1rpx solid rgba(129, 229, 188, 0.9);
   box-shadow:
-    0 12rpx 28rpx rgba(16, 185, 129, 0.14),
+    0 8rpx 20rpx rgba(16, 185, 129, 0.14),
     0 1rpx 0 rgba(255, 255, 255, 0.92) inset;
 }
 
