@@ -18,11 +18,12 @@ const { leagueBattleService } = require('./leagueBattleService');
 const { rankService } = require('./rankService');
 const { cacheWarmService } = require('./cacheWarmService');
 const { cwlReportService } = require('./cwlReportService');
+const { toolboxService } = require('./toolboxService');
 const config = require('../config');
 
 // 各函数已知 action（第二阶段盘点，含 health；原无 health 的 4 个也补 health）
 const ACTIONS = {
-  accountService: ['bindPlayer', 'listPlayers', 'setDefaultPlayer', 'removePlayer', 'syncPlayer', 'getPlayerFull', 'getPlayerBindingStatus', 'health'],
+  accountService: ['bindPlayer', 'listPlayers', 'setDefaultPlayer', 'removePlayer', 'syncPlayer', 'getPlayerFull', 'getPlayerBindingStatus', 'getPlayerSnapshots', 'health'],
   adminService: ['checkAdmin', 'listSignups', 'health'],
   cacheWarmService: ['warmHotData', 'health'],
   clanService: ['bindClan', 'followClan', 'listClans', 'setDefaultClan', 'removeClan', 'syncClan', 'health'],
@@ -32,6 +33,7 @@ const ACTIONS = {
   leagueService: ['createEvent', 'updateEvent', 'openEvent', 'closeEvent', 'archiveEvent', 'listOpenEvents', 'getEvent', 'listMyManagedEvents', 'listEventSignups', 'reviewSignup', 'assignClan', 'unassignClan', 'getLeagueSetupStatus', 'openMonthlyLeague', 'closeMonthlyLeague', 'getOpenMonthlyLeague', 'verifyJoinAccess', 'regenerateJoinCode', 'fetchClanForLeague', 'getSignupEntryForPlayer', 'getMySignupStatus', 'closeExpiredLeagueSignups', 'getSuggestedLeagueSeason', 'listNoteTemplates', 'saveNoteTemplate', 'deleteNoteTemplate', 'health'],
   rankService: ['syncRankLogs', 'health'],
   signupService: ['submitSignup', 'getMySignups', 'deleteSignup', 'health'],
+  toolboxService: ['listArmies', 'saveArmy', 'deleteArmy', 'syncArmies', 'listLayouts', 'saveLayout', 'deleteLayout', 'syncLayouts', 'health'],
   userService: ['getProfile', 'updateProfile', 'getLoginState', 'health'],
 };
 
@@ -84,6 +86,7 @@ const handlers = {
   rankService,
   cacheWarmService,
   cwlReportService,
+  toolboxService,
 };
 for (const name of Object.keys(ACTIONS)) {
   if (!handlers[name]) handlers[name] = makeStub(name);

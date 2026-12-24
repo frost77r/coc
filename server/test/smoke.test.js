@@ -37,14 +37,15 @@ test('isolated HTTP integration smoke', async t => {
   }).listen(clashPort, '127.0.0.1');
   await once(clash, 'listening');
   base = `http://127.0.0.1:${port}`;
-  app = spawn('/opt/node22/bin/node', ['src/index.js'], { cwd: root, env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', SQLITE_PATH: path.join(work, 'isolated.sqlite'), TOKEN_SECRET: 'test-secret-not-production', ALLOW_DEV_LOGIN: '1', COC_PROXY_BASE_URL: `http://127.0.0.1:${clashPort}`, ENV_FILE: path.join(work, 'no-env-file') }, stdio: 'pipe' });
+  app = spawn(process.execPath, ['src/index.js'], { cwd: root, env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', SQLITE_PATH: path.join(work, 'isolated.sqlite'), TOKEN_SECRET: 'test-secret-not-production', ALLOW_DEV_LOGIN: '1', COC_PROXY_BASE_URL: `http://127.0.0.1:${clashPort}`, ENV_FILE: path.join(work, 'no-env-file') }, stdio: 'pipe' });
   t.after(async () => { if (app && app.exitCode === null) { app.kill('SIGTERM'); await Promise.race([once(app, 'exit'), delay(2000)]); } if (clash?.listening) await new Promise(r => clash.close(r)); fs.rmSync(work, { recursive: true, force: true }); });
   app.stderr.on('data', b => { appOutput += b.toString(); }); app.stdout.on('data', b => { appOutput += b.toString(); });
   await waitHealth();
   const healthResponse = await fetch(`${base}/health`); assert.equal(healthResponse.headers.get('x-content-type-options'), 'nosniff'); assert.equal(healthResponse.headers.get('x-frame-options'), 'DENY');
-  const services = ['cocApiService','userService','accountService','clanService','signupService','groupService','leagueService','adminService','leagueBattleService','rankService','cacheWarmService','cwlReportService'];
+  const services = ['cocApiService','userService','accountService','clanService','signupService','groupService','leagueService','adminService','leagueBattleService','rankService','cacheWarmService','cwlReportService','toolboxService'];
   for (const name of services) { const r = await api(name, { action: 'health' }); assert.equal(r.status, 200, name); assert.equal(r.body.ok, true, name); }
   assert.equal((await api('userService', { action: 'getProfile' })).status, 401);
+  assert.equal((await api('toolboxService', { action: 'listArmies' })).status, 401);
   const login = await fetch(`${base}/api/auth/dev-login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ openid: 'dev-smoke-user' }) });
   assert.equal(login.status, 200); const token = (await login.json()).token; assert.ok(token);
   const profile = await api('userService', { action: 'updateProfile', nickName: 'Smoke User' }, token); assert.equal(profile.body.ok, true);
@@ -66,4 +67,11 @@ test('isolated HTTP integration smoke', async t => {
   const manifest = await api('cocApiService', { action: 'getIconManifest' }); assert.equal(manifest.status, 200); assert.equal(manifest.body.ok, true);
   const icon = await fetch(`${base}/icons/heroes/archer-queen.png`); assert.equal(icon.status, 200);
   const external = await api('cocApiService', { action: 'getLocations', limit: 1 }); assert.equal(external.status, 200); assert.equal(external.body.ok, true); assert.ok(external.body.data && typeof external.body.data === 'object');
+  const syncA = await api('toolboxService', { action: 'syncArmies', armies: [{ title: 'Smoke Army', category: 'legend', code: 'u10x5s2x2' }] }, token);
+  assert.equal(syncA.status, 200); assert.equal(syncA.body.ok, true); assert.equal(syncA.body.armies.length, 1);
+  const syncL = await api('toolboxService', { action: 'syncLayouts', layouts: [{ name: 'Smoke Layout', type: 'war', link: 'https://link.clashofclans.com/cn?action=OpenLayout&id=TH19' }] }, token);
+  assert.equal(syncL.status, 200); assert.equal(syncL.body.ok, true); assert.equal(syncL.body.layouts.length, 1);
+  await api('accountService', { action: 'getPlayerFull', playerTag: '#TEST1', forceRefresh: true }, token);
+  const snaps = await api('accountService', { action: 'getPlayerSnapshots', playerTag: '#TEST1', days: 30 }, token);
+  assert.equal(snaps.status, 200); assert.equal(snaps.body.ok, true); assert.equal(snaps.body.snapshots.length, 1);
 });
