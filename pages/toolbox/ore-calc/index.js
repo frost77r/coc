@@ -1,0 +1,395 @@
+const cocDomain = require('../../../utils/cache/domains/coc');
+const bindingDomain = require('../../../utils/cache/domains/binding');
+const iconService = require('../../../utils/cocIconService');
+const { translateItemName, formatNumber } = require('../../../utils/cocI18n');
+const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
+const oreData = require('../data/oreData');
+
+const INVENTORY_KEY = 'coc_ore_inventory_v1';
+
+const HERO_FILTERS = [
+  { key: 'all', label: '全部' },
+  { key: 'Barbarian King', label: '蛮王' },
+  { key: 'Archer Queen', label: '女王' },
+  { key: 'Grand Warden', label: '咏王' },
+  { key: 'Royal Champion', label: '闰土' },
+  { key: 'Minion Prince', label: '亡灵王子' },
+  { key: 'Dragon Duke', label: '龙公爵' }
+];
+
+Page({
+  data: {
+    loading: true,
+    error: '',
+    playerName: '',
+    playerTag: '',
+    boundPlayers: [],
+
+    heroFilters: HERO_FILTERS,
+    activeHero: 'all',
+
+    // 装备列表
+    allEquipment: [],
+    visibleEquipment: [],
+    selectedCount: 0,
+
+    // 当前背包矿石
+    ownedShiny: '',
+    ownedGlowy: '',
+    ownedStarry: '',
+
+    // 收益设置
+    starBonusPresets: oreData.STAR_BONUS_PRESETS,
+    starBonusIndex: 0,
+    warFreqPresets: oreData.WAR_FREQ_PRESETS,
+    warFreqIndex: 0,
+    showIncomePanel: false,
+
+    // 汇总结果
+    summary: {
+      needShiny: '0',
+      needGlowy: '0',
+      needStarry: '0',
+      deficitShiny: '0',
+      deficitGlowy: '0',
+      deficitStarry: '0',
+      daysShiny: 0,
+      daysGlowy: 0,
+      daysStarry: 0,
+      maxDaysText: '0 天',
+      bottleneckText: '请勾选要升级的装备'
+    }
+  },
+
+  onLoad() {
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
+    this._loadInventory();
+    this._initAccount();
+  },
+
+  _loadInventory() {
+    try {
+      const saved = wx.getStorageSync(INVENTORY_KEY) || {};
+      this.setData({
+        ownedShiny: saved.shiny ? String(saved.shiny) : '',
+        ownedGlowy: saved.glowy ? String(saved.glowy) : '',
+        ownedStarry: saved.starry ? String(saved.starry) : '',
+        starBonusIndex: Number.isInteger(saved.starBonusIndex) ? saved.starBonusIndex : 0,
+        warFreqIndex: Number.isInteger(saved.warFreqIndex) ? saved.warFreqIndex : 0
+      });
+    } catch (e) {}
+  },
+
+  _saveInventory() {
+    try {
+      wx.setStorageSync(INVENTORY_KEY, {
+        shiny: parseInt(this.data.ownedShiny, 10) || 0,
+        glowy: parseInt(this.data.ownedGlowy, 10) || 0,
+        starry: parseInt(this.data.ownedStarry, 10) || 0,
+        starBonusIndex: this.data.starBonusIndex,
+        warFreqIndex: this.data.warFreqIndex
+      });
+    } catch (e) {}
+  },
+
+  _initAccount() {
+    bindingDomain.getPlayers({ preferCache: true })
+      .then((res) => {
+        const players = (res && res.data) || [];
+        const localDef = wx.getStorageSync(DEFAULT_PLAYER) || {};
+        const defPlayer = players.find(p => p.isDefault) || players[0] || (localDef.playerTag ? localDef : null);
+        this.setData({ boundPlayers: players });
+        if (defPlayer && (defPlayer.playerTag || defPlayer.tag)) {
+          this.loadPlayerEquipment(defPlayer.playerTag || defPlayer.tag, defPlayer.playerName || defPlayer.name || '');
+        } else {
+          this._buildManualCatalog();
+        }
+      })
+      .catch(() => {
+        const localDef = wx.getStorageSync(DEFAULT_PLAYER) || {};
+        if (localDef && (localDef.playerTag || localDef.tag)) {
+          this.loadPlayerEquipment(localDef.playerTag || localDef.tag, localDef.playerName || localDef.name || '');
+        } else {
+          this._buildManualCatalog();
+        }
+      });
+  },
+
+  switchPlayer(e) {
+    const { tag, name } = e.currentTarget.dataset;
+    if (!tag || tag === this.data.playerTag) return;
+    this.loadPlayerEquipment(tag, name || '');
+  },
+
+  loadPlayerEquipment(tag, fallbackName) {
+    this.setData({ loading: true, error: '', playerTag: tag, playerName: fallbackName || tag });
+    cocDomain.getPlayerFull(tag, { preferCache: true })
+      .then((res) => {
+        const raw = (res && res.data) || {};
+        const p = raw.data || raw.player || raw;
+        if (!p || !p.tag) {
+          this._buildManualCatalog();
+          return;
+        }
+        const ownedList = (p.heroEquipment || []).filter(eq => eq.village === 'home' || !eq.village);
+        const list = ownedList.map((eq) => {
+          const meta = oreData.getEquipmentMeta(eq.name, eq.maxLevel);
+          const maxLv = eq.maxLevel || meta.maxLevel;
+          const curLv = Math.min(Number(eq.level || 1), maxLv);
+          const isMaxed = curLv >= maxLv;
+          const targetLv = isMaxed ? maxLv : maxLv;
+          const cost = oreData.calcUpgradeOre(meta.rarity, curLv, targetLv);
+          return {
+            name: eq.name,
+            nameCn: translateItemName(eq.name),
+            hero: meta.hero || '',
+            heroCn: meta.hero ? translateItemName(meta.hero) : '其他',
+            rarity: meta.rarity,
+            rarityText: meta.rarity === 'epic' ? '史诗' : '普通',
+            iconUrl: iconService.getEquipmentIcon(eq.name),
+            currentLevel: curLv,
+            targetLevel: targetLv,
+            maxLevel: maxLv,
+            isMaxed,
+            selected: false,
+            costShiny: cost.shiny,
+            costGlowy: cost.glowy,
+            costStarry: cost.starry
+          };
+        });
+
+        // 未满级且史诗优先排前面
+        list.sort((a, b) => {
+          if (a.isMaxed !== b.isMaxed) return a.isMaxed ? 1 : -1;
+          if (a.rarity !== b.rarity) return a.rarity === 'epic' ? -1 : 1;
+          return (b.maxLevel - b.currentLevel) - (a.maxLevel - a.currentLevel);
+        });
+
+        this.setData({
+          loading: false,
+          playerName: p.name || fallbackName || tag,
+          playerTag: p.tag || tag,
+          allEquipment: list
+        }, () => {
+          this._applyFilterAndRecalc();
+        });
+      })
+      .catch(() => {
+        this.setData({ loading: false, error: '读取账号装备失败，请重试' });
+      });
+  },
+
+  _buildManualCatalog() {
+    const metaMap = oreData.EQUIPMENT_META;
+    const list = Object.keys(metaMap).map((name) => {
+      const meta = metaMap[name];
+      const maxLv = meta.maxLevel || (meta.rarity === 'epic' ? 27 : 18);
+      const cost = oreData.calcUpgradeOre(meta.rarity, 1, maxLv);
+      return {
+        name,
+        nameCn: translateItemName(name),
+        hero: meta.hero || '',
+        heroCn: meta.hero ? translateItemName(meta.hero) : '其他',
+        rarity: meta.rarity,
+        rarityText: meta.rarity === 'epic' ? '史诗' : '普通',
+        iconUrl: iconService.getEquipmentIcon(name),
+        currentLevel: 1,
+        targetLevel: maxLv,
+        maxLevel: maxLv,
+        isMaxed: false,
+        selected: false,
+        costShiny: cost.shiny,
+        costGlowy: cost.glowy,
+        costStarry: cost.starry
+      };
+    });
+    this.setData({
+      loading: false,
+      playerName: '模拟模式（未绑定）',
+      playerTag: '',
+      allEquipment: list
+    }, () => {
+      this._applyFilterAndRecalc();
+    });
+  },
+
+  onRetry() {
+    if (this.data.playerTag) {
+      this.loadPlayerEquipment(this.data.playerTag, this.data.playerName);
+    } else {
+      this._initAccount();
+    }
+  },
+
+  setHeroFilter(e) {
+    const key = e.currentTarget.dataset.key;
+    this.setData({ activeHero: key }, () => this._applyFilterAndRecalc());
+  },
+
+  toggleIncomePanel() {
+    this.setData({ showIncomePanel: !this.data.showIncomePanel });
+  },
+
+  onOwnedInput(e) {
+    const field = e.currentTarget.dataset.field;
+    const cleaned = String(e.detail.value || '').replace(/[^\d]/g, '');
+    this.setData({ [field]: cleaned }, () => {
+      this._saveInventory();
+      this._recalcSummary();
+    });
+  },
+
+  onStarBonusChange(e) {
+    this.setData({ starBonusIndex: Number(e.detail.value) || 0 }, () => {
+      this._saveInventory();
+      this._recalcSummary();
+    });
+  },
+
+  onWarFreqChange(e) {
+    this.setData({ warFreqIndex: Number(e.detail.value) || 0 }, () => {
+      this._saveInventory();
+      this._recalcSummary();
+    });
+  },
+
+  toggleSelectEquipment(e) {
+    const name = e.currentTarget.dataset.name;
+    const allEquipment = this.data.allEquipment.map((item) => {
+      if (item.name !== name || item.isMaxed) return item;
+      const nextSelected = !item.selected;
+      const targetLevel = nextSelected && item.targetLevel <= item.currentLevel ? item.maxLevel : item.targetLevel;
+      const cost = oreData.calcUpgradeOre(item.rarity, item.currentLevel, targetLevel);
+      return {
+        ...item,
+        selected: nextSelected,
+        targetLevel,
+        costShiny: cost.shiny,
+        costGlowy: cost.glowy,
+        costStarry: cost.starry
+      };
+    });
+    this.setData({ allEquipment }, () => this._applyFilterAndRecalc());
+  },
+
+  stepTargetLevel(e) {
+    const { name, delta } = e.currentTarget.dataset;
+    const step = Number(delta) || 0;
+    const allEquipment = this.data.allEquipment.map((item) => {
+      if (item.name !== name || item.isMaxed) return item;
+      const minTarget = Math.min(item.maxLevel, item.currentLevel + 1);
+      const nextTarget = Math.max(minTarget, Math.min(item.maxLevel, item.targetLevel + step));
+      const cost = oreData.calcUpgradeOre(item.rarity, item.currentLevel, nextTarget);
+      return {
+        ...item,
+        selected: true,
+        targetLevel: nextTarget,
+        costShiny: cost.shiny,
+        costGlowy: cost.glowy,
+        costStarry: cost.starry
+      };
+    });
+    this.setData({ allEquipment }, () => this._applyFilterAndRecalc());
+  },
+
+  selectAllUnmaxed() {
+    const activeHero = this.data.activeHero;
+    const allEquipment = this.data.allEquipment.map((item) => {
+      if (item.isMaxed) return item;
+      if (activeHero !== 'all' && item.hero !== activeHero) return item;
+      const cost = oreData.calcUpgradeOre(item.rarity, item.currentLevel, item.maxLevel);
+      return {
+        ...item,
+        selected: true,
+        targetLevel: item.maxLevel,
+        costShiny: cost.shiny,
+        costGlowy: cost.glowy,
+        costStarry: cost.starry
+      };
+    });
+    this.setData({ allEquipment }, () => this._applyFilterAndRecalc());
+  },
+
+  clearSelection() {
+    const allEquipment = this.data.allEquipment.map(item => ({ ...item, selected: false }));
+    this.setData({ allEquipment }, () => this._applyFilterAndRecalc());
+  },
+
+  _applyFilterAndRecalc() {
+    const activeHero = this.data.activeHero;
+    const visibleEquipment = activeHero === 'all'
+      ? this.data.allEquipment
+      : this.data.allEquipment.filter(item => item.hero === activeHero);
+    const selectedCount = this.data.allEquipment.filter(item => item.selected).length;
+    this.setData({ visibleEquipment, selectedCount });
+    this._recalcSummary();
+  },
+
+  _recalcSummary() {
+    const selected = this.data.allEquipment.filter(item => item.selected && !item.isMaxed);
+    let needShiny = 0, needGlowy = 0, needStarry = 0;
+    selected.forEach((item) => {
+      needShiny += item.costShiny;
+      needGlowy += item.costGlowy;
+      needStarry += item.costStarry;
+    });
+
+    const ownShiny = parseInt(this.data.ownedShiny, 10) || 0;
+    const ownGlowy = parseInt(this.data.ownedGlowy, 10) || 0;
+    const ownStarry = parseInt(this.data.ownedStarry, 10) || 0;
+
+    const defShiny = Math.max(0, needShiny - ownShiny);
+    const defGlowy = Math.max(0, needGlowy - ownGlowy);
+    const defStarry = Math.max(0, needStarry - ownStarry);
+
+    const starPreset = this.data.starBonusPresets[this.data.starBonusIndex] || this.data.starBonusPresets[0];
+    const warPreset = this.data.warFreqPresets[this.data.warFreqIndex] || this.data.warFreqPresets[0];
+
+    const dailyShiny = starPreset.shiny + warPreset.shiny;
+    const dailyGlowy = starPreset.glowy + warPreset.glowy;
+    const dailyStarry = starPreset.starry + warPreset.starry;
+
+    const daysShiny = defShiny === 0 ? 0 : (dailyShiny > 0 ? Math.ceil(defShiny / dailyShiny) : -1);
+    const daysGlowy = defGlowy === 0 ? 0 : (dailyGlowy > 0 ? Math.ceil(defGlowy / dailyGlowy) : -1);
+    const daysStarry = defStarry === 0 ? 0 : (dailyStarry > 0 ? Math.ceil(defStarry / dailyStarry) : -1);
+
+    let maxDaysText = '0 天';
+    let bottleneckText = '点击下方装备勾选升级目标';
+
+    if (selected.length > 0) {
+      if (defShiny === 0 && defGlowy === 0 && defStarry === 0) {
+        maxDaysText = '已足够';
+        bottleneckText = '背包矿石已满足当前升级计划';
+      } else if (daysStarry === -1) {
+        maxDaysText = '缺星矿来源';
+        bottleneckText = '需参加部落战或提升段位获取星光矿石';
+      } else {
+        const candidates = [
+          { name: '闪亮矿石', days: daysShiny },
+          { name: '发光矿石', days: daysGlowy },
+          { name: '星光矿石', days: daysStarry }
+        ];
+        candidates.sort((a, b) => b.days - a.days);
+        const top = candidates[0];
+        maxDaysText = top.days + ' 天';
+        bottleneckText = `已选 ${selected.length} 件装备 · 瓶颈：${top.name}`;
+      }
+    }
+
+    this.setData({
+      summary: {
+        needShiny: formatNumber(needShiny),
+        needGlowy: formatNumber(needGlowy),
+        needStarry: formatNumber(needStarry),
+        deficitShiny: formatNumber(defShiny),
+        deficitGlowy: formatNumber(defGlowy),
+        deficitStarry: formatNumber(defStarry),
+        daysShiny: daysShiny < 0 ? '-' : daysShiny,
+        daysGlowy: daysGlowy < 0 ? '-' : daysGlowy,
+        daysStarry: daysStarry < 0 ? '-' : daysStarry,
+        maxDaysText,
+        bottleneckText
+      }
+    });
+  }
+});

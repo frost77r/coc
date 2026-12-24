@@ -1,0 +1,162 @@
+<view style="{{themeStyle}}" class="page">
+  <!-- 顶部矿石总览卡 -->
+  <view class="summary-card">
+    <view class="summary-top">
+      <view>
+        <text class="summary-label">预计达成时间</text>
+        <text class="summary-days">{{summary.maxDaysText}}</text>
+      </view>
+      <view class="income-toggle-btn" bindtap="toggleIncomePanel">
+        <text>{{showIncomePanel ? '收起收益设置' : '背包与收益设置'}}</text>
+      </view>
+    </view>
+    <text class="summary-sub">{{summary.bottleneckText}}</text>
+
+    <view class="ore-grid">
+      <view class="ore-box shiny">
+        <text class="ore-name">闪亮矿石 (蓝)</text>
+        <text class="ore-val">{{summary.deficitShiny}}</text>
+        <text class="ore-meta">总需 {{summary.needShiny}} · {{summary.daysShiny}}天</text>
+      </view>
+      <view class="ore-box glowy">
+        <text class="ore-name">发光矿石 (紫)</text>
+        <text class="ore-val">{{summary.deficitGlowy}}</text>
+        <text class="ore-meta">总需 {{summary.needGlowy}} · {{summary.daysGlowy}}天</text>
+      </view>
+      <view class="ore-box starry">
+        <text class="ore-name">星光矿石 (星)</text>
+        <text class="ore-val">{{summary.deficitStarry}}</text>
+        <text class="ore-meta">总需 {{summary.needStarry}} · {{summary.daysStarry}}天</text>
+      </view>
+    </view>
+
+    <!-- 展开：背包与收益参数 -->
+    <view class="income-panel" wx:if="{{showIncomePanel}}">
+      <text class="panel-sub-title">背包现有矿石（自动扣减）</text>
+      <view class="owned-inputs">
+        <view class="owned-item">
+          <text class="owned-label">蓝矿</text>
+          <input class="owned-input" type="number" placeholder="0" value="{{ownedShiny}}" data-field="ownedShiny" bindinput="onOwnedInput" />
+        </view>
+        <view class="owned-item">
+          <text class="owned-label">紫矿</text>
+          <input class="owned-input" type="number" placeholder="0" value="{{ownedGlowy}}" data-field="ownedGlowy" bindinput="onOwnedInput" />
+        </view>
+        <view class="owned-item">
+          <text class="owned-label">星矿</text>
+          <input class="owned-input" type="number" placeholder="0" value="{{ownedStarry}}" data-field="ownedStarry" bindinput="onOwnedInput" />
+        </view>
+      </view>
+
+      <view class="picker-row">
+        <text class="picker-label">每日胜利之星段位</text>
+        <picker mode="selector" range="{{starBonusPresets}}" range-key="label" value="{{starBonusIndex}}" bindchange="onStarBonusChange">
+          <view class="picker-val">
+            <text>{{starBonusPresets[starBonusIndex].label}}</text>
+            <view class="ui-chevron-right sm"></view>
+          </view>
+        </picker>
+      </view>
+      <view class="picker-row">
+        <text class="picker-label">部落战参与频率</text>
+        <picker mode="selector" range="{{warFreqPresets}}" range-key="label" value="{{warFreqIndex}}" bindchange="onWarFreqChange">
+          <view class="picker-val">
+            <text>{{warFreqPresets[warFreqIndex].label}}</text>
+            <view class="ui-chevron-right sm"></view>
+          </view>
+        </picker>
+      </view>
+    </view>
+  </view>
+
+  <!-- 绑定账号切换胶囊 -->
+  <scroll-view class="account-scroll" scroll-x wx:if="{{boundPlayers.length > 1}}">
+    <view
+      class="account-pill {{playerTag === item.playerTag ? 'active' : ''}}"
+      wx:for="{{boundPlayers}}"
+      wx:key="playerTag"
+      bindtap="switchPlayer"
+      data-tag="{{item.playerTag}}"
+      data-name="{{item.playerName}}"
+    >
+      {{item.playerName || item.playerTag}}
+    </view>
+  </scroll-view>
+
+  <!-- 加载 / 错误 -->
+  <view class="loading-wrap" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">同步账号装备中...</text>
+  </view>
+
+  <view class="empty-state" wx:elif="{{error}}">
+    <text class="empty-title">{{error}}</text>
+    <button class="btn-primary" bindtap="onRetry" style="margin-top: 20rpx;">重试</button>
+  </view>
+
+  <block wx:else>
+    <!-- 英雄筛选 + 批量操作 -->
+    <view class="toolbar-wrap">
+      <scroll-view class="hero-scroll" scroll-x>
+        <view
+          class="hero-pill {{activeHero === item.key ? 'active' : ''}}"
+          wx:for="{{heroFilters}}"
+          wx:key="key"
+          bindtap="setHeroFilter"
+          data-key="{{item.key}}"
+        >
+          {{item.label}}
+        </view>
+      </scroll-view>
+      <view class="batch-row">
+        <text class="account-hint">{{playerName}} · 共 {{visibleEquipment.length}} 件</text>
+        <view class="batch-btns">
+          <text class="batch-btn primary" bindtap="selectAllUnmaxed">全选未满级</text>
+          <text class="batch-btn" bindtap="clearSelection">清空</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 装备列表 -->
+    <view class="equip-list">
+      <view
+        class="equip-card {{item.selected ? 'selected' : ''}} {{item.isMaxed ? 'maxed' : ''}}"
+        wx:for="{{visibleEquipment}}"
+        wx:key="name"
+        bindtap="toggleSelectEquipment"
+        data-name="{{item.name}}"
+      >
+        <view class="equip-left">
+          <view class="equip-check {{item.selected ? 'checked' : ''}}" wx:if="{{!item.isMaxed}}">
+            <view class="ui-check" wx:if="{{item.selected}}"></view>
+          </view>
+          <view class="equip-max-dot" wx:else>满</view>
+          <image class="equip-icon" wx:if="{{item.iconUrl}}" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
+          <view class="equip-info">
+            <view class="equip-name-row">
+              <text class="equip-name">{{item.nameCn}}</text>
+              <text class="rarity-pill {{item.rarity}}">{{item.rarityText}}</text>
+            </view>
+            <text class="equip-hero">{{item.heroCn}} · 当前 Lv.{{item.currentLevel}}/{{item.maxLevel}}</text>
+            <view class="equip-cost-line" wx:if="{{!item.isMaxed}}">
+              <text class="cost-chip shiny">蓝 {{item.costShiny}}</text>
+              <text class="cost-chip glowy" wx:if="{{item.costGlowy > 0}}">紫 {{item.costGlowy}}</text>
+              <text class="cost-chip starry" wx:if="{{item.costStarry > 0}}">星 {{item.costStarry}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 目标等级调节器 -->
+        <view class="stepper" wx:if="{{!item.isMaxed}}" catchtap="">
+          <view class="step-btn" catchtap="stepTargetLevel" data-name="{{item.name}}" data-delta="-1">-</view>
+          <view class="step-val">
+            <text class="step-label">目标</text>
+            <text class="step-num">{{item.targetLevel}}</text>
+          </view>
+          <view class="step-btn" catchtap="stepTargetLevel" data-name="{{item.name}}" data-delta="1">+</view>
+        </view>
+        <text class="maxed-label" wx:else>已满级</text>
+      </view>
+    </view>
+  </block>
+</view>

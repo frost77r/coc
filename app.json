@@ -45,6 +45,13 @@
         "roster/roster",
         "stats/stats"
       ]
+    },
+    {
+      "root": "pages/toolbox",
+      "name": "toolbox",
+      "pages": [
+        "ore-calc/index"
+      ]
     }
   ],
   "window": {

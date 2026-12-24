@@ -1,0 +1,341 @@
+.page {
+  min-height: 100vh;
+  background: var(--surface-soft);
+  padding: 20rpx 24rpx 60rpx;
+  box-sizing: border-box;
+}
+
+/* 顶部汇总卡 */
+.summary-card {
+  padding: 24rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(145deg, rgba(236, 244, 255, 0.96) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(243, 238, 255, 0.92) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 12rpx 28rpx rgba(54, 75, 99, 0.08);
+  margin-bottom: 20rpx;
+}
+
+.summary-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.summary-label {
+  display: block;
+  font-size: 22rpx;
+  color: #64748B;
+}
+
+.summary-days {
+  display: block;
+  font-size: 46rpx;
+  font-weight: 900;
+  color: #111827;
+  line-height: 1.15;
+  margin-top: 4rpx;
+}
+
+.summary-sub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #475569;
+}
+
+.income-toggle-btn {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #2563EB;
+  background: rgba(219, 234, 254, 0.9);
+  border: 1rpx solid rgba(147, 197, 253, 0.75);
+}
+
+.ore-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.ore-box {
+  padding: 16rpx 12rpx;
+  border-radius: 18rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ore-box.shiny { background: rgba(59, 130, 246, 0.1); }
+.ore-box.glowy { background: rgba(139, 92, 246, 0.1); }
+.ore-box.starry { background: rgba(245, 158, 11, 0.12); }
+
+.ore-name { font-size: 20rpx; font-weight: 700; color: #475569; }
+.ore-val { font-size: 32rpx; font-weight: 900; margin: 6rpx 0 4rpx; }
+.ore-box.shiny .ore-val { color: #2563EB; }
+.ore-box.glowy .ore-val { color: #7C3AED; }
+.ore-box.starry .ore-val { color: #D97706; }
+.ore-meta { font-size: 18rpx; color: #64748B; }
+
+/* 收益设置展开面板 */
+.income-panel {
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid rgba(203, 213, 225, 0.55);
+}
+
+.panel-sub-title {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 12rpx;
+}
+
+.owned-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.owned-item {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(203, 213, 225, 0.75);
+  border-radius: 14rpx;
+  padding: 10rpx 12rpx;
+}
+
+.owned-label { display: block; font-size: 20rpx; color: #64748B; }
+.owned-input { height: 48rpx; font-size: 26rpx; font-weight: 700; color: #111827; }
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  border-top: 1rpx solid rgba(226, 232, 240, 0.7);
+}
+
+.picker-label { font-size: 24rpx; color: #334155; font-weight: 600; }
+.picker-val { display: flex; align-items: center; gap: 6rpx; font-size: 24rpx; font-weight: 700; color: #2563EB; }
+
+/* 账号切换胶囊 */
+.account-scroll, .hero-scroll {
+  white-space: nowrap;
+  margin-bottom: 16rpx;
+}
+
+.account-pill, .hero-pill {
+  display: inline-block;
+  padding: 10rpx 22rpx;
+  margin-right: 12rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1rpx solid rgba(203, 213, 225, 0.75);
+}
+
+.account-pill.active, .hero-pill.active {
+  color: #2563EB;
+  background: rgba(219, 234, 254, 0.95);
+  border-color: rgba(147, 197, 253, 0.9);
+}
+
+.batch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+  padding: 0 4rpx;
+}
+
+.account-hint { font-size: 22rpx; color: #64748B; }
+.batch-btns { display: flex; gap: 12rpx; }
+.batch-btn {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(203, 213, 225, 0.8);
+}
+.batch-btn.primary {
+  color: #2563EB;
+  background: rgba(219, 234, 254, 0.9);
+  border-color: rgba(147, 197, 253, 0.8);
+}
+
+/* 装备列表 */
+.equip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.equip-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 6rpx 18rpx rgba(54, 75, 99, 0.05);
+}
+
+.equip-card.selected {
+  border-color: rgba(59, 130, 246, 0.65);
+  background: linear-gradient(180deg, rgba(239, 246, 255, 0.92) 0%, rgba(255, 255, 255, 0.95) 100%);
+}
+
+.equip-card.maxed {
+  opacity: 0.68;
+}
+
+.equip-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.equip-check {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 10rpx;
+  border: 2rpx solid #CBD5E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+  color: #FFFFFF;
+}
+
+.equip-check.checked {
+  background: #3B82F6;
+  border-color: #3B82F6;
+}
+
+.equip-max-dot {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 10rpx;
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+  font-size: 20rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+}
+
+.equip-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 14rpx;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+  background: rgba(241, 245, 249, 0.8);
+}
+
+.equip-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.equip-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.equip-name {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rarity-pill {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  font-size: 18rpx;
+  font-weight: 800;
+}
+.rarity-pill.epic { background: rgba(139, 92, 246, 0.14); color: #7C3AED; }
+.rarity-pill.common { background: rgba(59, 130, 246, 0.12); color: #2563EB; }
+
+.equip-hero {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #64748B;
+}
+
+.equip-cost-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 6rpx;
+}
+
+.cost-chip {
+  font-size: 19rpx;
+  font-weight: 700;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+}
+.cost-chip.shiny { background: rgba(59, 130, 246, 0.1); color: #2563EB; }
+.cost-chip.glowy { background: rgba(139, 92, 246, 0.1); color: #7C3AED; }
+.cost-chip.starry { background: rgba(245, 158, 11, 0.14); color: #D97706; }
+
+/* 等级调节器 */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-left: 12rpx;
+  flex-shrink: 0;
+}
+
+.step-btn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 12rpx;
+  background: rgba(241, 245, 249, 0.95);
+  border: 1rpx solid rgba(203, 213, 225, 0.8);
+  color: #1E293B;
+  font-size: 28rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-val {
+  min-width: 52rpx;
+  text-align: center;
+}
+.step-label { display: block; font-size: 16rpx; color: #94A3B8; line-height: 1; }
+.step-num { display: block; font-size: 24rpx; font-weight: 900; color: #2563EB; margin-top: 2rpx; }
+
+.maxed-label {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #059669;
+  margin-left: 12rpx;
+  flex-shrink: 0;
+}
