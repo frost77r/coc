@@ -44,7 +44,7 @@
 
   <!-- 未添加账号 - 只在真正没有账号时显示 -->
   <view class="empty-wrap" wx:elif="{{!hasPlayer && !loading}}">
-    <image class="empty-art-img" src="/images/art/empty-village-art.webp" mode="aspectFit" lazy-load />
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
     <text class="empty-title">还没有添加账号</text>
     <text class="empty-desc">添加玩家账号后，可查看完整玩家资料、英雄、兵种、法术和联赛信息。</text>
     <view class="empty-btns">

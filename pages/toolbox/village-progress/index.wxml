@@ -1,6 +1,6 @@
 <view style="{{themeStyle}}" class="page">
   <view class="empty-card" wx:if="{{!report}}">
-    <image class="empty-art-img" src="/images/art/empty-village-art.webp" mode="aspectFit" lazy-load />
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
     <text class="empty-title">全村满本进度追踪</text>
     <text class="empty-sub">在游戏内「设置 → 更多设置 → 导出数据」复制 JSON</text>
     <view class="empty-actions">
@@ -14,7 +14,7 @@
 
   <block wx:else>
     <view class="hero-card">
-      <image class="hero-art-bg" src="../assets/banner-village.webp" mode="aspectFill" />
+      <image class="hero-art-bg" src="../assets/banner-village.jpg" mode="aspectFill" />
       <view class="hero-art-scrim village-art-scrim"></view>
       <view class="hero-top">
         <view class="hero-identity">

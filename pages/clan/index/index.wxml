@@ -49,7 +49,7 @@
 
   <!-- 空状态 -->
   <view class="empty-state" wx:else>
-    <image class="empty-art-img" src="/images/art/empty-village-art.webp" mode="aspectFit" lazy-load />
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
     <text class="empty-title">暂无阵型</text>
   </view>
 

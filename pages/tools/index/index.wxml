@@ -2,7 +2,7 @@
   <view class="tools-body">
     <!-- 顶部当前账号快捷状态卡 -->
     <view class="hero-strip" wx:if="{{defaultPlayer}}" bindtap="goManageBindings">
-      <image class="hero-art-bg" src="/images/art/hero-tools-banner.webp" mode="aspectFill" />
+      <image class="hero-art-bg" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
       <view class="hero-strip-left">
         <view class="hero-th-box">
           <image wx:if="{{defaultPlayer.thIconUrl}}" class="hero-th-img" src="{{defaultPlayer.thIconUrl}}" mode="aspectFit" lazy-load />
@@ -23,7 +23,7 @@
     </view>
 
     <view class="hero-strip empty" wx:else bindtap="goAddBinding">
-      <image class="hero-art-bg" src="/images/art/hero-tools-banner.webp" mode="aspectFill" />
+      <image class="hero-art-bg" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
       <view class="hero-strip-left">
         <view class="hero-th-box placeholder">
           <image class="ui-icon ui-icon-md" src="/images/icons/user.png" mode="aspectFit" />

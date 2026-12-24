@@ -1,7 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部总览卡 -->
   <view class="summary-card {{totalPendingAttacks > 0 ? 'urgent' : 'calm'}}">
-    <image class="hero-art-bg todo-art-bg" src="../assets/banner-todo-overlay.webp" mode="aspectFill" />
+    <image class="hero-art-bg todo-art-bg" src="../assets/banner-todo-overlay.png" mode="aspectFill" />
     <view class="summary-top">
       <view>
         <text class="summary-label">本人待出部落战刀数</text>
@@ -24,7 +24,7 @@
 
   <!-- 未绑定空态 -->
   <view class="empty-card" wx:elif="{{totalAccounts === 0 && clanPingCards.length === 0}}">
-    <image class="empty-art-img" src="/images/art/empty-village-art.webp" mode="aspectFit" lazy-load />
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
     <text class="empty-title">暂无绑定账号</text>
     <view class="empty-btn" bindtap="onGoBind">去绑定账号</view>
   </view>

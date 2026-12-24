@@ -1,7 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部矿石总览卡 -->
   <view class="summary-card">
-    <image class="hero-art-bg ore-art-bg" src="../assets/banner-ore.webp" mode="aspectFill" />
+    <image class="hero-art-bg ore-art-bg" src="../assets/banner-ore.jpg" mode="aspectFill" />
     <view class="hero-art-scrim ore-art-scrim"></view>
     <view class="summary-top">
       <view>

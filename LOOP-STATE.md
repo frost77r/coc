@@ -248,3 +248,22 @@
 - **验证**：`node --check utils/iconCacheService.js`、`git diff --check` 通过；用模拟微信存储与文件系统验证并发同图标仅调用一次下载、之后缓存命中不再下载、强制刷新仍会单独下载，回归检查通过。
 - **范围**：仅修改 `utils/iconCacheService.js` 与本状态文件；未修改 `pages/`、`server/`，未连接 SSH 或触碰生产服务。
 - **提交**：中文提交，不 push。
+
+---
+
+### 第六批：全站冰霜蓝毛玻璃视觉统一与定制美术资产美化（完成，2026-12-25）
+
+1. **全站冰霜蓝毛玻璃视觉统一** — `2f0335f`、`b8ae944`、`ec1c9aa`
+   - 根治 `utils/themeManager.js` 默认主题遗留紫色（`#6D5DFB`/`#7C3AED`）与主色冲突，全面统一为冰霜蓝 `#3B82F6` / `#2563EB` + `#F5F9FF` 清透底色，替换 28 个 WXSS 文件中 165 处遗留紫蓝样式（保留矿石紫矿与联赛徽标语义色）；在 `app.wxss` 补齐全局统一卡片/按钮/分段胶囊/步进器覆盖规则与纯 UTF-8 页面背景配置。
+2. **定制美术背景与统一空态插画资产** — `4a60534`、原生 PNG/JPG 打包修复
+   - 外部生图网关探测返回 `403 Invalid API key`（已如实汇报且零密钥写入仓库）；综合采用内置 AI 生图与 2× 超采样合成管线生成 8 张高清晰度定制美术资产，并在微信开发者工具实测构建时捕获「本地 `.webp` 会被 `wxapkg` 打包器静默跳过」的隐患，随即转换为全端原生优化 `.jpg`/`.png`：
+     - 主包（3 张，仅 **34.5 KB**）：`images/art/hero-tools-banner.jpg`、`images/art/hero-me-banner.jpg`、`images/art/empty-village-art.png`。
+     - 工具分包（5 张，仅 **74.7 KB**，零主包增量）：`pages/toolbox/assets/banner-ore.jpg`、`banner-zap.jpg`、`banner-cwl.jpg`、`banner-village.jpg`（AI 建筑蓝图要塞）、`banner-todo-overlay.png`（透明战争纹章叠加层）。
+3. **页面视觉融合、轻触感反馈与微动效打磨** — `4724c6c`
+   - 将 7 张定制 Hero 背景融入工具页、「我的」资料卡及 5 大工具页顶部主卡（均配 `position: relative; overflow: hidden`、防干扰 `z-index` 分层与柔光文字对比度遮罩），并强化黄金令牌页光环层次。
+   - 将首领首页、阵型库、全村进度、配兵库、战争待办 5 处空态统一升级为浮动底座主城插画（`/images/art/empty-village-art.png` + `agy-gentle-float` 轻呼吸浮起动效）。
+   - 新增安全降级触感工具 `utils/haptics.js`（轻点 `light` / 成功操作 `medium`），接入 7 大工具页及排位日志；在 `app.wxss` 补充底部弹窗滑入（`agy-sheet-up` / `agy-modal-fade`）与全站卡片/胶囊/步进器按压回弹过渡。
+4. **多轮审查与实测构建验证**
+   - 视觉/资产/图层/安全专项审计：13 处新美术路径 100% 存在且为合法原生 PNG/JPG、7 个 Hero 容器 `position/overflow/z-index` 全检通过、安全检索 0 密钥泄露、`haptics.js` 无 `wx` 环境安全回退通过。
+   - 全量自动化校验：JS 语法 `101/101` 通过（0 失败），Emoji `0` 命中（98 文件），45 页 `0` 死按钮/断链，6 项对抗边界测试 + 8 项端到端 & 线上 API 烟雾测试全绿。
+   - 微信开发者工具实测构建预览（`cli.bat preview --port 60923`）：`√ preview` 零报错；总包体 **`1.4 MB`**（`1,456,710 B`），主包 **`902.9 KB`**（`+34.4 KB`，确认 3 张主包原生图全量打入），`/pages/league/` **`244.4 KB`**，`/pages/toolbox/` **`275.2 KB`**（`+74.6 KB`，确认 5 张工具分包原生图全量打入）。

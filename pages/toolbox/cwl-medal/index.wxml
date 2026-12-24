@@ -9,7 +9,7 @@
   <block wx:if="{{activeTab === 'calc'}}">
     <!-- 结果总览卡 -->
     <view class="hero-card" wx:if="{{calcResult}}">
-      <image class="hero-art-bg" src="../assets/banner-cwl.webp" mode="aspectFill" />
+      <image class="hero-art-bg" src="../assets/banner-cwl.jpg" mode="aspectFill" />
       <view class="hero-art-scrim cwl-art-scrim"></view>
       <view class="hero-top">
         <view>

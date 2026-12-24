@@ -62,7 +62,7 @@
 
   <!-- 最优结果展示卡 -->
   <view class="result-card {{mode === 'fireball' ? 'fire' : ''}}" wx:if="{{bestPlan}}">
-    <image class="hero-art-bg zap-art-bg" src="../assets/banner-zap.webp" mode="aspectFill" />
+    <image class="hero-art-bg zap-art-bg" src="../assets/banner-zap.jpg" mode="aspectFill" />
     <view class="hero-art-scrim zap-art-scrim"></view>
     <view class="result-head">
       <view>
