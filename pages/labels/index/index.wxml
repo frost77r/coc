@@ -37,7 +37,7 @@
       </view>
       <view class="label-card" wx:for="{{clanLabels}}" wx:key="id">
         <view class="label-icon-wrap">
-          <image wx:if="{{item.iconUrls.small}}" class="label-icon-img" src="{{item.iconUrls.small}}" mode="aspectFit" />
+          <image wx:if="{{item.iconUrls.small}}" class="label-icon-img" src="{{item.iconUrls.small}}" mode="aspectFit" lazy-load />
           <view wx:else class="label-icon-fallback">
             <text>{{item.name[0]}}</text>
           </view>
@@ -54,7 +54,7 @@
       </view>
       <view class="label-card" wx:for="{{playerLabels}}" wx:key="id">
         <view class="label-icon-wrap">
-          <image wx:if="{{item.iconUrls.small}}" class="label-icon-img" src="{{item.iconUrls.small}}" mode="aspectFit" />
+          <image wx:if="{{item.iconUrls.small}}" class="label-icon-img" src="{{item.iconUrls.small}}" mode="aspectFit" lazy-load />
           <view wx:else class="label-icon-fallback">
             <text>{{item.name[0]}}</text>
           </view>

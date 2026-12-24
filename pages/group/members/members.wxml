@@ -14,7 +14,7 @@
     <view class="member-list">
       <view class="member-card" wx:for="{{members}}" wx:key="_id">
         <view class="member-main">
-          <image class="member-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <image class="member-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" lazy-load />
           <view class="member-avatar-placeholder" wx:else>{{item.displayName ? item.displayName[0] : '?'}}</view>
           <view class="member-info">
             <view class="member-name-row">

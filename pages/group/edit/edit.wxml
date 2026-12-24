@@ -38,7 +38,7 @@
           bindtap="selectMainClan"
           data-tag="{{item.clanTag}}"
         >
-          <image class="clan-badge-img" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+          <image class="clan-badge-img" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" lazy-load />
           <view class="clan-badge-ph" wx:else>部</view>
 
           <view class="clan-info">

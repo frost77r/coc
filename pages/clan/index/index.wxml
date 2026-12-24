@@ -24,7 +24,7 @@
   <view class="layout-grid" wx:if="{{filteredLayouts.length > 0}}">
     <view class="layout-card" wx:for="{{filteredLayouts}}" wx:key="_id">
       <view class="layout-image-wrap">
-        <image class="layout-image" src="{{item.imageUrl}}" mode="aspectFill" bindtap="previewImage" data-url="{{item.imageUrl}}"></image>
+        <image class="layout-image" src="{{item.imageUrl}}" mode="aspectFill" bindtap="previewImage" data-url="{{item.imageUrl}}" lazy-load></image>
         <view class="layout-tag {{item.type}}">
           {{item.type === 'fun' ? '娱乐' : item.type === 'ranked' ? '排位' : '部落战'}}
         </view>
@@ -80,7 +80,7 @@
       <view class="form-group">
         <text class="form-label">阵型预览图</text>
         <view class="image-uploader" bindtap="chooseImage">
-          <image wx:if="{{uploadForm.imageUrl}}" class="preview-img" src="{{uploadForm.imageUrl}}" mode="aspectFill"></image>
+          <image wx:if="{{uploadForm.imageUrl}}" class="preview-img" src="{{uploadForm.imageUrl}}" mode="aspectFill" lazy-load></image>
           <view wx:else class="uploader-placeholder">
             <text class="uploader-icon">📷</text>
             <text class="uploader-text">点击上传图片</text>

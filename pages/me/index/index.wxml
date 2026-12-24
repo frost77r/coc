@@ -5,7 +5,7 @@
 
     <view class="profile-top">
       <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-        <image class="avatar-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill" />
+        <image class="avatar-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill" lazy-load />
         <view class="avatar-placeholder" wx:else>
           <text user-select="true">{{nickName ? nickName[0] : '?'}}</text>
         </view>
@@ -62,7 +62,7 @@
 
     <view class="default-player-card">
       <view class="player-avatar {{defaultPlayer.leagueIconUrl ? 'has-icon' : ''}}">
-        <image wx:if="{{defaultPlayer.leagueIconUrl}}" class="league-icon" src="{{defaultPlayer.leagueIconUrl}}" mode="aspectFit" />
+        <image wx:if="{{defaultPlayer.leagueIconUrl}}" class="league-icon" src="{{defaultPlayer.leagueIconUrl}}" mode="aspectFit" lazy-load />
         <text wx:else class="player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>
       </view>
       <view class="player-info">

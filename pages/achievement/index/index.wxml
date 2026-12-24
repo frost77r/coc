@@ -11,7 +11,7 @@
         <view class="profile-glow glow-b"></view>
         <view class="player-card-content">
           <view class="player-avatar">
-            <image class="exp-bg" src="{{player.levelBgIconUrl}}" mode="aspectFit"></image>
+            <image class="exp-bg" src="{{player.levelBgIconUrl}}" mode="aspectFit" lazy-load></image>
             <text class="avatar-text">{{player.expLevel || 1}}</text>
           </view>
           <view class="player-info">

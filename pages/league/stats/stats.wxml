@@ -3,7 +3,7 @@
   <!-- 当前部落卡 -->
   <view class="battle-clan-card" wx:if="{{clanTag}}">
     <view class="battle-clan-badge-shell" wx:if="{{clanBadgeUrl}}">
-      <image class="battle-clan-badge" src="{{clanBadgeUrl}}" mode="aspectFit" />
+      <image class="battle-clan-badge" src="{{clanBadgeUrl}}" mode="aspectFit" lazy-load />
     </view>
     <view class="battle-clan-info">
       <text class="battle-clan-name">{{clanName || '部落'}}</text>
@@ -69,7 +69,7 @@
 
                   <view class="war-score-board">
                     <view class="war-score-side">
-                      <view class="war-clan-badge-shell" wx:if="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}"><image class="war-clan-badge" src="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}" mode="aspectFit" /></view>
+                      <view class="war-clan-badge-shell" wx:if="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}"><image class="war-clan-badge" src="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}" mode="aspectFit" lazy-load /></view>
                       <text class="war-clan-name">{{match.ourSide.name}}</text>
                       <view class="war-main-score">
                         <text class="star-symbol">★</text>
@@ -85,7 +85,7 @@
                     <view class="war-vs-center">VS</view>
 
                     <view class="war-score-side">
-                      <view class="war-clan-badge-shell" wx:if="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}"><image class="war-clan-badge" src="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}" mode="aspectFit" /></view>
+                      <view class="war-clan-badge-shell" wx:if="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}"><image class="war-clan-badge" src="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}" mode="aspectFit" lazy-load /></view>
                       <text class="war-clan-name">{{match.enemySide.name}}</text>
                       <view class="war-main-score">
                         <text class="star-symbol">★</text>
@@ -257,7 +257,7 @@
                   <view class="rank-badge {{index < 2 ? 'top-tier' : (index > 5 ? 'bottom-tier' : '')}}">{{index + 1}}</view>
                 </view>
                 <view class="col-name">
-                  <image class="clan-badge" src="{{item.badgeUrls.small}}" mode="aspectFit"></image>
+                  <image class="clan-badge" src="{{item.badgeUrls.small}}" mode="aspectFit" lazy-load></image>
                   <view class="clan-info">
                     <text class="clan-name">{{item.name}}</text>
                     <view class="clan-tags">
@@ -331,7 +331,7 @@
               <view class="match-teams">
                 <!-- 左侧部落 -->
                 <view class="team-side left {{item.clan.tag === clanTag ? 'my-team' : ''}}">
-                   <image class="team-badge" src="{{item.clan.badgeUrls.small}}" mode="aspectFit"></image>
+                   <image class="team-badge" src="{{item.clan.badgeUrls.small}}" mode="aspectFit" lazy-load></image>
                    <text class="team-name">{{item.clan.name}}</text>
                    <view class="team-stats" wx:if="{{item.state !== 'preparation'}}">
                      <text class="stars text-gold" user-select="true">⭐ {{item.clan.stars || 0}}</text>
@@ -351,7 +351,7 @@
                 
                 <!-- 右侧部落 -->
                 <view class="team-side right {{item.opponent.tag === clanTag ? 'my-team' : ''}}">
-                   <image class="team-badge" src="{{item.opponent.badgeUrls.small}}" mode="aspectFit"></image>
+                   <image class="team-badge" src="{{item.opponent.badgeUrls.small}}" mode="aspectFit" lazy-load></image>
                    <text class="team-name" user-select="true">{{item.opponent.name}}</text>
                    <view class="team-stats" wx:if="{{item.state !== 'preparation'}}">
                      <text class="stars text-gold">⭐ {{item.opponent.stars || 0}}</text>

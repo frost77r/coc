@@ -19,7 +19,7 @@
       <view class="hw-profile-header">
         <view class="hw-profile-name-row">
           <view class="hw-exp-badge">
-            <image class="hw-exp-bg" src="{{topProfile.levelBgIconUrl}}" mode="aspectFit" />
+            <image class="hw-exp-bg" src="{{topProfile.levelBgIconUrl}}" mode="aspectFit" lazy-load />
             <text class="hw-exp-text">{{topProfile.expLevel}}</text>
           </view>
           <view class="hw-profile-texts">

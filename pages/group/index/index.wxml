@@ -59,7 +59,7 @@
             <text class="group-stat-label">部落</text>
           </view>
           <view class="group-main-clan" wx:if="{{currentGroup.mainClan}}">
-            <image class="group-clan-badge" wx:if="{{currentGroup.mainClan.badgeUrl}}" src="{{currentGroup.mainClan.badgeUrl}}" mode="aspectFit" />
+            <image class="group-clan-badge" wx:if="{{currentGroup.mainClan.badgeUrl}}" src="{{currentGroup.mainClan.badgeUrl}}" mode="aspectFit" lazy-load />
             <view class="group-main-info">
               <text class="group-main-label">总部</text>
               <text class="group-clan-name">{{currentGroup.mainClan.clanName}}</text>

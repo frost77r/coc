@@ -39,7 +39,7 @@
         <!-- 信息区 -->
         <view class="card-info" bindtap="goPlayerDetail" data-tag="{{item.playerTag}}">
           <view class="card-avatar {{item.leagueIconUrl ? 'has-icon' : ''}}">
-            <image wx:if="{{item.leagueIconUrl}}" class="league-icon" src="{{item.leagueIconUrl}}" mode="aspectFit" />
+            <image wx:if="{{item.leagueIconUrl}}" class="league-icon" src="{{item.leagueIconUrl}}" mode="aspectFit" lazy-load />
             <text wx:else class="avatar-text">{{item.playerName ? item.playerName[0] : '?'}}</text>
           </view>
           <view class="card-main">
@@ -95,7 +95,7 @@
         <!-- 信息区 -->
         <view class="card-info" bindtap="goClanDetail" data-tag="{{item.clanTag}}">
           <view class="card-avatar clan">
-            <image class="clan-icon" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit"></image>
+            <image class="clan-icon" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" lazy-load></image>
             <text class="avatar-text" wx:else>部</text>
           </view>
           <view class="card-main">

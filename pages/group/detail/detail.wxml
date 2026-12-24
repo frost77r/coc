@@ -92,7 +92,7 @@
       <view wx:if="{{!membersCollapsed}}" class="section-body">
         <view class="member-list-preview">
           <view class="member-preview-item" wx:for="{{membersPreview}}" wx:key="_id">
-            <image class="member-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
+            <image class="member-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" lazy-load />
             <view class="member-avatar-placeholder" wx:else>{{item.displayName ? item.displayName[0] : '?'}}</view>
             <view class="member-main">
               <view class="member-name-row">
@@ -125,7 +125,7 @@
       <view wx:if="{{!clansCollapsed}}" class="section-body">
         <view class="clan-list-preview">
           <view class="clan-preview-item" wx:for="{{clansPreview}}" wx:key="_id">
-            <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+            <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" lazy-load />
             <view class="clan-badge-placeholder" wx:else></view>
             <view class="clan-main">
               <text class="clan-name">{{item.clanName}}</text>

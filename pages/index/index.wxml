@@ -61,7 +61,7 @@
       <!-- 玩家行 -->
       <view class="profile-player-row">
         <view class="profile-exp-badge">
-          <image class="profile-exp-bg" src="{{playerProcessed.levelBgIconUrl}}" mode="aspectFit" />
+          <image class="profile-exp-bg" src="{{playerProcessed.levelBgIconUrl}}" mode="aspectFit" lazy-load />
           <text class="profile-exp-text">{{playerProcessed.expLevel}}</text>
         </view>
         <view class="profile-player-info">
@@ -87,7 +87,7 @@
 
       <!-- 部落焦点区：合并了部落详情入口 -->
       <view class="profile-clan-focus" wx:if="{{playerProcessed.clan}}" bindtap="goClanDetail">
-        <image class="profile-clan-badge" wx:if="{{playerProcessed.clanBadgeUrl}}" src="{{playerProcessed.clanBadgeUrl}}" mode="aspectFit" />
+        <image class="profile-clan-badge" wx:if="{{playerProcessed.clanBadgeUrl}}" src="{{playerProcessed.clanBadgeUrl}}" mode="aspectFit" lazy-load />
         <view class="profile-clan-info">
           <view class="profile-clan-title-row">
             <text class="profile-clan-name">{{playerProcessed.clan.name}}</text>
@@ -121,15 +121,15 @@
       <view class="profile-trophy-row">
         <view class="profile-trophy-item">
           <view class="profile-trophy-current-row">
-            <image class="profile-trophy-icon-large" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
+            <image class="profile-trophy-icon-large" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" lazy-load />
             <text class="profile-trophy-value-large">{{playerProcessed.trophiesText}}</text>
           </view>
         </view>
         <view class="profile-trophy-divider"></view>
         <view class="profile-trophy-item">
           <view class="profile-trophy-label-row">
-            <image class="profile-trophy-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" />
-            <image class="profile-trophy-icon" wx:if="{{playerProcessed.oldLeagueIconUrl}}" src="{{playerProcessed.oldLeagueIconUrl}}" mode="aspectFit" />
+            <image class="profile-trophy-icon" wx:if="{{playerProcessed.leagueTierIconUrl}}" src="{{playerProcessed.leagueTierIconUrl}}" mode="aspectFit" lazy-load />
+            <image class="profile-trophy-icon" wx:if="{{playerProcessed.oldLeagueIconUrl}}" src="{{playerProcessed.oldLeagueIconUrl}}" mode="aspectFit" lazy-load />
             <text class="profile-trophy-label">历史最高</text>
           </view>
           <text class="profile-trophy-value">{{playerProcessed.historyBestTrophiesText || playerProcessed.bestLegendTrophiesText || playerProcessed.bestTrophiesText}}</text>
@@ -180,13 +180,13 @@
     <view class="home-entry-grid compact">
       <view class="home-entry-card world" bindtap="goHomeworld">
         <view class="entry-card-tag">主世界</view>
-        <image class="entry-center-art th-art" wx:if="{{playerProcessed.townHallIconUrl}}" src="{{playerProcessed.townHallIconUrl}}" mode="aspectFit" />
+        <image class="entry-center-art th-art" wx:if="{{playerProcessed.townHallIconUrl}}" src="{{playerProcessed.townHallIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
       </view>
 
       <view class="home-entry-card builder" bindtap="goBuilderBase">
         <view class="entry-card-tag">夜世界</view>
-        <image class="entry-center-art bh-art" wx:if="{{playerProcessed.builderHallIconUrl}}" src="{{playerProcessed.builderHallIconUrl}}" mode="aspectFit" />
+        <image class="entry-center-art bh-art" wx:if="{{playerProcessed.builderHallIconUrl}}" src="{{playerProcessed.builderHallIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>BH{{playerProcessed.builderHallLevel || ''}}</text>
       </view>
     </view>
@@ -197,11 +197,11 @@
         <view class="entry-card-tag">
           {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
         </view>
-        <image class="entry-center-art war-art {{clanWarStatus === 'cwl' ? 'cwl-art' : ''}} {{clanWarStatus === 'none' ? 'muted' : ''}}" src="{{clanWarStatus === 'cwl' ? playerProcessed.clanCwlIconUrl : playerProcessed.clanWarIconUrl}}" mode="aspectFit" />
+        <image class="entry-center-art war-art {{clanWarStatus === 'cwl' ? 'cwl-art' : ''}} {{clanWarStatus === 'none' ? 'muted' : ''}}" src="{{clanWarStatus === 'cwl' ? playerProcessed.clanCwlIconUrl : playerProcessed.clanWarIconUrl}}" mode="aspectFit" lazy-load />
       </view>
       <view class="home-entry-card record" bindtap="goLeagueRecord">
         <view class="entry-card-tag">排位日志</view>
-        <image class="entry-center-art battle-art" src="{{playerProcessed.battleIconUrl}}" mode="aspectFit" />
+        <image class="entry-center-art battle-art" src="{{playerProcessed.battleIconUrl}}" mode="aspectFit" lazy-load />
       </view>
     </view>
 

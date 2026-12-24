@@ -18,7 +18,7 @@
     <!-- 1. 顶部部落卡 (同步 village/index 样式) -->
     <view class="clan-hero-card">
       <view class="clan-hero-top">
-        <image class="clan-hero-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
+        <image class="clan-hero-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" lazy-load />
         <view class="clan-hero-info">
           <text class="clan-hero-name">{{clan.name}}</text>
           <text class="clan-hero-tag" catchlongpress="copyTag" data-tag="{{clan.tag}}" style="display: inline-block;">{{clan.tag}}</text>
@@ -107,7 +107,7 @@
           <view class="entry-card-tag">
             {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
           </view>
-          <image src="{{clanWarStatus === 'cwl' ? clanCwlIconUrl : clanWarIconUrl}}" mode="aspectFit" style="width: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; height: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" />
+          <image src="{{clanWarStatus === 'cwl' ? clanCwlIconUrl : clanWarIconUrl}}" mode="aspectFit" style="width: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; height: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" lazy-load />
         </view>
       </view>
     </view>
@@ -126,8 +126,7 @@
               class="member-league-icon"
               wx:if="{{item.hasLeagueIcon}}"
               src="{{item.avatarIconUrl}}"
-              mode="aspectFit"
-            />
+              mode="aspectFit" lazy-load />
             <view class="member-rank-fallback" wx:else>
               <text class="member-rank-no">#{{item.rankNo}}</text>
             </view>
@@ -175,7 +174,7 @@
             <text class="warlog-dest">{{item.destructionText}}</text>
           </view>
           <view class="warlog-opponent-row">
-            <image class="warlog-opponent-badge" wx:if="{{item.opponent && item.opponent.badgeUrl}}" src="{{item.opponent.badgeUrl}}" mode="aspectFit" />
+            <image class="warlog-opponent-badge" wx:if="{{item.opponent && item.opponent.badgeUrl}}" src="{{item.opponent.badgeUrl}}" mode="aspectFit" lazy-load />
             <text class="warlog-opponent-name">{{item.opponentName}}</text>
           </view>
         </view>

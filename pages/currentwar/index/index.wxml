@@ -1,7 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 当前部落卡 -->
   <view class="battle-clan-card" wx:if="{{clanTag}}">
-    <image class="battle-clan-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" />
+    <image class="battle-clan-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" lazy-load />
     <view class="battle-clan-info">
       <text class="battle-clan-name">{{clanName || '部落'}}</text>
       <view class="battle-clan-meta">
@@ -44,7 +44,7 @@
       <view class="war-score-board">
         <!-- 我方 -->
         <view class="war-score-side">
-          <view class="war-clan-badge-shell"><image class="war-clan-badge" src="{{war.ourSide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit"></image></view>
+          <view class="war-clan-badge-shell"><image class="war-clan-badge" src="{{war.ourSide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit" lazy-load></image></view>
           <text class="war-clan-name">{{war.ourSide.name}}</text>
           <view class="war-main-score">
             <text class="star-symbol">★</text>
@@ -61,7 +61,7 @@
 
         <!-- 敌方 -->
         <view class="war-score-side">
-          <view class="war-clan-badge-shell"><image class="war-clan-badge" src="{{war.enemySide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit"></image></view>
+          <view class="war-clan-badge-shell"><image class="war-clan-badge" src="{{war.enemySide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit" lazy-load></image></view>
           <text class="war-clan-name">{{war.enemySide.name}}</text>
           <view class="war-main-score">
           <text class="star-symbol">★</text>

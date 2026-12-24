@@ -33,7 +33,7 @@
         <view class="mc-top">
           <view class="mc-identity">
             <view class="profile-exp-badge" wx:if="{{s.levelBgIconUrl}}">
-              <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" />
+              <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" lazy-load />
               <text class="profile-exp-text">{{s.expLevel}}</text>
             </view>
             <view class="mc-name-col">
@@ -67,7 +67,7 @@
     <block wx:for="{{assignmentGroups}}" wx:key="clanTag" wx:for-item="group">
       <view class="card assignment-card">
         <view class="assign-hd" bindtap="toggleGroup" data-clantag="{{group.clanTag}}">
-          <image class="assign-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" />
+          <image class="assign-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" lazy-load />
           <view class="assign-info">
             <text class="assign-name">{{group.clanName}}</text>
             <text class="assign-meta">{{group.warLeagueNameText}}</text>
@@ -94,7 +94,7 @@
           <view class="mc-top">
             <view class="mc-identity">
               <view class="profile-exp-badge" wx:if="{{s.levelBgIconUrl}}">
-                <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" />
+                <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" lazy-load />
                 <text class="profile-exp-text">{{s.expLevel}}</text>
               </view>
               <view class="mc-name-col">

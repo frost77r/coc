@@ -9,7 +9,7 @@
     <view class="clan-list">
       <view class="clan-card" wx:for="{{clans}}" wx:key="_id">
         <view class="clan-main">
-          <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+          <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" lazy-load />
           <view class="clan-badge-placeholder" wx:else></view>
           <view class="clan-info">
             <view class="clan-name-row">
@@ -64,7 +64,7 @@
             bindtap="toggleSelectClan"
             data-tag="{{item.clanTag}}"
           >
-            <image class="bind-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+            <image class="bind-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" lazy-load />
             <view class="bind-clan-badge-placeholder" wx:else></view>
             <view class="bind-clan-info">
               <text class="bind-clan-name">{{item.clanName}}</text>

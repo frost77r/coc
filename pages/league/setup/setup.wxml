@@ -144,7 +144,7 @@
           bindtap="toggleClan"
           data-tag="{{item.clanTag}}"
         >
-          <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+          <image class="clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" lazy-load />
           <view class="clan-badge-placeholder" wx:else></view>
           <view class="clan-info">
             <text class="clan-name" user-select="true">{{item.clanName || '未知部落'}}</text>

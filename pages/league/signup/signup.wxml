@@ -96,7 +96,7 @@
               <view class="signup-clan-item {{page.selectedClanTag === clan.clanTag ? 'active' : ''}} {{clan.locked ? 'disabled' : ''}}"
                 wx:for="{{signupClanOptions}}" wx:key="clanTag" wx:for-item="clan"
                 bindtap="selectClanForCurrentPage" data-tag="{{clan.clanTag}}">
-                <image class="signup-clan-badge" src="{{clan.badgeUrl}}" mode="aspectFit" />
+                <image class="signup-clan-badge" src="{{clan.badgeUrl}}" mode="aspectFit" lazy-load />
                 <view class="signup-clan-main">
                   <text class="signup-clan-name">{{clan.clanName}}</text>
                   <view class="signup-clan-meta-row">
@@ -123,7 +123,7 @@
                 <view class="account-select-main">
                   <view class="account-select-info" bindtap="togglePlayerForCurrentPage" data-tag="{{bp.playerTag}}">
                     <view class="profile-exp-badge">
-                      <image class="profile-exp-bg" src="{{bp.levelBgIconUrl}}" mode="aspectFit" />
+                      <image class="profile-exp-bg" src="{{bp.levelBgIconUrl}}" mode="aspectFit" lazy-load />
                       <text class="profile-exp-text">{{bp.expLevel}}</text>
                     </view>
                     <view class="account-select-details">

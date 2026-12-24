@@ -46,7 +46,7 @@
       <view class="card group-card">
         <!-- 组头（可点击展开/收起） -->
         <view class="group-hd" bindtap="toggleGroup" data-clantag="{{group.clanTag}}">
-          <image class="group-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" />
+          <image class="group-badge" wx:if="{{group.badgeUrl}}" src="{{group.badgeUrl}}" mode="aspectFit" lazy-load />
           <view class="group-info">
             <text class="group-name">{{group.clanName}}</text>
             <text class="group-meta">{{group.warLeagueNameText}}</text>
@@ -65,7 +65,7 @@
             <view class="pc-top">
               <view class="pc-identity">
                 <view class="profile-exp-badge" wx:if="{{s.levelBgIconUrl}}">
-                  <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" />
+                  <image class="profile-exp-bg" src="{{s.levelBgIconUrl}}" mode="aspectFit" lazy-load />
                   <text class="profile-exp-text">{{s.expLevel}}</text>
                 </view>
                 <view class="pc-name-col">
@@ -142,7 +142,7 @@
         <view class="assign-clan-list" wx:if="{{assignClanOptions.length > 0}}">
           <view class="assign-clan-item {{item.isSignupClan ? 'signup-clan' : ''}} {{item.isCurrent ? 'current-assigned' : ''}}" wx:for="{{assignClanOptions}}" wx:key="tag"
             bindtap="selectAssignClan" data-tag="{{item.tag}}" data-name="{{item.name}}">
-            <image class="assign-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" />
+            <image class="assign-clan-badge" wx:if="{{item.badgeUrl}}" src="{{item.badgeUrl}}" mode="aspectFit" lazy-load />
             <view class="assign-clan-info">
               <text class="assign-clan-name">{{item.name}}</text>
               <text class="assign-clan-meta">{{item.league}}</text>

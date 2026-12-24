@@ -21,7 +21,7 @@
       <view class="hw-profile-header">
         <view class="hw-profile-name-row">
           <view class="hw-exp-badge">
-            <image class="hw-exp-bg" src="{{player.levelBgIconUrl}}" mode="aspectFit" />
+            <image class="hw-exp-bg" src="{{player.levelBgIconUrl}}" mode="aspectFit" lazy-load />
             <text class="hw-exp-text">{{player.expLevel}}</text>
           </view>
           <view class="hw-profile-texts">
@@ -42,7 +42,7 @@
         <view class="hw-profile-rank">
           <view class="hw-rank-row">
             <view class="hw-rank-icon-wrap">
-              <image class="hw-rank-icon" wx:if="{{builderData.leagueIcon}}" src="{{builderData.leagueIcon}}" mode="aspectFit" />
+              <image class="hw-rank-icon" wx:if="{{builderData.leagueIcon}}" src="{{builderData.leagueIcon}}" mode="aspectFit" lazy-load />
               <text wx:else class="hw-rank-icon-fallback">杯</text>
             </view>
             <view class="hw-rank-content">
@@ -56,7 +56,7 @@
 
           <view class="hw-rank-row">
             <view class="hw-rank-icon-wrap">
-              <image class="hw-rank-icon" wx:if="{{builderData.leagueIcon}}" src="{{builderData.leagueIcon}}" mode="aspectFit" />
+              <image class="hw-rank-icon" wx:if="{{builderData.leagueIcon}}" src="{{builderData.leagueIcon}}" mode="aspectFit" lazy-load />
               <text wx:else class="hw-rank-icon-fallback">高</text>
             </view>
             <view class="hw-rank-content">

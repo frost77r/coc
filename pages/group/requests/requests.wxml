@@ -13,7 +13,7 @@
     <view class="request-list">
       <view class="request-card" wx:for="{{requests}}" wx:key="_id">
         <view class="request-main">
-          <image class="request-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <image class="request-avatar" wx:if="{{item.avatarUrl}}" src="{{item.avatarUrl}}" mode="aspectFill" lazy-load />
           <view class="request-avatar-placeholder" wx:else>{{item.displayName ? item.displayName[0] : '?'}}</view>
           <view class="request-info">
             <text class="request-name">{{item.displayName || '未设置昵称'}}</text>

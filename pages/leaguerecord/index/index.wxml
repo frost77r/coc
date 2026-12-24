@@ -18,7 +18,7 @@
     <view class="ranked-hero-card">
       <view class="ranked-hero-row">
         <image class="ranked-hero-icon" wx:if="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}"
-               src="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}" mode="aspectFit" />
+               src="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}" mode="aspectFit" lazy-load />
         <view class="ranked-hero-info">
           <view class="ranked-hero-header">
             <text class="ranked-hero-name">{{playerProcessed.name || player.name || playerName || playerTag || '未知'}}</text>
@@ -161,13 +161,13 @@
                   <view class="ranked-log-header">
                     <view class="ranked-log-opponent" bindtap="goOpponentDetail" data-tag="{{item.opponentPlayerTag}}">
                       <view class="opponent-player-row">
-                        <image class="opponent-league-icon" src="{{item.opponentLeagueIcon}}" wx:if="{{item.opponentLeagueIcon}}"></image>
+                        <image class="opponent-league-icon" src="{{item.opponentLeagueIcon}}" wx:if="{{item.opponentLeagueIcon}}" lazy-load></image>
                         <text class="opponent-name">{{item.opponentName || '加载中...'}}</text>
                         <text class="opponent-tag">({{item.opponentPlayerTag}})</text>
                         <text class="opponent-goto-arrow">›</text>
                       </view>
                       <view class="opponent-clan-row" wx:if="{{item.opponentClanName}}">
-                        <image class="opponent-clan-icon" src="{{item.opponentClanIcon}}" wx:if="{{item.opponentClanIcon}}"></image>
+                        <image class="opponent-clan-icon" src="{{item.opponentClanIcon}}" wx:if="{{item.opponentClanIcon}}" lazy-load></image>
                         <text class="opponent-clan-name">{{item.opponentClanName}}</text>
                       </view>
                       <view class="opponent-clan-row" wx:elif="{{item.opponentFetched && !item.opponentClanName}}">
@@ -190,12 +190,12 @@
                       <view class="army-heroes-row" wx:if="{{item.armyDetails.heroes.length > 0}}">
                         <view class="hero-col" wx:for="{{item.armyDetails.heroes}}" wx:for-item="hero" wx:key="name">
                           <view class="hero-icon-wrapper">
-                            <image class="army-icon" src="{{hero.iconUrl}}" mode="aspectFit"></image>
-                            <image wx:if="{{hero.pet}}" class="pet-icon-mini" src="{{hero.pet.iconUrl}}" mode="aspectFit"></image>
+                            <image class="army-icon" src="{{hero.iconUrl}}" mode="aspectFit" lazy-load></image>
+                            <image wx:if="{{hero.pet}}" class="pet-icon-mini" src="{{hero.pet.iconUrl}}" mode="aspectFit" lazy-load></image>
                           </view>
                           <view class="equip-icons" wx:if="{{hero.equipment.length > 0}}">
                             <view class="equip-wrapper" wx:for="{{hero.equipment}}" wx:for-item="equip" wx:key="id">
-                              <image class="equip-icon-mini" src="{{equip.iconUrl}}" mode="aspectFit"></image>
+                              <image class="equip-icon-mini" src="{{equip.iconUrl}}" mode="aspectFit" lazy-load></image>
                             </view>
                           </view>
                         </view>
@@ -203,19 +203,19 @@
                       <view class="army-grid-divider-horizontal" wx:if="{{item.armyDetails.heroes.length > 0 && (item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0)}}"></view>
                       <view class="army-troops-flow" wx:if="{{item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0}}">
                         <view class="army-troop-mini" wx:for="{{item.armyDetails.troops}}" wx:for-item="troop" wx:key="name">
-                          <image class="army-icon-mini-img" src="{{troop.iconUrl}}" mode="aspectFit"></image>
+                          <image class="army-icon-mini-img" src="{{troop.iconUrl}}" mode="aspectFit" lazy-load></image>
                           <text class="army-count-mini">x{{troop.count}}</text>
                         </view>
                         <view class="army-troop-mini" wx:for="{{item.armyDetails.spells}}" wx:for-item="spell" wx:key="name">
-                          <image class="army-icon-mini-img" src="{{spell.iconUrl}}" mode="aspectFit"></image>
+                          <image class="army-icon-mini-img" src="{{spell.iconUrl}}" mode="aspectFit" lazy-load></image>
                           <text class="army-count-mini">x{{spell.count}}</text>
                         </view>
                         <view class="army-troop-mini" wx:for="{{item.armyDetails.clanCastleTroops}}" wx:for-item="ccTroop" wx:key="name">
-                          <image class="army-icon-mini-img" src="{{ccTroop.iconUrl}}" mode="aspectFit"></image>
+                          <image class="army-icon-mini-img" src="{{ccTroop.iconUrl}}" mode="aspectFit" lazy-load></image>
                           <text class="army-count-mini">x{{ccTroop.count}}</text>
                         </view>
                         <view class="army-troop-mini" wx:for="{{item.armyDetails.clanCastleSpells}}" wx:for-item="ccSpell" wx:key="name">
-                          <image class="army-icon-mini-img" src="{{ccSpell.iconUrl}}" mode="aspectFit"></image>
+                          <image class="army-icon-mini-img" src="{{ccSpell.iconUrl}}" mode="aspectFit" lazy-load></image>
                           <text class="army-count-mini">x{{ccSpell.count}}</text>
                         </view>
                       </view>
