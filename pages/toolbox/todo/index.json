@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "多号待办与催刀",
+  "navigationBarBackgroundColor": "#FFFFFF",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F3F6FB",
+  "enablePullDownRefresh": true
+}

@@ -2,6 +2,20 @@
 
   <!-- 输入区域 -->
   <view class="input-section">
+    <view class="quick-pick-wrap" wx:if="{{boundPlayers.length > 0}}">
+      <text class="quick-pick-label">快捷选号</text>
+      <scroll-view class="quick-pick-scroll" scroll-x enable-flex>
+        <view class="quick-pick-row">
+          <view
+            class="quick-pick-chip {{tag1 === item.playerTag || tag2 === item.playerTag ? 'active' : ''}}"
+            wx:for="{{boundPlayers}}"
+            wx:key="playerTag"
+            data-tag="{{item.playerTag}}"
+            bindtap="onQuickFillPlayer"
+          >{{item.playerName || item.playerTag}}</view>
+        </view>
+      </scroll-view>
+    </view>
     <view class="input-row">
       <input class="tag-input" placeholder="玩家1标签 (如 #ABC123)" value="{{tag1}}" bindinput="onInput1" maxlength="20" />
     </view>

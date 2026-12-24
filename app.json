@@ -53,7 +53,8 @@
         "ore-calc/index",
         "zap-calc/index",
         "army-book/index",
-        "cwl-medal/index"
+        "cwl-medal/index",
+        "todo/index"
       ]
     }
   ],

@@ -2,6 +2,7 @@
 // 玩家对比 - 输入两个玩家标签进行数据对比
 
 var cocDomain = require('../../../utils/cache/domains/coc');
+var bindingDomain = require('../../../utils/cache/domains/binding');
 var cocI18n = require('../../../utils/cocI18n');
 var iconService = require('../../../utils/cocIconService');
 var formatNumber = cocI18n.formatNumber;
@@ -29,6 +30,7 @@ Page({
   data: {
     tag1: '',
     tag2: '',
+    boundPlayers: [],
     loading: false,
     error: '',
     player1: null,
@@ -37,7 +39,26 @@ Page({
   },
 
   onLoad() {
+    var self = this;
     iconService.initIconManifest({ backgroundRefresh: true }).catch(function() {});
+    bindingDomain.getPlayers({ preferCache: true }).then(function(res) {
+      var list = (res && Array.isArray(res.data)) ? res.data : [];
+      if (list.length > 0) {
+        self.setData({ boundPlayers: list });
+      }
+    }).catch(function() {});
+  },
+
+  onQuickFillPlayer(e) {
+    var tag = e.currentTarget.dataset.tag;
+    if (!tag) return;
+    if (!this.data.tag1 || this.data.tag1 === tag) {
+      this.setData({ tag1: tag });
+    } else if (!this.data.tag2 || this.data.tag2 === tag) {
+      this.setData({ tag2: tag });
+    } else {
+      this.setData({ tag2: tag });
+    }
   },
 
   onInput1(e) { this.setData({ tag1: e.detail.value }); },

@@ -1,6 +1,7 @@
 const { callApi, BASE_URL } = require('../../../utils/api');
 const { safeCall } = require('../../../utils/request');
 const { formatLeagueGroupState } = require('../../../utils/cocI18n');
+const bindingDomain = require('../../../utils/cache/domains/binding');
 const themeManager = require('../../../utils/themeManager');
 
 const API_ORIGIN = BASE_URL.replace(/\/api\/?$/, '');
@@ -15,6 +16,7 @@ Page({
   data: {
     themeStyle: '',
     clanTag: '',
+    boundClans: [],
     leagueGroup: null,
     stateText: '',
     hasSearched: false,
@@ -25,10 +27,24 @@ Page({
 
   onLoad(options) {
     this.setData({ themeStyle: themeManager.getThemeStyle() });
+    bindingDomain.getClans({ preferCache: true }).then((res) => {
+      const list = (res && Array.isArray(res.data)) ? res.data : [];
+      if (list.length > 0) {
+        this.setData({ boundClans: list });
+      }
+    }).catch(() => {});
     if (options && options.tag) {
       this.setData({ clanTag: decodeURIComponent(options.tag) });
       this.onSearch();
     }
+  },
+
+  onQuickSelectClan(e) {
+    const tag = e.currentTarget.dataset.tag;
+    if (!tag) return;
+    this.setData({ clanTag: tag, error: '' }, () => {
+      this.onSearch();
+    });
   },
 
   onInputTag(e) {

@@ -311,11 +311,41 @@ Page({
 
   onRefresh: function() {
     if (this.data.clanTag) {
-      this.loadCurrentWar({ forceRefresh: true, preferCache: false });
+      this.loadCurrentWar(this.data.clanTag, { forceRefresh: true, preferCache: false });
       wx.showToast({ title: '已刷新', icon: 'success' });
     } else {
       this.onRetry();
     }
+  },
+
+  onCopyMissingAttacks: function() {
+    var war = this.data.war;
+    if (!war || !war.ourSide || !Array.isArray(war.ourSide.members)) return;
+    var perMember = war.attacksPerMember || (war.teamSize === 50 ? 1 : 2);
+    var missing = [];
+    var totalRem = 0;
+    war.ourSide.members.forEach(function(m) {
+      var used = m.attackCount || (Array.isArray(m.attacks) ? m.attacks.length : 0);
+      var rem = Math.max(0, perMember - used);
+      if (rem > 0) {
+        totalRem += rem;
+        missing.push('#' + m.mapPosition + ' ' + m.name + '（剩 ' + rem + ' 刀）');
+      }
+    });
+    if (missing.length === 0) {
+      wx.showToast({ title: '全员已出满刀', icon: 'none' });
+      return;
+    }
+    var header = '【' + (war.ourSide.name || this.data.clanName || '我方') + '】部落战催刀（'
+      + (war.ourStars || 0) + ':' + (war.enemyStars || 0)
+      + (this.data.countdownText ? ('，剩余 ' + this.data.countdownText) : '')
+      + '，共 ' + missing.length + ' 人剩 ' + totalRem + ' 刀）：';
+    wx.setClipboardData({
+      data: [header].concat(missing).join('\n'),
+      success: function() {
+        wx.showToast({ title: '催刀名单已复制', icon: 'success' });
+      }
+    });
   },
 
   onRetry: function() {

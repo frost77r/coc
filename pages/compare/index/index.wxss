@@ -7,6 +7,41 @@
   background: var(--surface);
   border-bottom: 1rpx solid var(--border-color);
 }
+.quick-pick-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+.quick-pick-label {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+.quick-pick-scroll {
+  flex: 1;
+  min-width: 0;
+}
+.quick-pick-row {
+  display: flex;
+  gap: 10rpx;
+}
+.quick-pick-chip {
+  flex-shrink: 0;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: var(--surface-soft);
+  border: 1rpx solid var(--border-color);
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.quick-pick-chip.active {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  color: #2563EB;
+}
 .input-row { margin-bottom: 16rpx; }
 .tag-input {
   height: 80rpx;

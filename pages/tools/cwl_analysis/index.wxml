@@ -1,5 +1,20 @@
 <view style="{{themeStyle}}" class="page">
   <view class="container">
+    <view class="quick-clan-bar" wx:if="{{boundClans.length > 0}}">
+      <text class="quick-clan-label">我的部落</text>
+      <scroll-view class="quick-clan-scroll" scroll-x enable-flex>
+        <view class="quick-clan-row">
+          <view
+            class="quick-clan-chip {{clanTag === item.clanTag ? 'active' : ''}}"
+            wx:for="{{boundClans}}"
+            wx:key="clanTag"
+            data-tag="{{item.clanTag}}"
+            bindtap="onQuickSelectClan"
+          >{{item.clanName || item.clanTag}}</view>
+        </view>
+      </scroll-view>
+    </view>
+
     <view class="search-box">
       <input class="search-input" placeholder="输入部落标签 (如 #2Q9000029)" value="{{clanTag}}" bindinput="onInputTag" bindconfirm="onSearch" confirm-type="search" />
       <button class="search-btn" bindtap="onSearch" disabled="{{loading}}">{{loading ? '查询中...' : '查询联赛信息'}}</button>

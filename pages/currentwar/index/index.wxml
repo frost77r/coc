@@ -94,7 +94,10 @@
         <view>
           <text class="war-stats-title">战斗统计</text>
         </view>
-        <view class="war-stats-badge">{{warStats.usedAttacks}}/{{warStats.totalAttacks}}</view>
+        <view class="war-stats-right">
+          <view class="war-ping-btn" wx:if="{{war.state === 'inWar' && warStats.remainingAttacks > 0}}" bindtap="onCopyMissingAttacks">复制催刀</view>
+          <view class="war-stats-badge">{{warStats.usedAttacks}}/{{warStats.totalAttacks}}</view>
+        </view>
       </view>
 
       <view class="war-stats-main-grid">

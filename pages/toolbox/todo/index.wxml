@@ -1,0 +1,85 @@
+<view class="page">
+  <!-- 顶部总览卡 -->
+  <view class="summary-card {{totalPendingAttacks > 0 ? 'urgent' : 'calm'}}">
+    <view class="summary-top">
+      <view>
+        <text class="summary-label">本人待出部落战刀数</text>
+        <text class="summary-big">{{totalPendingAttacks > 0 ? (totalPendingAttacks + ' 刀待出') : '全部清刀'}}</text>
+        <text class="summary-sub">已绑定 {{totalAccounts}} 个账号 · {{activeWarsCount}} 个部落正在开战</text>
+      </view>
+      <view class="refresh-btn" bindtap="onRefresh">{{refreshing ? '刷新中' : '刷新'}}</view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="state-card" wx:if="{{loading}}">
+    <text class="state-text">正在汇总各账号开战状态...</text>
+  </view>
+
+  <!-- 错误 -->
+  <view class="state-card warn" wx:elif="{{error}}">
+    <text class="state-text">{{error}}</text>
+  </view>
+
+  <!-- 未绑定空态 -->
+  <view class="empty-card" wx:elif="{{totalAccounts === 0 && clanPingCards.length === 0}}">
+    <text class="empty-title">暂无绑定账号或关注部落</text>
+    <text class="empty-desc">绑定多个游戏账号后，这里会自动聚合每个号的开战倒计时、剩余刀数，并一键生成部落催刀名单。</text>
+    <view class="empty-btn" bindtap="onGoBind">去绑定账号</view>
+  </view>
+
+  <block wx:else>
+    <!-- 个人多号待办 -->
+    <view class="card" wx:if="{{accountCards.length > 0}}">
+      <view class="section-row">
+        <text class="section-title">我的账号开战清单</text>
+        <text class="section-sub">点击卡片直达战况</text>
+      </view>
+
+      <view
+        class="account-row"
+        wx:for="{{accountCards}}"
+        wx:key="playerTag"
+        data-clantag="{{item.clanTag}}"
+        data-playertag="{{item.playerTag}}"
+        data-tone="{{item.statusTone}}"
+        bindtap="onTapAccount"
+      >
+        <view class="acc-left">
+          <view class="acc-name-row">
+            <text class="acc-name">{{item.playerName}}</text>
+            <text class="acc-th" wx:if="{{item.townHallLevel}}">TH{{item.townHallLevel}}</text>
+          </view>
+          <text class="acc-sub">{{item.subText}}</text>
+        </view>
+        <view class="acc-badge {{item.statusTone}}">{{item.statusText}}</view>
+      </view>
+    </view>
+
+    <!-- 部落未出刀催刀面板 -->
+    <view class="section-block-title" wx:if="{{clanPingCards.length > 0}}">部落未出刀催刀面板</view>
+    <view class="card ping-card" wx:for="{{clanPingCards}}" wx:key="clanTag">
+      <view class="ping-head">
+        <view class="ping-info">
+          <text class="ping-title">{{item.clanName}} vs {{item.enemyName}}</text>
+          <text class="ping-meta">{{item.teamSize}}v{{item.teamSize}} · 比分 {{item.ourStars}}:{{item.enemyStars}} · 距结束 {{item.remainText}}</text>
+        </view>
+        <view class="ping-go" data-tag="{{item.clanTag}}" bindtap="onGoWar">战况 ›</view>
+      </view>
+
+      <view class="missing-list" wx:if="{{item.missingList.length > 0}}">
+        <view class="missing-chip" wx:for="{{item.missingList}}" wx:for-item="m" wx:key="tag">
+          <text class="mc-pos">#{{m.pos}}</text>
+          <text class="mc-name">{{m.name}}</text>
+          <text class="mc-rem">剩{{m.remaining}}刀</text>
+        </view>
+      </view>
+      <view class="all-done-bar" wx:else>全员已出满刀，状态极佳</view>
+
+      <view class="ping-footer">
+        <text class="ping-count">未出满 {{item.missingCount}} 人（共剩 {{item.missingAttacksTotal}} 刀）</text>
+        <view class="copy-ping-btn {{item.missingList.length === 0 ? 'disabled' : ''}}" data-tag="{{item.clanTag}}" bindtap="onCopyClanPing">复制催刀名单</view>
+      </view>
+    </view>
+  </block>
+</view>

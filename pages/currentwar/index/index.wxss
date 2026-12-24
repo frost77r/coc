@@ -229,6 +229,22 @@
   margin-bottom: 16rpx;
 }
 
+.war-stats-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.war-ping-btn {
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: #FFF7ED;
+  color: #EA580C;
+  border: 1rpx solid #FDBA74;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
 .card-header {
   display: flex;
   align-items: center;

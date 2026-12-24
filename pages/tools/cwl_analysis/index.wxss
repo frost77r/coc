@@ -10,7 +10,50 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: 30rpx;
+  gap: 24rpx;
+}
+
+.quick-clan-bar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  background: var(--card-bg, #FFFFFF);
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.04);
+}
+
+.quick-clan-label {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.quick-clan-scroll {
+  flex: 1;
+  min-width: 0;
+}
+
+.quick-clan-row {
+  display: flex;
+  gap: 10rpx;
+}
+
+.quick-clan-chip {
+  flex-shrink: 0;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #F1F5F9;
+  color: #334155;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.quick-clan-chip.active {
+  background: #EFF6FF;
+  color: #2563EB;
+  border: 1rpx solid #93C5FD;
 }
 
 .search-box {
