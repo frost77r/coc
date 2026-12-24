@@ -107,6 +107,25 @@
    - **CWL 奖章估算与部落发奖助手** (`pages/toolbox/cwl-medal/index`)：18 段位奖章/之锤换算，并支持拉取当前赛季 CWL 全部场次统计成员星数/出刀/均毁/漏刀，自动预选发奖名额并一键复制群发名单。
    - **多号待办与催刀 + 跨页快捷选择** (`pages/toolbox/todo/index` + `currentwar` / `compare` / `cwl_analysis`)：汇总全部绑定账号开战状态与待出刀数、生成部落未出刀催刀名单；当前部落战新增「复制催刀」并修复刷新传参；玩家对比与 CWL 报表导出新增已绑账号/部落快捷选择条。
 
+### 第二阶段（v1.1）：3-Tab 过审收敛、样式精修、云同步与趋势图（`279b3e3..HEAD`）
+
+1. **底部 3-Tab 收敛与全局样式精修** — `279b3e3`、`96285f2`、`070131f`
+   - 隐藏「联盟」Tab 并将「阵型库」并入工具页常用工具首位（8 格对称 4×2 网格），底部精简为 3 Tab（首领 / 工具 / 我的）。
+   - 修复 `app.wxss` 中 `.btn-primary::before`/`.btn-gold::before` 劫持微信 `<button loading>` 原生转圈导致左上角错位的问题，并补齐全局 `.loading-wrap` 居中样式。
+   - 修复绑定管理/我的/排行榜/搜索/标签/排位日志/配兵库中圆形或紧贴容器截断图标与缺失 `mode="aspectFit"` 导致的拉伸变形；精简全站冗余小字说明。
+2. **后端工具箱云同步与玩家每日趋势快照** — `71730c8`
+   - 新增 SQLite 迁移 [server/migrations/003_toolbox_sync_and_trends.sql](file:///f:/weixin/coc/server/migrations/003_toolbox_sync_and_trends.sql)（`coc_saved_armies`、`coc_saved_layouts`、`coc_player_snapshots`）。
+   - 新增 `toolboxService`（`listArmies/saveArmy/deleteArmy/syncArmies`、`listLayouts/saveLayout/deleteLayout/syncLayouts`、`health`，全非 health 接口强鉴权 401）。
+   - `accountService` 在 `bindPlayer/syncPlayer/getPlayerFull` 时自动按北京时间写入每日玩家快照（零额外 Clash API 请求），新增 `getPlayerSnapshots` 查询接口。
+   - 修复 `server/package.json` 与 `server/test/*.test.js` 跨平台 Node 路径（`process.execPath`）并补齐云同步与快照集成测试断言。
+3. **前端本地优先云端静默同步** — `56453c5`
+   - 新增 [utils/toolboxSync.js](file:///f:/weixin/coc/utils/toolboxSync.js)，接入 `pages/toolbox/army-book`、`pages/clan/index` 与 `pages/leaguerecord` 战报收藏；后端未上线或离线时自动静默降级纯本地，不影响已提审的 v1.0。
+4. **奖杯趋势柱状图组件** — `147bec1`
+   - `pages/leaguerecord/index` 赛季历史页新增原生纯 CSS 柱状趋势图：即时渲染近 10 赛季奖杯走势（峰值高亮 + 涨跌额），后端部署快照表后自动支持「赛季 / 每日」双视角切换。
+5. **主题接入与仓库卫生清理** — `3762f76`
+   - 为 `pages/tools/index` 及全部 5 个 `pages/toolbox/*` 页面补齐 `themeStyle` 动态注入；清理遗留未注册的 `pages/signup/` 目录与 7 个历史一次性根目录脚本（净减 1,176 行）。
+- **本阶段校验**：JS 语法 `97/97` 通过，Emoji `0` 命中，43 页 `0` 死按钮/断链，端到端测试全通过；开发者工具构建 `√ preview`（总包 `1.2 MB`，主包 `847.4 KB`，`/pages/league/` `244.4 KB`，`/pages/toolbox/` `110.3 KB`）。
+
 ## 剩余待用户决策 / 真机验证事项
 
 1. **微信开发者工具与真机验证**：请在开发者工具中核验分包后的主包/分包实际压缩体积、真机首屏瀑布与 `setData` 耗时，以及暗亮主题下新 PNG 图标和 CSS 徽标的视觉效果。
