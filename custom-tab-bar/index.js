@@ -83,6 +83,9 @@ Component({
       var filtered = hasVerified
         ? fullList
         : fullList.filter(function(item) { return item.pagePath !== '/pages/group/index/index'; });
+      var unchanged = this.data._bindingChecked && this.data.list.length === filtered.length &&
+        this.data.list.every(function(item, index) { return item.pagePath === filtered[index].pagePath; });
+      if (unchanged) return;
 
       this.setData({
         list: filtered,
