@@ -267,37 +267,54 @@ Page({
 
   onShow() {
     // 设置 tabBar 选中状态
-    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 0 });
+    const tabBar = typeof this.getTabBar === 'function' ? this.getTabBar() : null;
+    if (tabBar && tabBar.syncSelectedByRoute) {
+      tabBar.syncSelectedByRoute();
     }
 
     const app = getApp();
-    // 绑定/切换账号后需要重新加载
-    if (app.globalData.needReloadVillage) {
+    const playersDirty = bindingDomain.peekPlayersDirty && bindingDomain.peekPlayersDirty();
+    // 绑定/切换/删除账号后需要重新加载
+    if (app.globalData.needReloadVillage || playersDirty) {
       app.globalData.needReloadVillage = false;
       this.setData({ loadedOnce: false });
-      this.loadData();
+      this.loadData({ forceRefresh: !!playersDirty });
       return;
     }
     // 已加载过且有数据，轻量刷新报名入口
     if (this.data.loadedOnce && this.data.playerProcessed && this.data.defaultPlayerTag) {
-      this.loadLeagueSignupEntry(this.data.playerFull || this.data.playerProcessed);
+      this.loadLeagueSignupEntry(this._playerFull || this.data.playerProcessed);
       return;
     }
     this.loadData();
   },
 
-  loadData() {
+  loadData(options = {}) {
     // 避免页面重复 onShow/重试时重复处理同一份绑定列表。
     if (this._playersLoading) return;
     this._playersLoading = true;
+    const forceRefresh = !!options.forceRefresh;
     this.setData({ loading: true, error: null });
-    bindingDomain.getPlayers({ preferCache: true, backgroundRefresh: true })
+    bindingDomain.getPlayers({
+      preferCache: !forceRefresh,
+      forceRefresh: forceRefresh,
+      backgroundRefresh: !forceRefresh
+    })
       .then((res) => {
         this._playersLoading = false;
         const playerList = res.data || [];
         if (playerList.length === 0) {
-          this.setData({ loading: false, hasPlayer: false, playerList: [], defaultPlayerTag: '' });
+          this._playerFull = null;
+          wx.removeStorageSync('defaultPlayer');
+          this.setData({
+            loading: false,
+            hasPlayer: false,
+            playerList: [],
+            defaultPlayerTag: '',
+            playerProcessed: null,
+            leagueSignupEntry: null,
+            clanWarStatus: 'none'
+          });
           return;
         }
         const defaultPlayer = playerList.find(p => p.isDefault);
@@ -476,10 +493,21 @@ Page({
           wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
           return;
         }
-        wx.setStorageSync('defaultPlayer', player);
+        bindingDomain.invalidatePlayers();
+        const updatedList = (this.data.playerList || []).map(p => ({
+          ...p,
+          isDefault: p.playerTag === player.playerTag
+        }));
+        const nextDefault = updatedList.find(p => p.playerTag === player.playerTag) || player;
+        wx.setStorageSync('defaultPlayer', nextDefault);
+        const app = getApp();
+        if (app && app.globalData) {
+          app.globalData.needReloadWar = true;
+        }
+        this._playerFull = null;
         this.setData({
+          playerList: updatedList,
           defaultPlayerTag: player.playerTag,
-          playerFull: null,
           playerProcessed: null,
           leagueSignupEntry: null,
           leagueSignupEntryLoadedAt: 0,

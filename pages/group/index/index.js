@@ -22,8 +22,8 @@ Page({
   _checkingLeagueSignup: false,
 
   onShow() {
-    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 1 });
+    if (typeof this.getTabBar === 'function' && this.getTabBar() && this.getTabBar().syncSelectedByRoute) {
+      this.getTabBar().syncSelectedByRoute();
     }
     this.setData({ currentGroupId: wx.getStorageSync('currentGroupId') || '' });
 

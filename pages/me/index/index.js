@@ -3,6 +3,7 @@ const { callApi } = require('../../../utils/api');
 const { maskOpenid } = require('../../../utils/cocFormat');
 const { DEFAULT_PLAYER, DEFAULT_CLAN, USER_PROFILE } = require('../../../utils/storageKeys');
 const cache = require('../../../utils/cache');
+const bindingDomain = require('../../../utils/cache/domains/binding');
 const iconService = require('../../../utils/cocIconService');
 
 Page({
@@ -27,12 +28,13 @@ Page({
   },
 
   onShow() {
-    // 设置 tabBar 选中状态
-    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ selected: 4 });
+    // 设置 tabBar 选中状态（按路由计算索引，避免4/5Tab错位）
+    if (typeof this.getTabBar === 'function' && this.getTabBar() && this.getTabBar().syncSelectedByRoute) {
+      this.getTabBar().syncSelectedByRoute();
     }
-    if (this.data.loadedOnce) return;
-    this.loadProfile();
+    if (!this.data.loadedOnce) {
+      this.loadProfile();
+    }
     this.loadStats();
     this.loadDefaultPlayer();
   },
@@ -85,31 +87,56 @@ Page({
   },
 
   loadStats() {
-    // 玩家数
-    callApi('accountService', { action: 'listPlayers' })
-      .then((res) => {
-        if (res.result && res.result.ok) {
-          this.setData({ playerCount: (res.result.players || []).length });
+    const playersDirty = bindingDomain.peekPlayersDirty && bindingDomain.peekPlayersDirty();
+    const clansDirty = bindingDomain.peekClansDirty && bindingDomain.peekClansDirty();
+
+    Promise.all([
+      bindingDomain.getPlayers({ preferCache: !playersDirty, forceRefresh: !!playersDirty }).catch(() => null),
+      bindingDomain.getClans({ preferCache: !clansDirty, forceRefresh: !!clansDirty }).catch(() => null)
+    ]).then(([playersRes, clansRes]) => {
+      const patch = {};
+      if (playersRes && Array.isArray(playersRes.data)) {
+        const players = playersRes.data;
+        if (players.length !== this.data.playerCount) {
+          patch.playerCount = players.length;
         }
-      }, () => {});
-    // 部落数
-    callApi('clanService', { action: 'listClans' })
-      .then((res) => {
-        if (res.result && res.result.ok) {
-          this.setData({ clanCount: (res.result.clans || []).length });
+        const defaultPlayer = players.find(p => p.isDefault) || players[0] || null;
+        if (defaultPlayer) {
+          wx.setStorageSync(DEFAULT_PLAYER, defaultPlayer);
+          const formatted = this._formatDefaultPlayer(defaultPlayer);
+          patch.defaultPlayer = formatted;
+        } else {
+          wx.removeStorageSync(DEFAULT_PLAYER);
+          if (this.data.defaultPlayer) patch.defaultPlayer = null;
         }
-      }, () => {});
+      }
+      if (clansRes && Array.isArray(clansRes.data)) {
+        if (clansRes.data.length !== this.data.clanCount) {
+          patch.clanCount = clansRes.data.length;
+        }
+      }
+      if (Object.keys(patch).length > 0) {
+        this.setData(patch);
+      }
+    });
+  },
+
+  _formatDefaultPlayer(raw) {
+    if (!raw) return null;
+    const player = { ...raw };
+    player.leagueIconUrl = iconService.getLeagueTierIcon(player.rawPlayerSnapshot || player) || player.leagueIconUrl || '';
+    if (player.builderHallLevel) {
+      player.bhIcon = iconService.getIconByType('building', 'bh' + player.builderHallLevel);
+    }
+    return player;
   },
 
   loadDefaultPlayer() {
     const player = wx.getStorageSync(DEFAULT_PLAYER);
     if (player) {
-      player.leagueIconUrl = iconService.getLeagueTierIcon(player.rawPlayerSnapshot || player) || player.leagueIconUrl || '';
-      // Load builder hall icon
-      if (player.builderHallLevel) {
-        player.bhIcon = iconService.getIconByType('building', 'bh' + player.builderHallLevel);
-      }
-      this.setData({ defaultPlayer: player });
+      this.setData({ defaultPlayer: this._formatDefaultPlayer(player) });
+    } else if (this.data.defaultPlayer) {
+      this.setData({ defaultPlayer: null });
     }
   },
 
@@ -162,8 +189,15 @@ Page({
       success: (res) => {
         if (res.confirm) {
           cache.clearCocCache();
+          bindingDomain.invalidateAll();
           wx.showToast({ title: '已清除', icon: 'success' });
-          this.setData({ defaultPlayer: null });
+          this.setData({ defaultPlayer: null, loadedOnce: false });
+          const app = getApp();
+          if (app && app.globalData) {
+            app.globalData.needReloadVillage = true;
+            app.globalData.needReloadClan = true;
+            app.globalData.needReloadWar = true;
+          }
         }
       }
     });
@@ -172,16 +206,35 @@ Page({
   // 重新同步
   onResync() {
     wx.showLoading({ title: '同步中...' });
-    callApi('accountService', { action: 'listPlayers' })
-      .then((res) => {
-        if (res.result && res.result.ok && res.result.players && res.result.players.length > 0) {
-          const defaultTag = res.result.defaultPlayerTag;
-          const player = res.result.players.find(p => p.playerTag === defaultTag) || res.result.players[0];
-          player.leagueIconUrl = iconService.getLeagueTierIcon(player.rawPlayerSnapshot || player) || player.leagueIconUrl || '';
+    bindingDomain.invalidateAll();
+    Promise.all([
+      bindingDomain.getPlayers({ forceRefresh: true, preferCache: false }),
+      bindingDomain.getClans({ forceRefresh: true, preferCache: false }).catch(() => ({ data: [] }))
+    ])
+      .then(([playersRes, clansRes]) => {
+        const players = (playersRes && playersRes.data) || [];
+        const clans = (clansRes && clansRes.data) || [];
+        const app = getApp();
+        if (app && app.globalData) {
+          app.globalData.needReloadVillage = true;
+          app.globalData.needReloadClan = true;
+          app.globalData.needReloadWar = true;
+        }
+        if (typeof this.getTabBar === 'function' && this.getTabBar() && this.getTabBar().checkBindingAndFilter) {
+          this.getTabBar().checkBindingAndFilter();
+        }
+        if (players.length > 0) {
+          const player = players.find(p => p.isDefault) || players[0];
           wx.setStorageSync(DEFAULT_PLAYER, player);
-          this.setData({ defaultPlayer: player, playerCount: res.result.players.length });
+          this.setData({
+            defaultPlayer: this._formatDefaultPlayer(player),
+            playerCount: players.length,
+            clanCount: clans.length
+          });
           wx.showToast({ title: '同步完成', icon: 'success' });
         } else {
+          wx.removeStorageSync(DEFAULT_PLAYER);
+          this.setData({ defaultPlayer: null, playerCount: 0, clanCount: clans.length });
           wx.showToast({ title: '无绑定数据', icon: 'none' });
         }
       }, () => {

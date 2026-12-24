@@ -23,7 +23,13 @@ function getPlayers(options) {
     staleOnError: opts.staleOnError !== false,
     consumeDirtyKey: opts.forceRefresh ? keys.bindingPlayers() : undefined,
     transform: function(result) {
-      if (result && result.ok) return result.players || [];
+      if (result && result.ok) {
+        var defaultTag = result.defaultPlayerTag || '';
+        return (result.players || []).map(function(p) {
+          var isDef = !!(p.isDefault || (defaultTag && p.playerTag === defaultTag));
+          return Object.assign({}, p, { isDefault: isDef });
+        });
+      }
       return null;
     }
   }).then(function(res) {
@@ -44,7 +50,13 @@ function getClans(options) {
     staleOnError: opts.staleOnError !== false,
     consumeDirtyKey: opts.forceRefresh ? keys.bindingClans() : undefined,
     transform: function(result) {
-      if (result && result.ok) return result.clans || [];
+      if (result && result.ok) {
+        var defaultTag = result.defaultClanTag || '';
+        return (result.clans || []).map(function(c) {
+          var isDef = !!(c.isDefault || (defaultTag && c.clanTag === defaultTag));
+          return Object.assign({}, c, { isDefault: isDef });
+        });
+      }
       return null;
     }
   }).then(function(res) {
@@ -70,10 +82,20 @@ function invalidateAll() {
   invalidateClans();
 }
 
+function peekPlayersDirty() {
+  return dirty.peek(keys.bindingPlayers());
+}
+
+function peekClansDirty() {
+  return dirty.peek(keys.bindingClans());
+}
+
 module.exports = {
   getPlayers: getPlayers,
   getClans: getClans,
   invalidatePlayers: invalidatePlayers,
   invalidateClans: invalidateClans,
-  invalidateAll: invalidateAll
+  invalidateAll: invalidateAll,
+  peekPlayersDirty: peekPlayersDirty,
+  peekClansDirty: peekClansDirty
 };

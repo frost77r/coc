@@ -66,7 +66,11 @@ Component({
       var app = getApp();
       if (!app) return;
 
-      bindingDomain.getPlayers({ preferCache: true }).then(function(res) {
+      var isDirty = bindingDomain.peekPlayersDirty && bindingDomain.peekPlayersDirty();
+      bindingDomain.getPlayers({
+        preferCache: !isDirty,
+        forceRefresh: !!isDirty
+      }).then(function(res) {
         var players = res.data || [];
         var hasVerified = players.some(function(p) { return p.verified; });
         app.globalData.hasVerifiedBinding = hasVerified;
@@ -83,22 +87,31 @@ Component({
       var filtered = hasVerified
         ? fullList
         : fullList.filter(function(item) { return item.pagePath !== '/pages/group/index/index'; });
+      var currentSelected = this._resolveSelectedIndex(filtered);
       var unchanged = this.data._bindingChecked && this.data.list.length === filtered.length &&
-        this.data.list.every(function(item, index) { return item.pagePath === filtered[index].pagePath; });
+        this.data.list.every(function(item, index) { return item.pagePath === filtered[index].pagePath; }) &&
+        (currentSelected < 0 || currentSelected === this.data.selected);
       if (unchanged) return;
 
-      this.setData({
+      var patch = {
         list: filtered,
         _bindingChecked: true
-      });
+      };
+      if (currentSelected >= 0) {
+        patch.selected = currentSelected;
+      }
+      this.setData(patch);
     },
 
-    syncSelectedByRoute() {
+    _resolveSelectedIndex(list) {
       var pages = getCurrentPages();
       var currentPage = pages[pages.length - 1];
       var currentRoute = currentPage && currentPage.route ? '/' + currentPage.route : '';
-      var selected = this.data.list.findIndex(function(item) { return item.pagePath === currentRoute; });
+      return (list || this.data.list).findIndex(function(item) { return item.pagePath === currentRoute; });
+    },
 
+    syncSelectedByRoute() {
+      var selected = this._resolveSelectedIndex(this.data.list);
       if (selected >= 0 && selected !== this.data.selected) {
         this.setData({ selected: selected });
       }

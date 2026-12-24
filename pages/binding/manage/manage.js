@@ -25,9 +25,15 @@ Page({
   },
 
   onShow() {
-    // onLoad 和 onShow 不重复请求
-    if (!this._loadedOnce) {
-      this.loadData({ preferCache: true, backgroundRefresh: true, showLoading: true });
+    var playersDirty = bindingDomain.peekPlayersDirty && bindingDomain.peekPlayersDirty();
+    var clansDirty = bindingDomain.peekClansDirty && bindingDomain.peekClansDirty();
+    if (!this._loadedOnce || playersDirty || clansDirty) {
+      this.loadData({
+        preferCache: !(playersDirty || clansDirty),
+        forceRefresh: !!(playersDirty || clansDirty),
+        backgroundRefresh: !(playersDirty || clansDirty),
+        showLoading: !this._loadedOnce
+      });
     } else {
       // 已加载过，后台静默刷新
       this.loadData({ preferCache: true, backgroundRefresh: true, showLoading: false });
@@ -76,13 +82,16 @@ Page({
       forceRefresh: !!opts.forceRefresh,
       backgroundRefresh: !!opts.backgroundRefresh
     }).then(function(res) {
-      var players = (res.data || []).map(function(p) {
+      var rawPlayers = res.data || [];
+      var defaultItem = rawPlayers.find(function(p) { return p.isDefault; }) || rawPlayers[0] || null;
+      var defaultTag = defaultItem ? defaultItem.playerTag : '';
+      var players = rawPlayers.map(function(p) {
         var leagueIconUrl = iconService.getLeagueTierIcon(p.rawPlayerSnapshot || p) || p.leagueIconUrl || '';
         return Object.assign({}, p, {
           leagueIconUrl: leagueIconUrl,
           bindTypeText: p.bindTypeText || (p.verified ? '已认证' : '关注'),
           bindTypeClass: p.bindType === 'bind' && p.verified ? 'bound' : 'follow',
-          isDefault: p.playerTag === self.data.defaultPlayerTag
+          isDefault: !!defaultTag && p.playerTag === defaultTag
         });
       });
 
@@ -94,7 +103,13 @@ Page({
         return (b.updatedAt || 0) - (a.updatedAt || 0);
       });
 
-      self.setData({ players: players });
+      if (defaultItem) {
+        wx.setStorageSync('defaultPlayer', defaultItem);
+      } else {
+        wx.removeStorageSync('defaultPlayer');
+      }
+
+      self.setData({ players: players, defaultPlayerTag: defaultTag });
     }).catch(function() {
       // 静默
     });
@@ -109,7 +124,10 @@ Page({
       forceRefresh: !!opts.forceRefresh,
       backgroundRefresh: !!opts.backgroundRefresh
     }).then(function(res) {
-      var clans = (res.data || []).map(function(c) {
+      var rawClans = res.data || [];
+      var defaultItem = rawClans.find(function(c) { return c.isDefault; }) || null;
+      var defaultTag = defaultItem ? defaultItem.clanTag : '';
+      var clans = rawClans.map(function(c) {
         var warLeagueTrans = c.warLeague;
         if (warLeagueTrans && typeof warLeagueTrans === 'object' && warLeagueTrans.name) {
           warLeagueTrans = translateWarLeagueName(warLeagueTrans.name) || warLeagueTrans.name;
@@ -120,7 +138,7 @@ Page({
           warLeague: warLeagueTrans,
           typeText: c.type === 'manage' ? '管理' : '关注',
           typeClass: c.type === 'manage' ? 'manage' : 'follow',
-          isDefault: c.clanTag === self.data.defaultClanTag
+          isDefault: !!defaultTag && c.clanTag === defaultTag
         });
       });
 
@@ -132,7 +150,13 @@ Page({
         return 0;
       });
 
-      self.setData({ clans: clans, defaultClanTag: self.data.defaultClanTag || '' });
+      if (defaultItem) {
+        wx.setStorageSync('defaultClan', defaultItem);
+      } else if (rawClans.length === 0) {
+        wx.removeStorageSync('defaultClan');
+      }
+
+      self.setData({ clans: clans, defaultClanTag: defaultTag });
     }).catch(function() {
       // 静默
     });
@@ -141,6 +165,22 @@ Page({
   switchTab: function(e) {
     var tab = e.currentTarget.dataset.tab;
     this.setData({ activeTab: tab });
+  },
+
+  _markPlayerDataDirty: function() {
+    var app = getApp();
+    if (app && app.globalData) {
+      app.globalData.needReloadVillage = true;
+      app.globalData.needReloadWar = true;
+    }
+  },
+
+  _markClanDataDirty: function() {
+    var app = getApp();
+    if (app && app.globalData) {
+      app.globalData.needReloadClan = true;
+      app.globalData.needReloadWar = true;
+    }
   },
 
   // ===== 写操作：全部走 bindingDomain 失效 =====
@@ -156,10 +196,11 @@ Page({
           wx.showToast({ title: '已设为默认', icon: 'success' });
           bindingDomain.invalidatePlayers();
           cocDomain.invalidatePlayerFull(tag);
+          self._markPlayerDataDirty();
           self._loadedOnce = false;
           self.loadPlayers({ forceRefresh: true, preferCache: false });
         } else {
-          wx.showToast({ title: '设置失败', icon: 'none' });
+          wx.showToast({ title: (res.result && res.result.message) || '设置失败', icon: 'none' });
         }
       }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
@@ -175,10 +216,11 @@ Page({
           wx.showToast({ title: '刷新成功', icon: 'success' });
           bindingDomain.invalidatePlayers();
           cocDomain.invalidatePlayerFull(tag);
+          self._markPlayerDataDirty();
           self._loadedOnce = false;
           self.loadPlayers({ forceRefresh: true, preferCache: false });
         } else {
-          wx.showToast({ title: '刷新失败', icon: 'none' });
+          wx.showToast({ title: (res.result && res.result.message) || '刷新失败', icon: 'none' });
         }
       }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
@@ -206,10 +248,11 @@ Page({
           wx.showToast({ title: '删除成功', icon: 'success' });
           bindingDomain.invalidatePlayers();
           cocDomain.invalidatePlayerFull(tag);
+          self._markPlayerDataDirty();
           self._loadedOnce = false;
           self.loadPlayers({ forceRefresh: true, preferCache: false });
         } else {
-          wx.showToast({ title: '删除失败', icon: 'none' });
+          wx.showToast({ title: (res.result && res.result.message) || '删除失败', icon: 'none' });
         }
       }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
@@ -224,10 +267,11 @@ Page({
         if (res.result && res.result.ok) {
           wx.showToast({ title: '已设为默认', icon: 'success' });
           bindingDomain.invalidateClans();
+          self._markClanDataDirty();
           self._loadedOnce = false;
           self.loadClans({ forceRefresh: true, preferCache: false });
         } else {
-          wx.showToast({ title: '设置失败', icon: 'none' });
+          wx.showToast({ title: (res.result && res.result.message) || '设置失败', icon: 'none' });
         }
       }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
@@ -243,10 +287,11 @@ Page({
           wx.showToast({ title: '刷新成功', icon: 'success' });
           bindingDomain.invalidateClans();
           cocDomain.invalidateClanFull(tag);
+          self._markClanDataDirty();
           self._loadedOnce = false;
           self.loadClans({ forceRefresh: true, preferCache: false });
         } else {
-          wx.showToast({ title: '刷新失败', icon: 'none' });
+          wx.showToast({ title: (res.result && res.result.message) || '刷新失败', icon: 'none' });
         }
       }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
@@ -276,10 +321,11 @@ Page({
           wx.showToast({ title: '已移除', icon: 'success' });
           bindingDomain.invalidateClans();
           cocDomain.invalidateClanFull(tag);
+          self._markClanDataDirty();
           self._loadedOnce = false;
           self.loadClans({ forceRefresh: true, preferCache: false });
         } else {
-          wx.showToast({ title: '操作失败', icon: 'none' });
+          wx.showToast({ title: (res.result && res.result.message) || '操作失败', icon: 'none' });
         }
       }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
   },
