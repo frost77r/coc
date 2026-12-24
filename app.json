@@ -79,12 +79,6 @@
         "selectedIconPath": "images/tabbar/village-active.png"
       },
       {
-        "pagePath": "pages/group/index/index",
-        "text": "联盟",
-        "iconPath": "images/tabbar/group.png",
-        "selectedIconPath": "images/tabbar/group-active.png"
-      },
-      {
         "pagePath": "pages/clan/index/index",
         "text": "阵型",
         "iconPath": "images/tabbar/clan.png",

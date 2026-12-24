@@ -28,8 +28,7 @@ Page({
     heroFilters: HERO_FILTERS,
     activeHero: 'all',
 
-    // 装备列表
-    allEquipment: [],
+    // 装备列表（完整列表放实例属性避免重复 setData）
     visibleEquipment: [],
     selectedCount: 0,
 
@@ -165,11 +164,11 @@ Page({
           return (b.maxLevel - b.currentLevel) - (a.maxLevel - a.currentLevel);
         });
 
+        this._allEquipment = list;
         this.setData({
           loading: false,
           playerName: p.name || fallbackName || tag,
-          playerTag: p.tag || tag,
-          allEquipment: list
+          playerTag: p.tag || tag
         }, () => {
           this._applyFilterAndRecalc();
         });
@@ -203,15 +202,17 @@ Page({
         costStarry: cost.starry
       };
     });
+    this._allEquipment = list;
     this.setData({
       loading: false,
       playerName: '模拟模式（未绑定）',
-      playerTag: '',
-      allEquipment: list
+      playerTag: ''
     }, () => {
       this._applyFilterAndRecalc();
     });
   },
+
+  noop() {},
 
   onRetry() {
     if (this.data.playerTag) {
@@ -255,7 +256,7 @@ Page({
 
   toggleSelectEquipment(e) {
     const name = e.currentTarget.dataset.name;
-    const allEquipment = this.data.allEquipment.map((item) => {
+    this._allEquipment = (this._allEquipment || []).map((item) => {
       if (item.name !== name || item.isMaxed) return item;
       const nextSelected = !item.selected;
       const targetLevel = nextSelected && item.targetLevel <= item.currentLevel ? item.maxLevel : item.targetLevel;
@@ -269,13 +270,13 @@ Page({
         costStarry: cost.starry
       };
     });
-    this.setData({ allEquipment }, () => this._applyFilterAndRecalc());
+    this._applyFilterAndRecalc();
   },
 
   stepTargetLevel(e) {
     const { name, delta } = e.currentTarget.dataset;
     const step = Number(delta) || 0;
-    const allEquipment = this.data.allEquipment.map((item) => {
+    this._allEquipment = (this._allEquipment || []).map((item) => {
       if (item.name !== name || item.isMaxed) return item;
       const minTarget = Math.min(item.maxLevel, item.currentLevel + 1);
       const nextTarget = Math.max(minTarget, Math.min(item.maxLevel, item.targetLevel + step));
@@ -289,12 +290,12 @@ Page({
         costStarry: cost.starry
       };
     });
-    this.setData({ allEquipment }, () => this._applyFilterAndRecalc());
+    this._applyFilterAndRecalc();
   },
 
   selectAllUnmaxed() {
     const activeHero = this.data.activeHero;
-    const allEquipment = this.data.allEquipment.map((item) => {
+    this._allEquipment = (this._allEquipment || []).map((item) => {
       if (item.isMaxed) return item;
       if (activeHero !== 'all' && item.hero !== activeHero) return item;
       const cost = oreData.calcUpgradeOre(item.rarity, item.currentLevel, item.maxLevel);
@@ -307,26 +308,27 @@ Page({
         costStarry: cost.starry
       };
     });
-    this.setData({ allEquipment }, () => this._applyFilterAndRecalc());
+    this._applyFilterAndRecalc();
   },
 
   clearSelection() {
-    const allEquipment = this.data.allEquipment.map(item => ({ ...item, selected: false }));
-    this.setData({ allEquipment }, () => this._applyFilterAndRecalc());
+    this._allEquipment = (this._allEquipment || []).map(item => ({ ...item, selected: false }));
+    this._applyFilterAndRecalc();
   },
 
   _applyFilterAndRecalc() {
     const activeHero = this.data.activeHero;
+    const all = this._allEquipment || [];
     const visibleEquipment = activeHero === 'all'
-      ? this.data.allEquipment
-      : this.data.allEquipment.filter(item => item.hero === activeHero);
-    const selectedCount = this.data.allEquipment.filter(item => item.selected).length;
+      ? all
+      : all.filter(item => item.hero === activeHero);
+    const selectedCount = all.filter(item => item.selected).length;
     this.setData({ visibleEquipment, selectedCount });
     this._recalcSummary();
   },
 
   _recalcSummary() {
-    const selected = this.data.allEquipment.filter(item => item.selected && !item.isMaxed);
+    const selected = (this._allEquipment || []).filter(item => item.selected && !item.isMaxed);
     let needShiny = 0, needGlowy = 0, needStarry = 0;
     selected.forEach((item) => {
       needShiny += item.costShiny;

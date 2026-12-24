@@ -507,7 +507,7 @@ Page({
   },
 
   goGroup() {
-    wx.switchTab({ url: '/pages/group/index/index' });
+    wx.navigateTo({ url: '/pages/group/index/index' });
   },
 
   goHomeworld() {

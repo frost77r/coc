@@ -327,7 +327,7 @@ Page({
           wx.removeStorageSync('currentGroupId');
         }
         setTimeout(function() {
-          wx.switchTab({ url: '/pages/group/index/index' });
+          wx.switchTab({ url: '/pages/index/index' });
         }, 500);
       }, function() {
         wx.showModal({ title: '退出失败', content: '网络异常，请稍后重试', showCancel: false });

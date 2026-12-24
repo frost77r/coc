@@ -824,6 +824,6 @@ Page({
   },
 
   goToGroupList() {
-    wx.switchTab({ url: '/pages/group/index/index' });
+    wx.switchTab({ url: '/pages/index/index' });
   }
 });

@@ -147,7 +147,7 @@
         </view>
 
         <!-- 目标等级调节器 -->
-        <view class="stepper" wx:if="{{!item.isMaxed}}" catchtap="">
+        <view class="stepper" wx:if="{{!item.isMaxed}}" catchtap="noop">
           <view class="step-btn" catchtap="stepTargetLevel" data-name="{{item.name}}" data-delta="-1">-</view>
           <view class="step-val">
             <text class="step-label">目标</text>
