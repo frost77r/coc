@@ -12,12 +12,12 @@ page {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --page-bg: #FFFFFF;
+  --page-bg: linear-gradient(180deg, #F5F9FF 0%, #EDF3FC 100%);
   --page-top-glow: none;
   --surface: #FFFFFF;
-  --surface-soft: #F8FBFF;
-  --surface-glass: rgba(255, 255, 255, 0.58);
-  --surface-glass-strong: rgba(255, 255, 255, 0.74);
+  --surface-soft: #F3F7FD;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-strong: rgba(255, 255, 255, 0.90);
 
   --text-main: #111827;
   --text-sub: #5B6B80;
@@ -25,7 +25,11 @@ page {
 
   --primary: #3B82F6;
   --primary-2: #2563EB;
-  --primary-soft: rgba(59, 130, 246, 0.18);
+  --primary-soft: rgba(59, 130, 246, 0.14);
+  --btn-primary-bg: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%);
+  --radius-card: 26rpx;
+  --radius-ctrl: 18rpx;
+  --radius-pill: 999rpx;
 
   --success: #10B981;
   --success-2: #0F9C6B;
@@ -1652,4 +1656,106 @@ page {
   font-weight: 600;
   background: rgba(16, 185, 129, 0.14);
   color: #059669;
+}
+
+/* ========================================
+   Unified Frost-Blue Glass Overrides
+   确保全部页面（主包 + 分包）共享统一的卡片、按钮、输入框与分段胶囊体系
+   ======================================== */
+.page,
+.container {
+  background: var(--page-bg) !important;
+}
+
+.summary-card,
+.header-card,
+.army-card,
+.empty-card,
+.state-card,
+.err-card,
+.preview-card,
+.search-box,
+.quick-clan-bar,
+.trend-card,
+.ping-card,
+.bonus-summary,
+.member-list-card,
+.toolbar-wrap,
+.equip-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(246, 250, 255, 0.86) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.94);
+  border-radius: 26rpx;
+  box-shadow:
+    0 12rpx 28rpx rgba(54, 75, 99, 0.08),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset;
+}
+
+.btn-main,
+.add-btn,
+.empty-btn,
+.modal-submit,
+.fetch-btn,
+.copy-bar .copy-btn,
+.copy-ping-btn,
+.retry-btn,
+.action-bar .act-btn.primary,
+.upload-btn {
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999rpx !important;
+  box-shadow: 0 10rpx 22rpx rgba(59, 130, 246, 0.24);
+}
+
+.copy-ping-btn.disabled,
+.submit-btn.disabled {
+  background: #CBD5E1 !important;
+  box-shadow: none !important;
+}
+
+.mode-tabs,
+.mode-bar,
+.bind-tabs {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid rgba(203, 213, 225, 0.55);
+  box-shadow: 0 6rpx 16rpx rgba(54, 75, 99, 0.05);
+}
+
+.mode-tab.active,
+.tab-btn.active,
+.mode-pill.active,
+.th-pill.active,
+.cat-pill.active,
+.group-chip.active,
+.num-pill.active,
+.form-cat-pill.active,
+.act-sort-pill.active,
+.hero-pill.active,
+.account-pill.active {
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 6rpx 14rpx rgba(59, 130, 246, 0.24);
+}
+
+.tag-input,
+.form-input,
+.form-textarea,
+.json-textarea,
+.search-input,
+.owned-input {
+  border-radius: 18rpx !important;
+  background: var(--surface-soft) !important;
+  border: 1rpx solid var(--border-color) !important;
+}
+
+.step-btn {
+  border-radius: 14rpx !important;
+  background: rgba(59, 130, 246, 0.12) !important;
+  color: #2563EB !important;
+}
+
+.step-btn.disabled {
+  background: #F1F5F9 !important;
+  color: #CBD5E1 !important;
 }

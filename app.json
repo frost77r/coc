@@ -64,7 +64,7 @@
     "navigationBarTitleText": "",
     "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#FFFFFF",
+    "backgroundColor": "#F5F9FF",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {

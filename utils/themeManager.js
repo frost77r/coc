@@ -1,21 +1,21 @@
 const THEMES = {
   default: {
     name: '冰霜深蓝',
-    color: '#6D5DFB',
+    color: '#3B82F6',
     variables: {
-      '--page-bg': 'linear-gradient(180deg, #F8FAFF 0%, #EEF2FF 100%)',
+      '--page-bg': 'linear-gradient(180deg, #F5F9FF 0%, #EDF3FC 100%)',
       '--surface': '#FFFFFF',
-      '--surface-soft': '#F8FAFF',
-      '--text-main': '#1E293B',
-      '--text-sub': '#475569',
+      '--surface-soft': '#F3F7FD',
+      '--text-main': '#111827',
+      '--text-sub': '#5B6B80',
       '--text-muted': '#94A3B8',
-      '--border-color': '#E8EAF2',
-      '--primary': '#6D5DFB',
-      '--primary-2': '#7C3AED',
-      '--primary-soft': 'rgba(109, 93, 251, 0.12)',
-      '--dark-start': '#25315F',
-      '--dark-mid': '#3D46A3',
-      '--dark-end': '#5B5FEA'
+      '--border-color': 'rgba(203, 213, 225, 0.65)',
+      '--primary': '#3B82F6',
+      '--primary-2': '#2563EB',
+      '--primary-soft': 'rgba(59, 130, 246, 0.14)',
+      '--dark-start': '#1E3A8A',
+      '--dark-mid': '#2563EB',
+      '--dark-end': '#3B82F6'
     }
   },
   minimal_white: {
