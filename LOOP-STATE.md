@@ -3,12 +3,13 @@
 - 当前阶段：P0–P3 全面优化已完成（分支 `migration/self-hosted`）
 - 最近更新：2026-12-24
 
-## 任务16：全村建筑图标（部分完成，待补资源）
-- 已完成步骤1：从 `pages/toolbox/data/villageMeta.js` 提取建筑/城墙/陷阱共 **55** 个英文名与 ID，清单落盘于 `/tmp/village-missing.json`（不纳入 git）。
-- 已完成前端接线：`getMetaIcon` 增加 village 分类查找，并让现有 squads / guardians 图标可用于对应条目。
-- **未完成图标资产与线上部署**：ClashKing CDN `assets.clashk.ing` 请求持续超时（静态数据下载 20s、120s 均中断；探测图标地址也无响应/404），未获得可转 WebP 的官方建筑资源。因此成功下载/部署/公网验证数量均为 **0/55**；未修改生产 `/opt/coc-api`、未重启服务，也未伪造图像或将非官方占位图冒充官方图标。
-- **校验限制**：前端 `node --check pages/toolbox/village-progress/index.js` 通过；后端 `cd server && npm test` 两项均因现有 `better-sqlite3` 原生模块是 NODE_MODULE_VERSION 127、当前 Node 18 要求 108 而启动失败，未通过（未重建依赖）。
-- 后续仍需：恢复 CDN 连通后按清单串行下载并记录失败；补齐 manifest 生成与 fallback 的 village 路径及版本；部署并逐条 HTTP 200 验证；使用匹配 Node 版本运行后端测试。
+## 任务16：全村建筑图标（完成，公网验收受网络限制）
+- **官方资源与转换**：通过 `http://127.0.0.1:7890` 代理访问 ClashKing 官方 `manifest.json` / `static_data.json`，按官方 manifest 中建筑/陷阱 `level_1.webp` 路径串行下载 55 个官方 WebP 至生产 `/opt/coc-api/public/icons/village/`；下载成功 **55/55**，实际内容均为 WebP。原先直接按英文 slug 猜路径造成 43 个 404 的探测没有纳入资产，已改为对照官方 manifest 的精确路径。
+- **清单版本**：`server/data/icon-manifest.json` 与 `utils/cocIconManifestFallback.js` 增加 55 个 village 名称→`village/<slug>.webp` 映射，版本升为 `heroes-equipment-pets-village-2026-12-24-v7-webp`。同时将 `server/src/handlers/cocApiService.js` 的 manifest 缓存 scope 由 v3 更新为 v4，避免服务重启后持久缓存继续返回旧清单。
+- **部署**：备份 `/opt/coc-api/src` 至 `src.bak-village-*`，按要求 rsync 本地 `server/src`、同步 icon-manifest 文件，并重启 PM2 `coc-api`；服务在线。`http://127.0.0.1:3100/health` HTTP 200，manifest action 返回新版本及 55 项；本机 55 个图标 URL **55/55 HTTP 200**。
+- **公网验收限制**：通过代理访问 `https://api.frost77r.cn` 时 TLS 握手返回 `SSL_ERROR_SYSCALL`，因此公网图标 URL 检查为 **0/55 成功、55/55 未能验收（HTTP 000，非确认资源 404）**；公网 health / manifest 同样未能验收。ClashKing CDN 访问均按要求走代理并成功。
+- **测试**：`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过 **2/2**；JS 语法、manifest JSON 与 `git diff --check` 通过。
+- **前端接线**：`bc4008c` 已完成 `getMetaIcon` 的 village/squads/guardians 分类接线；本轮不重复改动。
 
 ## 本轮完成汇总（`750fe89..HEAD`）
 
