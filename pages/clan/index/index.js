@@ -1,8 +1,11 @@
+const toolboxSync = require('../../../utils/toolboxSync');
+
 Page({
   data: {
     layouts: [],
     filteredLayouts: [],
     currentFilter: 'all',
+    cloudSynced: false,
 
     showUpload: false,
     isSubmitting: false,
@@ -17,10 +20,28 @@ Page({
 
   onShow() {
     this.loadLayouts();
+    this._syncCloud();
+  },
+
+  _syncCloud() {
+    if (this._syncing) return;
+    this._syncing = true;
+    toolboxSync.syncLayouts(this.data.layouts).then((res) => {
+      this._syncing = false;
+      if (res && res.synced) {
+        this.setData({
+          cloudSynced: true,
+          layouts: res.layouts,
+          filteredLayouts: this.filterLayouts(res.layouts, this.data.currentFilter)
+        });
+      }
+    }).catch(() => {
+      this._syncing = false;
+    });
   },
 
   loadLayouts() {
-    const layouts = wx.getStorageSync('my_layouts') || [];
+    const layouts = toolboxSync.readLocalLayouts();
     this.setData({
       layouts,
       filteredLayouts: this.filterLayouts(layouts, this.data.currentFilter)
@@ -29,7 +50,17 @@ Page({
 
   onPullDownRefresh() {
     this.loadLayouts();
-    wx.stopPullDownRefresh();
+    toolboxSync.syncLayouts(this.data.layouts).then((res) => {
+      if (res && res.synced) {
+        this.setData({
+          cloudSynced: true,
+          layouts: res.layouts,
+          filteredLayouts: this.filterLayouts(res.layouts, this.data.currentFilter)
+        });
+      }
+    }).finally(() => {
+      wx.stopPullDownRefresh();
+    });
   },
 
   filterLayouts(layouts, filter) {
@@ -122,7 +153,7 @@ Page({
       };
 
       const layouts = [newLayout, ...this.data.layouts];
-      wx.setStorageSync('my_layouts', layouts);
+      toolboxSync.writeLocalLayouts(layouts);
 
       this.setData({
         layouts,
@@ -131,6 +162,7 @@ Page({
         showUpload: false
       });
 
+      toolboxSync.pushSaveLayout(newLayout);
       wx.showToast({ title: '上传成功', icon: 'success' });
     } catch (err) {
       wx.showToast({ title: '图片保存失败', icon: 'none' });
@@ -165,12 +197,14 @@ Page({
       content: '确定要删除这个阵型吗？',
       success: (res) => {
         if (res.confirm) {
+          const target = this.data.layouts.find(l => l._id === id);
           const layouts = this.data.layouts.filter(l => l._id !== id);
-          wx.setStorageSync('my_layouts', layouts);
+          toolboxSync.writeLocalLayouts(layouts);
           this.setData({
             layouts,
             filteredLayouts: this.filterLayouts(layouts, this.data.currentFilter)
           });
+          toolboxSync.pushDeleteLayout(id, target && target.link);
           wx.showToast({ title: '已删除', icon: 'success' });
         }
       }

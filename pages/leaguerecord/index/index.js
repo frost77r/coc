@@ -997,7 +997,7 @@ Page({
     var isAtk = ds.attack === '1';
     var title = (isAtk ? '进攻配兵 · ' : '对手配兵 · ') + opponent;
     var sourceText = '排位战报 · ' + stars + '星 ' + dest + '%';
-    list.unshift({
+    var newEntry = {
       id: 'army_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
       title: title.slice(0, 24),
       category: 'legend',
@@ -1005,9 +1005,11 @@ Page({
       note: '',
       sourceText: sourceText,
       createdAt: Date.now()
-    });
+    };
+    list.unshift(newEntry);
     try {
       wx.setStorageSync(key, list);
+      require('../../../utils/toolboxSync').pushSaveArmy(newEntry);
       wx.showToast({ title: '已收藏到配兵库', icon: 'success' });
     } catch (err) {
       wx.showToast({ title: '收藏失败', icon: 'none' });

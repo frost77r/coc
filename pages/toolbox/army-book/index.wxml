@@ -1,9 +1,9 @@
-<view class="page">
+<view style="{{themeStyle}}" class="page">
   <!-- 顶部栏 -->
   <view class="header-card">
     <view class="header-left">
       <text class="header-title">我的配兵库</text>
-      <text class="header-sub">共 {{totalCount}} 套配兵</text>
+      <text class="header-sub">共 {{totalCount}} 套配兵{{cloudSynced ? ' · 云端已同步' : ''}}</text>
     </view>
     <view class="add-btn" bindtap="onOpenCreate">+ 导入</view>
   </view>

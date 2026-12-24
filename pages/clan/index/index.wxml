@@ -24,7 +24,10 @@
   <view class="layout-grid" wx:if="{{filteredLayouts.length > 0}}">
     <view class="layout-card" wx:for="{{filteredLayouts}}" wx:key="_id">
       <view class="layout-image-wrap">
-        <image class="layout-image" src="{{item.imageUrl}}" mode="aspectFill" bindtap="previewImage" data-url="{{item.imageUrl}}" lazy-load></image>
+        <image wx:if="{{item.imageUrl}}" class="layout-image" src="{{item.imageUrl}}" mode="aspectFill" bindtap="previewImage" data-url="{{item.imageUrl}}" lazy-load></image>
+        <view wx:else class="layout-image-fallback">
+          <image class="ui-icon ui-icon-lg" src="/images/icons/shield.png" mode="aspectFit" />
+        </view>
         <view class="layout-tag {{item.type}}">
           {{item.type === 'fun' ? '娱乐' : item.type === 'ranked' ? '排位' : '部落战'}}
         </view>

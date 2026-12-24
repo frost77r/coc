@@ -1,7 +1,9 @@
 const { parseArmyShareCode } = require('../../../utils/cocArmy');
 const iconService = require('../../../utils/cocIconService');
+const toolboxSync = require('../../../utils/toolboxSync');
+const themeManager = require('../../../utils/themeManager');
 
-const ARMY_BOOK_KEY = 'coc_saved_armies_v1';
+const ARMY_BOOK_KEY = toolboxSync.ARMY_BOOK_KEY;
 
 const CATEGORIES = [
   { key: 'all', label: '全部' },
@@ -62,10 +64,12 @@ function summarizeParsed(parsed) {
 
 Page({
   data: {
+    themeStyle: '',
     categories: CATEGORIES,
     editCategories: EDIT_CATEGORIES,
     activeCategory: 'all',
 
+    cloudSynced: false,
     totalCount: 0,
     visibleList: [],
 
@@ -97,7 +101,23 @@ Page({
   },
 
   onShow() {
+    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     this._reloadList();
+    this._syncCloud();
+  },
+
+  _syncCloud() {
+    if (this._syncingCloud) return;
+    this._syncingCloud = true;
+    toolboxSync.syncArmies(this._readStorage()).then((res) => {
+      this._syncingCloud = false;
+      if (res && res.synced) {
+        this.setData({ cloudSynced: true });
+        this._reloadList();
+      }
+    }).catch(() => {
+      this._syncingCloud = false;
+    });
   },
 
   _readStorage() {
@@ -260,17 +280,20 @@ Page({
 
     if (editingId) {
       const idx = list.findIndex(item => item.id === editingId);
+      let updatedItem = null;
       if (idx !== -1) {
-        list[idx] = {
+        updatedItem = {
           ...list[idx],
           title,
           category,
           code,
           note
         };
+        list[idx] = updatedItem;
       }
       this._writeStorage(list);
       this.setData({ showModal: false }, () => this._reloadList());
+      if (updatedItem) toolboxSync.pushSaveArmy(updatedItem);
       wx.showToast({ title: '已更新配兵', icon: 'success' });
       return;
     }
@@ -281,7 +304,7 @@ Page({
       return;
     }
 
-    list.unshift({
+    const createdItem = {
       id: 'army_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
       title,
       category,
@@ -289,9 +312,11 @@ Page({
       note,
       sourceText: '手动导入',
       createdAt: Date.now()
-    });
+    };
+    list.unshift(createdItem);
     this._writeStorage(list);
     this.setData({ showModal: false }, () => this._reloadList());
+    toolboxSync.pushSaveArmy(createdItem);
     wx.showToast({ title: '已收藏配兵', icon: 'success' });
   },
 
@@ -316,9 +341,12 @@ Page({
       confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        const next = this._readStorage().filter(item => item.id !== id);
+        const current = this._readStorage();
+        const target = current.find(item => item.id === id);
+        const next = current.filter(item => item.id !== id);
         this._writeStorage(next);
         this._reloadList();
+        toolboxSync.pushDeleteArmy(id, target && target.code);
         wx.showToast({ title: '已删除', icon: 'none' });
       }
     });
