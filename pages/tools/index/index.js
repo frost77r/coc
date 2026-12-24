@@ -1,50 +1,200 @@
 // pages/tools/index/index.js
-// 工具页 - 所有功能入口
+// 工具页 - 视觉重塑后的全功能工具中心
 
 const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
+const iconService = require('../../../utils/cocIconService');
+
+const ARMY_BOOK_KEY = 'coc_saved_armies_v1';
 
 Page({
   data: {
-    groups: [
-      {
-        title: '账号资料',
-        items: [
-          { title: '我的绑定管理', desc: '管理绑定的账号与关注的部落', icon: '绑', url: '/pages/binding/manage/manage' },
-          { title: '游戏成就', desc: '主世界与建筑大师基地成就进度', icon: '成', url: '/pages/achievement/index/index', needPlayerTag: true },
-          { title: '新增账号或部落', desc: '绑定账号或关注部落', icon: '+', url: '/pages/binding/add/index' }
-        ]
-      },
-      {
-        title: '查询工具',
-        items: [
-          { title: '排行榜', desc: '玩家、部落、建筑大师、都城排行', icon: '榜', url: '/pages/ranking/index/index' },
-          { title: '标签查询', desc: '玩家和部落标签', icon: '签', url: '/pages/labels/index/index' },
-          { title: '金票赛季', desc: '当前金票开始和结束时间', icon: '金', url: '/pages/goldpass/index/index' },
-          { title: '部落搜索', desc: '搜索部落', icon: '搜', url: '/pages/search/index/index' },
-          { title: '对比工具', desc: '账号、部落或数据对比', icon: '比', url: '/pages/compare/index/index' },
-          { title: '部落联赛数据分析', desc: '根据部落标签分析CWL数据', icon: '联', url: '/pages/tools/cwl_analysis/index' }
-        ]
-      },
-    ],
+    defaultPlayer: null,
     defaultPlayerTag: '',
-    defaultClanTag: ''
+    defaultClanTag: '',
+    savedArmyCount: 0,
+
+    featuredTools: [],
+
+    utilityTools: [
+      {
+        title: '多号待办与催刀',
+        desc: '全账号开战与未出刀清单',
+        iconPath: '/images/icons/checklist.png',
+        tone: 'green',
+        url: '/pages/toolbox/todo/index'
+      },
+      {
+        title: 'CWL 报表导出',
+        desc: '生成联赛完整 Excel 报表',
+        iconPath: '/images/icons/chart.png',
+        tone: 'blue',
+        url: '/pages/tools/cwl_analysis/index'
+      },
+      {
+        title: '排行榜',
+        desc: '部落/玩家/夜世界/都城榜',
+        iconPath: '/images/icons/trophy.png',
+        tone: 'amber',
+        url: '/pages/ranking/index/index'
+      },
+      {
+        title: '部落搜索',
+        desc: '按名称与条件筛选部落',
+        iconPath: '/images/icons/search.png',
+        tone: 'sky',
+        url: '/pages/search/index/index'
+      },
+      {
+        title: '玩家对比',
+        desc: '双账号英雄/装备/满级对比',
+        iconPath: '/images/icons/compare.png',
+        tone: 'indigo',
+        url: '/pages/compare/index/index'
+      },
+      {
+        title: '金票赛季',
+        desc: '当前赛季剩余倒计时',
+        iconPath: '/images/icons/ticket.png',
+        tone: 'gold',
+        url: '/pages/goldpass/index/index'
+      },
+      {
+        title: '标签查询',
+        desc: '官方玩家与部落标签一览',
+        iconPath: '/images/icons/tag.png',
+        tone: 'cyan',
+        url: '/pages/labels/index/index'
+      }
+    ],
+
+    accountTools: [
+      {
+        title: '绑定管理',
+        desc: '账号与部落',
+        iconPath: '/images/icons/user.png',
+        tone: 'blue',
+        url: '/pages/binding/manage/manage'
+      },
+      {
+        title: '游戏成就',
+        desc: '成就完成度',
+        iconPath: '/images/icons/award.png',
+        tone: 'purple',
+        url: '/pages/achievement/index/index',
+        needPlayerTag: true
+      },
+      {
+        title: '新增绑定',
+        desc: '绑定或关注',
+        iconPath: '/images/icons/plus.png',
+        tone: 'green',
+        url: '/pages/binding/add/index'
+      }
+    ]
+  },
+
+  onLoad() {
+    if (iconService.onManifestUpdated) {
+      this._offManifest = iconService.onManifestUpdated(() => {
+        this._buildFeaturedTools();
+      });
+    }
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
+    this._buildFeaturedTools();
+  },
+
+  onUnload() {
+    if (this._offManifest) {
+      this._offManifest();
+      this._offManifest = null;
+    }
   },
 
   onShow() {
-    // 设置 tabBar 选中状态
     if (typeof this.getTabBar === 'function' && this.getTabBar() && this.getTabBar().syncSelectedByRoute) {
       this.getTabBar().syncSelectedByRoute();
     }
     this.loadDefaults();
   },
 
+  _buildFeaturedTools(savedCount) {
+    const count = savedCount !== undefined ? savedCount : this.data.savedArmyCount;
+    const featuredTools = [
+      {
+        title: '装备矿石计算',
+        desc: '自动读装备算蓝/紫/星矿缺口',
+        badge: '矿石规划',
+        tone: 'violet',
+        iconUrl: iconService.getEquipmentIcon('Spiky Ball'),
+        subIconUrl: iconService.getEquipmentIcon('Electro Boots'),
+        url: '/pages/toolbox/ore-calc/index'
+      },
+      {
+        title: '闪震 / 火球计算',
+        desc: '13-19本核心防御精准配法术',
+        badge: '19本血量',
+        tone: 'electric',
+        iconUrl: iconService.getSpellIcon('Lightning Spell'),
+        subIconUrl: iconService.getEquipmentIcon('Fireball'),
+        url: '/pages/toolbox/zap-calc/index'
+      },
+      {
+        title: '配兵收藏库',
+        desc: '战报一键收藏与直达链接复制',
+        badge: count > 0 ? ('已藏 ' + count + ' 套') : '一键导入',
+        tone: 'ocean',
+        iconUrl: iconService.getHeroIcon('Dragon Duke'),
+        subIconUrl: iconService.getSquadIcon('Balloon Squad'),
+        url: '/pages/toolbox/army-book/index'
+      },
+      {
+        title: 'CWL 奖章助手',
+        desc: '18段位奖章估算与发奖名单',
+        badge: '发奖推荐',
+        tone: 'amber',
+        iconUrl: iconService.getStaticIcon('clan-cwl'),
+        subIconUrl: '',
+        url: '/pages/toolbox/cwl-medal/index'
+      }
+    ];
+    this.setData({ featuredTools });
+  },
+
   loadDefaults() {
-    const player = wx.getStorageSync(DEFAULT_PLAYER) || {};
+    const player = wx.getStorageSync(DEFAULT_PLAYER) || null;
     const clan = wx.getStorageSync(DEFAULT_CLAN) || {};
+    let savedList = [];
+    try {
+      savedList = wx.getStorageSync(ARMY_BOOK_KEY) || [];
+      if (!Array.isArray(savedList)) savedList = [];
+    } catch (e) {
+      savedList = [];
+    }
+
+    const playerTag = (player && (player.playerTag || player.tag)) || '';
+    const defaultPlayer = playerTag ? {
+      name: player.playerName || player.name || playerTag,
+      tag: playerTag,
+      townHallLevel: player.townHallLevel || 0,
+      clanName: player.clanName || (player.clan && player.clan.name) || '',
+      thIconUrl: player.townHallLevel ? iconService.getTownHallIcon(player.townHallLevel) : ''
+    } : null;
+
     this.setData({
-      defaultPlayerTag: player.playerTag || player.tag || '',
-      defaultClanTag: clan.clanTag || clan.tag || ''
+      defaultPlayer,
+      defaultPlayerTag: playerTag,
+      defaultClanTag: clan.clanTag || clan.tag || '',
+      savedArmyCount: savedList.length
     });
+    this._buildFeaturedTools(savedList.length);
+  },
+
+  goManageBindings() {
+    wx.navigateTo({ url: '/pages/binding/manage/manage' });
+  },
+
+  goAddBinding() {
+    wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
   },
 
   openTool(e) {
@@ -54,7 +204,6 @@ Page({
       return;
     }
 
-    // 检查权限前置条件
     if (item.needPlayerTag && !this.data.defaultPlayerTag) {
       wx.showModal({
         title: '需要绑定账号',

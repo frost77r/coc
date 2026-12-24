@@ -1,30 +1,111 @@
 <view style="{{themeStyle}}" class="page">
-  <!-- 顶部 Header -->
-
-  <view class="container-content">
-    <view class="group" wx:for="{{groups}}" wx:key="title">
-      <text class="group-title">{{item.title}}</text>
-      <text class="group-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
-      
-      <view class="card">
-        <view class="entry-list">
-          <view
-            class="entry-item"
-            wx:for="{{item.items}}"
-            wx:for-item="tool"
-            wx:key="title"
-            bindtap="openTool"
-            data-item="{{tool}}"
-          >
-            <view class="entry-icon icon-primary"><text class="entry-icon-text">{{tool.icon}}</text></view>
-            <view class="entry-info">
-              <view class="entry-name-row">
-                <text class="entry-name">{{tool.title}}</text>
-              </view>
-              <text class="entry-desc">{{tool.desc}}</text>
-            </view>
-            <text class="entry-arrow">›</text>
+  <view class="tools-body">
+    <!-- 顶部当前账号快捷状态卡 -->
+    <view class="hero-strip" wx:if="{{defaultPlayer}}" bindtap="goManageBindings">
+      <view class="hero-strip-left">
+        <view class="hero-th-box">
+          <image wx:if="{{defaultPlayer.thIconUrl}}" class="hero-th-img" src="{{defaultPlayer.thIconUrl}}" mode="aspectFit" lazy-load />
+          <text wx:else class="hero-th-text">TH{{defaultPlayer.townHallLevel || '-'}}</text>
+        </view>
+        <view class="hero-strip-info">
+          <view class="hero-name-row">
+            <text class="hero-player-name">{{defaultPlayer.name}}</text>
+            <text class="hero-th-pill" wx:if="{{defaultPlayer.townHallLevel}}">TH{{defaultPlayer.townHallLevel}}</text>
           </view>
+          <text class="hero-strip-sub">{{defaultPlayer.clanName ? defaultPlayer.clanName + ' · ' : ''}}工具将自动同步该账号数据</text>
+        </view>
+      </view>
+      <view class="hero-strip-action">
+        <text>管理</text>
+        <view class="ui-chevron-right sm"></view>
+      </view>
+    </view>
+
+    <view class="hero-strip empty" wx:else bindtap="goAddBinding">
+      <view class="hero-strip-left">
+        <view class="hero-th-box placeholder">
+          <image class="ui-icon ui-icon-md" src="/images/icons/user.png" mode="aspectFit" />
+        </view>
+        <view class="hero-strip-info">
+          <text class="hero-player-name">绑定游戏账号</text>
+          <text class="hero-strip-sub">绑定后矿石、闪震与待办工具自动同步等级</text>
+        </view>
+      </view>
+      <view class="hero-strip-action primary">
+        <text>去绑定</text>
+      </view>
+    </view>
+
+    <!-- 高频战斗与成长神器（2×2 精装渐变卡） -->
+    <view class="section-block">
+      <view class="section-head">
+        <text class="section-title">战斗与成长神器</text>
+        <text class="section-sub">支持 19 本最新数据</text>
+      </view>
+      <view class="featured-grid">
+        <view
+          class="featured-card tone-{{item.tone}}"
+          wx:for="{{featuredTools}}"
+          wx:key="title"
+          bindtap="openTool"
+          data-item="{{item}}"
+        >
+          <view class="featured-top">
+            <view class="featured-icons">
+              <image wx:if="{{item.iconUrl}}" class="featured-main-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
+              <image wx:if="{{item.subIconUrl}}" class="featured-sub-icon" src="{{item.subIconUrl}}" mode="aspectFit" lazy-load />
+            </view>
+            <text class="featured-badge">{{item.badge}}</text>
+          </view>
+          <text class="featured-title">{{item.title}}</text>
+          <text class="featured-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 实用查询与辅助（双列分色图标卡） -->
+    <view class="section-block">
+      <view class="section-head">
+        <text class="section-title">实用查询与辅助</text>
+        <text class="section-sub">数据查询 · 战绩导出</text>
+      </view>
+      <view class="utility-grid">
+        <view
+          class="utility-card"
+          wx:for="{{utilityTools}}"
+          wx:key="title"
+          bindtap="openTool"
+          data-item="{{item}}"
+        >
+          <view class="utility-icon-wrap tone-{{item.tone}}">
+            <image class="utility-icon" src="{{item.iconPath}}" mode="aspectFit" lazy-load />
+          </view>
+          <view class="utility-info">
+            <text class="utility-title">{{item.title}}</text>
+            <text class="utility-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 账号与资料（三列轻卡片） -->
+    <view class="section-block">
+      <view class="section-head">
+        <text class="section-title">账号与资料</text>
+      </view>
+      <view class="account-grid">
+        <view
+          class="account-card"
+          wx:for="{{accountTools}}"
+          wx:key="title"
+          bindtap="openTool"
+          data-item="{{item}}"
+        >
+          <view class="account-icon-wrap tone-{{item.tone}}">
+            <image class="account-icon" src="{{item.iconPath}}" mode="aspectFit" lazy-load />
+          </view>
+          <text class="account-title">{{item.title}}</text>
+          <text class="account-desc">{{item.desc}}</text>
         </view>
       </view>
     </view>
