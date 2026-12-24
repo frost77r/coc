@@ -2,9 +2,12 @@
 
   <!-- 输入区域 -->
   <view class="input-section">
-    <view class="quick-pick-wrap" wx:if="{{boundPlayers.length > 0}}">
-      <text class="quick-pick-label">快捷选号</text>
-      <scroll-view class="quick-pick-scroll" scroll-x enable-flex>
+    <view class="quick-pick-panel" wx:if="{{boundPlayers.length > 0 || clanTag}}">
+      <view class="quick-tabs">
+        <view class="quick-tab {{quickTab === 'bound' ? 'active' : ''}}" data-tab="bound" bindtap="onSwitchQuickTab" wx:if="{{boundPlayers.length > 0}}">我的账号</view>
+        <view class="quick-tab {{quickTab === 'clan' ? 'active' : ''}}" data-tab="clan" bindtap="onSwitchQuickTab" wx:if="{{clanTag}}">部落成员{{clanName ? (' · ' + clanName) : ''}}</view>
+      </view>
+      <scroll-view class="quick-pick-scroll" scroll-x enable-flex wx:if="{{quickTab === 'bound'}}">
         <view class="quick-pick-row">
           <view
             class="quick-pick-chip {{tag1 === item.playerTag || tag2 === item.playerTag ? 'active' : ''}}"
@@ -14,6 +17,18 @@
             bindtap="onQuickFillPlayer"
           >{{item.playerName || item.playerTag}}</view>
         </view>
+      </scroll-view>
+      <scroll-view class="quick-pick-scroll" scroll-x enable-flex wx:else>
+        <view class="quick-pick-row" wx:if="{{clanMembers.length > 0}}">
+          <view
+            class="quick-pick-chip {{tag1 === item.tag || tag2 === item.tag ? 'active' : ''}}"
+            wx:for="{{clanMembers}}"
+            wx:key="tag"
+            data-tag="{{item.tag}}"
+            bindtap="onQuickFillPlayer"
+          >{{item.name}}{{item.townHallLevel ? (' · TH' + item.townHallLevel) : ''}}</view>
+        </view>
+        <text class="quick-loading" wx:elif="{{loadingClanMembers}}">加载成员中...</text>
       </scroll-view>
     </view>
     <view class="input-row">

@@ -7,21 +7,32 @@
   background: var(--surface);
   border-bottom: 1rpx solid var(--border-color);
 }
-.quick-pick-wrap {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
+.quick-pick-panel {
   margin-bottom: 16rpx;
 }
-.quick-pick-label {
-  flex-shrink: 0;
+.quick-tabs {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+.quick-tab {
   font-size: 22rpx;
   font-weight: 700;
   color: var(--text-sub);
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: var(--surface-soft);
+}
+.quick-tab.active {
+  background: #EFF6FF;
+  color: #2563EB;
+}
+.quick-loading {
+  font-size: 22rpx;
+  color: var(--text-muted);
 }
 .quick-pick-scroll {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
 }
 .quick-pick-row {
   display: flex;

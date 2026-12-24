@@ -18,7 +18,11 @@ Page({
     capitalSeasons: [],
     collapseCapital: true,
     expandedCapitalIndex: -1,
-    cwlActive: false
+    cwlActive: false,
+    collapseActivity: true,
+    activitySort: 'score', // 'score' | 'donations' | 'ratio' | 'raid'
+    activityList: [],
+    activitySummary: null
   },
 
   shareCardData: null,
@@ -133,6 +137,8 @@ Page({
           clanBadgeUrl: clan.badgeUrl,
           members: members,
           loading: false
+        }, function() {
+          self._rebuildActivityView();
         });
 
         self.loadWarLog(tag, options);
@@ -165,7 +171,9 @@ Page({
       members.forEach(function(item, index) {
         item.rankNo = index + 1;
       });
-      self.setData({ members: members, loading: false });
+      self.setData({ members: members, loading: false }, function() {
+        self._rebuildActivityView();
+      });
     }).catch(function() {
       self.setData({ loading: false });
     });
@@ -190,6 +198,85 @@ Page({
 
   toggleMembersCollapse() {
     this.setData({ collapseMembers: !this.data.collapseMembers });
+  },
+
+  toggleActivityCollapse() {
+    this.setData({ collapseActivity: !this.data.collapseActivity });
+  },
+
+  onSortActivity(e) {
+    var sort = e.currentTarget.dataset.sort;
+    if (!sort || sort === this.data.activitySort) return;
+    this.setData({ activitySort: sort }, this._rebuildActivityView.bind(this));
+  },
+
+  _rebuildActivityView() {
+    var members = this.data.members || [];
+    if (!members.length) return;
+    var seasons = this.data.capitalSeasons || [];
+    var latestRaid = seasons[0] || null;
+    var raidMap = {};
+    if (latestRaid && Array.isArray(latestRaid.members)) {
+      latestRaid.members.forEach(function(rm) {
+        if (rm && rm.tag) {
+          raidMap[rm.tag] = {
+            loot: Number(rm.capitalResourcesLooted) || 0,
+            attacks: Number(rm.attacks) || 0,
+            limit: (Number(rm.attackLimit) || 5) + (Number(rm.bonusAttackLimit) || 1)
+          };
+        }
+      });
+    }
+
+    var highCount = 0;
+    var lowCount = 0;
+    var totalDonations = 0;
+    var list = members.map(function(m) {
+      var don = Number(m.donations) || 0;
+      var rec = Number(m.donationsReceived) || 0;
+      totalDonations += don;
+      var ratio = rec > 0 ? (don / rec) : (don > 0 ? 99 : 0);
+      var ratioText = rec > 0 ? ratio.toFixed(1) : (don > 0 ? '∞' : '0.0');
+      var raid = raidMap[m.tag] || { loot: 0, attacks: 0, limit: 6 };
+      var score = Math.round(don / 80 + raid.loot / 1200 + raid.attacks * 5);
+      var level = score >= 35 ? 'high' : (score >= 12 ? 'normal' : 'low');
+      if (level === 'high') highCount++;
+      if (level === 'low') lowCount++;
+      return {
+        tag: m.tag,
+        name: m.name,
+        townHallLevel: m.townHallLevel || 0,
+        donations: don,
+        donationsReceived: rec,
+        ratio: ratio,
+        ratioText: ratioText,
+        raidLoot: raid.loot,
+        raidLootText: raid.loot >= 1000 ? (raid.loot / 1000).toFixed(1) + 'k' : String(raid.loot),
+        raidAttacks: raid.attacks,
+        raidLimit: raid.limit,
+        score: score,
+        level: level,
+        levelText: level === 'high' ? '高活跃' : (level === 'normal' ? '正常' : '低活跃')
+      };
+    });
+
+    var sort = this.data.activitySort || 'score';
+    list.sort(function(a, b) {
+      if (sort === 'donations') return b.donations - a.donations || b.score - a.score;
+      if (sort === 'ratio') return b.ratio - a.ratio || b.donations - a.donations;
+      if (sort === 'raid') return b.raidLoot - a.raidLoot || b.raidAttacks - a.raidAttacks;
+      return b.score - a.score || b.donations - a.donations;
+    });
+
+    this.setData({
+      activityList: list,
+      activitySummary: {
+        highCount: highCount,
+        lowCount: lowCount,
+        totalDonationsText: totalDonations.toLocaleString('en-US'),
+        hasRaid: !!latestRaid
+      }
+    });
   },
 
   async loadClanWarStatus(clanTag) {
@@ -287,7 +374,9 @@ Page({
           })
         };
       });
-      self.setData({ capitalSeasons: items });
+      self.setData({ capitalSeasons: items }, function() {
+        self._rebuildActivityView();
+      });
     }).catch(function() {
       // silently ignore capital raid errors
     });

@@ -31,6 +31,11 @@ Page({
     tag1: '',
     tag2: '',
     boundPlayers: [],
+    quickTab: 'bound',
+    clanTag: '',
+    clanName: '',
+    clanMembers: [],
+    loadingClanMembers: false,
     loading: false,
     error: '',
     player1: null,
@@ -43,10 +48,58 @@ Page({
     iconService.initIconManifest({ backgroundRefresh: true }).catch(function() {});
     bindingDomain.getPlayers({ preferCache: true }).then(function(res) {
       var list = (res && Array.isArray(res.data)) ? res.data : [];
-      if (list.length > 0) {
-        self.setData({ boundPlayers: list });
+      var def = list.find(function(p) { return p && p.isDefault && p.clanTag; }) || list.find(function(p) { return p && p.clanTag; });
+      var patch = {};
+      if (list.length > 0) patch.boundPlayers = list;
+      if (def && def.clanTag) {
+        patch.clanTag = def.clanTag;
+        patch.clanName = def.clanName || '';
+      }
+      if (Object.keys(patch).length > 0) self.setData(patch);
+      if (!patch.clanTag) {
+        bindingDomain.getClans({ preferCache: true }).then(function(cRes) {
+          var clans = (cRes && Array.isArray(cRes.data)) ? cRes.data : [];
+          var dc = clans.find(function(c) { return c && c.isDefault; }) || clans[0];
+          if (dc && dc.clanTag) {
+            self.setData({ clanTag: dc.clanTag, clanName: dc.clanName || '' });
+          }
+        }).catch(function() {});
       }
     }).catch(function() {});
+  },
+
+  onSwitchQuickTab(e) {
+    var tab = e.currentTarget.dataset.tab;
+    if (!tab || tab === this.data.quickTab) return;
+    this.setData({ quickTab: tab });
+    if (tab === 'clan' && this.data.clanMembers.length === 0 && !this.data.loadingClanMembers) {
+      this._loadClanMembers();
+    }
+  },
+
+  _loadClanMembers() {
+    var self = this;
+    var clanTag = this.data.clanTag;
+    if (!clanTag) {
+      wx.showToast({ title: '暂无默认部落', icon: 'none' });
+      return;
+    }
+    this.setData({ loadingClanMembers: true });
+    cocDomain.getClanMembers(clanTag, { preferCache: true }).then(function(res) {
+      var data = res && res.data;
+      var items = (data && Array.isArray(data.items)) ? data.items : (Array.isArray(data) ? data : []);
+      var members = items.map(function(m) {
+        return {
+          tag: m.tag,
+          name: m.name || m.tag,
+          townHallLevel: m.townHallLevel || m.townhallLevel || 0
+        };
+      });
+      self.setData({ clanMembers: members, loadingClanMembers: false });
+    }).catch(function() {
+      self.setData({ loadingClanMembers: false });
+      wx.showToast({ title: '读取部落成员失败', icon: 'none' });
+    });
   },
 
   onQuickFillPlayer(e) {

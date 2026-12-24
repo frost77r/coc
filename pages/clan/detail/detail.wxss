@@ -986,3 +986,94 @@
   padding: 22rpx 26rpx;
   border-radius: 22rpx;
 }
+
+/* ===== 成员活跃度视图 ===== */
+.act-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.act-head-left .card-title {
+  margin-bottom: 0;
+}
+.act-head-pill {
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+.act-head-pill.high { background: #ECFDF5; color: #059669; }
+.act-head-pill.low { background: #FEF2F2; color: #DC2626; }
+.activity-body {
+  padding: 12rpx 22rpx 20rpx;
+}
+.act-sort-bar {
+  display: flex;
+  gap: 10rpx;
+  margin-bottom: 14rpx;
+}
+.act-sort-pill {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--text-sub);
+  background: var(--surface-soft);
+}
+.act-sort-pill.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+.act-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid var(--border-color);
+}
+.act-row:last-child {
+  border-bottom: none;
+}
+.act-left {
+  flex: 1;
+  min-width: 0;
+}
+.act-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.act-name {
+  font-size: 25rpx;
+  font-weight: 800;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.act-th {
+  flex-shrink: 0;
+  padding: 2rpx 8rpx;
+  border-radius: 8rpx;
+  background: #EFF6FF;
+  color: #2563EB;
+  font-size: 19rpx;
+  font-weight: 700;
+}
+.act-meta {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: var(--text-sub);
+}
+.act-level {
+  flex-shrink: 0;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+.act-level.high { background: #ECFDF5; color: #059669; }
+.act-level.normal { background: #EFF6FF; color: #2563EB; }
+.act-level.low { background: #FEF2F2; color: #DC2626; }

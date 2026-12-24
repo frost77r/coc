@@ -113,6 +113,38 @@
     </view>
 
 
+    <!-- 3.5 成员活跃度视图 -->
+    <view class="card activity-card" wx:if="{{activityList.length > 0}}" style="padding: 0rpx;">
+      <view class="card-header clean" bindtap="toggleActivityCollapse">
+        <view class="act-head-left">
+          <text class="card-title">成员活跃度</text>
+          <text class="act-head-pill high" wx:if="{{activitySummary}}">高活 {{activitySummary.highCount}}</text>
+          <text class="act-head-pill low" wx:if="{{activitySummary && activitySummary.lowCount > 0}}">低活 {{activitySummary.lowCount}}</text>
+        </view>
+        <text class="collapse-arrow {{collapseActivity ? 'collapsed' : ''}}">▼</text>
+      </view>
+
+      <view class="activity-body" wx:if="{{!collapseActivity}}">
+        <view class="act-sort-bar">
+          <view class="act-sort-pill {{activitySort === 'score' ? 'active' : ''}}" data-sort="score" bindtap="onSortActivity">综合</view>
+          <view class="act-sort-pill {{activitySort === 'donations' ? 'active' : ''}}" data-sort="donations" bindtap="onSortActivity">捐兵</view>
+          <view class="act-sort-pill {{activitySort === 'ratio' ? 'active' : ''}}" data-sort="ratio" bindtap="onSortActivity">捐收比</view>
+          <view class="act-sort-pill {{activitySort === 'raid' ? 'active' : ''}}" data-sort="raid" bindtap="onSortActivity">突袭</view>
+        </view>
+
+        <view class="act-row" wx:for="{{activityList}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
+          <view class="act-left">
+            <view class="act-name-line">
+              <text class="act-name">{{item.name}}</text>
+              <text class="act-th" wx:if="{{item.townHallLevel}}">TH{{item.townHallLevel}}</text>
+            </view>
+            <text class="act-meta">捐 {{item.donations}} / 收 {{item.donationsReceived}} · 比 {{item.ratioText}} · 突袭 {{item.raidLootText}}({{item.raidAttacks}}/{{item.raidLimit}})</text>
+          </view>
+          <text class="act-level {{item.level}}">{{item.levelText}}</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 4. 成员列表 -->
     <view class="card member-card" wx:if="{{members.length > 0}}" style="padding: 0rpx;">
       <view class="card-header clean" bindtap="toggleMembersCollapse">
