@@ -60,83 +60,6 @@ function getLegendBestTrophies(player) {
 function normalizePlayerData(player) {
   if (!player) return null;
 
-  // 英雄总级 (home village)
-  const homeHeroes = (player.heroes || []).filter(h => h.village === 'home' || !h.village);
-  const heroTotalLevel = homeHeroes.reduce((sum, h) => sum + (h.level || 0), 0);
-  const heroMaxLevel = homeHeroes.reduce((sum, h) => sum + (h.maxLevel || 0), 0);
-  const heroTotalCount = homeHeroes.length;
-
-  // 兵种统计
-  const homeTroops = (player.troops || []).filter(t => t.village === 'home' || !t.village);
-  const troopMaxCount = homeTroops.filter(isMaxed).length;
-  const troopTotalCount = homeTroops.length;
-
-  // 法术统计
-  const homeSpells = (player.spells || []).filter(s => s.village === 'home' || !s.village);
-  const spellMaxCount = homeSpells.filter(isMaxed).length;
-  const spellTotalCount = homeSpells.length;
-
-  // 按 village 分组
-  const heroesByVillage = { home: [], builderBase: [] };
-  (player.heroes || []).forEach(h => {
-    const key = h.village === 'builderBase' ? 'builderBase' : 'home';
-    heroesByVillage[key].push({
-      ...h,
-      nameText: translateItemName(h.name),
-      villageText: formatVillage(h.village || 'home'),
-      isMaxed: isMaxed(h),
-      gap: (h.maxLevel || 0) - (h.level || 0)
-    });
-  });
-
-  const troopsByVillage = { home: [], builderBase: [] };
-  (player.troops || []).forEach(t => {
-    const key = t.village === 'builderBase' ? 'builderBase' : 'home';
-    troopsByVillage[key].push({
-      ...t,
-      nameText: translateItemName(t.name),
-      villageText: formatVillage(t.village || 'home'),
-      isMaxed: isMaxed(t),
-      gap: (t.maxLevel || 0) - (t.level || 0)
-    });
-  });
-
-  const spellsByVillage = { home: [], builderBase: [] };
-  (player.spells || []).forEach(s => {
-    const key = s.village === 'builderBase' ? 'builderBase' : 'home';
-    spellsByVillage[key].push({
-      ...s,
-      nameText: translateItemName(s.name),
-      villageText: formatVillage(s.village || 'home'),
-      isMaxed: isMaxed(s),
-      gap: (s.maxLevel || 0) - (s.level || 0)
-    });
-  });
-
-
-
-  // 装备
-  const equipmentList = [];
-  (player.heroes || []).forEach(h => {
-    if (h.equipment && h.equipment.length > 0) {
-      h.equipment.forEach(eq => {
-        equipmentList.push({
-          ...eq,
-          village: h.village || 'home',
-          villageText: formatVillage(h.village || 'home'),
-          heroName: h.name,
-          heroNameText: translateItemName(h.name),
-          nameText: translateItemName(eq.name),
-          isMaxed: isMaxed(eq),
-          gap: (eq.maxLevel || 0) - (eq.level || 0)
-        });
-      });
-    }
-  });
-
-  // 排名（API 不返回排名，显示"暂无"）
-  const rankText = player.rank ? formatNumber(player.rank) : '暂无';
-
   // 历史最高双值：bestLegendTrophies / bestTrophies
   let historyBestTrophiesText = '';
   const bestLegend = getLegendBestTrophies(player);
@@ -151,36 +74,23 @@ function normalizePlayerData(player) {
   }
 
   return {
-    ...player,
-    heroTotalLevel,
-    heroMaxLevel,
-    heroTotalCount,
-    troopMaxCount,
-    troopTotalCount,
-    spellMaxCount,
-    spellTotalCount,
-    heroesByVillage,
-    troopsByVillage,
-    spellsByVillage,
-
-    equipmentList,
-    // 头像：优先赛季段位图标
-    avatarIconUrl: getPlayerAvatarIcon(player),
+    tag: player.tag || '',
+    name: player.name || '',
+    expLevel: player.expLevel || 0,
+    townHallLevel: player.townHallLevel || 0,
+    builderHallLevel: player.builderHallLevel || 0,
+    verified: !!player.verified,
+    clan: player.clan ? {
+      tag: player.clan.tag || '',
+      name: player.clan.name || '',
+      clanLevel: player.clan.clanLevel || 0
+    } : null,
     clanBadgeUrl: getClanBadgeUrl(player.clan),
-    // 普通联赛图标（用于 chip）
-    leagueIconUrl: getLeagueIcon(player),
-    // 赛季段位图标（用于 chip 和头像区）
     leagueTierIconUrl: getLeagueTierIcon(player),
     oldLeagueIconUrl,
-    // 联赛名中文
-    leagueNameText: translateLeagueName(player.league && player.league.name),
-    leagueTierNameText: (player.leagueTier && player.leagueTier.id) ? translateLeagueTierId(player.leagueTier.id) : translateLeagueTierName(player.leagueTier && player.leagueTier.name),
-    builderBaseLeagueNameText: translateBuilderBaseLeagueName(player.builderBaseLeague && player.builderBaseLeague.name),
     roleText: formatRole(player.role),
     warPreferenceText: formatWarPreference(player.warPreference),
     warPreferenceClass: player.warPreference === 'in' ? 'war-in' : 'war-out',
-    // 数字格式化
-    hasLegendData: !!player.legendStatistics,
     trophiesText: formatNumber(player.trophies),
     bestLegendTrophiesText: formatNumber(bestLegend),
     bestTrophiesText: formatNumber(player.bestTrophies),
@@ -188,15 +98,12 @@ function normalizePlayerData(player) {
     warStarsText: formatNumber(player.warStars),
     donationsText: formatNumber(player.donations),
     donationsReceivedText: formatNumber(player.donationsReceived),
-    clanCapitalContributionsText: formatNumber(player.clanCapitalContributions),
     attackWinsText: formatNumber(player.attackWins),
     defenseWinsText: formatNumber(player.defenseWins),
-    rankText,
     levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
     battleIconUrl: iconService.getStaticIcon('battle'),
     clanWarIconUrl: iconService.getStaticIcon('clan-war'),
     clanCwlIconUrl: iconService.getStaticIcon('clan-cwl'),
-    // 大本营图标
     townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
     builderHallIconUrl: player.builderHallLevel ? iconService.getIconByType('building', 'bh' + player.builderHallLevel) : null
   };
@@ -212,25 +119,11 @@ Page({
     hasPlayer: false,
     loadedOnce: false,
 
-    // 列表数据
+    // 列表数据（仅放视图所需字段；完整资料与列表存实例属性以降低 setData 传输量）
     defaultPlayerTag: '',
-    playerList: [],
 
-    // 完整玩家数据
-    playerFull: null,
+    // 精简视图资料
     playerProcessed: null,
-
-    // 折叠状态
-    collapseHeroes: false,
-    collapseEquipment: true,
-    collapseTroops: true,
-    collapseSpells: true,
-    collapseAchievements: true,
-    collapseLabels: true,
-    collapsePlayerHouse: true,
-    collapseBuilderBase: true,
-
-
 
     // 联赛报名入口
     leagueSignupEntry: null,
@@ -242,11 +135,13 @@ Page({
     leagueSignupEntryPlayerTag: ''
   },
   onLoad() {
+    this._playerFull = null;
+    this._playerList = [];
     // 监听 manifest 更新
     if (iconService.onManifestUpdated) {
       this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
-        if (this.data.playerFull) {
-          const processed = normalizePlayerData(this.data.playerFull);
+        if (this._playerFull) {
+          const processed = normalizePlayerData(this._playerFull);
           this.setData({ playerProcessed: processed });
         }
       });
@@ -303,13 +198,13 @@ Page({
       .then((res) => {
         this._playersLoading = false;
         const playerList = res.data || [];
+        this._playerList = playerList;
         if (playerList.length === 0) {
           this._playerFull = null;
           wx.removeStorageSync('defaultPlayer');
           this.setData({
             loading: false,
             hasPlayer: false,
-            playerList: [],
             defaultPlayerTag: '',
             playerProcessed: null,
             leagueSignupEntry: null,
@@ -320,11 +215,11 @@ Page({
         const defaultPlayer = playerList.find(p => p.isDefault);
         const defaultTag = defaultPlayer ? defaultPlayer.playerTag : '';
         const hasDefault = playerList.some(p => p.playerTag === defaultTag);
+        const targetTag = hasDefault ? defaultTag : playerList[0].playerTag;
 
         this.setData({
           hasPlayer: true,
-          playerList,
-          defaultPlayerTag: hasDefault ? defaultTag : playerList[0].playerTag
+          defaultPlayerTag: targetTag
         });
 
         this.loadPlayerFull();
@@ -339,33 +234,40 @@ Page({
     const tag = this.data.defaultPlayerTag;
     if (!tag) {
       this.setData({ loading: false });
-      return;
+      return Promise.resolve();
     }
 
     // 同一玩家的完整资料请求进行中时复用当前请求，避免重复 onShow/刷新触发并发请求。
-    if (this._playerFullLoadingTag === tag) return;
+    if (this._playerFullLoadingTag === tag && this._playerFullPromise) {
+      return this._playerFullPromise;
+    }
 
     const cacheKey = cache.makePlayerFullKey(tag);
+    const listPlayer = (this._playerList || []).find(p => p.playerTag === tag);
+
+    const applyPlayerView = (playerData, forceWarRefresh) => {
+      const enriched = listPlayer ? { ...playerData, verified: !!(playerData.verified || listPlayer.verified) } : playerData;
+      this._playerFull = enriched;
+      const processed = normalizePlayerData(enriched);
+      this.setData({
+        loading: false,
+        error: null,
+        playerProcessed: processed,
+        loadedOnce: true
+      });
+      if (listPlayer) {
+        wx.setStorageSync('defaultPlayer', listPlayer);
+      }
+      this.loadLeagueSignupEntry(enriched);
+      this.loadClanWarStatus(enriched.clan ? enriched.clan.tag : '', { forceRefresh: !!forceWarRefresh });
+    };
 
     // 非强制刷新时，优先读取缓存
     if (!forceRefresh) {
       const cached = cache.getCache(cacheKey);
       if (cached.hit && !cached.expired) {
-        const processed = normalizePlayerData(cached.data);
-        this.setData({
-          loading: false,
-          error: null,
-          playerFull: cached.data,
-          playerProcessed: processed,
-          loadedOnce: true
-        });
-        const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
-        if (listPlayer) {
-          wx.setStorageSync('defaultPlayer', listPlayer);
-        }
-        this.loadLeagueSignupEntry(cached.data);
-        this.loadClanWarStatus(cached.data.clan ? cached.data.clan.tag : '');
-        return;
+        applyPlayerView(cached.data, false);
+        return Promise.resolve();
       }
     } else {
       // 强制刷新时，先清空缓存确保完全重新拉取数据
@@ -374,24 +276,18 @@ Page({
 
     // 缓存未命中或已过期，请求云函数
     this._playerFullLoadingTag = tag;
-    callApi('accountService', { action: 'getPlayerFull', playerTag: tag, forceRefresh })
+    const promise = callApi('accountService', { action: 'getPlayerFull', playerTag: tag, forceRefresh })
       .then((res) => {
-        if (this._playerFullLoadingTag === tag) this._playerFullLoadingTag = '';
+        if (this._playerFullLoadingTag === tag) {
+          this._playerFullLoadingTag = '';
+          this._playerFullPromise = null;
+        }
         if (!res.result || !res.result.ok) {
           const msg = (res.result && res.result.message) || '获取玩家资料失败';
           // 网络失败时降级使用过期缓存
           const cached = cache.getCache(cacheKey);
           if (cached.hit) {
-            const processed = normalizePlayerData(cached.data);
-            this.setData({
-              loading: false,
-              error: null,
-              playerFull: cached.data,
-              playerProcessed: processed,
-              loadedOnce: true
-            });
-            this.loadLeagueSignupEntry(cached.data);
-            this.loadClanWarStatus(cached.data.clan ? cached.data.clan.tag : '');
+            applyPlayerView(cached.data, false);
           } else {
             this.setData({ loading: false, error: msg });
           }
@@ -400,50 +296,31 @@ Page({
         }
 
         const player = res.result.data;
-        const processed = normalizePlayerData(player);
         cache.setCache(cacheKey, player);
-
-        this.setData({
-          loading: false,
-          error: null,
-          playerFull: player,
-          playerProcessed: processed,
-          loadedOnce: true
-        });
-
-        const listPlayer = this.data.playerList.find(p => p.playerTag === tag);
-        if (listPlayer) {
-          wx.setStorageSync('defaultPlayer', listPlayer);
-        }
+        applyPlayerView(player, forceRefresh);
         if (showToast) wx.showToast({ title: '已刷新', icon: 'success' });
-        this.loadLeagueSignupEntry(player);
-        this.loadClanWarStatus(player.clan ? player.clan.tag : '', { forceRefresh });
       }, () => {
-        if (this._playerFullLoadingTag === tag) this._playerFullLoadingTag = '';
+        if (this._playerFullLoadingTag === tag) {
+          this._playerFullLoadingTag = '';
+          this._playerFullPromise = null;
+        }
         const cached = cache.getCache(cacheKey);
         if (cached.hit) {
-          const processed = normalizePlayerData(cached.data);
-          this.setData({
-            loading: false,
-            error: null,
-            playerFull: cached.data,
-            playerProcessed: processed,
-            loadedOnce: true
-          });
-          this.loadLeagueSignupEntry(cached.data);
-          this.loadClanWarStatus(cached.data.clan ? cached.data.clan.tag : '');
+          applyPlayerView(cached.data, false);
         } else {
           this.setData({ loading: false, error: '网络请求失败，请重试' });
         }
         if (showToast) wx.showToast({ title: '刷新失败', icon: 'none' });
       });
+
+    this._playerFullPromise = promise;
+    return promise;
   },
 
   // 下拉刷新
   onPullDownRefresh() {
-    this.loadPlayerFull({ forceRefresh: true, showToast: true });
-    // 延迟停止刷新动画，等数据加载完成
-    setTimeout(() => wx.stopPullDownRefresh(), 1000);
+    Promise.resolve(this.loadPlayerFull({ forceRefresh: true, showToast: true }))
+      .finally(() => wx.stopPullDownRefresh());
   },
 
   // 刷新
@@ -454,7 +331,7 @@ Page({
   // 切换账号
   onSwitchAccount() {
     const currentTag = this.data.defaultPlayerTag;
-    const players = this.data.playerList || [];
+    const players = this._playerList || [];
 
     if (!players.length) {
       wx.showToast({ title: '暂无账号', icon: 'none' });
@@ -494,10 +371,11 @@ Page({
           return;
         }
         bindingDomain.invalidatePlayers();
-        const updatedList = (this.data.playerList || []).map(p => ({
+        const updatedList = (this._playerList || []).map(p => ({
           ...p,
           isDefault: p.playerTag === player.playerTag
         }));
+        this._playerList = updatedList;
         const nextDefault = updatedList.find(p => p.playerTag === player.playerTag) || player;
         wx.setStorageSync('defaultPlayer', nextDefault);
         const app = getApp();
@@ -506,7 +384,6 @@ Page({
         }
         this._playerFull = null;
         this.setData({
-          playerList: updatedList,
           defaultPlayerTag: player.playerTag,
           playerProcessed: null,
           leagueSignupEntry: null,
@@ -653,7 +530,7 @@ Page({
 
   // 跳转到部落详情
   goClanDetail() {
-    const player = this.data.playerFull || {};
+    const player = this._playerFull || this.data.playerProcessed || {};
     const clanTag = (player.clan && player.clan.tag) || '';
 
     if (!clanTag) {
@@ -710,8 +587,8 @@ Page({
       return;
     }
 
-    // 从 playerList 中获取当前账号信息
-    const currentPlayer = this.data.playerList.find(p => p.playerTag === playerTag);
+    // 从 _playerList 中获取当前账号信息
+    const currentPlayer = (this._playerList || []).find(p => p.playerTag === playerTag);
     if (!currentPlayer) {
       wx.showToast({ title: '账号信息异常', icon: 'none' });
       return;

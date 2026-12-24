@@ -1,6 +1,7 @@
 const { callApi } = require('../../../utils/api');
 var leagueDomain = require('../../../utils/cache/domains/league');
 var bindingDomain = require('../../../utils/cache/domains/binding');
+var groupDomain = require('../../../utils/cache/domains/group');
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -136,15 +137,9 @@ Page({
   },
 
   loadMyGroupsForSelect() {
-    callApi('groupService', { action: 'listMyGroups' })
+    groupDomain.getList({ preferCache: true })
       .then((res) => {
-        const result = res.result || {};
-        if (!result.ok) {
-          this.showNoGroupError(result.message || '读取部落组失败');
-          return;
-        }
-
-        const groups = result.groups || [];
+        const groups = (res && res.data) || [];
         if (groups.length === 0) {
           this.showNoGroupError('你还没有加入部落组，请先创建或加入部落组');
           return;
@@ -403,8 +398,11 @@ Page({
       && hasDeadline
       && !this.data.submitting
       && !this.data.closingLeague;
-    this.setData({ canSubmit, submitHintText });
-    this.updateSubmitText();
+    let submitText = this.data.currentEvent ? '保存设置' : '开启联赛';
+    if (this.data.submitting) {
+      submitText = this.data.currentEvent ? '保存中...' : '开启中...';
+    }
+    this.setData({ canSubmit, submitHintText, submitText });
   },
 
   updateSubmitText() {

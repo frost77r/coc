@@ -1,5 +1,6 @@
 const { callApi } = require('../../../utils/api');
 var groupCache = require('../../../utils/groupCache');
+var leagueDomain = require('../../../utils/cache/domains/league');
 
 Page({
   data: {
@@ -179,12 +180,13 @@ Page({
       this._checkingLeagueSignup = true;
 
       var self = this;
-      callApi('leagueService', { action: 'getOpenMonthlyLeague', groupId: groupId })
+      leagueDomain.getOpenEvent(groupId, { preferCache: true })
         .then(function(res) {
-          var result = res.result || {};
-          if (result.ok && result.event) {
+          var result = (res && res.data) || {};
+          var evt = result.event || (result._id ? result : null);
+          if (evt && evt._id) {
             wx.navigateTo({
-              url: '/pages/league/signup/signup?groupId=' + groupId + '&eventId=' + result.event._id
+              url: '/pages/league/signup/signup?groupId=' + groupId + '&eventId=' + evt._id
             });
           } else {
             wx.showToast({ title: '当前部落组还没有开启联赛报名', icon: 'none' });

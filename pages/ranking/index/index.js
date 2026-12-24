@@ -5,6 +5,7 @@ const { callApi } = require('../../../utils/api');
 const { formatNumber } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 const { getCache, setCache } = require('../../../utils/cache');
+const cocDomain = require('../../../utils/cache/domains/coc');
 
 const POINTS_LABEL_MAP = {
   clan: '部落积分',
@@ -38,7 +39,6 @@ Page({
       { key: 'capital', label: '都城' }
     ],
     rankings: [],
-    allRankings: [],
     page: 1,
     hasMore: false,
     rankingsLoading: false,
@@ -47,11 +47,12 @@ Page({
   },
 
   onLoad() {
+    this._allRankings = [];
     this.loadLocations();
   },
 
   onShow() {
-    if (this.data.locations.length > 0 && !this.data.rankingsLoading) {
+    if (this.data.locations.length > 0 && !this.data.rankingsLoading && this.data.rankings.length === 0) {
       this.loadRankings();
     }
   },
@@ -61,15 +62,14 @@ Page({
   loadLocations() {
     this.setData({ loading: true, error: '' });
 
-    callApi('cocApiService', { action: 'getLocations', limit: 300 })
+    cocDomain.getLocations({ preferCache: true })
       .then((res) => {
-        const result = res.result || {};
-        if (!result.ok || !result.data) {
-          this.setData({ error: result.message || '获取地区列表失败', loading: false });
+        const raw = res && res.data;
+        const items = Array.isArray(raw) ? raw : ((raw && raw.items) || []);
+        if (!items.length) {
+          this.setData({ error: '获取地区列表失败', loading: false });
           return;
         }
-
-        const items = result.data.items || [];
         
         // 过滤掉原本可能包含的 global，然后手动在最前面添加
         const filteredItems = items.filter(l => l.id !== 'global' && l.id !== '32000006');
@@ -88,22 +88,14 @@ Page({
           countryCode: '🌍'
         });
 
-        this.setData({ locations: sorted, loading: false });
-
-        // 默认选中中国
+        // 默认选中中国，未找到则选全球，合并为单次 setData
         const china = sorted.find(l => l.countryCode === 'CN');
-        if (china) {
-          this.setData({
-            selectedLocationId: china.id,
-            selectedLocationName: china.name
-          });
-        } else {
-          // 如果没找到中国，默认全球
-          this.setData({
-            selectedLocationId: 'global',
-            selectedLocationName: '全球'
-          });
-        }
+        this.setData({
+          locations: sorted,
+          loading: false,
+          selectedLocationId: china ? china.id : 'global',
+          selectedLocationName: china ? china.name : '全球'
+        });
 
         this.loadRankings();
       }, () => {
@@ -131,7 +123,8 @@ Page({
   switchTab(e) {
     const { key } = e.currentTarget.dataset;
     const pointsLabel = POINTS_LABEL_MAP[key] || '';
-    this.setData({ activeTab: key, rankings: [], allRankings: [], page: 1, hasMore: false, pointsLabel });
+    this._allRankings = [];
+    this.setData({ activeTab: key, rankings: [], page: 1, hasMore: false, pointsLabel });
     this.loadRankings();
   },
 
@@ -165,8 +158,8 @@ Page({
       const cached = getCache(cacheKey);
       if (cached.hit && !cached.expired && cached.data && cached.data.length > 0) {
         const items = cached.data;
+        this._allRankings = items;
         this.setData({
-          allRankings: items,
           rankings: items.slice(0, 50),
           page: 1,
           hasMore: items.length > 50,
@@ -219,8 +212,8 @@ Page({
         setCache(cacheKey, items, 15 * 60 * 1000); // 缓存 15 分钟
         // 用户已切换榜单时，旧请求只能写缓存，不能覆盖当前页面。
         if (this._rankingsRequestKey !== requestKey) return;
+        this._allRankings = items;
         this.setData({
-          allRankings: items,
           rankings: items.slice(0, 50),
           page: 1,
           hasMore: items.length > 50,
@@ -251,20 +244,24 @@ Page({
   },
 
   onReachBottom() {
-    const { allRankings, page, hasMore } = this.data;
+    const allRankings = this._allRankings || [];
+    const { page, hasMore } = this.data;
     if (!hasMore) return;
     
-    // 显示加载动画（因为是内存截取，速度很快，可直接 setData）
     wx.showNavigationBarLoading();
     
+    const start = page * 50;
     const nextPage = page + 1;
-    const nextRankings = allRankings.slice(0, nextPage * 50);
-    
-    this.setData({
-      rankings: nextRankings,
+    const slice = allRankings.slice(start, nextPage * 50);
+    const patch = {
       page: nextPage,
       hasMore: allRankings.length > nextPage * 50
-    }, () => {
+    };
+    slice.forEach((item, idx) => {
+      patch[`rankings[${start + idx}]`] = item;
+    });
+    
+    this.setData(patch, () => {
       wx.hideNavigationBarLoading();
     });
   },

@@ -37,14 +37,14 @@ Page({
     this._doCompare(tag1, tag2);
   },
 
-  _doCompare(tag1, tag2) {
+  _doCompare(tag1, tag2, extraOpts) {
     var self = this;
-    var opts = {
+    var opts = Object.assign({
       preferCache: true,
       forceRefresh: false
-    };
+    }, extraOpts || {});
 
-    Promise.all([
+    return Promise.all([
       cocDomain.getPlayerFull(tag1, opts),
       cocDomain.getPlayerFull(tag2, opts)
     ]).then(function(results) {
@@ -169,44 +169,12 @@ Page({
   onPullDownRefresh() {
     var tag1 = (this.data.tag1 || '').trim().replace(/^#/, '');
     var tag2 = (this.data.tag2 || '').trim().replace(/^#/, '');
-    if (tag1 && tag2) {
+    if (tag1 && tag2 && tag1 !== tag2) {
       this.setData({ loading: true, error: '', compared: false });
-      var self = this;
-      cocDomain.getPlayerFull(tag1, { forceRefresh: true, preferCache: false }).then(function(res1) {
-        return cocDomain.getPlayerFull(tag2, { forceRefresh: true, preferCache: false }).then(function(res2) {
-          return [res1, res2];
-        });
-      }).then(function(results) {
-        var r1 = results[0].data || {};
-        var r2 = results[1].data || {};
-        var p1 = r1.data || r1.player || r1;
-        var p2 = r2.data || r2.player || r2;
-        if (!p1 || !p1.tag || !p2 || !p2.tag) {
-          self.setData({ error: '加载玩家数据失败', loading: false });
-          return;
-        }
-        var n1 = self.normalizePlayer(p1);
-        var n2 = self.normalizePlayer(p2);
-        var h1 = n1.heroList;
-        var h2 = n2.heroList;
-        var allHeroNames = {};
-        h1.forEach(function(h) { allHeroNames[h.name] = true; });
-        h2.forEach(function(h) { allHeroNames[h.name] = true; });
-        var heroCompare = Object.keys(allHeroNames).map(function(name) {
-          var a = null, b = null;
-          for (var i = 0; i < h1.length; i++) { if (h1[i].name === name) { a = h1[i]; break; } }
-          for (var i = 0; i < h2.length; i++) { if (h2[i].name === name) { b = h2[i]; break; } }
-          return {
-            nameText: a ? a.nameText : (b ? b.nameText : name),
-            level1: a ? a.level : 0,
-            level2: b ? b.level : 0
-          };
-        }).sort(function(a, b) { return (b.level1 + b.level2) - (a.level1 + a.level2); });
-        self.setData({ player1: n1, player2: n2, heroCompare: heroCompare, compared: true, loading: false });
-      }).catch(function() {
-        self.setData({ error: '加载玩家数据失败', loading: false });
-      });
+      this._doCompare(tag1, tag2, { forceRefresh: true, preferCache: false })
+        .finally(function() { wx.stopPullDownRefresh(); });
+    } else {
+      wx.stopPullDownRefresh();
     }
-    wx.stopPullDownRefresh();
   }
 });

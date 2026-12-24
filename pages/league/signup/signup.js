@@ -3,6 +3,7 @@ const iconService = require('../../../utils/cocIconService');
 var leagueDomain = require('../../../utils/cache/domains/league');
 var bindingDomain = require('../../../utils/cache/domains/binding');
 var cocDomain = require('../../../utils/cache/domains/coc');
+var groupDomain = require('../../../utils/cache/domains/group');
 
 function formatWarLeagueName(name) {
   const map = {
@@ -113,14 +114,9 @@ Page({
   },
 
   loadMyGroupsForSelect() {
-    callApi('groupService', { action: 'listMyGroups' })
+    groupDomain.getList({ preferCache: true })
       .then((res) => {
-        const result = res.result || {};
-        if (!result.ok) {
-          this.setData({ event: null, loadingEvent: false, eventError: true });
-          return;
-        }
-        const groups = result.groups || [];
+        const groups = (res && res.data) || [];
         if (groups.length === 0) {
           this.setData({ event: null, loadingEvent: false, eventError: true });
           wx.showToast({ title: '请先加入部落组', icon: 'none' });
@@ -206,21 +202,25 @@ Page({
   },
 
   onEventLoaded(evt, fallbackGroupId) {
-    this.buildSignupClanOptions(evt);
+    const options = this.computeSignupClanOptions(evt);
     this.setData({
       event: evt,
+      signupClanOptions: options,
       loadingEvent: false,
       groupName: evt.groupName || '',
       groupId: evt.groupId || fallbackGroupId || this.data.groupId
     }, () => {
-      this.loadBoundPlayers();
-      this.loadMySignups({ forceRefresh: true });
+      this.updateAllLockStatus();
+      Promise.all([
+        this.loadBoundPlayers({ preferCache: true }),
+        this.loadMySignups({ forceRefresh: true })
+      ]);
     });
   },
 
-  buildSignupClanOptions(evt) {
-    const clans = evt.clans || [];
-    const options = clans.map(c => ({
+  computeSignupClanOptions(evt) {
+    const clans = (evt && evt.clans) || [];
+    return clans.map(c => ({
       clanTag: c.clanTag,
       clanName: c.clanName || c.name || c.clanTag,
       clanLevel: c.clanLevel || 0,
@@ -231,7 +231,10 @@ Page({
       locked: false,
       lockedText: ''
     }));
-    this.setData({ signupClanOptions: options }, () => {
+  },
+
+  buildSignupClanOptions(evt) {
+    this.setData({ signupClanOptions: this.computeSignupClanOptions(evt) }, () => {
       this.updateAllLockStatus();
     });
   },
