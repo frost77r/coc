@@ -199,12 +199,32 @@ Page({
     }
   },
 
-  _renderCurrentPoster() {
+  async _renderCurrentPoster() {
     const ctx = this._ctx;
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
 
     const mode = this.data.mode;
+    const choices = [1, 2, 3];
+    const pick = choices[Math.floor(Math.random() * choices.length)];
+    const background = `https://api.frost77r.cn/poster-bg/${mode}-${pick}.png`;
+    const generation = (this._posterGeneration || 0) + 1;
+    this._posterGeneration = generation;
+    this._loadedBackground = null;
+    try {
+      const image = this._canvas.createImage();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = background;
+      });
+      if (generation !== this._posterGeneration) return;
+      this._loadedBackground = image;
+    } catch (e) {
+      // 背景加载失败时由 _drawBg 使用现有渐变兜底。
+    }
+    if (generation !== this._posterGeneration) return;
+    ctx.clearRect(0, 0, W, H);
     if (mode === 'profile' && this._player) {
       this._drawProfilePoster(ctx, this._player);
     } else if (mode === 'ranked' && this._player) {
@@ -215,6 +235,18 @@ Page({
   },
 
   _drawBg(ctx, c1, c2) {
+    if (this._loadedBackground) {
+      const image = this._loadedBackground;
+      const scale = Math.max(W / image.width, H / image.height);
+      const sw = W / scale;
+      const sh = H / scale;
+      ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, 0, 0, W, H);
+      ctx.fillStyle = 'rgba(5, 10, 22, 0.34)';
+      ctx.fillRect(0, 0, W, H);
+      // 中下部信息区使用深色玻璃底，背景主体仍可见。
+      fillRoundRect(ctx, 24, 210, W - 48, 710, 30, 'rgba(7, 13, 27, 0.74)');
+      return;
+    }
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, c1);
     grad.addColorStop(1, c2);

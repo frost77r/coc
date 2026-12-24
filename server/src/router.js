@@ -14,25 +14,35 @@ const { resolveDownload } = require('./handlers/cwlReportService');
 const auth = require('./auth');
 const config = require('./config');
 const ICON_ROOT = path.resolve(__dirname, '../public/icons');
+const POSTER_BG_ROOT = path.resolve(__dirname, '../public/poster-bg');
 const ICON_TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const POSTER_BG_TYPES = { '.png': 'image/png', '.webp': 'image/webp' };
 const SOFT_BUSINESS_REASONS = new Set(['notFound', 'accessDenied', 'notInWar', 'noDefaultPlayer']);
 const HARD_AUTH_REASONS = new Set(['invalidIp', 'invalidAuthorization']);
 
-function serveIcon(req, res, pathname) {
+function serveStaticImage(req, res, pathname, routePrefix, root, types, label, maxAge) {
   let relative;
-  try { relative = decodeURIComponent(pathname.slice('/icons/'.length)); }
-  catch { return send(res, 400, { ok: false, message: '非法图标路径' }); }
-  if (!relative || relative.includes('\0')) return send(res, 400, { ok: false, message: '非法图标路径' });
-  const file = path.resolve(ICON_ROOT, ...relative.split('/'));
-  if (!file.startsWith(ICON_ROOT + path.sep)) return send(res, 400, { ok: false, message: '非法图标路径' });
+  try { relative = decodeURIComponent(pathname.slice(routePrefix.length)); }
+  catch { return send(res, 400, { ok: false, message: `非法${label}路径` }); }
+  if (!relative || relative.includes('\0')) return send(res, 400, { ok: false, message: `非法${label}路径` });
+  const file = path.resolve(root, ...relative.split('/'));
+  if (!file.startsWith(root + path.sep)) return send(res, 400, { ok: false, message: `非法${label}路径` });
   const ext = path.extname(file).toLowerCase();
-  if (!ICON_TYPES[ext]) return send(res, 404, { ok: false, message: '图标不存在' });
+  if (!types[ext]) return send(res, 404, { ok: false, message: `${label}不存在` });
   let stat;
-  try { stat = fs.statSync(file); } catch { return send(res, 404, { ok: false, message: '图标不存在' }); }
-  if (!stat.isFile()) return send(res, 404, { ok: false, message: '图标不存在' });
-  if (!fs.realpathSync(file).startsWith(fs.realpathSync(ICON_ROOT) + path.sep)) return send(res, 400, { ok: false, message: '非法图标路径' });
-  res.writeHead(200, { 'Content-Type': ICON_TYPES[ext], 'Content-Length': stat.size, 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" });
+  try { stat = fs.statSync(file); } catch { return send(res, 404, { ok: false, message: `${label}不存在` }); }
+  if (!stat.isFile()) return send(res, 404, { ok: false, message: `${label}不存在` });
+  if (!fs.realpathSync(file).startsWith(fs.realpathSync(root) + path.sep)) return send(res, 400, { ok: false, message: `非法${label}路径` });
+  res.writeHead(200, { 'Content-Type': types[ext], 'Content-Length': stat.size, 'Cache-Control': `public, max-age=${maxAge}`, 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" });
   fs.createReadStream(file).pipe(res);
+}
+
+function serveIcon(req, res, pathname) {
+  return serveStaticImage(req, res, pathname, '/icons/', ICON_ROOT, ICON_TYPES, '图标', 300);
+}
+
+function servePosterBg(req, res, pathname) {
+  return serveStaticImage(req, res, pathname, '/poster-bg/', POSTER_BG_ROOT, POSTER_BG_TYPES, '海报背景', 86400);
 }
 
 const buckets = new Map(); // ip -> {count, resetAt}
@@ -85,6 +95,9 @@ async function route(req, res) {
   try {
     if (req.method === 'GET' && url.pathname.startsWith('/icons/')) {
       return serveIcon(req, res, url.pathname);
+    }
+    if (req.method === 'GET' && url.pathname.startsWith('/poster-bg/')) {
+      return servePosterBg(req, res, url.pathname);
     }
     if (req.method === 'GET' && url.pathname === '/health') {
       return send(res, 200, { ok: true, service: 'coc-api', ts: Date.now() });

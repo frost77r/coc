@@ -140,6 +140,17 @@
    - 新增 `pages/toolbox/share-poster/index`，支持「首领名片 / 排位战报 / 部落战报」3 模板 2× 高清 Canvas 2D 绘制、保存到相册与 `wx.showShareImageMenu` 一键发微信群，并接入工具页、当前部落战与排位日志快捷入口。
 - **全量校验**：JS 语法 `100/100` 通过，Emoji `0` 命中，45 页 `0` 死按钮/断链/告警，全量端到端测试通过；微信开发者工具实测构建 `√ preview`（总包 `1.3 MB`，主包 `857.7 KB`，`/pages/league/` `244.4 KB`，`/pages/toolbox/` `190.3 KB`）。
 
+### 第四批深度增强：海报背景接入（任务 15）
+
+- **当前状态：代码与测试完成，生产部署受 SSH 主机密钥校验阻塞，未提交**。
+- `pages/toolbox/share-poster/index.js`：名片/排位/部落战生成时按当前 mode 从对应三张背景随机选择，Canvas 2D 按铺满裁切绘制，图片加载失败回退原渐变；保留现有生成、下载和分享出口。
+- `server/src/router.js`：新增匿名 `/poster-bg/*` 静态路由，沿用 icons 的解码、路径穿越/符号链接防护和响应安全头；icons 路由抽成共用静态图片服务，原有 PNG/WebP/JPG/JPEG/SVG 类型及缓存策略保持不变，海报背景支持 PNG/WebP。
+- **本地验证**：两个改动 JS 均 `node --check` 通过，`git diff --check` 通过；`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过（2/2）。Node 18 下测试因 better-sqlite3 原生模块 Node ABI 不匹配失败，改用项目 Node 22 后通过。
+- **生产部署未执行**：连接 `root@api.frost77r.cn` 时 SSH 返回 `Host key verification failed`。为避免未经验证的服务器身份而关闭校验或覆盖 known_hosts，未同步源码、备份/重启 PM2 或执行线上 URL 验收。待恢复/确认服务器主机密钥后，按用户要求仅备份并同步 `server/src`，再执行健康、匿名 401、9 张背景 URL 200、icons 与 loopback 验收。
+- **提交未执行**：部署验收仍未完成；当前工作树仅含本任务的 `pages/toolbox/share-poster/index.js`、`server/src/router.js` 与本状态文件。
+
+---
+
 ## 剩余待用户决策 / 真机验证事项
 
 1. **微信开发者工具与真机验证**：请在开发者工具中核验分包后的主包/分包实际压缩体积、真机首屏瀑布与 `setData` 耗时，以及暗亮主题下新 PNG 图标和 CSS 徽标的视觉效果。
