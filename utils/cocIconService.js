@@ -217,6 +217,8 @@ function normalizeType(type) {
     equipment: 'equipment',
     siege: 'sieges', sieges: 'sieges',
     pet: 'pets', pets: 'pets',
+    squad: 'squads', squads: 'squads',
+    guardian: 'guardians', guardians: 'guardians',
     townhall: 'townhalls', townhalls: 'townhalls', th: 'townhalls',
     building: 'building', buildings: 'building',
     icon: 'icons', icons: 'icons'
@@ -264,6 +266,8 @@ function getSpellIcon(name) { return getUnitIcon('spells', name); }
 function getEquipmentIcon(name) { return getUnitIcon('equipment', name); }
 function getSiegeIcon(name) { return getUnitIcon('sieges', name); }
 function getPetIcon(name) { return getUnitIcon('pets', name); }
+function getSquadIcon(name) { return getUnitIcon('squads', name); }
+function getGuardianIcon(name) { return getUnitIcon('guardians', name); }
 function getStaticIcon(name) { return getUnitIcon('icons', name); }
 
 function getTownHallIcon(level) {
@@ -332,6 +336,8 @@ module.exports = {
   getEquipmentIcon,
   getSiegeIcon,
   getPetIcon,
+  getSquadIcon,
+  getGuardianIcon,
   getStaticIcon,
   getTownHallIcon,
   getLeagueTierIconKey,

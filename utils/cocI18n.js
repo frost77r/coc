@@ -572,6 +572,24 @@ function translateItemName(name) {
     'Ice Block Spell': '冰块法术',
     'Totem Spell': '图腾法术',
     'Angry Spell': '愤怒法术',
+    'Heroic Spell': '英雄法术',
+
+    // 19本小队与守护者
+    'Barch Squad': '胡弓小队',
+    'Giant Wizard Squad': '胖法小队',
+    'Wall Breaker Squad': '炸弹小队',
+    'Minion Squad': '亡灵小队',
+    'Balloon Squad': '气球小队',
+    'Golem Witch Squad': '石巫小队',
+    'Hog Rider Squad': '野猪小队',
+    'Miner Squad': '矿工小队',
+    'Healer Squad': '天使小队',
+    'P.E.K.K.A Titan Squad': '皮卡泰坦小队',
+    'Dragons Squad': '飞龙小队',
+    'Baby Dragon Squad': '龙宝小队',
+    'Smasher': '重击者',
+    'Logger': '伐木者',
+    'Longshot': '远射手',
 
     // 英雄装备
     'Giant Gauntlet': '巨型手套',
@@ -614,7 +632,10 @@ function translateItemName(name) {
     'Frost Flake': '冷冽冰晶',
     'Dark Crown': '暗黑皇冠',
     'Electro Fangs': '雷电獠牙',
-    'Monolith Arrow': '擎天箭矢'
+    'Monolith Arrow': '擎天箭矢',
+    'Blizzard Axe': '暴雪战斧',
+    'Portal Pendant': '传送吊坠',
+    'Revenge Deck': '复仇卡组'
   };
   return map[name] || name;
 }

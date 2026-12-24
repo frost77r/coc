@@ -717,6 +717,7 @@ Page({
       'Grand Warden': '咏王',
       'Royal Champion': '闰土',
       'Minion Prince': '王子',
+      'Dragon Duke': '龙公爵',
       'Spirit Fox': '灵狐'
     };
     return map[name] || name;

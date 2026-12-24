@@ -73,7 +73,7 @@ function parseHeroSection(sectionString) {
     if (isNaN(heroId)) return;
     
     let heroName = `Unknown Hero ${heroId}`;
-    const hEntry = armyIdMap.heroes && (armyIdMap.heroes[heroId] || armyIdMap.heroes[heroIdStr]);
+    const hEntry = armyIdMap.heroes && (armyIdMap.heroes[heroId] || armyIdMap.heroes[hero]);
     if (hEntry) {
       heroName = typeof hEntry === 'string' ? hEntry : hEntry.name;
     }
