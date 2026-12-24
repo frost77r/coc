@@ -50,7 +50,8 @@
       "root": "pages/toolbox",
       "name": "toolbox",
       "pages": [
-        "ore-calc/index"
+        "ore-calc/index",
+        "zap-calc/index"
       ]
     }
   ],

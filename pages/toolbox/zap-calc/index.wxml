@@ -1,0 +1,178 @@
+<view class="page">
+  <!-- 顶部模式切换 + 账号同步 -->
+  <view class="top-bar">
+    <view class="mode-tabs">
+      <view class="mode-tab {{mode === 'zap' ? 'active' : ''}}" data-mode="zap" bindtap="onSelectMode">闪震计算</view>
+      <view class="mode-tab {{mode === 'fireball' ? 'active' : ''}}" data-mode="fireball" bindtap="onSelectMode">大火球计算</view>
+    </view>
+    <view class="sync-pill" bindtap="onSwitchPlayer">
+      <text wx:if="{{syncing}}">同步中...</text>
+      <text wx:elif="{{syncedPlayerName}}">{{syncedPlayerName}}</text>
+      <text wx:else>手动配置</text>
+    </view>
+  </view>
+
+  <!-- 进攻方等级调节卡 -->
+  <view class="card spell-card">
+    <view class="spell-row">
+      <view class="spell-left">
+        <image class="spell-icon" wx:if="{{lightningIcon}}" src="{{lightningIcon}}" mode="aspectFit" />
+        <view class="spell-info">
+          <text class="spell-name">雷电法术</text>
+          <text class="spell-meta">单发伤害 {{lightningDmg}}</text>
+        </view>
+      </view>
+      <view class="stepper">
+        <view class="step-btn {{lightningLv <= 1 ? 'disabled' : ''}}" data-delta="-1" bindtap="onStepLightning">-</view>
+        <text class="step-val">Lv.{{lightningLv}}</text>
+        <view class="step-btn {{lightningLv >= maxLightningLv ? 'disabled' : ''}}" data-delta="1" bindtap="onStepLightning">+</view>
+      </view>
+    </view>
+
+    <view class="spell-row">
+      <view class="spell-left">
+        <image class="spell-icon" wx:if="{{eqIcon}}" src="{{eqIcon}}" mode="aspectFit" />
+        <view class="spell-info">
+          <text class="spell-name">地震法术</text>
+          <text class="spell-meta">首震 {{eqPct}}% · 半径 {{eqRadius}}格</text>
+        </view>
+      </view>
+      <view class="stepper">
+        <view class="step-btn {{eqLv <= 1 ? 'disabled' : ''}}" data-delta="-1" bindtap="onStepEq">-</view>
+        <text class="step-val">Lv.{{eqLv}}</text>
+        <view class="step-btn {{eqLv >= maxEqLv ? 'disabled' : ''}}" data-delta="1" bindtap="onStepEq">+</view>
+      </view>
+    </view>
+
+    <view class="spell-row" wx:if="{{mode === 'fireball'}}">
+      <view class="spell-left">
+        <image class="spell-icon" wx:if="{{fireballIcon}}" src="{{fireballIcon}}" mode="aspectFit" />
+        <view class="spell-info">
+          <text class="spell-name">大火球（咏王）</text>
+          <text class="spell-meta">爆发伤害 {{fireballDmg}}</text>
+        </view>
+      </view>
+      <view class="stepper">
+        <view class="step-btn {{fireballLv <= 1 ? 'disabled' : ''}}" data-delta="-1" bindtap="onStepFireball">-</view>
+        <text class="step-val">Lv.{{fireballLv}}</text>
+        <view class="step-btn {{fireballLv >= maxFireballLv ? 'disabled' : ''}}" data-delta="1" bindtap="onStepFireball">+</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 最优结果展示卡 -->
+  <view class="result-card {{mode === 'fireball' ? 'fire' : ''}}" wx:if="{{bestPlan}}">
+    <view class="result-head">
+      <view>
+        <text class="result-target">{{selectedDefCn}} Lv.{{selectedDefLv}}</text>
+        <text class="result-hp">生命值 {{selectedDefHp}} HP · TH{{selectedDefUnlockTh}} 解锁</text>
+      </view>
+      <view class="stepper light">
+        <view class="step-btn {{selectedDefLv <= selectedDefMinLv ? 'disabled' : ''}}" data-delta="-1" bindtap="onStepDefenseLv">-</view>
+        <text class="step-val">Lv.{{selectedDefLv}}</text>
+        <view class="step-btn {{selectedDefLv >= selectedDefMaxLv ? 'disabled' : ''}}" data-delta="1" bindtap="onStepDefenseLv">+</view>
+      </view>
+    </view>
+
+    <view class="best-banner">
+      <view class="best-left">
+        <text class="best-tag">最优方案</text>
+        <text class="best-combo">{{bestPlan.label}}</text>
+      </view>
+      <view class="best-right">
+        <text class="best-space">{{bestPlan.spaceCost}} 格法术</text>
+        <text class="best-overkill">溢出 {{bestPlan.overkill}} 伤害</text>
+      </view>
+    </view>
+
+    <!-- 全部备选组合 -->
+    <view class="plan-list">
+      <view class="plan-item {{item.isBest ? 'best' : ''}}" wx:for="{{plans}}" wx:key="eq">
+        <view class="plan-main">
+          <text class="plan-label">{{item.label}}</text>
+          <text class="plan-detail">{{item.detailText}}</text>
+        </view>
+        <view class="plan-right">
+          <text class="plan-space">{{item.spaceCost}} 格</text>
+          <text class="plan-total">总伤 {{item.totalDmg}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 目标大本 + 防御选择 -->
+  <view class="card">
+    <view class="section-row">
+      <text class="section-title">目标防御建筑</text>
+      <text class="section-sub">按对手大本自动设满级</text>
+    </view>
+
+    <scroll-view class="pill-scroll" scroll-x enable-flex>
+      <view class="pill-row">
+        <view
+          class="th-pill {{activeTh === item ? 'active' : ''}}"
+          wx:for="{{thPresets}}"
+          wx:key="*this"
+          data-th="{{item}}"
+          bindtap="onSelectTh"
+        >TH{{item}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="cat-row">
+      <view
+        class="cat-pill {{activeCategory === item.key ? 'active' : ''}}"
+        wx:for="{{categories}}"
+        wx:key="key"
+        data-cat="{{item.key}}"
+        bindtap="onSelectCategory"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="def-grid">
+      <view
+        class="def-chip {{item.selected ? 'active' : ''}} {{!item.unlocked ? 'locked' : ''}}"
+        wx:for="{{defenseList}}"
+        wx:key="name"
+        data-name="{{item.name}}"
+        bindtap="onSelectDefense"
+      >
+        <text class="def-chip-name">{{item.nameCn}}</text>
+        <text class="def-chip-meta" wx:if="{{item.unlocked}}">Lv.{{item.level}} · {{item.hp}}</text>
+        <text class="def-chip-meta" wx:else>TH{{item.minTh}}解锁</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 当前大本全防御速查表 -->
+  <view class="card">
+    <view class="section-row">
+      <text class="section-title">TH{{activeTh}} {{mode === 'zap' ? '闪震' : '火球'}}一图速查</text>
+      <text class="section-sub">点击任意行切换查看</text>
+    </view>
+
+    <view class="quick-table">
+      <view class="qt-head">
+        <text class="qt-col-name">建筑</text>
+        <text class="qt-col-hp">满级血量</text>
+        <text class="qt-col-plan">推荐方案</text>
+        <text class="qt-col-space">法术格</text>
+      </view>
+      <view
+        class="qt-row {{item.name === selectedDefName ? 'active' : ''}}"
+        wx:for="{{quickTable}}"
+        wx:key="name"
+        data-name="{{item.name}}"
+        bindtap="onTapQuickRow"
+      >
+        <view class="qt-col-name">
+          <text class="qt-name">{{item.nameCn}}</text>
+          <text class="qt-lv">Lv.{{item.level}}</text>
+        </view>
+        <text class="qt-col-hp">{{item.hp}}</text>
+        <text class="qt-col-plan {{item.isOneShot ? 'oneshot' : ''}}">{{item.bestLabel}}</text>
+        <text class="qt-col-space">{{item.spaceCost}}</text>
+      </view>
+    </view>
+  </view>
+</view>
