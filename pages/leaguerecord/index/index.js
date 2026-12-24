@@ -184,11 +184,8 @@ function formatSigned(num) {
 }
 
 function formatStars(stars) {
-  var s = Number(stars || 0);
-  if (s >= 3) return '★★★';
-  if (s === 2) return '★★☆';
-  if (s === 1) return '★☆☆';
-  return '☆☆☆';
+  var s = Math.max(0, Math.min(3, Math.floor(Number(stars || 0))));
+  return s + '星';
 }
 
 function getLeagueTierNumber(playerOrProcessed) {
@@ -404,7 +401,7 @@ function clampStars(value) {
 
 function makeStarsArray(stars) {
   return [0, 1, 2].map(function(i) {
-    return { index: i, filled: i < stars, text: i < stars ? '★' : '☆' };
+    return { index: i, filled: i < stars };
   });
 }
 
@@ -428,7 +425,7 @@ function normalizeBattleLogItem(item, index) {
     opponentPlayerTag: item.opponentPlayerTag || '',
     stars: stars,
     starsArray: makeStarsArray(stars),
-    starText: '★'.repeat(stars) + '☆'.repeat(3 - stars),
+    starText: stars + '星',
     destructionPercentage: safeDestruction,
     destructionText: safeDestruction.toFixed(1),
     gold: gold, elixir: elixir, darkElixir: darkElixir,

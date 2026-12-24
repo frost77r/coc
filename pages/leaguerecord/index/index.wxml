@@ -28,11 +28,13 @@
               <text class="ranked-hero-tag">{{playerProcessed.tag || playerTag}}</text>
             </view>
             <view class="ranked-hero-actions">
-              <view class="btn-season-history {{activeTab === 'history' ? 'active' : ''}}" data-key="history" bindtap="switchTab">
-                <text user-select="true">{{activeTab === 'history' ? '返回战况' : '赛季历史 ❯'}}</text>
+              <view class="btn-season-history ui-inline-meta {{activeTab === 'history' ? 'active' : ''}}" data-key="history" bindtap="switchTab">
+                <text user-select="true">{{activeTab === 'history' ? '返回战况' : '赛季历史'}}</text>
+                <view class="ui-chevron-right sm" wx:if="{{activeTab !== 'history'}}"></view>
               </view>
-              <view class="btn-season-history {{activeTab === 'logs' ? 'active' : ''}}" data-key="logs" bindtap="switchTab">
-                <text user-select="true">{{activeTab === 'logs' ? '返回战况' : '对战日志 ❯'}}</text>
+              <view class="btn-season-history ui-inline-meta {{activeTab === 'logs' ? 'active' : ''}}" data-key="logs" bindtap="switchTab">
+                <text user-select="true">{{activeTab === 'logs' ? '返回战况' : '对战日志'}}</text>
+                <view class="ui-chevron-right sm" wx:if="{{activeTab !== 'logs'}}"></view>
               </view>
             </view>
           </view>
@@ -64,10 +66,10 @@
           <view class="legend-player">
             <text class="legend-name">{{playerName || playerTag}}</text>
           </view>
-          <view class="legend-total">
+          <view class="legend-total ui-inline-meta">
             <text>总计：</text>
             <text class="legend-total-cups {{legendDailySummary.netTotal >= 0 ? 'positive' : 'negative'}}">{{legendDailySummary.netText}}</text>
-            <text>🏆</text>
+            <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
           </view>
         </view>
 
@@ -90,17 +92,27 @@
               <view class="battle-cell attack-cell {{item.type === 'summary' ? (item.attack.trophyClass === 'positive' ? 'legend-result-good' : '') : (item.attack.empty ? 'empty-cell' : (item.attack.stars > 0 ? 'legend-result-good' : 'legend-result-bad'))}}">
                 <block wx:if="{{item.type === 'summary'}}">
                   <text class="battle-side-label">进攻</text>
-                  <text class="battle-cups {{item.attack.trophyClass || 'positive'}}">{{item.attack.trophyText}} 🏆</text>
+                  <view class="battle-cups ui-inline-meta {{item.attack.trophyClass || 'positive'}}">
+                    <text>{{item.attack.trophyText}}</text>
+                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                  </view>
                 </block>
                 <block wx:else>
                   <view class="battle-left">
                     <text class="battle-name">{{item.attack.opponentName}}</text>
                     <view class="battle-sub battle-result-line">
                       <text class="battle-percent">{{item.attack.destructionText}}</text>
-                      <text class="battle-stars">{{item.attack.starText}}</text>
+                      <view class="battle-stars ui-star-row" wx:if="{{!item.attack.empty}}">
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                      </view>
                     </view>
                   </view>
-                  <text class="battle-cups {{item.attack.trophyClass || (item.attack.empty ? 'neutral' : 'positive')}}">{{item.attack.trophyText}} 🏆</text>
+                  <view class="battle-cups ui-inline-meta {{item.attack.trophyClass || (item.attack.empty ? 'neutral' : 'positive')}}">
+                    <text>{{item.attack.trophyText}}</text>
+                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                  </view>
                 </block>
               </view>
 
@@ -108,17 +120,27 @@
               <view class="battle-cell defense-cell {{item.type === 'summary' ? (item.defense.trophyClass === 'positive' ? 'legend-result-good' : '') : (item.defense.empty ? 'empty-cell' : (item.defense.stars === 0 ? 'legend-result-good' : 'legend-result-bad'))}}">
                 <block wx:if="{{item.type === 'summary'}}">
                   <text class="battle-side-label">防守</text>
-                  <text class="battle-cups {{item.defense.trophyClass || 'negative'}}">{{item.defense.trophyText}} 🏆</text>
+                  <view class="battle-cups ui-inline-meta {{item.defense.trophyClass || 'negative'}}">
+                    <text>{{item.defense.trophyText}}</text>
+                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                  </view>
                 </block>
                 <block wx:else>
                   <view class="battle-left">
                     <text class="battle-name">{{item.defense.opponentName}}</text>
                     <view class="battle-sub battle-result-line">
                       <text class="battle-percent">{{item.defense.destructionText}}</text>
-                      <text class="battle-stars">{{item.defense.starText}}</text>
+                      <view class="battle-stars ui-star-row" wx:if="{{!item.defense.empty}}">
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                      </view>
                     </view>
                   </view>
-                  <text class="battle-cups {{item.defense.trophyClass || (item.defense.empty ? 'neutral' : 'negative')}}">{{item.defense.trophyText}} 🏆</text>
+                  <view class="battle-cups ui-inline-meta {{item.defense.trophyClass || (item.defense.empty ? 'neutral' : 'negative')}}">
+                    <text>{{item.defense.trophyText}}</text>
+                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                  </view>
                 </block>
               </view>
             </view>
@@ -175,8 +197,8 @@
                       </view>
                     </view>
                     <view class="ranked-log-stats-row">
-                      <view class="ranked-log-stars">
-                        <text class="ranked-star {{star.filled ? 'ranked-star-filled' : ''}}" wx:for="{{item.starsArray}}" wx:for-item="star" wx:key="index">{{star.text}}</text>
+                      <view class="ranked-log-stars ui-star-row">
+                        <image class="ui-star-icon sm" wx:for="{{item.starsArray}}" wx:for-item="star" wx:key="index" src="/images/icons/{{star.filled ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                       </view>
                       <view class="ranked-log-destruction">
                         <text>{{item.destructionText}}%</text>

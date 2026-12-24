@@ -49,10 +49,10 @@
                     <view class="progress-bar-fill" style="width: {{item.progress}}%"></view>
                   </view>
                 </view>
-                <view class="stars-container">
-                  <text class="star {{item.stars > 0 ? 'active' : ''}}">★</text>
-                  <text class="star {{item.stars > 1 ? 'active' : ''}}">★</text>
-                  <text class="star {{item.stars > 2 ? 'active' : ''}}">★</text>
+                <view class="stars-container ui-star-row">
+                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                 </view>
               </view>
             </view>

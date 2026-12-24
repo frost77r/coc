@@ -72,7 +72,7 @@
                       <view class="war-clan-badge-shell" wx:if="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}"><image class="war-clan-badge" src="{{match.ourSide.badgeUrls.medium || match.ourSide.badgeUrls.small}}" mode="aspectFit" lazy-load /></view>
                       <text class="war-clan-name">{{match.ourSide.name}}</text>
                       <view class="war-main-score">
-                        <text class="star-symbol">★</text>
+                        <image class="star-symbol ui-star-icon lg" src="/images/icons/star-filled.png" mode="aspectFit" />
                         <text class="war-stars">{{match.ourSide.stars || 0}}</text>
                       </view>
                       <view class="war-sub-score">
@@ -88,7 +88,7 @@
                       <view class="war-clan-badge-shell" wx:if="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}"><image class="war-clan-badge" src="{{match.enemySide.badgeUrls.medium || match.enemySide.badgeUrls.small}}" mode="aspectFit" lazy-load /></view>
                       <text class="war-clan-name">{{match.enemySide.name}}</text>
                       <view class="war-main-score">
-                        <text class="star-symbol">★</text>
+                        <image class="star-symbol ui-star-icon lg" src="/images/icons/star-filled.png" mode="aspectFit" />
                         <text class="war-stars">{{match.enemySide.stars || 0}}</text>
                       </view>
                       <view class="war-sub-score">
@@ -170,10 +170,10 @@
                             </view>
                             <view class="attack-right">
                               <text class="attack-destruction">{{item.attackDest}}%</text>
-                              <view class="attack-stars">
-                                <text class="attack-star-icon {{item.attackStars > 0 ? 'lit' : 'dim'}}">★</text>
-                                <text class="attack-star-icon {{item.attackStars > 1 ? 'lit' : 'dim'}}">★</text>
-                                <text class="attack-star-icon {{item.attackStars > 2 ? 'lit' : 'dim'}}">★</text>
+                              <view class="attack-stars ui-star-row">
+                                <image class="ui-star-icon sm" src="/images/icons/{{item.attackStars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                                <image class="ui-star-icon sm" src="/images/icons/{{item.attackStars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                                <image class="ui-star-icon sm" src="/images/icons/{{item.attackStars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                               </view>
                             </view>
                           </view>
@@ -218,10 +218,10 @@
                             </view>
                             <view class="attack-right">
                               <text class="attack-destruction">{{item.attackDest}}%</text>
-                              <view class="attack-stars">
-                                <text class="attack-star-icon {{item.attackStars > 0 ? 'lit' : 'dim'}}">★</text>
-                                <text class="attack-star-icon {{item.attackStars > 1 ? 'lit' : 'dim'}}">★</text>
-                                <text class="attack-star-icon {{item.attackStars > 2 ? 'lit' : 'dim'}}">★</text>
+                              <view class="attack-stars ui-star-row">
+                                <image class="ui-star-icon sm" src="/images/icons/{{item.attackStars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                                <image class="ui-star-icon sm" src="/images/icons/{{item.attackStars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                                <image class="ui-star-icon sm" src="/images/icons/{{item.attackStars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                               </view>
                             </view>
                           </view>
@@ -248,7 +248,10 @@
               <text class="col-rank">#</text>
               <text class="col-name">部落</text>
               <text class="col-wl">胜/负</text>
-              <text class="col-score">★ 星数</text>
+              <view class="col-score ui-inline-meta">
+                <image class="ui-star-icon xs" src="/images/icons/star-filled.png" mode="aspectFit" />
+                <text>星数</text>
+              </view>
               <text class="col-total">总分</text>
             </view>
             <view class="table-body">
@@ -282,7 +285,9 @@
               <text class="col-rank">#</text>
               <text class="col-name">玩家</text>
               <text class="col-attack">进攻</text>
-              <text class="col-star">⭐</text>
+              <view class="col-star ui-inline-meta" style="justify-content:center;">
+                <image class="ui-star-icon xs" src="/images/icons/star-filled.png" mode="aspectFit" />
+              </view>
               <text class="col-3star">3星</text>
               <text class="col-dest">摧毁</text>
             </view>
@@ -334,7 +339,10 @@
                    <image class="team-badge" src="{{item.clan.badgeUrls.small}}" mode="aspectFit" lazy-load></image>
                    <text class="team-name">{{item.clan.name}}</text>
                    <view class="team-stats" wx:if="{{item.state !== 'preparation'}}">
-                     <text class="stars text-gold" user-select="true">⭐ {{item.clan.stars || 0}}</text>
+                     <view class="stars text-gold ui-inline-meta">
+                       <image class="ui-star-icon xs" src="/images/icons/star-filled.png" mode="aspectFit" />
+                       <text user-select="true">{{item.clan.stars || 0}}</text>
+                     </view>
                      <text class="dest text-purple">{{item.clan.destructionPercentage ? item.clan.destructionPercentage + '%' : '0%'}}</text>
                    </view>
                 </view>
@@ -354,7 +362,10 @@
                    <image class="team-badge" src="{{item.opponent.badgeUrls.small}}" mode="aspectFit" lazy-load></image>
                    <text class="team-name" user-select="true">{{item.opponent.name}}</text>
                    <view class="team-stats" wx:if="{{item.state !== 'preparation'}}">
-                     <text class="stars text-gold">⭐ {{item.opponent.stars || 0}}</text>
+                     <view class="stars text-gold ui-inline-meta">
+                       <image class="ui-star-icon xs" src="/images/icons/star-filled.png" mode="aspectFit" />
+                       <text>{{item.opponent.stars || 0}}</text>
+                     </view>
                      <text class="dest text-purple">{{item.opponent.destructionPercentage ? item.opponent.destructionPercentage + '%' : '0%'}}</text>
                    </view>
                 </view>

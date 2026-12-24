@@ -47,7 +47,7 @@
           <view class="war-clan-badge-shell"><image class="war-clan-badge" src="{{war.ourSide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit" lazy-load></image></view>
           <text class="war-clan-name">{{war.ourSide.name}}</text>
           <view class="war-main-score">
-            <text class="star-symbol">★</text>
+            <image class="star-symbol ui-star-icon lg" src="/images/icons/star-filled.png" mode="aspectFit" />
             <text class="war-stars">{{war.ourStars}}</text>
           </view>
           <view class="war-sub-score">
@@ -64,7 +64,7 @@
           <view class="war-clan-badge-shell"><image class="war-clan-badge" src="{{war.enemySide.badgeUrls.small || '/images/default-badge.png'}}" mode="aspectFit" lazy-load></image></view>
           <text class="war-clan-name">{{war.enemySide.name}}</text>
           <view class="war-main-score">
-          <text class="star-symbol">★</text>
+            <image class="star-symbol ui-star-icon lg" src="/images/icons/star-filled.png" mode="aspectFit" />
             <text class="war-stars">{{war.enemyStars}}</text>
           </view>
           <view class="war-sub-score">
@@ -138,7 +138,12 @@
             </view>
             <view class="member-summary">
               <text class="member-attack-count">{{item.attackCount}}/{{war.attacksPerMember || 2}}</text>
-              <text class="member-best" wx:if="{{item.bestOppDef}}">防守最佳 <text class="star-text">★{{item.bestOppDef.stars}}</text> · {{item.bestOppDef.destruction}}%</text>
+              <view class="member-best ui-inline-meta" wx:if="{{item.bestOppDef}}">
+                <text>防守最佳</text>
+                <image class="ui-star-icon xs" src="/images/icons/star-filled.png" mode="aspectFit" />
+                <text class="star-text">{{item.bestOppDef.stars}}</text>
+                <text>· {{item.bestOppDef.destruction}}%</text>
+              </view>
             </view>
           </view>
 
@@ -152,10 +157,10 @@
               </view>
               <view class="attack-right">
                 <text class="attack-destruction">{{atk.destructionPercentage}}%</text>
-                <view class="attack-stars">
-                  <text class="attack-star-icon {{atk.stars > 0 ? 'lit' : 'dim'}}">★</text>
-                  <text class="attack-star-icon {{atk.stars > 1 ? 'lit' : 'dim'}}">★</text>
-                  <text class="attack-star-icon {{atk.stars > 2 ? 'lit' : 'dim'}}">★</text>
+                <view class="attack-stars ui-star-row">
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                 </view>
               </view>
             </view>
@@ -189,7 +194,12 @@
             </view>
             <view class="member-summary">
               <text class="member-attack-count">{{item.attackCount}}/{{war.attacksPerMember || 2}}</text>
-              <text class="member-best" wx:if="{{item.bestOppDef}}">防守最佳 <text class="star-text">★{{item.bestOppDef.stars}}</text> · {{item.bestOppDef.destruction}}%</text>
+              <view class="member-best ui-inline-meta" wx:if="{{item.bestOppDef}}">
+                <text>防守最佳</text>
+                <image class="ui-star-icon xs" src="/images/icons/star-filled.png" mode="aspectFit" />
+                <text class="star-text">{{item.bestOppDef.stars}}</text>
+                <text>· {{item.bestOppDef.destruction}}%</text>
+              </view>
             </view>
           </view>
 
@@ -203,10 +213,10 @@
               </view>
               <view class="attack-right">
                 <text class="attack-destruction">{{atk.destructionPercentage}}%</text>
-                <view class="attack-stars">
-                  <text class="attack-star-icon {{atk.stars > 0 ? 'lit' : 'dim'}}">★</text>
-                  <text class="attack-star-icon {{atk.stars > 1 ? 'lit' : 'dim'}}">★</text>
-                  <text class="attack-star-icon {{atk.stars > 2 ? 'lit' : 'dim'}}">★</text>
+                <view class="attack-stars ui-star-row">
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                 </view>
               </view>
             </view>
