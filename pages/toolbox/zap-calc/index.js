@@ -88,8 +88,9 @@ Page({
     try {
       const def = wx.getStorageSync(DEFAULT_PLAYER) || null;
       const listRes = await bindingDomain.getPlayers({ preferCache: true }).catch(() => null);
-      const players = (listRes && Array.isArray(listRes.players)) ? listRes.players : [];
-      const targetTag = (def && (def.playerTag || def.tag)) || (players[0] && (players[0].playerTag || players[0].tag)) || '';
+      const players = (listRes && Array.isArray(listRes.data)) ? listRes.data : [];
+      const defFromList = players.find(p => p && p.isDefault) || players[0] || null;
+      const targetTag = (def && (def.playerTag || def.tag)) || (defFromList && (defFromList.playerTag || defFromList.tag)) || '';
       this.setData({ boundPlayers: players });
       if (targetTag) {
         this._syncFromPlayer(targetTag, false);
@@ -101,8 +102,10 @@ Page({
     if (!tag || this.data.syncing) return;
     this.setData({ syncing: true });
     try {
-      const player = await cocDomain.getPlayerFull(tag, { preferCache: true });
-      if (!player) {
+      const res = await cocDomain.getPlayerFull(tag, { preferCache: true });
+      const raw = (res && res.data) || {};
+      const player = raw.data || raw.player || raw;
+      if (!player || !player.tag) {
         this.setData({ syncing: false });
         return;
       }

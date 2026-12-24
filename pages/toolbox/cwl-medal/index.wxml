@@ -1,0 +1,206 @@
+<view class="page">
+  <!-- 顶部页签切换 -->
+  <view class="tab-bar">
+    <view class="tab-btn {{activeTab === 'calc' ? 'active' : ''}}" data-tab="calc" bindtap="onSelectTab">奖章估算</view>
+    <view class="tab-btn {{activeTab === 'bonus' ? 'active' : ''}}" data-tab="bonus" bindtap="onSelectTab">部落发奖助手</view>
+  </view>
+
+  <!-- 页签一：奖章估算 -->
+  <block wx:if="{{activeTab === 'calc'}}">
+    <!-- 结果总览卡 -->
+    <view class="hero-card" wx:if="{{calcResult}}">
+      <view class="hero-top">
+        <view>
+          <text class="hero-label">预计个人基础奖章（{{calcResult.factorPct}}%）</text>
+          <text class="hero-num">{{calcResult.personalMedals}}</text>
+        </view>
+        <view class="hero-right">
+          <text class="hero-bonus-tag">获额外奖后</text>
+          <text class="hero-bonus-num">{{calcResult.withBonusMedals}}</text>
+        </view>
+      </view>
+
+      <view class="hero-metrics">
+        <view class="metric-box">
+          <text class="metric-val">+{{calcResult.bonusSize}}</text>
+          <text class="metric-lbl">单份额外奖</text>
+        </view>
+        <view class="metric-box">
+          <text class="metric-val">{{calcResult.totalBonusSlots}} 份</text>
+          <text class="metric-lbl">额外名额({{calcResult.baseBonuses}}+{{selectedWins}}胜)</text>
+        </view>
+        <view class="metric-box">
+          <text class="metric-val">{{calcResult.hammersNormal}} / {{calcResult.hammersHero}}</text>
+          <text class="metric-lbl">通用锤 / 英雄锤</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 段位选择 -->
+    <view class="card">
+      <view class="section-row">
+        <text class="section-title">联赛段位</text>
+        <picker mode="selector" range="{{leagueNames}}" value="{{leagueIndex}}" bindchange="onLeaguePickerChange">
+          <view class="picker-pill">{{leagueNames[leagueIndex]}} ›</view>
+        </picker>
+      </view>
+
+      <view class="quick-group-row">
+        <view
+          class="group-chip {{leagueIndex >= item.index && leagueIndex < item.index + 3 ? 'active' : ''}}"
+          wx:for="{{quickGroups}}"
+          wx:key="label"
+          data-index="{{item.index}}"
+          bindtap="onQuickGroupTap"
+        >{{item.label}}</view>
+      </view>
+
+      <!-- 1-8名奖励速览 -->
+      <view class="sub-label">预计小组排名（点击切换）</view>
+      <view class="rank-grid">
+        <view
+          class="rank-cell {{item.active ? 'active' : ''}}"
+          wx:for="{{rankRewards}}"
+          wx:key="rank"
+          data-rank="{{item.rank}}"
+          bindtap="onSelectRank"
+        >
+          <text class="rank-no">第{{item.rank}}名</text>
+          <text class="rank-val">{{item.val}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 个人星数 & 部落胜场 -->
+    <view class="card">
+      <view class="section-row">
+        <text class="section-title">个人获得星数</text>
+        <text class="section-sub">满 8 星即可拿 100% 全额奖章</text>
+      </view>
+      <view class="pill-grid-9">
+        <view
+          class="num-pill {{selectedStars === item ? 'active' : ''}}"
+          wx:for="{{starsList}}"
+          wx:key="*this"
+          data-stars="{{item}}"
+          bindtap="onSelectStars"
+        >{{item === 8 ? '8+' : item}}</view>
+      </view>
+
+      <view class="section-row" style="margin-top: 24rpx;">
+        <text class="section-title">部落总胜场数</text>
+        <text class="section-sub">每赢 1 场额外增加 1 个发奖名额</text>
+      </view>
+      <view class="pill-grid-8">
+        <view
+          class="num-pill {{selectedWins === item ? 'active' : ''}}"
+          wx:for="{{winsList}}"
+          wx:key="*this"
+          data-wins="{{item}}"
+          bindtap="onSelectWins"
+        >{{item}}胜</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 页签二：部落发奖助手 -->
+  <block wx:if="{{activeTab === 'bonus'}}">
+    <view class="card">
+      <view class="section-row">
+        <text class="section-title">选择或输入部落标签</text>
+        <text class="section-sub">自动统计本季联赛星数与出刀</text>
+      </view>
+
+      <!-- 快捷选部落 -->
+      <scroll-view class="clan-scroll" scroll-x enable-flex wx:if="{{boundClans.length > 0}}">
+        <view class="clan-row">
+          <view
+            class="clan-chip {{clanTagInput === item.clanTag ? 'active' : ''}}"
+            wx:for="{{boundClans}}"
+            wx:key="clanTag"
+            data-tag="{{item.clanTag}}"
+            bindtap="onPickBoundClan"
+          >{{item.clanName || item.clanTag}}</view>
+        </view>
+      </scroll-view>
+
+      <view class="search-row">
+        <input class="tag-input" placeholder="输入部落标签，如 #2LYV0JLJV" value="{{clanTagInput}}" bindinput="onClanInput" />
+        <view class="fetch-btn" bindtap="onFetchCwlBonus">{{loadingCwl ? '读取中...' : '读取联赛'}}</view>
+      </view>
+    </view>
+
+    <!-- 加载中 -->
+    <view class="state-card" wx:if="{{loadingCwl}}">
+      <text class="state-text">正在拉取联赛各轮战绩，请稍候...</text>
+    </view>
+
+    <!-- 错误/非联赛期提示 -->
+    <view class="state-card warn" wx:elif="{{cwlError}}">
+      <text class="state-title">{{cwlClanName || clanTagInput}}</text>
+      <text class="state-text">{{cwlError}}</text>
+    </view>
+
+    <!-- 联赛发奖名单 -->
+    <block wx:elif="{{members.length > 0}}">
+      <view class="card bonus-summary">
+        <view class="bs-top">
+          <view>
+            <text class="bs-title">{{cwlClanName}} · {{cwlLeagueName}}</text>
+            <text class="bs-sub">{{cwlSeason}} · {{cwlStateText}} · 已统计 {{cwlRoundsCount}} 场 · {{cwlWins}} 胜</text>
+          </view>
+        </view>
+
+        <view class="bs-controls">
+          <view class="bs-slots">
+            <text class="bs-ctrl-lbl">发奖名额</text>
+            <view class="stepper">
+              <view class="step-btn" data-delta="-1" bindtap="onStepBonusSlots">-</view>
+              <text class="step-val">{{bonusSlots}}</text>
+              <view class="step-btn" data-delta="1" bindtap="onStepBonusSlots">+</view>
+            </view>
+          </view>
+
+          <view class="toggle-chip {{penalizeMissed ? 'active' : ''}}" bindtap="onTogglePenalize">
+            {{penalizeMissed ? '漏刀成员降权：开' : '漏刀成员降权：关'}}
+          </view>
+        </view>
+      </view>
+
+      <view class="card member-list-card">
+        <view class="section-row">
+          <text class="section-title">成员战绩排行（点击勾选发奖）</text>
+          <text class="section-sub">已选 {{selectedBonusCount}} / {{bonusSlots}}</text>
+        </view>
+
+        <view
+          class="member-row {{item.selected ? 'selected' : ''}}"
+          wx:for="{{members}}"
+          wx:key="tag"
+          data-tag="{{item.tag}}"
+          bindtap="onToggleMember"
+        >
+          <view class="m-check {{item.selected ? 'checked' : ''}}">
+            <view class="ui-check" wx:if="{{item.selected}}"></view>
+          </view>
+          <view class="m-info">
+            <view class="m-name-row">
+              <text class="m-rank">#{{item.rank}}</text>
+              <text class="m-name">{{item.name}}</text>
+              <text class="m-th" wx:if="{{item.townHallLevel}}">TH{{item.townHallLevel}}</text>
+            </view>
+            <text class="m-meta">出刀 {{item.attacksUsed}}/{{item.rounds}} · 均毁 {{item.avgDest}}%{{item.missedAttacks > 0 ? (' · 漏刀 ' + item.missedAttacks) : ''}}</text>
+          </view>
+          <view class="m-stars">
+            <text class="m-stars-val">{{item.totalStars}}</text>
+            <text class="m-stars-lbl">星</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="copy-bar">
+        <view class="copy-btn" bindtap="onCopyBonusList">复制发奖名单（{{selectedBonusCount}} 人）</view>
+      </view>
+    </block>
+  </block>
+</view>
