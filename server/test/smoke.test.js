@@ -41,6 +41,14 @@ test('isolated HTTP integration smoke', async t => {
   t.after(async () => { if (app && app.exitCode === null) { app.kill('SIGTERM'); await Promise.race([once(app, 'exit'), delay(2000)]); } if (clash?.listening) await new Promise(r => clash.close(r)); fs.rmSync(work, { recursive: true, force: true }); });
   app.stderr.on('data', b => { appOutput += b.toString(); }); app.stdout.on('data', b => { appOutput += b.toString(); });
   await waitHealth();
+  const Database = require('better-sqlite3');
+  const testDb = new Database(path.join(work, 'isolated.sqlite'), { readonly: true });
+  try {
+    const armyPlan = testDb.prepare('EXPLAIN QUERY PLAN SELECT id FROM coc_saved_armies WHERE _openid = ? ORDER BY created_at DESC LIMIT ?').all('dev-smoke-user', 200);
+    const layoutPlan = testDb.prepare('EXPLAIN QUERY PLAN SELECT id FROM coc_saved_layouts WHERE _openid = ? ORDER BY created_at DESC LIMIT ?').all('dev-smoke-user', 100);
+    assert.ok(armyPlan.some(row => row.detail.includes('idx_saved_armies_owner_created')), JSON.stringify(armyPlan));
+    assert.ok(layoutPlan.some(row => row.detail.includes('idx_saved_layouts_owner_created')), JSON.stringify(layoutPlan));
+  } finally { testDb.close(); }
   const healthResponse = await fetch(`${base}/health`); assert.equal(healthResponse.headers.get('x-content-type-options'), 'nosniff'); assert.equal(healthResponse.headers.get('x-frame-options'), 'DENY');
   const services = ['cocApiService','userService','accountService','clanService','signupService','groupService','leagueService','adminService','leagueBattleService','rankService','cacheWarmService','cwlReportService','toolboxService'];
   for (const name of services) { const r = await api(name, { action: 'health' }); assert.equal(r.status, 200, name); assert.equal(r.body.ok, true, name); }

@@ -179,6 +179,15 @@
 
 ---
 
+## 任务20：部落组搜索输入期间忽略过期响应（完成，2026-12-24）
+
+- **问题**：搜索请求进行中用户编辑标签时，页面虽然清空了结果，但旧请求完成后仍会写回旧标签的结果或错误；同时 `searching` 未随输入解除，导致新查询入口被锁住，交互状态不一致。
+- **改动**：`pages/group/search/search.js` 为每次查询分配递增 requestId；用户编辑输入会使进行中的请求失效并清除旧结果/错误、解除搜索锁。已失效请求的成功与失败回调均不再触碰页面状态。只修改该页面，不涉及 `share-poster`、`village-progress` 或后端。
+- **验证**：`/opt/node22/bin/node --check pages/group/search/search.js` 通过；`git diff --check` 通过；运行模拟页面与延迟 Promise 的回归检查，确认编辑新标签后旧响应不覆盖状态（passed）；`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过 **2/2**。未执行微信开发者工具/真机验收（本改动没有实际设备环境）。
+- **提交**：本轮代码与状态记录一并中文提交，不 push。
+
+---
+
 ## 剩余待用户决策 / 真机验证事项
 
 1. **微信开发者工具与真机验证**：请在开发者工具中核验分包后的主包/分包实际压缩体积、真机首屏瀑布与 `setData` 耗时，以及暗亮主题下新 PNG 图标和 CSS 徽标的视觉效果。
@@ -188,4 +197,13 @@
 
 ## 全局完成状态
 
-`ALL_DONE`（P0–P3 已全部完成并提交推送，剩余项为真机验收与产品决策项）。
+
+
+### 任务21：续跑 B——工具箱收藏查询索引（完成，2026-12-24）
+
+- **选择理由**：与任务20范围独立，避开 `share-poster` / village；优化后端工具箱已存在的云端收藏列表接口。
+- **实现**：新增 `server/migrations/004_toolbox_list_order_indexes.sql`，为 `coc_saved_armies` 与 `coc_saved_layouts` 增加按 `(_openid, created_at DESC)` 排序的复合索引，匹配列表查询过滤与排序，避免用户收藏增多时按创建时间额外排序。
+- **回归校验**：`server/test/smoke.test.js` 在隔离 SQLite 集成测试中通过 `EXPLAIN QUERY PLAN` 断言两个列表查询均使用新索引；同步修正 `syncArmies` 批量上限使用既有 `MAX_ARMIES_PER_USER` 常量（行为仍为 200 条输入上限）。
+- **验证**：Node 22 下相关 JS `node --check` 通过，`git diff --check` 通过；`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过 **2/2**。
+- **范围说明**：未连接 SSH、未触碰生产服务/数据库；本轮不涉及 share-poster、village 和其它页面。
+- **提交**：待提交（提交前发现工作区另有并行改动 `pages/group/search/search.js`，不纳入本轮提交）。

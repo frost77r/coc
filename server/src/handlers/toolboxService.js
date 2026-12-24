@@ -142,7 +142,7 @@ function deleteArmy(e, openid) {
 }
 
 function syncArmies(e, openid) {
-  const incoming = Array.isArray(e.armies) ? e.armies.slice(0, 100) : [];
+  const incoming = Array.isArray(e.armies) ? e.armies.slice(0, MAX_ARMIES_PER_USER) : [];
   const run = db().transaction((items) => {
     for (const raw of items) {
       const item = normalizeArmyInput(raw);
