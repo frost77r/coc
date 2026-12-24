@@ -255,6 +255,8 @@ async function cocApiService(ctx) {
   }
 }
 
+const inFlightRequests = new Map();
+
 async function requestWithCache(action, event, fetcher, options = {}) {
   const spec = CACHE_SPECS[action];
   if (!spec) return fetcher();
@@ -271,12 +273,28 @@ async function requestWithCache(action, event, fetcher, options = {}) {
     });
   }
 
-  const fresh = await fetcher();
+  let pending = inFlightRequests.get(cacheKey);
+  const joinedInFlight = !!pending;
+  if (!pending) {
+    pending = Promise.resolve().then(fetcher);
+    inFlightRequests.set(cacheKey, pending);
+  }
+
+  let fresh;
+  try {
+    fresh = await pending;
+  } finally {
+    if (inFlightRequests.get(cacheKey) === pending) inFlightRequests.delete(cacheKey);
+  }
+
   if (fresh && fresh.ok) {
-    cache.set(cacheKey, fresh, spec.ttlMs);
-    return withDebugCacheMeta(fresh, event, {
-      hit: false, stale: false, cacheKey,
-      fetchedAtMs: now, expiresAtMs: now + spec.ttlMs,
+    if (!joinedInFlight) cache.set(cacheKey, fresh, spec.ttlMs);
+    const result = joinedInFlight ? (cache.get(cacheKey)?.payload || fresh) : fresh;
+    const resultCache = cache.get(cacheKey);
+    return withDebugCacheMeta(result, event, {
+      hit: joinedInFlight, stale: false, cacheKey,
+      fetchedAtMs: resultCache?.fetchedAtMs || now,
+      expiresAtMs: resultCache?.expiresAtMs || now + spec.ttlMs,
     });
   }
 

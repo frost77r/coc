@@ -10,7 +10,7 @@ const net = require('node:net');
 const { setTimeout: delay } = require('node:timers/promises');
 
 const root = path.resolve(__dirname, '..');
-let work, app, base, clash, appOutput = '';
+let work, app, base, clash, appOutput = '', locationRequests = 0;
 async function freePort() {
   const srv = net.createServer(); srv.listen(0, '127.0.0.1'); await once(srv, 'listening');
   const port = srv.address().port; await new Promise(r => srv.close(r)); return port;
@@ -32,8 +32,11 @@ test('isolated HTTP integration smoke', async t => {
   work = fs.mkdtempSync(path.join(os.tmpdir(), 'coc-api-test-'));
   const port = await freePort(), clashPort = await freePort();
   clash = require('node:http').createServer((req, res) => {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(req.url.includes('/players/') ? { tag: '#TEST1', name: 'Test Player', townHallLevel: 16, heroes: [] } : { items: [], paging: {} }));
+    if (req.url.startsWith('/locations')) locationRequests++;
+    setTimeout(() => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(req.url.includes('/players/') ? { tag: '#TEST1', name: 'Test Player', townHallLevel: 16, heroes: [] } : { items: [], paging: {} }));
+    }, 25);
   }).listen(clashPort, '127.0.0.1');
   await once(clash, 'listening');
   base = `http://127.0.0.1:${port}`;
@@ -76,6 +79,14 @@ test('isolated HTTP integration smoke', async t => {
   const armyMap = await api('cocApiService', { action: 'getArmyIdMap' }); assert.equal(armyMap.status, 200); assert.equal(armyMap.body.ok, true); assert.ok(armyMap.body.data && armyMap.body.data.heroes);
   const icon = await fetch(`${base}/icons/heroes/archer-queen.png`); assert.equal(icon.status, 200);
   const external = await api('cocApiService', { action: 'getLocations', limit: 1 }); assert.equal(external.status, 200); assert.equal(external.body.ok, true); assert.ok(external.body.data && typeof external.body.data === 'object');
+  locationRequests = 0;
+  const concurrentLocations = await Promise.all([
+    api('cocApiService', { action: 'getLocations', limit: 2, forceRefresh: true }),
+    api('cocApiService', { action: 'getLocations', limit: 2, forceRefresh: true }),
+    api('cocApiService', { action: 'getLocations', limit: 2, forceRefresh: true }),
+  ]);
+  assert.ok(concurrentLocations.every(result => result.status === 200 && result.body.ok), JSON.stringify(concurrentLocations));
+  assert.equal(locationRequests, 1, '相同缓存键的并发强制刷新应只请求一次上游');
   const syncA = await api('toolboxService', { action: 'syncArmies', armies: [{ title: 'Smoke Army', category: 'legend', code: 'u10x5s2x2' }] }, token);
   assert.equal(syncA.status, 200); assert.equal(syncA.body.ok, true); assert.equal(syncA.body.armies.length, 1);
   const syncL = await api('toolboxService', { action: 'syncLayouts', layouts: [{ name: 'Smoke Layout', type: 'war', link: 'https://link.clashofclans.com/cn?action=OpenLayout&id=TH19' }] }, token);

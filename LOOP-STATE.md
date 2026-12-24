@@ -215,3 +215,12 @@
 - **验证**：`/opt/node22/bin/node --check pages/group/requests/requests.js` 通过；通过模拟 `Page`/`callApi` 的回归脚本确认网络失败显示错误、真实空结果显示空态且成功重试清除错误；`git diff --check` 通过。未执行微信开发者工具/真机验收。
 - **范围说明**：仅修改本页面 JS/WXML 与本状态文件；未触碰后端、搜索、海报或全村进度相关文件。
 - **提交**：中文提交，不 push。
+
+### 任务23：续跑 B——Clash API 缓存并发击穿去重（完成，2026-12-24）
+
+- **选择理由**：与任务22的前端申请列表错误态独立，选择后端查询与缓存优化；同一缓存键在过期或 `forceRefresh` 时此前会并发触发多次 Clash API 请求。
+- **改动**：`server/src/handlers/cocApiService.js` 增加按缓存键的进程内 in-flight Promise 去重；首个请求负责写入缓存，同键并发请求复用同一上游结果并正确返回缓存元数据；请求失败时始终清理门闩，避免后续请求永久等待。
+- **回归测试**：`server/test/smoke.test.js` 的隔离 Clash mock 增加延迟与请求计数，使用三个并发 `getLocations(forceRefresh)` 断言三次业务请求只产生一次上游请求，且全部响应成功。
+- **验证**：`/opt/node22/bin/node --check server/src/handlers/cocApiService.js`、`/opt/node22/bin/node --check server/test/smoke.test.js` 通过；`PATH=/opt/node22/bin:$PATH npm --prefix server test` 通过 **2/2**；`git diff --check` 通过。
+- **范围说明**：仅修改 `server/src/handlers/cocApiService.js`、`server/test/smoke.test.js` 与本状态文件；未修改 `pages/`，未部署、未连接 SSH、未触碰生产服务或数据库迁移文件。
+- **提交**：待提交，提交前已确认工作树仅含本任务后端文件，不纳入另一路并行改动。
