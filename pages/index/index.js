@@ -1,6 +1,7 @@
 const { callApi } = require('../../utils/api');
 // ===== 工具函数 =====
 const cache = require('../../utils/cache');
+const bindingDomain = require('../../utils/cache/domains/binding');
 const warStatus = require('../../utils/warStatus');
 const {
   formatRole, formatWarPreference, formatVillage, translateItemName,
@@ -288,14 +289,15 @@ Page({
 
   loadData() {
     this.setData({ loading: true, error: null });
-    callApi('accountService', { action: 'listPlayers' })
+    bindingDomain.getPlayers({ preferCache: true, backgroundRefresh: true })
       .then((res) => {
-        if (!res.result || !res.result.ok || !res.result.players || res.result.players.length === 0) {
+        const playerList = res.data || [];
+        if (playerList.length === 0) {
           this.setData({ loading: false, hasPlayer: false, playerList: [], defaultPlayerTag: '' });
           return;
         }
-        const defaultTag = res.result.defaultPlayerTag || '';
-        const playerList = res.result.players;
+        const defaultPlayer = playerList.find(p => p.isDefault);
+        const defaultTag = defaultPlayer ? defaultPlayer.playerTag : '';
         const hasDefault = playerList.some(p => p.playerTag === defaultTag);
 
         this.setData({
