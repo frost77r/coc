@@ -212,32 +212,39 @@
                       <view class="army-heroes-row" wx:if="{{item.armyDetails.heroes.length > 0}}">
                         <view class="hero-col" wx:for="{{item.armyDetails.heroes}}" wx:for-item="hero" wx:key="name">
                           <view class="hero-icon-wrapper">
-                            <image class="army-icon" src="{{hero.iconUrl}}" mode="aspectFit" lazy-load></image>
-                            <image wx:if="{{hero.pet}}" class="pet-icon-mini" src="{{hero.pet.iconUrl}}" mode="aspectFit" lazy-load></image>
+                            <image wx:if="{{hero.iconUrl}}" class="army-icon" src="{{hero.iconUrl}}" mode="aspectFit" lazy-load></image>
+                            <view wx:else class="army-icon army-icon-fallback">{{hero.shortName || '王'}}</view>
+                            <image wx:if="{{hero.pet && hero.pet.iconUrl}}" class="pet-icon-mini" src="{{hero.pet.iconUrl}}" mode="aspectFit" lazy-load></image>
+                            <view wx:elif="{{hero.pet}}" class="pet-icon-mini army-icon-fallback mini">{{hero.pet.shortName || '宠'}}</view>
                           </view>
                           <view class="equip-icons" wx:if="{{hero.equipment.length > 0}}">
                             <view class="equip-wrapper" wx:for="{{hero.equipment}}" wx:for-item="equip" wx:key="id">
-                              <image class="equip-icon-mini" src="{{equip.iconUrl}}" mode="aspectFit" lazy-load></image>
+                              <image wx:if="{{equip.iconUrl}}" class="equip-icon-mini" src="{{equip.iconUrl}}" mode="aspectFit" lazy-load></image>
+                              <view wx:else class="equip-icon-mini army-icon-fallback mini">{{equip.shortName || '装'}}</view>
                             </view>
                           </view>
                         </view>
                       </view>
                       <view class="army-grid-divider-horizontal" wx:if="{{item.armyDetails.heroes.length > 0 && (item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0)}}"></view>
                       <view class="army-troops-flow" wx:if="{{item.armyDetails.troops.length > 0 || item.armyDetails.spells.length > 0 || item.armyDetails.clanCastleTroops.length > 0 || item.armyDetails.clanCastleSpells.length > 0}}">
-                        <view class="army-troop-mini" wx:for="{{item.armyDetails.troops}}" wx:for-item="troop" wx:key="name">
-                          <image class="army-icon-mini-img" src="{{troop.iconUrl}}" mode="aspectFit" lazy-load></image>
+                        <view class="army-troop-mini" wx:for="{{item.armyDetails.troops}}" wx:for-item="troop" wx:key="id">
+                          <image wx:if="{{troop.iconUrl}}" class="army-icon-mini-img" src="{{troop.iconUrl}}" mode="aspectFit" lazy-load></image>
+                          <view wx:else class="army-icon-mini-img army-icon-fallback">{{troop.shortName || '活'}}</view>
                           <text class="army-count-mini">x{{troop.count}}</text>
                         </view>
-                        <view class="army-troop-mini" wx:for="{{item.armyDetails.spells}}" wx:for-item="spell" wx:key="name">
-                          <image class="army-icon-mini-img" src="{{spell.iconUrl}}" mode="aspectFit" lazy-load></image>
+                        <view class="army-troop-mini" wx:for="{{item.armyDetails.spells}}" wx:for-item="spell" wx:key="id">
+                          <image wx:if="{{spell.iconUrl}}" class="army-icon-mini-img" src="{{spell.iconUrl}}" mode="aspectFit" lazy-load></image>
+                          <view wx:else class="army-icon-mini-img army-icon-fallback">{{spell.shortName || '术'}}</view>
                           <text class="army-count-mini">x{{spell.count}}</text>
                         </view>
-                        <view class="army-troop-mini" wx:for="{{item.armyDetails.clanCastleTroops}}" wx:for-item="ccTroop" wx:key="name">
-                          <image class="army-icon-mini-img" src="{{ccTroop.iconUrl}}" mode="aspectFit" lazy-load></image>
+                        <view class="army-troop-mini" wx:for="{{item.armyDetails.clanCastleTroops}}" wx:for-item="ccTroop" wx:key="id">
+                          <image wx:if="{{ccTroop.iconUrl}}" class="army-icon-mini-img" src="{{ccTroop.iconUrl}}" mode="aspectFit" lazy-load></image>
+                          <view wx:else class="army-icon-mini-img army-icon-fallback">{{ccTroop.shortName || '援'}}</view>
                           <text class="army-count-mini">x{{ccTroop.count}}</text>
                         </view>
-                        <view class="army-troop-mini" wx:for="{{item.armyDetails.clanCastleSpells}}" wx:for-item="ccSpell" wx:key="name">
-                          <image class="army-icon-mini-img" src="{{ccSpell.iconUrl}}" mode="aspectFit" lazy-load></image>
+                        <view class="army-troop-mini" wx:for="{{item.armyDetails.clanCastleSpells}}" wx:for-item="ccSpell" wx:key="id">
+                          <image wx:if="{{ccSpell.iconUrl}}" class="army-icon-mini-img" src="{{ccSpell.iconUrl}}" mode="aspectFit" lazy-load></image>
+                          <view wx:else class="army-icon-mini-img army-icon-fallback">{{ccSpell.shortName || '术'}}</view>
                           <text class="army-count-mini">x{{ccSpell.count}}</text>
                         </view>
                       </view>

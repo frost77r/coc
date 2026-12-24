@@ -1,5 +1,5 @@
 module.exports = {
-  "version": "2026-06-22",
+  "version": "2026-12-24",
   "troops": {
     "0": {
       "fullId": 4000000,
@@ -245,6 +245,108 @@ module.exports = {
       "fullId": 4000109,
       "name": "Ruin Witch",
       "iconKey": "ruin-witch"
+    },
+    "167": {
+      "fullId": 4000167,
+      "name": "Meteor Golem",
+      "iconKey": "meteor-golem"
+    },
+    "30": {
+      "fullId": 4000030,
+      "name": "Ice Wizard",
+      "iconKey": "ice-wizard"
+    },
+    "94": {
+      "fullId": 4000094,
+      "name": "Ram Rider",
+      "iconKey": "ram-rider"
+    },
+    "118": {
+      "fullId": 4000118,
+      "name": "C.O.O.K.I.E",
+      "iconKey": "cookie"
+    },
+    "130": {
+      "fullId": 4000130,
+      "name": "Ice Minion",
+      "iconKey": "ice-minion"
+    },
+    "185": {
+      "fullId": 4000185,
+      "name": "Elephant Rider",
+      "iconKey": "elephant-rider"
+    },
+    "190": {
+      "fullId": 4000190,
+      "name": "Yeti Undertaker",
+      "iconKey": "yeti-undertaker"
+    },
+    "194": {
+      "fullId": 4000194,
+      "name": "Totem Thrower",
+      "iconKey": "totem-thrower"
+    }
+  },
+  "squads": {
+    "195": {
+      "fullId": 4000195,
+      "name": "Barch Squad",
+      "iconKey": "barch-squad"
+    },
+    "196": {
+      "fullId": 4000196,
+      "name": "Giant Wizard Squad",
+      "iconKey": "giant-wizard-squad"
+    },
+    "197": {
+      "fullId": 4000197,
+      "name": "Wall Breaker Squad",
+      "iconKey": "wall-breaker-squad"
+    },
+    "198": {
+      "fullId": 4000198,
+      "name": "Minion Squad",
+      "iconKey": "minion-squad"
+    },
+    "199": {
+      "fullId": 4000199,
+      "name": "Balloon Squad",
+      "iconKey": "balloon-squad"
+    },
+    "200": {
+      "fullId": 4000200,
+      "name": "Golem Witch Squad",
+      "iconKey": "golem-witch-squad"
+    },
+    "201": {
+      "fullId": 4000201,
+      "name": "Hog Rider Squad",
+      "iconKey": "hog-rider-squad"
+    },
+    "202": {
+      "fullId": 4000202,
+      "name": "Miner Squad",
+      "iconKey": "miner-squad"
+    },
+    "203": {
+      "fullId": 4000203,
+      "name": "Healer Squad",
+      "iconKey": "healer-squad"
+    },
+    "204": {
+      "fullId": 4000204,
+      "name": "P.E.K.K.A Titan Squad",
+      "iconKey": "pekka-titan-squad"
+    },
+    "205": {
+      "fullId": 4000205,
+      "name": "Dragons Squad",
+      "iconKey": "dragons-squad"
+    },
+    "206": {
+      "fullId": 4000206,
+      "name": "Baby Dragon Squad",
+      "iconKey": "baby-dragon-squad"
     }
   },
   "spells": {
@@ -337,6 +439,26 @@ module.exports = {
       "fullId": 26000123,
       "name": "Angry Spell",
       "iconKey": "angry-spell"
+    },
+    "153": {
+      "fullId": 26000153,
+      "name": "Heroic Spell",
+      "iconKey": "heroic-spell"
+    },
+    "4": {
+      "fullId": 26000004,
+      "name": "Santa's Surprise",
+      "iconKey": "santas-surprise"
+    },
+    "6": {
+      "fullId": 26000006,
+      "name": "Santa's Surprise",
+      "iconKey": "santas-surprise"
+    },
+    "73": {
+      "fullId": 26000073,
+      "name": "Bag of Frostmites",
+      "iconKey": "bag-of-frostmites"
     }
   },
   "sieges": {
@@ -685,6 +807,21 @@ module.exports = {
       "fullId": 90000059,
       "name": "Electro Fangs",
       "iconKey": "electro-fangs"
+    },
+    "60": {
+      "fullId": 90000060,
+      "name": "Revenge Deck",
+      "iconKey": "revenge-deck"
+    },
+    "61": {
+      "fullId": 90000061,
+      "name": "Portal Pendant",
+      "iconKey": "portal-pendant"
+    },
+    "63": {
+      "fullId": 90000063,
+      "name": "Blizzard Axe",
+      "iconKey": "blizzard-axe"
     }
   }
 };

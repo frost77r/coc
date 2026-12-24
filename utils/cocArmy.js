@@ -1,8 +1,19 @@
 const { getIconByType } = require('./cocIconService');
+const { translateItemName } = require('./cocI18n');
 
 const armyIdMap = require('../army-id-map.latest.js');
-const COMBINED_TROOP_DICT = { ...(armyIdMap.troops || {}), ...(armyIdMap.sieges || {}) };
+const COMBINED_TROOP_DICT = {
+  ...(armyIdMap.troops || {}),
+  ...(armyIdMap.sieges || {}),
+  ...(armyIdMap.squads || {})
+};
 const SPELL_DICT = armyIdMap.spells || {};
+
+function makeShortName(name, fallbackLabel) {
+  if (!name || /^Unknown\b/i.test(name)) return fallbackLabel || '活动';
+  const cn = translateItemName(name);
+  return (cn || name).replace(/法术|小队/g, '').slice(0, 2) || fallbackLabel || '兵';
+}
 
 
 
@@ -43,11 +54,18 @@ function parseArmySection(sectionString, dict, typeFallback) {
         name = typeof entry === 'string' ? entry : entry.name;
       }
       
+      const iconUrl = getIconByType(typeFallback, name)
+        || getIconByType('sieges', name)
+        || getIconByType('squads', name)
+        || '';
+
       result.push({
         id,
         count,
         name,
-        iconUrl: getIconByType(typeFallback, name) || getIconByType('sieges', name)
+        nameCn: translateItemName(name),
+        shortName: makeShortName(name, typeFallback === 'spells' ? '术' : '活'),
+        iconUrl
       });
     }
   });
@@ -81,6 +99,8 @@ function parseHeroSection(sectionString) {
     const heroObj = {
       id: heroId,
       name: heroName,
+      nameCn: translateItemName(heroName),
+      shortName: makeShortName(heroName, '王'),
       iconUrl: getIconByType('heroes', heroName),
       equipment: [],
       pet: null
@@ -96,6 +116,8 @@ function parseHeroSection(sectionString) {
       heroObj.pet = {
         id: petId,
         name: petName,
+        nameCn: translateItemName(petName),
+        shortName: makeShortName(petName, '宠'),
         iconUrl: getIconByType('pets', petName)
       };
     }
@@ -113,6 +135,8 @@ function parseHeroSection(sectionString) {
           heroObj.equipment.push({
             id: eid,
             name: eName,
+            nameCn: translateItemName(eName),
+            shortName: makeShortName(eName, '装'),
             iconUrl: getIconByType('equipment', eName)
           });
         }

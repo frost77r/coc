@@ -567,6 +567,20 @@
   display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.02);
 }
 .army-icon-mini-img { width: 44rpx; height: 44rpx; }
+.army-icon-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10rpx;
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563EB;
+  font-size: 18rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+.army-icon-fallback.mini {
+  font-size: 16rpx;
+}
 .army-count-mini {
   position: absolute; bottom: -4rpx; right: -4rpx; font-size: 18rpx; font-weight: 800;
   color: #fff; background: rgba(0, 0, 0, 0.6); padding: 0 6rpx; border-radius: 6rpx; line-height: 1.2;

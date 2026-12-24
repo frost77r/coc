@@ -591,6 +591,17 @@ function translateItemName(name) {
     'Logger': '伐木者',
     'Longshot': '远射手',
 
+    // 限时活动兵种与法术
+    'Ice Wizard': '寒冰法师',
+    'Ram Rider': '攻城蛮羊',
+    'C.O.O.K.I.E': '姜饼皮卡',
+    'Ice Minion': '寒冰亡灵',
+    'Elephant Rider': '巨象骑士',
+    'Yeti Undertaker': '雪怪掘墓',
+    'Totem Thrower': '图腾投手',
+    "Santa's Surprise": '圣诞奇袭',
+    'Bag of Frostmites': '冰螨袋',
+
     // 英雄装备
     'Giant Gauntlet': '巨型手套',
     'Rocket Spear': '火箭飞矛',
