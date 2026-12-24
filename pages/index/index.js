@@ -288,9 +288,13 @@ Page({
   },
 
   loadData() {
+    // 避免页面重复 onShow/重试时重复处理同一份绑定列表。
+    if (this._playersLoading) return;
+    this._playersLoading = true;
     this.setData({ loading: true, error: null });
     bindingDomain.getPlayers({ preferCache: true, backgroundRefresh: true })
       .then((res) => {
+        this._playersLoading = false;
         const playerList = res.data || [];
         if (playerList.length === 0) {
           this.setData({ loading: false, hasPlayer: false, playerList: [], defaultPlayerTag: '' });
@@ -308,6 +312,7 @@ Page({
 
         this.loadPlayerFull();
       }, () => {
+        this._playersLoading = false;
         this.setData({ loading: false, error: '网络请求失败，请检查网络后重试' });
       });
   },
