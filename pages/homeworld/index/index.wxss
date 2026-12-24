@@ -84,10 +84,10 @@
 
 .hw-exp-badge {
   position: relative;
-  width: 100rpx;
-  height: 100rpx;
-  margin-right: 0rpx;
-  margin-left: -40rpx;
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: 14rpx;
+  margin-left: 0;
   border-radius: 16rpx;
   flex-shrink: 0;
   display: flex;
@@ -99,19 +99,19 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 100rpx;
-  height: 100rpx;
+  width: 72rpx;
+  height: 72rpx;
 }
 
 .hw-exp-text {
   position: relative;
   z-index: 1;
-  font-size: 32rpx;
+  font-size: 24rpx;
   line-height: 1;
-  font-weight: 950;
+  font-weight: 900;
   color: var(--surface);
-  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
-  margin-top: -9rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.45);
+  margin-top: 0;
 }
 
 .hw-profile-texts {

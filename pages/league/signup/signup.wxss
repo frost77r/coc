@@ -1390,8 +1390,8 @@
 
 .profile-exp-badge {
   position: relative;
-  width: 56rpx;
-  height: 56rpx;
+  width: 60rpx;
+  height: 60rpx;
   flex-shrink: 0;
   margin-right: 16rpx;
   display: flex;
@@ -1406,18 +1406,17 @@
   top: 0;
   left: 0;
   z-index: 1;
-  transform: scale(2);
 }
 
 .profile-exp-text {
   position: relative;
   z-index: 2;
-  font-size: 26rpx;
+  font-size: 22rpx;
   line-height: 1;
   font-weight: 900;
   color: var(--surface);
-  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.8);
-  margin-top: -8rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.6);
+  margin-top: 0;
 }
 
 .account-select-info-row {

@@ -169,18 +169,17 @@
   top: 0;
   left: 0;
   z-index: 1;
-  transform: scale(1.35);
 }
 
 .profile-exp-text {
   position: relative;
   z-index: 2;
-  font-size: 38rpx;
+  font-size: 26rpx;
   line-height: 1;
   font-weight: 900;
   color: var(--surface);
-  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.8);
-  margin-top: -10rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.6);
+  margin-top: 0;
 }
 
 .profile-player-info {
@@ -1987,20 +1986,21 @@
 }
 
 .profile-player-row {
-  min-height: 112rpx;
-  margin-bottom: 18rpx !important;
+  min-height: 92rpx;
+  margin-bottom: 16rpx !important;
 }
 
 .profile-exp-badge {
-  width: 96rpx !important;
-  height: 96rpx !important;
+  width: 76rpx !important;
+  height: 76rpx !important;
   margin-right: 18rpx !important;
 }
 
 .profile-exp-text {
   color: #FFFFFF !important;
-  font-size: 32rpx !important;
-  text-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.62) !important;
+  font-size: 26rpx !important;
+  margin-top: 0 !important;
+  text-shadow: 0 2rpx 6rpx rgba(15, 23, 42, 0.55) !important;
 }
 
 .profile-name {
