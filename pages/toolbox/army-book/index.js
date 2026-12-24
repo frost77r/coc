@@ -1,4 +1,4 @@
-const { parseArmyShareCode } = require('../../../utils/cocArmy');
+const { parseArmyShareCode, onArmyMapUpdated } = require('../../../utils/cocArmy');
 const iconService = require('../../../utils/cocIconService');
 const toolboxSync = require('../../../utils/toolboxSync');
 const themeManager = require('../../../utils/themeManager');
@@ -90,6 +90,11 @@ Page({
         this._reloadList();
       });
     }
+    if (onArmyMapUpdated) {
+      this._offArmyMap = onArmyMapUpdated(() => {
+        this._reloadList();
+      });
+    }
     iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
   },
 
@@ -97,6 +102,10 @@ Page({
     if (this._offManifest) {
       this._offManifest();
       this._offManifest = null;
+    }
+    if (this._offArmyMap) {
+      this._offArmyMap();
+      this._offArmyMap = null;
     }
   },
 

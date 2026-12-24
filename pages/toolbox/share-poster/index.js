@@ -68,9 +68,14 @@ Page({
   },
 
   _initCanvas() {
+    if (this._canvas || this._canvasInitStarted) return;
+    this._canvasInitStarted = true;
     const query = wx.createSelectorQuery();
     query.select('#posterCanvas').fields({ node: true, size: true }).exec((res) => {
-      if (!res || !res[0] || !res[0].node) return;
+      if (!res || !res[0] || !res[0].node) {
+        this._canvasInitStarted = false;
+        return;
+      }
       const canvas = res[0].node;
       const dpr = Math.min(2, (wx.getSystemInfoSync && wx.getSystemInfoSync().pixelRatio) || 2);
       canvas.width = W * dpr;

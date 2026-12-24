@@ -17,8 +17,8 @@
     <view class="retry-btn" bindtap="onRetry">重试</view>
   </view>
 
-  <!-- Canvas 2D 海报预览区（始终挂载保证节点就绪） -->
-  <view class="canvas-shell" hidden="{{loading || !!error}}">
+  <!-- Canvas 2D 海报预览区（使用离屏定位而非 hidden，确保 iOS/Android 都能稳定拿到 canvas node） -->
+  <view class="canvas-shell {{(loading || error) ? 'offscreen' : ''}}">
     <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
   </view>
 

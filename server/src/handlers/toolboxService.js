@@ -100,6 +100,10 @@ function upsertArmyRow(openid, item, overwriteExisting) {
 
   if (existing) {
     if (overwriteExisting) {
+      const collision = db().prepare(
+        'SELECT id FROM coc_saved_armies WHERE _openid = ? AND code = ? AND id != ? LIMIT 1'
+      ).get(openid, item.code, existing.id);
+      if (collision) return 'DUPLICATE';
       db().prepare(
         'UPDATE coc_saved_armies SET title = ?, category = ?, code = ?, note = ?, sourceText = ?, updated_at = ? WHERE id = ? AND _openid = ?'
       ).run(item.title, item.category, item.code, item.note, item.sourceText, t, existing.id, openid);
@@ -120,6 +124,7 @@ function saveArmy(e, openid) {
   const item = normalizeArmyInput(e.army || e);
   if (!item) return { ok: false, message: '配兵代码不能为空' };
   const id = upsertArmyRow(openid, item, true);
+  if (id === 'DUPLICATE') return { ok: false, message: '该配兵代码已存在' };
   if (!id) return { ok: false, message: `配兵收藏已达上限（${MAX_ARMIES_PER_USER}套）` };
   return { ok: true, id, ...listArmies(openid) };
 }
@@ -163,6 +168,10 @@ function upsertLayoutRow(openid, item, overwriteExisting) {
 
   if (existing) {
     if (overwriteExisting) {
+      const collision = db().prepare(
+        'SELECT id FROM coc_saved_layouts WHERE _openid = ? AND link = ? AND id != ? LIMIT 1'
+      ).get(openid, item.link, existing.id);
+      if (collision) return 'DUPLICATE';
       const img = item.imageUrl || existing.imageUrl || '';
       db().prepare(
         'UPDATE coc_saved_layouts SET name = ?, type = ?, link = ?, imageUrl = ?, updated_at = ? WHERE id = ? AND _openid = ?'
@@ -184,6 +193,7 @@ function saveLayout(e, openid) {
   const item = normalizeLayoutInput(e.layout || e);
   if (!item) return { ok: false, message: '阵型链接不能为空' };
   const id = upsertLayoutRow(openid, item, true);
+  if (id === 'DUPLICATE') return { ok: false, message: '该阵型链接已存在' };
   if (!id) return { ok: false, message: `阵型收藏已达上限（${MAX_LAYOUTS_PER_USER}个）` };
   return { ok: true, id, ...listLayouts(openid) };
 }

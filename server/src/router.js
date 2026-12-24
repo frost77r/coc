@@ -15,6 +15,8 @@ const auth = require('./auth');
 const config = require('./config');
 const ICON_ROOT = path.resolve(__dirname, '../public/icons');
 const ICON_TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const SOFT_BUSINESS_REASONS = new Set(['notFound', 'accessDenied', 'notInWar', 'noDefaultPlayer']);
+const HARD_AUTH_REASONS = new Set(['invalidIp', 'invalidAuthorization']);
 
 function serveIcon(req, res, pathname) {
   let relative;
@@ -129,10 +131,11 @@ async function route(req, res) {
         openid: payload && payload.openid,
       });
       // 正常业务态无数据（如非联赛期 notFound、私密战绩 accessDenied、未绑定默认账号等）返回 HTTP 200，消除小程序控制台非异常 400 红字
-      const SOFT_BUSINESS_REASONS = new Set(['notFound', 'accessDenied', 'notInWar', 'noDefaultPlayer']);
+      const isHardAuthError = !!(result && HARD_AUTH_REASONS.has(result.reason));
       const isSoftBusinessEmpty = !!(
         result &&
         result.ok === false &&
+        !isHardAuthError &&
         (
           result.softFail === true ||
           SOFT_BUSINESS_REASONS.has(result.reason) ||

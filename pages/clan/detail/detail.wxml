@@ -138,7 +138,7 @@
               <text class="act-name">{{item.name}}</text>
               <text class="act-th" wx:if="{{item.townHallLevel}}">TH{{item.townHallLevel}}</text>
             </view>
-            <text class="act-meta">捐 {{item.donations}} / 收 {{item.donationsReceived}} · 比 {{item.ratioText}} · 突袭 {{item.raidLootText}}({{item.raidAttacks}}/{{item.raidLimit}})</text>
+            <text class="act-meta">捐 {{item.donations}} / 收 {{item.donationsReceived}} · 比 {{item.ratioText}}{{activitySummary && activitySummary.hasRaid ? (' · 突袭 ' + item.raidLootText + '(' + item.raidAttacks + '/' + item.raidLimit + ')') : ''}}</text>
           </view>
           <text class="act-level {{item.level}}">{{item.levelText}}</text>
         </view>

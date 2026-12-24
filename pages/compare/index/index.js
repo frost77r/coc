@@ -61,7 +61,11 @@ Page({
           var clans = (cRes && Array.isArray(cRes.data)) ? cRes.data : [];
           var dc = clans.find(function(c) { return c && c.isDefault; }) || clans[0];
           if (dc && dc.clanTag) {
-            self.setData({ clanTag: dc.clanTag, clanName: dc.clanName || '' });
+            var nextPatch = { clanTag: dc.clanTag, clanName: dc.clanName || '' };
+            if (list.length === 0) nextPatch.quickTab = 'clan';
+            self.setData(nextPatch, function() {
+              if (list.length === 0) self._loadClanMembers();
+            });
           }
         }).catch(function() {});
       }
