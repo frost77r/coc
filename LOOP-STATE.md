@@ -126,6 +126,20 @@
    - 为 `pages/tools/index` 及全部 5 个 `pages/toolbox/*` 页面补齐 `themeStyle` 动态注入；清理遗留未注册的 `pages/signup/` 目录与 7 个历史一次性根目录脚本（净减 1,176 行）。
 - **本阶段校验**：JS 语法 `97/97` 通过，Emoji `0` 命中，43 页 `0` 死按钮/断链，端到端测试全通过；开发者工具构建 `√ preview`（总包 `1.2 MB`，主包 `847.4 KB`，`/pages/league/` `244.4 KB`，`/pages/toolbox/` `110.3 KB`）。
 
+### 第三批深度补齐（6 项清单全部清零：`1665bbc..HEAD`）
+
+1. **单位/配兵字典云端化 & 后端零红字优化（#1 + #6）** — `1665bbc`
+   - 后端新增 `server/data/army-id-map.json`、`cocApiService/getArmyIdMap` 与每周自动同步脚本 `server/scripts/sync-static-data.js`；前端 `utils/cocArmy.js` 支持本地缓存 + 后台版本热更新 + 内置字典兜底，`app.js` 冷启动静默刷新。
+   - `server/src/router.js` 对正常业务无数据态（`notFound`/`accessDenied`/`notInWar`/`noDefaultPlayer` 及 `cocApiService` 404/403）返回 HTTP `200` + `{ ok: false }`，根治小程序控制台非异常 400 红字。
+2. **粘贴「游戏内导出 JSON」全村进度追踪器（#2）** — `ef30e94`
+   - 编译 165 项官方主村数据至 `pages/toolbox/data/villageMeta.js`（52.1 KB 源码），新增 `pages/toolbox/village-progress/index`（支持一键剪贴板导入 / 手动粘贴 / 19 本示例体验 / 本地持久化），展示全村满本 %、5/6 工人建造天数、实验室/战宠天数、剩余金/水/黑油、正在升级倒计时队列及 6 大分类筛选明细。
+3. **对比页部落成员快选 & 部落详情成员活跃度视图（#3 + #4）** — `77253ad`
+   - `pages/compare/index` 新增「我的账号 / 部落成员」双快选标签，按需拉取默认部落成员一键点选对比。
+   - `pages/clan/detail` 新增「成员活跃度」折叠分析卡，融合捐兵、捐收比与最近一期突袭掠夺/出刀数，支持 4 维度排序与 `高活跃/正常/低活跃` 徽章展示。
+4. **Canvas 2D 名片与战报海报生成器（#5）** — `fd7fe96`
+   - 新增 `pages/toolbox/share-poster/index`，支持「首领名片 / 排位战报 / 部落战报」3 模板 2× 高清 Canvas 2D 绘制、保存到相册与 `wx.showShareImageMenu` 一键发微信群，并接入工具页、当前部落战与排位日志快捷入口。
+- **全量校验**：JS 语法 `100/100` 通过，Emoji `0` 命中，45 页 `0` 死按钮/断链/告警，全量端到端测试通过；微信开发者工具实测构建 `√ preview`（总包 `1.3 MB`，主包 `857.7 KB`，`/pages/league/` `244.4 KB`，`/pages/toolbox/` `190.3 KB`）。
+
 ## 剩余待用户决策 / 真机验证事项
 
 1. **微信开发者工具与真机验证**：请在开发者工具中核验分包后的主包/分包实际压缩体积、真机首屏瀑布与 `setData` 耗时，以及暗亮主题下新 PNG 图标和 CSS 徽标的视觉效果。
