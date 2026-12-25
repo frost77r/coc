@@ -158,7 +158,7 @@ Page({
       {
         title: '黄金令牌',
         desc: '赛季倒计时',
-        iconUrl: iconService.getEquipmentIcon('Royal Gem'),
+        iconUrl: '/images/icons/gold-pass.png',
         tone: 'gold',
         url: '/pages/goldpass/index/index'
       },

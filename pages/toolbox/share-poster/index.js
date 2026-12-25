@@ -329,7 +329,7 @@ Page({
     try {
       if (mode === 'progress') {
         if (!pTag) {
-          this.setData({ loading: false, needImportJson: true, error: '请先绑定账号并导入游戏内导出的村庄 JSON，即可生成全村进度长图' });
+          this.setData({ loading: false, needImportJson: true, error: '请先绑定账号并导入游戏内导出的村庄 JSON，即可生成全村进度图' });
           return;
         }
         const rawJson = this._readVillageExportForTag(pTag);
@@ -337,7 +337,7 @@ Page({
           this.setData({
             loading: false,
             needImportJson: true,
-            error: '当前账号尚未导入村庄 JSON（国际服与国服均支持），前往「全村进度追踪」导入一次即可生成全村进度长图。'
+            error: '当前账号尚未导入村庄 JSON（国际服与国服均支持），前往「全村进度追踪」导入一次即可生成全村进度图。'
           });
           return;
         }
@@ -604,25 +604,29 @@ Page({
     // 精致收藏卡外框细线
     strokeRoundRect(ctx, 18, 18, W - 36, H - 36, 32, 'rgba(255, 255, 255, 0.14)', 1.5);
 
-    // 左上角轻品牌徽标（不挡中央主插画）
+    // 顶部左右轻品牌徽标（按文字实测宽度自适应胶囊背景，避免溢出或碰撞）
+    ctx.font = 'bold 20px sans-serif';
+    const rightW = rightTag
+      ? Math.min(260, Math.max(108, Math.ceil(ctx.measureText(rightTag).width) + 40))
+      : 0;
+
     if (topTag) {
-      fillRoundRect(ctx, 36, 36, 184, 40, 20, 'rgba(8, 15, 32, 0.54)');
-      strokeRoundRect(ctx, 36, 36, 184, 40, 20, 'rgba(255, 255, 255, 0.22)', 1);
+      const maxLeftW = W - 72 - (rightW ? rightW + 20 : 0);
+      const leftW = Math.min(maxLeftW, Math.max(128, Math.ceil(ctx.measureText(topTag).width) + 60));
+      fillRoundRect(ctx, 36, 36, leftW, 40, 20, 'rgba(8, 15, 32, 0.54)');
+      strokeRoundRect(ctx, 36, 36, leftW, 40, 20, 'rgba(255, 255, 255, 0.22)', 1);
       drawCircle(ctx, 58, 56, 5, '#60A5FA');
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-      ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(topTag, 72, 63);
+      ctx.fillText(truncText(ctx, topTag, leftW - 56), 72, 63);
     }
 
     if (rightTag) {
-      ctx.font = 'bold 20px sans-serif';
-      const tw = Math.min(240, Math.max(120, ctx.measureText(rightTag).width + 36));
-      fillRoundRect(ctx, W - 36 - tw, 36, tw, 40, 20, 'rgba(8, 15, 32, 0.54)');
-      strokeRoundRect(ctx, W - 36 - tw, 36, tw, 40, 20, 'rgba(255, 255, 255, 0.22)', 1);
+      fillRoundRect(ctx, W - 36 - rightW, 36, rightW, 40, 20, 'rgba(8, 15, 32, 0.54)');
+      strokeRoundRect(ctx, W - 36 - rightW, 36, rightW, 40, 20, 'rgba(255, 255, 255, 0.22)', 1);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.textAlign = 'center';
-      ctx.fillText(truncText(ctx, rightTag, tw - 20), W - 36 - tw / 2, 63);
+      ctx.fillText(truncText(ctx, rightTag, rightW - 24), W - 36 - rightW / 2, 63);
       ctx.textAlign = 'left';
     }
   },
@@ -1365,7 +1369,7 @@ Page({
     this._drawFooter(ctx, '部落战战报');
   },
 
-  // ===== 模板四：双服通用「全村进度长图」（750 × 1200）=====
+  // ===== 模板四：双服通用「全村进度图」（750 × 1200）=====
   _drawProgressPoster(ctx, data, assets) {
     const a = assets || this._loadedAssets || {};
     const rep = data.report;
@@ -1619,7 +1623,7 @@ Page({
       });
     }
 
-    this._drawFooter(ctx, '全村进度长图');
+    this._drawFooter(ctx, '全村进度图');
   },
 
   async _exportTempFile() {

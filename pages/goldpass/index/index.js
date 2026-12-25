@@ -19,7 +19,7 @@ Page({
   countdownTimer: null,
 
   onLoad() {
-    this.setData({ heroIconUrl: iconService.getEquipmentIcon('Royal Gem') });
+    this.setData({ heroIconUrl: '/images/icons/gold-pass.png' });
     this.loadGoldPass();
   },
 
