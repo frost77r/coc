@@ -65,14 +65,14 @@
 
         <!-- 操作栏 -->
         <view class="card-actions">
-          <view class="action-btn {{item.isDefault ? 'disabled' : ''}}"
+          <view class="action-btn wide {{item.isDefault ? 'disabled' : ''}}"
                 bindtap="setDefaultPlayer"
                 data-tag="{{item.playerTag}}"
                 wx:if="{{!item.isDefault}}">
             <text class="action-text">设为默认</text>
           </view>
           <block wx:if="{{item.isCn}}">
-            <view class="action-btn" bindtap="updateCnJson" data-tag="{{item.playerTag}}">
+            <view class="action-btn wide" bindtap="updateCnJson" data-tag="{{item.playerTag}}">
               <text class="action-text">更新JSON</text>
             </view>
             <view class="action-btn" bindtap="renameCnPlayer" data-tag="{{item.playerTag}}" data-name="{{item.playerName}}">
