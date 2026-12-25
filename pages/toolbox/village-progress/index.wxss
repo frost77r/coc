@@ -13,6 +13,51 @@
   box-shadow: 0 12rpx 28rpx rgba(54, 75, 99, 0.08);
 }
 
+.empty-account-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 18rpx;
+  margin-bottom: 18rpx;
+  border-radius: 999rpx;
+  background: var(--surface-soft);
+  border: 1rpx solid var(--border-color);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.empty-region-tag {
+  flex-shrink: 0;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 19rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.empty-region-tag.cn {
+  background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+}
+
+.empty-region-tag.global {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+}
+
+.empty-account-name {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-account-tag {
+  flex-shrink: 0;
+  font-size: 21rpx;
+  color: var(--text-sub);
+}
+
 .empty-title {
   display: block;
   font-size: 34rpx;
@@ -122,6 +167,17 @@
   padding: 2rpx 12rpx;
   border-radius: 999rpx;
   background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+  color: #FFFFFF;
+  font-size: 19rpx;
+  font-weight: 800;
+}
+
+.hero-global-pill {
+  flex-shrink: 0;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1rpx solid rgba(255, 255, 255, 0.34);
   color: #FFFFFF;
   font-size: 19rpx;
   font-weight: 800;
@@ -571,4 +627,299 @@
 .helper-lv { font-size: 20rpx; font-weight: 800; color: #2563EB; font-variant-numeric: tabular-nums; }
 .helper-pill.max .helper-lv { color: #059669; }
 
-@media (prefers-color-scheme: dark) { .cat-tile.active, .item-icon-wrap, .cat-icon-wrap, .empty-mark { background: rgba(59, 130, 246, 0.16); border-color: rgba(96, 165, 250, 0.28); } }
+/* 快照更新提示条 */
+.snapshot-bar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 18rpx;
+  margin-bottom: 18rpx;
+  border-radius: 18rpx;
+  background: #EFF6FF;
+  border: 1rpx solid #DBEAFE;
+}
+
+.snapshot-bar.stale {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+}
+
+.snapshot-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #3B82F6;
+  flex-shrink: 0;
+}
+
+.snapshot-dot.stale {
+  background: #F59E0B;
+}
+
+.snapshot-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.snapshot-action {
+  flex-shrink: 0;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.snapshot-bar.stale .snapshot-action {
+  background: #D97706;
+}
+
+.snapshot-action:active {
+  transform: scale(0.95);
+  opacity: 0.88;
+}
+
+/* 正在升级与工位分类 Tab + 状态徽标 */
+.sec-badges {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.slot-stat-pill {
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 19rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-stat-pill.busy {
+  background: #EFF6FF;
+  color: #2563EB;
+}
+
+.slot-stat-pill.idle {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.up-tab-scroll {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 16rpx;
+}
+
+.up-tab-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding-bottom: 4rpx;
+}
+
+.up-tab-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: var(--surface-soft);
+  border: 1rpx solid var(--border-color);
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.up-tab-pill:active {
+  transform: scale(0.96);
+  opacity: 0.86;
+}
+
+.up-tab-pill.active {
+  background: #2563EB;
+  border-color: #2563EB;
+}
+
+.up-tab-lbl {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.up-tab-cnt {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.up-tab-pill.active .up-tab-lbl,
+.up-tab-pill.active .up-tab-cnt {
+  color: #FFFFFF;
+}
+
+.up-tab-idle-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #10B981;
+}
+
+.up-tab-pill.active .up-tab-idle-dot {
+  background: #6EE7B7;
+}
+
+.upgrade-row.idle {
+  background: rgba(236, 253, 245, 0.52);
+  border: 1rpx dashed rgba(16, 185, 129, 0.36);
+}
+
+.upgrade-row.done {
+  background: rgba(236, 253, 245, 0.72);
+  border: 1rpx solid rgba(110, 231, 183, 0.65);
+}
+
+.item-icon-wrap.idle {
+  background: rgba(236, 253, 245, 0.9);
+  border-color: rgba(167, 243, 208, 0.85);
+  opacity: 0.86;
+}
+
+.up-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.up-track-tag {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  background: rgba(59, 130, 246, 0.1);
+  color: #2563EB;
+  font-size: 18rpx;
+  font-weight: 700;
+}
+
+.up-helper-tag {
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
+  border-radius: 8rpx;
+  background: rgba(245, 158, 11, 0.14);
+  color: #B45309;
+  font-size: 18rpx;
+  font-weight: 700;
+}
+
+.up-status-badge {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.up-status-badge.busy {
+  background: #EFF6FF;
+  color: #2563EB;
+}
+
+.up-status-badge.done {
+  background: #D1FAE5;
+  color: #047857;
+}
+
+.up-status-badge.idle {
+  background: #ECFDF5;
+  border: 1rpx solid #A7F3D0;
+  color: #059669;
+}
+
+/* 待升级明细：单项进度条 */
+.item-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 8rpx;
+}
+
+.item-prog-bg {
+  flex: 1;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.item-prog-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #3B82F6 0%, #10B981 100%);
+}
+
+.item-prog-pct {
+  flex-shrink: 0;
+  font-size: 19rpx;
+  font-weight: 800;
+  color: #2563EB;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 村庄藏品轻量统计 */
+.cn-exclusive-note {
+  color: #D97706;
+  font-size: 20rpx;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+}
+
+.collection-tile {
+  padding: 16rpx 10rpx;
+  border-radius: 16rpx;
+  background: var(--surface-soft);
+  border: 1rpx solid var(--border-color);
+  text-align: center;
+}
+
+.col-val {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 900;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.col-lbl {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.col-sub {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 18rpx;
+  color: var(--text-sub);
+}
+
+@media (prefers-color-scheme: dark) {
+  .cat-tile.active, .item-icon-wrap, .cat-icon-wrap, .empty-mark { background: rgba(59, 130, 246, 0.16); border-color: rgba(96, 165, 250, 0.28); }
+  .snapshot-bar { background: rgba(59, 130, 246, 0.14); border-color: rgba(96, 165, 250, 0.28); }
+  .snapshot-bar.stale { background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.3); }
+  .snapshot-text { color: var(--text-main); }
+  .upgrade-row.idle, .upgrade-row.done { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.28); }
+}

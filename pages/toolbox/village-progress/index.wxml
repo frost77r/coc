@@ -1,8 +1,14 @@
 <view style="{{themeStyle}}" class="page">
   <view class="empty-card" wx:if="{{!report}}">
-    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" />
+    <view class="empty-account-pill" wx:if="{{activeAccount}}">
+      <text class="empty-region-tag {{activeAccount.isCn ? 'cn' : 'global'}}">{{activeAccount.regionLabel}}</text>
+      <text class="empty-account-name">{{activeAccount.name}}</text>
+      <text class="empty-account-tag">{{activeAccount.tag}}</text>
+    </view>
     <text class="empty-title">全村满本进度追踪</text>
-    <text class="empty-sub">在游戏内「设置 → 更多设置 → 导出数据」复制 JSON</text>
+    <text class="empty-sub" wx:if="{{activeAccount}}">当前账号尚未导入村庄 JSON，在游戏内「设置 → 更多设置 → 导出数据」复制即可追踪</text>
+    <text class="empty-sub" wx:else>在游戏内「设置 → 更多设置 → 导出数据」复制 JSON</text>
     <view class="empty-actions">
       <view class="btn-main" bindtap="onQuickPaste">从剪贴板一键导入</view>
       <view class="btn-sub-row">
@@ -18,18 +24,23 @@
       <view class="hero-art-scrim village-art-scrim"></view>
       <view class="hero-top">
         <view class="hero-identity">
-          <image class="hero-icon" src="{{townHallIcon}}" mode="aspectFit" lazy-load wx:if="{{townHallIcon}}" />
+          <image class="hero-icon" src="{{townHallIcon}}" mode="aspectFit" wx:if="{{townHallIcon}}" />
           <view class="icon-fallback hero-icon-fallback" wx:else>本</view>
           <view class="hero-copy">
             <view class="hero-name-row" wx:if="{{accountName}}">
               <text class="hero-name">{{accountName}}</text>
               <text class="hero-cn-pill" wx:if="{{isLinkedCn}}">国服</text>
+              <text class="hero-global-pill" wx:elif="{{report.tag !== '#DEMO19TH'}}">国际服</text>
             </view>
             <view class="hero-tag-row"><text class="hero-th">TH{{report.th}}</text><text class="hero-tag">{{report.tag}}</text></view>
             <text class="hero-pct">{{report.overallPct}}%</text>
           </view>
         </view>
-        <view class="hero-btns"><view class="mini-btn" bindtap="onReimportTap">重新导入</view><view class="mini-btn ghost" bindtap="onClearSaved">清除</view></view>
+        <view class="hero-btns">
+          <view class="mini-btn" bindtap="onReimportTap">更新JSON</view>
+          <view class="mini-btn ghost" bindtap="onBackToActiveAccount" wx:if="{{isViewingOtherAccount || report.tag === '#DEMO19TH'}}">返回当前号</view>
+          <view class="mini-btn ghost" bindtap="onClearSaved" wx:elif="{{!isLinkedCn}}">清除</view>
+        </view>
       </view>
       <view class="hero-bar-bg"><view class="hero-bar-fill" style="width: {{report.overallPct}}%;"></view></view>
       <view class="hero-metrics">
@@ -43,17 +54,59 @@
       </view>
     </view>
 
-    <view class="card" wx:if="{{report.activeUpgrades.length > 0}}">
-      <view class="sec-head"><text class="sec-title">正在升级（{{report.activeUpgrades.length}}）</text></view>
+    <!-- 静态快照时效与更新提醒条 -->
+    <view class="snapshot-bar {{report.isStale ? 'stale' : ''}}">
+      <view class="snapshot-dot {{report.isStale ? 'stale' : ''}}"></view>
+      <text class="snapshot-text">{{report.snapshotHint}}</text>
+      <text class="snapshot-action" bindtap="onReimportTap">更新</text>
+    </view>
+
+    <!-- 正在升级 & 工位监控（含分类 Tab + 完工保留 + 空闲标识） -->
+    <view class="card" wx:if="{{report.upgradeTabs && report.upgradeTabs.length > 0}}">
+      <view class="sec-head">
+        <text class="sec-title">正在升级与工位</text>
+        <view class="sec-badges">
+          <text class="slot-stat-pill busy">进行中 {{report.totalBusy}}/{{report.totalCap}}</text>
+          <text class="slot-stat-pill idle" wx:if="{{report.idleSlotCount > 0}}">空闲 {{report.idleSlotCount}}</text>
+        </view>
+      </view>
+
+      <scroll-view class="up-tab-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="up-tab-row">
+          <view
+            class="up-tab-pill {{activeUpgradeTab === item.key ? 'active' : ''}}"
+            wx:for="{{report.upgradeTabs}}"
+            wx:key="key"
+            data-tab="{{item.key}}"
+            bindtap="onSelectUpgradeTab"
+          >
+            <text class="up-tab-lbl">{{item.label}}</text>
+            <text class="up-tab-cnt">{{item.countText}}</text>
+            <view class="up-tab-idle-dot" wx:if="{{item.hasIdle}}"></view>
+          </view>
+        </view>
+      </scroll-view>
+
       <view class="upgrade-list">
-        <view class="upgrade-row" wx:for="{{report.activeUpgrades}}" wx:key="key">
-          <view class="item-icon-wrap"><image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" /><view class="icon-fallback" wx:else>{{item.iconBadge}}</view></view>
-          <view class="up-left"><text class="up-name">{{item.name}}</text><text class="up-lv">Lv.{{item.fromLv}} → Lv.{{item.toLv}}</text></view>
-          <text class="up-timer {{item.done ? 'done' : ''}}">{{item.remText}}</text>
+        <view class="upgrade-row {{item.status}}" wx:for="{{visibleUpgradeSlots}}" wx:key="key">
+          <view class="item-icon-wrap {{item.status}}">
+            <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" />
+            <view class="icon-fallback" wx:else>{{item.iconBadge}}</view>
+          </view>
+          <view class="up-left">
+            <view class="up-title-line">
+              <text class="up-name">{{item.name}}</text>
+              <text class="up-track-tag" wx:if="{{activeUpgradeTab === 'all'}}">{{item.trackLabel}}</text>
+              <text class="up-helper-tag" wx:if="{{item.helperTag}}">{{item.helperTag}}</text>
+            </view>
+            <text class="up-lv">{{item.subText}}</text>
+          </view>
+          <view class="up-status-badge {{item.status}}">{{item.remText}}</view>
         </view>
       </view>
     </view>
 
+    <!-- 分类进度 -->
     <view class="card">
       <view class="sec-head"><text class="sec-title">分类进度</text><text class="sec-right" wx:if="{{activeCat !== 'all'}}" data-cat="all" bindtap="onSelectCat">查看全部</text></view>
       <view class="cat-grid">
@@ -78,7 +131,7 @@
     <view class="card" wx:if="{{report.craftedDefenses && report.craftedDefenses.length > 0}}">
       <view class="sec-head">
         <view class="sec-title-with-icon">
-          <image class="sec-title-icon" src="{{report.craftedStationIcon}}" mode="aspectFit" lazy-load />
+          <image class="sec-title-icon" src="{{report.craftedStationIcon}}" mode="aspectFit" />
           <text class="sec-title">工艺台 · 限时防御</text>
         </view>
         <text class="sec-right">不计入永久满本</text>
@@ -123,20 +176,57 @@
       </view>
     </view>
 
+    <!-- 待升级明细（同类合并 + 进度条） -->
     <view class="card" wx:if="{{visibleUnmaxed.length > 0}}">
-      <view class="sec-head"><text class="sec-title">待升级明细</text><text class="sec-right">共 {{visibleUnmaxed.length}} 项</text></view>
+      <view class="sec-head">
+        <text class="sec-title">待升级明细</text>
+        <text class="sec-right">{{totalUnmaxedGroups}} 类 · 共 {{totalUnmaxedUnits}} 项</text>
+      </view>
       <view class="item-row" wx:for="{{visibleUnmaxed}}" wx:key="key">
-        <view class="item-icon-wrap"><image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" /><view class="icon-fallback" wx:else>{{item.iconBadge}}</view></view>
-        <view class="item-left"><view class="item-name-line"><text class="item-name">{{item.name}}</text><text class="item-cnt" wx:if="{{item.count > 1}}">x{{item.count}}</text></view><text class="item-lv">Lv.{{item.curLv}} / {{item.maxLv}}</text></view>
-        <view class="item-right"><text class="item-time">{{item.timeText}}</text><text class="item-cost {{item.resCode}}" wx:if="{{item.cost > 0}}">{{item.resLabel}} {{item.costText}}</text></view>
+        <view class="item-icon-wrap">
+          <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" />
+          <view class="icon-fallback" wx:else>{{item.iconBadge}}</view>
+        </view>
+        <view class="item-left">
+          <view class="item-name-line">
+            <text class="item-name">{{item.name}}</text>
+            <text class="item-cnt" wx:if="{{item.count > 1}}">x{{item.count}}</text>
+          </view>
+          <text class="item-lv">{{item.levelText}}</text>
+          <view class="item-prog-row">
+            <view class="item-prog-bg"><view class="item-prog-fill" style="width: {{item.pct}}%;"></view></view>
+            <text class="item-prog-pct">{{item.pct}}%</text>
+          </view>
+        </view>
+        <view class="item-right">
+          <text class="item-time">{{item.timeText}}</text>
+          <text class="item-cost {{item.resCode}}" wx:if="{{item.cost > 0}}">{{item.resLabel}} {{item.costText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 藏品统计（0 额外图片轻量概览） -->
+    <view class="card" wx:if="{{report.collections && report.collections.items.length > 0}}">
+      <view class="sec-head">
+        <text class="sec-title">村庄藏品统计</text>
+        <text class="sec-right cn-exclusive-note" wx:if="{{report.collections.cnExclusiveGuess > 0}}">含国服专属藏品</text>
+      </view>
+      <view class="collection-grid">
+        <view class="collection-tile" wx:for="{{report.collections.items}}" wx:key="key">
+          <text class="col-val">{{item.val}}</text>
+          <text class="col-lbl">{{item.label}}</text>
+          <text class="col-sub">{{item.sub}}</text>
+        </view>
       </view>
     </view>
   </block>
 
   <view class="modal-mask" wx:if="{{showModal}}" bindtap="onCloseModal">
-    <view class="modal-sheet" catchtap="noop"><view class="modal-head"><text class="modal-title">粘贴游戏导出 JSON</text><text class="modal-close" bindtap="onCloseModal">关闭</text></view>
+    <view class="modal-sheet" catchtap="noop">
+      <view class="modal-head"><text class="modal-title">粘贴游戏导出 JSON</text><text class="modal-close" bindtap="onCloseModal">关闭</text></view>
       <textarea class="json-textarea" placeholder="粘贴游戏内「更多设置 → 导出数据」复制的完整 JSON" value="{{jsonInput}}" bindinput="onJsonInput" maxlength="-1" />
-      <text class="err-text" wx:if="{{importError}}">{{importError}}</text><view class="btn-main" style="margin-top: 18rpx;" bindtap="onSubmitJson">解析进度</view>
+      <text class="err-text" wx:if="{{importError}}">{{importError}}</text>
+      <view class="btn-main" style="margin-top: 18rpx;" bindtap="onSubmitJson">解析进度</view>
     </view>
   </view>
 </view>

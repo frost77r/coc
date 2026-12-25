@@ -283,6 +283,23 @@ function getTownHallIcon(level) {
   return getUnitIcon('townhalls', key);
 }
 
+// 预留：按等级获取建筑/陷阱外观图标（服务端 manifest 补齐 buildingLevels 后自动生效，未命中回退默认单图）
+function getBuildingLevelIcon(name, level) {
+  if (!name) return '';
+  if (!manifest) {
+    manifest = fallbackManifest;
+    manifestSource = manifestSource || 'fallback';
+  }
+  const lvKey = level != null ? String(level) : '';
+  const levelMap = manifest.buildingLevels && manifest.buildingLevels[name];
+  const path = levelMap && lvKey ? levelMap[lvKey] : '';
+  if (path) {
+    if (/^https?:\/\//.test(path) || /^cloud:\/\//.test(path)) return path;
+    return joinUrl(manifest.baseUrl || '', path);
+  }
+  return getUnitIcon('village', name);
+}
+
 function getLeagueTierIconKey(input) {
   const tier = input && input.leagueTier ? input.leagueTier : input || {};
   const id = Number(tier.id || tier.leagueTierId || (input && input.leagueTierId) || 0);
@@ -347,6 +364,7 @@ module.exports = {
   getGuardianIcon,
   getStaticIcon,
   getTownHallIcon,
+  getBuildingLevelIcon,
   getLeagueTierIconKey,
   getLeagueTierIcon,
   getWarEntryIcon,

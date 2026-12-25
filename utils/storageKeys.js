@@ -8,5 +8,6 @@ module.exports = {
   USER_PROFILE: 'userProfile',
   CN_ACCOUNTS: 'coc_cn_accounts_v1',
   CN_JSON_PREFIX: 'coc_cn_json_v1_',
-  ACTIVE_DEFAULT_ACCOUNT: 'coc_active_default_account_v1'
+  ACTIVE_DEFAULT_ACCOUNT: 'coc_active_default_account_v1',
+  VILLAGE_EXPORT_PREFIX: 'coc_village_export_v2_'
 };

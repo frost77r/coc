@@ -66,6 +66,40 @@ const HOME_BUILDING_NAMES = {
 // 夜世界官方 ID 映射（buildings2 / heroes2 / units2）
 const BUILDER_HALL_ID = 1000034;
 
+const BUILDER_BUILDING_NAMES = {
+  1000033: '夜世界城墙',
+  1000034: '建筑大师大本营',
+  1000035: '圣水收集器',
+  1000036: '圣水瓶',
+  1000037: '金矿',
+  1000038: '储金罐',
+  1000039: '建筑大师训练营',
+  1000040: '建筑大师小屋',
+  1000041: '箭塔',
+  1000042: '兵营',
+  1000043: '双管加农炮',
+  1000044: '加农炮',
+  1000045: '时光钟楼',
+  1000046: '星空实验室',
+  1000048: '防空火炮',
+  1000049: '宝石矿井',
+  1000050: '隐形电磁塔',
+  1000051: '多管迫击炮',
+  1000052: '撼地巨石',
+  1000053: '战斗机器祭坛',
+  1000054: '防空炸弹发射器',
+  1000055: '守卫岗哨',
+  1000056: '熔岩火炮',
+  1000057: '巨型电磁塔',
+  1000058: '熔岩发射器',
+  1000063: '治疗小屋',
+  1000065: 'O.T.T.O前哨站',
+  1000078: 'X连弩(夜)',
+  1000080: '战斗直升机祭坛',
+  1000081: '增援营',
+  1000082: '增援营'
+};
+
 const BUILDER_HERO_ID_MAP = {
   28000003: { name: 'Battle Machine', maxLevel: 35 },
   28000005: { name: 'Battle Copter', maxLevel: 35 }
@@ -86,15 +120,20 @@ const BUILDER_TROOP_ID_MAP = {
   4000106: { name: 'Electrofire Wizard', maxLevel: 20 }
 };
 
-// 史诗装备集合（满级 27，其余普通装备满级 18）
+// 史诗装备集合（满级 27，其余普通装备满级 18；特例上限见 EQUIPMENT_MAX_OVERRIDES）
 const EPIC_EQUIPMENT_SET = new Set([
   'Giant Gauntlet', 'Spiky Ball', 'Snake Bracelet', 'Stick Horse', 'Blizzard Axe',
   'Frozen Arrow', 'Magic Mirror', 'Action Figure', 'Monolith Arrow',
   'Fireball', 'Heroic Torch', 'Lavaloon Puppet',
   'Rocket Spear', 'Electro Boots', 'Frost Flake',
   'Meteor Staff', 'Dark Crown', 'Portal Pendant',
-  'Electro Fangs', 'Revenge Deck'
+  'Rocket Backpack', 'Revenge Deck'
 ]);
+
+// 特殊上限装备（如 19 本铁匠铺 11 级新阶装备）
+const EQUIPMENT_MAX_OVERRIDES = {
+  'Blizzard Axe': 30
+};
 
 // 主世界各单位当前版本满级参考（19本，确保 JSON 无 maxLevel 字段时仍可精准判定满级）
 const HOME_HERO_MAX = {
@@ -346,12 +385,60 @@ function resolveNameForId(id, secKey) {
     const g = resolveGuardianInfo(id);
     if (g) return g.cn;
   }
+  if (secKey === 'buildings2' && BUILDER_BUILDING_NAMES[id]) return BUILDER_BUILDING_NAMES[id];
   if (HOME_BUILDING_NAMES[id]) return HOME_BUILDING_NAMES[id];
+  if (BUILDER_BUILDING_NAMES[id]) return BUILDER_BUILDING_NAMES[id];
   if (FULL_ID_MAP[id]) return translateItemName(FULL_ID_MAP[id].name) || FULL_ID_MAP[id].name;
   if (BUILDER_HERO_ID_MAP[id]) return translateItemName(BUILDER_HERO_ID_MAP[id].name) || BUILDER_HERO_ID_MAP[id].name;
   if (BUILDER_TROOP_ID_MAP[id]) return translateItemName(BUILDER_TROOP_ID_MAP[id].name) || BUILDER_TROOP_ID_MAP[id].name;
   if (id === BUILDER_HALL_ID) return '建筑大师大本营';
   return '建筑/科技 #' + id;
+}
+
+// 统计 JSON 中的藏品数量（皮肤 / 场景 / 装饰 / 障碍物 / 营房部件 / 表情），0 额外图片开销
+function parseCollections(rawObj) {
+  if (!rawObj || typeof rawObj !== 'object') return null;
+  const skinsHome = Array.isArray(rawObj.skins) ? rawObj.skins : [];
+  const skinsBuilder = Array.isArray(rawObj.skins2) ? rawObj.skins2 : [];
+  const sceneriesHome = Array.isArray(rawObj.sceneries) ? rawObj.sceneries : [];
+  const sceneriesBuilder = Array.isArray(rawObj.sceneries2) ? rawObj.sceneries2 : [];
+  const decosHome = Array.isArray(rawObj.decos) ? rawObj.decos : [];
+  const decosBuilder = Array.isArray(rawObj.decos2) ? rawObj.decos2 : [];
+  const obstaclesHome = Array.isArray(rawObj.obstacles) ? rawObj.obstacles : [];
+  const obstaclesBuilder = Array.isArray(rawObj.obstacles2) ? rawObj.obstacles2 : [];
+  const houseParts = Array.isArray(rawObj.house_parts) ? rawObj.house_parts : [];
+  const emotes = Array.isArray(rawObj.emotes) ? rawObj.emotes : [];
+
+  const sumCnt = (arr) => arr.reduce((acc, it) => acc + Math.max(1, Number((it && it.cnt) || 1)), 0);
+  const skinsCount = skinsHome.length + skinsBuilder.length;
+  const sceneriesCount = sceneriesHome.length + sceneriesBuilder.length;
+  const decosKinds = decosHome.length + decosBuilder.length;
+  const decosTotal = sumCnt(decosHome) + sumCnt(decosBuilder);
+  const obstaclesKinds = obstaclesHome.length + obstaclesBuilder.length;
+  const obstaclesTotal = sumCnt(obstaclesHome) + sumCnt(obstaclesBuilder);
+  const housePartsCount = houseParts.length;
+  const emotesCount = emotes.length;
+
+  const hasAny = (skinsCount + sceneriesCount + decosKinds + obstaclesKinds + housePartsCount + emotesCount) > 0;
+  if (!hasAny) return null;
+
+  // 粗略识别国服专属高号段藏品（皮肤 >= 52000400、场景 >= 60000500、装饰 >= 18000250）
+  const cnExclusiveGuess =
+    skinsHome.filter((id) => Number(id) >= 52000400).length +
+    sceneriesHome.filter((id) => Number(id) >= 60000500).length +
+    decosHome.filter((d) => Number(d && d.data) >= 18000250).length;
+
+  return {
+    items: [
+      { key: 'skins', label: '英雄皮肤', val: String(skinsCount), sub: skinsBuilder.length > 0 ? ('含夜世界 ' + skinsBuilder.length) : '已拥有' },
+      { key: 'sceneries', label: '村庄场景', val: String(sceneriesCount), sub: sceneriesBuilder.length > 0 ? ('含夜世界 ' + sceneriesBuilder.length) : '已拥有' },
+      { key: 'decos', label: '限定装饰', val: decosKinds + '种', sub: '共 ' + decosTotal + ' 件' },
+      { key: 'obstacles', label: '障碍物', val: obstaclesKinds + '种', sub: '共 ' + obstaclesTotal + ' 处' },
+      { key: 'house', label: '都城营房', val: String(housePartsCount), sub: '已解锁部件' },
+      { key: 'emotes', label: '表情', val: String(emotesCount), sub: '已解锁' }
+    ],
+    cnExclusiveGuess
+  };
 }
 
 /**
@@ -424,7 +511,7 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
     if (!info || seenEquip[info.name]) return;
     seenEquip[info.name] = true;
     const lv = Number(eq.lvl != null ? eq.lvl : (eq.level || 0));
-    const defaultMax = EPIC_EQUIPMENT_SET.has(info.name) ? 27 : 18;
+    const defaultMax = EQUIPMENT_MAX_OVERRIDES[info.name] || (EPIC_EQUIPMENT_SET.has(info.name) ? 27 : 18);
     heroEquipment.push({
       name: info.name,
       level: lv,
@@ -626,6 +713,8 @@ module.exports = {
   adaptVillageJsonToPlayer,
   parseCraftedDefenses,
   parseHelpers,
+  parseCollections,
+  resolveNameForId,
   formatShortDuration,
   formatRelativeTime
 };
