@@ -23,12 +23,15 @@
       <image class="hero-art-bg hw-art-bg" src="/images/art/card-builder-night.jpg" mode="aspectFill" />
       <view class="hw-profile-header">
         <view class="hw-profile-name-row">
-          <view class="hw-exp-badge">
+          <view class="hw-exp-badge" wx:if="{{!builderData.isCn}}">
             <image class="hw-exp-bg" src="{{player.levelBgIconUrl}}" mode="aspectFit" lazy-load />
             <text class="hw-exp-text">{{player.expLevel}}</text>
           </view>
           <view class="hw-profile-texts">
-            <text class="hw-profile-name">{{player.name}}</text>
+            <view class="hw-name-line">
+              <text class="hw-profile-name">{{player.name}}</text>
+              <text class="hw-cn-pill" wx:if="{{builderData.isCn}}">国服</text>
+            </view>
             <text class="hw-profile-tag" catchlongpress="copyTag" data-tag="{{player.tag}}">{{player.tag}}</text>
           </view>
         </view>
@@ -57,9 +60,9 @@
             </view>
           </view>
 
-          <view class="hw-rank-row">
+          <view class="hw-rank-row" wx:if="{{builderData.showSecondaryRow !== false}}">
             <view class="hw-rank-icon-wrap">
-              <image class="hw-rank-icon" wx:if="{{builderData.leagueIcon}}" src="{{builderData.leagueIcon}}" mode="aspectFit" lazy-load />
+              <image class="hw-rank-icon" wx:if="{{builderData.secondaryIcon || builderData.leagueIcon}}" src="{{builderData.secondaryIcon || builderData.leagueIcon}}" mode="aspectFit" lazy-load />
               <text wx:else class="hw-rank-icon-fallback">高</text>
             </view>
             <view class="hw-rank-content">

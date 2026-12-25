@@ -222,7 +222,7 @@ function parseVillageExport(rawObj, builderCount) {
           resLabel: meta.r === 'g' ? '金币' : (meta.r === 'e' ? '圣水' : (meta.r === 'd' ? '黑油' : '')),
           resCode: meta.r,
           timeSec: calc.timeSec,
-          timeText: calc.timeSec > 0 ? formatDuration(calc.timeSec) : '瞬间'
+          timeText: calc.timeSec > 0 ? formatDuration(calc.timeSec) : (meta.c === 'wall' ? '仅需资源' : '即时升级')
         });
       }
     });

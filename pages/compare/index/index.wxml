@@ -64,13 +64,13 @@
       <view class="player-header">
         <text class="player-name">{{player1.name}}</text>
         <text class="player-tag" catchlongpress="copyTag" data-tag="{{player1.tag}}">{{player1.tag}}</text>
-        <text class="player-clan" user-select="true">{{player1.clanName}}</text>
+        <text class="player-clan" wx:if="{{player1.clanName}}">{{player1.clanName}}</text>
       </view>
       <view class="vs-badge">VS</view>
       <view class="player-header">
         <text class="player-name">{{player2.name}}</text>
         <text class="player-tag" catchlongpress="copyTag" data-tag="{{player2.tag}}">{{player2.tag}}</text>
-        <text class="player-clan">{{player2.clanName}}</text>
+        <text class="player-clan" wx:if="{{player2.clanName}}">{{player2.clanName}}</text>
       </view>
     </view>
 
@@ -82,6 +82,12 @@
         <text class="compare-label">大本等级</text>
         <text class="compare-val {{player2.townHallLevel > player1.townHallLevel ? 'better' : player2.townHallLevel < player1.townHallLevel ? 'worse' : 'equal'}}">TH{{player2.townHallLevel}}</text>
       </view>
+      <view class="compare-row" wx:if="{{player1.builderHallLevel || player2.builderHallLevel}}">
+        <text class="compare-val {{player1.builderHallLevel > player2.builderHallLevel ? 'better' : player1.builderHallLevel < player2.builderHallLevel ? 'worse' : 'equal'}}">{{player1.builderHallLevel ? ('BH' + player1.builderHallLevel) : '-'}}</text>
+        <text class="compare-label">夜世界</text>
+        <text class="compare-val {{player2.builderHallLevel > player1.builderHallLevel ? 'better' : player2.builderHallLevel < player1.builderHallLevel ? 'worse' : 'equal'}}">{{player2.builderHallLevel ? ('BH' + player2.builderHallLevel) : '-'}}</text>
+      </view>
+      <block wx:if="{{!hasCn}}">
       <view class="compare-row">
         <text class="compare-val {{player1.expLevel > player2.expLevel ? 'better' : player1.expLevel < player2.expLevel ? 'worse' : 'equal'}}">{{player1.expLevel}}</text>
         <text class="compare-label">经验等级</text>
@@ -102,6 +108,7 @@
         <text class="compare-label">战争之星</text>
         <text class="compare-val {{player2.warStars > player1.warStars ? 'better' : player2.warStars < player1.warStars ? 'worse' : 'equal'}}">{{player2.warStarsText}}</text>
       </view>
+      </block>
     </view>
 
     <!-- 英雄对比 -->

@@ -667,7 +667,9 @@ Page({
 
     const kpis = isCn
       ? [
-          { label: '全村进度', val: (cnMeta.overallPct || 0) + '%', color: '#60A5FA', accent: '#3B82F6' },
+          (cnMeta.overallPct || 0) > 0
+            ? { label: '全村进度', val: cnMeta.overallPct + '%', color: '#60A5FA', accent: '#3B82F6' }
+            : { label: '夜世界', val: p.builderHallLevel ? ('BH' + p.builderHallLevel) : ('TH' + (p.townHallLevel || '-')), color: '#60A5FA', accent: '#3B82F6' },
           { label: '英雄总级', val: String(heroTotal), color: '#FDE047', accent: '#F59E0B' },
           { label: '已解锁装备', val: eqList.length + ' 件', color: '#34D399', accent: '#10B981' },
           { label: '满级装备', val: eqMaxed + ' 件', color: '#38BDF8', accent: '#0EA5E9' }

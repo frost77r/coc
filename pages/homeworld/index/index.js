@@ -681,37 +681,49 @@ Page({
     const isCn = !!(player.isCn || player.region === 'cn');
     if (isCn) {
       const cnMeta = player.cnMeta || {};
+      const rows = [];
+      if ((cnMeta.overallPct || 0) > 0) {
+        rows.push({
+          key: 'cnProgress',
+          iconUrl: iconService.getIconByType('village', "Builder's Hut") || townHallIconUrl,
+          title: '全村进度',
+          primary: cnMeta.syncTimeText || '刚刚同步',
+          value: cnMeta.overallPct + '%'
+        });
+      }
+      rows.push({
+        key: 'cnHero',
+        iconUrl: iconService.getHeroIcon('Barbarian King'),
+        title: '英雄总级',
+        primary: '主世界已解锁英雄',
+        value: String(cnMeta.heroTotalLevel || 0)
+      });
+      rows.push({
+        key: 'cnEquip',
+        iconUrl: iconService.getEquipmentIcon('Spiky Ball'),
+        title: '英雄装备',
+        primary: 'JSON 已同步',
+        value: (cnMeta.equipmentOwned || 0) + ' 件'
+      });
+      if ((cnMeta.activeUpgradeCount || 0) > 0) {
+        rows.push({
+          key: 'cnSync',
+          iconUrl: iconService.getStaticIcon('clan-cwl'),
+          title: '正在升级',
+          primary: cnMeta.syncTimeText || '刚刚同步',
+          value: cnMeta.activeUpgradeCount + ' 项'
+        });
+      }
       return {
+        isCn: true,
         name: player.name || '国服首领',
         tag: player.tag || '',
-        expLevel: '国服',
-        levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
-        roleText: '国服',
+        expLevel: '',
+        levelBgIconUrl: '',
+        roleText: '',
         townHallLevel,
         townHallIconUrl,
-        rightLeagueRows: [
-          {
-            key: 'cnProgress',
-            iconUrl: townHallIconUrl,
-            title: '全村进度',
-            primary: '国服 · JSON 同步',
-            value: (cnMeta.overallPct || 0) + '%'
-          },
-          {
-            key: 'cnHero',
-            iconUrl: iconService.getHeroIcon('Barbarian King'),
-            title: '英雄总级',
-            primary: '已解锁装备 ' + (cnMeta.equipmentOwned || 0) + ' 件',
-            value: String(cnMeta.heroTotalLevel || 0)
-          },
-          {
-            key: 'cnSync',
-            iconUrl: iconService.getStaticIcon('clan-cwl'),
-            title: '正在升级',
-            primary: cnMeta.syncTimeText || '刚刚同步',
-            value: (cnMeta.activeUpgradeCount || 0) + ' 项'
-          }
-        ]
+        rightLeagueRows: rows.slice(0, 3)
       };
     }
 

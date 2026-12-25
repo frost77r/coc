@@ -58,6 +58,25 @@
 
 .hw-profile-texts { min-width: 0; display: flex; flex-direction: column; }
 
+.hw-name-line {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+}
+
+.hw-cn-pill {
+  flex-shrink: 0;
+  height: 36rpx;
+  line-height: 36rpx;
+  padding: 0 14rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
 .hw-profile-name {
   font-size: 36rpx;
   line-height: 42rpx;

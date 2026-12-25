@@ -211,10 +211,12 @@ Page({
       bhIcon: iconService.getIconByType('building', 'bh' + builderHallLevel),
       builderBaseTrophies: isCn ? (heroLevelSum + ' 级') : formatNumber(player.builderBaseTrophies || 0),
       bestBuilderBaseTrophies: isCn ? (troopMaxedCount + '/' + troopOwnedCount + ' 满级') : formatNumber(player.bestBuilderBaseTrophies || 0),
-      builderBaseLeagueName: isCn ? ('国服 · ' + ownedHeroCount + ' 位夜世界英雄') : translateBuilderBaseLeagueName(rawLeagueName),
+      builderBaseLeagueName: isCn ? ('已解锁 ' + ownedHeroCount + ' 位夜世界英雄') : translateBuilderBaseLeagueName(rawLeagueName),
       primaryLabel: isCn ? '英雄总等级' : '当前奖杯',
       secondaryLabel: isCn ? '兵种满级' : '历史最高',
+      showSecondaryRow: isCn ? (troopOwnedCount > 0) : true,
       leagueIcon: isCn ? iconService.getIconByType('building', 'warmachine') : leagueIcon,
+      secondaryIcon: isCn ? iconService.getIconByType('building', 'pekka2') : leagueIcon,
       troops: troops,
       heroes: heroes
     };
@@ -223,8 +225,9 @@ Page({
       player: {
         name: player.name,
         tag: player.tag,
-        expLevel: isCn ? '国服' : player.expLevel,
-        levelBgIconUrl: iconService.getStaticIcon('lv-bg')
+        isCn: isCn,
+        expLevel: isCn ? '' : player.expLevel,
+        levelBgIconUrl: isCn ? '' : iconService.getStaticIcon('lv-bg')
       },
       builderData: builderData,
       loading: false,

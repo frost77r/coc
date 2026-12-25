@@ -20,8 +20,9 @@
         <text class="location-name">{{selectedLocationName}}</text>
         <text class="location-arrow {{showLocationPicker ? 'open' : ''}}">▼</text>
       </view>
-      <view class="refresh-btn" bindtap="onRefresh">
+      <view class="refresh-btn {{rankingsLoading ? 'loading' : ''}}" bindtap="onRefresh">
         <text class="refresh-icon">↻</text>
+        <text class="refresh-text">{{rankingsLoading ? '刷新中' : '刷新'}}</text>
       </view>
     </view>
 

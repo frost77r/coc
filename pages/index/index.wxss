@@ -2237,6 +2237,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+.cn-progress-pill {
+  position: absolute;
+  right: 16rpx;
+  bottom: 14rpx;
+  z-index: 2;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid rgba(191, 219, 254, 0.85);
+  color: #1D4ED8;
+  font-size: 21rpx;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 .cn-entry-sub {
   margin-top: 10rpx;
   padding: 4rpx 16rpx;

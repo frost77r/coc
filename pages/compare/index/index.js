@@ -184,6 +184,7 @@ Page({
       self.setData({
         player1: n1,
         player2: n2,
+        hasCn: !!(n1.isCn || n2.isCn),
         heroCompare: heroCompare,
         compared: true,
         loading: false
@@ -225,7 +226,9 @@ Page({
       });
     }).sort(function(a, b) { return b.level - a.level; });
 
+    var isCn = !!(p.isCn || p.region === 'cn');
     return {
+      isCn: isCn,
       name: p.name || '未知',
       tag: p.tag || '',
       expLevel: p.expLevel || 0,
@@ -239,7 +242,7 @@ Page({
       donations: p.donations || 0,
       donationsReceived: p.donationsReceived || 0,
       builderBaseTrophies: p.builderBaseTrophies || 0,
-      clanName: (p.clan && p.clan.name) || '无',
+      clanName: isCn ? '国服 JSON' : ((p.clan && p.clan.name) || ''),
       leagueName: (p.league && p.league.name) || '无',
       heroTotal: heroTotal,
       heroMax: heroMax,

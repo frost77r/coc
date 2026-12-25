@@ -19,12 +19,15 @@
       <!-- 顶部身份行 -->
       <view class="hw-profile-header">
         <view class="hw-profile-name-row">
-          <view class="hw-exp-badge">
+          <view class="hw-exp-badge" wx:if="{{!topProfile.isCn}}">
             <image class="hw-exp-bg" src="{{topProfile.levelBgIconUrl}}" mode="aspectFit" lazy-load />
             <text class="hw-exp-text">{{topProfile.expLevel}}</text>
           </view>
           <view class="hw-profile-texts">
-            <text class="hw-profile-name">{{topProfile.name}}</text>
+            <view class="hw-name-line">
+              <text class="hw-profile-name">{{topProfile.name}}</text>
+              <text class="hw-cn-pill" wx:if="{{topProfile.isCn}}">国服</text>
+            </view>
             <text class="hw-profile-tag" catchlongpress="copyTag" data-tag="{{topProfile.tag}}">{{topProfile.tag}}</text>
           </view>
         </view>

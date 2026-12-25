@@ -88,7 +88,7 @@
         </view>
         <text class="cn-guide-steps">游戏内：设置 → 更多设置 → 导出数据 → 复制</text>
         <view class="cn-paste-actions">
-          <view class="cn-paste-btn" bindtap="onPasteCnJson">从剪贴板一键粘贴解析</view>
+          <view class="cn-paste-btn" bindtap="onPasteCnJson">一键粘贴 JSON</view>
           <view class="cn-manual-link" bindtap="onToggleManualJson">{{showManualJson ? '收起手动粘贴' : '手动粘贴'}}</view>
         </view>
 
@@ -156,7 +156,7 @@
           </view>
 
           <button class="btn-gold submit-btn" bindtap="onSaveCnAccount">
-            {{cnExistingUpdate ? '更新并设为当前账号' : '保存国服账号并进入首领页'}}
+            {{cnExistingUpdate ? '更新国服账号' : '保存国服账号'}}
           </button>
         </view>
       </view>

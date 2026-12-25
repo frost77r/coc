@@ -13,16 +13,41 @@ function getMaxLevelForTh(meta, th) {
   return maxLv;
 }
 
+function isAllZeroUpgrade(meta) {
+  if (!meta || !meta.l || !meta.l.length) return true;
+  for (let i = 0; i < meta.l.length; i++) {
+    if (meta.l[i][2] > 0 || meta.l[i][3] > 0) return false;
+  }
+  return true;
+}
+
+function isUpgradeFromCurrentRow(meta) {
+  if (!meta || !meta.l || meta.l.length < 2) return false;
+  if (meta.c !== 'lab' && meta.c !== 'hero' && meta.c !== 'pet') return false;
+  const last = meta.l[meta.l.length - 1];
+  return last[2] === 0 && last[3] === 0;
+}
+
 function calcRemainingForItem(meta, curLv, th, count) {
+  // 超级兵等无独立升级消耗/时间的衍生兵种，不计入实验室待升级项
+  if (meta && meta.c === 'lab' && isAllZeroUpgrade(meta)) {
+    return { maxLv: 0, doneLv: 0, totalLv: 0, cost: 0, timeSec: 0 };
+  }
   const maxLv = getMaxLevelForTh(meta, th);
   const cnt = Math.max(1, Number(count) || 1);
   if (maxLv <= 0) return { maxLv: 0, doneLv: 0, totalLv: 0, cost: 0, timeSec: 0 };
   const clampedCur = Math.min(Math.max(0, Number(curLv) || 0), maxLv);
+  const fromCurrent = isUpgradeFromCurrentRow(meta);
   let cost = 0;
   let timeSec = 0;
   for (let i = 0; i < meta.l.length; i++) {
     const lv = meta.l[i][0];
-    if (lv > clampedCur && lv <= maxLv) {
+    // 实验室/英雄/战宠源自 ClashKing 原始表：第 L 行存的是 L -> L+1 的升级费用与时间，满级行为 [maxLv, th, 0, 0]
+    // 建筑/城墙/陷阱：第 L 行存的是升到 L 级的建造/升级费用与时间
+    const match = fromCurrent
+      ? (lv >= Math.max(1, clampedCur) && lv < maxLv)
+      : (lv > clampedCur && lv <= maxLv);
+    if (match) {
       cost += meta.l[i][2];
       timeSec += meta.l[i][3];
     }

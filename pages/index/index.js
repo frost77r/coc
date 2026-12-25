@@ -108,9 +108,11 @@ function normalizePlayerData(player) {
     donationsReceivedText: formatNumber(player.donationsReceived),
     attackWinsText: formatNumber(player.attackWins),
     defenseWinsText: formatNumber(player.defenseWins),
+    cnHasProgress: (cnMeta.overallPct || 0) > 0,
     cnOverallPctText: (cnMeta.overallPct || 0) + '%',
     cnHeroTotalText: String(cnMeta.heroTotalLevel || 0),
     cnEquipOwnedText: String(cnMeta.equipmentOwned || 0),
+    cnActiveUpgrades: Number(cnMeta.activeUpgradeCount || 0),
     cnActiveUpgradesText: String(cnMeta.activeUpgradeCount || 0),
     cnSyncTimeText: cnMeta.syncTimeText || '刚刚同步',
     cnNextUpgrade: cnMeta.nextUpgrade || null,
@@ -119,6 +121,7 @@ function normalizePlayerData(player) {
     clanWarIconUrl: iconService.getStaticIcon('clan-war'),
     clanCwlIconUrl: iconService.getStaticIcon('clan-cwl'),
     oreArtIconUrl: iconService.getEquipmentIcon('Spiky Ball'),
+    progressArtIconUrl: iconService.getIconByType('village', "Builder's Hut"),
     townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
     builderHallIconUrl: player.builderHallLevel ? iconService.getIconByType('building', 'bh' + player.builderHallLevel) : null
   };

@@ -81,13 +81,22 @@
           </view>
         </view>
 
-        <!-- 国服 3 列核心数据条 -->
+        <!-- 国服核心数据条（只展示 JSON 真实有效字段） -->
         <view class="profile-stats-bar cn-stats-bar">
-          <view class="profile-stat-item" bindtap="goVillageProgress">
-            <text class="profile-stat-value cn-accent">{{playerProcessed.cnOverallPctText}}</text>
-            <text class="profile-stat-label">全村进度</text>
-          </view>
-          <view class="profile-stat-divider"></view>
+          <block wx:if="{{playerProcessed.cnHasProgress}}">
+            <view class="profile-stat-item" bindtap="goVillageProgress">
+              <text class="profile-stat-value cn-accent">{{playerProcessed.cnOverallPctText}}</text>
+              <text class="profile-stat-label">全村进度</text>
+            </view>
+            <view class="profile-stat-divider"></view>
+          </block>
+          <block wx:elif="{{playerProcessed.builderHallLevel}}">
+            <view class="profile-stat-item" bindtap="goBuilderBase">
+              <text class="profile-stat-value cn-accent">BH{{playerProcessed.builderHallLevel}}</text>
+              <text class="profile-stat-label">夜世界</text>
+            </view>
+            <view class="profile-stat-divider"></view>
+          </block>
           <view class="profile-stat-item" bindtap="goHomeworld">
             <text class="profile-stat-value">{{playerProcessed.cnHeroTotalText}}</text>
             <text class="profile-stat-label">英雄总级</text>
@@ -97,11 +106,13 @@
             <text class="profile-stat-value">{{playerProcessed.cnEquipOwnedText}}</text>
             <text class="profile-stat-label">已解锁装备</text>
           </view>
-          <view class="profile-stat-divider"></view>
-          <view class="profile-stat-item" bindtap="goVillageProgress">
-            <text class="profile-stat-value">{{playerProcessed.cnActiveUpgradesText}}</text>
-            <text class="profile-stat-label">升级中</text>
-          </view>
+          <block wx:if="{{playerProcessed.cnActiveUpgrades > 0}}">
+            <view class="profile-stat-divider"></view>
+            <view class="profile-stat-item" bindtap="goVillageProgress">
+              <text class="profile-stat-value">{{playerProcessed.cnActiveUpgradesText}}</text>
+              <text class="profile-stat-label">升级中</text>
+            </view>
+          </block>
         </view>
 
         <!-- 国服最近升级倒计时快报条 -->
@@ -272,10 +283,9 @@
       <view class="home-entry-card world" bindtap="goVillageProgress">
         <image class="hero-art-bg entry-bg-art" src="/images/art/card-json-import.jpg" mode="aspectFill" />
         <view class="entry-card-tag">全村进度</view>
-        <view class="cn-entry-metric">
-          <text class="cn-entry-big">{{playerProcessed.cnOverallPctText}}</text>
-          <text class="cn-entry-sub">{{playerProcessed.cnActiveUpgradesText}} 项升级中</text>
-        </view>
+        <image class="entry-center-art war-art" wx:if="{{playerProcessed.progressArtIconUrl}}" src="{{playerProcessed.progressArtIconUrl}}" mode="aspectFit" lazy-load />
+        <text class="entry-center-text" wx:else>进</text>
+        <view class="cn-progress-pill" wx:if="{{playerProcessed.cnHasProgress}}">{{playerProcessed.cnOverallPctText}}</view>
       </view>
       <view class="home-entry-card cwl-status" bindtap="goOreCalc">
         <image class="hero-art-bg entry-bg-art" src="/images/art/card-goldpass.jpg" mode="aspectFill" />

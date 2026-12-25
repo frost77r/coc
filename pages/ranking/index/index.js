@@ -232,6 +232,7 @@ Page({
   },
 
   onRefresh() {
+    if (this.data.rankingsLoading) return;
     this.loadRankings(true);
   },
 
