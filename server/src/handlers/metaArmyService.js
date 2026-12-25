@@ -2,15 +2,15 @@
 
 /**
  * 传奇杯热门流派榜服务（metaArmyService）
- * - getHotArmies：匿名只读 + 30 分钟内存缓存；若数据库尚未完成首次采样，优雅返回参考基准流派。
- * - syncHotArmies：仅内部定时脚本调用（ctx.internal === true），串行/低并发抓取全球前 N 名传奇杯对战日志，
+ * - getHotArmies：匿名只读 + 30 分钟内存缓存；仅返回真实采样的实时榜，尚未采样时返回空状态（不造假参考榜）。
+ * - syncHotArmies：仅内部定时脚本调用（ctx.internal === true），低并发抓取全球前 N 名传奇杯对战日志，
  *   聚合写入 SQLite meta_army_snapshots，适配 1.6GB 内存服务器。
  */
 const { getDb, now, json, parseJson } = require('../db');
 const { clashRequest } = require('../clashClient');
 const cache = require('../cache');
 const config = require('../config');
-const { aggregateMetaArmies, BASELINE_META_ARMIES } = require('../metaArmyClassifier');
+const { aggregateMetaArmies } = require('../metaArmyClassifier');
 
 const SNAPSHOT_KEY = 'legend_global_hot_armies';
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -105,9 +105,17 @@ async function getHotArmies(event) {
   }
 
   if (!data) {
-    data = {
-      ...BASELINE_META_ARMIES,
-      updatedAt: 0,
+    return {
+      ok: true,
+      data: {
+        source: 'empty',
+        sampleDate: '',
+        playersSampled: 0,
+        totalBattles: 0,
+        updatedAt: 0,
+        rankings: [],
+      },
+      cached: false,
     };
   }
 
@@ -116,7 +124,7 @@ async function getHotArmies(event) {
 }
 
 /**
- * 内部离线定时采样任务：抓取全球传奇杯 Top N 玩家近 2 日进攻日志，低并发聚合写入 SQLite
+ * 内部离线定时采样任务：抓取全球传奇杯 Top N 玩家近 2 日进攻与防守日志（均含真实高杯进攻 shareCode），低并发聚合写入 SQLite
  */
 async function syncHotArmies(event) {
   const playerLimit = Math.min(120, Math.max(10, Number(event.playerLimit) || 80));
@@ -136,6 +144,8 @@ async function syncHotArmies(event) {
 
   const battles = [];
   let playersSampled = 0;
+  let apiOkCount = 0;
+  let apiFailCount = 0;
   let cursor = 0;
 
   async function worker() {
@@ -145,17 +155,37 @@ async function syncHotArmies(event) {
       let gotAny = false;
       for (const dayKey of days) {
         const raw = await fetchLegendDayBattleLog(tag, dayKey);
-        const attacks = raw && Array.isArray(raw.attacks) ? raw.attacks : [];
-        if (attacks.length > 0) gotAny = true;
+        if (!raw) {
+          apiFailCount += 1;
+          await sleep(delayMs);
+          continue;
+        }
+        apiOkCount += 1;
+        const attacks = Array.isArray(raw.attacks) ? raw.attacks : [];
+        const defenses = Array.isArray(raw.defenses) ? raw.defenses : [];
+        if (attacks.length > 0 || defenses.length > 0) gotAny = true;
+
         for (const atk of attacks) {
           if (!atk || !atk.shareCode) continue;
           const oppTag = (atk.opponent && atk.opponent.tag) || '';
           const tStr = String(atk.time || '');
           battles.push({
-            battleKey: `${tag}|${oppTag}|${tStr}|${atk.stars}|${atk.destructionPercentage}`,
+            battleKey: `${tag}>${oppTag}|${tStr}|${atk.stars}|${atk.destructionPercentage}`,
             shareCode: atk.shareCode,
             stars: atk.stars,
             destructionPercentage: atk.destructionPercentage,
+          });
+        }
+        // 防守记录里的 shareCode 同样是高分段对手打出来的真实进攻配兵，统一按 攻方>守方 去重，样本翻倍零额外请求
+        for (const def of defenses) {
+          if (!def || !def.shareCode) continue;
+          const attackerTag = (def.opponent && def.opponent.tag) || '';
+          const tStr = String(def.time || '');
+          battles.push({
+            battleKey: `${attackerTag}>${tag}|${tStr}|${def.stars}|${def.destructionPercentage}`,
+            shareCode: def.shareCode,
+            stars: def.stars,
+            destructionPercentage: def.destructionPercentage,
           });
         }
         await sleep(delayMs);
@@ -172,7 +202,7 @@ async function syncHotArmies(event) {
   if (agg.totalBattles < 20) {
     return {
       ok: false,
-      message: `有效对局样本不足（仅采集到 ${agg.totalBattles} 场），保留旧快照`,
+      message: `有效对局样本不足（请求成功 ${apiOkCount} 次 / 失败 ${apiFailCount} 次，有效场次 ${agg.totalBattles}），保留旧快照`,
       playersSampled,
       battlesAnalyzed: agg.totalBattles,
     };

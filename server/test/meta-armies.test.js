@@ -14,7 +14,6 @@ const {
   decodeShareCodeLite,
   classifyArmy,
   aggregateMetaArmies,
-  BASELINE_META_ARMIES,
 } = require('../src/metaArmyClassifier');
 
 const root = path.resolve(__dirname, '..');
@@ -62,13 +61,6 @@ test('metaArmyClassifier decodes, classifies, deduplicates and aggregates top 3 
   assert.equal(agg.rankings[0].threeStarRate, 66.7);
   assert.equal(agg.rankings[0].topArmies.length, 1);
   assert.equal(agg.rankings[0].topArmies[0].shareCode, rrCode);
-
-  // Baseline sanity check
-  assert.ok(Array.isArray(BASELINE_META_ARMIES.rankings) && BASELINE_META_ARMIES.rankings.length >= 5);
-  for (const item of BASELINE_META_ARMIES.rankings) {
-    assert.ok(item.topArmies && item.topArmies.length >= 1);
-    assert.ok(decodeShareCodeLite(item.topArmies[0].shareCode).mainHousing >= 120);
-  }
 });
 
 test('metaArmyService handler logic & access control (isolated mock db)', async () => {
@@ -122,11 +114,11 @@ test('metaArmyService handler logic & access control (isolated mock db)', async 
   try {
     const { metaArmyService, saveSnapshot } = require('../src/handlers/metaArmyService');
 
-    // Empty DB falls back to baseline
+    // Empty DB returns empty (no baseline fake numbers)
     const r1 = await metaArmyService({ action: 'getHotArmies', data: {} });
     assert.equal(r1.ok, true);
-    assert.equal(r1.data.source, 'baseline');
-    assert.ok(r1.data.rankings.length >= 5);
+    assert.equal(r1.data.source, 'empty');
+    assert.equal(r1.data.rankings.length, 0);
 
     // Save live snapshot -> subsequent getHotArmies returns live data
     saveSnapshot({
@@ -222,8 +214,8 @@ test('metaArmyService HTTP endpoints: getHotArmies anonymous OK & syncHotArmies 
   assert.equal(gRes.status, 200);
   const gBody = await gRes.json();
   assert.equal(gBody.ok, true);
-  assert.equal(gBody.data.source, 'baseline');
-  assert.ok(gBody.data.rankings.length >= 5);
+  assert.equal(gBody.data.source, 'empty');
+  assert.equal(gBody.data.rankings.length, 0);
 
   const sAnon = await fetch(`${base}/api/metaArmyService`, {
     method: 'POST',

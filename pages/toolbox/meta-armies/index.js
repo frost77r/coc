@@ -7,151 +7,8 @@ const toolboxSync = require('../../../utils/toolboxSync');
 const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
-const CACHE_KEY = 'coc_meta_armies_cache_v1';
+const CACHE_KEY = 'coc_meta_armies_live_v1';
 const CACHE_TTL_MS = 20 * 60 * 1000;
-
-// 本地参考基准（当后端尚未完成首次采样或离线时兜底，确保页面永不空白）
-const LOCAL_BASELINE = {
-  source: 'baseline',
-  sampleDate: '2026-12-25',
-  playersSampled: 0,
-  totalBattles: 0,
-  rankings: [
-    {
-      rank: 1,
-      id: 'root_rider',
-      name: '根蔓流',
-      tags: ['地面推进', '容错高'],
-      iconType: 'troops',
-      iconName: 'Root Rider',
-      count: 0,
-      usageRate: 28.4,
-      threeStarRate: 64.2,
-      avgDestruction: 91.8,
-      topArmies: [
-        {
-          shareCode: 'h0p1e14_8-1p3e39_48-2p16e4_34-4p10e40_12u6x110-8x12-5x7-4x123-2x28-2x58-1x82-2x5-1x135s3x2-2x5-1x9-1x70-2x120i2x53-1x12d1x2',
-          threeStarRate: 66.5,
-          avgDestruction: 92.6
-        }
-      ]
-    },
-    {
-      rank: 2,
-      id: 'dragons',
-      name: '飞龙 / 双龙流',
-      tags: ['空中主力', '稳健三星'],
-      iconType: 'troops',
-      iconName: 'Dragon',
-      count: 0,
-      usageRate: 23.6,
-      threeStarRate: 61.5,
-      avgDestruction: 90.4,
-      topArmies: [
-        {
-          shareCode: 'h1p3e17_20-2p16e4_24-4p10e40_13-6p4e43_35u11x8-10x5-2x23-1x52s3x16-2x2-2x5-1x9-1x120i10x5d1x2',
-          threeStarRate: 63.1,
-          avgDestruction: 91.2
-        }
-      ]
-    },
-    {
-      rank: 3,
-      id: 'fireball',
-      name: '大火球体系',
-      tags: ['精准爆破', '高上限'],
-      iconType: 'equipment',
-      iconName: 'Fireball',
-      count: 0,
-      usageRate: 17.8,
-      threeStarRate: 68.4,
-      avgDestruction: 92.9,
-      topArmies: [
-        {
-          shareCode: 'h0p1e14_8-1p3e39_48-2p11e22_24-4p10e40_12u3x66-5x7-4x28-2x58-3x5-4x1-1x91s2x10-4x35-2x2-1x9-1x53i2x53-1x12d1x2',
-          threeStarRate: 70.2,
-          avgDestruction: 93.4
-        }
-      ]
-    },
-    {
-      rank: 4,
-      id: 'meteor_smash',
-      name: '流星巨人 / 投掷流',
-      tags: ['高本重装', '平推阵型'],
-      iconType: 'troops',
-      iconName: 'Meteor Golem',
-      count: 0,
-      usageRate: 11.5,
-      threeStarRate: 59.8,
-      avgDestruction: 89.6,
-      topArmies: [
-        {
-          shareCode: 'h0p1e14_8-1p3e39_48-2p16e4_34-4p10e40_13u4x177-6x132-4x7-2x28-2x58-1x135s3x2-2x5-1x9-1x70-1x120i2x53-1x12d1x2',
-          threeStarRate: 61.0,
-          avgDestruction: 90.1
-        }
-      ]
-    },
-    {
-      rank: 5,
-      id: 'super_blimp',
-      name: '飞艇超弓 / 超法',
-      tags: ['飞艇爆本', '强拆核心'],
-      iconType: 'troops',
-      iconName: 'Super Archer',
-      count: 0,
-      usageRate: 9.4,
-      threeStarRate: 58.6,
-      avgDestruction: 88.9,
-      topArmies: [
-        {
-          shareCode: 'h0p1e14_8-1p3e39_20-2p16e4_34-4p10e40_12u9x8-8x5-1x17-2x23-1x52s2x16-6x35-1x2i4x27-2x4-4x2d1x35',
-          threeStarRate: 59.7,
-          avgDestruction: 89.5
-        }
-      ]
-    },
-    {
-      rank: 6,
-      id: 'yeti_smash',
-      name: '雪怪 / 雷霆泰坦流',
-      tags: ['中路强推', '抗伤出色'],
-      iconType: 'troops',
-      iconName: 'Super Yeti',
-      count: 0,
-      usageRate: 5.8,
-      threeStarRate: 56.9,
-      avgDestruction: 88.1,
-      topArmies: [
-        {
-          shareCode: 'h0p1e14_8-1p3e39_48-2p16e4_34-4p10e40_12u5x147-4x7-4x12-3x28-2x58-1x87s3x2-2x5-1x3-1x9-1x120i2x53-1x12d1x2',
-          threeStarRate: 57.8,
-          avgDestruction: 88.7
-        }
-      ]
-    },
-    {
-      rank: 7,
-      id: 'edrag',
-      name: '雷龙一字划',
-      tags: ['链式电击', '上手简单'],
-      iconType: 'troops',
-      iconName: 'Electro Dragon',
-      count: 0,
-      usageRate: 3.5,
-      threeStarRate: 46.2,
-      avgDestruction: 83.4,
-      topArmies: [
-        {
-          shareCode: 'h1p3e17_20-2p16e4_24-4p10e40_13-6p4e43_35u8x59-14x5-1x62s4x2-5x5i10x5d1x2',
-          threeStarRate: 48.0,
-          avgDestruction: 84.5
-        }
-      ]
-    }
-  ]
-};
 
 function buildCopyLink(shareCode) {
   if (!shareCode) return '';
@@ -163,8 +20,8 @@ Page({
   data: {
     themeStyle: '',
     loading: true,
+    error: '',
     sortBy: 'usage', // 'usage' | 'threeStar'
-    source: 'baseline',
     sampleDate: '',
     totalBattles: 0,
     playersSampled: 0,
@@ -202,12 +59,16 @@ Page({
     this._loadData(true).finally(() => wx.stopPullDownRefresh());
   },
 
+  onRetry() {
+    haptics.tap();
+    this._loadData(true);
+  },
+
   async _loadData(forceRefresh) {
-    // 1. 优先读 20 分钟本地缓存快速首屏
     if (!forceRefresh) {
       try {
         const cached = wx.getStorageSync(CACHE_KEY);
-        if (cached && cached.data && (Date.now() - Number(cached.ts || 0)) < CACHE_TTL_MS) {
+        if (cached && cached.data && cached.data.source === 'live' && Array.isArray(cached.data.rankings) && cached.data.rankings.length > 0 && (Date.now() - Number(cached.ts || 0)) < CACHE_TTL_MS) {
           this._rawData = cached.data;
           this._renderData(cached.data);
           return;
@@ -215,21 +76,33 @@ Page({
       } catch (e) {}
     }
 
-    this.setData({ loading: !this._rawData });
+    this.setData({ loading: !this._rawData, error: '' });
     try {
       const res = await callApi('metaArmyService', { action: 'getHotArmies', forceRefresh: !!forceRefresh });
       const r = res && res.result;
-      if (r && r.ok && r.data && Array.isArray(r.data.rankings) && r.data.rankings.length > 0) {
+      if (r && r.ok && r.data && r.data.source === 'live' && Array.isArray(r.data.rankings) && r.data.rankings.length > 0) {
         this._rawData = r.data;
         try { wx.setStorageSync(CACHE_KEY, { ts: Date.now(), data: r.data }); } catch (e) {}
         this._renderData(r.data);
         return;
       }
-    } catch (e) {}
-
-    // 后端尚未同步新接口或离线时优雅回退本地基准
-    this._rawData = LOCAL_BASELINE;
-    this._renderData(LOCAL_BASELINE);
+      this._rawData = null;
+      this.setData({
+        loading: false,
+        rankings: [],
+        totalBattles: 0,
+        playersSampled: 0,
+        sampleDate: '',
+        error: '实时流派榜正在采集中，请稍后下拉刷新'
+      });
+    } catch (e) {
+      this._rawData = null;
+      this.setData({
+        loading: false,
+        rankings: [],
+        error: '加载实时流派榜失败，请确认网络或后端服务已更新后重试'
+      });
+    }
   },
 
   _getSavedCodeSet() {
@@ -310,7 +183,7 @@ Page({
 
     this.setData({
       loading: false,
-      source: raw.source || 'baseline',
+      error: '',
       sampleDate: raw.sampleDate || '',
       totalBattles: Number(raw.totalBattles || 0),
       playersSampled: Number(raw.playersSampled || 0),
@@ -364,7 +237,7 @@ Page({
       category: '传奇杯热门',
       code: String(code).trim(),
       link: buildCopyLink(code),
-      note: '来自热门流派榜',
+      note: '来自传奇杯实时流派榜',
       createdAt: Date.now()
     };
     const nextList = [newItem].concat(list).slice(0, 60);

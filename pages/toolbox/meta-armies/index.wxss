@@ -503,3 +503,33 @@
   transform: scale(0.97);
   opacity: 0.86;
 }
+
+
+.meta-empty-card {
+  padding: 56rpx 32rpx;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.meta-empty-title {
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #0F172A;
+  margin-bottom: 10rpx;
+}
+
+.meta-empty-sub {
+  font-size: 23rpx;
+  color: #64748B;
+  line-height: 1.5;
+  margin-bottom: 24rpx;
+}
+
+.retry-btn {
+  padding: 14rpx 44rpx;
+  border-radius: 999rpx;
+  font-size: 25rpx;
+  font-weight: 800;
+}

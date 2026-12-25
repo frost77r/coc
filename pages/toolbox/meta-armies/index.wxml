@@ -7,10 +7,10 @@
       <view class="hero-head-row">
         <view class="hero-title-group">
           <text class="hero-title">传奇杯热门流派榜</text>
-          <text class="hero-sub" wx:if="{{source === 'live'}}">采样 {{playersSampled}} 位高杯首领 · {{totalBattles}} 场对局 · {{sampleDate}}</text>
-          <text class="hero-sub" wx:else>高本主流流派参考基准 · 点开查看代表配兵并一键收藏</text>
+          <text class="hero-sub" wx:if="{{rankings.length > 0}}">采样 {{playersSampled}} 位高杯首领 · {{totalBattles}} 场对局 · {{sampleDate}}</text>
+          <text class="hero-sub" wx:else>基于全球传奇杯实时对战采样统计</text>
         </view>
-        <text class="source-pill {{source === 'live' ? 'live' : 'base'}}">{{source === 'live' ? '实时榜' : '参考榜'}}</text>
+        <text class="source-pill live">实时榜</text>
       </view>
 
       <view class="hero-toolbar">
@@ -28,6 +28,14 @@
     <view class="skeleton skeleton-line" style="height: 112rpx; border-radius: 20rpx; margin-bottom: 16rpx;"></view>
     <view class="skeleton skeleton-line" style="height: 112rpx; border-radius: 20rpx; margin-bottom: 16rpx;"></view>
     <view class="skeleton skeleton-line" style="height: 112rpx; border-radius: 20rpx;"></view>
+  </view>
+
+  <!-- 空状态 / 采集中提示 -->
+  <view class="empty-card meta-empty-card" wx:elif="{{error || rankings.length === 0}}">
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
+    <text class="meta-empty-title">暂无实时流派数据</text>
+    <text class="meta-empty-sub">{{error || '实时流派榜正在采集中，请稍后刷新'}}</text>
+    <view class="retry-btn" bindtap="onRetry">刷新重试</view>
   </view>
 
   <!-- 流派排行列表 -->
