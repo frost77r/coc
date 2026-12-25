@@ -762,6 +762,46 @@
   color: #FFFFFF;
 }
 
+.up-tab-cnt.maxed {
+  color: #059669;
+  font-weight: 800;
+}
+
+.up-tab-pill.active .up-tab-cnt.maxed {
+  color: #A7F3D0;
+}
+
+.unmaxed-done-box {
+  padding: 36rpx 20rpx;
+  border-radius: 16rpx;
+  background: rgba(236, 253, 245, 0.56);
+  border: 1rpx dashed rgba(16, 185, 129, 0.36);
+  text-align: center;
+}
+
+.unmaxed-done-title {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #047857;
+}
+
+.unmaxed-done-btn {
+  display: inline-block;
+  margin-top: 14rpx;
+  padding: 8rpx 24rpx;
+  border-radius: 999rpx;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 21rpx;
+  font-weight: 800;
+}
+
+.unmaxed-done-btn:active {
+  transform: scale(0.95);
+  opacity: 0.88;
+}
+
 .up-tab-idle-dot {
   width: 10rpx;
   height: 10rpx;

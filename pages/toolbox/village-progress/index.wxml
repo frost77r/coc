@@ -176,32 +176,56 @@
       </view>
     </view>
 
-    <!-- 待升级明细（同类合并 + 进度条） -->
-    <view class="card" wx:if="{{visibleUnmaxed.length > 0}}">
+    <!-- 待升级明细（分类切换 + 同类合并 + 进度条） -->
+    <view class="card" wx:if="{{report.unmaxedTabs && report.unmaxedTabs.length > 0}}">
       <view class="sec-head">
         <text class="sec-title">待升级明细</text>
-        <text class="sec-right">{{totalUnmaxedGroups}} 类 · 共 {{totalUnmaxedUnits}} 项</text>
+        <text class="sec-right" wx:if="{{visibleUnmaxed.length > 0}}">{{totalUnmaxedGroups}} 类 · 共 {{totalUnmaxedUnits}} 项</text>
+        <text class="sec-right" wx:else>已全部满级</text>
       </view>
-      <view class="item-row" wx:for="{{visibleUnmaxed}}" wx:key="key">
-        <view class="item-icon-wrap">
-          <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" />
-          <view class="icon-fallback" wx:else>{{item.iconBadge}}</view>
-        </view>
-        <view class="item-left">
-          <view class="item-name-line">
-            <text class="item-name">{{item.name}}</text>
-            <text class="item-cnt" wx:if="{{item.count > 1}}">x{{item.count}}</text>
-          </view>
-          <text class="item-lv">{{item.levelText}}</text>
-          <view class="item-prog-row">
-            <view class="item-prog-bg"><view class="item-prog-fill" style="width: {{item.pct}}%;"></view></view>
-            <text class="item-prog-pct">{{item.pct}}%</text>
+
+      <scroll-view class="up-tab-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="up-tab-row">
+          <view
+            class="up-tab-pill {{activeCat === item.key ? 'active' : ''}}"
+            wx:for="{{report.unmaxedTabs}}"
+            wx:key="key"
+            data-cat="{{item.key}}"
+            bindtap="onSelectUnmaxedTab"
+          >
+            <text class="up-tab-lbl">{{item.label}}</text>
+            <text class="up-tab-cnt {{item.isMaxed ? 'maxed' : ''}}">{{item.countText}}</text>
           </view>
         </view>
-        <view class="item-right">
-          <text class="item-time">{{item.timeText}}</text>
-          <text class="item-cost {{item.resCode}}" wx:if="{{item.cost > 0}}">{{item.resLabel}} {{item.costText}}</text>
+      </scroll-view>
+
+      <block wx:if="{{visibleUnmaxed.length > 0}}">
+        <view class="item-row" wx:for="{{visibleUnmaxed}}" wx:key="key">
+          <view class="item-icon-wrap">
+            <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" />
+            <view class="icon-fallback" wx:else>{{item.iconBadge}}</view>
+          </view>
+          <view class="item-left">
+            <view class="item-name-line">
+              <text class="item-name">{{item.name}}</text>
+              <text class="item-cnt" wx:if="{{item.count > 1}}">x{{item.count}}</text>
+              <text class="up-track-tag" wx:if="{{activeCat === 'all' && item.catLabel}}">{{item.catLabel}}</text>
+            </view>
+            <text class="item-lv">{{item.levelText}}</text>
+            <view class="item-prog-row">
+              <view class="item-prog-bg"><view class="item-prog-fill" style="width: {{item.pct}}%;"></view></view>
+              <text class="item-prog-pct">{{item.pct}}%</text>
+            </view>
+          </view>
+          <view class="item-right">
+            <text class="item-time">{{item.timeText}}</text>
+            <text class="item-cost {{item.resCode}}" wx:if="{{item.cost > 0}}">{{item.resLabel}} {{item.costText}}</text>
+          </view>
         </view>
+      </block>
+      <view class="unmaxed-done-box" wx:else>
+        <text class="unmaxed-done-title">当前分类已全部满级</text>
+        <text class="unmaxed-done-btn" data-cat="all" bindtap="onSelectUnmaxedTab">查看全部待升级</text>
       </view>
     </view>
 

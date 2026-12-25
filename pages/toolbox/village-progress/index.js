@@ -533,6 +533,9 @@ function parseVillageExport(rawObj, builderCount) {
   }
 
   // 组装合并且带进度条的待升级明细
+  const catLabelMap = {};
+  CAT_DEFS.forEach(c => { catLabelMap[c.key] = c.label; });
+
   const unmaxedItems = Object.keys(unmaxedGroupMap).map(k => {
     const g = unmaxedGroupMap[k];
     const lvKeys = Object.keys(g.levelCounts).map(Number).sort((a, b) => a - b);
@@ -548,6 +551,7 @@ function parseVillageExport(rawObj, builderCount) {
     return {
       key: g.key,
       cat: g.cat,
+      catLabel: catLabelMap[g.cat] || '',
       name: g.name,
       iconUrl: getMetaIcon(g.meta, g.minLv),
       iconBadge: g.iconBadge,
@@ -565,6 +569,26 @@ function parseVillageExport(rawObj, builderCount) {
     };
   });
   unmaxedItems.sort((a, b) => b.timeSec - a.timeSec || b.cost - a.cost);
+
+  // 待升级明细分类 Tab（与上方「分类进度」双向联动）
+  const unmaxedByCatCount = {};
+  unmaxedItems.forEach(it => {
+    unmaxedByCatCount[it.cat] = (unmaxedByCatCount[it.cat] || 0) + 1;
+  });
+  const unmaxedTabs = unmaxedItems.length > 0
+    ? [{ key: 'all', label: '全部', count: unmaxedItems.length, countText: String(unmaxedItems.length), isMaxed: false }].concat(
+        CAT_DEFS.filter(c => catStats[c.key] && catStats[c.key].totalLv > 0).map(c => {
+          const cnt = unmaxedByCatCount[c.key] || 0;
+          return {
+            key: c.key,
+            label: c.label,
+            count: cnt,
+            countText: cnt > 0 ? String(cnt) : '满',
+            isMaxed: cnt === 0
+          };
+        })
+      )
+    : [];
 
   const overallPct = totalAllLv > 0 ? Number(((totalDoneLv / totalAllLv) * 100).toFixed(1)) : 0;
   const categories = CAT_DEFS.map(c => {
@@ -629,6 +653,7 @@ function parseVillageExport(rawObj, builderCount) {
     idleSlotCount,
     doneUpgradeCount,
     categories,
+    unmaxedTabs,
     unmaxedItems
   };
 }
@@ -886,6 +911,13 @@ Page({
     haptics.tap();
     const next = cat === this.data.activeCat ? 'all' : cat;
     this.setData({ activeCat: next }, () => this._filterUnmaxed());
+  },
+
+  onSelectUnmaxedTab(e) {
+    const cat = e.currentTarget.dataset.cat;
+    if (!cat || cat === this.data.activeCat) return;
+    haptics.tap();
+    this.setData({ activeCat: cat }, () => this._filterUnmaxed());
   },
 
   onReimportTap() {
