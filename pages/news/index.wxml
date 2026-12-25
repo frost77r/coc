@@ -1,23 +1,48 @@
 <view class="page">
-  <view class="intro-card">
-    <text class="intro-title">部落冲突官方资讯</text>
-    <text class="intro-subtitle">来自 Supercell 官方博客</text>
+  <view class="hero">
+    <image class="hero-image" src="https://api.frost77r.cn/news/hero-bg.webp" mode="aspectFill" />
+    <view class="hero-shade"></view>
+    <view class="hero-copy">
+      <text class="hero-eyebrow">SUPERCELL · NEWS</text>
+      <text class="hero-title">官方资讯</text>
+      <text class="hero-subtitle">Supercell 官方博客 · 中文速览</text>
+    </view>
   </view>
-  <view class="state-card" wx:if="{{loading && !news.length}}">正在加载官方资讯…</view>
-  <view class="state-card" wx:elif="{{error && !news.length}}">
-    <text>{{error}}</text>
+
+  <view class="state-card loading-state" wx:if="{{loading && !news.length}}">
+    <view class="skeleton skeleton-line skeleton-line-medium"></view>
+    <view class="skeleton skeleton-line skeleton-line-long"></view>
+    <view class="skeleton skeleton-line skeleton-line-short"></view>
+    <text class="state-caption">正在加载官方资讯…</text>
+  </view>
+  <view class="state-card error-state" wx:elif="{{error && !news.length}}">
+    <text class="state-title">资讯暂时无法显示</text>
+    <text class="state-caption">{{error}}</text>
     <button class="retry-button" bindtap="onRetry">重试</button>
   </view>
-  <view class="state-card" wx:elif="{{!news.length}}">暂时没有官方资讯，下拉刷新试试。</view>
+  <view class="state-card empty-state" wx:elif="{{!news.length}}">
+    <text class="state-title">暂时没有官方资讯</text>
+    <text class="state-caption">下拉刷新，稍后再来看看。</text>
+  </view>
   <view class="news-list" wx:else>
-    <view class="news-card" wx:for="{{news}}" wx:key="url" bindtap="onNewsTap" data-url="{{item.url}}">
+    <view class="featured-card" wx:for="{{news}}" wx:for-item="item" wx:for-index="index" wx:key="url" wx:if="{{index === 0}}" bindtap="onNewsTap" data-url="{{item.url}}">
+      <image wx:if="{{item.imageUrl}}" class="featured-image" src="{{item.imageUrl}}" mode="aspectFill" lazy-load />
+      <view wx:else class="featured-image featured-image-empty"></view>
+      <view class="featured-shade"></view>
+      <view class="featured-copy">
+        <view class="featured-meta"><text class="category-pill">{{item.categoryLabel}}</text><text class="featured-date">{{item.timeText}}</text></view>
+        <text class="featured-title">{{item.title}}</text>
+        <text class="featured-hint">点击复制原文链接</text>
+      </view>
+    </view>
+    <view class="news-card" wx:for="{{news}}" wx:for-item="item" wx:for-index="index" wx:key="url" wx:if="{{index > 0}}" bindtap="onNewsTap" data-url="{{item.url}}">
       <image wx:if="{{item.imageUrl}}" class="news-cover" src="{{item.imageUrl}}" mode="aspectFill" lazy-load />
-      <view wx:else class="news-cover news-cover-empty"><text>官方资讯</text></view>
+      <view wx:else class="news-cover news-cover-empty"><text>SUPERCELL</text></view>
       <view class="news-content">
-        <view class="news-meta"><text class="news-category">{{item.category}}</text><text class="news-date">{{item.timeText}}</text></view>
+        <view class="news-meta"><text class="news-category">{{item.categoryLabel}}</text><text class="news-date">{{item.timeText}}</text></view>
         <text class="news-title">{{item.title}}</text>
         <text class="news-summary" wx:if="{{item.summary}}">{{item.summary}}</text>
-        <view class="news-footer"><text>Supercell 官方</text><text class="copy-hint">点击复制原文链接</text></view>
+        <view class="news-footer"><text>Supercell 官方</text><text class="copy-hint">复制原文链接</text></view>
       </view>
     </view>
   </view>

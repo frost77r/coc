@@ -15,8 +15,10 @@ const auth = require('./auth');
 const config = require('./config');
 const ICON_ROOT = path.resolve(__dirname, '../public/icons');
 const POSTER_BG_ROOT = path.resolve(__dirname, '../public/poster-bg');
+const NEWS_ROOT = path.resolve(__dirname, '../public/news');
 const ICON_TYPES = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const POSTER_BG_TYPES = { '.png': 'image/png', '.webp': 'image/webp' };
+const NEWS_TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg' };
 const SOFT_BUSINESS_REASONS = new Set(['notFound', 'accessDenied', 'notInWar', 'noDefaultPlayer']);
 const HARD_AUTH_REASONS = new Set(['invalidIp', 'invalidAuthorization']);
 
@@ -43,6 +45,10 @@ function serveIcon(req, res, pathname) {
 
 function servePosterBg(req, res, pathname) {
   return serveStaticImage(req, res, pathname, '/poster-bg/', POSTER_BG_ROOT, POSTER_BG_TYPES, '海报背景', 86400);
+}
+
+function serveNewsImage(req, res, pathname) {
+  return serveStaticImage(req, res, pathname, '/news/', NEWS_ROOT, NEWS_TYPES, '资讯图片', 86400);
 }
 
 function getClientIp(req) {
@@ -113,6 +119,9 @@ async function route(req, res) {
     }
     if (req.method === 'GET' && url.pathname.startsWith('/poster-bg/')) {
       return servePosterBg(req, res, url.pathname);
+    }
+    if (req.method === 'GET' && url.pathname.startsWith('/news/')) {
+      return serveNewsImage(req, res, url.pathname);
     }
     if (req.method === 'GET' && url.pathname === '/health') {
       return send(res, 200, { ok: true, service: 'coc-api', ts: Date.now() });
