@@ -296,6 +296,16 @@
   border-radius: 16rpx;
   background: var(--surface-soft);
   border: 1rpx solid var(--border-color);
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.btn-main:active,
+.btn-ghost:active,
+.mini-btn:active,
+.wt-opt:active,
+.cat-tile:active {
+  transform: scale(0.96);
+  opacity: 0.86;
 }
 
 .cat-tile.active {

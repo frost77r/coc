@@ -2,7 +2,7 @@
   <view class="container">
     <view class="quick-clan-bar" wx:if="{{boundClans.length > 0}}">
       <text class="quick-clan-label">我的部落</text>
-      <scroll-view class="quick-clan-scroll" scroll-x enable-flex>
+      <scroll-view class="quick-clan-scroll" scroll-x enable-flex enhanced show-scrollbar="{{false}}">
         <view class="quick-clan-row">
           <view
             class="quick-clan-chip {{clanTag === item.clanTag ? 'active' : ''}}"

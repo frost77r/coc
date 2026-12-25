@@ -8,7 +8,7 @@
         <view class="quick-tab {{quickTab === 'bound' ? 'active' : ''}}" data-tab="bound" bindtap="onSwitchQuickTab" wx:if="{{boundPlayers.length > 0}}">我的账号</view>
         <view class="quick-tab {{quickTab === 'clan' ? 'active' : ''}}" data-tab="clan" bindtap="onSwitchQuickTab" wx:if="{{clanTag}}">部落成员{{clanName ? (' · ' + clanName) : ''}}</view>
       </view>
-      <scroll-view class="quick-pick-scroll" scroll-x enable-flex wx:if="{{quickTab === 'bound'}}">
+      <scroll-view class="quick-pick-scroll" scroll-x enable-flex enhanced show-scrollbar="{{false}}" wx:if="{{quickTab === 'bound'}}">
         <view class="quick-pick-row">
           <view
             class="quick-pick-chip {{tag1 === item.playerTag || tag2 === item.playerTag ? 'active' : ''}}"
@@ -19,7 +19,7 @@
           >{{item.playerName || item.playerTag}}</view>
         </view>
       </scroll-view>
-      <scroll-view class="quick-pick-scroll" scroll-x enable-flex wx:else>
+      <scroll-view class="quick-pick-scroll" scroll-x enable-flex enhanced show-scrollbar="{{false}}" wx:else>
         <view class="quick-pick-row" wx:if="{{clanMembers.length > 0}}">
           <view
             class="quick-pick-chip {{tag1 === item.tag || tag2 === item.tag ? 'active' : ''}}"
@@ -33,10 +33,10 @@
       </scroll-view>
     </view>
     <view class="input-row">
-      <input class="tag-input" placeholder="玩家1标签 (如 #ABC123)" value="{{tag1}}" bindinput="onInput1" maxlength="20" />
+      <input class="tag-input" placeholder="玩家1标签 (如 #ABC123)" value="{{tag1}}" bindinput="onInput1" confirm-type="search" bindconfirm="onCompare" maxlength="20" />
     </view>
     <view class="input-row">
-      <input class="tag-input" placeholder="玩家2标签 (如 #ABC123)" value="{{tag2}}" bindinput="onInput2" maxlength="20" />
+      <input class="tag-input" placeholder="玩家2标签 (如 #ABC123)" value="{{tag2}}" bindinput="onInput2" confirm-type="search" bindconfirm="onCompare" maxlength="20" />
     </view>
     <view class="btn-row">
       <button class="btn-compare" bindtap="onCompare" disabled="{{loading}}">{{loading ? '对比中...' : '开始对比'}}</button>

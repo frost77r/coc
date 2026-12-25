@@ -71,7 +71,7 @@
 
       <!-- 分页 Tab -->
       <view class="card form-tabs-card">
-        <scroll-view class="signup-page-tabs" scroll-x="true">
+        <scroll-view class="signup-page-tabs" scroll-x="true" enhanced show-scrollbar="{{false}}">
           <view class="signup-page-tab {{currentSignupPageIndex === index ? 'active' : ''}} {{item.status === 'submitted' ? 'submitted' : ''}}"
             wx:for="{{signupPages}}" wx:key="id" bindtap="switchSignupPage" data-index="{{index}}">
             <text class="tab-name">{{item.selectedClanName || '第' + (index+1) + '组 未选择'}}</text>

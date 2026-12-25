@@ -352,3 +352,11 @@
   font-size: 25rpx;
   font-weight: 800;
 }
+
+.refresh-btn:active,
+.account-row:active,
+.copy-ping-btn:active,
+.empty-btn:active {
+  transform: scale(0.97);
+  opacity: 0.86;
+}

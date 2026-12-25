@@ -113,7 +113,7 @@
       </view>
 
       <!-- 快捷选部落 -->
-      <scroll-view class="clan-scroll" scroll-x enable-flex wx:if="{{boundClans.length > 0}}">
+      <scroll-view class="clan-scroll" scroll-x enable-flex enhanced show-scrollbar="{{false}}" wx:if="{{boundClans.length > 0}}">
         <view class="clan-row">
           <view
             class="clan-chip {{clanTagInput === item.clanTag ? 'active' : ''}}"
@@ -126,7 +126,7 @@
       </scroll-view>
 
       <view class="search-row">
-        <input class="tag-input" placeholder="输入部落标签，如 #2LYV0JLJV" value="{{clanTagInput}}" bindinput="onClanInput" />
+        <input class="tag-input" placeholder="输入部落标签，如 #2LYV0JLJV" value="{{clanTagInput}}" bindinput="onClanInput" confirm-type="search" bindconfirm="onFetchCwlBonus" />
         <view class="fetch-btn" bindtap="onFetchCwlBonus">{{loadingCwl ? '读取中...' : '读取联赛'}}</view>
       </view>
     </view>

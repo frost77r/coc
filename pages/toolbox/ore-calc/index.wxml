@@ -72,7 +72,7 @@
   </view>
 
   <!-- 绑定账号切换胶囊 -->
-  <scroll-view class="account-scroll" scroll-x wx:if="{{boundPlayers.length > 1}}">
+  <scroll-view class="account-scroll" scroll-x enhanced show-scrollbar="{{false}}" wx:if="{{boundPlayers.length > 1}}">
     <view
       class="account-pill {{playerTag === item.playerTag ? 'active' : ''}}"
       wx:for="{{boundPlayers}}"
@@ -101,7 +101,7 @@
   <block wx:else>
     <!-- 英雄筛选 + 批量操作 -->
     <view class="toolbar-wrap">
-      <scroll-view class="hero-scroll" scroll-x>
+      <scroll-view class="hero-scroll" scroll-x enhanced show-scrollbar="{{false}}">
         <view
           class="hero-pill {{activeHero === item.key ? 'active' : ''}}"
           wx:for="{{heroFilters}}"

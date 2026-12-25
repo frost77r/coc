@@ -318,6 +318,13 @@
   border: 1rpx solid #BFDBFE;
 }
 
+.add-btn:active,
+.cat-pill:active,
+.act-btn:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+
 /* 空态 */
 .empty-card {
   padding: 56rpx 32rpx;

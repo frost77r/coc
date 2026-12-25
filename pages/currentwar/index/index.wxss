@@ -63,6 +63,13 @@
   background: var(--surface);
   border-radius: 24rpx;
   box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.battle-clan-card:active,
+.tab-item:active {
+  transform: scale(0.98);
+  opacity: 0.88;
 }
 
 .battle-clan-bg {

@@ -69,7 +69,7 @@
     </view>
 
     <!-- 分类筛选 -->
-    <scroll-view class="category-scroll" scroll-x>
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
       <view
         class="category-pill {{activeCategory === item.key ? 'active' : ''}}"
         wx:for="{{categories}}"

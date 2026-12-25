@@ -48,7 +48,7 @@
       <!-- 对战详情 (0) -->
       <swiper-item>
         <scroll-view scroll-y class="scroll-area">
-          <scroll-view scroll-x class="round-selector">
+          <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="round-selector">
              <view class="round-item {{currentRound === index ? 'active' : ''}} {{item.roundResult === 'win' ? 'result-win' : (item.roundResult === 'loss' ? 'result-loss' : (item.roundResult === 'tie' ? 'result-tie' : ''))}}" 
                    wx:for="{{stats.roundsMatches}}" wx:key="round"
                    bindtap="switchRound" data-idx="{{index}}">
@@ -318,7 +318,7 @@
       <swiper-item>
         <scroll-view scroll-y class="scroll-area">
           <!-- 轮次选择器 -->
-          <scroll-view scroll-x class="round-selector">
+          <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="round-selector">
              <view class="round-item {{currentRound === index ? 'active' : ''}} {{item.roundResult === 'win' ? 'result-win' : (item.roundResult === 'loss' ? 'result-loss' : (item.roundResult === 'tie' ? 'result-tie' : ''))}}" 
                    wx:for="{{stats.roundsMatches}}" wx:key="round"
                    bindtap="switchRound" data-idx="{{index}}">

@@ -3,7 +3,7 @@
   <view class="manage-tabs-wrap">
     <view class="bind-tabs">
       <view class="bind-tab {{activeTab === 'player' ? 'active' : ''}}" data-tab="player" bindtap="switchTab">
-        <text user-select="true">玩家账号</text>
+        <text>玩家账号</text>
       </view>
       <view class="bind-tab {{activeTab === 'clan' ? 'active' : ''}}" data-tab="clan" bindtap="switchTab">
         <text>部落</text>
@@ -80,7 +80,7 @@
             </view>
           </block>
           <view class="action-btn" wx:else bindtap="refreshPlayer" data-tag="{{item.playerTag}}">
-            <text class="action-text" user-select="true">刷新</text>
+            <text class="action-text">刷新</text>
           </view>
           <view class="action-btn danger" bindtap="confirmDeletePlayer" data-tag="{{item.playerTag}}" data-name="{{item.playerName}}">
             <text class="action-text">删除</text>
@@ -127,6 +127,7 @@
               <text class="meta-item" wx:if="{{item.warLeague}}">{{item.warLeague}}</text>
             </view>
           </view>
+          <view class="card-goto-arrow">›</view>
         </view>
 
         <!-- 操作栏 -->
@@ -138,7 +139,7 @@
             <text class="action-text">设为默认</text>
           </view>
           <view class="action-btn" bindtap="refreshClan" data-tag="{{item.clanTag}}">
-            <text class="action-text" user-select="true">刷新</text>
+            <text class="action-text">刷新</text>
           </view>
           <view class="action-btn danger"
                 bindtap="confirmDeleteClan"

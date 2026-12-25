@@ -108,7 +108,7 @@
       <text class="section-title">目标防御建筑</text>
     </view>
 
-    <scroll-view class="pill-scroll" scroll-x enable-flex>
+    <scroll-view class="pill-scroll" scroll-x enable-flex enhanced show-scrollbar="{{false}}">
       <view class="pill-row">
         <view
           class="th-pill {{activeTh === item ? 'active' : ''}}"

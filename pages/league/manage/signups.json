@@ -1,3 +1,4 @@
 {
-  "navigationBarTitleText": "名单分配"
+  "navigationBarTitleText": "名单分配",
+  "enablePullDownRefresh": true
 }
