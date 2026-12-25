@@ -20,18 +20,18 @@ const CAT_DEFS = [
 ];
 
 const CRAFTED_DEFENSE_ICONS = {
-  'Hot Candle': '../assets/crafted-hot-candle.webp',
-  'Hero Hunter': '../assets/crafted-hero-hunter.webp',
-  'Cake-A-Pult': '../assets/crafted-cake-a-pult.webp'
+  'Hot Candle': '/pages/toolbox/assets/crafted-hot-candle.webp',
+  'Hero Hunter': '/pages/toolbox/assets/crafted-hero-hunter.webp',
+  'Cake-A-Pult': '/pages/toolbox/assets/crafted-cake-a-pult.webp'
 };
 
 const HELPER_ICONS = {
-  "Builder's Apprentice": '../assets/helper-apprentice.webp',
-  'Lab Assistant': '../assets/helper-lab-assistant.webp',
-  'Alchemist': '../assets/helper-alchemist.webp'
+  "Builder's Apprentice": '/pages/toolbox/assets/helper-apprentice.webp',
+  'Lab Assistant': '/pages/toolbox/assets/helper-lab-assistant.webp',
+  'Alchemist': '/pages/toolbox/assets/helper-alchemist.webp'
 };
 
-const CRAFTING_STATION_ICON = '../assets/crafted-station.webp';
+const CRAFTING_STATION_ICON = '/pages/toolbox/assets/crafted-station.webp';
 
 function getMetaIcon(meta) {
   if (!meta) return '';
