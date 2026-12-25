@@ -444,9 +444,9 @@ function getClanBadgeUrl(clan) {
 }
 
 function formatClanType(type) {
-  if (type === 'open') return '开放';
-  if (type === 'inviteOnly') return '仅邀请';
-  if (type === 'closed') return '关闭';
+  if (type === 'open') return '自由加入';
+  if (type === 'inviteOnly') return '需要邀请';
+  if (type === 'closed') return '不可加入';
   return type || '';
 }
 
@@ -459,11 +459,11 @@ function formatRole(role) {
 
 function formatWarFrequency(freq) {
   const map = {
-    'always': '总是',
+    'always': '随时开战',
     'moreThanOncePerWeek': '每周多次',
     'oncePerWeek': '每周一次',
-    'lessThanOncePerWeek': '偶尔',
-    'never': '从不'
+    'lessThanOncePerWeek': '偶尔开战',
+    'never': '从不开战'
   };
   return map[freq] || freq || '未设置';
 }

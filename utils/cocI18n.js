@@ -32,24 +32,24 @@ function formatWarResult(result) {
 }
 
 function formatClanType(type) {
-  const map = { open: '任何人可加入', inviteOnly: '需要邀请', closed: '关闭' };
+  const map = { open: '自由加入', inviteOnly: '需要邀请', closed: '不可加入' };
   return map[type] || '未知';
 }
 
 function formatWarFrequency(value) {
   const map = {
-    always: '总是',
+    always: '随时开战',
     moreThanOncePerWeek: '每周多次',
     oncePerWeek: '每周一次',
-    lessThanOncePerWeek: '少于每周一次',
-    never: '从不',
+    lessThanOncePerWeek: '偶尔开战',
+    never: '从不开战',
     unknown: '未设置'
   };
   return map[value] || '未设置';
 }
 
 function formatVillage(value) {
-  const map = { home: '主村', builderBase: '建筑大师基地', clanCapital: '部落都城' };
+  const map = { home: '主世界', builderBase: '夜世界', clanCapital: '部落都城' };
   return map[value] || '未知';
 }
 
@@ -458,11 +458,11 @@ function translateItemName(name) {
     'Grand Warden': '大守护者',
     'Royal Champion': '飞盾战神',
     'Minion Prince': '亡灵王子',
-    'Dragon Duke': '巨龙公爵',
+    'Dragon Duke': '飞龙公爵',
     'Battle Machine': '战斗机器',
     'Battle Copter': '战斗直升机',
 
-    // 主村兵种
+    // 主世界兵种
     'Barbarian': '野蛮人',
     'Archer': '弓箭手',
     'Goblin': '哥布林',
@@ -481,7 +481,7 @@ function translateItemName(name) {
     'Electro Titan': '雷电泰坦',
     'Root Rider': '根蔓骑士',
     'Druid': '德鲁伊',
-    'Thrower': '投矛手',
+    'Thrower': '巨矛投手',
     'Meteor Golem': '陨石戈仑',
     'Ruin Witch': '废墟女巫',
     'Minion': '亡灵',
@@ -491,9 +491,9 @@ function translateItemName(name) {
     'Witch': '女巫',
     'Lava Hound': '熔岩猎犬',
     'Bowler': '巨石投手',
-    'Ice Golem': '冰石人',
-    'Headhunter': '猎手',
-    'Apprentice Warden': '学徒守护者',
+    'Ice Golem': '戈仑冰人',
+    'Headhunter': '英雄猎手',
+    'Apprentice Warden': '守护者学徒',
 
     // 超级兵
     'Super Barbarian': '超级野蛮人',
@@ -508,7 +508,7 @@ function translateItemName(name) {
     'Super Minion': '超级亡灵',
     'Super Valkyrie': '超级瓦基丽武神',
     'Super Witch': '超级女巫',
-    'Ice Hound': '冰猎犬',
+    'Ice Hound': '寒冰猎犬',
     'Super Bowler': '超级巨石投手',
     'Super Miner': '超级矿工',
     'Super Hog Rider': '超级野猪骑士',
@@ -518,28 +518,28 @@ function translateItemName(name) {
     'Raged Barbarian': '狂暴野蛮人',
     'Sneaky Archer': '隐秘弓箭手',
     'Beta Minion': '异变亡灵',
-    'Boxer Giant': '拳击巨人',
+    'Boxer Giant': '巨人拳击手',
     'Bomber': '炸弹兵',
     'Cannon Cart': '加农炮战车',
     'Night Witch': '暗夜女巫',
     'Drop Ship': '骷髅气球',
-    'Power P.E.K.K.A': '强化皮卡',
-    'Hog Glider': '滑翔野猪',
+    'Power P.E.K.K.A': '超级皮卡',
+    'Hog Glider': '野猪飞骑',
     'Electrofire Wizard': '电火法师',
 
     // 攻城机器
-    'Wall Wrecker': '攻城车',
+    'Wall Wrecker': '攻城战车',
     'Battle Blimp': '攻城飞艇',
     'Stone Slammer': '攻城气球',
     'Siege Barracks': '攻城训练营',
-    'Log Launcher': '滚木攻城车',
-    'Flame Flinger': '烈焰车',
-    'Battle Drill': '战斗钻机',
-    'Troop Launcher': '兵种发射器',
+    'Log Launcher': '攻城滚木车',
+    'Flame Flinger': '攻城烈焰车',
+    'Battle Drill': '攻城钻机',
+    'Troop Launcher': '攻城发射器',
     'Furnace': '熔炉',
     'Sky Wagon': '空中战车',
 
-    // 英雄宠物
+    // 英雄战宠
     'L.A.S.S.I': '莱希',
     'Mighty Yak': '大牦',
     'Electro Owl': '闪枭',
@@ -562,19 +562,19 @@ function translateItemName(name) {
     'Poison Spell': '毒药法术',
     'Earthquake Spell': '地震法术',
     'Haste Spell': '急速法术',
-    'Clone Spell': '克隆法术',
+    'Clone Spell': '镜像法术',
     'Skeleton Spell': '骷髅法术',
     'Bat Spell': '蝙蝠法术',
     'Invisibility Spell': '隐形法术',
-    'Recall Spell': '召回法术',
+    'Recall Spell': '回归法术',
     'Overgrowth Spell': '蔓生法术',
-    'Revive Spell': '复活法术',
+    'Revive Spell': '复苏法术',
     'Ice Block Spell': '冰块法术',
     'Totem Spell': '图腾法术',
     'Angry Spell': '愤怒法术',
     'Heroic Spell': '英雄法术',
 
-    // 19本小队与守护者
+    // 19本小队与大本守卫
     'Barch Squad': '胡弓小队',
     'Giant Wizard Squad': '胖法小队',
     'Wall Breaker Squad': '炸弹小队',
@@ -587,9 +587,9 @@ function translateItemName(name) {
     'P.E.K.K.A Titan Squad': '皮卡泰坦小队',
     'Dragons Squad': '飞龙小队',
     'Baby Dragon Squad': '龙宝小队',
-    'Smasher': '重击者',
+    'Smasher': '粉碎者',
     'Logger': '伐木者',
-    'Longshot': '远射手',
+    'Longshot': '远袭者',
 
     // 限时活动兵种与法术
     'Ice Wizard': '寒冰法师',
@@ -602,45 +602,45 @@ function translateItemName(name) {
     "Santa's Surprise": '圣诞奇袭',
     'Bag of Frostmites': '冰螨袋',
 
-    // 英雄装备
+    // 英雄装备（对齐官方简中译名）
     'Giant Gauntlet': '巨型手套',
-    'Rocket Spear': '火箭飞矛',
+    'Rocket Spear': '火箭长矛',
     'Spiky Ball': '尖刺足球',
-    'Frozen Arrow': '冰封箭矢',
+    'Frozen Arrow': '冰冻之箭',
     'Heroic Torch': '英雄火炬',
-    'Fireball': '巨大火球',
+    'Fireball': '大火球',
     'Snake Bracelet': '灵蛇手镯',
-    'Magic Mirror': '克隆魔镜',
+    'Magic Mirror': '魔镜',
     'Electro Boots': '雷电战靴',
-    'Action Figure': '动作人偶',
+    'Action Figure': '巨人手办',
     'Meteor Staff': '陨石法杖',
-    'Stick Horse': '木棍马驹',
+    'Stick Horse': '竹马',
     'Rocket Backpack': '火箭背包',
-    'Barbarian Puppet': '野蛮人木偶',
-    'Rage Vial': '狂暴药水',
-    'Archer Puppet': '弓箭手木偶',
-    'Invisibility Vial': '隐形药水',
+    'Barbarian Puppet': '野蛮人玩偶',
+    'Rage Vial': '狂暴药水瓶',
+    'Archer Puppet': '弓箭手玩偶',
+    'Invisibility Vial': '隐形药水瓶',
     'Eternal Tome': '永恒书卷',
     'Life Gem': '生命宝石',
     'Seeking Shield': '寻踪飞盾',
     'Royal Gem': '皇家宝石',
-    'Earthquake Boots': '地震金靴',
-    'Hog Rider Puppet': '野猪骑士木偶',
-    'Vampstache': '治疗胡须',
-    'Haste Vial': '急速药水',
+    'Earthquake Boots': '地震战靴',
+    'Hog Rider Puppet': '野猪骑士玩偶',
+    'Vampstache': '吸血胡须',
+    'Haste Vial': '急速药水瓶',
     'Giant Arrow': '巨型箭矢',
-    'Healer Puppet': '天使木偶',
+    'Healer Puppet': '天使玩偶',
     'Rage Gem': '狂暴宝石',
-    'Healing Tome': '治疗书卷',
-    'Henchmen Puppet': '护卫玩偶',
+    'Healing Tome': '医疗书卷',
+    'Henchmen Puppet': '随从玩偶',
     'Dark Orb': '暗黑魔球',
     'Metal Pants': '铁甲短裤',
-    'Noble Iron': '贵族哑铃',
+    'Noble Iron': '贵族铁球',
     'Fire Heart': '烈焰之心',
     'Stun Blaster': '震爆器',
     'Flame Blower': '助燃器',
     'Lavaloon Puppet': '熔岩气球玩偶',
-    'Frost Flake': '冷冽冰晶',
+    'Frost Flake': '寒霜冰晶',
     'Dark Crown': '暗黑皇冠',
     'Electro Fangs': '雷电獠牙',
     'Monolith Arrow': '擎天箭矢',
@@ -651,43 +651,64 @@ function translateItemName(name) {
   return map[name] || name;
 }
 
-// ===== 成就名翻译 =====
+// ===== 成就名翻译（对齐国服/简中官方译名）=====
 
 function translateAchievementName(name) {
   if (!name) return '';
   const map = {
-    'Bigger Coffers': '更大金库',
-    'Get those Goblins!': '消灭哥布林！',
-    'Bigger & Better': '更大更强',
-    'Dragon Slayer': '屠龙者',
-    'X-Bow Exterminator': 'X-Bow 终结者',
-    'X-Bow ounter': 'X-Bow 终结者',
-    'Firefighter': '消防员',
-    'War Hero': '战争英雄',
-    'Sweet Victory!': '甜蜜胜利！',
+    'Bigger Coffers': '财源滚滚',
+    'Get those Goblins!': '剿灭哥布林',
+    'Bigger & Better': '发展壮大',
+    'Nice and Tidy': '整洁有序',
+    'Release the Beasts': '释放野兽',
+    'Gold Grab': '淘金热',
+    'Elixir Escapade': '圣水大盗',
+    'Sweet Victory!': '旗开得胜',
+    'Empire Builder': '帝国崛起',
+    'Wall Buster': '破墙高手',
+    'Humiliator': '拆本达人',
+    'Union Buster': '工人克星',
+    'Conqueror': '征服者',
     'Unbreakable': '坚不可摧',
     'Friend in Need': '患难之交',
-    'Empire Builder': '帝国建造者',
-    'Wall Buster': '破墙者',
-    'Humiliator': '羞辱者',
-    'League All-Star': '联赛全明星',
-    'Keep Your Account Safe!': '保护账号安全！',
-    'Master Engineering': '工程大师',
-    'Next Generation Model': '下一代模型',
-    'Un-Build-It': '拆解大师',
-    'Un-Build It': '拆解大师',
-    'Champion Builder': '冠军建筑师',
-    'High Gear': '高速齿轮',
+    'Mortar Mauler': '迫击炮克星',
+    'Heroic Heist': '黑油大盗',
+    'League All-Star': '联赛明星',
+    'X-Bow Exterminator': '连弩终结者',
+    'X-Bow ounter': '连弩终结者',
+    'Firefighter': '灭火先锋',
+    'War Hero': '部落战英雄',
+    'Clan War Wealth': '部落战财富',
+    'Anti-Artillery': '火炮克星',
+    'Sharing is Caring': '乐善好施',
+    'Keep Your Account Safe!': '保护账号安全',
+    'Master Engineering': '夜世界大师',
+    'Next Generation Model': '新生代部队',
+    'Un-Build-It': '拆屋能手',
+    'Un-Build It': '拆屋能手',
+    'Champion Builder': '建筑大师冠军',
+    'High Gear': '改装大师',
     'Hidden Treasures': '隐藏宝藏',
     'Games Champion': '部落竞赛冠军',
-    'Dragon Ride': '龙骑士',
-    'Anti-Artillery': '反炮兵',
-    'Shattered and Scattered': '粉碎与分散',
-    'Sharing is Caring': '分享即关爱',
-    'Siege Sharer': '攻城分享者',
-    'Heroic Heist': '英雄猎手',
-    'Treasurer': '财务总管',
-    'Not So Blind This Time': '这次不再盲目'
+    'Dragon Slayer': '屠龙勇士',
+    'War League Legend': '联赛传奇',
+    'Well Seasoned': '赛季达人',
+    'Shattered and Scattered': '投石炮克星',
+    'Not So Easy This Time': '没那么简单',
+    'Bust This!': '摧毁大本',
+    'Superb Work': '超级强化',
+    'Siege Sharer': '攻城援助',
+    'Aggressive Capitalism': '掠夺先锋',
+    'Most Valuable Clanmate': '最佳部落成员',
+    'Counterspell': '法术克星',
+    'Monolith Masher': '擎天克星',
+    'Multi-Archer Tower Terminator': '多人箭塔克星',
+    'Ricochet Cannon Crusher': '跳弹炮克星',
+    'Firespitter Finisher': '喷火器克星',
+    'Multi-Gear Tower Trampler': '复合塔克星',
+    'Dragon Ride': '飞龙骑手',
+    'Treasurer': '宝库管家',
+    'Not So Blind This Time': '慧眼识途'
   };
   return map[name] || name;
 }
@@ -697,39 +718,85 @@ function translateAchievementName(name) {
 function translateAchievementInfo(name, info) {
   const map = {
     'Bigger Coffers': '升级储金罐以存储更多金币',
-    'Get those Goblins!': '在单人模式中获得胜利',
+    'Get those Goblins!': '在单人模式中赢得星星',
     'Bigger & Better': '升级大本营',
+    'Nice and Tidy': '清除村庄中的障碍物',
+    'Gold Grab': '在联机模式中掠夺金币',
+    'Elixir Escapade': '在联机模式中掠夺圣水',
     'Dragon Slayer': '在单人模式中击败巨龙',
-    'X-Bow Exterminator': '在联机模式中摧毁X连弩',
-    'X-Bow ounter': '在联机模式中摧毁X连弩',
+    'X-Bow Exterminator': '在联机模式中摧毁 X 连弩',
+    'X-Bow ounter': '在联机模式中摧毁 X 连弩',
     'Firefighter': '在联机模式中摧毁地狱之塔',
     'War Hero': '在部落对战中为部落赢得星星',
     'Sweet Victory!': '在联机模式中赢得奖杯',
-    'Unbreakable': '成功防御敌人的攻击',
-    'Friend in Need': '向部落成员捐赠兵种',
+    'Unbreakable': '成功抵御敌人的进攻',
+    'Friend in Need': '向部落成员捐赠援兵',
     'Empire Builder': '重建部落城堡',
     'Wall Buster': '在联机模式中摧毁城墙',
     'Humiliator': '在联机模式中摧毁大本营',
-    'League All-Star': '加入联赛并获得奖杯',
-    'Keep Your Account Safe!': '绑定Supercell ID保护账号安全',
-    'Master Engineering': '解锁建筑大师基地等级',
-    'Next Generation Model': '在建筑大师基地中解锁兵种',
-    'Un-Build-It': '在联机模式中摧毁建筑大师大本营',
-    'Un-Build It': '在联机模式中摧毁建筑大师大本营',
-    'Champion Builder': '在建筑大师基地赢得奖杯',
-    'High Gear': '改装主世界建筑',
-    'Hidden Treasures': '在建筑大师基地清除障碍物',
-    'Games Champion': '在部落竞赛中获得积分',
+    'Conqueror': '在联机模式中赢得进攻胜利',
+    'League All-Star': '加入联赛并冲击更高段位',
+    'Keep Your Account Safe!': '绑定账号保护村庄安全',
+    'Master Engineering': '升级夜世界建筑大师大本营',
+    'Next Generation Model': '在夜世界解锁新兵种',
+    'Un-Build-It': '在夜世界对战中摧毁建筑大师大本营',
+    'Un-Build It': '在夜世界对战中摧毁建筑大师大本营',
+    'Champion Builder': '在夜世界赢得奖杯',
+    'High Gear': '改装主世界防御建筑',
+    'Hidden Treasures': '修复夜世界宝石矿井',
+    'Games Champion': '在部落竞赛中累计获得积分',
     'Dragon Ride': '在联机模式中摧毁巨龙',
     'Anti-Artillery': '在联机模式中摧毁天鹰火炮',
     'Shattered and Scattered': '在联机模式中摧毁投石炮',
-    'Sharing is Caring': '捐赠法术给部落成员',
-    'Siege Sharer': '捐赠攻城机器给部落成员',
+    'Sharing is Caring': '向部落成员捐赠法术',
+    'Siege Sharer': '向部落成员捐赠攻城机器',
     'Heroic Heist': '在联机模式中掠夺暗黑重油',
-    'Treasurer': '从部落城堡收集战利品',
-    'Not So Blind This Time': '在联机模式中摧毁法术塔'
+    'Treasurer': '从部落城堡宝库收集战利品',
+    'Counterspell': '在联机模式中摧毁法术塔',
+    'Monolith Masher': '在联机模式中摧毁擎天巨柱',
+    'Not So Blind This Time': '在联机模式中摧毁法术塔',
+    'Aggressive Capitalism': '在都城突袭中掠夺都城金币',
+    'Most Valuable Clanmate': '在部落都城贡献都城金币',
+    'Superb Work': '强化超级部队',
+    'War League Legend': '在部落对战联赛中赢得星星',
+    'Well Seasoned': '在月度挑战中获得积分'
   };
   return map[name] || info;
+}
+
+// ===== 部落标签 & 玩家标签翻译 =====
+
+function translateLabelName(name) {
+  if (!name) return '';
+  const map = {
+    'Clan Wars': '部落对战',
+    'Clan War League': '部落对战联赛',
+    'Trophy Pushing': '冲杯',
+    'Friendly Wars': '友谊战',
+    'Clan Games': '部落竞赛',
+    'Builder Base': '夜世界',
+    'Base Designing': '阵型设计',
+    'International': '国际交流',
+    'Farming': '日常打资源',
+    'Active Donator': '活跃捐兵',
+    'Active Daily': '每日活跃',
+    'Hungry Learner': '虚心学习',
+    'Friendly': '友好互助',
+    'Talkative': '活跃爱聊',
+    'Teacher': '热心导师',
+    'Competitive': '竞技冲榜',
+    'Newbie': '萌新成长',
+    'Relaxed': '休闲养老',
+    'Underdog': '逆袭黑马',
+    'Veteran': '资深老将',
+    'Clan Capital': '部落都城',
+    'Raid Weekends': '突袭周末',
+    'Donations': '积极捐兵',
+    'Beginner Friendly': '欢迎新手',
+    'Farming Wars': '互刷部落战',
+    'Esports': '电竞赛事'
+  };
+  return map[name] || name;
 }
 
 module.exports = {
@@ -756,6 +823,7 @@ module.exports = {
   translateCapitalLeagueName,
   translateAchievementName,
   translateAchievementInfo,
+  translateLabelName,
   translateBattleType,
   translateResourceName,
   formatLeagueSeason,

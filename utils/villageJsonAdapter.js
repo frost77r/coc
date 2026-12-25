@@ -39,16 +39,16 @@ const HOME_BUILDING_NAMES = {
   1000067: '投石炮',
   1000068: '战宠小屋',
   1000070: '铁匠铺',
-  1000071: '英雄大厅',
+  1000071: '英雄殿堂',
   1000072: '法术塔',
-  1000077: '巨石碑',
-  1000079: '复合机枪塔',
+  1000077: '擎天巨柱',
+  1000079: '复合防御塔',
   1000084: '多人箭塔',
   1000085: '跳弹加农炮',
-  1000086: '复仇塔',
-  1000089: '烈焰喷射器',
-  1000093: '助手小屋',
-  1000097: '工艺台',
+  1000086: '反击之塔',
+  1000089: '火焰喷射器',
+  1000093: '帮手小屋',
+  1000097: '精工台',
   1000102: '超级法师塔',
   1000105: '守护者神殿',
   1000106: '小队训练营',
@@ -61,7 +61,7 @@ const HOME_BUILDING_NAMES = {
   12000006: '搜空地雷',
   12000008: '骷髅陷阱',
   12000016: '飓风陷阱',
-  12000020: '巨型终极炸弹'
+  12000020: '终极炸弹'
 };
 
 // 夜世界官方 ID 映射（buildings2 / heroes2 / units2）
@@ -173,10 +173,10 @@ const HOME_UNIT_MAX = {
   'Spirit Fox': 10, 'Angry Jelly': 15, 'Sneezy': 10, 'Greedy Raven': 10
 };
 
-// 守护者短 ID（国际服 1070000xx / 国服 1610000xx 通用）
+// 大本守卫短 ID（国际服 1070000xx / 国服 1610000xx 通用）
 const GUARDIAN_SHORT_ID_MAP = {
-  0: { name: 'Longshot', cn: '远射者', maxLevel: 5 },
-  1: { name: 'Smasher', cn: '猛砸者', maxLevel: 10 },
+  0: { name: 'Longshot', cn: '远袭者', maxLevel: 5 },
+  1: { name: 'Smasher', cn: '粉碎者', maxLevel: 10 },
   8: { name: 'Logger', cn: '伐木者', maxLevel: 5 }
 };
 
@@ -269,7 +269,7 @@ function parseCraftedDefenses(buildings, elapsedSec) {
         const remSec = Math.max(0, Number(m.timer) - (elapsedSec || 0));
         activeTimers.push({
           key: 'crafted_' + tId + '_' + mId + '_' + mIdx,
-          cat: '工艺台',
+          cat: '精工台',
           name: tMeta.cn + '·' + mMeta.cn,
           fromLv: lvl,
           toLv: lvl + 1,

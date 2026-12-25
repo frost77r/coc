@@ -38,7 +38,7 @@
         <text>主世界</text>
       </view>
       <view class="tab-item {{currentTab === 'builderBase' ? 'active' : ''}}" bindtap="switchTab" data-tab="builderBase">
-        <text>建筑大师基地</text>
+        <text>夜世界</text>
       </view>
     </view>
 

@@ -114,11 +114,11 @@
         </view>
         <view class="war-stat-main">
           <text class="war-stat-num">{{warStats.usedAttacks}}/{{warStats.totalAttacks}}</text>
-          <text class="war-stat-label">已用攻击</text>
+          <text class="war-stat-label">已出刀数</text>
         </view>
         <view class="war-stat-main {{warStats.remainingAttacks > 0 ? 'warn' : ''}}">
           <text class="war-stat-num">{{warStats.remainingAttacks}}</text>
-          <text class="war-stat-label">剩余攻击</text>
+          <text class="war-stat-label">剩余刀数</text>
         </view>
       </view>
     </view>
@@ -145,7 +145,7 @@
             <view class="member-summary">
               <text class="member-attack-count">{{item.attackCount}}/{{war.attacksPerMember || 2}}</text>
               <view class="member-best ui-inline-meta" wx:if="{{item.bestOppDef}}">
-                <text>防守最佳</text>
+                <text>最佳防守</text>
                 <image class="ui-star-icon xs" src="/images/icons/star-filled.png" mode="aspectFit" />
                 <text class="star-text">{{item.bestOppDef.stars}}</text>
                 <text>· {{item.bestOppDef.destruction}}%</text>
@@ -201,7 +201,7 @@
             <view class="member-summary">
               <text class="member-attack-count">{{item.attackCount}}/{{war.attacksPerMember || 2}}</text>
               <view class="member-best ui-inline-meta" wx:if="{{item.bestOppDef}}">
-                <text>防守最佳</text>
+                <text>最佳防守</text>
                 <image class="ui-star-icon xs" src="/images/icons/star-filled.png" mode="aspectFit" />
                 <text class="star-text">{{item.bestOppDef.stars}}</text>
                 <text>· {{item.bestOppDef.destruction}}%</text>

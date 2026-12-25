@@ -43,7 +43,7 @@
             <text>{{item.name[0]}}</text>
           </view>
         </view>
-        <text class="label-name">{{item.name}}</text>
+        <text class="label-name">{{item.nameCn || item.name}}</text>
         <text class="label-id">ID: {{item.id}}</text>
       </view>
     </view>
@@ -60,7 +60,7 @@
             <text>{{item.name[0]}}</text>
           </view>
         </view>
-        <text class="label-name">{{item.name}}</text>
+        <text class="label-name">{{item.nameCn || item.name}}</text>
         <text class="label-id">ID: {{item.id}}</text>
       </view>
     </view>

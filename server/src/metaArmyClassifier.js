@@ -96,7 +96,7 @@ const ARCHETYPES = {
   },
   meteor_smash: {
     id: 'meteor_smash',
-    name: '流星巨人 / 投掷流',
+    name: '陨石戈仑 / 巨矛流',
     tags: ['高本重装', '平推阵型'],
     iconType: 'troops',
     iconName: 'Meteor Golem',

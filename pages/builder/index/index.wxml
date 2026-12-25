@@ -1,7 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <view class="loading-wrap" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text" user-select="true">加载建筑大师基地...</text>
+    <text class="loading-text" user-select="true">加载夜世界数据...</text>
   </view>
 
   <view class="empty-state" wx:elif="{{error}}">
@@ -13,8 +13,8 @@
 
   <view wx:elif="{{!builderData || !builderData.builderHallLevel}}" class="empty-state">
     <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
-    <text class="empty-title">暂无建筑大师基地数据</text>
-    <text class="empty-desc">当前账号暂未返回建筑大师基地信息</text>
+    <text class="empty-title">暂无夜世界数据</text>
+    <text class="empty-desc">当前账号暂未返回夜世界信息</text>
   </view>
 
   <block wx:else>

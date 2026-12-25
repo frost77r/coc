@@ -2,6 +2,7 @@
 // 标签查询页面 - 部落标签 / 玩家标签
 
 var cocDomain = require('../../../utils/cache/domains/coc');
+var { translateLabelName } = require('../../../utils/cocI18n');
 
 Page({
   data: {
@@ -55,9 +56,15 @@ Page({
       var clanData = clanRes.data || {};
       var playerData = playerRes.data || {};
 
+      var mapLabel = function(it) {
+        if (!it) return it;
+        return Object.assign({}, it, {
+          nameCn: translateLabelName(it.name)
+        });
+      };
       self.setData({
-        clanLabels: clanData.items || clanData || [],
-        playerLabels: playerData.items || playerData || [],
+        clanLabels: (clanData.items || clanData || []).map(mapLabel),
+        playerLabels: (playerData.items || playerData || []).map(mapLabel),
         loading: false,
         error: '',
         refreshError: ''

@@ -433,7 +433,7 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
       activeUpgrades.push({
         ...t,
         track: 'crafted',
-        trackLabel: '工艺台',
+        trackLabel: '精工台',
         status: t.done ? 'done' : 'busy',
         lvBadge: 'Lv.' + t.fromLv + '→' + t.toLv,
         subText: 'Lv.' + t.fromLv + ' → Lv.' + t.toLv,
@@ -570,7 +570,7 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
   if (labCap > 0) upgradeTabs.push({ key: 'lab', label: '实验室', countText: labBusy + '/' + labCap, hasIdle: labBusy < labCap });
   if (petCap > 0) upgradeTabs.push({ key: 'pet', label: '战宠', countText: petBusy + '/' + petCap, hasIdle: petBusy < petCap });
   if (bbCap > 0) upgradeTabs.push({ key: 'builderBase', label: '夜世界', countText: bbBusy + '/' + bbCap, hasIdle: bbBusy < bbCap });
-  if (craftedParsed.activeTimers.length > 0) upgradeTabs.push({ key: 'crafted', label: '工艺台', countText: String(craftedBusy), hasIdle: false });
+  if (craftedParsed.activeTimers.length > 0) upgradeTabs.push({ key: 'crafted', label: '精工台', countText: String(craftedBusy), hasIdle: false });
 
   // 待升级明细（同类且同等级合并）
   const catLabelMap = {};

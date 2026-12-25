@@ -1459,7 +1459,7 @@ Page({
 
     ctx.fillStyle = 'rgba(203, 213, 225, 0.85)';
     ctx.font = 'bold 22px sans-serif';
-    ctx.fillText('主村 TH' + rep.th + ' 满本总进度', 64, 428);
+    ctx.fillText('主世界 TH' + rep.th + ' 满本总进度', 64, 428);
 
     // 右侧加速口径标签
     fillRoundRect(ctx, W - 270, 404, 206, 34, 17, 'rgba(255, 255, 255, 0.08)');

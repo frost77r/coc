@@ -408,8 +408,8 @@ Page({
       } else {
         const candidates = [
           { name: '闪亮矿石', days: daysShiny },
-          { name: '发光矿石', days: daysGlowy },
-          { name: '星光矿石', days: daysStarry }
+          { name: '璀璨矿石', days: daysGlowy },
+          { name: '星辉矿石', days: daysStarry }
         ];
         candidates.sort((a, b) => b.days - a.days);
         const top = candidates[0];

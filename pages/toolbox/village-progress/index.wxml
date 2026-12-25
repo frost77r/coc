@@ -186,12 +186,12 @@
       </view>
     </view>
 
-    <!-- 工艺台（限时精工防御） -->
+    <!-- 精工台（限时精工防御） -->
     <view class="card" wx:if="{{report.craftedDefenses && report.craftedDefenses.length > 0}}">
       <view class="sec-head">
         <view class="sec-title-with-icon">
           <image class="sec-title-icon" src="{{report.craftedStationIcon}}" mode="aspectFit" />
-          <text class="sec-title">工艺台 · 限时防御</text>
+          <text class="sec-title">精工台 · 限时防御</text>
         </view>
         <text class="sec-right">不计入永久满本</text>
       </view>

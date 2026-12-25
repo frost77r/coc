@@ -21,12 +21,12 @@
         <text class="ore-meta">总需 {{summary.needShiny}} · {{summary.daysShiny}}天</text>
       </view>
       <view class="ore-box glowy">
-        <text class="ore-name">发光矿石 (紫)</text>
+        <text class="ore-name">璀璨矿石 (紫)</text>
         <text class="ore-val">{{summary.deficitGlowy}}</text>
         <text class="ore-meta">总需 {{summary.needGlowy}} · {{summary.daysGlowy}}天</text>
       </view>
       <view class="ore-box starry">
-        <text class="ore-name">星光矿石 (星)</text>
+        <text class="ore-name">星辉矿石 (星)</text>
         <text class="ore-val">{{summary.deficitStarry}}</text>
         <text class="ore-meta">总需 {{summary.needStarry}} · {{summary.daysStarry}}天</text>
       </view>

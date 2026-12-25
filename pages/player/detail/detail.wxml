@@ -79,7 +79,7 @@
             <text class="profile-clan-level-inline">Lv{{playerProcessed.clan.clanLevel}}</text>
           </view>
           <text class="profile-clan-tag" catchlongpress="copyTag" data-tag="{{playerProcessed.clan.tag}}" style="margin-top: 6rpx;">{{playerProcessed.clan.tag}}</text>
-          <text class="profile-war-stars-line">赢得的胜利之星：{{playerProcessed.warStarsText}}</text>
+          <text class="profile-war-stars-line">部落战星数：{{playerProcessed.warStarsText}}</text>
         </view>
         <view class="profile-war-pref-card {{playerProcessed.warPreferenceClass}}">
           <text class="profile-war-pref-dot"></text>
@@ -135,12 +135,12 @@
         <view class="profile-stat-divider"></view>
         <view class="profile-stat-item">
           <text class="profile-stat-value">{{playerProcessed.attackWinsText}}</text>
-          <text class="profile-stat-label">进攻胜利</text>
+          <text class="profile-stat-label">进攻胜场</text>
         </view>
         <view class="profile-stat-divider"></view>
         <view class="profile-stat-item">
           <text class="profile-stat-value">{{playerProcessed.defenseWinsText}}</text>
-          <text class="profile-stat-label">防守胜利</text>
+          <text class="profile-stat-label">防守胜场</text>
         </view>
       </view>
 

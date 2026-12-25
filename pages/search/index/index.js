@@ -17,11 +17,11 @@ Page({
     warFrequency: '',
     warFrequencyOptions: [
       { value: '', label: '全部' },
-      { value: 'always', label: '始终' },
-      { value: 'moreThanOncePerWeek', label: '一周多次' },
-      { value: 'oncePerWeek', label: '一周一次' },
-      { value: 'lessThanOncePerWeek', label: '一周少于一次' },
-      { value: 'never', label: '不打' }
+      { value: 'always', label: '随时开战' },
+      { value: 'moreThanOncePerWeek', label: '每周多次' },
+      { value: 'oncePerWeek', label: '每周一次' },
+      { value: 'lessThanOncePerWeek', label: '偶尔开战' },
+      { value: 'never', label: '从不开战' }
     ],
     minClanLevel: '',
     minMembers: '',

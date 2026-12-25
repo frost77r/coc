@@ -175,7 +175,7 @@ function analyzeBuilderBase(rawObj) {
   const tasks = [
     {
       key: 'gear',
-      label: '主村改装 3 座建筑',
+      label: '主世界改装 3 座建筑',
       current: effectiveGearUps,
       target: 3,
       pct: Math.min(100, Math.round((effectiveGearUps / 3) * 100)),
