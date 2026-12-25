@@ -40,13 +40,16 @@ function getArticles(html) {
   return [...found.values()];
 }
 function readNews() {
-  return getDb().prepare('SELECT id, title, summary, image_url AS imageUrl, published_at AS publishedAt, url, category FROM official_news ORDER BY published_at DESC, id DESC').all();
+  return getDb().prepare('SELECT id, title, summary, title_zh AS titleZh, summary_zh AS summaryZh, image_url AS imageUrl, published_at AS publishedAt, url, category FROM official_news ORDER BY published_at DESC, id DESC').all();
+}
+function presentNews(rows) {
+  return rows.map((row) => ({ ...row, title: row.titleZh || row.title, summary: row.titleZh ? (row.summaryZh || '') : row.summary, titleEn: row.title }));
 }
 function getNews() {
   try {
     const hit = cache.get(CACHE_KEY);
     if (hit && hit.expiresAtMs > Date.now() && Array.isArray(hit.payload)) return { ok: true, data: hit.payload, cached: true };
-    const data = readNews();
+    const data = presentNews(readNews());
     cache.set(CACHE_KEY, data, CACHE_TTL_MS);
     return { ok: true, data, cached: false };
   } catch (err) {
@@ -78,9 +81,57 @@ async function saveImage(imageUrl) {
     return '';
   }
 }
+async function getTranslationKey() {
+  const Database = require('better-sqlite3');
+  const db = new Database('/opt/metapi/data/hub.db', { readonly: true, fileMustExist: true });
+  try {
+    const row = db.prepare('SELECT key FROM downstream_api_keys WHERE id = ? AND enabled = 1').get(15);
+    return row && row.key;
+  } finally { db.close(); }
+}
+async function translateNews(item, key) {
+  const resp = await fetch('http://127.0.0.1:38471/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'auto',
+      messages: [{ role: 'user', content: `将以下部落冲突官方资讯标题和摘要翻译成简体中文。保留游戏专有名词，并使用官方中文译名（例如 Town Hall=大本营、Clan War League=部落战联赛）。只返回 JSON 对象，不要代码围栏或额外文字，格式为 {"title_zh":"...","summary_zh":"..."}。\n标题：${item.title}\n摘要：${item.summary}` }],
+      response_format: { type: 'json_object' },
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!resp.ok) throw new Error(`translation HTTP ${resp.status}`);
+  const payload = await resp.json();
+  const content = payload?.choices?.[0]?.message?.content;
+  const translated = typeof content === 'string' ? JSON.parse(content) : content;
+  if (!translated || typeof translated.title_zh !== 'string' || typeof translated.summary_zh !== 'string' || !translated.title_zh.trim()) throw new Error('invalid translation response');
+  return { titleZh: translated.title_zh.trim(), summaryZh: translated.summary_zh.trim() };
+}
+async function translateMissingNews(db) {
+  const pending = db.prepare("SELECT id, title, summary FROM official_news WHERE title_zh IS NULL OR trim(title_zh) = ''").all();
+  if (!pending.length) return 0;
+  let key;
+  try { key = await getTranslationKey(); } catch { return 0; }
+  if (!key) return 0;
+  const update = db.prepare('UPDATE official_news SET title_zh = ?, summary_zh = ?, updated_at = ? WHERE id = ? AND (title_zh IS NULL OR trim(title_zh) = \'\')');
+  let translatedCount = 0;
+  for (const item of pending) {
+    try {
+      const translated = await translateNews(item, key);
+      translatedCount += update.run(translated.titleZh, translated.summaryZh, now(), item.id).changes;
+    } catch (err) { console.warn('news translation failed for item:', item.id, err.message); }
+  }
+  return translatedCount;
+}
 async function syncNews() {
   let existing = [];
-  try { existing = readNews(); } catch { /* migration may not yet be applied */ }
+  try {
+    const db = getDb();
+    existing = readNews();
+    await translateMissingNews(db);
+    existing = readNews();
+    cache.del(CACHE_KEY);
+  } catch (err) { console.warn('news translation pass failed:', err.message); }
   try {
     const html = await fetchText(BLOG_URL);
     const articles = getArticles(html);
@@ -105,11 +156,12 @@ async function syncNews() {
       image_url=CASE WHEN excluded.image_url='' THEN official_news.image_url ELSE excluded.image_url END,
       published_at=excluded.published_at, category=excluded.category, updated_at=excluded.updated_at`);
     db.transaction((items) => { for (const item of items) insert.run(item.title, item.summary, item.imageUrl, item.publishedAt, item.url, item.category, now()); })(rows);
+    await translateMissingNews(db);
     cache.del(CACHE_KEY);
-    return { ok: true, count: rows.length, data: readNews() };
+    return { ok: true, count: rows.length, data: presentNews(readNews()) };
   } catch (err) {
     console.warn('news sync failed, preserving existing data:', err.message);
-    return { ok: existing.length > 0, count: existing.length, data: existing, degraded: true, message: existing.length ? '官方博客暂不可达，已保留现有资讯' : '官方博客暂不可达，暂时没有可用资讯' };
+    return { ok: existing.length > 0, count: existing.length, data: presentNews(existing), degraded: true, message: existing.length ? '官方博客暂不可达，已保留现有资讯' : '官方博客暂不可达，暂时没有可用资讯' };
   }
 }
 async function newsService(ctx) {
@@ -119,4 +171,4 @@ async function newsService(ctx) {
   if (!ctx.internal) { const err = new Error('仅允许内部定时任务触发'); err.status = 403; throw err; }
   return syncNews();
 }
-module.exports = { newsService, getArticles, stripTags };
+module.exports = { newsService, getArticles, stripTags, presentNews };
