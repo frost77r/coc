@@ -1,5 +1,6 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
+const cnStore = require('../../../utils/cnAccountStore');
 const iconService = require('../../../utils/cocIconService');
 const { translateItemName, formatNumber } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
@@ -106,26 +107,26 @@ Page({
   },
 
   _initAccount() {
+    const mergeAndLoad = (globalPlayers) => {
+      const cnPlayers = cnStore.listAccounts();
+      const merged = (globalPlayers || []).concat(cnPlayers);
+      const localDef = wx.getStorageSync(DEFAULT_PLAYER) || {};
+      const localTag = localDef && (localDef.playerTag || localDef.tag);
+      const defPlayer = (localTag && merged.find(p => (p.playerTag || p.tag) === localTag))
+        || merged.find(p => p.isDefault)
+        || merged[0]
+        || (localTag ? localDef : null);
+      this.setData({ boundPlayers: merged });
+      if (defPlayer && (defPlayer.playerTag || defPlayer.tag)) {
+        this.loadPlayerEquipment(defPlayer.playerTag || defPlayer.tag, defPlayer.playerName || defPlayer.name || '');
+      } else {
+        this._buildManualCatalog();
+      }
+    };
+
     bindingDomain.getPlayers({ preferCache: true })
-      .then((res) => {
-        const players = (res && res.data) || [];
-        const localDef = wx.getStorageSync(DEFAULT_PLAYER) || {};
-        const defPlayer = players.find(p => p.isDefault) || players[0] || (localDef.playerTag ? localDef : null);
-        this.setData({ boundPlayers: players });
-        if (defPlayer && (defPlayer.playerTag || defPlayer.tag)) {
-          this.loadPlayerEquipment(defPlayer.playerTag || defPlayer.tag, defPlayer.playerName || defPlayer.name || '');
-        } else {
-          this._buildManualCatalog();
-        }
-      })
-      .catch(() => {
-        const localDef = wx.getStorageSync(DEFAULT_PLAYER) || {};
-        if (localDef && (localDef.playerTag || localDef.tag)) {
-          this.loadPlayerEquipment(localDef.playerTag || localDef.tag, localDef.playerName || localDef.name || '');
-        } else {
-          this._buildManualCatalog();
-        }
-      });
+      .then((res) => mergeAndLoad((res && res.data) || []))
+      .catch(() => mergeAndLoad([]));
   },
 
   switchPlayer(e) {
@@ -140,56 +141,70 @@ Page({
     } else {
       this.setData({ error: '', playerTag: tag, playerName: fallbackName || tag });
     }
+    const applyEquipmentFromPlayer = (p) => {
+      if (!p || !p.tag) {
+        this._buildManualCatalog();
+        return;
+      }
+      const rarityLabel = { legendary: '传奇', epic: '史诗', common: '普通' };
+      const rarityOrder = { legendary: 0, epic: 1, common: 2 };
+      const ownedList = (p.heroEquipment || []).filter(eq => eq.village === 'home' || !eq.village);
+      const list = ownedList.map((eq) => {
+        const meta = oreData.getEquipmentMeta(eq.name, eq.maxLevel);
+        const maxLv = Math.max(Number(eq.maxLevel || 0), Number(meta.maxLevel || 0)) || 18;
+        const curLv = Math.min(Number(eq.level || 1), maxLv);
+        const isMaxed = curLv >= maxLv;
+        const targetLv = maxLv;
+        const cost = oreData.calcUpgradeOre(meta.rarity, curLv, targetLv);
+        return {
+          name: eq.name,
+          nameCn: translateItemName(eq.name),
+          hero: meta.hero || '',
+          heroCn: meta.hero ? translateItemName(meta.hero) : '其他',
+          rarity: meta.rarity,
+          rarityText: rarityLabel[meta.rarity] || '普通',
+          iconUrl: iconService.getEquipmentIcon(eq.name),
+          currentLevel: curLv,
+          targetLevel: targetLv,
+          maxLevel: maxLv,
+          isMaxed,
+          selected: false,
+          costShiny: cost.shiny,
+          costGlowy: cost.glowy,
+          costStarry: cost.starry
+        };
+      });
+
+      // 未满级且传奇 > 史诗 > 普通优先排前面
+      list.sort((a, b) => {
+        if (a.isMaxed !== b.isMaxed) return a.isMaxed ? 1 : -1;
+        const rDiff = (rarityOrder[a.rarity] ?? 2) - (rarityOrder[b.rarity] ?? 2);
+        if (rDiff !== 0) return rDiff;
+        return (b.maxLevel - b.currentLevel) - (a.maxLevel - a.currentLevel);
+      });
+
+      this._allEquipment = list;
+      this.setData({
+        loading: false,
+        playerName: p.name || fallbackName || tag,
+        playerTag: p.tag || tag
+      }, () => {
+        this._applyFilterAndRecalc();
+      });
+    };
+
+    // 国服 JSON 账号直接从本地适配读取装备，避免误走国际服 API
+    const cnAdapted = cnStore.isCnAccount(tag) ? cnStore.getAdaptedPlayer(tag) : null;
+    if (cnAdapted) {
+      applyEquipmentFromPlayer(cnAdapted);
+      return Promise.resolve();
+    }
+
     return cocDomain.getPlayerFull(tag, { preferCache: !forceRefresh, forceRefresh: !!forceRefresh })
       .then((res) => {
         const raw = (res && res.data) || {};
         const p = raw.data || raw.player || raw;
-        if (!p || !p.tag) {
-          this._buildManualCatalog();
-          return;
-        }
-        const ownedList = (p.heroEquipment || []).filter(eq => eq.village === 'home' || !eq.village);
-        const list = ownedList.map((eq) => {
-          const meta = oreData.getEquipmentMeta(eq.name, eq.maxLevel);
-          const maxLv = eq.maxLevel || meta.maxLevel;
-          const curLv = Math.min(Number(eq.level || 1), maxLv);
-          const isMaxed = curLv >= maxLv;
-          const targetLv = isMaxed ? maxLv : maxLv;
-          const cost = oreData.calcUpgradeOre(meta.rarity, curLv, targetLv);
-          return {
-            name: eq.name,
-            nameCn: translateItemName(eq.name),
-            hero: meta.hero || '',
-            heroCn: meta.hero ? translateItemName(meta.hero) : '其他',
-            rarity: meta.rarity,
-            rarityText: meta.rarity === 'epic' ? '史诗' : '普通',
-            iconUrl: iconService.getEquipmentIcon(eq.name),
-            currentLevel: curLv,
-            targetLevel: targetLv,
-            maxLevel: maxLv,
-            isMaxed,
-            selected: false,
-            costShiny: cost.shiny,
-            costGlowy: cost.glowy,
-            costStarry: cost.starry
-          };
-        });
-
-        // 未满级且史诗优先排前面
-        list.sort((a, b) => {
-          if (a.isMaxed !== b.isMaxed) return a.isMaxed ? 1 : -1;
-          if (a.rarity !== b.rarity) return a.rarity === 'epic' ? -1 : 1;
-          return (b.maxLevel - b.currentLevel) - (a.maxLevel - a.currentLevel);
-        });
-
-        this._allEquipment = list;
-        this.setData({
-          loading: false,
-          playerName: p.name || fallbackName || tag,
-          playerTag: p.tag || tag
-        }, () => {
-          this._applyFilterAndRecalc();
-        });
+        applyEquipmentFromPlayer(p);
       })
       .catch(() => {
         this.setData({ loading: false, error: '读取账号装备失败，请重试' });
@@ -198,9 +213,10 @@ Page({
 
   _buildManualCatalog() {
     const metaMap = oreData.EQUIPMENT_META;
+    const rarityLabel = { legendary: '传奇', epic: '史诗', common: '普通' };
     const list = Object.keys(metaMap).map((name) => {
       const meta = metaMap[name];
-      const maxLv = meta.maxLevel || (meta.rarity === 'epic' ? 27 : 18);
+      const maxLv = meta.maxLevel || (meta.rarity === 'legendary' ? 33 : (meta.rarity === 'epic' ? 27 : 18));
       const cost = oreData.calcUpgradeOre(meta.rarity, 1, maxLv);
       return {
         name,
@@ -208,7 +224,7 @@ Page({
         hero: meta.hero || '',
         heroCn: meta.hero ? translateItemName(meta.hero) : '其他',
         rarity: meta.rarity,
-        rarityText: meta.rarity === 'epic' ? '史诗' : '普通',
+        rarityText: rarityLabel[meta.rarity] || '普通',
         iconUrl: iconService.getEquipmentIcon(name),
         currentLevel: 1,
         targetLevel: maxLv,

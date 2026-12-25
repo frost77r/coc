@@ -304,6 +304,11 @@
   font-size: 18rpx;
   font-weight: 800;
 }
+.rarity-pill.legendary {
+  background: linear-gradient(135deg, rgba(254, 243, 199, 0.96) 0%, rgba(253, 230, 138, 0.9) 100%);
+  color: #B45309;
+  border: 1rpx solid rgba(245, 158, 11, 0.45);
+}
 .rarity-pill.epic { background: rgba(139, 92, 246, 0.14); color: #7C3AED; }
 .rarity-pill.common { background: rgba(59, 130, 246, 0.12); color: #2563EB; }
 

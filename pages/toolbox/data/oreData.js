@@ -5,6 +5,9 @@ const COMMON_COSTS = [{"level":1,"shiny":120,"glowy":0,"starry":0},{"level":2,"s
 
 const EPIC_COSTS = [{"level":1,"shiny":120,"glowy":0,"starry":0},{"level":2,"shiny":240,"glowy":20,"starry":0},{"level":3,"shiny":400,"glowy":0,"starry":0},{"level":4,"shiny":600,"glowy":0,"starry":0},{"level":5,"shiny":840,"glowy":100,"starry":0},{"level":6,"shiny":1120,"glowy":0,"starry":0},{"level":7,"shiny":1440,"glowy":0,"starry":0},{"level":8,"shiny":1800,"glowy":200,"starry":10},{"level":9,"shiny":1900,"glowy":0,"starry":0},{"level":10,"shiny":2000,"glowy":0,"starry":0},{"level":11,"shiny":2100,"glowy":400,"starry":20},{"level":12,"shiny":2200,"glowy":0,"starry":0},{"level":13,"shiny":2300,"glowy":0,"starry":0},{"level":14,"shiny":2400,"glowy":600,"starry":30},{"level":15,"shiny":2500,"glowy":0,"starry":0},{"level":16,"shiny":2600,"glowy":0,"starry":0},{"level":17,"shiny":2700,"glowy":600,"starry":50},{"level":18,"shiny":2800,"glowy":0,"starry":0},{"level":19,"shiny":2900,"glowy":0,"starry":0},{"level":20,"shiny":3000,"glowy":600,"starry":100},{"level":21,"shiny":3100,"glowy":0,"starry":0},{"level":22,"shiny":3200,"glowy":0,"starry":0},{"level":23,"shiny":3300,"glowy":600,"starry":120},{"level":24,"shiny":3400,"glowy":0,"starry":0},{"level":25,"shiny":3500,"glowy":0,"starry":0},{"level":26,"shiny":3600,"glowy":600,"starry":150},{"level":27,"shiny":0,"glowy":0,"starry":0}];
 
+// 传奇装备升级矿石表（满级 33：1->33 总计 79,760 闪亮 / 5,100 发光 / 705 星光）
+const LEGENDARY_COSTS = [{"level":1,"shiny":120,"glowy":0,"starry":0},{"level":2,"shiny":240,"glowy":20,"starry":0},{"level":3,"shiny":400,"glowy":0,"starry":0},{"level":4,"shiny":600,"glowy":0,"starry":0},{"level":5,"shiny":840,"glowy":50,"starry":0},{"level":6,"shiny":1120,"glowy":0,"starry":0},{"level":7,"shiny":1440,"glowy":0,"starry":0},{"level":8,"shiny":1800,"glowy":100,"starry":10},{"level":9,"shiny":1900,"glowy":0,"starry":0},{"level":10,"shiny":2000,"glowy":0,"starry":0},{"level":11,"shiny":2100,"glowy":250,"starry":15},{"level":12,"shiny":2200,"glowy":0,"starry":0},{"level":13,"shiny":2300,"glowy":0,"starry":0},{"level":14,"shiny":2400,"glowy":450,"starry":30},{"level":15,"shiny":2500,"glowy":0,"starry":0},{"level":16,"shiny":2600,"glowy":0,"starry":0},{"level":17,"shiny":2700,"glowy":600,"starry":50},{"level":18,"shiny":2800,"glowy":0,"starry":0},{"level":19,"shiny":2900,"glowy":0,"starry":0},{"level":20,"shiny":3000,"glowy":650,"starry":90},{"level":21,"shiny":3100,"glowy":0,"starry":0},{"level":22,"shiny":3200,"glowy":0,"starry":0},{"level":23,"shiny":3300,"glowy":700,"starry":110},{"level":24,"shiny":3400,"glowy":0,"starry":0},{"level":25,"shiny":3500,"glowy":0,"starry":0},{"level":26,"shiny":3600,"glowy":730,"starry":125},{"level":27,"shiny":3700,"glowy":0,"starry":0},{"level":28,"shiny":3800,"glowy":0,"starry":0},{"level":29,"shiny":3900,"glowy":760,"starry":135},{"level":30,"shiny":4000,"glowy":0,"starry":0},{"level":31,"shiny":4100,"glowy":0,"starry":0},{"level":32,"shiny":4200,"glowy":790,"starry":140},{"level":33,"shiny":0,"glowy":0,"starry":0}];
+
 const EQUIPMENT_META = {
   "Barbarian Puppet": {
     "rarity": "common",
@@ -222,9 +225,9 @@ const EQUIPMENT_META = {
     "maxLevel": 27
   },
   "Blizzard Axe": {
-    "rarity": "epic",
+    "rarity": "legendary",
     "hero": "Barbarian King",
-    "maxLevel": 27
+    "maxLevel": 33
   }
 };
 
@@ -248,14 +251,16 @@ const WAR_FREQ_PRESETS = [
 
 function getEquipmentMeta(name, apiMaxLevel) {
   if (EQUIPMENT_META[name]) return EQUIPMENT_META[name];
-  const isEpic = (apiMaxLevel || 0) > 18;
-  return { rarity: isEpic ? 'epic' : 'common', hero: '', maxLevel: apiMaxLevel || (isEpic ? 27 : 18) };
+  const maxLv = Number(apiMaxLevel || 0);
+  if (maxLv > 27) return { rarity: 'legendary', hero: '', maxLevel: maxLv || 33 };
+  if (maxLv > 18) return { rarity: 'epic', hero: '', maxLevel: maxLv || 27 };
+  return { rarity: 'common', hero: '', maxLevel: maxLv || 18 };
 }
 
 function calcUpgradeOre(rarity, fromLevel, toLevel) {
   const from = Math.max(1, Number(fromLevel) || 1);
   const to = Math.max(from, Number(toLevel) || from);
-  const table = rarity === 'epic' ? EPIC_COSTS : COMMON_COSTS;
+  const table = rarity === 'legendary' ? LEGENDARY_COSTS : (rarity === 'epic' ? EPIC_COSTS : COMMON_COSTS);
   let shiny = 0, glowy = 0, starry = 0;
   for (let lv = from; lv < to; lv++) {
     const row = table[lv - 1];
@@ -270,6 +275,7 @@ function calcUpgradeOre(rarity, fromLevel, toLevel) {
 module.exports = {
   COMMON_COSTS,
   EPIC_COSTS,
+  LEGENDARY_COSTS,
   EQUIPMENT_META,
   STAR_BONUS_PRESETS,
   WAR_FREQ_PRESETS,

@@ -131,9 +131,9 @@ const EPIC_EQUIPMENT_SET = new Set([
   'Rocket Backpack', 'Revenge Deck'
 ]);
 
-// 特殊上限装备（如 19 本铁匠铺 11 级新阶装备）
+// 特殊上限装备（传奇品质装备暴雪战斧满级 33）
 const EQUIPMENT_MAX_OVERRIDES = {
-  'Blizzard Axe': 30
+  'Blizzard Axe': 33
 };
 
 // 主世界各单位当前版本满级参考（19本，确保 JSON 无 maxLevel 字段时仍可精准判定满级）
