@@ -363,7 +363,7 @@ function pad2(n) {
   return n < 10 ? ('0' + n) : String(n);
 }
 
-// 精确到秒的倒计时格式化（利用 JSON 原始秒级 timestamp 与 timer）
+// 分级精度倒计时：>=1天显示「天+时」，1小时~1天显示「时+分」，<1小时显示「分+秒」
 function formatPreciseCountdown(sec, doneLabel) {
   const s = Math.max(0, Math.floor(Number(sec) || 0));
   if (s === 0) return doneLabel || '已完工';
@@ -372,10 +372,10 @@ function formatPreciseCountdown(sec, doneLabel) {
   const mins = Math.floor((s % 3600) / 60);
   const secs = s % 60;
   if (days > 0) {
-    return days + '天 ' + pad2(hours) + ':' + pad2(mins) + ':' + pad2(secs);
+    return days + '天' + (hours > 0 ? (hours + '时') : '');
   }
   if (hours > 0) {
-    return hours + '时' + pad2(mins) + '分' + pad2(secs) + '秒';
+    return mins > 0 ? (hours + '时' + mins + '分') : (hours + '小时');
   }
   if (mins > 0) {
     return mins + '分' + pad2(secs) + '秒';

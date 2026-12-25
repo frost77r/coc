@@ -221,40 +221,39 @@ Page({
 
   _stopHomeUpgradeTicker() {
     if (this._homeUpgradeTimer) {
-      clearInterval(this._homeUpgradeTimer);
+      clearTimeout(this._homeUpgradeTimer);
       this._homeUpgradeTimer = null;
     }
   },
 
-  _startHomeUpgradeTicker() {
+  // 自适应刷新间隔：< 1小时（显示分和秒）每秒刷新；>= 1小时按 30 秒低频检查
+  _startHomeUpgradeTicker(overrideRemSec) {
     this._stopHomeUpgradeTicker();
     const card = this.data.playerProcessed && this.data.playerProcessed.homeUpgradeCard;
     if (!card || card.done || !this.data.defaultPlayerTag) return;
-    this._homeUpgradeTimer = setInterval(() => this._tickHomeUpgradeCard(), 1000);
+    const remSec = Number(overrideRemSec != null ? overrideRemSec : (card.remSec || 0));
+    const delayMs = remSec < 3600
+      ? 1000
+      : Math.min(30000, Math.max(1000, (remSec - 3599) * 1000));
+    this._homeUpgradeTimer = setTimeout(() => this._tickHomeUpgradeCard(), delayMs);
     if (this._homeUpgradeTimer && typeof this._homeUpgradeTimer.unref === 'function') {
       this._homeUpgradeTimer.unref();
     }
   },
 
   _tickHomeUpgradeCard() {
+    this._homeUpgradeTimer = null;
     const p = this.data.playerProcessed;
-    if (!p || !p.homeUpgradeCard || !this.data.defaultPlayerTag) {
-      this._stopHomeUpgradeTicker();
-      return;
-    }
+    if (!p || !p.homeUpgradeCard || !this.data.defaultPlayerTag) return;
     const nextCard = villageJsonAdapter.getHomeUpgradeCard(
       this.data.defaultPlayerTag,
       p.isCn ? p.cnNextUpgrade : null,
       p.isCn ? p.cnActiveUpgrades : 0
     );
-    if (!nextCard) {
-      this._stopHomeUpgradeTicker();
-      return;
-    }
+    if (!nextCard) return;
     const prev = p.homeUpgradeCard;
     if (prev.name !== nextCard.name || prev.done !== nextCard.done || prev.activeCount !== nextCard.activeCount) {
-      this.setData({ 'playerProcessed.homeUpgradeCard': nextCard });
-      if (nextCard.done) this._stopHomeUpgradeTicker();
+      this.setData({ 'playerProcessed.homeUpgradeCard': nextCard }, () => this._startHomeUpgradeTicker(nextCard.remSec));
       return;
     }
     const patch = {};
@@ -267,7 +266,11 @@ Page({
       patch['playerProcessed.homeUpgradeCard.timePct'] = nextCard.timePct;
       changed = true;
     }
-    if (changed) this.setData(patch);
+    if (changed) {
+      this.setData(patch, () => this._startHomeUpgradeTicker(nextCard.remSec));
+    } else {
+      this._startHomeUpgradeTicker(nextCard.remSec);
+    }
   },
 
   onShow() {

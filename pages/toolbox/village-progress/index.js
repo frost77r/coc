@@ -747,27 +747,30 @@ Page({
 
   _stopCountdownTicker() {
     if (this._countdownTimer) {
-      clearInterval(this._countdownTimer);
+      clearTimeout(this._countdownTimer);
       this._countdownTimer = null;
     }
   },
 
+  // 自适应刷新间隔：仅当存在 < 1小时（显示分和秒）的升级时才每秒刷新；否则 30 秒低频检查
   _startCountdownTicker() {
     this._stopCountdownTicker();
-    const hasBusy = (this._allUpgradeSlots || []).some(s => s.status === 'busy' && s.rawTimer > 0);
-    if (!hasBusy) return;
-    this._countdownTimer = setInterval(() => this._tickCountdowns(), 1000);
+    const busyList = (this._allUpgradeSlots || []).filter(s => s.status === 'busy' && s.rawTimer > 0 && s.remSec > 0);
+    if (!busyList.length) return;
+    const minRemSec = busyList.reduce((min, s) => Math.min(min, s.remSec), Infinity);
+    const delayMs = minRemSec < 3600
+      ? 1000
+      : Math.min(30000, Math.max(1000, (minRemSec - 3599) * 1000));
+    this._countdownTimer = setTimeout(() => this._tickCountdowns(), delayMs);
     if (this._countdownTimer && typeof this._countdownTimer.unref === 'function') {
       this._countdownTimer.unref();
     }
   },
 
   _tickCountdowns() {
+    this._countdownTimer = null;
     const all = this._allUpgradeSlots || [];
-    if (!all.length) {
-      this._stopCountdownTicker();
-      return;
-    }
+    if (!all.length) return;
     const nowSec = Math.floor(Date.now() / 1000);
     let crossedZero = false;
     let stillBusy = false;
@@ -785,10 +788,6 @@ Page({
 
     if (crossedZero) {
       this._rebuildReport();
-      return;
-    }
-    if (!stillBusy) {
-      this._stopCountdownTicker();
       return;
     }
 
@@ -810,6 +809,7 @@ Page({
       }
     }
     if (hasPatch) this.setData(patch);
+    if (stillBusy) this._startCountdownTicker();
   },
 
   _getActiveAccountContext() {
