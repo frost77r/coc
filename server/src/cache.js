@@ -28,4 +28,5 @@ function set(key, payload, ttlMs) {
 }
 function trim() { while (store.size > config.cacheMaxEntries) store.delete(store.keys().next().value); }
 function size() { return store.size; }
-module.exports = { get, set, size };
+function del(key) { store.delete(key); try { getDb().prepare('DELETE FROM coc_api_cache WHERE cache_key=?').run(key); } catch (err) { console.warn('[cache-del-failed]', err.message); } }
+module.exports = { get, set, size, del };
