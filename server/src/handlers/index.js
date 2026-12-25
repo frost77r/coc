@@ -19,6 +19,7 @@ const { rankService } = require('./rankService');
 const { cacheWarmService } = require('./cacheWarmService');
 const { cwlReportService } = require('./cwlReportService');
 const { toolboxService } = require('./toolboxService');
+const { metaArmyService } = require('./metaArmyService');
 const config = require('../config');
 
 // 各函数已知 action（第二阶段盘点，含 health；原无 health 的 4 个也补 health）
@@ -34,6 +35,7 @@ const ACTIONS = {
   rankService: ['syncRankLogs', 'health'],
   signupService: ['submitSignup', 'getMySignups', 'deleteSignup', 'health'],
   toolboxService: ['listArmies', 'saveArmy', 'deleteArmy', 'syncArmies', 'listLayouts', 'saveLayout', 'deleteLayout', 'syncLayouts', 'health'],
+  metaArmyService: ['getHotArmies', 'syncHotArmies', 'health'],
   userService: ['getProfile', 'updateProfile', 'getLoginState', 'health'],
 };
 
@@ -43,6 +45,7 @@ const ANON = {
   cwlReportService: ['health'],
   leagueBattleService: ['health'],
   leagueService: ['listOpenEvents', 'getEvent', 'getOpenMonthlyLeague', 'verifyJoinAccess', 'fetchClanForLeague', 'health'],
+  metaArmyService: ['getHotArmies', 'health'],
 };
 
 function healthOf(name) {
@@ -87,6 +90,7 @@ const handlers = {
   cacheWarmService,
   cwlReportService,
   toolboxService,
+  metaArmyService,
 };
 for (const name of Object.keys(ACTIONS)) {
   if (!handlers[name]) handlers[name] = makeStub(name);

@@ -1,0 +1,233 @@
+'use strict';
+
+/**
+ * 传奇杯热门流派榜服务（metaArmyService）
+ * - getHotArmies：匿名只读 + 30 分钟内存缓存；若数据库尚未完成首次采样，优雅返回参考基准流派。
+ * - syncHotArmies：仅内部定时脚本调用（ctx.internal === true），串行/低并发抓取全球前 N 名传奇杯对战日志，
+ *   聚合写入 SQLite meta_army_snapshots，适配 1.6GB 内存服务器。
+ */
+const { getDb, now, json, parseJson } = require('../db');
+const { clashRequest } = require('../clashClient');
+const cache = require('../cache');
+const config = require('../config');
+const { aggregateMetaArmies, BASELINE_META_ARMIES } = require('../metaArmyClassifier');
+
+const SNAPSHOT_KEY = 'legend_global_hot_armies';
+const CACHE_TTL_MS = 30 * 60 * 1000;
+const ACTIONS = ['getHotArmies', 'syncHotArmies', 'health'];
+
+function formatDateShanghai(offsetDays = 0) {
+  const dt = new Date(Date.now() + offsetDays * 86400000);
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(dt);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.year}-${map.month}-${map.day}`;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchLegendDayBattleLog(playerTag, dayKey) {
+  const encoded = encodeURIComponent(playerTag.startsWith('#') ? playerTag : `#${playerTag}`);
+  try {
+    const headers = { Accept: 'application/json' };
+    if (config.clashKingToken) headers.Authorization = `Bearer ${config.clashKingToken}`;
+    const resp = await fetch(`https://api.clashk.ing/v2/player/${encoded}/legend/${encodeURIComponent(dayKey)}/battlelog`, {
+      headers,
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch {
+    return null;
+  }
+}
+
+function readLatestSnapshot() {
+  const row = getDb()
+    .prepare('SELECT snapshot_key, source, sample_date, players_sampled, battles_analyzed, payload_json, updated_at FROM meta_army_snapshots WHERE snapshot_key = ?')
+    .get(SNAPSHOT_KEY);
+  if (!row) return null;
+  const payload = parseJson(row.payload_json, null);
+  if (!payload || !Array.isArray(payload.rankings) || payload.rankings.length === 0) return null;
+  return {
+    source: row.source || 'live',
+    sampleDate: row.sample_date,
+    playersSampled: Number(row.players_sampled || 0),
+    totalBattles: Number(row.battles_analyzed || payload.totalBattles || 0),
+    updatedAt: Number(row.updated_at || 0),
+    rankings: payload.rankings,
+  };
+}
+
+function saveSnapshot(snapshot) {
+  const ts = now();
+  getDb()
+    .prepare(`INSERT INTO meta_army_snapshots (snapshot_key, source, sample_date, players_sampled, battles_analyzed, payload_json, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(snapshot_key) DO UPDATE SET
+        source = excluded.source,
+        sample_date = excluded.sample_date,
+        players_sampled = excluded.players_sampled,
+        battles_analyzed = excluded.battles_analyzed,
+        payload_json = excluded.payload_json,
+        updated_at = excluded.updated_at`)
+    .run(
+      SNAPSHOT_KEY,
+      snapshot.source || 'live',
+      snapshot.sampleDate || formatDateShanghai(0),
+      Number(snapshot.playersSampled || 0),
+      Number(snapshot.totalBattles || 0),
+      json({ totalBattles: snapshot.totalBattles, rankings: snapshot.rankings }, {}),
+      ts,
+      ts,
+    );
+  cache.del(`metaArmy:${SNAPSHOT_KEY}`);
+}
+
+async function getHotArmies(event) {
+  const cacheKey = `metaArmy:${SNAPSHOT_KEY}`;
+  if (!event.forceRefresh) {
+    const cached = cache.get(cacheKey);
+    if (cached) return { ok: true, data: cached, cached: true };
+  }
+
+  let data = null;
+  try {
+    data = readLatestSnapshot();
+  } catch (err) {
+    console.warn('metaArmyService readLatestSnapshot failed:', err.message);
+  }
+
+  if (!data) {
+    data = {
+      ...BASELINE_META_ARMIES,
+      updatedAt: 0,
+    };
+  }
+
+  cache.set(cacheKey, data, CACHE_TTL_MS);
+  return { ok: true, data, cached: false };
+}
+
+/**
+ * 内部离线定时采样任务：抓取全球传奇杯 Top N 玩家近 2 日进攻日志，低并发聚合写入 SQLite
+ */
+async function syncHotArmies(event) {
+  const playerLimit = Math.min(120, Math.max(10, Number(event.playerLimit) || 80));
+  const concurrency = Math.min(3, Math.max(1, Number(event.concurrency) || 2));
+  const delayMs = Math.max(100, Number(event.delayMs) || 250);
+  const days = [formatDateShanghai(0), formatDateShanghai(-1)];
+
+  const rankRes = await clashRequest(`/locations/global/rankings/players?limit=${playerLimit}`);
+  if (!rankRes || !rankRes.ok || !rankRes.data || !Array.isArray(rankRes.data.items)) {
+    return { ok: false, message: (rankRes && rankRes.message) || '拉取全球传奇榜失败' };
+  }
+
+  const tags = rankRes.data.items
+    .map((item) => item && item.tag)
+    .filter(Boolean)
+    .slice(0, playerLimit);
+
+  const battles = [];
+  let playersSampled = 0;
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < tags.length) {
+      const idx = cursor++;
+      const tag = tags[idx];
+      let gotAny = false;
+      for (const dayKey of days) {
+        const raw = await fetchLegendDayBattleLog(tag, dayKey);
+        const attacks = raw && Array.isArray(raw.attacks) ? raw.attacks : [];
+        if (attacks.length > 0) gotAny = true;
+        for (const atk of attacks) {
+          if (!atk || !atk.shareCode) continue;
+          const oppTag = (atk.opponent && atk.opponent.tag) || '';
+          const tStr = String(atk.time || '');
+          battles.push({
+            battleKey: `${tag}|${oppTag}|${tStr}|${atk.stars}|${atk.destructionPercentage}`,
+            shareCode: atk.shareCode,
+            stars: atk.stars,
+            destructionPercentage: atk.destructionPercentage,
+          });
+        }
+        await sleep(delayMs);
+      }
+      if (gotAny) playersSampled += 1;
+    }
+  }
+
+  const workers = [];
+  for (let i = 0; i < concurrency; i++) workers.push(worker());
+  await Promise.all(workers);
+
+  const agg = aggregateMetaArmies(battles);
+  if (agg.totalBattles < 20) {
+    return {
+      ok: false,
+      message: `有效对局样本不足（仅采集到 ${agg.totalBattles} 场），保留旧快照`,
+      playersSampled,
+      battlesAnalyzed: agg.totalBattles,
+    };
+  }
+
+  const snapshot = {
+    source: 'live',
+    sampleDate: days[0],
+    playersSampled,
+    totalBattles: agg.totalBattles,
+    rankings: agg.rankings.slice(0, 12),
+  };
+  saveSnapshot(snapshot);
+
+  return {
+    ok: true,
+    playersSampled,
+    battlesAnalyzed: agg.totalBattles,
+    archetypeCount: snapshot.rankings.length,
+    sampleDate: snapshot.sampleDate,
+  };
+}
+
+async function metaArmyService(ctx) {
+  const action = ctx.action;
+  const event = ctx.data || {};
+  if (!ACTIONS.includes(action)) {
+    return { ok: false, message: `未知 action: ${action}` };
+  }
+  if (action === 'health') {
+    const snap = (() => { try { return readLatestSnapshot(); } catch { return null; } })();
+    return {
+      ok: true,
+      service: 'metaArmyService',
+      hasLiveSnapshot: !!(snap && snap.source === 'live'),
+      totalBattles: snap ? snap.totalBattles : 0,
+      sampleDate: snap ? snap.sampleDate : null,
+    };
+  }
+  if (action === 'getHotArmies') {
+    return await getHotArmies(event);
+  }
+  if (action === 'syncHotArmies') {
+    if (!ctx.internal) {
+      const err = new Error('仅允许内部定时任务触发');
+      err.status = 403;
+      throw err;
+    }
+    return await syncHotArmies(event);
+  }
+  return { ok: false, message: `未知 action: ${action}` };
+}
+
+module.exports = {
+  metaArmyService,
+  saveSnapshot,
+  readLatestSnapshot,
+};

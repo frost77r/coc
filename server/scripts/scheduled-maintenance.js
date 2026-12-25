@@ -18,7 +18,23 @@ async function run() {
     console.log(JSON.stringify({ action, closedCount: result.closedCount }));
     return;
   }
-  throw new Error('usage: scheduled-maintenance.js warm|close-expired');
+  if (action === 'meta-armies') {
+    const result = await handlers.metaArmyService({
+      action: 'syncHotArmies',
+      internal: true,
+      data: { playerLimit: 80, concurrency: 2, delayMs: 250 },
+    });
+    if (!result || !result.ok) throw new Error((result && result.message) || 'meta armies sync failed');
+    console.log(JSON.stringify({
+      action,
+      playersSampled: result.playersSampled,
+      battlesAnalyzed: result.battlesAnalyzed,
+      archetypeCount: result.archetypeCount,
+      sampleDate: result.sampleDate,
+    }));
+    return;
+  }
+  throw new Error('usage: scheduled-maintenance.js warm|close-expired|meta-armies');
 }
 
 run().catch((err) => {
