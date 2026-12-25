@@ -32,7 +32,7 @@ function getArticles(html) {
   let m;
   while ((m = re.exec(html)) && found.size < 40) {
     const href = m[1].split(/[?#]/)[0];
-    if (!/\/blog\/[^/]+\/[^/]+\/?$/.test(href)) continue;
+    if (!/\/blog\/[^/]+\/[^/]+\/?$/.test(href) || /\/blog\/page\//.test(href)) continue;
     const title = stripTags(m[3]);
     if (!title || found.has(href)) continue;
     found.set(href, { url: new URL(href, BLOG_URL).toString(), title, category: href.split('/').filter(Boolean).at(-2) });
