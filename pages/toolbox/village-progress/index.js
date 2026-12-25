@@ -19,6 +19,20 @@ const CAT_DEFS = [
   { key: 'pet', label: '战宠', iconType: 'pets', iconName: 'L.A.S.S.I', badge: '宠' }
 ];
 
+const CRAFTED_DEFENSE_ICONS = {
+  'Hot Candle': '../assets/crafted-hot-candle.webp',
+  'Hero Hunter': '../assets/crafted-hero-hunter.webp',
+  'Cake-A-Pult': '../assets/crafted-cake-a-pult.webp'
+};
+
+const HELPER_ICONS = {
+  "Builder's Apprentice": '../assets/helper-apprentice.webp',
+  'Lab Assistant': '../assets/helper-lab-assistant.webp',
+  'Alchemist': '../assets/helper-alchemist.webp'
+};
+
+const CRAFTING_STATION_ICON = '../assets/crafted-station.webp';
+
 function getMetaIcon(meta) {
   if (!meta) return '';
   if (meta.c === 'hero') {
@@ -235,18 +249,25 @@ function parseVillageExport(rawObj, builderCount) {
     });
   });
 
-  // 工艺台（限时精工防御）与村落助手单独解析
+  // 工艺台（限时精工防御）与村落助手单独解析，并绑定官方 3D 图标
   const craftedParsed = villageJsonAdapter.parseCraftedDefenses(rawObj.buildings || [], elapsedSec);
+  const craftedDefenses = craftedParsed.defenses.map(d => ({
+    ...d,
+    iconUrl: CRAFTED_DEFENSE_ICONS[d.enName] || CRAFTING_STATION_ICON
+  }));
   if (craftedParsed.activeTimers.length > 0) {
     craftedParsed.activeTimers.forEach(t => {
       activeUpgrades.push({
         ...t,
-        iconUrl: getIconByType('village', 'Crafting Station'),
+        iconUrl: CRAFTING_STATION_ICON,
         iconBadge: '工'
       });
     });
   }
-  const helpers = villageJsonAdapter.parseHelpers(rawObj.helpers);
+  const helpers = villageJsonAdapter.parseHelpers(rawObj.helpers).map(h => ({
+    ...h,
+    iconUrl: HELPER_ICONS[h.enName] || ''
+  }));
 
   activeUpgrades.sort((a, b) => a.remSec - b.remSec);
   unmaxedItems.sort((a, b) => b.timeSec - a.timeSec || b.cost - a.cost);
@@ -279,7 +300,8 @@ function parseVillageExport(rawObj, builderCount) {
     totalGoldText: formatCostShort(totalGold),
     totalElixirText: formatCostShort(totalElixir),
     totalDarkText: formatCostShort(totalDark),
-    craftedDefenses: craftedParsed.defenses,
+    craftedStationIcon: CRAFTING_STATION_ICON,
+    craftedDefenses,
     helpers,
     activeUpgrades,
     categories,

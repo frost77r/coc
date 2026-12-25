@@ -77,16 +77,26 @@
     <!-- 工艺台（限时精工防御） -->
     <view class="card" wx:if="{{report.craftedDefenses && report.craftedDefenses.length > 0}}">
       <view class="sec-head">
-        <text class="sec-title">工艺台 · 限时防御</text>
+        <view class="sec-title-with-icon">
+          <image class="sec-title-icon" src="{{report.craftedStationIcon}}" mode="aspectFit" lazy-load />
+          <text class="sec-title">工艺台 · 限时防御</text>
+        </view>
         <text class="sec-right">不计入永久满本</text>
       </view>
       <view class="crafted-list">
         <view class="crafted-item" wx:for="{{report.craftedDefenses}}" wx:key="id">
-          <view class="crafted-head">
-            <text class="crafted-name">{{item.name}}</text>
-            <text class="crafted-lv {{item.isMax ? 'max' : ''}}">Lv.{{item.totalLv}} / {{item.totalMax}}</text>
+          <view class="crafted-top-row">
+            <view class="crafted-icon-wrap">
+              <image class="crafted-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
+            </view>
+            <view class="crafted-main">
+              <view class="crafted-head">
+                <text class="crafted-name">{{item.name}}</text>
+                <text class="crafted-lv {{item.isMax ? 'max' : ''}}">Lv.{{item.totalLv}} / {{item.totalMax}}</text>
+              </view>
+              <view class="cat-bar-bg"><view class="cat-bar-fill crafted-fill" style="width: {{item.pct}}%;"></view></view>
+            </view>
           </view>
-          <view class="cat-bar-bg"><view class="cat-bar-fill crafted-fill" style="width: {{item.pct}}%;"></view></view>
           <view class="crafted-mods">
             <view class="crafted-mod-pill {{mod.isMax ? 'max' : ''}}" wx:for="{{item.modules}}" wx:for-item="mod" wx:key="id">
               <text class="mod-lbl">{{mod.label}}</text>
@@ -104,6 +114,9 @@
       </view>
       <view class="helper-grid">
         <view class="helper-pill {{item.isMax ? 'max' : ''}}" wx:for="{{report.helpers}}" wx:key="id">
+          <view class="helper-avatar-wrap" wx:if="{{item.iconUrl}}">
+            <image class="helper-avatar" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
+          </view>
           <text class="helper-name">{{item.name}}</text>
           <text class="helper-lv">Lv.{{item.lvl}}/{{item.maxLevel}}</text>
         </view>
