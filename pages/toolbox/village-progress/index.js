@@ -730,8 +730,8 @@ Page({
     const key = ctx ? (ctx.region + ':' + ctx.tag) : 'none';
     if (this._loadedAccountKey !== key) {
       this._restoreSaved();
-    } else {
-      this._startCountdownTicker();
+    } else if (this._allUpgradeSlots && this._allUpgradeSlots.length) {
+      this._tickCountdowns();
     }
   },
 
@@ -780,14 +780,27 @@ Page({
     const nowSec = Math.floor(Date.now() / 1000);
     let crossedZero = false;
     let stillBusy = false;
+    const changedByKey = {};
 
     all.forEach(slot => {
       if (slot.status !== 'busy' || !slot.rawTimer) return;
       const elapsed = slot.exportTs > 1000000000 ? Math.max(0, nowSec - slot.exportTs) : 0;
       const remSec = Math.max(0, slot.rawTimer - elapsed);
+      const nextRemText = formatLiveCountdown(remSec);
+      const nextTimePct = calcUpgradeTimePct(remSec, slot.rawTimer, slot.stepTotalSec || 0, elapsed);
+      const textChanged = slot.remText !== nextRemText;
+      const pctChanged = slot.timePct !== nextTimePct;
       slot.remSec = remSec;
-      slot.remText = formatLiveCountdown(remSec);
-      slot.timePct = calcUpgradeTimePct(remSec, slot.rawTimer, slot.stepTotalSec || 0, elapsed);
+      slot.remText = nextRemText;
+      slot.timePct = nextTimePct;
+      if (textChanged || pctChanged) {
+        changedByKey[slot.key] = {
+          remText: nextRemText,
+          timePct: nextTimePct,
+          textChanged,
+          pctChanged
+        };
+      }
       if (remSec === 0) crossedZero = true;
       else stillBusy = true;
     });
@@ -802,15 +815,15 @@ Page({
     let hasPatch = false;
     for (let i = 0; i < visible.length; i++) {
       const item = visible[i];
-      if (item.status !== 'busy') continue;
-      const src = all.find(s => s.key === item.key);
-      if (!src) continue;
-      if (item.remText !== src.remText) {
-        patch[`visibleUpgradeSlots[${i}].remText`] = src.remText;
+      if (!item || item.status !== 'busy') continue;
+      const diff = changedByKey[item.key];
+      if (!diff) continue;
+      if (diff.textChanged) {
+        patch[`visibleUpgradeSlots[${i}].remText`] = diff.remText;
         hasPatch = true;
       }
-      if (item.timePct !== src.timePct) {
-        patch[`visibleUpgradeSlots[${i}].timePct`] = src.timePct;
+      if (diff.pctChanged) {
+        patch[`visibleUpgradeSlots[${i}].timePct`] = diff.timePct;
         hasPatch = true;
       }
     }
@@ -1011,7 +1024,7 @@ Page({
   _filterUpgradeSlots() {
     const all = this._allUpgradeSlots || [];
     const tab = this.data.activeUpgradeTab || 'all';
-    const filtered = tab === 'all' ? all : all.filter(it => it.track === tab);
+    const filtered = (tab === 'all' ? all : all.filter(it => it.track === tab)).map(it => ({ ...it }));
     this.setData({ visibleUpgradeSlots: filtered });
   },
 
