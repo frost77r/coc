@@ -330,10 +330,10 @@ function parseVillageExport(rawObj, builderCount) {
         });
       }
 
-      // 同类未满级项按 (cat + id) 聚合，避免重复拆行
+      // 同类且同等级的未满级项按 (cat + id + curLv) 合并：消除重复拆行，同时保留各等级独立展示以对应各自等级图标
       if (curLv < calc.maxLv) {
         if (cs) cs.unmaxedCount += cnt;
-        const groupKey = meta.c + '_' + id;
+        const groupKey = meta.c + '_' + id + '_' + curLv;
         if (!unmaxedGroupMap[groupKey]) {
           unmaxedGroupMap[groupKey] = {
             key: groupKey,
@@ -342,6 +342,7 @@ function parseVillageExport(rawObj, builderCount) {
             name: displayName,
             meta,
             iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
+            curLv,
             maxLv: calc.maxLv,
             resLabel: meta.r === 'g' ? '金币' : (meta.r === 'e' ? '圣水' : (meta.r === 'd' ? '黑油' : '')),
             resCode: meta.r,
@@ -349,9 +350,7 @@ function parseVillageExport(rawObj, builderCount) {
             doneLvSum: 0,
             maxLvSum: 0,
             cost: 0,
-            timeSec: 0,
-            minLv: curLv,
-            levelCounts: {}
+            timeSec: 0
           };
         }
         const grp = unmaxedGroupMap[groupKey];
@@ -360,8 +359,6 @@ function parseVillageExport(rawObj, builderCount) {
         grp.maxLvSum += calc.maxLv * cnt;
         grp.cost += calc.cost;
         grp.timeSec += calc.timeSec;
-        grp.minLv = Math.min(grp.minLv, curLv);
-        grp.levelCounts[curLv] = (grp.levelCounts[curLv] || 0) + cnt;
       }
     });
   });
@@ -580,28 +577,19 @@ function parseVillageExport(rawObj, builderCount) {
 
   const unmaxedItems = Object.keys(unmaxedGroupMap).map(k => {
     const g = unmaxedGroupMap[k];
-    const lvKeys = Object.keys(g.levelCounts).map(Number).sort((a, b) => a - b);
-    const isMultiLevel = lvKeys.length > 1;
-    let levelText = '';
-    if (!isMultiLevel) {
-      levelText = 'Lv.' + lvKeys[0] + '/' + g.maxLv;
-    } else {
-      const parts = lvKeys.slice(0, 4).map(lv => 'Lv.' + lv + '×' + g.levelCounts[lv]);
-      if (lvKeys.length > 4) parts.push('…');
-      levelText = parts.join(' · ') + '（满' + g.maxLv + '）';
-    }
+    const levelText = 'Lv.' + g.curLv + '/' + g.maxLv;
     const pct = g.maxLvSum > 0 ? Math.min(99, Math.max(1, Math.round((g.doneLvSum / g.maxLvSum) * 100))) : 0;
     return {
       key: g.key,
       cat: g.cat,
       catLabel: catLabelMap[g.cat] || '',
       name: g.name,
-      iconUrl: getMetaIcon(g.meta, g.minLv),
+      iconUrl: getMetaIcon(g.meta, g.curLv),
       iconBadge: g.iconBadge,
       count: g.count,
-      curLv: g.minLv,
+      curLv: g.curLv,
       maxLv: g.maxLv,
-      isMultiLevel,
+      isMultiLevel: false,
       levelText,
       pct,
       cost: g.cost,
@@ -1027,7 +1015,7 @@ Page({
     const filtered = cat === 'all' ? all : all.filter(it => it.cat === cat);
     const totalUnits = filtered.reduce((acc, it) => acc + (it.count || 1), 0);
     this.setData({
-      visibleUnmaxed: filtered.slice(0, 80),
+      visibleUnmaxed: filtered.slice(0, 120),
       totalUnmaxedGroups: filtered.length,
       totalUnmaxedUnits: totalUnits
     });
