@@ -10,7 +10,7 @@ const { getDb, now, json, parseJson } = require('../db');
 const { clashRequest } = require('../clashClient');
 const cache = require('../cache');
 const config = require('../config');
-const { aggregateMetaArmies } = require('../metaArmyClassifier');
+const { aggregateMetaArmies, getArchetypeDisplay } = require('../metaArmyClassifier');
 
 const SNAPSHOT_KEY = 'legend_global_hot_armies';
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -48,6 +48,24 @@ async function fetchLegendDayBattleLog(playerTag, dayKey) {
   }
 }
 
+function normalizeSnapshotDisplay(snap) {
+  if (!snap || !Array.isArray(snap.rankings)) return snap;
+  return {
+    ...snap,
+    rankings: snap.rankings.map((item) => {
+      const meta = item && getArchetypeDisplay(item.id);
+      if (!meta) return item;
+      return {
+        ...item,
+        name: meta.name,
+        tags: meta.tags,
+        iconType: meta.iconType || item.iconType,
+        iconName: meta.iconName || item.iconName,
+      };
+    }),
+  };
+}
+
 function readLatestSnapshot() {
   const row = getDb()
     .prepare('SELECT snapshot_key, source, sample_date, players_sampled, battles_analyzed, payload_json, updated_at FROM meta_army_snapshots WHERE snapshot_key = ?')
@@ -55,14 +73,14 @@ function readLatestSnapshot() {
   if (!row) return null;
   const payload = parseJson(row.payload_json, null);
   if (!payload || !Array.isArray(payload.rankings) || payload.rankings.length === 0) return null;
-  return {
+  return normalizeSnapshotDisplay({
     source: row.source || 'live',
     sampleDate: row.sample_date,
     playersSampled: Number(row.players_sampled || 0),
     totalBattles: Number(row.battles_analyzed || payload.totalBattles || 0),
     updatedAt: Number(row.updated_at || 0),
     rankings: payload.rankings,
-  };
+  });
 }
 
 function saveSnapshot(snapshot) {
@@ -94,7 +112,11 @@ async function getHotArmies(event) {
   const cacheKey = `metaArmy:${SNAPSHOT_KEY}`;
   if (!event.forceRefresh) {
     const cached = cache.get(cacheKey);
-    if (cached) return { ok: true, data: cached, cached: true };
+    const cachedPayload = cached && typeof cached === 'object' && 'payload' in cached ? cached.payload : cached;
+    const notExpired = !cached || !cached.expiresAtMs || cached.expiresAtMs > Date.now();
+    if (cachedPayload && notExpired && Array.isArray(cachedPayload.rankings) && cachedPayload.rankings.length > 0) {
+      return { ok: true, data: normalizeSnapshotDisplay(cachedPayload), cached: true };
+    }
   }
 
   let data = null;

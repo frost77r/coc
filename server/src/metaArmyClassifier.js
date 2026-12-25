@@ -58,99 +58,159 @@ const HOUSING_SPACE = {
   150: 18, // Furnace
   177: 40, // Meteor Golem
   // TH19 Squads
-  195: 20, 196: 20, 197: 20, 198: 20, 199: 20, 200: 25,
-  201: 20, 202: 20, 203: 25, 204: 30, 205: 30, 206: 20,
+  195: 20, 196: 20, 197: 20, 198: 20, 199: 20, 200: 40,
+  201: 20, 202: 20, 203: 28, 204: 50, 205: 60, 206: 20,
 };
 
 const SIEGE_IDS = new Set([51, 52, 62, 75, 87, 91, 92, 135, 188]);
 
-// 流派定义（iconType + iconName 用于前端直接匹配 WebP 游戏图标）
+// 流派定义（采用部落冲突中文玩家通行叫法；iconType + iconName 对应 WebP 游戏图标）
 const ARCHETYPES = {
+  balloon_squad: {
+    id: 'balloon_squad',
+    name: '气球小队流',
+    tags: ['暴力空军', '陷阱减伤'],
+    iconType: 'squads',
+    iconName: 'Balloon Squad',
+  },
+  pekka_titan_squad: {
+    id: 'pekka_titan_squad',
+    name: '皮卡泰坦流',
+    tags: ['地面平推', '集火爆发'],
+    iconType: 'squads',
+    iconName: 'P.E.K.K.A Titan Squad',
+  },
+  dragons_squad: {
+    id: 'dragons_squad',
+    name: '飞龙小队流',
+    tags: ['空军平推', '护盾开场'],
+    iconType: 'squads',
+    iconName: 'Dragons Squad',
+  },
+  golem_witch_squad: {
+    id: 'golem_witch_squad',
+    name: '石巫小队流',
+    tags: ['召唤推进', '稳健平推'],
+    iconType: 'squads',
+    iconName: 'Golem Witch Squad',
+  },
   root_rider: {
     id: 'root_rider',
-    name: '根蔓流',
-    tags: ['地面推进', '容错高'],
+    name: '根蔓骑士流',
+    tags: ['地面平推', '容错率高'],
     iconType: 'troops',
     iconName: 'Root Rider',
   },
-  fireball: {
-    id: 'fireball',
-    name: '大火球体系',
-    tags: ['精准爆破', '高上限'],
+  fireball_rl: {
+    id: 'fireball_rl',
+    name: '火球火箭球',
+    tags: ['火球前戏', '精准拆阵'],
     iconType: 'equipment',
     iconName: 'Fireball',
   },
-  dragons: {
-    id: 'dragons',
-    name: '飞龙 / 双龙流',
-    tags: ['空中主力', '稳健三星'],
-    iconType: 'troops',
-    iconName: 'Dragon',
+  fireball: {
+    id: 'fireball',
+    name: '天咏火球流',
+    tags: ['火球前戏', '操作上限高'],
+    iconType: 'equipment',
+    iconName: 'Fireball',
   },
   super_blimp: {
     id: 'super_blimp',
-    name: '飞艇超弓 / 超法',
+    name: '飞艇超弓超法',
     tags: ['飞艇爆本', '强拆核心'],
     iconType: 'troops',
     iconName: 'Super Archer',
   },
-  meteor_smash: {
-    id: 'meteor_smash',
-    name: '陨石戈仑 / 巨矛流',
-    tags: ['高本重装', '平推阵型'],
+  dragons: {
+    id: 'dragons',
+    name: '飞龙流',
+    tags: ['空军主力', '稳健三星'],
+    iconType: 'troops',
+    iconName: 'Dragon',
+  },
+  super_bowler: {
+    id: 'super_bowler',
+    name: '超蓝流',
+    tags: ['远距穿透', '地面强推'],
+    iconType: 'troops',
+    iconName: 'Super Bowler',
+  },
+  thrower: {
+    id: 'thrower',
+    name: '巨矛投手流',
+    tags: ['超远输出', '高本主力'],
+    iconType: 'troops',
+    iconName: 'Thrower',
+  },
+  meteor_golem: {
+    id: 'meteor_golem',
+    name: '陨石戈仑流',
+    tags: ['高本重装', '强力抗伤'],
     iconType: 'troops',
     iconName: 'Meteor Golem',
   },
   witch_smash: {
     id: 'witch_smash',
-    name: '超巫 / 毁灭女巫流',
+    name: '超巫流',
     tags: ['召唤推进', '持续施压'],
     iconType: 'troops',
     iconName: 'Super Witch',
   },
   yeti_smash: {
     id: 'yeti_smash',
-    name: '雪怪 / 雷霆泰坦流',
+    name: '雪怪泰坦流',
     tags: ['中路强推', '抗伤出色'],
     iconType: 'troops',
     iconName: 'Super Yeti',
   },
   edrag: {
     id: 'edrag',
-    name: '雷龙一字划',
+    name: '雷龙流',
     tags: ['链式电击', '上手简单'],
     iconType: 'troops',
     iconName: 'Electro Dragon',
   },
   lalo: {
     id: 'lalo',
-    name: '狗球 / 火箭球体系',
+    name: '狗球流',
     tags: ['高操空军', '节奏紧凑'],
     iconType: 'troops',
     iconName: 'Lava Hound',
   },
   hybrid_hog: {
     id: 'hybrid_hog',
-    name: '矿猪 / 野猪体系',
-    tags: ['机动穿插', '收尾犀利'],
+    name: '矿猪流',
+    tags: ['机动穿插', '快速收尾'],
     iconType: 'troops',
     iconName: 'Hog Rider',
   },
   squad_mix: {
     id: 'squad_mix',
-    name: '19本小队混合流',
-    tags: ['新版本小队', '多线推进'],
+    name: '混编小队流',
+    tags: ['多小队配合', '灵活多变'],
     iconType: 'squads',
     iconName: 'Dragons Squad',
   },
   other: {
     id: 'other',
-    name: '其他特色流派',
-    tags: ['创意配兵', '奇袭打法'],
+    name: '其他流派',
+    tags: ['个性配兵', '奇袭打法'],
     iconType: 'troops',
     iconName: 'Valkyrie',
   },
 };
+
+// 兼容旧版快照 ID 映射（防止重启前旧快照出现过时或生硬名称）
+const LEGACY_DISPLAY_MAP = {
+  meteor_smash: { name: '巨矛投手流', tags: ['超远输出', '高本主力'], iconType: 'troops', iconName: 'Thrower' },
+};
+
+function getArchetypeDisplay(id) {
+  if (ARCHETYPES[id]) return ARCHETYPES[id];
+  if (LEGACY_DISPLAY_MAP[id]) return LEGACY_DISPLAY_MAP[id];
+  return null;
+}
 
 function parsePairs(sectionStr) {
   const map = {};
@@ -236,31 +296,41 @@ function classifyArmy(decoded) {
   const hasBlimp = t(52) > 0 || cc(52) > 0;
   const blimpNuke = hasBlimp && ((cc(27) >= 2 || cc(83) >= 2 || cc(147) >= 1) && (sp(35) >= 3 || sp(16) >= 1));
 
-  // 1. 明确核心体系优先识别
+  // 1. 明确核心体系与 19 本主力小队优先识别
   if (t(110) >= 4) return ARCHETYPES.root_rider;
+  if (hasFireball && t(57) >= 5) return ARCHETYPES.fireball_rl;
   if (hasFireball && (sp(10) >= 1 || sp(35) >= 2)) return ARCHETYPES.fireball;
   if (blimpNuke) return ARCHETYPES.super_blimp;
 
-  // 2. 主力兵种体系
+  // 2. 19 本高占比主力小队细分（避免全部挤进同一混合桶）
+  if (t(199) >= 5) return ARCHETYPES.balloon_squad;
+  if (t(204) >= 2) return ARCHETYPES.pekka_titan_squad;
+  if (t(205) >= 2) return ARCHETYPES.dragons_squad;
+  if (t(200) >= 2) return ARCHETYPES.golem_witch_squad;
+
+  // 3. 常规与超级兵种主力体系
   const dragonHousing = t(8) * 20 + t(65) * 25 + t(81) * 40 + t(63) * 15;
   if (dragonHousing >= 120) return ARCHETYPES.dragons;
 
   if (t(59) >= 5) return ARCHETYPES.edrag;
 
-  const meteorHousing = t(177) * 40 + t(132) * 16;
-  if (meteorHousing >= 110) return ARCHETYPES.meteor_smash;
+  if (t(80) >= 3) return ARCHETYPES.super_bowler;
+  if (t(132) >= 4) return ARCHETYPES.thrower;
+  if (t(177) >= 2) return ARCHETYPES.meteor_golem;
 
   const witchHousing = t(66) * 40 + t(109) * 24 + t(15) * 12;
   if (witchHousing >= 96) return ARCHETYPES.witch_smash;
 
-  const yetiHousing = t(53) * 18 + t(147) * 35 + t(95) * 32 + t(80) * 30;
+  const yetiHousing = t(53) * 18 + t(147) * 35 + t(95) * 32;
   if (yetiHousing >= 100) return ARCHETYPES.yeti_smash;
 
   const laloHousing = t(17) * 30 + t(76) * 40 + t(5) * 5 + t(57) * 8;
   if ((t(17) >= 1 || t(76) >= 1 || t(57) >= 6) && laloHousing >= 110) return ARCHETYPES.lalo;
 
-  const hogHousing = t(11) * 5 + t(98) * 12 + t(24) * 6 + t(56) * 24;
-  if (hogHousing >= 100) return ARCHETYPES.hybrid_hog;
+  const hogHousing = t(11) * 5 + t(98) * 12 + t(24) * 6 + t(56) * 24
+    + t(201) * 20 + t(202) * 20
+    + cc(11) * 5 + cc(98) * 12 + cc(24) * 6;
+  if (hogHousing >= 90) return ARCHETYPES.hybrid_hog;
 
   let squadHousing = 0;
   for (let id = 195; id <= 206; id++) squadHousing += t(id) * (HOUSING_SPACE[id] || 20);
@@ -399,6 +469,7 @@ function aggregateMetaArmies(battles) {
 
 module.exports = {
   ARCHETYPES,
+  getArchetypeDisplay,
   decodeShareCodeLite,
   classifyArmy,
   aggregateMetaArmies,

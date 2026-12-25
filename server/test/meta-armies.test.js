@@ -29,13 +29,25 @@ const hasSqlite = (() => {
 test('metaArmyClassifier decodes, classifies, deduplicates and aggregates top 3 armies', () => {
   const rrCode = 'h0p1e14_8-1p3e39_48-2p16e4_34-4p10e40_12u6x110-8x12-5x7-4x123-2x28-2x58-1x135s3x2-2x5-1x9-1x70-2x120i2x53-1x12d1x2';
   const fbCode = 'h0p1e14_8-1p3e39_48-2p11e22_24-4p10e40_12u3x66-5x7-4x28-2x58-3x5-1x91s2x10-4x35-2x2-1x9-1x53i2x53-1x12d1x2';
+  const fbRlCode = 'h0p11e51_63-1p3e17_48-2p16e22_24u3x1-5x7-1x53-9x57-2x58-3x84-2x123-2x150-2x195s1x9-5x10-3x35-1x98i3x53-1x91d1x2';
   const dragCode = 'h1p3e17_20-2p16e4_24-4p10e40_13-6p4e43_35u11x8-10x5-2x23-1x52s3x16-2x2-2x5-1x9-1x120i10x5d1x2';
   const blimpCode = 'h0p1e14_8-1p3e39_20-2p16e4_34-4p10e40_12u9x8-8x5-1x17-2x23-1x52s2x16-6x35-1x2i4x27-2x4-4x2d1x35';
+  const balloonSquadCode = 'h0p11e51_63-2p16e4_5u3x1-1x10-1x23-3x63-1x76-1x198-15x199s2x5-1x9-4x35-1x70-1x98i1x5-1x63-1x76-1x188d2x11-2x120';
+  const pekkaTitanCode = 'h0p9e14_32-1p11e16_48u3x1-1x5-1x6-1x23-2x28-2x58-1x135-4x195-1x197-1x203-3x204s1x2-1x5-1x9-3x35-1x53i1x64-1x147d1x2';
+  const superBowlerCode = 'h0p9e32_63u4x1-2x5-1x6-1x23-1x28-2x58-5x80-1x87-1x97-2x195-2x197-1x203s3x2-2x35-2x120i2x58-1x64d1x2';
+  const throwerCode = 'h0p9e14_63u1x1-3x4-3x28-1x58-3x109-8x132-2x195-1x203s1x5-1x9-1x70-1x98-2x109-3x120i2x58-1x64d1x2';
+  const hogSquadCode = 'h0p9e14_32u3x1-1x5-1x6-1x11-1x12-1x23-3x28-4x57-1x58-2x82-1x97-1x201-2x202-1x203s2x1-2x2-1x9-1x53i12x11-1x75d1x2';
 
   assert.equal(classifyArmy(decodeShareCodeLite(rrCode)).id, 'root_rider');
   assert.equal(classifyArmy(decodeShareCodeLite(fbCode)).id, 'fireball');
+  assert.equal(classifyArmy(decodeShareCodeLite(fbRlCode)).id, 'fireball_rl');
   assert.equal(classifyArmy(decodeShareCodeLite(dragCode)).id, 'dragons');
   assert.equal(classifyArmy(decodeShareCodeLite(blimpCode)).id, 'super_blimp');
+  assert.equal(classifyArmy(decodeShareCodeLite(balloonSquadCode)).id, 'balloon_squad');
+  assert.equal(classifyArmy(decodeShareCodeLite(pekkaTitanCode)).id, 'pekka_titan_squad');
+  assert.equal(classifyArmy(decodeShareCodeLite(superBowlerCode)).id, 'super_bowler');
+  assert.equal(classifyArmy(decodeShareCodeLite(throwerCode)).id, 'thrower');
+  assert.equal(classifyArmy(decodeShareCodeLite(hogSquadCode)).id, 'hybrid_hog');
 
   // Supports full Clash share URL
   const urlDecoded = decodeShareCodeLite(`https://link.clashofclans.com/cn?action=CopyArmy&army=${rrCode}`);
@@ -95,7 +107,7 @@ test('metaArmyService handler logic & access control (isolated mock db)', async 
     const store = new Map();
     return {
       get: (k) => store.get(k) || null,
-      set: (k, v) => store.set(k, v),
+      set: (k, payload, ttlMs) => store.set(k, { payload, fetchedAtMs: Date.now(), expiresAtMs: Date.now() + (ttlMs || 60000) }),
       del: (k) => store.delete(k),
     };
   })();
@@ -120,7 +132,7 @@ test('metaArmyService handler logic & access control (isolated mock db)', async 
     assert.equal(r1.data.source, 'empty');
     assert.equal(r1.data.rankings.length, 0);
 
-    // Save live snapshot -> subsequent getHotArmies returns live data
+    // Save live snapshot -> subsequent getHotArmies returns live data (both cold DB read and warm cache envelope hit!)
     saveSnapshot({
       source: 'live',
       sampleDate: '2026-12-25',
@@ -133,6 +145,13 @@ test('metaArmyService handler logic & access control (isolated mock db)', async 
     assert.equal(r2.data.source, 'live');
     assert.equal(r2.data.totalBattles, 640);
     assert.equal(r2.data.rankings[0].id, 'root_rider');
+    assert.equal(r2.data.rankings[0].name, '根蔓骑士流');
+
+    const r3 = await metaArmyService({ action: 'getHotArmies', data: {} });
+    assert.equal(r3.ok, true);
+    assert.equal(r3.cached, true);
+    assert.equal(r3.data.source, 'live');
+    assert.equal(r3.data.rankings[0].name, '根蔓骑士流');
 
     // External syncHotArmies rejected with 403
     await assert.rejects(

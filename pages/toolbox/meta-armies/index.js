@@ -7,8 +7,32 @@ const toolboxSync = require('../../../utils/toolboxSync');
 const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
-const CACHE_KEY = 'coc_meta_armies_live_v1';
+const CACHE_KEY = 'coc_meta_armies_live_v2';
 const CACHE_TTL_MS = 20 * 60 * 1000;
+
+// 兼容后端重采样前的旧快照名称覆盖，确保展示为玩家习惯的流派名
+const DISPLAY_NAME_OVERRIDES = {
+  balloon_squad: { name: '气球小队流', tags: ['暴力空军', '陷阱减伤'] },
+  pekka_titan_squad: { name: '皮卡泰坦流', tags: ['地面平推', '集火爆发'] },
+  dragons_squad: { name: '飞龙小队流', tags: ['空军平推', '护盾开场'] },
+  golem_witch_squad: { name: '石巫小队流', tags: ['召唤推进', '稳健平推'] },
+  root_rider: { name: '根蔓骑士流', tags: ['地面平推', '容错率高'] },
+  fireball_rl: { name: '火球火箭球', tags: ['火球前戏', '精准拆阵'] },
+  fireball: { name: '天咏火球流', tags: ['火球前戏', '操作上限高'] },
+  super_blimp: { name: '飞艇超弓超法', tags: ['飞艇爆本', '强拆核心'] },
+  dragons: { name: '飞龙流', tags: ['空军主力', '稳健三星'] },
+  super_bowler: { name: '超蓝流', tags: ['远距穿透', '地面强推'] },
+  thrower: { name: '巨矛投手流', tags: ['超远输出', '高本主力'] },
+  meteor_golem: { name: '陨石戈仑流', tags: ['高本重装', '强力抗伤'] },
+  meteor_smash: { name: '巨矛投手流', tags: ['超远输出', '高本主力'] },
+  witch_smash: { name: '超巫流', tags: ['召唤推进', '持续施压'] },
+  yeti_smash: { name: '雪怪泰坦流', tags: ['中路强推', '抗伤出色'] },
+  edrag: { name: '雷龙流', tags: ['链式电击', '上手简单'] },
+  lalo: { name: '狗球流', tags: ['高操空军', '节奏紧凑'] },
+  hybrid_hog: { name: '矿猪流', tags: ['机动穿插', '快速收尾'] },
+  squad_mix: { name: '混编小队流', tags: ['多小队配合', '灵活多变'] },
+  other: { name: '其他流派', tags: ['个性配兵', '奇袭打法'] }
+};
 
 function buildCopyLink(shareCode) {
   if (!shareCode) return '';
@@ -80,10 +104,11 @@ Page({
     try {
       const res = await callApi('metaArmyService', { action: 'getHotArmies', forceRefresh: !!forceRefresh });
       const r = res && res.result;
-      if (r && r.ok && r.data && r.data.source === 'live' && Array.isArray(r.data.rankings) && r.data.rankings.length > 0) {
-        this._rawData = r.data;
-        try { wx.setStorageSync(CACHE_KEY, { ts: Date.now(), data: r.data }); } catch (e) {}
-        this._renderData(r.data);
+      const payload = r && r.data && r.data.payload ? r.data.payload : (r && r.data);
+      if (r && r.ok && payload && payload.source === 'live' && Array.isArray(payload.rankings) && payload.rankings.length > 0) {
+        this._rawData = payload;
+        try { wx.setStorageSync(CACHE_KEY, { ts: Date.now(), data: payload }); } catch (e) {}
+        this._renderData(payload);
         return;
       }
       this._rawData = null;
@@ -163,11 +188,12 @@ Page({
         };
       });
 
+      const override = DISPLAY_NAME_OVERRIDES[item.id];
       return {
         rank: idx + 1,
         id: item.id,
-        name: item.name,
-        tags: Array.isArray(item.tags) ? item.tags.slice(0, 2) : [],
+        name: (override && override.name) || item.name,
+        tags: (override && override.tags) || (Array.isArray(item.tags) ? item.tags.slice(0, 2) : []),
         iconUrl,
         usageRateText: Number(item.usageRate || 0).toFixed(1) + '%',
         threeStarRateText: Number(item.threeStarRate || 0).toFixed(1) + '%',
