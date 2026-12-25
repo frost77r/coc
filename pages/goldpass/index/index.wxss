@@ -20,28 +20,14 @@
   box-shadow: 0 16rpx 40rpx rgba(245, 158, 11, 0.28), 0 1rpx 0 rgba(255, 255, 255, 0.38) inset;
 }
 
-.gp-hero-card::before {
-  content: "";
+.gp-hero-scrim {
   position: absolute;
-  right: -44rpx;
-  top: -54rpx;
-  width: 240rpx;
-  height: 240rpx;
-  border-radius: 50%;
-  border: 2rpx solid rgba(255, 255, 255, 0.26);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 70%);
-  pointer-events: none;
-}
-
-.gp-hero-card::after {
-  content: "";
-  position: absolute;
-  right: 34rpx;
-  bottom: -70rpx;
-  width: 160rpx;
-  height: 160rpx;
-  border-radius: 50%;
-  border: 2rpx solid rgba(255, 255, 255, 0.18);
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  background: linear-gradient(95deg, rgba(180, 83, 9, 0.34) 0%, rgba(217, 119, 6, 0.08) 65%, rgba(217, 119, 6, 0) 100%);
   pointer-events: none;
 }
 
@@ -70,16 +56,19 @@
   font-size: 36rpx;
   font-weight: 900;
   color: var(--surface);
+  text-shadow: 0 2rpx 8rpx rgba(146, 64, 14, 0.25);
 }
 
 .gp-hero-subtitle {
   font-size: 24rpx;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.9);
   margin-top: 4rpx;
 }
 
 /* 倒计时卡片 */
 .gp-countdown-card {
+  position: relative;
+  overflow: hidden;
   margin: 0 24rpx 20rpx;
   padding: 36rpx 28rpx;
   background: linear-gradient(145deg, rgba(255, 251, 235, 0.96) 0%, rgba(255, 255, 255, 0.96) 60%, rgba(254, 243, 199, 0.72) 100%);
@@ -91,17 +80,25 @@
   box-shadow: 0 14rpx 32rpx rgba(217, 119, 6, 0.1), 0 1rpx 0 rgba(255, 255, 255, 0.95) inset;
 }
 
+.gp-countdown-bg {
+  opacity: 0.16;
+}
+
 .gp-countdown-label {
+  position: relative;
+  z-index: 1;
   font-size: 24rpx;
   font-weight: 700;
   color: #92400E;
   margin-bottom: 14rpx;
   padding: 4rpx 18rpx;
   border-radius: 999rpx;
-  background: rgba(254, 243, 199, 0.9);
+  background: rgba(254, 243, 199, 0.92);
 }
 
 .gp-countdown-value {
+  position: relative;
+  z-index: 1;
   font-size: 52rpx;
   font-weight: 900;
   color: #D97706;

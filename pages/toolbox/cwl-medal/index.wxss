@@ -328,6 +328,20 @@
   line-height: 1.55;
 }
 
+.bonus-summary {
+  position: relative;
+  overflow: hidden;
+}
+
+.bonus-art-bg {
+  opacity: 0.44;
+}
+
+.bs-top {
+  position: relative;
+  z-index: 1;
+}
+
 .bs-title {
   display: block;
   font-size: 29rpx;
@@ -343,6 +357,8 @@
 }
 
 .bs-controls {
+  position: relative;
+  z-index: 1;
   margin-top: 18rpx;
   padding-top: 16rpx;
   border-top: 1rpx solid #F1F5F9;

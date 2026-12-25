@@ -94,8 +94,21 @@
 }
 
 .preview-card {
+  position: relative;
+  overflow: hidden;
   border-radius: 26rpx;
   padding: 26rpx 24rpx;
+}
+
+.preview-art-bg {
+  opacity: 0.45;
+}
+
+.card-header,
+.card-content,
+.card-footer {
+  position: relative;
+  z-index: 1;
 }
 
 .card-header {

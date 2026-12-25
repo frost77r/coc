@@ -51,6 +51,7 @@
           bindtap="openTool"
           data-item="{{item}}"
         >
+          <image wx:if="{{item.bgArt}}" class="hero-art-bg featured-bg-art" src="{{item.bgArt}}" mode="aspectFill" />
           <view class="featured-top">
             <view class="featured-icons">
               <image wx:if="{{item.iconUrl}}" class="featured-main-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />

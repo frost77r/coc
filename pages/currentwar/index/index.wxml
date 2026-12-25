@@ -1,6 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 当前部落卡 -->
   <view class="battle-clan-card" wx:if="{{clanTag}}">
+    <image class="hero-art-bg battle-clan-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
     <image class="battle-clan-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" lazy-load />
     <view class="battle-clan-info">
       <text class="battle-clan-name">{{clanName || '部落'}}</text>
@@ -35,6 +36,7 @@
   <block wx:elif="{{war}}">
     <!-- 对战总览卡（紧凑战报面板） -->
     <view class="war-overview-card {{war.stateClass}} {{war.state === 'warEnded' ? (war.resultType === 'win' ? 'result-win' : (war.resultType === 'loss' ? 'result-loss' : 'result-tie')) : ''}}">
+      <image class="hero-art-bg war-overview-bg" src="/images/art/card-war-arena.jpg" mode="aspectFill" />
       <view class="war-overview-top">
         <view class="war-status-pill {{war.stateClass}}">{{war.stateText}}</view>
         <view class="war-size-inline">{{war.teamSize}}v{{war.teamSize}}</view>

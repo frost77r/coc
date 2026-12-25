@@ -1,6 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部标题与操作区 -->
   <view class="header-section">
+    <image class="hero-art-bg header-art-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
     <view class="header-info">
       <text class="header-title">阵型库</text>
     </view>

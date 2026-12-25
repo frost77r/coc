@@ -1742,6 +1742,10 @@
   -webkit-backdrop-filter: blur(18px) saturate(1.65);
 }
 
+.entry-bg-art {
+  opacity: 0.34;
+}
+
 .entry-center-art {
   position: relative;
   z-index: 1;

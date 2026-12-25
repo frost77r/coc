@@ -148,6 +148,10 @@
   overflow: hidden;
 }
 
+.clan-hero-art {
+  opacity: 0.88;
+}
+
 .clan-hero-top {
   display: flex;
   align-items: center;

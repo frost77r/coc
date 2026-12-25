@@ -18,6 +18,8 @@
   <block wx:elif="{{goldPass}}">
     <!-- 金票卡片 -->
     <view class="gp-hero-card">
+      <image class="hero-art-bg" src="/images/art/card-goldpass.jpg" mode="aspectFill" />
+      <view class="gp-hero-scrim"></view>
       <view class="gp-hero-icon">
         <image class="ui-icon ui-icon-lg" src="/images/icons/ticket.png" mode="aspectFit" />
       </view>
@@ -29,6 +31,7 @@
 
     <!-- 倒计时卡片 -->
     <view class="gp-countdown-card">
+      <image class="hero-art-bg gp-countdown-bg" src="/images/art/card-goldpass.jpg" mode="aspectFill" />
       <text class="gp-countdown-label">赛季结束倒计时</text>
       <text class="gp-countdown-value">{{countdown}}</text>
     </view>

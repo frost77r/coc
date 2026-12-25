@@ -149,6 +149,7 @@
     <!-- 联赛发奖名单 -->
     <block wx:elif="{{members.length > 0}}">
       <view class="card bonus-summary">
+        <image class="hero-art-bg bonus-art-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
         <view class="bs-top">
           <view>
             <text class="bs-title">{{cwlClanName}} · {{cwlLeagueName}}</text>

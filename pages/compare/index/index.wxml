@@ -2,6 +2,7 @@
 
   <!-- 输入区域 -->
   <view class="input-section">
+    <image class="hero-art-bg input-art-bg" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
     <view class="quick-pick-panel" wx:if="{{boundPlayers.length > 0 || clanTag}}">
       <view class="quick-tabs">
         <view class="quick-tab {{quickTab === 'bound' ? 'active' : ''}}" data-tab="bound" bindtap="onSwitchQuickTab" wx:if="{{boundPlayers.length > 0}}">我的账号</view>
@@ -59,6 +60,7 @@
 
     <!-- 玩家头部 -->
     <view class="player-headers">
+      <image class="hero-art-bg compare-vs-bg" src="/images/art/card-compare-vs.jpg" mode="aspectFill" />
       <view class="player-header">
         <text class="player-name">{{player1.name}}</text>
         <text class="player-tag" catchlongpress="copyTag" data-tag="{{player1.tag}}">{{player1.tag}}</text>

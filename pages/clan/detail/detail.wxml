@@ -17,6 +17,7 @@
   <block wx:elif="{{clan}}">
     <!-- 1. 顶部部落卡 (同步 village/index 样式) -->
     <view class="clan-hero-card">
+      <image class="hero-art-bg clan-hero-art" src="/images/art/card-achievement.jpg" mode="aspectFill" />
       <view class="clan-hero-top">
         <image class="clan-hero-badge" wx:if="{{clanBadgeUrl}}" src="{{clanBadgeUrl}}" mode="aspectFit" lazy-load />
         <view class="clan-hero-info">
@@ -102,12 +103,13 @@
         </view>
       </view>
       <!-- 对战状态入口卡片 -->
-      <view class="home-entry-grid compact" wx:if="{{clanWarStatus && clanWarStatus !== 'none'}}" style="margin-top: 24rpx;">
+      <view class="home-entry-grid compact" wx:if="{{clanWarStatus && clanWarStatus !== 'none'}}" style="margin-top: 24rpx; position: relative; z-index: 1;">
         <view class="home-entry-card {{clanWarStatus === 'cwl' ? 'cwl-status' : clanWarStatus === 'war' ? 'war-status' : 'none-status'}}" bindtap="goClanWarStatus" style="align-items: center; justify-content: center;">
+          <image class="hero-art-bg" style="opacity: 0.22;" src="/images/art/{{clanWarStatus === 'cwl' ? 'card-goldpass.jpg' : 'card-war-arena.jpg'}}" mode="aspectFill" />
           <view class="entry-card-tag">
             {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
           </view>
-          <image src="{{clanWarStatus === 'cwl' ? clanCwlIconUrl : clanWarIconUrl}}" mode="aspectFit" style="width: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; height: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" lazy-load />
+          <image src="{{clanWarStatus === 'cwl' ? clanCwlIconUrl : clanWarIconUrl}}" mode="aspectFit" style="position: relative; z-index: 1; width: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; height: {{clanWarStatus === 'cwl' ? 212 : 166}}rpx; {{clanWarStatus === 'none' ? 'filter: grayscale(100%); opacity: 0.5;' : ''}}" lazy-load />
         </view>
       </view>
     </view>

@@ -54,6 +54,8 @@
 /* ===== 当前部落卡 ===== */
 
 .battle-clan-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   margin: 20rpx 24rpx 16rpx;
@@ -63,7 +65,13 @@
   box-shadow: 0 8rpx 24rpx rgba(32, 40, 80, 0.06);
 }
 
+.battle-clan-bg {
+  opacity: 0.48;
+}
+
 .battle-clan-badge {
+  position: relative;
+  z-index: 1;
   width: 64rpx;
   height: 64rpx;
   margin-right: 16rpx;
@@ -71,6 +79,8 @@
 }
 
 .battle-clan-info {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-width: 0;
 }
@@ -123,6 +133,8 @@
 }
 
 .battle-clan-actions {
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 10rpx;
   flex-shrink: 0;
@@ -302,6 +314,8 @@
 /* ===== 对战总览卡（紧凑战报面板） ===== */
 
 .war-overview-card {
+  position: relative;
+  overflow: hidden;
   margin: 12rpx 24rpx;
   padding: 22rpx 24rpx 20rpx;
   border-radius: 28rpx;
@@ -310,8 +324,14 @@
   box-shadow: 0 16rpx 34rpx rgba(37, 99, 235, 0.22);
 }
 
+.war-overview-bg {
+  opacity: 0.34;
+}
+
 /* 顶部状态栏 */
 .war-overview-top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -343,6 +363,8 @@
 
 /* 中间比分区 */
 .war-score-board {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 72rpx 1fr;
   align-items: center;
@@ -431,6 +453,8 @@
 
 /* 底部时间条 */
 .war-time-strip {
+  position: relative;
+  z-index: 1;
   margin-top: 22rpx;
   padding-top: 16rpx;
   border-top: 2rpx solid rgba(255, 255, 255, 0.14);

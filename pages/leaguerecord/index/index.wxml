@@ -63,6 +63,7 @@
     <block wx:if="{{activeTab === 'battlelog'}}">
       <!-- 排位联赛状况 -->
       <view class="legend-day-card" wx:if="{{playerProcessed.isRanked}}">
+        <image class="hero-art-bg" style="opacity: 0.30;" src="/images/art/card-war-arena.jpg" mode="aspectFill" />
         <view class="legend-day-top">
           <view class="legend-player">
             <text class="legend-name">{{playerName || playerTag}}</text>
@@ -312,6 +313,7 @@
 
         <block wx:else>
           <view class="ranked-summary-card" wx:if="{{historySummary}}">
+            <image class="hero-art-bg" style="opacity: 0.44;" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
             <view class="ranked-summary-title">赛季历史统计</view>
             <view class="ranked-summary-grid">
               <view class="ranked-summary-item">
@@ -331,6 +333,7 @@
 
           <!-- 奖杯趋势图 -->
           <view class="trend-card" wx:if="{{activeTrend}}">
+            <image class="hero-art-bg" style="opacity: 0.30;" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
             <view class="trend-head">
               <view class="trend-title-wrap">
                 <text class="trend-title">奖杯趋势</text>

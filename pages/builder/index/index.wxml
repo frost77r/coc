@@ -20,7 +20,7 @@
   <block wx:else>
     <!-- 顶部资料卡 -->
     <view class="hw-profile-card">
-      <image class="hero-art-bg hw-art-bg" src="/images/art/hero-me-banner.jpg" mode="aspectFill" />
+      <image class="hero-art-bg hw-art-bg" src="/images/art/card-builder-night.jpg" mode="aspectFill" />
       <view class="hw-profile-header">
         <view class="hw-profile-name-row">
           <view class="hw-exp-badge">

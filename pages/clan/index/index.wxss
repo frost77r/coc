@@ -9,6 +9,8 @@
 
 /* ===== 顶部 Header ===== */
 .header-section {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -17,6 +19,15 @@
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 4rpx 20rpx rgba(54, 75, 99, 0.04);
+}
+
+.header-art-bg {
+  opacity: 0.48;
+}
+
+.header-info {
+  position: relative;
+  z-index: 1;
 }
 
 .header-title {
@@ -34,6 +45,8 @@
 }
 
 .upload-btn {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 8rpx;

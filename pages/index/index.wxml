@@ -179,12 +179,14 @@
     <!-- 主页入口 -->
     <view class="home-entry-grid compact">
       <view class="home-entry-card world" bindtap="goHomeworld">
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
         <view class="entry-card-tag">主世界</view>
         <image class="entry-center-art th-art" wx:if="{{playerProcessed.townHallIconUrl}}" src="{{playerProcessed.townHallIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
       </view>
 
       <view class="home-entry-card builder" bindtap="goBuilderBase">
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-builder-night.jpg" mode="aspectFill" />
         <view class="entry-card-tag">夜世界</view>
         <image class="entry-center-art bh-art" wx:if="{{playerProcessed.builderHallIconUrl}}" src="{{playerProcessed.builderHallIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>BH{{playerProcessed.builderHallLevel || ''}}</text>
@@ -194,12 +196,14 @@
     <!-- 部落战状态卡片（单独换行） -->
     <view class="home-entry-grid compact">
       <view class="home-entry-card {{clanWarStatus === 'cwl' ? 'cwl-status' : clanWarStatus === 'war' ? 'war-status' : 'none-status'}}" bindtap="goClanWarStatus">
+        <image class="hero-art-bg entry-bg-art" src="/images/art/{{clanWarStatus === 'cwl' ? 'card-goldpass.jpg' : 'card-war-arena.jpg'}}" mode="aspectFill" />
         <view class="entry-card-tag">
           {{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}
         </view>
         <image class="entry-center-art war-art {{clanWarStatus === 'cwl' ? 'cwl-art' : ''}} {{clanWarStatus === 'none' ? 'muted' : ''}}" src="{{clanWarStatus === 'cwl' ? playerProcessed.clanCwlIconUrl : playerProcessed.clanWarIconUrl}}" mode="aspectFit" lazy-load />
       </view>
       <view class="home-entry-card record" bindtap="goLeagueRecord">
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-compare-vs.jpg" mode="aspectFill" />
         <view class="entry-card-tag">排位日志</view>
         <image class="entry-center-art battle-art" src="{{playerProcessed.battleIconUrl}}" mode="aspectFit" lazy-load />
       </view>

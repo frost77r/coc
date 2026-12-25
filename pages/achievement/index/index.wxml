@@ -13,8 +13,7 @@
   <block wx:else>
     <view class="header-container">
       <view class="player-card">
-        <view class="profile-glow glow-a"></view>
-        <view class="profile-glow glow-b"></view>
+        <image class="hero-art-bg" src="/images/art/card-achievement.jpg" mode="aspectFill" />
         <view class="player-card-content">
           <view class="player-avatar">
             <image class="exp-bg" src="{{player.levelBgIconUrl}}" mode="aspectFit" lazy-load></image>

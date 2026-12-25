@@ -3,9 +3,20 @@
 
 /* 输入区域 */
 .input-section {
+  position: relative;
+  overflow: hidden;
   padding: 24rpx;
   border-radius: 26rpx;
   margin-bottom: 20rpx;
+}
+.input-art-bg {
+  opacity: 0.42;
+}
+.quick-pick-panel,
+.input-row,
+.btn-row {
+  position: relative;
+  z-index: 1;
 }
 .quick-pick-panel {
   margin-bottom: 16rpx;
@@ -122,7 +133,12 @@
   border: 1rpx solid rgba(255, 255, 255, 0.96);
   box-shadow: 0 14rpx 34rpx rgba(54, 75, 99, 0.10), 0 1rpx 0 rgba(255, 255, 255, 0.96) inset;
 }
+.compare-vs-bg {
+  opacity: 0.92;
+}
 .player-header {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -159,6 +175,8 @@
   white-space: nowrap;
 }
 .vs-badge {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
   width: 68rpx;
   height: 68rpx;

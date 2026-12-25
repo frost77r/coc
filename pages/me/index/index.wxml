@@ -62,6 +62,7 @@
     </view>
 
     <view class="default-player-card">
+      <image class="hero-art-bg default-player-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
       <view class="player-avatar {{defaultPlayer.leagueIconUrl ? 'has-icon' : ''}}">
         <image wx:if="{{defaultPlayer.leagueIconUrl}}" class="league-icon" src="{{defaultPlayer.leagueIconUrl}}" mode="aspectFit" lazy-load />
         <text wx:else class="player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>

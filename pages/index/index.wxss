@@ -2001,6 +2001,10 @@
   display: none;
 }
 
+.entry-bg-art {
+  opacity: 0.34;
+}
+
 .entry-center-art {
   position: relative;
   z-index: 1;

@@ -21,6 +21,7 @@
     </view>
 
     <view class="preview-card" wx:if="{{leagueGroup}}">
+      <image class="hero-art-bg preview-art-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
       <view class="card-header">
         <text class="card-title">联赛赛季: {{leagueGroup.season}}</text>
         <text class="card-status">{{stateText || leagueGroup.state}}</text>

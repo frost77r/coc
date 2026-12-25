@@ -148,6 +148,7 @@ Page({
         desc: '蓝 / 紫 / 星矿缺口',
         badge: '矿石',
         tone: 'violet',
+        bgArt: '/images/art/card-clan-hero.jpg',
         iconUrl: iconService.getEquipmentIcon('Spiky Ball'),
         subIconUrl: iconService.getEquipmentIcon('Electro Boots'),
         url: '/pages/toolbox/ore-calc/index'
@@ -157,6 +158,7 @@ Page({
         desc: '13-19 本防御配法术',
         badge: '配法术',
         tone: 'electric',
+        bgArt: '/images/art/card-war-arena.jpg',
         iconUrl: iconService.getSpellIcon('Lightning Spell'),
         subIconUrl: iconService.getEquipmentIcon('Fireball'),
         url: '/pages/toolbox/zap-calc/index'
@@ -166,6 +168,7 @@ Page({
         desc: '收藏与复制配兵',
         badge: count > 0 ? (count + ' 套') : '配兵',
         tone: 'ocean',
+        bgArt: '/images/art/card-builder-night.jpg',
         iconUrl: iconService.getHeroIcon('Dragon Duke'),
         subIconUrl: iconService.getSquadIcon('Balloon Squad'),
         url: '/pages/toolbox/army-book/index'
@@ -175,6 +178,7 @@ Page({
         desc: '奖章估算与发奖',
         badge: '联赛',
         tone: 'amber',
+        bgArt: '/images/art/card-goldpass.jpg',
         iconUrl: iconService.getStaticIcon('clan-cwl'),
         subIconUrl: '',
         url: '/pages/toolbox/cwl-medal/index'
