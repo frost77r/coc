@@ -1,12 +1,34 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
+const iconService = require('../../../utils/cocIconService');
 const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
-const { formatNumber, translateItemName } = require('../../../utils/cocI18n');
+const { formatNumber, translateItemName, translateLeagueTierName } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
 
+// 5:8 高清电竞海报比例（2x 导出为 1500x2400 超锐利长图）
 const W = 750;
-const H = 1040;
+const H = 1200;
+
+const MODE_BG_STYLES = {
+  profile: [
+    { id: 1, label: '云巅浮城' },
+    { id: 2, label: '冰霜极光' },
+    { id: 3, label: '星穹圣殿' }
+  ],
+  ranked: [
+    { id: 1, label: '荣耀金杯' },
+    { id: 2, label: '冠军圣台' },
+    { id: 3, label: '传奇星耀' }
+  ],
+  war: [
+    { id: 1, label: '双城落日' },
+    { id: 2, label: '炽焰战场' },
+    { id: 3, label: '破晓决战' }
+  ]
+};
+
+// ===== Canvas 2D 高级绘图原语 =====
 
 function drawRoundRect(ctx, x, y, w, h, r) {
   const rr = Math.min(r, w / 2, h / 2);
@@ -25,6 +47,118 @@ function fillRoundRect(ctx, x, y, w, h, r, fill) {
   ctx.fill();
 }
 
+function strokeRoundRect(ctx, x, y, w, h, r, stroke, lineWidth) {
+  drawRoundRect(ctx, x, y, w, h, r);
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = lineWidth || 1.5;
+  ctx.stroke();
+}
+
+function drawGlassCard(ctx, x, y, w, h, r, opts) {
+  const o = opts || {};
+  const grad = ctx.createLinearGradient(x, y, x, y + h);
+  grad.addColorStop(0, o.topBg || 'rgba(22, 34, 62, 0.78)');
+  grad.addColorStop(1, o.botBg || 'rgba(10, 17, 36, 0.88)');
+  fillRoundRect(ctx, x, y, w, h, r, grad);
+  strokeRoundRect(ctx, x, y, w, h, r, o.border || 'rgba(255, 255, 255, 0.14)', o.lineWidth || 1.5);
+  // 顶部微高光边线
+  if (o.accent) {
+    const barW = Math.min(w - r * 2, o.accentWidth || 84);
+    fillRoundRect(ctx, x + (w - barW) / 2, y + 1, barW, 4, 2, o.accent);
+  }
+}
+
+function drawCircle(ctx, cx, cy, r, fill, stroke, lineWidth) {
+  if (!ctx.arc) return;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.closePath();
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth || 1.5;
+    ctx.stroke();
+  }
+}
+
+function drawVectorStar(ctx, cx, cy, outerR, innerR, fill) {
+  if (!ctx.lineTo) return;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (Math.PI / 5) * i - Math.PI / 2;
+    const px = cx + Math.cos(angle) * r;
+    const py = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function drawVectorShield(ctx, cx, cy, size, c1, c2, letter) {
+  if (!ctx.lineTo) return;
+  const hw = size * 0.44;
+  const hh = size * 0.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - hh);
+  ctx.lineTo(cx + hw, cy - hh * 0.62);
+  ctx.lineTo(cx + hw * 0.9, cy + hh * 0.2);
+  ctx.lineTo(cx, cy + hh);
+  ctx.lineTo(cx - hw * 0.9, cy + hh * 0.2);
+  ctx.lineTo(cx - hw, cy - hh * 0.62);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(cx - hw, cy - hh, cx + hw, cy + hh);
+  grad.addColorStop(0, c1);
+  grad.addColorStop(1, c2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  if (letter) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold ' + Math.round(size * 0.4) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(letter).slice(0, 1).toUpperCase(), cx, cy + size * 0.14);
+    ctx.textAlign = 'left';
+  }
+}
+
+function drawImageContain(ctx, img, x, y, w, h) {
+  if (!img || !img.width || !img.height) return;
+  const scale = Math.min(w / img.width, h / img.height);
+  const dw = img.width * scale;
+  const dh = img.height * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+function drawImageCover(ctx, img, x, y, w, h) {
+  if (!img || !img.width || !img.height) return;
+  const scale = Math.max(w / img.width, h / img.height);
+  const sw = w / scale;
+  const sh = h / scale;
+  ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+}
+
+function drawRoundedImage(ctx, img, x, y, w, h, r) {
+  if (!img || !img.width || !img.height) return;
+  if (ctx.save && ctx.clip && ctx.restore) {
+    ctx.save();
+    drawRoundRect(ctx, x, y, w, h, r);
+    ctx.clip();
+    drawImageContain(ctx, img, x, y, w, h);
+    ctx.restore();
+  } else {
+    drawImageContain(ctx, img, x, y, w, h);
+  }
+}
+
 function truncText(ctx, text, maxWidth) {
   const s = String(text || '');
   if (!maxWidth || ctx.measureText(s).width <= maxWidth) return s;
@@ -37,30 +171,45 @@ function truncText(ctx, text, maxWidth) {
 
 function todayStr() {
   const d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+}
+
+function getHeroShortName(name) {
+  const cn = translateItemName(name);
+  return cn || name || '英雄';
 }
 
 Page({
   data: {
     themeStyle: '',
     mode: 'profile', // 'profile' | 'ranked' | 'war'
+    bgVariant: 1,
+    bgStyles: MODE_BG_STYLES.profile,
     loading: true,
+    rendering: false,
     error: '',
     saving: false,
     canvasReady: false,
 
     playerTag: '',
     clanTag: '',
-    statusHint: ''
+    canSwitchTarget: false
   },
 
   onLoad(options) {
+    const mode = (options && options.mode) || 'profile';
+    this._imageCache = {};
+    this._boundPlayers = [];
+    this._boundClans = [];
     this.setData({
       themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
-      mode: (options && options.mode) || 'profile',
+      mode,
+      bgVariant: 1,
+      bgStyles: MODE_BG_STYLES[mode] || MODE_BG_STYLES.profile,
       playerTag: options && options.playerTag ? decodeURIComponent(options.playerTag) : '',
       clanTag: options && options.clanTag ? decodeURIComponent(options.clanTag) : ''
     });
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
     this._resolveTargetsAndLoad();
   },
 
@@ -78,7 +227,8 @@ Page({
         return;
       }
       const canvas = res[0].node;
-      const dpr = Math.min(2, (wx.getSystemInfoSync && wx.getSystemInfoSync().pixelRatio) || 2);
+      const sysDpr = (wx.getSystemInfoSync && wx.getSystemInfoSync().pixelRatio) || 2;
+      const dpr = Math.max(2, Math.min(3, sysDpr));
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       const ctx = canvas.getContext('2d');
@@ -88,9 +238,17 @@ Page({
       this.setData({ canvasReady: true });
       if (this._pendingDraw) {
         this._pendingDraw = false;
-        this._renderCurrentPoster();
+        this._renderPromise = this._renderCurrentPoster();
       }
     });
+  },
+
+  _updateSwitchableFlag(mode) {
+    const m = mode || this.data.mode;
+    const canSwitchTarget = m === 'war'
+      ? (this._boundClans || []).length > 1
+      : (this._boundPlayers || []).length > 1;
+    this.setData({ canSwitchTarget });
   },
 
   async _resolveTargetsAndLoad() {
@@ -99,13 +257,20 @@ Page({
       let pTag = this.data.playerTag;
       let cTag = this.data.clanTag;
 
+      const [pRes, cRes] = await Promise.all([
+        bindingDomain.getPlayers({ preferCache: true }).catch(() => null),
+        bindingDomain.getClans({ preferCache: true }).catch(() => null)
+      ]);
+      const pList = (pRes && Array.isArray(pRes.data)) ? pRes.data : [];
+      const cList = (cRes && Array.isArray(cRes.data)) ? cRes.data : [];
+      this._boundPlayers = pList;
+      this._boundClans = cList;
+
       if (!pTag) {
         const localDef = wx.getStorageSync(DEFAULT_PLAYER) || null;
         pTag = (localDef && (localDef.playerTag || localDef.tag)) || '';
         if (!pTag) {
-          const pRes = await bindingDomain.getPlayers({ preferCache: true }).catch(() => null);
-          const list = (pRes && Array.isArray(pRes.data)) ? pRes.data : [];
-          const def = list.find(x => x && x.isDefault) || list[0];
+          const def = pList.find(x => x && x.isDefault) || pList[0];
           pTag = (def && (def.playerTag || def.tag)) || '';
           if (!cTag && def && def.clanTag) cTag = def.clanTag;
         } else if (!cTag && localDef && localDef.clanTag) {
@@ -117,14 +282,13 @@ Page({
         const localClan = wx.getStorageSync(DEFAULT_CLAN) || null;
         cTag = (localClan && (localClan.clanTag || localClan.tag)) || '';
         if (!cTag) {
-          const cRes = await bindingDomain.getClans({ preferCache: true }).catch(() => null);
-          const clist = (cRes && Array.isArray(cRes.data)) ? cRes.data : [];
-          const dc = clist.find(x => x && x.isDefault) || clist[0];
+          const dc = cList.find(x => x && x.isDefault) || cList[0];
           cTag = (dc && (dc.clanTag || dc.tag)) || '';
         }
       }
 
       this.setData({ playerTag: pTag, clanTag: cTag });
+      this._updateSwitchableFlag(this.data.mode);
       await this._loadModeData(this.data.mode, pTag, cTag);
     } catch (e) {
       this.setData({ loading: false, error: '加载数据失败，请重试' });
@@ -156,6 +320,8 @@ Page({
         if (hRes && hRes.data) {
           const hRaw = hRes.data.data || hRes.data.history || hRes.data.items || hRes.data;
           this._history = Array.isArray(hRaw) ? hRaw : [];
+        } else if (mode === 'ranked') {
+          this._history = [];
         }
         this.setData({ loading: false });
         this._scheduleDraw();
@@ -184,8 +350,53 @@ Page({
     const mode = e.currentTarget.dataset.mode;
     if (!mode || mode === this.data.mode) return;
     haptics.tap();
-    this.setData({ mode });
+    this.setData({
+      mode,
+      bgVariant: 1,
+      bgStyles: MODE_BG_STYLES[mode] || MODE_BG_STYLES.profile
+    });
+    this._updateSwitchableFlag(mode);
     this._loadModeData(mode, this.data.playerTag, this.data.clanTag);
+  },
+
+  onSelectBgVariant(e) {
+    const variant = Number(e.currentTarget.dataset.variant) || 1;
+    if (variant === this.data.bgVariant || this.data.loading || this.data.error) return;
+    haptics.tap();
+    this.setData({ bgVariant: variant }, () => {
+      this._scheduleDraw();
+    });
+  },
+
+  onSwitchTarget() {
+    haptics.tap();
+    if (this.data.mode === 'war') {
+      const clans = (this._boundClans || []).slice(0, 6);
+      if (!clans.length) return;
+      wx.showActionSheet({
+        itemList: clans.map(c => (c.clanName || c.name || c.clanTag) + ' (' + (c.clanTag || c.tag) + ')'),
+        success: (res) => {
+          const picked = clans[res.tapIndex];
+          if (!picked) return;
+          const nextTag = picked.clanTag || picked.tag;
+          this.setData({ clanTag: nextTag });
+          this._loadModeData('war', this.data.playerTag, nextTag);
+        }
+      });
+      return;
+    }
+    const players = (this._boundPlayers || []).slice(0, 6);
+    if (!players.length) return;
+    wx.showActionSheet({
+      itemList: players.map(p => (p.playerName || p.name || p.playerTag) + (p.townHallLevel ? (' · TH' + p.townHallLevel) : '')),
+      success: (res) => {
+        const picked = players[res.tapIndex];
+        if (!picked) return;
+        const nextTag = picked.playerTag || picked.tag;
+        this.setData({ playerTag: nextTag });
+        this._loadModeData(this.data.mode, nextTag, this.data.clanTag);
+      }
+    });
   },
 
   onRetry() {
@@ -201,337 +412,857 @@ Page({
     }
   },
 
+  _loadImage(url, timeoutMs) {
+    if (!url || !this._canvas || typeof this._canvas.createImage !== 'function') {
+      return Promise.resolve(null);
+    }
+    if (this._imageCache && this._imageCache[url]) {
+      return Promise.resolve(this._imageCache[url]);
+    }
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (img) => {
+        if (settled) return;
+        settled = true;
+        if (img && this._imageCache) this._imageCache[url] = img;
+        resolve(img || null);
+      };
+      const timer = setTimeout(() => done(null), timeoutMs || 4000);
+      try {
+        const image = this._canvas.createImage();
+        image.onload = () => { clearTimeout(timer); done(image); };
+        image.onerror = () => { clearTimeout(timer); done(null); };
+        image.src = url;
+      } catch (e) {
+        clearTimeout(timer);
+        done(null);
+      }
+    });
+  },
+
+  async _preloadModeAssets(mode) {
+    const assets = { bg: null, thIcon: null, leagueIcon: null, heroIcons: {}, warIcon: null };
+    const bgUrl = `https://api.frost77r.cn/poster-bg/${mode}-${this.data.bgVariant || 1}.webp`;
+    const tasks = [
+      this._loadImage(bgUrl, 4500).then(img => { assets.bg = img; })
+    ];
+
+    if ((mode === 'profile' || mode === 'ranked') && this._player) {
+      const p = this._player;
+      const thUrl = p.townHallLevel ? iconService.getTownHallIcon(p.townHallLevel) : '';
+      const leagueUrl = iconService.getLeagueTierIcon(p);
+      if (thUrl) tasks.push(this._loadImage(thUrl).then(img => { assets.thIcon = img; }));
+      if (leagueUrl) tasks.push(this._loadImage(leagueUrl).then(img => { assets.leagueIcon = img; }));
+
+      if (mode === 'profile') {
+        const heroes = (p.heroes || []).filter(h => h.village === 'home' || !h.village).slice(0, 6);
+        heroes.forEach(h => {
+          const hUrl = iconService.getHeroIcon(h.name);
+          if (hUrl) {
+            tasks.push(this._loadImage(hUrl).then(img => {
+              if (img) assets.heroIcons[h.name] = img;
+            }));
+          }
+        });
+      }
+    } else if (mode === 'war') {
+      const warUrl = iconService.getStaticIcon('clan-war');
+      if (warUrl) tasks.push(this._loadImage(warUrl).then(img => { assets.warIcon = img; }));
+    }
+
+    await Promise.all(tasks);
+    return assets;
+  },
+
   async _renderCurrentPoster() {
     const ctx = this._ctx;
     if (!ctx) return;
 
     const mode = this.data.mode;
-    const choices = [1, 2, 3];
-    const pick = choices[Math.floor(Math.random() * choices.length)];
-    const background = `https://api.frost77r.cn/poster-bg/${mode}-${pick}.webp`;
     const generation = (this._posterGeneration || 0) + 1;
     this._posterGeneration = generation;
-    this._loadedBackground = null;
-    try {
-      const image = this._canvas.createImage();
-      await new Promise((resolve, reject) => {
-        image.onload = resolve;
-        image.onerror = reject;
-        image.src = background;
-      });
-      if (generation !== this._posterGeneration) return;
-      this._loadedBackground = image;
-    } catch (e) {
-      // 背景加载失败时由 _drawBg 使用现有渐变兜底。
-    }
+    this.setData({ rendering: true });
+
+    const assets = await this._preloadModeAssets(mode);
     if (generation !== this._posterGeneration) return;
+
+    this._loadedBackground = assets.bg;
+    this._loadedAssets = assets;
     ctx.clearRect(0, 0, W, H);
+
     if (mode === 'profile' && this._player) {
-      this._drawProfilePoster(ctx, this._player);
+      this._drawProfilePoster(ctx, this._player, assets);
     } else if (mode === 'ranked' && this._player) {
-      this._drawRankedPoster(ctx, this._player, this._history || []);
+      this._drawRankedPoster(ctx, this._player, this._history || [], assets);
     } else if (mode === 'war' && this._war) {
-      this._drawWarPoster(ctx, this._war);
+      this._drawWarPoster(ctx, this._war, assets);
     }
+
+    this.setData({ rendering: false });
   },
 
-  _drawBg(ctx, c1, c2, panelTop) {
-    if (this._loadedBackground) {
-      const image = this._loadedBackground;
-      const scale = Math.max(W / image.width, H / image.height);
-      const sw = W / scale;
-      const sh = H / scale;
-      ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, 0, 0, W, H);
-      // 先压暗背景，再用高对比深色信息区稳定承载文字（按各模式内容起点自适应顶部位置）
-      ctx.fillStyle = 'rgba(5, 10, 22, 0.48)';
+  // ===== 顶图无遮挡保留 + 下半区自然暗场融合 + 顶部轻角标 + 收藏卡描边 =====
+  _drawPosterCanvasBg(ctx, fallbackC1, fallbackC2, accentGlow, topTag, rightTag) {
+    const bgImg = (this._loadedAssets && this._loadedAssets.bg) || this._loadedBackground;
+    if (bgImg) {
+      drawImageCover(ctx, bgImg, 0, 0, W, H);
+      // 保留顶部 0..240 原始插画 100% 透亮质感，仅从地平线自然过渡到深色信息舞台
+      const fade = ctx.createLinearGradient(0, 210, 0, H);
+      fade.addColorStop(0, 'rgba(7, 12, 26, 0.00)');
+      fade.addColorStop(0.18, 'rgba(7, 12, 26, 0.56)');
+      fade.addColorStop(0.42, 'rgba(7, 12, 26, 0.80)');
+      fade.addColorStop(1, 'rgba(5, 9, 22, 0.94)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 210, W, H - 210);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, fallbackC1);
+      grad.addColorStop(0.45, fallbackC2);
+      grad.addColorStop(1, '#060B18');
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
-      const topY = typeof panelTop === 'number' ? panelTop : 214;
-      const panelH = Math.max(300, 918 - topY);
-      fillRoundRect(ctx, 28, topY, W - 56, panelH, 30, 'rgba(5, 10, 22, 0.80)');
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 2;
-      drawRoundRect(ctx, 28, topY, W - 56, panelH, 30);
-      ctx.stroke();
-      return;
-    }
-    const grad = ctx.createLinearGradient(0, 0, W, H);
-    grad.addColorStop(0, c1);
-    grad.addColorStop(1, c2);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
 
-    // 顶部微光圆
-    const glow = ctx.createRadialGradient(620, 120, 20, 620, 120, 320);
-    glow.addColorStop(0, 'rgba(255,255,255,0.16)');
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, 500);
+      // 顶部径向主题光晕
+      const glow = ctx.createRadialGradient(W * 0.5, 160, 20, W * 0.5, 160, 420);
+      glow.addColorStop(0, accentGlow || 'rgba(96, 165, 250, 0.28)');
+      glow.addColorStop(1, 'rgba(96, 165, 250, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, 520);
+    }
+
+    // 精致收藏卡外框细线
+    strokeRoundRect(ctx, 18, 18, W - 36, H - 36, 32, 'rgba(255, 255, 255, 0.14)', 1.5);
+
+    // 左上角轻品牌徽标（不挡中央主插画）
+    if (topTag) {
+      fillRoundRect(ctx, 36, 36, 184, 40, 20, 'rgba(8, 15, 32, 0.54)');
+      strokeRoundRect(ctx, 36, 36, 184, 40, 20, 'rgba(255, 255, 255, 0.22)', 1);
+      drawCircle(ctx, 58, 56, 5, '#60A5FA');
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(topTag, 72, 63);
+    }
+
+    if (rightTag) {
+      ctx.font = 'bold 20px sans-serif';
+      const tw = Math.min(240, Math.max(120, ctx.measureText(rightTag).width + 36));
+      fillRoundRect(ctx, W - 36 - tw, 36, tw, 40, 20, 'rgba(8, 15, 32, 0.54)');
+      strokeRoundRect(ctx, W - 36 - tw, 36, tw, 40, 20, 'rgba(255, 255, 255, 0.22)', 1);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.textAlign = 'center';
+      ctx.fillText(rightTag, W - 36 - tw / 2, 63);
+      ctx.textAlign = 'left';
+    }
   },
 
   _drawFooter(ctx, label) {
-    fillRoundRect(ctx, 40, H - 98, W - 80, 66, 18, 'rgba(5,10,22,0.72)');
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-    ctx.lineWidth = 2;
-    drawRoundRect(ctx, 40, H - 98, W - 80, 66, 18);
-    ctx.stroke();
+    // 顶部细分割线
+    const lineGrad = ctx.createLinearGradient(44, 0, W - 44, 0);
+    lineGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    lineGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.22)');
+    lineGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(44, H - 96, W - 88, 1.5);
+
+    drawCircle(ctx, 56, H - 56, 7, '#3B82F6');
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 24px sans-serif';
+    ctx.font = 'bold 23px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('frost助手 · ' + label, 64, H - 56);
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
-    ctx.font = '22px sans-serif';
+    ctx.fillText('frost助手 · ' + label, 74, H - 48);
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.78)';
+    ctx.font = '21px sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(todayStr(), W - 64, H - 56);
+    ctx.fillText('生成于 ' + todayStr(), W - 44, H - 48);
     ctx.textAlign = 'left';
   },
 
-  _drawProfilePoster(ctx, p) {
-    this._drawBg(ctx, '#1E3A8A', '#0F172A');
+  // ===== 模板一：首领荣耀名片（750 × 1200）=====
+  _drawProfilePoster(ctx, p, assets) {
+    const a = assets || this._loadedAssets || {};
+    this._drawPosterCanvasBg(
+      ctx,
+      '#172E6B',
+      '#0B1530',
+      'rgba(96, 165, 250, 0.34)',
+      'CHIEF CARD',
+      'TH' + (p.townHallLevel || '-') + ' · Lv.' + (p.expLevel || '-')
+    );
 
-    // 顶部身份区
-    fillRoundRect(ctx, 40, 44, 110, 46, 23, '#3B82F6');
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 24px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('TH' + (p.townHallLevel || '-'), 95, 75);
-
-    fillRoundRect(ctx, 164, 44, 118, 46, 23, 'rgba(255,255,255,0.16)');
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.fillText('Lv.' + (p.expLevel || '-'), 223, 75);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 52px sans-serif';
-    ctx.fillText(truncText(ctx, p.name || p.tag, 650), 40, 158);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
-    ctx.font = '26px sans-serif';
-    const subLine = (p.tag || '') + (p.clan && p.clan.name ? ('  ·  ' + p.clan.name) : '');
-    ctx.fillText(truncText(ctx, subLine, 660), 40, 204);
-
-    // 4 核心数据卡
-    const heroes = (p.heroes || []).filter(h => h.village === 'home' || !h.village);
-    const heroTotal = heroes.reduce((sum, h) => sum + (Number(h.level) || 0), 0);
-    const stats = [
-      { label: '当前奖杯', val: formatNumber(p.trophies || 0), color: '#60A5FA' },
-      { label: '历史最高', val: formatNumber(p.bestTrophies || 0), color: '#FBBF24' },
-      { label: '战争之星', val: formatNumber(p.warStars || 0), color: '#34D399' },
-      { label: '英雄总等级', val: String(heroTotal), color: '#C084FC' }
-    ];
-
-    stats.forEach((st, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const x = 40 + col * 345;
-      const y = 242 + row * 136;
-      fillRoundRect(ctx, x, y, 325, 118, 22, 'rgba(255,255,255,0.12)');
-      ctx.fillStyle = 'rgba(255,255,255,0.78)';
-      ctx.font = '23px sans-serif';
-      ctx.fillText(st.label, x + 26, y + 42);
-      ctx.fillStyle = st.color;
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText(st.val, x + 26, y + 94);
+    // 1. 身份主舞台卡（Y = 304..470）
+    drawGlassCard(ctx, 36, 304, W - 72, 168, 28, {
+      topBg: 'rgba(20, 34, 68, 0.84)',
+      botBg: 'rgba(11, 18, 38, 0.92)',
+      border: 'rgba(147, 197, 253, 0.28)',
+      accent: '#60A5FA',
+      accentWidth: 120
     });
 
-    // 英雄等级进度条区
-    fillRoundRect(ctx, 40, 526, W - 80, 386, 26, 'rgba(255,255,255,0.10)');
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 28px sans-serif';
-    ctx.fillText('主世界英雄等级', 68, 574);
+    // 左侧大本营 3D 展示底座
+    const thX = 56, thY = 324, thSize = 128;
+    const thHalo = ctx.createRadialGradient(thX + 64, thY + 64, 12, thX + 64, thY + 64, 72);
+    thHalo.addColorStop(0, 'rgba(96, 165, 250, 0.35)');
+    thHalo.addColorStop(1, 'rgba(96, 165, 250, 0)');
+    ctx.fillStyle = thHalo;
+    ctx.fillRect(thX - 8, thY - 8, thSize + 16, thSize + 16);
 
-    const eqCount = (p.heroEquipment || []).filter(e => e.village === 'home' || !e.village).length;
-    ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = '22px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('已解锁装备 ' + eqCount + ' 件', W - 68, 574);
+    fillRoundRect(ctx, thX, thY, thSize, thSize, 24, 'rgba(255, 255, 255, 0.08)');
+    strokeRoundRect(ctx, thX, thY, thSize, thSize, 24, 'rgba(147, 197, 253, 0.35)', 1.5);
+    if (a.thIcon) {
+      drawImageContain(ctx, a.thIcon, thX + 8, thY + 6, thSize - 16, thSize - 24);
+    } else {
+      ctx.fillStyle = '#93C5FD';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TH' + (p.townHallLevel || '-'), thX + thSize / 2, thY + 78);
+      ctx.textAlign = 'left';
+    }
+    // 大本等级金色胶囊
+    const thPillGrad = ctx.createLinearGradient(thX + 22, 0, thX + 106, 0);
+    thPillGrad.addColorStop(0, '#FBBF24');
+    thPillGrad.addColorStop(1, '#F59E0B');
+    fillRoundRect(ctx, thX + 24, thY + thSize - 24, 80, 28, 14, thPillGrad);
+    ctx.fillStyle = '#0F172A';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('TH' + (p.townHallLevel || '-'), thX + 64, thY + thSize - 4);
+    ctx.textAlign = 'left';
+
+    // 右侧段位徽章（若有）
+    const hasLeague = !!a.leagueIcon;
+    const nameMaxW = hasLeague ? 360 : 470;
+    if (hasLeague) {
+      drawCircle(ctx, W - 102, 388, 46, 'rgba(255, 255, 255, 0.07)', 'rgba(251, 191, 36, 0.32)', 1.5);
+      drawImageContain(ctx, a.leagueIcon, W - 140, 350, 76, 76);
+    }
+
+    // 玩家大名 + 标签 + 部落
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 44px sans-serif';
+    ctx.fillText(truncText(ctx, p.name || p.tag, nameMaxW), 204, 370);
+
+    // 标签胶囊 + 经验胶囊
+    ctx.font = 'bold 21px sans-serif';
+    const tagText = p.tag || '';
+    const tagW = Math.min(200, Math.max(104, ctx.measureText(tagText).width + 26));
+    fillRoundRect(ctx, 204, 388, tagW, 34, 10, 'rgba(59, 130, 246, 0.24)');
+    strokeRoundRect(ctx, 204, 388, tagW, 34, 10, 'rgba(96, 165, 250, 0.4)', 1);
+    ctx.fillStyle = '#BFDBFE';
+    ctx.fillText(tagText, 217, 412);
+
+    const lvText = 'Lv.' + (p.expLevel || '-');
+    fillRoundRect(ctx, 204 + tagW + 10, 388, 90, 34, 10, 'rgba(255, 255, 255, 0.12)');
+    ctx.fillStyle = '#F8FAFC';
+    ctx.textAlign = 'center';
+    ctx.fillText(lvText, 204 + tagW + 55, 412);
+    ctx.textAlign = 'left';
+
+    const clanLine = (p.clan && p.clan.name)
+      ? ('部落 · ' + p.clan.name + (p.clan.clanLevel ? ('  Lv.' + p.clan.clanLevel) : ''))
+      : '自由首领 · 暂未加入部落';
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.86)';
+    ctx.font = '23px sans-serif';
+    ctx.fillText(truncText(ctx, clanLine, nameMaxW), 204, 452);
+
+    // 2. 四宫格高光指标条（Y = 492..626）
+    const heroes = (p.heroes || []).filter(h => h.village === 'home' || !h.village);
+    const heroTotal = heroes.reduce((sum, h) => sum + (Number(h.level) || 0), 0);
+    const heroMaxTotal = heroes.reduce((sum, h) => sum + Math.max(Number(h.level) || 0, Number(h.maxLevel) || 0), 0);
+    const heroPct = heroMaxTotal > 0 ? Math.round((heroTotal / heroMaxTotal) * 100) : 0;
+    const eqList = (p.heroEquipment || []).filter(e => e.village === 'home' || !e.village);
+    const eqMaxed = eqList.filter(e => Number(e.level) >= Number(e.maxLevel || 999)).length;
+
+    const kpis = [
+      { label: '当前奖杯', val: formatNumber(p.trophies || 0), color: '#60A5FA', accent: '#3B82F6' },
+      { label: '历史最高', val: formatNumber(p.bestTrophies || 0), color: '#FDE047', accent: '#F59E0B' },
+      { label: '战争之星', val: formatNumber(p.warStars || 0), color: '#34D399', accent: '#10B981' },
+      { label: '英雄总级', val: String(heroTotal), color: '#38BDF8', accent: '#0EA5E9' }
+    ];
+
+    const tileW = 158;
+    const tileGap = 15;
+    kpis.forEach((k, idx) => {
+      const tx = 36 + idx * (tileW + tileGap);
+      drawGlassCard(ctx, tx, 492, tileW, 128, 22, {
+        topBg: 'rgba(22, 34, 62, 0.82)',
+        botBg: 'rgba(11, 18, 36, 0.90)',
+        accent: k.accent,
+        accentWidth: 56
+      });
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.82)';
+      ctx.font = '21px sans-serif';
+      ctx.fillText(k.label, tx + tileW / 2, 536);
+
+      ctx.fillStyle = k.color;
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(truncText(ctx, k.val, tileW - 18), tx + tileW / 2, 590);
+    });
+    ctx.textAlign = 'left';
+
+    // 次级战绩胶囊条（双行居中排布，绝不重叠，Y = 634..702）
+    drawGlassCard(ctx, 36, 634, W - 72, 68, 18, {
+      topBg: 'rgba(18, 29, 54, 0.76)',
+      botBg: 'rgba(10, 16, 34, 0.86)'
+    });
+    const subItems = [
+      { k: '本季进攻胜', v: formatNumber(p.attackWins || 0) },
+      { k: '本季捐兵', v: formatNumber(p.donations || 0) },
+      { k: '已解锁装备', v: eqList.length + '件 · ' + eqMaxed + '满' }
+    ];
+    const subColW = (W - 72) / 3;
+    subItems.forEach((s, idx) => {
+      const cx = 36 + idx * subColW + subColW / 2;
+      if (idx > 0) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fillRect(36 + idx * subColW, 648, 1, 40);
+      }
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
+      ctx.font = '18px sans-serif';
+      ctx.fillText(s.k, cx, 661);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(s.v, cx, 690);
+    });
+    ctx.textAlign = 'left';
+
+    // 3. 主世界英雄头像陈列网格（2 列 × 3 行，Y = 720..1088）
+    drawGlassCard(ctx, 36, 720, W - 72, 368, 26, {
+      topBg: 'rgba(18, 30, 58, 0.80)',
+      botBg: 'rgba(9, 15, 32, 0.90)'
+    });
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 27px sans-serif';
+    ctx.fillText('主世界英雄阵容', 62, 764);
+
+    // 右上角满级进度胶囊
+    fillRoundRect(ctx, W - 246, 736, 186, 36, 18, 'rgba(59, 130, 246, 0.22)');
+    strokeRoundRect(ctx, W - 246, 736, 186, 36, 18, 'rgba(96, 165, 250, 0.42)', 1);
+    ctx.fillStyle = '#93C5FD';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('综合进度 ' + heroPct + '%', W - 153, 761);
     ctx.textAlign = 'left';
 
     const showHeroes = heroes.slice(0, 6);
-    showHeroes.forEach((h, idx) => {
-      const y = 602 + idx * 48;
-      const nameCn = translateItemName(h.name);
-      const lv = Number(h.level) || 0;
-      const maxLv = Math.max(lv, Number(h.maxLevel) || 1);
-      const pct = Math.min(1, lv / maxLv);
-
-      ctx.fillStyle = '#E2E8F0';
-      ctx.font = '24px sans-serif';
-      ctx.fillText(truncText(ctx, nameCn, 160), 68, y + 26);
-
-      fillRoundRect(ctx, 236, y + 10, 330, 18, 9, 'rgba(255,255,255,0.16)');
-      fillRoundRect(ctx, 236, y + 10, Math.max(18, Math.round(330 * pct)), 18, 9, pct >= 1 ? '#F59E0B' : '#3B82F6');
-
-      ctx.fillStyle = pct >= 1 ? '#FCD34D' : '#FFFFFF';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(lv + ' / ' + maxLv, W - 68, y + 26);
+    if (showHeroes.length === 0) {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+      ctx.font = '25px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('尚未解锁主世界英雄', W / 2, 920);
       ctx.textAlign = 'left';
-    });
+    } else {
+      const cardW = 306;
+      const cardH = 86;
+      const gapX = 16;
+      const gapY = 14;
+      showHeroes.forEach((h, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const hx = 60 + col * (cardW + gapX);
+        const hy = 786 + row * (cardH + gapY);
+        const lv = Number(h.level) || 0;
+        const maxLv = Math.max(lv, Number(h.maxLevel) || 1);
+        const pct = Math.min(1, lv / maxLv);
+        const isMax = lv >= maxLv && maxLv > 0;
 
-    this._drawFooter(ctx, '首领资料名片');
+        fillRoundRect(ctx, hx, hy, cardW, cardH, 18, isMax ? 'rgba(245, 158, 11, 0.14)' : 'rgba(255, 255, 255, 0.06)');
+        strokeRoundRect(ctx, hx, hy, cardW, cardH, 18, isMax ? 'rgba(251, 191, 36, 0.42)' : 'rgba(255, 255, 255, 0.10)', 1);
+
+        // 英雄头像框
+        fillRoundRect(ctx, hx + 11, hy + 11, 64, 64, 14, 'rgba(15, 23, 42, 0.65)');
+        const hImg = a.heroIcons && a.heroIcons[h.name];
+        if (hImg) {
+          drawRoundedImage(ctx, hImg, hx + 13, hy + 13, 60, 60, 12);
+        } else {
+          ctx.fillStyle = '#93C5FD';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(getHeroShortName(h.name).slice(0, 1), hx + 43, hy + 53);
+          ctx.textAlign = 'left';
+        }
+        strokeRoundRect(ctx, hx + 11, hy + 11, 64, 64, 14, isMax ? '#FBBF24' : 'rgba(96, 165, 250, 0.45)', 1.5);
+
+        // 英雄名 + 等级 / MAX 徽章
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText(truncText(ctx, getHeroShortName(h.name), 108), hx + 86, hy + 38);
+
+        if (isMax) {
+          fillRoundRect(ctx, hx + cardW - 96, hy + 16, 84, 26, 13, '#F59E0B');
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Lv.' + lv + ' 满', hx + cardW - 54, hy + 35);
+          ctx.textAlign = 'left';
+        } else {
+          ctx.fillStyle = '#93C5FD';
+          ctx.font = 'bold 21px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(lv + '/' + maxLv, hx + cardW - 14, hy + 38);
+          ctx.textAlign = 'left';
+        }
+
+        // 进度条
+        const barX = hx + 86;
+        const barY = hy + 55;
+        const barW = cardW - 100;
+        fillRoundRect(ctx, barX, barY, barW, 12, 6, 'rgba(255, 255, 255, 0.12)');
+        const barGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+        if (isMax) {
+          barGrad.addColorStop(0, '#FDE047');
+          barGrad.addColorStop(1, '#F59E0B');
+        } else {
+          barGrad.addColorStop(0, '#38BDF8');
+          barGrad.addColorStop(1, '#3B82F6');
+        }
+        fillRoundRect(ctx, barX, barY, Math.max(14, Math.round(barW * pct)), 12, 6, barGrad);
+      });
+    }
+
+    this._drawFooter(ctx, '首领荣耀名片');
   },
 
-  _drawRankedPoster(ctx, p, history) {
-    this._drawBg(ctx, '#78350F', '#1E1B4B');
+  // ===== 模板二：排位战绩海报（750 × 1200）=====
+  _drawRankedPoster(ctx, p, history, assets) {
+    const a = assets || this._loadedAssets || {};
+    this._drawPosterCanvasBg(
+      ctx,
+      '#451A03',
+      '#1C1026',
+      'rgba(251, 191, 36, 0.34)',
+      'RANKED REPORT',
+      'TH' + (p.townHallLevel || '-')
+    );
 
-    fillRoundRect(ctx, 40, 44, 154, 44, 22, 'rgba(251,191,36,0.28)');
-    ctx.fillStyle = '#FDE68A';
-    ctx.font = 'bold 23px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('排位战绩卡', 117, 74);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 50px sans-serif';
-    ctx.fillText(truncText(ctx, p.name || p.tag, 650), 40, 152);
-
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.font = '25px sans-serif';
-    ctx.fillText((p.tag || '') + '  ·  TH' + (p.townHallLevel || '-'), 40, 194);
-
-    // 三项奖杯核心指标
-    const metrics = [
-      { label: '当前奖杯', val: formatNumber(p.trophies || 0), color: '#FDE047' },
-      { label: '历史最高', val: formatNumber(p.bestTrophies || 0), color: '#FFFFFF' },
-      { label: '本季进攻胜', val: formatNumber(p.attackWins || 0), color: '#6EE7B7' }
-    ];
-    metrics.forEach((m, i) => {
-      const x = 40 + i * 230;
-      fillRoundRect(ctx, x, 232, 212, 126, 22, 'rgba(255,255,255,0.14)');
-      ctx.fillStyle = 'rgba(255,255,255,0.78)';
-      ctx.font = '22px sans-serif';
-      ctx.fillText(m.label, x + 22, 272);
-      ctx.fillStyle = m.color;
-      ctx.font = 'bold 38px sans-serif';
-      ctx.fillText(m.val, x + 22, 326);
+    // 1. 顶部选手与段位大横幅（Y = 304..456）
+    drawGlassCard(ctx, 36, 304, W - 72, 152, 28, {
+      topBg: 'rgba(38, 22, 18, 0.84)',
+      botBg: 'rgba(18, 12, 24, 0.92)',
+      border: 'rgba(251, 191, 36, 0.30)',
+      accent: '#FBBF24',
+      accentWidth: 120
     });
 
-    // 赛季奖杯柱状图
-    fillRoundRect(ctx, 40, 392, W - 80, 510, 26, 'rgba(255,255,255,0.11)');
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 28px sans-serif';
-    ctx.fillText('近赛季奖杯走势', 68, 444);
+    // 左侧段位大徽章
+    const bx = 56, by = 324;
+    const halo = ctx.createRadialGradient(bx + 56, by + 56, 10, bx + 56, by + 56, 66);
+    halo.addColorStop(0, 'rgba(251, 191, 36, 0.36)');
+    halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(bx - 10, by - 10, 132, 132);
+    drawCircle(ctx, bx + 56, by + 56, 54, 'rgba(255, 255, 255, 0.08)', 'rgba(251, 191, 36, 0.45)', 2);
+    if (a.leagueIcon) {
+      drawImageContain(ctx, a.leagueIcon, bx + 12, by + 12, 88, 88);
+    } else if (a.thIcon) {
+      drawImageContain(ctx, a.thIcon, bx + 14, by + 14, 84, 84);
+    } else {
+      drawVectorStar(ctx, bx + 56, by + 56, 32, 14, '#FBBF24');
+    }
 
+    // 中间名字 + 标签 + 段位名
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 40px sans-serif';
+    ctx.fillText(truncText(ctx, p.name || p.tag, 290), 184, 368);
+
+    const tierRaw = (p.leagueTier && p.leagueTier.name) || (p.league && p.league.name) || '';
+    const tierCn = tierRaw ? translateLeagueTierName(tierRaw) : '排位冲杯首领';
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText(truncText(ctx, tierCn, 280), 184, 404);
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.78)';
+    ctx.font = '21px sans-serif';
+    ctx.fillText((p.tag || '') + ' · TH' + (p.townHallLevel || '-'), 184, 438);
+
+    // 右侧当前奖杯巨型发光数字
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.85)';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('当前奖杯', W - 58, 356);
+    ctx.fillStyle = '#FDE047';
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillText(formatNumber(p.trophies || 0), W - 58, 422);
+    ctx.textAlign = 'left';
+
+    // 2. 三核心指标卡（Y = 478..598）
     const sorted = (history || []).slice()
-      .sort((a, b) => Number(b.leagueSeasonId || b.id || 0) - Number(a.leagueSeasonId || a.id || 0))
+      .sort((x, y) => Number(y.leagueSeasonId || y.id || 0) - Number(x.leagueSeasonId || x.id || 0))
       .slice(0, 7)
       .reverse();
+    const vals = sorted.map(s => Number(s.leagueTrophies || s.trophies || 0));
+    const delta = vals.length >= 2 ? (vals[vals.length - 1] - vals[0]) : 0;
+    const deltaStr = vals.length >= 2 ? ((delta >= 0 ? '+' : '') + formatNumber(delta)) : (formatNumber(p.warStars || 0));
+    const deltaLbl = vals.length >= 2 ? ('近 ' + vals.length + ' 季净变化') : '累计战争之星';
+
+    const rMetrics = [
+      { label: '历史最高奖杯', val: formatNumber(p.bestTrophies || 0), color: '#FDE047', accent: '#F59E0B' },
+      { label: '本季进攻胜场', val: formatNumber(p.attackWins || 0), color: '#34D399', accent: '#10B981' },
+      { label: deltaLbl, val: deltaStr, color: delta < 0 ? '#FB7185' : '#60A5FA', accent: delta < 0 ? '#F43F5E' : '#3B82F6' }
+    ];
+    const mW = 216;
+    const mGap = 15;
+    rMetrics.forEach((m, i) => {
+      const mx = 36 + i * (mW + mGap);
+      drawGlassCard(ctx, mx, 478, mW, 118, 22, {
+        topBg: 'rgba(30, 22, 34, 0.84)',
+        botBg: 'rgba(15, 12, 24, 0.92)',
+        accent: m.accent,
+        accentWidth: 68
+      });
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.82)';
+      ctx.font = '21px sans-serif';
+      ctx.fillText(m.label, mx + mW / 2, 520);
+      ctx.fillStyle = m.color;
+      ctx.font = 'bold 36px sans-serif';
+      ctx.fillText(m.val, mx + mW / 2, 570);
+    });
+    ctx.textAlign = 'left';
+
+    // 3. 混合渐变面积折线 + 发光柱状图（Y = 618..1084）
+    drawGlassCard(ctx, 36, 618, W - 72, 466, 28, {
+      topBg: 'rgba(24, 18, 34, 0.84)',
+      botBg: 'rgba(11, 10, 22, 0.92)',
+      border: 'rgba(251, 191, 36, 0.22)'
+    });
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText('近赛季奖杯走势', 64, 668);
 
     if (sorted.length > 0) {
-      const vals = sorted.map(s => Number(s.leagueTrophies || s.trophies || 0));
       const maxV = Math.max(...vals, 1);
       const minV = Math.min(...vals);
       const span = Math.max(1, maxV - minV);
-      const barAreaW = W - 150;
-      const step = barAreaW / sorted.length;
 
-      sorted.forEach((s, idx) => {
+      // 右上角峰值标签
+      fillRoundRect(ctx, W - 236, 638, 174, 38, 19, 'rgba(251, 191, 36, 0.2)');
+      strokeRoundRect(ctx, W - 236, 638, 174, 38, 19, 'rgba(251, 191, 36, 0.48)', 1);
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('峰值 ' + formatNumber(maxV), W - 149, 664);
+      ctx.textAlign = 'left';
+
+      const chartLeft = 72;
+      const chartRight = W - 72;
+      const chartTop = 740;
+      const chartBottom = 1002;
+      const chartH = chartBottom - chartTop;
+      const chartW = chartRight - chartLeft;
+
+      // 3 条参考水平网格线
+      for (let g = 0; g <= 2; g++) {
+        const gy = chartTop + Math.round((chartH / 2) * g);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillRect(chartLeft, gy, chartW, 1);
+      }
+
+      const step = chartW / sorted.length;
+      const points = sorted.map((s, idx) => {
         const v = vals[idx];
-        const ratio = maxV === minV ? 0.65 : (0.25 + ((v - minV) / span) * 0.7);
-        const barH = Math.round(310 * ratio);
-        const cx = 75 + idx * step + step / 2;
-        const barW = Math.min(54, step * 0.56);
-        const by = 824 - barH;
+        const ratio = maxV === minV ? 0.65 : (0.18 + ((v - minV) / span) * 0.76);
+        const cx = chartLeft + idx * step + step / 2;
+        const cy = chartBottom - Math.round(chartH * ratio);
+        const rawLbl = String(s.leagueSeasonId || s.season || '');
+        const lbl = rawLbl.length > 4 ? rawLbl.slice(-4) : (rawLbl || ('S' + (idx + 1)));
+        return { cx, cy, v, isPeak: v === maxV, lbl };
+      });
 
-        fillRoundRect(ctx, cx - barW / 2, by, barW, barH, 10, v === maxV ? '#FBBF24' : '#60A5FA');
-        ctx.fillStyle = v === maxV ? '#FDE047' : '#E2E8F0';
-        ctx.font = 'bold 20px sans-serif';
+      // 渐变面积填充（当有 >= 2 点）
+      if (points.length >= 2 && ctx.lineTo) {
+        ctx.beginPath();
+        ctx.moveTo(points[0].cx, chartBottom);
+        points.forEach(pt => ctx.lineTo(pt.cx, pt.cy));
+        ctx.lineTo(points[points.length - 1].cx, chartBottom);
+        ctx.closePath();
+        const areaGrad = ctx.createLinearGradient(0, chartTop, 0, chartBottom);
+        areaGrad.addColorStop(0, 'rgba(251, 191, 36, 0.28)');
+        areaGrad.addColorStop(1, 'rgba(59, 130, 246, 0.02)');
+        ctx.fillStyle = areaGrad;
+        ctx.fill();
+      }
+
+      // 柔光竖柱
+      const barW = Math.min(44, step * 0.42);
+      points.forEach(pt => {
+        const bh = chartBottom - pt.cy;
+        const bGrad = ctx.createLinearGradient(0, pt.cy, 0, chartBottom);
+        if (pt.isPeak) {
+          bGrad.addColorStop(0, 'rgba(251, 191, 36, 0.72)');
+          bGrad.addColorStop(1, 'rgba(251, 191, 36, 0.08)');
+        } else {
+          bGrad.addColorStop(0, 'rgba(96, 165, 250, 0.48)');
+          bGrad.addColorStop(1, 'rgba(59, 130, 246, 0.05)');
+        }
+        fillRoundRect(ctx, pt.cx - barW / 2, pt.cy, barW, bh, 10, bGrad);
+      });
+
+      // 顶部发光折线
+      if (points.length >= 2 && ctx.lineTo) {
+        ctx.beginPath();
+        points.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(pt.cx, pt.cy);
+          else ctx.lineTo(pt.cx, pt.cy);
+        });
+        ctx.strokeStyle = '#FBBF24';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+      }
+
+      // 节点圆点 + 数值 + X 轴赛季名
+      points.forEach(pt => {
+        if (pt.isPeak) {
+          drawCircle(ctx, pt.cx, pt.cy, 12, 'rgba(251, 191, 36, 0.28)');
+          drawCircle(ctx, pt.cx, pt.cy, 6.5, '#FDE047', '#FFFFFF', 2);
+        } else {
+          drawCircle(ctx, pt.cx, pt.cy, 5, '#60A5FA', '#FFFFFF', 1.5);
+        }
+
         ctx.textAlign = 'center';
-        ctx.fillText(String(v), cx, by - 12);
+        ctx.fillStyle = pt.isPeak ? '#FDE047' : '#E2E8F0';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText(String(pt.v), pt.cx, pt.cy - 18);
 
-        const lbl = String(s.leagueSeasonId || s.season || '').slice(-4);
-        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.88)';
         ctx.font = '20px sans-serif';
-        ctx.fillText(lbl, cx, 862);
+        ctx.fillText(pt.lbl, pt.cx, chartBottom + 36);
       });
       ctx.textAlign = 'left';
     } else {
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.font = '26px sans-serif';
+      // 无历史赛季时的精致当前杯 vs 最高杯达成率仪表
+      const cur = Number(p.trophies || 0);
+      const best = Math.max(cur, Number(p.bestTrophies || 1));
+      const pct = Math.min(100, Math.round((cur / best) * 100));
+
+      drawCircle(ctx, W / 2, 810, 62, 'rgba(251, 191, 36, 0.14)', 'rgba(251, 191, 36, 0.36)', 2);
+      drawVectorStar(ctx, W / 2, 810, 30, 14, '#FBBF24');
+
       ctx.textAlign = 'center';
-      ctx.fillText('暂无历史赛季记录', W / 2, 650);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('当前达历史巅峰 ' + pct + '%', W / 2, 916);
+
+      fillRoundRect(ctx, 110, 944, W - 220, 18, 9, 'rgba(255, 255, 255, 0.12)');
+      const g = ctx.createLinearGradient(110, 0, W - 110, 0);
+      g.addColorStop(0, '#FDE047');
+      g.addColorStop(1, '#F59E0B');
+      fillRoundRect(ctx, 110, 944, Math.max(24, Math.round((W - 220) * pct / 100)), 18, 9, g);
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.84)';
+      ctx.font = '22px sans-serif';
+      ctx.fillText('新赛季冲杯进行中 · 赛季结束后自动记录走势', W / 2, 1002);
       ctx.textAlign = 'left';
     }
 
     this._drawFooter(ctx, '排位战绩海报');
   },
 
-  _drawWarPoster(ctx, war) {
-    this._drawBg(ctx, '#7F1D1D', '#1E293B', 100);
-
+  // ===== 模板三：电竞部落战报（750 × 1200）=====
+  _drawWarPoster(ctx, war, assets) {
+    const a = assets || this._loadedAssets || {};
     const our = war.clan || {};
     const enemy = war.opponent || {};
-    const stateMap = { preparation: '准备日', inWar: '战斗中', warEnded: '已结束' };
-    const stateText = stateMap[war.state] || war.state || '';
+    const ourStars = Number(our.stars || 0);
+    const enemyStars = Number(enemy.stars || 0);
+    const ourDest = Number(our.destructionPercentage || 0);
+    const enemyDest = Number(enemy.destructionPercentage || 0);
+    const teamSize = Number(war.teamSize || (our.members && our.members.length) || 0);
+    const perMember = war.attacksPerMember || (teamSize === 50 ? 1 : 2);
+    const maxAttacks = teamSize * perMember;
 
-    fillRoundRect(ctx, 40, 44, 150, 44, 22, 'rgba(255,255,255,0.2)');
+    let statusText = '激战中';
+    let statusEn = 'IN WAR';
+    let statusC1 = '#F59E0B', statusC2 = '#EA580C';
+    if (war.state === 'preparation') {
+      statusText = '准备日';
+      statusEn = 'PREPARATION';
+      statusC1 = '#3B82F6'; statusC2 = '#2563EB';
+    } else if (war.state === 'warEnded') {
+      const won = ourStars > enemyStars || (ourStars === enemyStars && ourDest > enemyDest);
+      const tied = ourStars === enemyStars && Math.abs(ourDest - enemyDest) < 0.01;
+      if (won) {
+        statusText = '胜利';
+        statusEn = 'VICTORY';
+        statusC1 = '#10B981'; statusC2 = '#059669';
+      } else if (tied) {
+        statusText = '平局';
+        statusEn = 'DRAW';
+        statusC1 = '#64748B'; statusC2 = '#475569';
+      } else {
+        statusText = '惜败';
+        statusEn = 'DEFEAT';
+        statusC1 = '#EF4444'; statusC2 = '#B91C1C';
+      }
+    }
+
+    this._drawPosterCanvasBg(
+      ctx,
+      '#450A0A',
+      '#111827',
+      'rgba(249, 115, 22, 0.34)',
+      'CLAN WAR',
+      teamSize + 'v' + teamSize
+    );
+
+    // 1. 居中赛事状态缎带（Y = 282..340）
+    const ribGrad = ctx.createLinearGradient(215, 0, W - 215, 0);
+    ribGrad.addColorStop(0, statusC1);
+    ribGrad.addColorStop(1, statusC2);
+    fillRoundRect(ctx, 215, 282, W - 430, 54, 27, ribGrad);
+    strokeRoundRect(ctx, 215, 282, W - 430, 54, 27, 'rgba(255, 255, 255, 0.35)', 1.5);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 23px sans-serif';
+    ctx.font = 'bold 25px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText((war.teamSize || 0) + 'v' + (war.teamSize || 0) + ' · ' + stateText, 115, 74);
-
-    // 比分大面板
-    fillRoundRect(ctx, 40, 114, W - 80, 260, 26, 'rgba(255,255,255,0.14)');
-
-    // 我方
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(truncText(ctx, our.name || '我方', 260), 196, 174);
-    ctx.fillStyle = '#FDE047';
-    ctx.font = 'bold 72px sans-serif';
-    ctx.fillText(String(our.stars || 0), 196, 262);
-    ctx.fillStyle = 'rgba(255,255,255,0.82)';
-    ctx.font = '24px sans-serif';
-    ctx.fillText((Number(our.destructionPercentage || 0)).toFixed(1) + '%  ·  ' + (our.attacks || 0) + '刀', 196, 318);
-
-    // VS
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    ctx.font = 'bold 34px sans-serif';
-    ctx.fillText('VS', W / 2, 248);
-
-    // 敌方
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.fillText(truncText(ctx, enemy.name || '敌方', 260), W - 196, 174);
-    ctx.fillStyle = '#FCA5A5';
-    ctx.font = 'bold 72px sans-serif';
-    ctx.fillText(String(enemy.stars || 0), W - 196, 262);
-    ctx.fillStyle = 'rgba(255,255,255,0.82)';
-    ctx.font = '24px sans-serif';
-    ctx.fillText((Number(enemy.destructionPercentage || 0)).toFixed(1) + '%  ·  ' + (enemy.attacks || 0) + '刀', W - 196, 318);
-
-    // 我方前 6 进攻之星
-    fillRoundRect(ctx, 40, 406, W - 80, 496, 26, 'rgba(255,255,255,0.11)');
+    ctx.fillText(statusEn + ' · ' + statusText, W / 2, 318);
     ctx.textAlign = 'left';
+
+    // 2. 电竞双边对决比分板（Y = 358..652）
+    drawGlassCard(ctx, 36, 358, W - 72, 294, 28, {
+      topBg: 'rgba(26, 20, 34, 0.86)',
+      botBg: 'rgba(11, 14, 28, 0.94)',
+      border: 'rgba(255, 255, 255, 0.16)'
+    });
+
+    // 左：我方盾牌 + 队名 + 巨星分
+    drawVectorShield(ctx, 186, 424, 72, '#3B82F6', '#1D4ED8', our.name || '我');
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 28px sans-serif';
-    ctx.fillText('我方战绩榜', 68, 456);
+    ctx.font = 'bold 27px sans-serif';
+    ctx.fillText(truncText(ctx, our.name || '我方部落', 246), 186, 492);
+    ctx.fillStyle = '#FDE047';
+    ctx.font = 'bold 74px sans-serif';
+    ctx.fillText(String(ourStars), 186, 566);
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+    ctx.font = 'bold 21px sans-serif';
+    ctx.fillText(ourDest.toFixed(1) + '%  ·  ' + (our.attacks || 0) + (maxAttacks ? ('/' + maxAttacks) : '') + '刀', 186, 600);
+
+    // 中央 VS 发光圆章
+    drawCircle(ctx, W / 2, 488, 38, 'rgba(255, 255, 255, 0.08)', 'rgba(251, 191, 36, 0.45)', 2);
+    if (a.warIcon) {
+      drawImageContain(ctx, a.warIcon, W / 2 - 22, 466, 44, 44);
+    } else {
+      ctx.fillStyle = '#FDE047';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('VS', W / 2, 498);
+    }
+
+    // 右：敌方盾牌 + 队名 + 巨星分
+    drawVectorShield(ctx, W - 186, 424, 72, '#EF4444', '#991B1B', enemy.name || '敌');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 27px sans-serif';
+    ctx.fillText(truncText(ctx, enemy.name || '敌方部落', 246), W - 186, 492);
+    ctx.fillStyle = '#FCA5A5';
+    ctx.font = 'bold 74px sans-serif';
+    ctx.fillText(String(enemyStars), W - 186, 566);
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+    ctx.font = 'bold 21px sans-serif';
+    ctx.fillText(enemyDest.toFixed(1) + '%  ·  ' + (enemy.attacks || 0) + (maxAttacks ? ('/' + maxAttacks) : '') + '刀', W - 186, 600);
+    ctx.textAlign = 'left';
+
+    // 底部拔河进度条（星数对比）
+    const totalStarsSum = Math.max(1, ourStars + enemyStars);
+    const ourRatio = (ourStars === 0 && enemyStars === 0) ? 0.5 : Math.max(0.08, Math.min(0.92, ourStars / totalStarsSum));
+    const tugX = 64, tugY = 620, tugW = W - 128;
+    fillRoundRect(ctx, tugX, tugY, tugW, 12, 6, 'rgba(239, 68, 68, 0.72)');
+    const ourBarGrad = ctx.createLinearGradient(tugX, 0, tugX + tugW * ourRatio, 0);
+    ourBarGrad.addColorStop(0, '#3B82F6');
+    ourBarGrad.addColorStop(1, '#FBBF24');
+    fillRoundRect(ctx, tugX, tugY, Math.round(tugW * ourRatio), 12, 6, ourBarGrad);
+
+    // 3. 本场 MVP 与进攻之星排行榜（Y = 674..1084）
+    drawGlassCard(ctx, 36, 674, W - 72, 410, 28, {
+      topBg: 'rgba(20, 22, 38, 0.84)',
+      botBg: 'rgba(10, 12, 24, 0.94)'
+    });
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 27px sans-serif';
+    ctx.fillText('我方进攻之星', 64, 722);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+    ctx.font = '20px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('按总星数 · 均摧毁率排行', W - 64, 722);
+    ctx.textAlign = 'left';
 
     const ranked = (our.members || []).map(m => {
       const atks = Array.isArray(m.attacks) ? m.attacks : [];
-      const stars = atks.reduce((s, a) => s + (Number(a.stars) || 0), 0);
-      const dest = atks.reduce((s, a) => s + (Number(a.destructionPercentage) || 0), 0);
-      return { name: m.name || m.tag, th: m.townhallLevel || 0, used: atks.length, stars, avgDest: atks.length ? Math.round(dest / atks.length) : 0 };
-    }).sort((a, b) => b.stars - a.stars || b.avgDest - a.avgDest).slice(0, 6);
+      const stars = atks.reduce((s, x) => s + (Number(x.stars) || 0), 0);
+      const dest = atks.reduce((s, x) => s + (Number(x.destructionPercentage) || 0), 0);
+      return {
+        name: m.name || m.tag,
+        th: m.townhallLevel || m.townHallLevel || 0,
+        used: atks.length,
+        stars,
+        avgDest: atks.length ? Math.round(dest / atks.length) : 0
+      };
+    }).sort((x, y) => y.stars - x.stars || y.avgDest - x.avgDest).slice(0, 5);
 
-    ranked.forEach((m, idx) => {
-      const y = 486 + idx * 66;
-      fillRoundRect(ctx, 64, y, W - 128, 54, 14, idx === 0 ? 'rgba(251,191,36,0.18)' : 'rgba(255,255,255,0.06)');
-      ctx.fillStyle = idx === 0 ? '#FDE047' : '#CBD5E1';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('#' + (idx + 1), 84, y + 36);
-
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 25px sans-serif';
-      ctx.fillText(truncText(ctx, m.name, 260), 140, y + 36);
-
-      ctx.fillStyle = '#FDE047';
-      ctx.font = 'bold 25px sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(m.stars + '星 · ' + m.used + '刀 · ' + m.avgDest + '%', W - 86, y + 36);
+    if (ranked.length === 0) {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.78)';
+      ctx.font = '25px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(war.state === 'preparation' ? '备战中 · 开战后实时展示我方战绩榜' : '暂无出刀战绩', W / 2, 900);
       ctx.textAlign = 'left';
-    });
+    } else {
+      const medalColors = ['#F59E0B', '#94A3B8', '#D97706', '#3B82F6', '#3B82F6'];
+      ranked.forEach((m, idx) => {
+        const ry = 744 + idx * 65;
+        const isMvp = idx === 0;
+        fillRoundRect(ctx, 60, ry, W - 120, 54, 16, isMvp ? 'rgba(251, 191, 36, 0.16)' : 'rgba(255, 255, 255, 0.05)');
+        if (isMvp) {
+          strokeRoundRect(ctx, 60, ry, W - 120, 54, 16, 'rgba(251, 191, 36, 0.42)', 1);
+        }
+
+        // 名次圆章
+        drawCircle(ctx, 90, ry + 27, 16, medalColors[idx] || '#475569');
+        ctx.fillStyle = idx < 3 ? '#0F172A' : '#FFFFFF';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(idx + 1), 90, ry + 34);
+        ctx.textAlign = 'left';
+
+        // 名字 + MVP / TH 徽章
+        let nameX = 118;
+        if (isMvp) {
+          fillRoundRect(ctx, nameX, ry + 15, 56, 24, 12, '#F59E0B');
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('MVP', nameX + 28, ry + 33);
+          ctx.textAlign = 'left';
+          nameX += 64;
+        } else if (m.th) {
+          fillRoundRect(ctx, nameX, ry + 15, 56, 24, 10, 'rgba(59, 130, 246, 0.22)');
+          ctx.fillStyle = '#93C5FD';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('TH' + m.th, nameX + 28, ry + 33);
+          ctx.textAlign = 'left';
+          nameX += 64;
+        }
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(truncText(ctx, m.name, 220), nameX, ry + 36);
+
+        // 右侧星数 + 五角星 + 刀数 + 均毁
+        drawVectorStar(ctx, W - 260, ry + 27, 10, 4.5, '#FDE047');
+        ctx.fillStyle = '#FDE047';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(String(m.stars), W - 242, ry + 36);
+
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.88)';
+        ctx.font = 'bold 21px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(m.used + '刀 · ' + m.avgDest + '%', W - 78, ry + 35);
+        ctx.textAlign = 'left';
+      });
+    }
 
     this._drawFooter(ctx, '部落战战报');
   },
@@ -555,6 +1286,17 @@ Page({
     });
   },
 
+  async onPreviewFull() {
+    if (this.data.saving || this.data.loading || this.data.error) return;
+    haptics.tap();
+    try {
+      const filePath = await this._exportTempFile();
+      wx.previewImage({ urls: [filePath] });
+    } catch (e) {
+      wx.showToast({ title: '预览生成失败', icon: 'none' });
+    }
+  },
+
   async onSaveAlbum() {
     if (this.data.saving || this.data.loading || this.data.error) return;
     this.setData({ saving: true });
@@ -564,7 +1306,7 @@ Page({
         filePath,
         success: () => {
           haptics.success();
-          wx.showToast({ title: '已保存到相册', icon: 'success' });
+          wx.showToast({ title: '已保存高清海报到相册', icon: 'success' });
         },
         fail: (err) => {
           if (err && err.errMsg && err.errMsg.includes('auth')) {
