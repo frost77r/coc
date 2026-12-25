@@ -1,13 +1,51 @@
 /**
- * 绑定(Binding) 域 — 缓存与失效管理
- * 覆盖 binding/manage, binding/add, me/index, index/index
+ * 绑定(Binding) 域 — 双服统一缓存与失效管理
+ * 合并国际服云端绑定账号（region: 'global'）与国服本地 JSON 账号（region: 'cn'）
+ * 覆盖 binding/manage, binding/add, me/index, index/index, tools 及全套工具页
  */
 
 var cache = require('../index');
 var cloud = require('../../cloud');
+var cnStore = require('../../cnAccountStore');
+var storageKeys = require('../../storageKeys');
 var keys = cache.keys;
 var policies = cache.policies;
 var dirty = cache.dirty;
+
+function mergeDualServerPlayers(globalList) {
+  var globals = (globalList || []).map(function(p) {
+    return Object.assign({}, p, {
+      region: 'global',
+      regionText: '国际服',
+      isCn: false
+    });
+  });
+
+  var cnList = cnStore.listAccounts();
+  var merged = globals.concat(cnList);
+  if (merged.length === 0) return [];
+
+  var activeMeta = cnStore.getActiveDefaultMeta();
+  var activeTag = activeMeta ? cnStore.normalizeTag(activeMeta.playerTag) : '';
+  var activeHit = activeTag && merged.some(function(p) {
+    return cnStore.normalizeTag(p.playerTag) === activeTag;
+  });
+
+  if (activeHit) {
+    return merged.map(function(p) {
+      return Object.assign({}, p, {
+        isDefault: cnStore.normalizeTag(p.playerTag) === activeTag
+      });
+    });
+  }
+
+  // 未显式切换过时：沿用国际服云端默认号，否则取首个可用账号
+  var hasDefault = merged.some(function(p) { return !!p.isDefault; });
+  if (!hasDefault) {
+    merged[0] = Object.assign({}, merged[0], { isDefault: true });
+  }
+  return merged;
+}
 
 // ===== 读取接口 =====
 
@@ -33,8 +71,19 @@ function getPlayers(options) {
       return null;
     }
   }).then(function(res) {
-    if (res.data === null) throw new Error('加载失败');
-    return res;
+    if (res.data === null) {
+      var cnOnly = mergeDualServerPlayers([]);
+      if (cnOnly.length > 0) return { data: cnOnly, fromCache: true };
+      throw new Error('加载失败');
+    }
+    return Object.assign({}, res, {
+      data: mergeDualServerPlayers(res.data)
+    });
+  }, function(err) {
+    // 断网或云端不可用时，若存在国服本地账号仍可正常使用
+    var cnOnly = mergeDualServerPlayers([]);
+    if (cnOnly.length > 0) return { data: cnOnly, fromCache: true };
+    throw err;
   });
 }
 
@@ -62,6 +111,42 @@ function getClans(options) {
   }).then(function(res) {
     if (res.data === null) throw new Error('加载失败');
     return res;
+  });
+}
+
+// 统一设置当前默认账号（兼容国际服与国服）
+function setActiveDefaultPlayer(player) {
+  if (!player || !player.playerTag) {
+    return Promise.reject(new Error('无效账号'));
+  }
+  var isCn = !!(player.isCn || player.region === 'cn' || cnStore.isCnAccount(player.playerTag));
+  var region = isCn ? 'cn' : 'global';
+  var normalized = Object.assign({}, player, {
+    region: region,
+    regionText: isCn ? '国服' : '国际服',
+    isCn: isCn,
+    isDefault: true
+  });
+
+  if (isCn) {
+    cnStore.setActiveDefaultMeta(normalized.playerTag, 'cn');
+    try { wx.setStorageSync(storageKeys.DEFAULT_PLAYER, normalized); } catch (e) {}
+    invalidatePlayers();
+    return Promise.resolve({ ok: true, player: normalized });
+  }
+
+  return cloud.callCloud('accountService', {
+    action: 'setDefaultPlayer',
+    playerTag: normalized.playerTag
+  }).then(function(res) {
+    var result = (res && res.result) ? res.result : res;
+    if (!result || !result.ok) {
+      throw new Error((result && result.message) || '切换失败');
+    }
+    cnStore.setActiveDefaultMeta(normalized.playerTag, 'global');
+    try { wx.setStorageSync(storageKeys.DEFAULT_PLAYER, normalized); } catch (e) {}
+    invalidatePlayers();
+    return { ok: true, player: normalized };
   });
 }
 
@@ -93,6 +178,7 @@ function peekClansDirty() {
 module.exports = {
   getPlayers: getPlayers,
   getClans: getClans,
+  setActiveDefaultPlayer: setActiveDefaultPlayer,
   invalidatePlayers: invalidatePlayers,
   invalidateClans: invalidateClans,
   invalidateAll: invalidateAll,

@@ -5,6 +5,7 @@
 
 var cache = require('../index');
 var cloud = require('../../cloud');
+var cnStore = require('../../cnAccountStore');
 var keys = cache.keys;
 var policies = cache.policies;
 
@@ -12,6 +13,10 @@ var policies = cache.policies;
 
 function getPlayerFull(playerTag, options) {
   var opts = options || {};
+  var cnPlayer = cnStore.getAdaptedPlayer(playerTag);
+  if (cnPlayer) {
+    return Promise.resolve({ data: cnPlayer, fromCache: true, isCn: true });
+  }
   return cache.cachedCall({
     key: keys.playerFull(playerTag),
     ttl: policies.coc.playerFull,

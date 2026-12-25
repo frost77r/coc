@@ -5,5 +5,8 @@ module.exports = {
   DEFAULT_PLAYER: 'defaultPlayer',
   DEFAULT_CLAN: 'defaultClan',
   SELECTED_CLAN_TAG: 'selectedClanTag',
-  USER_PROFILE: 'userProfile'
+  USER_PROFILE: 'userProfile',
+  CN_ACCOUNTS: 'coc_cn_accounts_v1',
+  CN_JSON_PREFIX: 'coc_cn_json_v1_',
+  ACTIVE_DEFAULT_ACCOUNT: 'coc_active_default_account_v1'
 };
