@@ -96,14 +96,15 @@
           <view class="up-left">
             <view class="up-title-line">
               <text class="up-name">{{item.name}}</text>
-              <text class="up-track-tag" wx:if="{{activeUpgradeTab === 'all'}}">{{item.trackLabel}}</text>
+              <text class="lv-inline" wx:if="{{item.lvBadge}}">{{item.lvBadge}}</text>
               <text class="up-helper-tag" wx:if="{{item.helperTag}}">{{item.helperTag}}</text>
+              <text class="up-track-tag" wx:if="{{activeUpgradeTab === 'all' && !item.lvBadge}}">{{item.trackLabel}}</text>
             </view>
-            <text class="up-lv">{{item.subText}}</text>
             <view class="up-prog-row" wx:if="{{item.showProgress}}">
               <view class="up-prog-bg"><view class="up-prog-fill {{item.status}}" style="width: {{item.timePct}}%;"></view></view>
               <text class="up-prog-pct {{item.status}}">{{item.timePct}}%</text>
             </view>
+            <text class="up-lv" wx:else>{{item.subText}}</text>
           </view>
           <view class="up-status-badge {{item.status}}">{{item.remText}}</view>
         </view>
@@ -212,10 +213,11 @@
           <view class="item-left">
             <view class="item-name-line">
               <text class="item-name">{{item.name}}</text>
+              <text class="lv-inline" wx:if="{{!item.isMultiLevel}}">{{item.levelText}}</text>
               <text class="item-cnt" wx:if="{{item.count > 1}}">x{{item.count}}</text>
               <text class="up-track-tag" wx:if="{{activeCat === 'all' && item.catLabel}}">{{item.catLabel}}</text>
             </view>
-            <text class="item-lv">{{item.levelText}}</text>
+            <text class="item-lv multi" wx:if="{{item.isMultiLevel}}">{{item.levelText}}</text>
             <view class="item-prog-row">
               <view class="item-prog-bg"><view class="item-prog-fill" style="width: {{item.pct}}%;"></view></view>
               <text class="item-prog-pct">{{item.pct}}%</text>

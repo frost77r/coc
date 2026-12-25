@@ -305,6 +305,7 @@ function parseVillageExport(rawObj, builderCount) {
           iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
           fromLv: curLv,
           toLv: curLv + 1,
+          lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
           subText: 'Lv.' + curLv + ' → Lv.' + (curLv + 1),
           helperTag: entry.helper_recurrent ? '学徒常驻' : '',
           remSec,
@@ -381,6 +382,7 @@ function parseVillageExport(rawObj, builderCount) {
         iconBadge: sec.badge,
         fromLv: curLv,
         toLv: curLv + 1,
+        lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
         subText: 'Lv.' + curLv + ' → Lv.' + (curLv + 1),
         helperTag: '',
         remSec,
@@ -405,6 +407,7 @@ function parseVillageExport(rawObj, builderCount) {
         track: 'crafted',
         trackLabel: '工艺台',
         status: t.done ? 'done' : 'busy',
+        lvBadge: 'Lv.' + t.fromLv + '→' + t.toLv,
         subText: 'Lv.' + t.fromLv + ' → Lv.' + t.toLv,
         helperTag: '',
         remText: formatDuration(t.remSec),
@@ -558,9 +561,10 @@ function parseVillageExport(rawObj, builderCount) {
   const unmaxedItems = Object.keys(unmaxedGroupMap).map(k => {
     const g = unmaxedGroupMap[k];
     const lvKeys = Object.keys(g.levelCounts).map(Number).sort((a, b) => a - b);
+    const isMultiLevel = lvKeys.length > 1;
     let levelText = '';
-    if (lvKeys.length === 1) {
-      levelText = 'Lv.' + lvKeys[0] + ' / ' + g.maxLv;
+    if (!isMultiLevel) {
+      levelText = 'Lv.' + lvKeys[0] + '/' + g.maxLv;
     } else {
       const parts = lvKeys.slice(0, 4).map(lv => 'Lv.' + lv + '×' + g.levelCounts[lv]);
       if (lvKeys.length > 4) parts.push('…');
@@ -577,6 +581,7 @@ function parseVillageExport(rawObj, builderCount) {
       count: g.count,
       curLv: g.minLv,
       maxLv: g.maxLv,
+      isMultiLevel,
       levelText,
       pct,
       cost: g.cost,
