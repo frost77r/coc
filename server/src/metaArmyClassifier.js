@@ -105,8 +105,8 @@ const ARCHETYPES = {
     id: 'fireball_rl',
     name: '火球火箭球',
     tags: ['火球前戏', '精准拆阵'],
-    iconType: 'equipment',
-    iconName: 'Fireball',
+    iconType: 'troops',
+    iconName: 'Rocket Balloon',
   },
   fireball: {
     id: 'fireball',

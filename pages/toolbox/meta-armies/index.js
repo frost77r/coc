@@ -10,29 +10,40 @@ const haptics = require('../../../utils/haptics');
 const CACHE_KEY = 'coc_meta_armies_live_v2';
 const CACHE_TTL_MS = 20 * 60 * 1000;
 
-// 兼容后端重采样前的旧快照名称覆盖，确保展示为玩家习惯的流派名
+// 兼容后端重采样前的旧快照覆盖：名称、标签与核心兵种图标三者严格对齐
 const DISPLAY_NAME_OVERRIDES = {
-  balloon_squad: { name: '气球小队流', tags: ['暴力空军', '陷阱减伤'] },
-  pekka_titan_squad: { name: '皮卡泰坦流', tags: ['地面平推', '集火爆发'] },
-  dragons_squad: { name: '飞龙小队流', tags: ['空军平推', '护盾开场'] },
-  golem_witch_squad: { name: '石巫小队流', tags: ['召唤推进', '稳健平推'] },
-  root_rider: { name: '根蔓骑士流', tags: ['地面平推', '容错率高'] },
-  fireball_rl: { name: '火球火箭球', tags: ['火球前戏', '精准拆阵'] },
-  fireball: { name: '天咏火球流', tags: ['火球前戏', '操作上限高'] },
-  super_blimp: { name: '飞艇超弓超法', tags: ['飞艇爆本', '强拆核心'] },
-  dragons: { name: '飞龙流', tags: ['空军主力', '稳健三星'] },
-  super_bowler: { name: '超蓝流', tags: ['远距穿透', '地面强推'] },
-  thrower: { name: '巨矛投手流', tags: ['超远输出', '高本主力'] },
-  meteor_golem: { name: '陨石戈仑流', tags: ['高本重装', '强力抗伤'] },
-  meteor_smash: { name: '巨矛投手流', tags: ['超远输出', '高本主力'] },
-  witch_smash: { name: '超巫流', tags: ['召唤推进', '持续施压'] },
-  yeti_smash: { name: '雪怪泰坦流', tags: ['中路强推', '抗伤出色'] },
-  edrag: { name: '雷龙流', tags: ['链式电击', '上手简单'] },
-  lalo: { name: '狗球流', tags: ['高操空军', '节奏紧凑'] },
-  hybrid_hog: { name: '矿猪流', tags: ['机动穿插', '快速收尾'] },
-  squad_mix: { name: '混编小队流', tags: ['多小队配合', '灵活多变'] },
-  other: { name: '其他流派', tags: ['个性配兵', '奇袭打法'] }
+  balloon_squad: { name: '气球小队流', tags: ['暴力空军', '陷阱减伤'], iconType: 'squads', iconName: 'Balloon Squad' },
+  pekka_titan_squad: { name: '皮卡泰坦流', tags: ['地面平推', '集火爆发'], iconType: 'squads', iconName: 'P.E.K.K.A Titan Squad' },
+  dragons_squad: { name: '飞龙小队流', tags: ['空军平推', '护盾开场'], iconType: 'squads', iconName: 'Dragons Squad' },
+  golem_witch_squad: { name: '石巫小队流', tags: ['召唤推进', '稳健平推'], iconType: 'squads', iconName: 'Golem Witch Squad' },
+  root_rider: { name: '根蔓骑士流', tags: ['地面平推', '容错率高'], iconType: 'troops', iconName: 'Root Rider' },
+  fireball_rl: { name: '火球火箭球', tags: ['火球前戏', '精准拆阵'], iconType: 'troops', iconName: 'Rocket Balloon' },
+  fireball: { name: '天咏火球流', tags: ['火球前戏', '操作上限高'], iconType: 'equipment', iconName: 'Fireball' },
+  super_blimp: { name: '飞艇超弓超法', tags: ['飞艇爆本', '强拆核心'], iconType: 'troops', iconName: 'Super Archer' },
+  dragons: { name: '飞龙流', tags: ['空军主力', '稳健三星'], iconType: 'troops', iconName: 'Dragon' },
+  super_bowler: { name: '超蓝流', tags: ['远距穿透', '地面强推'], iconType: 'troops', iconName: 'Super Bowler' },
+  thrower: { name: '巨矛投手流', tags: ['超远输出', '高本主力'], iconType: 'troops', iconName: 'Thrower' },
+  meteor_golem: { name: '陨石戈仑流', tags: ['高本重装', '强力抗伤'], iconType: 'troops', iconName: 'Meteor Golem' },
+  meteor_smash: { name: '巨矛投手流', tags: ['超远输出', '高本主力'], iconType: 'troops', iconName: 'Thrower' },
+  witch_smash: { name: '超巫流', tags: ['召唤推进', '持续施压'], iconType: 'troops', iconName: 'Super Witch' },
+  yeti_smash: { name: '雪怪泰坦流', tags: ['中路强推', '抗伤出色'], iconType: 'troops', iconName: 'Super Yeti' },
+  edrag: { name: '雷龙流', tags: ['链式电击', '上手简单'], iconType: 'troops', iconName: 'Electro Dragon' },
+  lalo: { name: '狗球流', tags: ['高操空军', '节奏紧凑'], iconType: 'troops', iconName: 'Lava Hound' },
+  hybrid_hog: { name: '矿猪流', tags: ['机动穿插', '快速收尾'], iconType: 'troops', iconName: 'Hog Rider' },
+  squad_mix: { name: '混编小队流', tags: ['多小队配合', '灵活多变'], iconType: 'squads', iconName: 'Dragons Squad' },
+  other: { name: '其他流派', tags: ['个性配兵', '奇袭打法'], iconType: 'troops', iconName: 'Valkyrie' }
 };
+
+const FILLER_UNITS = new Set(['Barbarian', 'Archer', 'Goblin', 'Wall Breaker', 'Minion', 'Super Wall Breaker', 'Sneaky Goblin', 'Headhunter', 'Barch Squad', 'Wall Breaker Squad', 'Minion Squad']);
+
+function pickCoreTroopIcon(armies) {
+  const top = armies && armies[0];
+  if (!top || !Array.isArray(top.troops) || top.troops.length === 0) return '';
+  const candidates = top.troops.filter(u => u && u.iconUrl && !FILLER_UNITS.has(u.name));
+  if (candidates.length === 0) return '';
+  candidates.sort((a, b) => (Number(b.count || 0) - Number(a.count || 0)));
+  return candidates[0].iconUrl || '';
+}
 
 function buildCopyLink(shareCode) {
   if (!shareCode) return '';
@@ -168,9 +179,7 @@ Page({
     const maxUsage = sourceList.reduce((m, x) => Math.max(m, Number(x.usageRate || 0)), 1);
 
     const rankings = sourceList.map((item, idx) => {
-      const iconUrl = iconService.getIconByType(item.iconType || 'troops', item.iconName || '')
-        || iconService.getIconByType('troops', item.iconName || '')
-        || '';
+      const override = DISPLAY_NAME_OVERRIDES[item.id];
       const barPct = Math.min(100, Math.max(8, Math.round((Number(item.usageRate || 0) / maxUsage) * 100)));
       const armies = (item.topArmies || []).slice(0, 3).map((a, aIdx) => {
         const parsed = parseArmyShareCode(a.shareCode);
@@ -188,7 +197,14 @@ Page({
         };
       });
 
-      const override = DISPLAY_NAME_OVERRIDES[item.id];
+      const resolvedType = (override && override.iconType) || item.iconType || 'troops';
+      const resolvedName = (override && override.iconName) || item.iconName || '';
+      const useDynamicCore = item.id === 'other' || item.id === 'squad_mix';
+      const iconUrl = (useDynamicCore ? pickCoreTroopIcon(armies) : '')
+        || iconService.getIconByType(resolvedType, resolvedName)
+        || iconService.getIconByType('troops', resolvedName)
+        || '';
+
       return {
         rank: idx + 1,
         id: item.id,
