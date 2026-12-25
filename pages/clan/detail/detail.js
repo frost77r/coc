@@ -102,6 +102,13 @@ Page({
     this._loadAllData(tag, { forceRefresh: true });
   },
 
+  onRetry() {
+    var tag = this.data.clanTag;
+    if (!tag) return;
+    haptics.tap();
+    this._loadAllData(tag, { forceRefresh: true });
+  },
+
   _loadAllData(tag, opts) {
     if (!this.data.clan) {
       this.setData({ loading: true, error: '' });

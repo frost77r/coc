@@ -307,7 +307,7 @@ function buildHomeworldSections(player) {
     ...HOME_SQUAD_NAMES
   ]);
 
-  // 常规兵种（含未知新增非特殊兵种，避免漏显）
+  // 常规兵种（排除超级兵、攻城、宠物、小队；保留未知新增常规兵种以免漏显）
   const ownedTroops = allHomeTroops.filter(t =>
     HOME_TROOP_NAMES.includes(t.name) || !specialTroopSet.has(t.name)
   );
@@ -317,17 +317,6 @@ function buildHomeworldSections(player) {
     desc: `${troops.filter(t => t.isOwned).length}/${troops.length} 已解锁`,
     items: troops, progressText: `${troops.filter(t => t.isOwned && t.isMax).length}/${troops.filter(t => t.isOwned).length} 满级`,
     category: 'troops'
-  });
-
-  // 超级兵种
-  const ownedSuperTroops = allHomeTroops.filter(t => HOME_SUPER_TROOP_NAMES.includes(t.name));
-  const superTroops = buildCatalogUnits(HOME_SUPER_TROOP_NAMES, ownedSuperTroops, 'troop');
-  const activeSuperCount = superTroops.filter(t => t.isSuperActive).length;
-  sections.push({
-    key: 'superTroops', title: '超级兵',
-    desc: activeSuperCount > 0 ? `${superTroops.filter(t => t.isOwned).length}/${superTroops.length} 已解锁 · ${activeSuperCount} 生效中` : `${superTroops.filter(t => t.isOwned).length}/${superTroops.length} 已解锁`,
-    items: superTroops, progressText: `${superTroops.filter(t => t.isOwned && t.isMax).length}/${superTroops.filter(t => t.isOwned).length} 满级`,
-    category: 'superTroops'
   });
 
   // 法术（含未知新增法术）
@@ -412,7 +401,6 @@ Page({
       { key: 'all', name: '全部' },
       { key: 'heroes', name: '英雄' },
       { key: 'troops', name: '兵种' },
-      { key: 'superTroops', name: '超级兵' },
       { key: 'spells', name: '法术' },
       { key: 'sieges', name: '攻城' },
       { key: 'pets', name: '宠物' },
@@ -576,7 +564,6 @@ Page({
       { key: 'all', name: '全部' },
       { key: 'heroes', name: '英雄' },
       { key: 'troops', name: '兵种' },
-      { key: 'superTroops', name: '超级兵' },
       { key: 'spells', name: '法术' },
       { key: 'sieges', name: '攻城' },
       { key: 'pets', name: '宠物' }
@@ -817,7 +804,7 @@ Page({
     }
     this.preloadTimers = [];
 
-    const otherCategories = ['troops', 'superTroops', 'spells', 'sieges', 'pets', 'squads'];
+    const otherCategories = ['troops', 'spells', 'sieges', 'pets', 'squads'];
     otherCategories.forEach((cat, i) => {
       const timer = setTimeout(() => this.preloadCategoryIcons(cat), 1200 + i * 1200);
       this.preloadTimers.push(timer);

@@ -168,7 +168,6 @@
               <image class="unit-icon" wx:if="{{unit.iconUrl && !unit.iconError}}" src="{{unit.iconUrl}}" mode="aspectFit" lazy-load="{{true}}" binderror="onIconError" data-unit-name="{{unit.name}}" />
               <text class="unit-fallback" wx:else>{{unit.shortName}}</text>
               <text class="unit-level {{unit.isMax ? 'max' : ''}} {{unit.isMissing ? 'missing' : ''}}">{{unit.isMissing ? '-' : unit.level}}</text>
-              <text class="equipped-dot" wx:if="{{unit.isSuperActive}}">超</text>
             </view>
             <text class="unit-name">{{unit.nameCn || unit.name}}</text>
           </view>
