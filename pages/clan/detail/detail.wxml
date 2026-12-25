@@ -180,7 +180,7 @@
         </view>
 
         <view class="act-list">
-          <view class="act-row" wx:for="{{activityList}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
+          <view class="act-row level-{{item.level}}" wx:for="{{activityList}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
             <view class="act-left">
               <view class="act-name-line">
                 <text class="act-name">{{item.name}}</text>
@@ -206,7 +206,7 @@
         </view>
       </view>
       <view class="section-body member-list" wx:if="{{!collapseMembers}}">
-        <view class="member-item-new" wx:for="{{members}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
+        <view class="member-item-new role-{{item.role || 'member'}}" wx:for="{{members}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
           <view class="member-avatar-wrap {{item.hasLeagueIcon ? 'has-icon' : 'no-icon'}}">
             <image
               class="member-league-icon"
@@ -223,9 +223,9 @@
             <view class="member-name-row">
               <text class="member-name">{{item.name}}</text>
               <text class="member-th">TH{{item.townHallLevel || '-'}}</text>
+              <text class="member-role {{item.role}}">{{item.roleText}}</text>
             </view>
             <view class="member-meta-row">
-              <text class="member-role {{item.role}}">{{item.roleText}}</text>
               <text class="member-league-name" wx:if="{{item.leagueNameText || item.leagueTierNameText}}">{{item.leagueTierNameText || item.leagueNameText}}</text>
               <view class="member-trophy ui-inline-meta">
                 <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />

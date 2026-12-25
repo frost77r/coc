@@ -2,7 +2,7 @@
 
 .container {
   min-height: 100vh;
-  padding: 20rpx 24rpx calc(64rpx + env(safe-area-inset-bottom));
+  padding: 16rpx 20rpx calc(56rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -71,17 +71,17 @@
   transform: scale(0.97);
 }
 
-/* ===== 1. 顶部部落冰霜玻璃名片卡 ===== */
+/* ===== 1. 顶部部落冰霜玻璃名片卡（紧凑高密度） ===== */
 .clan-hero-card {
   position: relative;
   overflow: hidden;
-  margin-bottom: 22rpx;
-  padding: 28rpx 26rpx 24rpx;
-  border-radius: 30rpx;
+  margin-bottom: 14rpx;
+  padding: 20rpx 20rpx 16rpx;
+  border-radius: 24rpx;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 248, 255, 0.92) 100%);
   border: 1rpx solid rgba(255, 255, 255, 0.98);
   box-shadow:
-    0 18rpx 42rpx rgba(54, 75, 99, 0.10),
+    0 12rpx 28rpx rgba(54, 75, 99, 0.08),
     0 1rpx 0 rgba(255, 255, 255, 0.98) inset;
   color: #0F172A;
 }
@@ -102,17 +102,17 @@
 .clan-hero-top {
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  margin-bottom: 18rpx;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
 }
 
 .clan-badge-shell {
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 26rpx;
-  background: rgba(255, 255, 255, 0.78);
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.82);
   border: 1rpx solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 10rpx 24rpx rgba(59, 130, 246, 0.12);
+  box-shadow: 0 8rpx 18rpx rgba(59, 130, 246, 0.10);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -120,9 +120,9 @@
 }
 
 .clan-hero-badge {
-  width: 94rpx;
-  height: 94rpx;
-  filter: drop-shadow(0 6rpx 12rpx rgba(15, 23, 42, 0.12));
+  width: 74rpx;
+  height: 74rpx;
+  filter: drop-shadow(0 4rpx 10rpx rgba(15, 23, 42, 0.12));
 }
 
 .clan-hero-info {
@@ -133,15 +133,15 @@
 .clan-name-row {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
   min-width: 0;
 }
 
 .clan-hero-name {
-  font-size: 36rpx;
+  font-size: 32rpx;
   font-weight: 900;
   color: #0F172A;
-  line-height: 1.22;
+  line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -149,60 +149,60 @@
 
 .clan-lv-pill {
   flex-shrink: 0;
-  height: 36rpx;
-  line-height: 36rpx;
-  padding: 0 14rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  padding: 0 12rpx;
   border-radius: 999rpx;
   background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 100%);
   color: #FFFFFF;
-  font-size: 20rpx;
+  font-size: 19rpx;
   font-weight: 800;
-  box-shadow: 0 4rpx 12rpx rgba(59, 130, 246, 0.24);
+  box-shadow: 0 4rpx 10rpx rgba(59, 130, 246, 0.22);
 }
 
 .clan-tag-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10rpx;
-  margin-top: 10rpx;
+  gap: 8rpx;
+  margin-top: 6rpx;
 }
 
 .clan-hero-tag {
   display: inline-flex;
   align-items: center;
-  height: 38rpx;
-  padding: 0 14rpx;
+  height: 32rpx;
+  padding: 0 12rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.85);
   border: 1rpx solid rgba(203, 213, 225, 0.72);
   color: #475569;
-  font-size: 21rpx;
+  font-size: 20rpx;
   font-weight: 700;
 }
 
 .clan-league-pill {
   display: inline-flex;
   align-items: center;
-  height: 38rpx;
-  padding: 0 14rpx;
+  height: 32rpx;
+  padding: 0 12rpx;
   border-radius: 999rpx;
   background: rgba(254, 243, 199, 0.88);
   border: 1rpx solid rgba(251, 191, 36, 0.42);
   color: #B45309;
-  font-size: 20rpx;
+  font-size: 19rpx;
   font-weight: 800;
 }
 
 .clan-hero-extra {
   display: flex;
   flex-wrap: wrap;
-  gap: 10rpx;
-  margin-bottom: 16rpx;
+  gap: 8rpx;
+  margin-bottom: 12rpx;
 }
 
 .extra-item {
-  padding: 6rpx 16rpx;
+  padding: 4rpx 12rpx;
   border-radius: 999rpx;
   background: rgba(255, 255, 255, 0.82);
   border: 1rpx solid rgba(203, 213, 225, 0.65);
@@ -218,25 +218,25 @@
 }
 
 .extra-text {
-  font-size: 20rpx;
+  font-size: 19rpx;
   font-weight: 700;
   color: #475569;
 }
 
 .clan-desc-box {
-  padding: 14rpx 18rpx;
-  margin-bottom: 18rpx;
-  border-radius: 18rpx;
-  background: rgba(255, 255, 255, 0.68);
+  padding: 10rpx 14rpx;
+  margin-bottom: 12rpx;
+  border-radius: 14rpx;
+  background: rgba(255, 255, 255, 0.72);
   border: 1rpx solid rgba(226, 232, 240, 0.72);
-  border-left: 5rpx solid #60A5FA;
+  border-left: 4rpx solid #60A5FA;
 }
 
 .clan-desc {
   display: block;
-  font-size: 22rpx;
+  font-size: 21rpx;
   color: #475569;
-  line-height: 1.62;
+  line-height: 1.5;
   word-break: break-word;
 }
 
@@ -244,11 +244,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18rpx 8rpx;
-  border-radius: 22rpx;
-  background: rgba(255, 255, 255, 0.82);
+  padding: 12rpx 6rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.84);
   border: 1rpx solid rgba(226, 232, 240, 0.82);
-  box-shadow: 0 6rpx 18rpx rgba(54, 75, 99, 0.05);
 }
 
 .clan-stat {
@@ -259,7 +258,7 @@
 
 .clan-stat-value {
   display: block;
-  font-size: 30rpx;
+  font-size: 27rpx;
   font-weight: 900;
   color: #0F172A;
   font-variant-numeric: tabular-nums;
@@ -267,15 +266,15 @@
 
 .clan-stat-label {
   display: block;
-  margin-top: 4rpx;
-  font-size: 20rpx;
+  margin-top: 2rpx;
+  font-size: 19rpx;
   font-weight: 600;
   color: #64748B;
 }
 
 .clan-stat-divider {
   width: 1rpx;
-  height: 40rpx;
+  height: 32rpx;
   background: rgba(203, 213, 225, 0.8);
 }
 
@@ -283,9 +282,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24rpx;
-  margin-top: 16rpx;
-  padding-top: 14rpx;
+  gap: 20rpx;
+  margin-top: 10rpx;
+  padding-top: 10rpx;
   border-top: 1rpx solid rgba(203, 213, 225, 0.45);
 }
 
@@ -314,19 +313,19 @@
   background: #CBD5E1;
 }
 
-/* ===== 2. 实时对战入口横幅（清透柔和冰霜风） ===== */
+/* ===== 2. 实时对战入口横幅（清透紧凑） ===== */
 .clan-war-banner {
   position: relative;
   overflow: hidden;
-  margin-bottom: 22rpx;
-  padding: 20rpx 22rpx;
-  border-radius: 26rpx;
+  margin-bottom: 14rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 22rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  gap: 12rpx;
   border: 1rpx solid rgba(255, 255, 255, 0.94);
-  box-shadow: 0 12rpx 28rpx rgba(54, 75, 99, 0.08);
+  box-shadow: 0 8rpx 20rpx rgba(54, 75, 99, 0.07);
   transition: transform 0.14s ease, opacity 0.14s ease;
 }
 
@@ -364,10 +363,10 @@
 }
 
 .war-banner-icon {
-  width: 84rpx;
-  height: 84rpx;
+  width: 64rpx;
+  height: 64rpx;
   flex-shrink: 0;
-  filter: drop-shadow(0 8rpx 14rpx rgba(15, 23, 42, 0.12));
+  filter: drop-shadow(0 6rpx 10rpx rgba(15, 23, 42, 0.12));
 }
 
 .war-banner-info {
@@ -377,15 +376,15 @@
 
 .war-banner-title {
   display: block;
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 900;
   color: #0F172A;
 }
 
 .war-banner-sub {
   display: block;
-  margin-top: 4rpx;
-  font-size: 21rpx;
+  margin-top: 2rpx;
+  font-size: 20rpx;
   color: #64748B;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -396,17 +395,17 @@
   position: relative;
   z-index: 1;
   flex-shrink: 0;
-  height: 54rpx;
-  padding: 0 20rpx;
+  height: 48rpx;
+  padding: 0 16rpx;
   border-radius: 999rpx;
   background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 100%);
   color: #FFFFFF;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 800;
   display: flex;
   align-items: center;
   gap: 4rpx;
-  box-shadow: 0 6rpx 16rpx rgba(59, 130, 246, 0.24);
+  box-shadow: 0 6rpx 14rpx rgba(59, 130, 246, 0.22);
 }
 
 .clan-war-banner.cwl .war-banner-cta {
@@ -418,14 +417,14 @@
   border-color: #FFFFFF;
 }
 
-/* ===== 通用统一冰霜分区卡片 ===== */
+/* ===== 通用统一冰霜分区卡片（对标部落战紧凑密度） ===== */
 .section-card {
-  margin-bottom: 22rpx;
-  border-radius: 28rpx;
+  margin-bottom: 14rpx;
+  border-radius: 22rpx;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 250, 255, 0.92) 100%);
   border: 1rpx solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    0 12rpx 28rpx rgba(54, 75, 99, 0.07),
+    0 8rpx 22rpx rgba(54, 75, 99, 0.06),
     0 1rpx 0 rgba(255, 255, 255, 0.96) inset;
   overflow: hidden;
 }
@@ -434,7 +433,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24rpx 24rpx;
+  padding: 16rpx 18rpx;
 }
 
 .section-head:active {
@@ -448,7 +447,7 @@
 .section-title {
   display: flex;
   align-items: center;
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 800;
   color: #0F172A;
 }
@@ -456,24 +455,24 @@
 .section-title::before {
   content: "";
   width: 6rpx;
-  height: 26rpx;
+  height: 24rpx;
   border-radius: 4rpx;
   background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
-  margin-right: 12rpx;
+  margin-right: 10rpx;
 }
 
 .section-count-pill {
-  padding: 4rpx 14rpx;
+  padding: 3rpx 12rpx;
   border-radius: 999rpx;
   background: #EFF6FF;
   color: #2563EB;
-  font-size: 20rpx;
+  font-size: 19rpx;
   font-weight: 800;
 }
 
 .collapse-btn {
-  width: 48rpx;
-  height: 48rpx;
+  width: 42rpx;
+  height: 42rpx;
   border-radius: 50%;
   background: #F1F5F9;
   display: flex;
@@ -483,7 +482,7 @@
 }
 
 .collapse-arrow {
-  font-size: 20rpx;
+  font-size: 18rpx;
   color: #64748B;
   transition: transform 0.24s ease;
 }
@@ -493,33 +492,33 @@
 }
 
 .section-body {
-  padding: 4rpx 22rpx 24rpx;
+  padding: 2rpx 16rpx 16rpx;
 }
 
 /* ===== 3. 部落战表现卡片 ===== */
 .war-record-card {
-  padding-bottom: 24rpx;
+  padding-bottom: 16rpx;
 }
 
 .war-freq-pill {
-  padding: 6rpx 16rpx;
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
   background: #EFF6FF;
   color: #2563EB;
-  font-size: 21rpx;
+  font-size: 20rpx;
   font-weight: 700;
 }
 
 .war-metrics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12rpx;
-  padding: 0 22rpx;
+  gap: 8rpx;
+  padding: 0 16rpx;
 }
 
 .war-metric-tile {
-  padding: 18rpx 8rpx;
-  border-radius: 20rpx;
+  padding: 12rpx 6rpx;
+  border-radius: 14rpx;
   text-align: center;
   border: 1rpx solid transparent;
 }
@@ -546,7 +545,7 @@
 
 .war-metric-val {
   display: block;
-  font-size: 32rpx;
+  font-size: 27rpx;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -558,24 +557,24 @@
 
 .war-metric-lbl {
   display: block;
-  margin-top: 4rpx;
-  font-size: 20rpx;
+  margin-top: 2rpx;
+  font-size: 19rpx;
   font-weight: 700;
   color: #64748B;
 }
 
-/* ===== 4. 成员活跃度视图 ===== */
+/* ===== 4. 成员活跃度视图（参考部落战紧凑条） ===== */
 .act-head-left {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
   flex-wrap: wrap;
 }
 
 .act-head-pill {
-  padding: 4rpx 14rpx;
+  padding: 3rpx 12rpx;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 19rpx;
   font-weight: 800;
 }
 
@@ -591,9 +590,9 @@
 
 .act-sort-bar {
   display: flex;
-  gap: 8rpx;
-  padding: 6rpx;
-  margin-bottom: 16rpx;
+  gap: 6rpx;
+  padding: 4rpx;
+  margin-bottom: 12rpx;
   border-radius: 999rpx;
   background: #F1F5F9;
 }
@@ -601,9 +600,9 @@
 .act-sort-pill {
   flex: 1;
   text-align: center;
-  padding: 10rpx 0;
+  padding: 8rpx 0;
   border-radius: 999rpx;
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 700;
   color: #64748B;
   transition: all 0.16s ease;
@@ -612,20 +611,24 @@
 .act-sort-pill.active {
   background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 100%);
   color: #FFFFFF;
-  box-shadow: 0 4rpx 12rpx rgba(59, 130, 246, 0.22);
+  box-shadow: 0 4rpx 10rpx rgba(59, 130, 246, 0.22);
 }
 
 .act-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12rpx;
-  padding: 16rpx 14rpx;
-  margin-bottom: 10rpx;
-  border-radius: 18rpx;
-  background: rgba(248, 250, 255, 0.88);
+  gap: 10rpx;
+  padding: 11rpx 14rpx;
+  margin-bottom: 8rpx;
+  border-radius: 14rpx;
+  background: rgba(248, 250, 255, 0.92);
   border: 1rpx solid rgba(226, 232, 240, 0.65);
+  border-left: 5rpx solid #3B82F6;
 }
+
+.act-row.level-high { border-left-color: #10B981; }
+.act-row.level-low { border-left-color: #EF4444; background: rgba(254, 242, 242, 0.45); }
 
 .act-row:last-child {
   margin-bottom: 0;
@@ -647,7 +650,7 @@
 }
 
 .act-name {
-  font-size: 26rpx;
+  font-size: 24rpx;
   font-weight: 800;
   color: #0F172A;
   overflow: hidden;
@@ -657,26 +660,26 @@
 
 .act-th {
   flex-shrink: 0;
-  padding: 2rpx 10rpx;
-  border-radius: 8rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
   background: #EFF6FF;
   color: #2563EB;
-  font-size: 19rpx;
+  font-size: 18rpx;
   font-weight: 800;
 }
 
 .act-meta {
   display: block;
-  margin-top: 6rpx;
-  font-size: 20rpx;
+  margin-top: 3rpx;
+  font-size: 19rpx;
   color: #64748B;
 }
 
 .act-level {
   flex-shrink: 0;
-  padding: 6rpx 16rpx;
+  padding: 4rpx 14rpx;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 19rpx;
   font-weight: 800;
 }
 
@@ -684,18 +687,22 @@
 .act-level.normal { background: #EFF6FF; color: #2563EB; }
 .act-level.low { background: #FEF2F2; color: #DC2626; }
 
-/* ===== 5. 成员列表 ===== */
+/* ===== 5. 成员列表（参考部落战紧凑成员条，单屏可浏览近两倍人数） ===== */
 .member-item-new {
   display: flex;
   align-items: center;
-  padding: 18rpx;
-  margin-bottom: 12rpx;
-  border-radius: 22rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.9) 100%);
-  border: 1rpx solid rgba(226, 232, 240, 0.78);
-  box-shadow: 0 6rpx 16rpx rgba(54, 75, 99, 0.04);
+  padding: 11rpx 14rpx;
+  margin-bottom: 8rpx;
+  border-radius: 14rpx;
+  background: rgba(248, 250, 255, 0.94);
+  border: 1rpx solid rgba(226, 232, 240, 0.72);
+  border-left: 5rpx solid #CBD5E1;
   transition: transform 0.14s ease, opacity 0.14s ease;
 }
+
+.member-item-new.role-leader { border-left-color: #F59E0B; }
+.member-item-new.role-coLeader { border-left-color: #3B82F6; }
+.member-item-new.role-admin { border-left-color: #10B981; }
 
 .member-item-new:last-child {
   margin-bottom: 0;
@@ -707,9 +714,9 @@
 }
 
 .member-avatar-wrap {
-  width: 76rpx;
-  height: 76rpx;
-  border-radius: 20rpx;
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 14rpx;
   background: #EFF6FF;
   display: flex;
   align-items: center;
@@ -723,14 +730,14 @@
 }
 
 .member-league-icon {
-  width: 76rpx;
-  height: 76rpx;
+  width: 54rpx;
+  height: 54rpx;
 }
 
 .member-rank-fallback {
   width: 100%;
   height: 100%;
-  border-radius: 20rpx;
+  border-radius: 14rpx;
   background: linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%);
   color: #2563EB;
   display: flex;
@@ -739,25 +746,26 @@
 }
 
 .member-rank-no {
-  font-size: 22rpx;
+  font-size: 20rpx;
   font-weight: 900;
 }
 
 .member-main {
   flex: 1;
   min-width: 0;
-  margin-left: 16rpx;
+  margin-left: 12rpx;
 }
 
 .member-name-row {
   display: flex;
   align-items: center;
   gap: 8rpx;
+  min-width: 0;
 }
 
 .member-name {
-  max-width: 270rpx;
-  font-size: 27rpx;
+  max-width: 240rpx;
+  font-size: 25rpx;
   font-weight: 800;
   color: #0F172A;
   white-space: nowrap;
@@ -766,29 +774,31 @@
 }
 
 .member-th {
-  padding: 4rpx 10rpx;
-  border-radius: 8rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
   background: #EFF6FF;
   color: #2563EB;
-  font-size: 19rpx;
+  font-size: 18rpx;
   font-weight: 800;
   flex-shrink: 0;
 }
 
 .member-meta-row {
-  margin-top: 8rpx;
+  margin-top: 4rpx;
   display: flex;
   align-items: center;
   gap: 8rpx;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .member-role {
-  padding: 4rpx 12rpx;
+  flex-shrink: 0;
+  padding: 2rpx 10rpx;
   border-radius: 999rpx;
   background: #F1F5F9;
   color: #64748B;
-  font-size: 19rpx;
+  font-size: 18rpx;
   font-weight: 700;
 }
 
@@ -808,12 +818,12 @@
 }
 
 .member-league-name {
-  max-width: 180rpx;
-  padding: 4rpx 10rpx;
+  max-width: 190rpx;
+  padding: 2rpx 10rpx;
   border-radius: 999rpx;
   background: rgba(59, 130, 246, 0.08);
   color: #2563EB;
-  font-size: 19rpx;
+  font-size: 18rpx;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -821,7 +831,8 @@
 }
 
 .member-trophy {
-  font-size: 21rpx;
+  flex-shrink: 0;
+  font-size: 20rpx;
   color: #64748B;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -829,11 +840,11 @@
 
 .member-donate {
   flex-shrink: 0;
-  min-width: 110rpx;
+  min-width: 96rpx;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 4rpx;
+  gap: 2rpx;
 }
 
 .donate-line {
@@ -844,7 +855,7 @@
 
 .donate-num {
   color: #0F172A;
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
@@ -856,18 +867,18 @@
 
 .donate-label {
   color: #94A3B8;
-  font-size: 19rpx;
+  font-size: 18rpx;
   font-weight: 700;
 }
 
-/* ===== 6. 战争日志 ===== */
+/* ===== 6. 战争日志（紧凑2行条） ===== */
 .warlog-card {
-  background: rgba(248, 250, 255, 0.92);
-  border: 1rpx solid rgba(226, 232, 240, 0.78);
-  border-left: 6rpx solid #94A3B8;
-  border-radius: 20rpx;
-  padding: 18rpx 20rpx;
-  margin-bottom: 12rpx;
+  background: rgba(248, 250, 255, 0.94);
+  border: 1rpx solid rgba(226, 232, 240, 0.72);
+  border-left: 5rpx solid #94A3B8;
+  border-radius: 14rpx;
+  padding: 12rpx 14rpx;
+  margin-bottom: 8rpx;
 }
 
 .warlog-card:last-child {
@@ -881,14 +892,14 @@
 .warlog-row {
   display: flex;
   align-items: center;
-  gap: 10rpx;
-  margin-bottom: 12rpx;
+  gap: 8rpx;
+  margin-bottom: 6rpx;
 }
 
 .warlog-result-badge {
-  font-size: 20rpx;
+  font-size: 19rpx;
   font-weight: 800;
-  padding: 4rpx 14rpx;
+  padding: 2rpx 12rpx;
   border-radius: 999rpx;
 }
 
@@ -897,13 +908,13 @@
 .warlog-result-badge.result-tie { color: #D97706; background: #FFFBEB; }
 
 .warlog-size {
-  font-size: 21rpx;
+  font-size: 20rpx;
   font-weight: 700;
   color: #475569;
 }
 
 .warlog-date {
-  font-size: 20rpx;
+  font-size: 19rpx;
   color: #94A3B8;
   margin-left: auto;
 }
@@ -912,25 +923,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 
 .warlog-opponent-row {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
   flex: 1;
   min-width: 0;
 }
 
 .warlog-opponent-badge {
-  width: 34rpx;
-  height: 34rpx;
+  width: 30rpx;
+  height: 30rpx;
   flex-shrink: 0;
 }
 
 .warlog-opponent-name {
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 700;
   color: #1E293B;
   overflow: hidden;
@@ -941,19 +952,19 @@
 .warlog-score-row {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 10rpx;
   flex-shrink: 0;
 }
 
 .warlog-score {
-  font-size: 24rpx;
+  font-size: 23rpx;
   font-weight: 900;
   color: #D97706;
   font-variant-numeric: tabular-nums;
 }
 
 .warlog-dest {
-  font-size: 22rpx;
+  font-size: 21rpx;
   font-weight: 700;
   color: #64748B;
   font-variant-numeric: tabular-nums;
@@ -970,14 +981,14 @@
   text-align: center;
 }
 
-/* ===== 7. 都城突袭 ===== */
+/* ===== 7. 都城突袭（紧凑周卡片） ===== */
 .capital-summary-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18rpx 10rpx;
-  margin-bottom: 18rpx;
-  border-radius: 22rpx;
+  padding: 12rpx 8rpx;
+  margin-bottom: 12rpx;
+  border-radius: 16rpx;
   background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFF 100%);
   border: 1rpx solid rgba(191, 219, 254, 0.8);
 }
@@ -990,31 +1001,31 @@
 
 .capital-stat-val {
   display: block;
-  font-size: 27rpx;
+  font-size: 25rpx;
   font-weight: 900;
   color: #0F172A;
 }
 
 .capital-stat-lbl {
   display: block;
-  margin-top: 4rpx;
-  font-size: 20rpx;
+  margin-top: 2rpx;
+  font-size: 19rpx;
   color: #64748B;
   font-weight: 600;
 }
 
 .capital-stat-divider {
   width: 1rpx;
-  height: 36rpx;
+  height: 30rpx;
   background: rgba(147, 197, 253, 0.55);
 }
 
 .season-card {
-  margin-bottom: 16rpx;
+  margin-bottom: 10rpx;
   background: #FFFFFF;
-  border-radius: 22rpx;
-  border: 1rpx solid rgba(226, 232, 240, 0.88);
-  box-shadow: 0 6rpx 18rpx rgba(54, 75, 99, 0.05);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 4rpx 12rpx rgba(54, 75, 99, 0.04);
   overflow: hidden;
 }
 
@@ -1026,7 +1037,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20rpx 22rpx;
+  gap: 10rpx;
+  padding: 12rpx 16rpx;
   background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
   border-bottom: 1rpx solid rgba(251, 191, 36, 0.25);
 }
@@ -1034,21 +1046,23 @@
 .season-info {
   flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
 }
 
 .season-date {
-  display: block;
-  font-size: 26rpx;
+  font-size: 23rpx;
   font-weight: 800;
   color: #0F172A;
 }
 
 .season-state {
   display: inline-block;
-  font-size: 19rpx;
-  padding: 4rpx 14rpx;
+  font-size: 18rpx;
+  padding: 2rpx 12rpx;
   border-radius: 999rpx;
-  margin-top: 8rpx;
   font-weight: 700;
 }
 
@@ -1059,26 +1073,26 @@
 .season-summary {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
   flex-shrink: 0;
 }
 
 .season-loot {
-  font-size: 30rpx;
+  font-size: 26rpx;
   font-weight: 900;
   color: #B45309;
   font-variant-numeric: tabular-nums;
 }
 
 .season-expand-icon {
-  font-size: 19rpx;
+  font-size: 18rpx;
   color: #92400E;
 }
 
 .season-overview {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  padding: 18rpx 16rpx;
+  padding: 12rpx 10rpx;
   background: #FFFFFF;
 }
 
@@ -1089,16 +1103,16 @@
 }
 
 .overview-value {
-  font-size: 28rpx;
+  font-size: 24rpx;
   font-weight: 900;
   color: #2563EB;
   font-variant-numeric: tabular-nums;
 }
 
 .overview-label {
-  font-size: 19rpx;
+  font-size: 18rpx;
   color: #64748B;
-  margin-top: 4rpx;
+  margin-top: 2rpx;
 }
 
 .season-detail {
