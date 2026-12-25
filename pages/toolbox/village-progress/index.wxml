@@ -90,7 +90,7 @@
       <view class="upgrade-list">
         <view class="upgrade-row {{item.status}}" wx:for="{{visibleUpgradeSlots}}" wx:key="key">
           <view class="item-icon-wrap {{item.status}}">
-            <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" />
+            <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load binderror="onUpgradeIconError" data-index="{{index}}" wx:if="{{item.iconUrl}}" />
             <view class="icon-fallback" wx:else>{{item.iconBadge}}</view>
           </view>
           <view class="up-left">
@@ -207,7 +207,7 @@
       <block wx:if="{{visibleUnmaxed.length > 0}}">
         <view class="item-row" wx:for="{{visibleUnmaxed}}" wx:key="key">
           <view class="item-icon-wrap">
-            <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" />
+            <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load binderror="onUnmaxedIconError" data-index="{{index}}" wx:if="{{item.iconUrl}}" />
             <view class="icon-fallback" wx:else>{{item.iconBadge}}</view>
           </view>
           <view class="item-left">

@@ -299,6 +299,10 @@ function getBuildingLevelIcon(name, level) {
     baseUrl = fallbackManifest.baseUrl || baseUrl;
   }
   if (path) {
+    // 兼容线上旧版 v8 manifest 中带撇号/点号建筑的文件名偏差（无需重部署后端即可立即可用）
+    path = path
+      .replace(/^village-levels\/builders-hut-/, 'village-levels/builder-s-hut-')
+      .replace(/^village-levels\/bobs-hut-/, 'village-levels/b-o-b-s-hut-');
     if (/^https?:\/\//.test(path) || /^cloud:\/\//.test(path)) return path;
     return joinUrl(baseUrl, path);
   }

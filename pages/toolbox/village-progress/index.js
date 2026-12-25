@@ -313,6 +313,7 @@ function parseVillageExport(rawObj, builderCount) {
           status: remSec === 0 ? 'done' : 'busy',
           name: displayName,
           iconUrl: getMetaIcon(meta, curLv + 1),
+          fallbackIconUrl: (meta.c === 'bld' || meta.c === 'wall' || meta.c === 'trap') ? getIconByType('village', meta.e) : '',
           iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
           fromLv: curLv,
           toLv: curLv + 1,
@@ -585,6 +586,7 @@ function parseVillageExport(rawObj, builderCount) {
       catLabel: catLabelMap[g.cat] || '',
       name: g.name,
       iconUrl: getMetaIcon(g.meta, g.curLv),
+      fallbackIconUrl: (g.cat === 'bld' || g.cat === 'wall' || g.cat === 'trap') ? getIconByType('village', g.meta.e) : '',
       iconBadge: g.iconBadge,
       count: g.count,
       curLv: g.curLv,
@@ -1068,6 +1070,22 @@ Page({
     if (!cat || cat === this.data.activeCat) return;
     haptics.tap();
     this.setData({ activeCat: cat }, () => this._filterUnmaxed());
+  },
+
+  onUpgradeIconError(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    const item = this.data.visibleUpgradeSlots && this.data.visibleUpgradeSlots[idx];
+    if (!item) return;
+    const nextUrl = item.fallbackIconUrl && item.fallbackIconUrl !== item.iconUrl ? item.fallbackIconUrl : '';
+    this.setData({ [`visibleUpgradeSlots[${idx}].iconUrl`]: nextUrl });
+  },
+
+  onUnmaxedIconError(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    const item = this.data.visibleUnmaxed && this.data.visibleUnmaxed[idx];
+    if (!item) return;
+    const nextUrl = item.fallbackIconUrl && item.fallbackIconUrl !== item.iconUrl ? item.fallbackIconUrl : '';
+    this.setData({ [`visibleUnmaxed[${idx}].iconUrl`]: nextUrl });
   },
 
   onReimportTap() {

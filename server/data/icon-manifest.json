@@ -617,15 +617,15 @@
       "15": "village-levels/clan-castle-15.webp"
     },
     "Builder's Hut": {
-      "1": "village-levels/builders-hut-1.webp",
-      "2": "village-levels/builders-hut-2.webp",
-      "3": "village-levels/builders-hut-3.webp",
-      "4": "village-levels/builders-hut-4.webp",
-      "5": "village-levels/builders-hut-5.webp",
-      "6": "village-levels/builders-hut-6.webp",
-      "7": "village-levels/builders-hut-7.webp",
-      "8": "village-levels/builders-hut-8.webp",
-      "9": "village-levels/builders-hut-9.webp"
+      "1": "village-levels/builder-s-hut-1.webp",
+      "2": "village-levels/builder-s-hut-2.webp",
+      "3": "village-levels/builder-s-hut-3.webp",
+      "4": "village-levels/builder-s-hut-4.webp",
+      "5": "village-levels/builder-s-hut-5.webp",
+      "6": "village-levels/builder-s-hut-6.webp",
+      "7": "village-levels/builder-s-hut-7.webp",
+      "8": "village-levels/builder-s-hut-8.webp",
+      "9": "village-levels/builder-s-hut-9.webp"
     },
     "Hidden Tesla": {
       "1": "village-levels/hidden-tesla-1.webp",
@@ -789,7 +789,7 @@
       "9": "village-levels/workshop-9.webp"
     },
     "B.O.B's Hut": {
-      "1": "village-levels/bobs-hut-1.webp"
+      "1": "village-levels/b-o-b-s-hut-1.webp"
     },
     "Scattershot": {
       "1": "village-levels/scattershot-1.webp",
