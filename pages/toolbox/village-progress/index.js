@@ -114,7 +114,7 @@ function parseVillageExport(rawObj, builderCount) {
   if (!rawObj || typeof rawObj !== 'object') {
     throw new Error('无效的 JSON 数据');
   }
-  const sections = ['buildings', 'traps', 'heroes', 'units', 'spells', 'pets', 'guardians'];
+  const sections = ['buildings', 'traps', 'heroes', 'units', 'siege_machines', 'spells', 'pets', 'guardians'];
   const hasAny = sections.some(k => Array.isArray(rawObj[k]) && rawObj[k].length > 0);
   if (!hasAny) {
     throw new Error('未识别到部落冲突村庄导出字段（buildings/heroes/units）');
@@ -162,9 +162,16 @@ function parseVillageExport(rawObj, builderCount) {
     const arr = Array.isArray(rawObj[secKey]) ? rawObj[secKey] : [];
     arr.forEach((entry, idx) => {
       if (!entry || typeof entry !== 'object') return;
-      const id = Number(entry.data);
-      const meta = villageMeta.VILLAGE_META[id];
+      const rawId = Number(entry.data);
+      // 工艺台（1000097）为限时赛季建筑，单独解析 types[].modules[]，不计入永久建筑满本百分比
+      if (rawId === 1000097) return;
+      // 守护者 ID 兼容国际服 1070000xx 与国服 1610000xx
+      const lookupId = (secKey === 'guardians' && rawId >= 161000000 && rawId < 162000000)
+        ? (107000000 + (rawId % 1000000))
+        : rawId;
+      const meta = villageMeta.VILLAGE_META[lookupId];
       if (!meta) return;
+      const id = lookupId;
       const curLv = Number(entry.lvl != null ? entry.lvl : (entry.level || 0));
       const cnt = Math.max(1, Number(entry.cnt || 1));
       const calc = villageMeta.calcRemainingForItem(meta, curLv, th, cnt);
@@ -228,6 +235,19 @@ function parseVillageExport(rawObj, builderCount) {
     });
   });
 
+  // 工艺台（限时精工防御）与村落助手单独解析
+  const craftedParsed = villageJsonAdapter.parseCraftedDefenses(rawObj.buildings || [], elapsedSec);
+  if (craftedParsed.activeTimers.length > 0) {
+    craftedParsed.activeTimers.forEach(t => {
+      activeUpgrades.push({
+        ...t,
+        iconUrl: getIconByType('village', 'Crafting Station'),
+        iconBadge: '工'
+      });
+    });
+  }
+  const helpers = villageJsonAdapter.parseHelpers(rawObj.helpers);
+
   activeUpgrades.sort((a, b) => a.remSec - b.remSec);
   unmaxedItems.sort((a, b) => b.timeSec - a.timeSec || b.cost - a.cost);
 
@@ -259,6 +279,8 @@ function parseVillageExport(rawObj, builderCount) {
     totalGoldText: formatCostShort(totalGold),
     totalElixirText: formatCostShort(totalElixir),
     totalDarkText: formatCostShort(totalDark),
+    craftedDefenses: craftedParsed.defenses,
+    helpers,
     activeUpgrades,
     categories,
     unmaxedItems

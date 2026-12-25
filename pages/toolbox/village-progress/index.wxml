@@ -74,6 +74,42 @@
       </view>
     </view>
 
+    <!-- 工艺台（限时精工防御） -->
+    <view class="card" wx:if="{{report.craftedDefenses && report.craftedDefenses.length > 0}}">
+      <view class="sec-head">
+        <text class="sec-title">工艺台 · 限时防御</text>
+        <text class="sec-right">不计入永久满本</text>
+      </view>
+      <view class="crafted-list">
+        <view class="crafted-item" wx:for="{{report.craftedDefenses}}" wx:key="id">
+          <view class="crafted-head">
+            <text class="crafted-name">{{item.name}}</text>
+            <text class="crafted-lv {{item.isMax ? 'max' : ''}}">Lv.{{item.totalLv}} / {{item.totalMax}}</text>
+          </view>
+          <view class="cat-bar-bg"><view class="cat-bar-fill crafted-fill" style="width: {{item.pct}}%;"></view></view>
+          <view class="crafted-mods">
+            <view class="crafted-mod-pill {{mod.isMax ? 'max' : ''}}" wx:for="{{item.modules}}" wx:for-item="mod" wx:key="id">
+              <text class="mod-lbl">{{mod.label}}</text>
+              <text class="mod-lv">{{mod.lvl}}/{{mod.maxLevel}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 村落助手 -->
+    <view class="card" wx:if="{{report.helpers && report.helpers.length > 0}}">
+      <view class="sec-head">
+        <text class="sec-title">村落助手</text>
+      </view>
+      <view class="helper-grid">
+        <view class="helper-pill {{item.isMax ? 'max' : ''}}" wx:for="{{report.helpers}}" wx:key="id">
+          <text class="helper-name">{{item.name}}</text>
+          <text class="helper-lv">Lv.{{item.lvl}}/{{item.maxLevel}}</text>
+        </view>
+      </view>
+    </view>
+
     <view class="card" wx:if="{{visibleUnmaxed.length > 0}}">
       <view class="sec-head"><text class="sec-title">待升级明细</text><text class="sec-right">共 {{visibleUnmaxed.length}} 项</text></view>
       <view class="item-row" wx:for="{{visibleUnmaxed}}" wx:key="key">

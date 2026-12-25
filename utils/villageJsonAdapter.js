@@ -133,26 +133,154 @@ const HOME_UNIT_MAX = {
   'Spirit Fox': 10, 'Angry Jelly': 15, 'Sneezy': 10, 'Greedy Raven': 10
 };
 
-// 从 army-id-map.latest.js 构建 fullId -> name 反向索引
+// 守护者短 ID（国际服 1070000xx / 国服 1610000xx 通用）
+const GUARDIAN_SHORT_ID_MAP = {
+  0: { name: 'Longshot', cn: '远射者', maxLevel: 5 },
+  1: { name: 'Smasher', cn: '猛砸者', maxLevel: 10 },
+  8: { name: 'Logger', cn: '伐木者', maxLevel: 5 }
+};
+
+// 村落助手短 ID（国际服 930000xx / 国服 1240000xx 通用）
+const HELPER_SHORT_ID_MAP = {
+  0: { name: "Builder's Apprentice", cn: '建筑工人学徒', maxLevel: 8 },
+  1: { name: 'Lab Assistant', cn: '实验助手', maxLevel: 12 },
+  2: { name: 'Alchemist', cn: '炼金术士', maxLevel: 7 }
+};
+
+// 工艺台限时防御与模块短 ID（国际服 103/102 段 / 国服 152/151 段通用）
+const CRAFTED_DEFENSE_SHORT_MAP = {
+  11: { name: 'Hot Candle', cn: '热蜡烛' },
+  12: { name: 'Hero Hunter', cn: '英雄猎手' },
+  13: { name: 'Cake-A-Pult', cn: '蛋糕投石机' }
+};
+
+const CRAFTED_MODULE_SHORT_MAP = {
+  33: { cn: '生命', maxLevel: 10 },
+  34: { cn: '伤害', maxLevel: 10 },
+  35: { cn: '持续', maxLevel: 10 },
+  36: { cn: '生命', maxLevel: 10 },
+  37: { cn: '伤害', maxLevel: 10 },
+  38: { cn: '毒药', maxLevel: 10 },
+  39: { cn: '生命', maxLevel: 10 },
+  40: { cn: '伤害', maxLevel: 10 },
+  41: { cn: '溅射', maxLevel: 10 }
+};
+
+// 从 army-id-map.latest.js 构建 fullId 与短 ID 反向索引（自动兼容国际服/国服表段偏移）
 function buildReverseLookup() {
   const byFullId = {};
+  const byShortId = {};
   const groups = ['heroes', 'pets', 'equipment', 'troops', 'sieges', 'squads', 'spells'];
   groups.forEach((grp) => {
     const table = bundledArmyIdMap[grp] || {};
+    byShortId[grp] = {};
     Object.keys(table).forEach((k) => {
       const entry = table[k];
       if (entry && entry.fullId && entry.name) {
-        byFullId[Number(entry.fullId)] = {
-          name: entry.name,
-          group: grp
-        };
+        const fid = Number(entry.fullId);
+        const info = { name: entry.name, group: grp };
+        byFullId[fid] = info;
+        byShortId[grp][fid % 1000000] = info;
       }
     });
   });
-  return byFullId;
+  return { byFullId, byShortId };
 }
 
-const FULL_ID_MAP = buildReverseLookup();
+const LOOKUP = buildReverseLookup();
+const FULL_ID_MAP = LOOKUP.byFullId;
+const SHORT_ID_MAP = LOOKUP.byShortId;
+
+function resolveEquipmentInfo(rawId) {
+  const id = Number(rawId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  if (FULL_ID_MAP[id] && FULL_ID_MAP[id].group === 'equipment') return FULL_ID_MAP[id];
+  const sid = id % 1000000;
+  return (SHORT_ID_MAP.equipment && SHORT_ID_MAP.equipment[sid]) || null;
+}
+
+function resolveGuardianInfo(rawId) {
+  const id = Number(rawId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  return GUARDIAN_SHORT_ID_MAP[id % 1000000] || null;
+}
+
+function parseCraftedDefenses(buildings, elapsedSec) {
+  const station = (buildings || []).find((b) => b && Number(b.data) === 1000097 && Array.isArray(b.types));
+  if (!station) return { defenses: [], activeTimers: [] };
+  const defenses = [];
+  const activeTimers = [];
+  station.types.forEach((t, tIdx) => {
+    if (!t) return;
+    const tId = Number(t.data || 0);
+    const tSid = tId % 1000000;
+    const tMeta = CRAFTED_DEFENSE_SHORT_MAP[tSid] || { name: 'Crafted #' + tSid, cn: '限时防御 #' + tSid };
+    let totalLv = 0;
+    let totalMax = 0;
+    const modules = (Array.isArray(t.modules) ? t.modules : []).map((m, mIdx) => {
+      const mId = Number(m && m.data || 0);
+      const mSid = mId % 1000000;
+      const mMeta = CRAFTED_MODULE_SHORT_MAP[mSid] || { cn: '模块' + (mIdx + 1), maxLevel: 10 };
+      const lvl = Number(m && (m.lvl != null ? m.lvl : m.level) || 0);
+      const maxLevel = Math.max(lvl, mMeta.maxLevel || 10);
+      totalLv += lvl;
+      totalMax += maxLevel;
+      if (m && m.timer && Number(m.timer) > 0) {
+        const remSec = Math.max(0, Number(m.timer) - (elapsedSec || 0));
+        activeTimers.push({
+          key: 'crafted_' + tId + '_' + mId + '_' + mIdx,
+          cat: '工艺台',
+          name: tMeta.cn + '·' + mMeta.cn,
+          fromLv: lvl,
+          toLv: lvl + 1,
+          remSec,
+          remText: formatShortDuration(remSec),
+          done: remSec === 0
+        });
+      }
+      return {
+        id: mId,
+        label: mMeta.cn,
+        lvl,
+        maxLevel,
+        isMax: lvl >= maxLevel
+      };
+    });
+    const pct = totalMax > 0 ? Math.round((totalLv / totalMax) * 100) : 0;
+    defenses.push({
+      id: tId || ('t_' + tIdx),
+      name: tMeta.cn,
+      enName: tMeta.name,
+      totalLv,
+      totalMax,
+      pct,
+      isMax: totalMax > 0 && totalLv >= totalMax,
+      modules
+    });
+  });
+  return { defenses, activeTimers };
+}
+
+function parseHelpers(rawHelpers) {
+  if (!Array.isArray(rawHelpers) || !rawHelpers.length) return [];
+  return rawHelpers.map((h) => {
+    if (!h) return null;
+    const id = Number(h.data || 0);
+    const sid = id % 1000000;
+    const meta = HELPER_SHORT_ID_MAP[sid];
+    if (!meta) return null;
+    const lvl = Number(h.lvl != null ? h.lvl : (h.level || 0));
+    const maxLevel = Math.max(lvl, meta.maxLevel || lvl || 1);
+    return {
+      id,
+      name: meta.cn,
+      enName: meta.name,
+      lvl,
+      maxLevel,
+      isMax: lvl >= maxLevel
+    };
+  }).filter(Boolean);
+}
 
 function normalizeTag(raw) {
   const s = String(raw || '').trim().toUpperCase();
@@ -213,7 +341,11 @@ function formatRelativeTime(tsMs) {
   return diffDay + ' 天前';
 }
 
-function resolveNameForId(id) {
+function resolveNameForId(id, secKey) {
+  if (secKey === 'guardians') {
+    const g = resolveGuardianInfo(id);
+    if (g) return g.cn;
+  }
   if (HOME_BUILDING_NAMES[id]) return HOME_BUILDING_NAMES[id];
   if (FULL_ID_MAP[id]) return translateItemName(FULL_ID_MAP[id].name) || FULL_ID_MAP[id].name;
   if (BUILDER_HERO_ID_MAP[id]) return translateItemName(BUILDER_HERO_ID_MAP[id].name) || BUILDER_HERO_ID_MAP[id].name;
@@ -282,13 +414,15 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
     });
   });
 
-  // 3. 英雄装备（兼容 equipment / hero_equipment / equipments / heroEquipment）
+  // 3. 英雄装备（兼容国际服 900000xx 与国服 106000xx，及多字段名）
   const heroEquipment = [];
+  const seenEquip = {};
   const rawEquipmentList = raw.equipment || raw.hero_equipment || raw.equipments || raw.heroEquipment || [];
   (Array.isArray(rawEquipmentList) ? rawEquipmentList : []).forEach((eq) => {
     if (!eq) return;
-    const info = FULL_ID_MAP[Number(eq.data)];
-    if (!info) return;
+    const info = resolveEquipmentInfo(eq.data);
+    if (!info || seenEquip[info.name]) return;
+    seenEquip[info.name] = true;
     const lv = Number(eq.lvl != null ? eq.lvl : (eq.level || 0));
     const defaultMax = EPIC_EQUIPMENT_SET.has(info.name) ? 27 : 18;
     heroEquipment.push({
@@ -386,7 +520,9 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
     { key: 'buildings', cat: '建筑' },
     { key: 'traps', cat: '陷阱' },
     { key: 'heroes', cat: '英雄' },
+    { key: 'guardians', cat: '守护者' },
     { key: 'units', cat: '实验室' },
+    { key: 'siege_machines', cat: '实验室' },
     { key: 'spells', cat: '实验室' },
     { key: 'pets', cat: '战宠' },
     { key: 'buildings2', cat: '夜世界' },
@@ -404,7 +540,7 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
       activeUpgrades.push({
         key: sec.key + '_' + id + '_' + idx,
         cat: sec.cat,
-        name: resolveNameForId(id),
+        name: resolveNameForId(id, sec.key),
         fromLv: curLv,
         toLv: curLv + 1,
         remSec,
@@ -413,6 +549,13 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
       });
     });
   });
+
+  // 工艺台（限时防御）模块解析与倒计时
+  const craftedParsed = parseCraftedDefenses(raw.buildings || [], elapsedSec);
+  if (craftedParsed.activeTimers.length > 0) {
+    craftedParsed.activeTimers.forEach((t) => activeUpgrades.push(t));
+  }
+  const helpersList = parseHelpers(raw.helpers);
   activeUpgrades.sort((a, b) => a.remSec - b.remSec);
 
   // 7. 英雄/装备/科技汇总
@@ -467,6 +610,8 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
       equipmentMaxed,
       wallCount,
       overallPct,
+      craftedDefenses: craftedParsed.defenses,
+      helpers: helpersList,
       activeUpgrades,
       activeUpgradeCount: activeUpgrades.filter((u) => !u.done).length,
       doneUpgradeCount: activeUpgrades.filter((u) => u.done).length,
@@ -479,6 +624,8 @@ module.exports = {
   normalizeTag,
   parseRawVillageJson,
   adaptVillageJsonToPlayer,
+  parseCraftedDefenses,
+  parseHelpers,
   formatShortDuration,
   formatRelativeTime
 };
