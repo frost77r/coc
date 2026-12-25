@@ -45,6 +45,21 @@ function servePosterBg(req, res, pathname) {
   return serveStaticImage(req, res, pathname, '/poster-bg/', POSTER_BG_ROOT, POSTER_BG_TYPES, '海报背景', 86400);
 }
 
+function getClientIp(req) {
+  const remote = req.socket.remoteAddress || 'unknown';
+  if (remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1') {
+    const xff = req.headers['x-forwarded-for'];
+    if (typeof xff === 'string' && xff.trim()) {
+      return xff.split(',')[0].trim();
+    }
+    const xri = req.headers['x-real-ip'];
+    if (typeof xri === 'string' && xri.trim()) {
+      return xri.trim();
+    }
+  }
+  return remote;
+}
+
 const buckets = new Map(); // ip -> {count, resetAt}
 function rateLimited(ip) {
   const now = Date.now();
@@ -115,7 +130,7 @@ async function route(req, res) {
       });
       return fs.createReadStream(file).pipe(res);
     }
-    if (rateLimited(req.socket.remoteAddress || 'unknown')) {
+    if (rateLimited(getClientIp(req))) {
       return send(res, 429, { ok: false, message: '请求过于频繁' });
     }
     if (req.method === 'POST' && url.pathname === '/api/auth/login') {

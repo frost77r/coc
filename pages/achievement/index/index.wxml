@@ -10,6 +10,12 @@
     <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重试</button>
   </view>
 
+  <view class="empty-state" wx:elif="{{isCnUnsupported}}">
+    <text class="empty-title">国服账号暂不支持游戏成就</text>
+    <text class="empty-desc">国服导出的村庄 JSON 不包含成就进度数据，可切换至国际服账号查看完整成就。</text>
+    <button class="btn-primary" bindtap="goSwitchAccount" style="margin-top: 24rpx;">切换账号</button>
+  </view>
+
   <block wx:else>
     <view class="header-container">
       <view class="player-card">

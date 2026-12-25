@@ -248,13 +248,14 @@ Page({
           cache.clearCocCache();
           bindingDomain.invalidateAll();
           wx.showToast({ title: '已清除', icon: 'success' });
-          this.setData({ defaultPlayer: null, loadedOnce: false });
+          this.setData({ loadedOnce: false });
           const app = getApp();
           if (app && app.globalData) {
             app.globalData.needReloadVillage = true;
             app.globalData.needReloadClan = true;
             app.globalData.needReloadWar = true;
           }
+          this.loadStats();
         }
       }
     });

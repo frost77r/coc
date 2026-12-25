@@ -181,7 +181,7 @@ Page({
     }));
   },
 
-  _makeAccountTools() {
+  _makeAccountTools(isCn) {
     return [
       {
         title: '绑定管理',
@@ -192,7 +192,7 @@ Page({
       },
       {
         title: '游戏成就',
-        desc: '成就完成度',
+        desc: isCn ? '仅国际服' : '成就完成度',
         iconUrl: iconService.getEquipmentIcon('Heroic Torch'),
         tone: 'purple',
         url: '/pages/achievement/index/index',
@@ -253,7 +253,7 @@ Page({
       emptyHeroIconUrl: iconService.getTownHallIcon(19),
       featuredTools: this._makeFeaturedTools(savedList.length, isCn),
       utilityTools: this._makeUtilityTools(isCn),
-      accountTools: this._makeAccountTools()
+      accountTools: this._makeAccountTools(isCn)
     });
   },
 

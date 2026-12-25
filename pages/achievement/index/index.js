@@ -18,7 +18,8 @@ Page({
     },
     currentTab: 'home',
     loading: false,
-    error: ''
+    error: '',
+    isCnUnsupported: false
   },
 
   _loadedOnce: false,
@@ -80,6 +81,20 @@ Page({
   },
 
   processAchievements(playerData) {
+    if (playerData && (playerData.isCn || playerData.region === 'cn')) {
+      this.setData({
+        isCnUnsupported: true,
+        error: '',
+        player: {
+          name: playerData.name || '国服账号',
+          tag: playerData.tag || '',
+          expLevel: playerData.expLevel || 0
+        },
+        achievements: { home: [], builderBase: [] }
+      });
+      return;
+    }
+
     var achievementsList = playerData.achievements || [];
 
     var achievementsByVillage = { home: [], builderBase: [] };
@@ -94,6 +109,7 @@ Page({
     });
 
     this.setData({
+      isCnUnsupported: false,
       player: {
         name: playerData.name,
         tag: playerData.tag,
@@ -106,6 +122,10 @@ Page({
       },
       achievements: achievementsByVillage
     });
+  },
+
+  goSwitchAccount() {
+    wx.navigateTo({ url: '/pages/binding/manage/manage' });
   },
 
   switchTab(e) {

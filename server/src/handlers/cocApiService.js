@@ -354,7 +354,7 @@ async function getArmyIdMap() {
     const raw = fs.readFileSync(ARMY_ID_MAP_FILE, 'utf8');
     return { ok: true, data: JSON.parse(raw) };
   } catch (err) {
-    return { ok: false, message: '读取单位字典失败' };
+    return { ok: false, softFail: true, message: '读取单位字典失败' };
   }
 }
 

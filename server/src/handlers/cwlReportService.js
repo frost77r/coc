@@ -102,7 +102,7 @@ async function fetchWarData(clanTag) {
     const timeoutMs = remainingTime(deadline);
     if (timeoutMs <= 0) return { ok: false, message: '报表获取超时' };
     const res = await withTimeout(
-      clashRequest(`/clanwarleague/wars/${encodeTag(wTag)}`),
+      clashRequest(`/clanwarleagues/wars/${encodeTag(wTag)}`),
       timeoutMs
     );
     if (!res.ok || !res.data) return { ok: false, message: res.message || '获取对战详情失败' };
