@@ -207,11 +207,67 @@ Page({
     });
   },
 
+  onHide() {
+    this._stopHomeUpgradeTicker();
+  },
+
   onUnload() {
+    this._stopHomeUpgradeTicker();
     if (this.offIconManifestUpdated) {
       this.offIconManifestUpdated();
       this.offIconManifestUpdated = null;
     }
+  },
+
+  _stopHomeUpgradeTicker() {
+    if (this._homeUpgradeTimer) {
+      clearInterval(this._homeUpgradeTimer);
+      this._homeUpgradeTimer = null;
+    }
+  },
+
+  _startHomeUpgradeTicker() {
+    this._stopHomeUpgradeTicker();
+    const card = this.data.playerProcessed && this.data.playerProcessed.homeUpgradeCard;
+    if (!card || card.done || !this.data.defaultPlayerTag) return;
+    this._homeUpgradeTimer = setInterval(() => this._tickHomeUpgradeCard(), 1000);
+    if (this._homeUpgradeTimer && typeof this._homeUpgradeTimer.unref === 'function') {
+      this._homeUpgradeTimer.unref();
+    }
+  },
+
+  _tickHomeUpgradeCard() {
+    const p = this.data.playerProcessed;
+    if (!p || !p.homeUpgradeCard || !this.data.defaultPlayerTag) {
+      this._stopHomeUpgradeTicker();
+      return;
+    }
+    const nextCard = villageJsonAdapter.getHomeUpgradeCard(
+      this.data.defaultPlayerTag,
+      p.isCn ? p.cnNextUpgrade : null,
+      p.isCn ? p.cnActiveUpgrades : 0
+    );
+    if (!nextCard) {
+      this._stopHomeUpgradeTicker();
+      return;
+    }
+    const prev = p.homeUpgradeCard;
+    if (prev.name !== nextCard.name || prev.done !== nextCard.done || prev.activeCount !== nextCard.activeCount) {
+      this.setData({ 'playerProcessed.homeUpgradeCard': nextCard });
+      if (nextCard.done) this._stopHomeUpgradeTicker();
+      return;
+    }
+    const patch = {};
+    let changed = false;
+    if (prev.remText !== nextCard.remText) {
+      patch['playerProcessed.homeUpgradeCard.remText'] = nextCard.remText;
+      changed = true;
+    }
+    if (prev.timePct !== nextCard.timePct) {
+      patch['playerProcessed.homeUpgradeCard.timePct'] = nextCard.timePct;
+      changed = true;
+    }
+    if (changed) this.setData(patch);
   },
 
   onShow() {
@@ -236,7 +292,7 @@ Page({
         const refreshedCn = cnStore.getAdaptedPlayer(this.data.defaultPlayerTag);
         if (refreshedCn) {
           this._playerFull = refreshedCn;
-          this.setData({ playerProcessed: normalizePlayerData(refreshedCn) });
+          this.setData({ playerProcessed: normalizePlayerData(refreshedCn) }, () => this._startHomeUpgradeTicker());
         }
       } else {
         this.loadLeagueSignupEntry(this._playerFull || this.data.playerProcessed);
@@ -244,7 +300,9 @@ Page({
         const nextCard = villageJsonAdapter.getHomeUpgradeCard(this.data.defaultPlayerTag, null, 0);
         const prevCard = this.data.playerProcessed.homeUpgradeCard || null;
         if (JSON.stringify(nextCard) !== JSON.stringify(prevCard)) {
-          this.setData({ 'playerProcessed.homeUpgradeCard': nextCard });
+          this.setData({ 'playerProcessed.homeUpgradeCard': nextCard }, () => this._startHomeUpgradeTicker());
+        } else {
+          this._startHomeUpgradeTicker();
         }
       }
       return;
@@ -332,7 +390,7 @@ Page({
         leagueSignupEntry: null,
         clanWarStatus: 'none',
         loadedOnce: true
-      });
+      }, () => this._startHomeUpgradeTicker());
       if (listPlayer) {
         wx.setStorageSync('defaultPlayer', listPlayer);
       }
@@ -349,7 +407,7 @@ Page({
         error: null,
         playerProcessed: processed,
         loadedOnce: true
-      });
+      }, () => this._startHomeUpgradeTicker());
       if (listPlayer) {
         wx.setStorageSync('defaultPlayer', listPlayer);
       }
@@ -516,7 +574,7 @@ Page({
                 playerProcessed: normalizePlayerData(saved.player),
                 loading: false,
                 error: null
-              });
+              }, () => this._startHomeUpgradeTicker());
               haptics.success();
               wx.showToast({ title: '国服数据已更新', icon: 'success' });
             } catch (e) {

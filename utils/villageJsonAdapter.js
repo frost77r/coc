@@ -359,14 +359,32 @@ function parseRawVillageJson(input) {
   return obj;
 }
 
+function pad2(n) {
+  return n < 10 ? ('0' + n) : String(n);
+}
+
+// 精确到秒的倒计时格式化（利用 JSON 原始秒级 timestamp 与 timer）
+function formatPreciseCountdown(sec, doneLabel) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  if (s === 0) return doneLabel || '已完工';
+  const days = Math.floor(s / 86400);
+  const hours = Math.floor((s % 86400) / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (days > 0) {
+    return days + '天 ' + pad2(hours) + ':' + pad2(mins) + ':' + pad2(secs);
+  }
+  if (hours > 0) {
+    return hours + '时' + pad2(mins) + '分' + pad2(secs) + '秒';
+  }
+  if (mins > 0) {
+    return mins + '分' + pad2(secs) + '秒';
+  }
+  return secs + '秒';
+}
+
 function formatShortDuration(sec) {
-  const s = Math.max(0, Math.round(Number(sec) || 0));
-  if (s === 0) return '已完成';
-  const totalHours = Math.ceil(s / 3600);
-  const days = Math.floor(totalHours / 24);
-  const hours = totalHours % 24;
-  if (days > 0) return days + '天' + (hours > 0 ? (hours + '时') : '');
-  return Math.max(1, hours) + '小时';
+  return formatPreciseCountdown(sec, '已完成');
 }
 
 function formatRelativeTime(tsMs) {
@@ -736,7 +754,7 @@ function getHomeUpgradeCard(tag, fallbackNextUpgrade, fallbackActiveCount) {
         toLv: t.toLv,
         lvText: 'Lv.' + t.fromLv + '→' + t.toLv,
         remSec,
-        remText: remSec === 0 ? '已完工' : formatShortDuration(remSec),
+        remText: formatPreciseCountdown(remSec, '已完工'),
         done: remSec === 0,
         timePct
       };
@@ -822,6 +840,7 @@ module.exports = {
   parseCollections,
   getHomeUpgradeCard,
   resolveNameForId,
+  formatPreciseCountdown,
   formatShortDuration,
   formatRelativeTime
 };

@@ -136,11 +136,16 @@ function formatCostShort(n) {
 function formatDuration(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
   if (s === 0) return '已完工 · 空闲';
-  const totalHours = Math.ceil(s / 3600);
-  const days = Math.floor(totalHours / 24);
-  const hours = totalHours % 24;
+  const days = Math.floor(s / 86400);
+  const hours = Math.floor((s % 86400) / 3600);
+  const mins = Math.floor((s % 3600) / 60);
   if (days > 0) return days + '天' + (hours > 0 ? (hours + '时') : '');
-  return Math.max(1, hours) + '小时';
+  if (hours > 0) return hours + '时' + (mins > 0 ? (mins + '分') : '');
+  return Math.max(1, mins) + '分钟';
+}
+
+function formatLiveCountdown(sec) {
+  return villageJsonAdapter.formatPreciseCountdown(sec, '已完工 · 空闲');
 }
 
 function calcUpgradeTimePct(remSec, rawTimerSec, totalTimeSec, elapsedSec) {
@@ -317,7 +322,8 @@ function parseVillageExport(rawObj, builderCount) {
           remSec,
           rawTimer: Number(entry.timer),
           stepTotalSec,
-          remText: formatDuration(remSec),
+          exportTs,
+          remText: formatLiveCountdown(remSec),
           timePct,
           showProgress: true,
           done: remSec === 0
@@ -396,7 +402,8 @@ function parseVillageExport(rawObj, builderCount) {
         remSec,
         rawTimer: Number(entry.timer),
         stepTotalSec: 0,
-        remText: formatDuration(remSec),
+        exportTs,
+        remText: formatLiveCountdown(remSec),
         timePct,
         showProgress: true,
         done: remSec === 0
@@ -420,7 +427,10 @@ function parseVillageExport(rawObj, builderCount) {
         lvBadge: 'Lv.' + t.fromLv + '→' + t.toLv,
         subText: 'Lv.' + t.fromLv + ' → Lv.' + t.toLv,
         helperTag: '',
-        remText: formatDuration(t.remSec),
+        remText: formatLiveCountdown(t.remSec),
+        rawTimer: Number(t.remSec || 0) + elapsedSec,
+        stepTotalSec: 0,
+        exportTs,
         timePct: t.done ? 100 : calcUpgradeTimePct(t.remSec, t.remSec + elapsedSec, 0, elapsedSec),
         showProgress: true,
         iconUrl: CRAFTING_STATION_ICON,
@@ -730,14 +740,88 @@ Page({
     const key = ctx ? (ctx.region + ':' + ctx.tag) : 'none';
     if (this._loadedAccountKey !== key) {
       this._restoreSaved();
+    } else {
+      this._startCountdownTicker();
     }
   },
 
+  onHide() {
+    this._stopCountdownTicker();
+  },
+
   onUnload() {
+    this._stopCountdownTicker();
     if (this._offManifest) {
       this._offManifest();
       this._offManifest = null;
     }
+  },
+
+  _stopCountdownTicker() {
+    if (this._countdownTimer) {
+      clearInterval(this._countdownTimer);
+      this._countdownTimer = null;
+    }
+  },
+
+  _startCountdownTicker() {
+    this._stopCountdownTicker();
+    const hasBusy = (this._allUpgradeSlots || []).some(s => s.status === 'busy' && s.rawTimer > 0);
+    if (!hasBusy) return;
+    this._countdownTimer = setInterval(() => this._tickCountdowns(), 1000);
+    if (this._countdownTimer && typeof this._countdownTimer.unref === 'function') {
+      this._countdownTimer.unref();
+    }
+  },
+
+  _tickCountdowns() {
+    const all = this._allUpgradeSlots || [];
+    if (!all.length) {
+      this._stopCountdownTicker();
+      return;
+    }
+    const nowSec = Math.floor(Date.now() / 1000);
+    let crossedZero = false;
+    let stillBusy = false;
+
+    all.forEach(slot => {
+      if (slot.status !== 'busy' || !slot.rawTimer) return;
+      const elapsed = slot.exportTs > 1000000000 ? Math.max(0, nowSec - slot.exportTs) : 0;
+      const remSec = Math.max(0, slot.rawTimer - elapsed);
+      slot.remSec = remSec;
+      slot.remText = formatLiveCountdown(remSec);
+      slot.timePct = calcUpgradeTimePct(remSec, slot.rawTimer, slot.stepTotalSec || 0, elapsed);
+      if (remSec === 0) crossedZero = true;
+      else stillBusy = true;
+    });
+
+    if (crossedZero) {
+      this._rebuildReport();
+      return;
+    }
+    if (!stillBusy) {
+      this._stopCountdownTicker();
+      return;
+    }
+
+    const visible = this.data.visibleUpgradeSlots || [];
+    const patch = {};
+    let hasPatch = false;
+    for (let i = 0; i < visible.length; i++) {
+      const item = visible[i];
+      if (item.status !== 'busy') continue;
+      const src = all.find(s => s.key === item.key);
+      if (!src) continue;
+      if (item.remText !== src.remText) {
+        patch[`visibleUpgradeSlots[${i}].remText`] = src.remText;
+        hasPatch = true;
+      }
+      if (item.timePct !== src.timePct) {
+        patch[`visibleUpgradeSlots[${i}].timePct`] = src.timePct;
+        hasPatch = true;
+      }
+    }
+    if (hasPatch) this.setData(patch);
   },
 
   _getActiveAccountContext() {
@@ -923,6 +1007,7 @@ Page({
       }, () => {
         this._filterUpgradeSlots();
         this._filterUnmaxed();
+        this._startCountdownTicker();
       });
     } catch (e) {
       wx.showToast({ title: e.message || '解析失败', icon: 'none' });
