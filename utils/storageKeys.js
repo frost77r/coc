@@ -9,5 +9,6 @@ module.exports = {
   CN_ACCOUNTS: 'coc_cn_accounts_v1',
   CN_JSON_PREFIX: 'coc_cn_json_v1_',
   ACTIVE_DEFAULT_ACCOUNT: 'coc_active_default_account_v1',
-  VILLAGE_EXPORT_PREFIX: 'coc_village_export_v2_'
+  VILLAGE_EXPORT_PREFIX: 'coc_village_export_v2_',
+  VILLAGE_SUMMARY_PREFIX: 'coc_village_summary_v1_'
 };

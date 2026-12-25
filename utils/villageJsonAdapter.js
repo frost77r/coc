@@ -3,6 +3,7 @@
 
 const bundledArmyIdMap = require('../army-id-map.latest.js');
 const { translateItemName } = require('./cocI18n');
+const { VILLAGE_EXPORT_PREFIX, VILLAGE_SUMMARY_PREFIX } = require('./storageKeys');
 
 // 主世界建筑名称（用于正在升级倒计时展示）
 const HOME_BUILDING_NAMES = {
@@ -707,6 +708,111 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
   };
 }
 
+// 为国际服/国服首页生成「即将完工」升级快报卡片数据（带精准时间进度条，零分包依赖）
+function getHomeUpgradeCard(tag, fallbackNextUpgrade, fallbackActiveCount) {
+  const norm = normalizeTag(tag);
+  const clean = norm ? norm.replace(/^#/, '') : '';
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  function buildCardFromTimers(timers, exportTs) {
+    if (!Array.isArray(timers) || !timers.length) return null;
+    const elapsedSec = exportTs > 1000000000 ? Math.max(0, nowSec - exportTs) : 0;
+    const computed = timers.map((t) => {
+      const rawTimer = Math.max(1, Number(t.rawTimer || t.timer || 0));
+      const remSec = Math.max(0, rawTimer - elapsedSec);
+      const stepTotalSec = Number(t.stepTotalSec || 0);
+      let timePct = 100;
+      if (remSec > 0) {
+        if (stepTotalSec > 0) {
+          const denom = Math.max(stepTotalSec, rawTimer);
+          timePct = Math.min(99, Math.max(2, Math.round(((denom - remSec) / denom) * 100)));
+        } else {
+          timePct = Math.min(99, Math.max(5, Math.round((elapsedSec / rawTimer) * 100)));
+        }
+      }
+      return {
+        name: t.name,
+        fromLv: t.fromLv,
+        toLv: t.toLv,
+        lvText: 'Lv.' + t.fromLv + '→' + t.toLv,
+        remSec,
+        remText: remSec === 0 ? '已完工' : formatShortDuration(remSec),
+        done: remSec === 0,
+        timePct
+      };
+    });
+    computed.sort((a, b) => a.remSec - b.remSec);
+    const busyList = computed.filter((x) => !x.done);
+    const target = busyList[0] || computed[0];
+    if (!target) return null;
+    const activeCount = busyList.length;
+    const doneCount = computed.length - activeCount;
+    return {
+      ...target,
+      activeCount,
+      doneCount,
+      badgeText: target.done ? '已完工' : '即将完工',
+      metaText: activeCount > 1
+        ? ('共 ' + activeCount + ' 项进行中')
+        : (doneCount > 0 ? (doneCount + ' 项已完工 · 点此更新') : '进行中')
+    };
+  }
+
+  // 1. 优先读取 village-progress 写入的带精确总时长摘要（国际服 / 国服通用）
+  if (clean && typeof wx !== 'undefined' && wx.getStorageSync) {
+    try {
+      const summary = wx.getStorageSync(VILLAGE_SUMMARY_PREFIX + clean);
+      if (summary && Array.isArray(summary.timers) && summary.timers.length > 0) {
+        const card = buildCardFromTimers(summary.timers, Number(summary.exportTs || 0));
+        if (card) return card;
+      }
+    } catch (e) {}
+
+    // 2. 若仅存了国际服原始 JSON 而尚未生成摘要，直接轻量提取倒计时
+    try {
+      const raw = wx.getStorageSync(VILLAGE_EXPORT_PREFIX + clean);
+      if (raw && typeof raw === 'object') {
+        const adapted = adaptVillageJsonToPlayer(raw, { playerTag: norm });
+        const list = (adapted && adapted.cnMeta && adapted.cnMeta.activeUpgrades) || [];
+        if (list.length > 0) {
+          const exportTs = Number(raw.timestamp || 0);
+          const elapsedSec = exportTs > 1000000000 ? Math.max(0, nowSec - exportTs) : 0;
+          const timers = list.map((u) => ({
+            name: u.name,
+            fromLv: u.fromLv,
+            toLv: u.toLv,
+            rawTimer: u.remSec + elapsedSec,
+            stepTotalSec: 0
+          }));
+          const card = buildCardFromTimers(timers, exportTs);
+          if (card) return card;
+        }
+      }
+    } catch (e) {}
+  }
+
+  // 3. 兜底使用国服适配器的 nextUpgrade（首次导入国服 JSON 尚未进入全村进度页时）
+  if (fallbackNextUpgrade && fallbackNextUpgrade.name) {
+    const done = !!fallbackNextUpgrade.done;
+    const activeCount = Number(fallbackActiveCount || (done ? 0 : 1));
+    return {
+      name: fallbackNextUpgrade.name,
+      fromLv: fallbackNextUpgrade.fromLv,
+      toLv: fallbackNextUpgrade.toLv,
+      lvText: 'Lv.' + fallbackNextUpgrade.fromLv + '→' + fallbackNextUpgrade.toLv,
+      remSec: Number(fallbackNextUpgrade.remSec || 0),
+      remText: done ? '已完工' : (fallbackNextUpgrade.remText || '进行中'),
+      done,
+      timePct: done ? 100 : 35,
+      activeCount,
+      doneCount: done ? 1 : 0,
+      badgeText: done ? '已完工' : '即将完工',
+      metaText: activeCount > 1 ? ('共 ' + activeCount + ' 项进行中') : (done ? '点此更新 JSON' : '查看全部工位')
+    };
+  }
+  return null;
+}
+
 module.exports = {
   normalizeTag,
   parseRawVillageJson,
@@ -714,6 +820,7 @@ module.exports = {
   parseCraftedDefenses,
   parseHelpers,
   parseCollections,
+  getHomeUpgradeCard,
   resolveNameForId,
   formatShortDuration,
   formatRelativeTime

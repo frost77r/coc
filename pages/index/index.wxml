@@ -117,11 +117,22 @@
           </block>
         </view>
 
-        <!-- 国服最近升级倒计时快报条 -->
-        <view class="cn-upgrade-strip" wx:if="{{playerProcessed.cnNextUpgrade}}" bindtap="goVillageProgress">
-          <text class="cn-upgrade-tag">{{playerProcessed.cnNextUpgrade.done ? '已完工' : '即将完工'}}</text>
-          <text class="cn-upgrade-name">{{playerProcessed.cnNextUpgrade.name}} Lv{{playerProcessed.cnNextUpgrade.fromLv}}→{{playerProcessed.cnNextUpgrade.toLv}}</text>
-          <text class="cn-upgrade-rem">{{playerProcessed.cnNextUpgrade.remText}}</text>
+        <!-- 国服即将完工升级快报卡（含进度条） -->
+        <view class="home-upgrade-card {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}" wx:if="{{playerProcessed.homeUpgradeCard}}" bindtap="goVillageProgress">
+          <view class="huc-top">
+            <text class="huc-badge {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}">{{playerProcessed.homeUpgradeCard.badgeText}}</text>
+            <text class="huc-name">{{playerProcessed.homeUpgradeCard.name}}</text>
+            <text class="huc-lv">{{playerProcessed.homeUpgradeCard.lvText}}</text>
+            <text class="huc-rem {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}">{{playerProcessed.homeUpgradeCard.remText}}</text>
+            <text class="huc-arrow">›</text>
+          </view>
+          <view class="huc-bar-row">
+            <view class="huc-bar-bg">
+              <view class="huc-bar-fill {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}" style="width: {{playerProcessed.homeUpgradeCard.timePct}}%;"></view>
+            </view>
+            <text class="huc-pct {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}">{{playerProcessed.homeUpgradeCard.timePct}}%</text>
+            <text class="huc-meta">{{playerProcessed.homeUpgradeCard.metaText}}</text>
+          </view>
         </view>
 
         <!-- 操作按钮 -->
@@ -242,6 +253,24 @@
         <view class="profile-stat-item">
           <text class="profile-stat-value">{{playerProcessed.defenseWinsText}}</text>
           <text class="profile-stat-label">防守胜利</text>
+        </view>
+      </view>
+
+      <!-- 国际服即将完工升级快报卡（导入本账号 JSON 后自动呈现） -->
+      <view class="home-upgrade-card {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}" wx:if="{{playerProcessed.homeUpgradeCard}}" bindtap="goVillageProgress">
+        <view class="huc-top">
+          <text class="huc-badge {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}">{{playerProcessed.homeUpgradeCard.badgeText}}</text>
+          <text class="huc-name">{{playerProcessed.homeUpgradeCard.name}}</text>
+          <text class="huc-lv">{{playerProcessed.homeUpgradeCard.lvText}}</text>
+          <text class="huc-rem {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}">{{playerProcessed.homeUpgradeCard.remText}}</text>
+          <text class="huc-arrow">›</text>
+        </view>
+        <view class="huc-bar-row">
+          <view class="huc-bar-bg">
+            <view class="huc-bar-fill {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}" style="width: {{playerProcessed.homeUpgradeCard.timePct}}%;"></view>
+          </view>
+          <text class="huc-pct {{playerProcessed.homeUpgradeCard.done ? 'done' : ''}}">{{playerProcessed.homeUpgradeCard.timePct}}%</text>
+          <text class="huc-meta">{{playerProcessed.homeUpgradeCard.metaText}}</text>
         </view>
       </view>
 

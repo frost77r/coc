@@ -5,7 +5,7 @@ const villageMeta = require('../data/villageMeta');
 const iconService = require('../../../utils/cocIconService');
 const cnStore = require('../../../utils/cnAccountStore');
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
-const { DEFAULT_PLAYER, VILLAGE_EXPORT_PREFIX } = require('../../../utils/storageKeys');
+const { DEFAULT_PLAYER, VILLAGE_EXPORT_PREFIX, VILLAGE_SUMMARY_PREFIX } = require('../../../utils/storageKeys');
 const { getIconByType, getTownHallIcon, getBuildingLevelIcon } = iconService;
 
 const LEGACY_STORAGE_KEY = 'coc_village_export_v1';
@@ -38,6 +38,12 @@ function getExportStorageKey(tag) {
   const norm = villageJsonAdapter.normalizeTag(tag);
   if (!norm) return '';
   return VILLAGE_EXPORT_PREFIX + norm.replace(/^#/, '');
+}
+
+function getSummaryStorageKey(tag) {
+  const norm = villageJsonAdapter.normalizeTag(tag);
+  if (!norm) return '';
+  return VILLAGE_SUMMARY_PREFIX + norm.replace(/^#/, '');
 }
 
 function getMetaIcon(meta, level) {
@@ -309,6 +315,8 @@ function parseVillageExport(rawObj, builderCount) {
           subText: 'Lv.' + curLv + ' → Lv.' + (curLv + 1),
           helperTag: entry.helper_recurrent ? '学徒常驻' : '',
           remSec,
+          rawTimer: Number(entry.timer),
+          stepTotalSec,
           remText: formatDuration(remSec),
           timePct,
           showProgress: true,
@@ -386,6 +394,8 @@ function parseVillageExport(rawObj, builderCount) {
         subText: 'Lv.' + curLv + ' → Lv.' + (curLv + 1),
         helperTag: '',
         remSec,
+        rawTimer: Number(entry.timer),
+        stepTotalSec: 0,
         remText: formatDuration(remSec),
         timePct,
         showProgress: true,
@@ -869,6 +879,30 @@ Page({
       if (this._linkedCnTag && report.overallPct > 0 && reportTag === villageJsonAdapter.normalizeTag(this._linkedCnTag)) {
         cnStore.updateProgressPct(this._linkedCnTag, report.overallPct);
       }
+      // 同步轻量升级摘要到本地，供国际服/国服首页实时展示「即将完工」卡片与精准时间进度条
+      if (reportTag && reportTag !== '#DEMO19TH') {
+        const sumKey = getSummaryStorageKey(reportTag);
+        if (sumKey) {
+          try {
+            wx.setStorageSync(sumKey, {
+              tag: reportTag,
+              exportTs: Number((this._rawExport && this._rawExport.timestamp) || 0),
+              overallPct: report.overallPct,
+              totalBusy: report.totalBusy,
+              totalCap: report.totalCap,
+              idleSlotCount: report.idleSlotCount,
+              timers: (report.activeUpgrades || []).map(u => ({
+                name: u.name,
+                fromLv: u.fromLv,
+                toLv: u.toLv,
+                rawTimer: Number(u.rawTimer || u.remSec || 0),
+                stepTotalSec: Number(u.stepTotalSec || 0),
+                trackLabel: u.trackLabel || ''
+              }))
+            });
+          } catch (e) {}
+        }
+      }
 
       const disp = this._resolveAccountDisplay(reportTag);
       const ctx = this.data.activeAccount || this._getActiveAccountContext();
@@ -1107,6 +1141,10 @@ Page({
         const key = getExportStorageKey(reportTag);
         if (key) {
           try { wx.removeStorageSync(key); } catch (e) {}
+        }
+        const sumKey = getSummaryStorageKey(reportTag);
+        if (sumKey) {
+          try { wx.removeStorageSync(sumKey); } catch (e) {}
         }
         try {
           const legacy = wx.getStorageSync(LEGACY_STORAGE_KEY);

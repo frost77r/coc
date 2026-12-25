@@ -3,6 +3,7 @@ const { callApi } = require('../../utils/api');
 const cache = require('../../utils/cache');
 const bindingDomain = require('../../utils/cache/domains/binding');
 const cnStore = require('../../utils/cnAccountStore');
+const villageJsonAdapter = require('../../utils/villageJsonAdapter');
 const warStatus = require('../../utils/warStatus');
 const {
   formatRole, formatWarPreference, formatVillage, translateItemName,
@@ -117,6 +118,7 @@ function normalizePlayerData(player) {
     cnActiveUpgradesText: String(cnMeta.activeUpgradeCount || 0),
     cnSyncTimeText: cnMeta.syncTimeText || '刚刚同步',
     cnNextUpgrade: cnMeta.nextUpgrade || null,
+    homeUpgradeCard: villageJsonAdapter.getHomeUpgradeCard(player.tag, cnMeta.nextUpgrade, cnMeta.activeUpgradeCount),
     levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
     battleIconUrl: iconService.getStaticIcon('battle'),
     clanWarIconUrl: iconService.getStaticIcon('clan-war'),
@@ -238,6 +240,12 @@ Page({
         }
       } else {
         this.loadLeagueSignupEntry(this._playerFull || this.data.playerProcessed);
+        // 同步刷新国际服本地 JSON 的「即将完工」卡片与实时进度条
+        const nextCard = villageJsonAdapter.getHomeUpgradeCard(this.data.defaultPlayerTag, null, 0);
+        const prevCard = this.data.playerProcessed.homeUpgradeCard || null;
+        if (JSON.stringify(nextCard) !== JSON.stringify(prevCard)) {
+          this.setData({ 'playerProcessed.homeUpgradeCard': nextCard });
+        }
       }
       return;
     }
