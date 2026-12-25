@@ -612,7 +612,7 @@
 }
 
 .menu-icon.feedback {
-  background: #FEF3C7;
+  background: var(--surface-soft);
   color: #D97706;
 }
 

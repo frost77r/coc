@@ -28,7 +28,8 @@ Page({
       player: '',
       clan: '',
       clean: '',
-      sync: ''
+      sync: '',
+      feedback: ''
     }
   },
 
@@ -53,7 +54,8 @@ Page({
         player: iconService.getHeroIcon('Barbarian King'),
         clan: iconService.getIconByType('village', 'Clan Castle'),
         clean: iconService.getSpellIcon('Recall Spell'),
-        sync: iconService.getIconByType('village', 'Laboratory')
+        sync: iconService.getIconByType('village', 'Laboratory'),
+        feedback: iconService.getEquipmentIcon('Healing Tome')
       }
     });
   },
