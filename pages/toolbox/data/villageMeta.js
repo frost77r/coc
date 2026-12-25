@@ -61,19 +61,29 @@ function calcRemainingForItem(meta, curLv, th, count) {
   };
 }
 
-function getSingleStepTimeSec(meta, curLv) {
-  if (!meta || !meta.l || !meta.l.length) return 0;
+function getSingleStepUpgrade(meta, curLv) {
+  if (!meta || !meta.l || !meta.l.length) return { cost: 0, timeSec: 0 };
   const lvNow = Math.max(0, Number(curLv) || 0);
   const targetRowLv = isUpgradeFromCurrentRow(meta) ? Math.max(1, lvNow) : (lvNow + 1);
   for (let i = 0; i < meta.l.length; i++) {
-    if (meta.l[i][0] === targetRowLv) return Number(meta.l[i][3] || 0);
+    if (meta.l[i][0] === targetRowLv) {
+      return {
+        cost: Number(meta.l[i][2] || 0),
+        timeSec: Number(meta.l[i][3] || 0)
+      };
+    }
   }
-  return 0;
+  return { cost: 0, timeSec: 0 };
+}
+
+function getSingleStepTimeSec(meta, curLv) {
+  return getSingleStepUpgrade(meta, curLv).timeSec;
 }
 
 module.exports = {
   VILLAGE_META,
   getMaxLevelForTh,
+  getSingleStepUpgrade,
   getSingleStepTimeSec,
   calcRemainingForItem
 };

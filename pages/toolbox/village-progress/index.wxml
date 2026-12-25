@@ -38,6 +38,7 @@
         </view>
         <view class="hero-btns">
           <view class="mini-btn" bindtap="onReimportTap">更新JSON</view>
+          <view class="mini-btn poster" bindtap="onOpenProgressPoster" wx:if="{{report.tag !== '#DEMO19TH'}}">体检海报</view>
           <view class="mini-btn ghost" bindtap="onBackToActiveAccount" wx:if="{{isViewingOtherAccount || report.tag === '#DEMO19TH'}}">返回当前号</view>
           <view class="mini-btn ghost" bindtap="onClearSaved" wx:elif="{{!isLinkedCn}}">清除</view>
         </view>
@@ -51,6 +52,23 @@
       <view class="res-strip">
         <text class="res-chip gold">金 {{report.totalGoldText}}</text><text class="res-chip elixir">水 {{report.totalElixirText}}</text><text class="res-chip dark">黑 {{report.totalDarkText}}</text>
         <view class="worker-toggle"><text class="wt-opt {{builderCount === 5 ? 'active' : ''}}" data-count="5" bindtap="onSelectBuilders">5工</text><text class="wt-opt {{builderCount === 6 ? 'active' : ''}}" data-count="6" bindtap="onSelectBuilders">6工</text></view>
+      </view>
+    </view>
+
+    <!-- 金票折扣 & 村落助手真实加速配置条 -->
+    <view class="boost-bar">
+      <view class="boost-group">
+        <text class="boost-lbl">金票</text>
+        <view class="gp-pills">
+          <text class="gp-pill {{goldPassDiscount === 0 ? 'active' : ''}}" data-discount="0" bindtap="onSelectGoldPass">无</text>
+          <text class="gp-pill {{goldPassDiscount === 10 ? 'active' : ''}}" data-discount="10" bindtap="onSelectGoldPass">10%</text>
+          <text class="gp-pill {{goldPassDiscount === 15 ? 'active' : ''}}" data-discount="15" bindtap="onSelectGoldPass">15%</text>
+          <text class="gp-pill {{goldPassDiscount === 20 ? 'active' : ''}}" data-discount="20" bindtap="onSelectGoldPass">20%</text>
+        </view>
+      </view>
+      <view class="helper-boost-pill {{useHelpers && report.hasAnySpeedHelper ? 'active' : ''}} {{!report.hasAnySpeedHelper ? 'disabled' : ''}}" bindtap="onToggleUseHelpers">
+        <text class="hb-dot"></text>
+        <text class="hb-txt">{{report.hasAnySpeedHelper ? (useHelpers ? '助手加速中' : '助手未计入') : '无加速助手'}}</text>
       </view>
     </view>
 
@@ -109,6 +127,42 @@
           <view class="up-status-badge {{item.status}}">{{item.remText}}</view>
         </view>
       </view>
+    </view>
+
+    <!-- 魔法书 / 锤最优推荐 Top 5 -->
+    <view class="card" wx:if="{{report.hasMagicRecs}}">
+      <view class="sec-head clickable" bindtap="onToggleMagicCollapse">
+        <view class="sec-title-row">
+          <text class="sec-title">魔法书 / 锤最优推荐</text>
+          <text class="magic-sub-pill">Top 5</text>
+        </view>
+        <view class="collapse-chip">{{collapseMagic ? '展开' : '收起'}}</view>
+      </view>
+      <block wx:if="{{!collapseMagic}}">
+        <view class="magic-tabs">
+          <view class="magic-tab {{magicTab === 'bld' ? 'active' : ''}}" data-tab="bld" bindtap="onSelectMagicTab">建筑·陷阱</view>
+          <view class="magic-tab {{magicTab === 'hero' ? 'active' : ''}}" data-tab="hero" bindtap="onSelectMagicTab">英雄</view>
+          <view class="magic-tab {{magicTab === 'lab' ? 'active' : ''}}" data-tab="lab" bindtap="onSelectMagicTab">实验室·战宠</view>
+        </view>
+        <view class="magic-list" wx:if="{{visibleMagicRecs.length > 0}}">
+          <view class="magic-row" wx:for="{{visibleMagicRecs}}" wx:key="key">
+            <view class="magic-rank rank-{{item.rank}}">{{item.rank}}</view>
+            <view class="item-icon-wrap">
+              <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load binderror="onMagicIconError" data-index="{{index}}" wx:if="{{item.iconUrl}}" />
+              <view class="icon-fallback" wx:else>{{item.iconBadge}}</view>
+            </view>
+            <view class="magic-main">
+              <view class="magic-name-row">
+                <text class="up-name">{{item.name}}</text>
+                <text class="lv-inline">{{item.lvBadge}}</text>
+              </view>
+              <text class="magic-cost {{item.resCode}}" wx:if="{{item.stepCost > 0}}">省 {{item.resLabel}} {{item.stepCostText}}</text>
+            </view>
+            <view class="magic-save-pill">省 {{item.stepTimeText}}</view>
+          </view>
+        </view>
+        <view class="magic-empty" wx:else>该类别已全部满级，无需使用魔法物品</view>
+      </block>
     </view>
 
     <!-- 分类进度 -->
@@ -233,6 +287,46 @@
         <text class="unmaxed-done-title">当前分类已全部满级</text>
         <text class="unmaxed-done-btn" data-cat="all" bindtap="onSelectUnmaxedTab">查看全部待升级</text>
       </view>
+    </view>
+
+    <!-- 夜世界进度 & 第六工人（B.O.B）解锁追踪 -->
+    <view class="card" wx:if="{{report.builderBase}}">
+      <view class="sec-head clickable" bindtap="onToggleBuilderBaseCollapse">
+        <view class="sec-title-row">
+          <text class="sec-title">夜世界进度 · BH{{report.builderBase.bh}}</text>
+          <text class="bb-pct-pill">{{report.builderBase.overallPct}}%</text>
+          <text class="bob-badge {{report.builderBase.bob.unlocked ? 'done' : ''}}">{{report.builderBase.bob.unlocked ? '已解锁六工' : ('六工 ' + report.builderBase.bob.completedCount + '/4')}}</text>
+        </view>
+        <view class="collapse-chip">{{collapseBuilderBase ? '展开' : '收起'}}</view>
+      </view>
+      <block wx:if="{{!collapseBuilderBase}}">
+        <!-- 第六工人 4 项条件 -->
+        <view class="bob-box {{report.builderBase.bob.unlocked ? 'unlocked' : ''}}">
+          <view class="bob-head">
+            <text class="bob-title">第六工人（B.O.B 控制室）</text>
+            <text class="bob-status">{{report.builderBase.bob.unlocked ? '全部达成' : (report.builderBase.bob.completedCount + ' / 4 项完成')}}</text>
+          </view>
+          <view class="bob-task-list">
+            <view class="bob-task {{item.done ? 'done' : ''}}" wx:for="{{report.builderBase.bob.tasks}}" wx:key="key">
+              <view class="bob-task-top">
+                <text class="bob-task-lbl">{{item.label}}</text>
+                <text class="bob-task-val {{item.done ? 'done' : ''}}">{{item.done ? '已达成' : item.detail}}</text>
+              </view>
+              <view class="bob-bar-bg"><view class="bob-bar-fill {{item.done ? 'done' : ''}}" style="width: {{item.pct}}%;"></view></view>
+            </view>
+          </view>
+        </view>
+        <!-- 夜世界分类进度条 -->
+        <view class="bb-cat-grid">
+          <view class="bb-cat-tile" wx:for="{{report.builderBase.categories}}" wx:key="key">
+            <view class="bb-cat-head">
+              <text class="bb-cat-lbl">{{item.label}}</text>
+              <text class="bb-cat-pct">{{item.pct}}%</text>
+            </view>
+            <view class="bb-bar-bg"><view class="bb-bar-fill" style="width: {{item.pct}}%;"></view></view>
+          </view>
+        </view>
+      </block>
     </view>
 
     <!-- 藏品统计（0 额外图片轻量概览） -->
