@@ -269,6 +269,8 @@ Page({
   data: {
     themeStyle: '',
     townHallIcon: '',
+    accountName: '',
+    isLinkedCn: false,
     builderCount: 6,
     activeCat: 'all',
     report: null,
@@ -320,9 +322,30 @@ Page({
     } catch (e) {}
   },
 
+  _resolveAccountDisplay(tag) {
+    const norm = villageJsonAdapter.normalizeTag(tag);
+    if (norm === '#DEMO19TH') {
+      return { name: '19 本示例村庄', isCn: false };
+    }
+    if (norm) {
+      const cnMeta = cnStore.getAccountMeta(norm);
+      if (cnMeta) {
+        return { name: cnMeta.playerName || norm, isCn: true };
+      }
+      try {
+        const defPlayer = wx.getStorageSync(DEFAULT_PLAYER) || null;
+        const defTag = defPlayer && villageJsonAdapter.normalizeTag(defPlayer.playerTag || defPlayer.tag);
+        if (defTag && defTag === norm) {
+          return { name: defPlayer.playerName || defPlayer.name || norm, isCn: !!(defPlayer.isCn || defPlayer.region === 'cn') };
+        }
+      } catch (e) {}
+    }
+    return { name: '', isCn: false };
+  },
+
   _rebuildReport() {
     if (!this._rawExport) {
-      this.setData({ report: null, visibleUnmaxed: [] });
+      this.setData({ report: null, visibleUnmaxed: [], accountName: '', isLinkedCn: false });
       return;
     }
     try {
@@ -332,7 +355,13 @@ Page({
       if (this._linkedCnTag && report.overallPct > 0) {
         cnStore.updateProgressPct(this._linkedCnTag, report.overallPct);
       }
-      this.setData({ report: summaryReport, townHallIcon: getTownHallIcon(report.th) }, () => this._filterUnmaxed());
+      const disp = this._resolveAccountDisplay(this._linkedCnTag || report.tag);
+      this.setData({
+        report: summaryReport,
+        townHallIcon: getTownHallIcon(report.th),
+        accountName: disp.name,
+        isLinkedCn: disp.isCn
+      }, () => this._filterUnmaxed());
     } catch (e) {
       wx.showToast({ title: e.message || '解析失败', icon: 'none' });
     }
@@ -360,18 +389,72 @@ Page({
     this.setData({ activeCat: next }, () => this._filterUnmaxed());
   },
 
+  onReimportTap() {
+    haptics.tap();
+    wx.showActionSheet({
+      itemList: ['从剪贴板读取并校验', '手动粘贴 JSON'],
+      success: (sheet) => {
+        if (sheet.tapIndex === 1) {
+          this.onOpenModal();
+          return;
+        }
+        this.onQuickPaste();
+      }
+    });
+  },
+
   onQuickPaste() {
     wx.getClipboardData({
       success: (res) => {
         const text = String((res && res.data) || '').trim();
         if (!text) {
-          wx.showToast({ title: '剪贴板为空', icon: 'none' });
+          wx.showToast({ title: '剪贴板为空，请先复制导出 JSON', icon: 'none' });
           return;
         }
-        this._applyJsonText(text);
+        this._confirmAndApplyJsonText(text);
       },
       fail: () => {
         wx.showToast({ title: '读取剪贴板失败', icon: 'none' });
+      }
+    });
+  },
+
+  _confirmAndApplyJsonText(text) {
+    let obj;
+    let previewReport;
+    try {
+      obj = villageJsonAdapter.parseRawVillageJson(text);
+      previewReport = parseVillageExport(obj, this.data.builderCount);
+    } catch (e) {
+      const msg = e.message && e.message.includes('JSON') ? 'JSON 格式有误，请完整复制游戏导出数据' : (e.message || '解析失败');
+      wx.showModal({
+        title: '未检测到有效 JSON',
+        content: msg + '\n\n请先在游戏内「设置 → 更多设置 → 导出数据 → 复制」，或选择手动粘贴。',
+        confirmText: '手动粘贴',
+        success: (r) => {
+          if (r.confirm) this.onOpenModal();
+        }
+      });
+      return;
+    }
+
+    const currentTag = this.data.report && this.data.report.tag ? villageJsonAdapter.normalizeTag(this.data.report.tag) : '';
+    const nextTag = obj.tag ? villageJsonAdapter.normalizeTag(obj.tag) : '';
+    const nextDisp = this._resolveAccountDisplay(nextTag);
+    const nextLabel = nextDisp.name && nextDisp.name !== nextTag ? `${nextDisp.name} (${nextTag})` : (nextTag || '未标明标签');
+    const isDiffAccount = !!(currentTag && currentTag !== '#DEMO19TH' && nextTag && nextTag !== currentTag);
+
+    const title = isDiffAccount ? '剪贴板账号不一致' : '确认导入该村庄进度？';
+    const content = isDiffAccount
+      ? `当前显示：${this.data.accountName || currentTag} (${currentTag})\n剪贴板中：${nextLabel}（TH${previewReport.th} · ${previewReport.overallPct}%）\n\n确认要切换展示剪贴板中的账号进度吗？`
+      : `账号：${nextLabel}\n大本：TH${previewReport.th}  全村进度：${previewReport.overallPct}%\n正在升级：${previewReport.activeUpgrades.length} 项`;
+
+    wx.showModal({
+      title,
+      content,
+      confirmText: isDiffAccount ? '确认切换' : '确认导入',
+      success: (r) => {
+        if (r.confirm) this._applyJsonText(text);
       }
     });
   },

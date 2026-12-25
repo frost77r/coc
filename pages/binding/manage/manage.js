@@ -217,37 +217,100 @@ Page({
   updateCnJson: function(e) {
     var self = this;
     var tag = e.currentTarget.dataset.tag;
+    var expectedMeta = cnStore.getAccountMeta(tag);
+    var expectedName = (expectedMeta && expectedMeta.playerName) || tag;
     haptics.tap();
-    wx.getClipboardData({
-      success: function(res) {
-        var text = (res && res.data) || '';
-        if (!text.trim()) {
-          wx.showToast({ title: '剪贴板为空，请先在游戏内复制导出数据', icon: 'none' });
+    wx.showActionSheet({
+      itemList: ['从剪贴板读取并校验', '前往手动粘贴 JSON'],
+      success: function(sheet) {
+        if (sheet.tapIndex === 1) {
+          wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
           return;
         }
+        self._previewAndUpdateCnFromClipboard(tag, expectedName);
+      }
+    });
+  },
+
+  _previewAndUpdateCnFromClipboard: function(expectedTag, expectedName) {
+    var self = this;
+    var adapter = require('../../../utils/villageJsonAdapter');
+    wx.getClipboardData({
+      success: function(res) {
+        var text = String((res && res.data) || '').trim();
+        if (!text) {
+          wx.showModal({
+            title: '剪贴板为空',
+            content: '请先在游戏内「设置 → 更多设置 → 导出数据 → 复制」，再回来点更新，或选择手动粘贴。',
+            confirmText: '手动粘贴',
+            success: function(r) {
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
+            }
+          });
+          return;
+        }
+        var preview;
+        var parsedTag = '';
         try {
-          var saved = cnStore.upsertFromJson(text, { playerTag: tag });
-          bindingDomain.invalidatePlayers();
-          self._markPlayerDataDirty();
-          if (self.data.defaultPlayerTag === saved.account.playerTag) {
-            wx.setStorageSync('defaultPlayer', saved.account);
-          }
-          haptics.success();
-          wx.showToast({ title: '已更新国服数据', icon: 'success' });
-          self.loadPlayers({ preferCache: true });
+          var rawObj = adapter.parseRawVillageJson(text);
+          preview = adapter.adaptVillageJsonToPlayer(rawObj, { customName: expectedName });
+          parsedTag = rawObj.tag ? adapter.normalizeTag(rawObj.tag) : '';
         } catch (err) {
           wx.showModal({
             title: '未检测到有效 JSON',
-            content: (err && err.message) || '请先在游戏内「设置 → 更多设置 → 导出数据」复制后重试，或前往添加页手动粘贴。',
-            confirmText: '去手动粘贴',
+            content: (err && err.message) || '剪贴板内容不是部落冲突导出 JSON，请重新复制或前往手动粘贴。',
+            confirmText: '手动粘贴',
             success: function(r) {
-              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
             }
           });
+          return;
         }
+
+        var normExpected = adapter.normalizeTag(expectedTag);
+        if (parsedTag && normExpected && parsedTag !== normExpected) {
+          wx.showModal({
+            title: '剪贴板账号不一致',
+            content: '当前账号：' + expectedName + ' (' + normExpected + ')\n剪贴板中：' + parsedTag + '（TH' + preview.townHallLevel + '）\n\n为防止误覆盖或误建账号，已拦截本次更新。请重新复制当前账号的 JSON，或前往导入页手动处理。',
+            confirmText: '去导入页',
+            cancelText: '取消',
+            success: function(r) {
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
+            }
+          });
+          return;
+        }
+
+        var cnMeta = preview.cnMeta || {};
+        var detail = '标签：' + (normExpected || parsedTag)
+          + '\n大本：TH' + preview.townHallLevel
+          + (preview.builderHallLevel ? ('  夜世界：BH' + preview.builderHallLevel) : '')
+          + '\n英雄总级：' + (cnMeta.heroTotalLevel || 0)
+          + (cnMeta.activeUpgradeCount > 0 ? ('  升级中：' + cnMeta.activeUpgradeCount + ' 项') : '');
+        wx.showModal({
+          title: '确认更新「' + expectedName + '」？',
+          content: detail + '\n\n确认后将覆盖更新该账号本地数据。',
+          confirmText: '确认更新',
+          success: function(confirmRes) {
+            if (!confirmRes.confirm) return;
+            try {
+              var saved = cnStore.upsertFromJson(text, { playerTag: normExpected || parsedTag });
+              bindingDomain.invalidatePlayers();
+              self._markPlayerDataDirty();
+              if (self.data.defaultPlayerTag === saved.account.playerTag) {
+                wx.setStorageSync('defaultPlayer', saved.account);
+              }
+              haptics.success();
+              wx.showToast({ title: '已更新国服数据', icon: 'success' });
+              self.loadPlayers({ preferCache: true });
+            } catch (e) {
+              wx.showToast({ title: (e && e.message) || '更新失败', icon: 'none' });
+            }
+          }
+        });
       },
       fail: function() {
-        wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+        wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
       }
     });
   },

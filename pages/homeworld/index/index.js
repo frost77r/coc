@@ -698,13 +698,15 @@ Page({
         primary: '主世界已解锁英雄',
         value: String(cnMeta.heroTotalLevel || 0)
       });
-      rows.push({
-        key: 'cnEquip',
-        iconUrl: iconService.getEquipmentIcon('Spiky Ball'),
-        title: '英雄装备',
-        primary: 'JSON 已同步',
-        value: (cnMeta.equipmentOwned || 0) + ' 件'
-      });
+      if ((cnMeta.equipmentOwned || 0) > 0) {
+        rows.push({
+          key: 'cnEquip',
+          iconUrl: iconService.getEquipmentIcon('Spiky Ball'),
+          title: '英雄装备',
+          primary: 'JSON 已同步',
+          value: cnMeta.equipmentOwned + ' 件'
+        });
+      }
       if ((cnMeta.activeUpgradeCount || 0) > 0) {
         rows.push({
           key: 'cnSync',

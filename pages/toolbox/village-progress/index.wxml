@@ -21,11 +21,15 @@
           <image class="hero-icon" src="{{townHallIcon}}" mode="aspectFit" lazy-load wx:if="{{townHallIcon}}" />
           <view class="icon-fallback hero-icon-fallback" wx:else>本</view>
           <view class="hero-copy">
+            <view class="hero-name-row" wx:if="{{accountName}}">
+              <text class="hero-name">{{accountName}}</text>
+              <text class="hero-cn-pill" wx:if="{{isLinkedCn}}">国服</text>
+            </view>
             <view class="hero-tag-row"><text class="hero-th">TH{{report.th}}</text><text class="hero-tag">{{report.tag}}</text></view>
             <text class="hero-pct">{{report.overallPct}}%</text>
           </view>
         </view>
-        <view class="hero-btns"><view class="mini-btn" bindtap="onQuickPaste">重新导入</view><view class="mini-btn ghost" bindtap="onClearSaved">清除</view></view>
+        <view class="hero-btns"><view class="mini-btn" bindtap="onReimportTap">重新导入</view><view class="mini-btn ghost" bindtap="onClearSaved">清除</view></view>
       </view>
       <view class="hero-bar-bg"><view class="hero-bar-fill" style="width: {{report.overallPct}}%;"></view></view>
       <view class="hero-metrics">

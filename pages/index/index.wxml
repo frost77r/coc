@@ -101,11 +101,13 @@
             <text class="profile-stat-value">{{playerProcessed.cnHeroTotalText}}</text>
             <text class="profile-stat-label">英雄总级</text>
           </view>
-          <view class="profile-stat-divider"></view>
-          <view class="profile-stat-item" bindtap="goOreCalc">
-            <text class="profile-stat-value">{{playerProcessed.cnEquipOwnedText}}</text>
-            <text class="profile-stat-label">已解锁装备</text>
-          </view>
+          <block wx:if="{{playerProcessed.cnEquipOwned > 0}}">
+            <view class="profile-stat-divider"></view>
+            <view class="profile-stat-item" bindtap="goOreCalc">
+              <text class="profile-stat-value">{{playerProcessed.cnEquipOwnedText}}</text>
+              <text class="profile-stat-label">已解锁装备</text>
+            </view>
+          </block>
           <block wx:if="{{playerProcessed.cnActiveUpgrades > 0}}">
             <view class="profile-stat-divider"></view>
             <view class="profile-stat-item" bindtap="goVillageProgress">

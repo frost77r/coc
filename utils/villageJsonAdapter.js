@@ -282,9 +282,10 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
     });
   });
 
-  // 3. 英雄装备（equipment 数组）
+  // 3. 英雄装备（兼容 equipment / hero_equipment / equipments / heroEquipment）
   const heroEquipment = [];
-  (raw.equipment || []).forEach((eq) => {
+  const rawEquipmentList = raw.equipment || raw.hero_equipment || raw.equipments || raw.heroEquipment || [];
+  (Array.isArray(rawEquipmentList) ? rawEquipmentList : []).forEach((eq) => {
     if (!eq) return;
     const info = FULL_ID_MAP[Number(eq.data)];
     if (!info) return;

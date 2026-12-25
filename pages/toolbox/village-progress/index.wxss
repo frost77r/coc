@@ -87,6 +87,46 @@
   justify-content: space-between;
 }
 
+.hero-identity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 6rpx;
+  min-width: 0;
+}
+
+.hero-name {
+  font-size: 32rpx;
+  font-weight: 900;
+  color: #FFFFFF;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-cn-pill {
+  flex-shrink: 0;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+  color: #FFFFFF;
+  font-size: 19rpx;
+  font-weight: 800;
+}
+
 .hero-tag-row {
   display: flex;
   align-items: center;
@@ -115,6 +155,8 @@
 }
 
 .hero-btns {
+  flex-shrink: 0;
+  margin-left: 12rpx;
   display: flex;
   gap: 10rpx;
 }

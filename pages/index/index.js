@@ -111,6 +111,7 @@ function normalizePlayerData(player) {
     cnHasProgress: (cnMeta.overallPct || 0) > 0,
     cnOverallPctText: (cnMeta.overallPct || 0) + '%',
     cnHeroTotalText: String(cnMeta.heroTotalLevel || 0),
+    cnEquipOwned: Number(cnMeta.equipmentOwned || 0),
     cnEquipOwnedText: String(cnMeta.equipmentOwned || 0),
     cnActiveUpgrades: Number(cnMeta.activeUpgradeCount || 0),
     cnActiveUpgradesText: String(cnMeta.activeUpgradeCount || 0),
@@ -423,46 +424,100 @@ Page({
   onUpdateCnJson() {
     haptics.tap();
     const currentTag = this.data.defaultPlayerTag;
+    const currentName = (this.data.playerProcessed && this.data.playerProcessed.name) || currentTag;
+    wx.showActionSheet({
+      itemList: ['从剪贴板读取并校验', '前往手动粘贴 JSON'],
+      success: (sheet) => {
+        if (sheet.tapIndex === 1) {
+          wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
+          return;
+        }
+        this._previewAndConfirmCnClipboard(currentTag, currentName);
+      }
+    });
+  },
+
+  _previewAndConfirmCnClipboard(expectedTag, expectedName) {
+    const adapter = require('../../utils/villageJsonAdapter');
     wx.getClipboardData({
       success: (res) => {
-        const text = (res && res.data) || '';
-        if (!text.trim()) {
+        const text = String((res && res.data) || '').trim();
+        if (!text) {
           wx.showModal({
-            title: '更新国服数据',
-            content: '请先在游戏内「设置 → 更多设置 → 导出数据 → 复制」，再回来点更新，或前往导入页手动粘贴。',
-            confirmText: '去导入页',
+            title: '剪贴板为空',
+            content: '请先在游戏内「设置 → 更多设置 → 导出数据 → 复制」，再回来点更新，或选择手动粘贴。',
+            confirmText: '手动粘贴',
             success: (r) => {
-              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
             }
           });
           return;
         }
+        let preview;
         try {
-          const saved = cnStore.upsertFromJson(text, { playerTag: currentTag, setAsDefault: true });
-          bindingDomain.invalidatePlayers();
-          wx.setStorageSync('defaultPlayer', saved.account);
-          this._playerFull = saved.player;
-          this.setData({
-            defaultPlayerTag: saved.account.playerTag,
-            playerProcessed: normalizePlayerData(saved.player),
-            loading: false,
-            error: null
-          });
-          haptics.success();
-          wx.showToast({ title: '国服数据已更新', icon: 'success' });
+          const rawObj = adapter.parseRawVillageJson(text);
+          preview = adapter.adaptVillageJsonToPlayer(rawObj, { customName: expectedName });
+          preview._rawTag = rawObj.tag ? adapter.normalizeTag(rawObj.tag) : '';
         } catch (err) {
           wx.showModal({
             title: '未检测到有效 JSON',
-            content: (err && err.message) || '请先在游戏内复制导出数据，或前往导入页手动粘贴。',
-            confirmText: '去手动粘贴',
+            content: (err && err.message) || '剪贴板内容不是部落冲突导出 JSON，请重新复制或前往手动粘贴。',
+            confirmText: '手动粘贴',
             success: (r) => {
-              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
             }
           });
+          return;
         }
+
+        const normExpected = adapter.normalizeTag(expectedTag);
+        const parsedTag = preview._rawTag;
+        if (parsedTag && normExpected && parsedTag !== normExpected) {
+          wx.showModal({
+            title: '剪贴板账号不一致',
+            content: `当前账号：${expectedName} (${normExpected})\n剪贴板中：${parsedTag}（TH${preview.townHallLevel}）\n\n为防止误覆盖或误建账号，已拦截本次更新。请重新复制当前账号的 JSON，或前往导入页手动处理。`,
+            confirmText: '去导入页',
+            cancelText: '取消',
+            success: (r) => {
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
+            }
+          });
+          return;
+        }
+
+        const cnMeta = preview.cnMeta || {};
+        const lines = [
+          `标签：${normExpected || parsedTag}`,
+          `大本：TH${preview.townHallLevel}${preview.builderHallLevel ? ('  夜世界：BH' + preview.builderHallLevel) : ''}`,
+          `英雄总级：${cnMeta.heroTotalLevel || 0}${cnMeta.activeUpgradeCount > 0 ? ('  升级中：' + cnMeta.activeUpgradeCount + ' 项') : ''}`
+        ];
+        wx.showModal({
+          title: `确认更新「${expectedName}」？`,
+          content: lines.join('\n') + '\n\n确认后将覆盖更新该账号本地数据。',
+          confirmText: '确认更新',
+          success: (confirmRes) => {
+            if (!confirmRes.confirm) return;
+            try {
+              const saved = cnStore.upsertFromJson(text, { playerTag: normExpected || parsedTag, setAsDefault: true });
+              bindingDomain.invalidatePlayers();
+              wx.setStorageSync('defaultPlayer', saved.account);
+              this._playerFull = saved.player;
+              this.setData({
+                defaultPlayerTag: saved.account.playerTag,
+                playerProcessed: normalizePlayerData(saved.player),
+                loading: false,
+                error: null
+              });
+              haptics.success();
+              wx.showToast({ title: '国服数据已更新', icon: 'success' });
+            } catch (e) {
+              wx.showToast({ title: (e && e.message) || '更新失败', icon: 'none' });
+            }
+          }
+        });
       },
       fail: () => {
-        wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+        wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
       }
     });
   },
@@ -486,10 +541,13 @@ Page({
 
     wx.showActionSheet({
       itemList: candidates.slice(0, 6).map(p => {
-        const name = p.playerName || p.name || '未命名';
-        const tag = p.playerTag;
+        const name = (p.playerName || p.name || '').trim();
+        const tag = p.playerTag || '';
         const th = p.townHallLevel ? ' · TH' + p.townHallLevel : '';
         const regionLabel = (p.isCn || p.region === 'cn') ? '国服' : '国际服';
+        if (!name || name === tag || name.includes(tag)) {
+          return `[${regionLabel}] ${name || tag}${th}`;
+        }
         return `[${regionLabel}] ${name} · ${tag}${th}`;
       }),
       success: (res) => {
