@@ -2,7 +2,7 @@
   <view class="tools-body">
     <!-- 顶部当前账号快捷状态卡 -->
     <view class="hero-strip" wx:if="{{defaultPlayer}}" bindtap="goManageBindings">
-      <image class="hero-art-bg" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
+      <image class="hero-art-bg" src="/images/art/{{defaultPlayer.isCn ? 'card-cn-hero.jpg' : 'hero-tools-banner.jpg'}}" mode="aspectFill" />
       <view class="hero-strip-left">
         <view class="hero-th-box">
           <image wx:if="{{defaultPlayer.thIconUrl}}" class="hero-th-img" src="{{defaultPlayer.thIconUrl}}" mode="aspectFit" lazy-load />
@@ -11,13 +11,14 @@
         <view class="hero-strip-info">
           <view class="hero-name-row">
             <text class="hero-player-name">{{defaultPlayer.name}}</text>
+            <text class="hero-region-pill {{defaultPlayer.isCn ? 'cn' : 'global'}}">{{defaultPlayer.regionText}}</text>
             <text class="hero-th-pill" wx:if="{{defaultPlayer.townHallLevel}}">TH{{defaultPlayer.townHallLevel}}</text>
           </view>
           <text class="hero-strip-sub">{{defaultPlayer.clanName || defaultPlayer.tag}}</text>
         </view>
       </view>
       <view class="hero-strip-action">
-        <text>管理</text>
+        <text>切换</text>
         <view class="ui-chevron-right sm"></view>
       </view>
     </view>
@@ -72,12 +73,13 @@
       </view>
       <view class="utility-grid">
         <view
-          class="utility-card"
+          class="utility-card {{item.showGlobalBadge ? 'global-only' : ''}}"
           wx:for="{{utilityTools}}"
           wx:key="title"
           bindtap="openTool"
           data-item="{{item}}"
         >
+          <text class="utility-region-tag" wx:if="{{item.showGlobalBadge}}">国际服</text>
           <view class="utility-icon-wrap tone-{{item.tone}}">
             <image class="utility-icon" src="{{item.iconPath}}" mode="aspectFit" lazy-load />
           </view>

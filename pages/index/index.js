@@ -2,6 +2,7 @@ const { callApi } = require('../../utils/api');
 // ===== 工具函数 =====
 const cache = require('../../utils/cache');
 const bindingDomain = require('../../utils/cache/domains/binding');
+const cnStore = require('../../utils/cnAccountStore');
 const warStatus = require('../../utils/warStatus');
 const {
   formatRole, formatWarPreference, formatVillage, translateItemName,
@@ -61,6 +62,9 @@ function getLegendBestTrophies(player) {
 function normalizePlayerData(player) {
   if (!player) return null;
 
+  const isCn = !!(player.isCn || player.region === 'cn');
+  const cnMeta = player.cnMeta || {};
+
   // 历史最高双值：bestLegendTrophies / bestTrophies
   let historyBestTrophiesText = '';
   const bestLegend = getLegendBestTrophies(player);
@@ -77,6 +81,9 @@ function normalizePlayerData(player) {
   return {
     tag: player.tag || '',
     name: player.name || '',
+    region: isCn ? 'cn' : 'global',
+    regionText: isCn ? '国服' : '国际服',
+    isCn,
     expLevel: player.expLevel || 0,
     townHallLevel: player.townHallLevel || 0,
     builderHallLevel: player.builderHallLevel || 0,
@@ -101,10 +108,17 @@ function normalizePlayerData(player) {
     donationsReceivedText: formatNumber(player.donationsReceived),
     attackWinsText: formatNumber(player.attackWins),
     defenseWinsText: formatNumber(player.defenseWins),
+    cnOverallPctText: (cnMeta.overallPct || 0) + '%',
+    cnHeroTotalText: String(cnMeta.heroTotalLevel || 0),
+    cnEquipOwnedText: String(cnMeta.equipmentOwned || 0),
+    cnActiveUpgradesText: String(cnMeta.activeUpgradeCount || 0),
+    cnSyncTimeText: cnMeta.syncTimeText || '刚刚同步',
+    cnNextUpgrade: cnMeta.nextUpgrade || null,
     levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
     battleIconUrl: iconService.getStaticIcon('battle'),
     clanWarIconUrl: iconService.getStaticIcon('clan-war'),
     clanCwlIconUrl: iconService.getStaticIcon('clan-cwl'),
+    oreArtIconUrl: iconService.getEquipmentIcon('Spiky Ball'),
     townHallIconUrl: iconService.getTownHallIcon(player.townHallLevel),
     builderHallIconUrl: player.builderHallLevel ? iconService.getIconByType('building', 'bh' + player.builderHallLevel) : null
   };
@@ -139,22 +153,34 @@ Page({
     this._leagueSignupLoadedAt = 0;
     this._leagueSignupTag = '';
 
-    // 冷启动瞬时预渲染：优先用本地缓存的默认账号完整资料秒开首屏，消除骨架屏白等
+    // 冷启动瞬时预渲染：优先用本地国服 JSON 或国际服缓存完整资料秒开首屏，消除骨架屏白等
     try {
       const localDef = wx.getStorageSync('defaultPlayer');
       const localTag = localDef && (localDef.playerTag || localDef.tag);
       if (localTag) {
-        const cached = cache.getCache(cache.makePlayerFullKey(localTag));
-        if (cached && cached.hit && cached.data && cached.data.tag) {
-          const enriched = { ...cached.data, verified: !!(cached.data.verified || localDef.verified) };
-          this._playerFull = enriched;
+        const cnAdapted = cnStore.getAdaptedPlayer(localTag);
+        if (cnAdapted) {
+          this._playerFull = cnAdapted;
           this.setData({
             loading: false,
             error: null,
             hasPlayer: true,
             defaultPlayerTag: localTag,
-            playerProcessed: normalizePlayerData(enriched)
+            playerProcessed: normalizePlayerData(cnAdapted)
           });
+        } else {
+          const cached = cache.getCache(cache.makePlayerFullKey(localTag));
+          if (cached && cached.hit && cached.data && cached.data.tag) {
+            const enriched = { ...cached.data, verified: !!(cached.data.verified || localDef.verified) };
+            this._playerFull = enriched;
+            this.setData({
+              loading: false,
+              error: null,
+              hasPlayer: true,
+              defaultPlayerTag: localTag,
+              playerProcessed: normalizePlayerData(enriched)
+            });
+          }
         }
       }
     } catch (e) {}
@@ -198,9 +224,17 @@ Page({
       this.loadData({ forceRefresh: !!playersDirty });
       return;
     }
-    // 已加载过且有数据，轻量刷新报名入口
+    // 已加载过且有数据：国际服轻量刷新报名入口，国服实时更新倒计时
     if (this.data.loadedOnce && this.data.playerProcessed && this.data.defaultPlayerTag) {
-      this.loadLeagueSignupEntry(this._playerFull || this.data.playerProcessed);
+      if (this.data.playerProcessed.isCn) {
+        const refreshedCn = cnStore.getAdaptedPlayer(this.data.defaultPlayerTag);
+        if (refreshedCn) {
+          this._playerFull = refreshedCn;
+          this.setData({ playerProcessed: normalizePlayerData(refreshedCn) });
+        }
+      } else {
+        this.loadLeagueSignupEntry(this._playerFull || this.data.playerProcessed);
+      }
       return;
     }
     this.loadData();
@@ -272,6 +306,26 @@ Page({
 
     const cacheKey = cache.makePlayerFullKey(tag);
     const listPlayer = (this._playerList || []).find(p => p.playerTag === tag);
+
+    // 国服 JSON 账号：0ms 本地解析直出，不请求国际服 API
+    const cnPlayer = cnStore.getAdaptedPlayer(tag);
+    if (cnPlayer) {
+      this._playerFull = cnPlayer;
+      const processed = normalizePlayerData(cnPlayer);
+      this.setData({
+        loading: false,
+        error: null,
+        playerProcessed: processed,
+        leagueSignupEntry: null,
+        clanWarStatus: 'none',
+        loadedOnce: true
+      });
+      if (listPlayer) {
+        wx.setStorageSync('defaultPlayer', listPlayer);
+      }
+      if (showToast) wx.showToast({ title: '已刷新倒计时', icon: 'success' });
+      return Promise.resolve();
+    }
 
     const applyPlayerView = (playerData, forceWarRefresh) => {
       const enriched = listPlayer ? { ...playerData, verified: !!(playerData.verified || listPlayer.verified) } : playerData;
@@ -354,12 +408,63 @@ Page({
       .finally(() => wx.stopPullDownRefresh());
   },
 
-  // 刷新
+  // 刷新（国服账号走一键剪贴板更新 JSON）
   onRefresh() {
+    if (this.data.playerProcessed && this.data.playerProcessed.isCn) {
+      this.onUpdateCnJson();
+      return;
+    }
     this.loadPlayerFull({ forceRefresh: true, showToast: true });
   },
 
-  // 切换账号
+  onUpdateCnJson() {
+    haptics.tap();
+    const currentTag = this.data.defaultPlayerTag;
+    wx.getClipboardData({
+      success: (res) => {
+        const text = (res && res.data) || '';
+        if (!text.trim()) {
+          wx.showModal({
+            title: '更新国服数据',
+            content: '请先在游戏内「设置 → 更多设置 → 导出数据 → 复制」，再回来点更新，或前往导入页手动粘贴。',
+            confirmText: '去导入页',
+            success: (r) => {
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+            }
+          });
+          return;
+        }
+        try {
+          const saved = cnStore.upsertFromJson(text, { playerTag: currentTag, setAsDefault: true });
+          bindingDomain.invalidatePlayers();
+          wx.setStorageSync('defaultPlayer', saved.account);
+          this._playerFull = saved.player;
+          this.setData({
+            defaultPlayerTag: saved.account.playerTag,
+            playerProcessed: normalizePlayerData(saved.player),
+            loading: false,
+            error: null
+          });
+          haptics.success();
+          wx.showToast({ title: '国服数据已更新', icon: 'success' });
+        } catch (err) {
+          wx.showModal({
+            title: '未检测到有效 JSON',
+            content: (err && err.message) || '请先在游戏内复制导出数据，或前往导入页手动粘贴。',
+            confirmText: '去手动粘贴',
+            success: (r) => {
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+            }
+          });
+        }
+      },
+      fail: () => {
+        wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+      }
+    });
+  },
+
+  // 切换账号（支持国际服 + 国服无缝互切）
   onSwitchAccount() {
     const currentTag = this.data.defaultPlayerTag;
     const players = this._playerList || [];
@@ -369,7 +474,6 @@ Page({
       return;
     }
 
-    // 只显示切换列表，不显示删除
     const candidates = players.filter(p => p.playerTag !== currentTag);
 
     if (!candidates.length) {
@@ -378,37 +482,31 @@ Page({
     }
 
     wx.showActionSheet({
-      itemList: candidates.map(p => {
+      itemList: candidates.slice(0, 6).map(p => {
         const name = p.playerName || p.name || '未命名';
         const tag = p.playerTag;
         const th = p.townHallLevel ? ' · TH' + p.townHallLevel : '';
-        const bindType = p.bindTypeText || (p.verified ? '已认证' : '关注');
-        return `[${bindType}] ${name} · ${tag}${th}`;
+        const regionLabel = (p.isCn || p.region === 'cn') ? '国服' : '国际服';
+        return `[${regionLabel}] ${name} · ${tag}${th}`;
       }),
       success: (res) => {
         const selected = candidates[res.tapIndex];
-        this._setDefaultPlayer(selected);
+        if (selected) this._setDefaultPlayer(selected);
       }
     });
   },
 
   _setDefaultPlayer(player) {
     wx.showLoading({ title: '切换中...' });
-    callApi('accountService', { action: 'setDefaultPlayer', playerTag: player.playerTag })
+    bindingDomain.setActiveDefaultPlayer(player)
       .then((res) => {
         wx.hideLoading();
-        if (!res.result || !res.result.ok) {
-          wx.showToast({ title: (res.result && res.result.message) || '切换失败', icon: 'none' });
-          return;
-        }
-        bindingDomain.invalidatePlayers();
+        const nextDefault = (res && res.player) || player;
         const updatedList = (this._playerList || []).map(p => ({
           ...p,
-          isDefault: p.playerTag === player.playerTag
+          isDefault: p.playerTag === nextDefault.playerTag
         }));
         this._playerList = updatedList;
-        const nextDefault = updatedList.find(p => p.playerTag === player.playerTag) || player;
-        wx.setStorageSync('defaultPlayer', nextDefault);
         const app = getApp();
         if (app && app.globalData) {
           app.globalData.needReloadWar = true;
@@ -417,24 +515,39 @@ Page({
         this._leagueSignupLoadedAt = 0;
         this._leagueSignupTag = '';
         this.setData({
-          defaultPlayerTag: player.playerTag,
+          defaultPlayerTag: nextDefault.playerTag,
           playerProcessed: null,
           leagueSignupEntry: null,
           loadedOnce: false,
-          loading: true,
+          loading: !nextDefault.isCn,
           error: null
         });
         this.loadPlayerFull();
-        wx.showToast({ title: '已切换账号', icon: 'success' });
-      }, () => {
+        haptics.success();
+        wx.showToast({ title: '已切换至' + (nextDefault.isCn ? '国服' : '国际服') + '账号', icon: 'success' });
+      }, (err) => {
         wx.hideLoading();
-        wx.showToast({ title: '切换失败，请重试', icon: 'none' });
+        wx.showToast({ title: (err && err.message) || '切换失败，请重试', icon: 'none' });
       });
   },
 
   // 新增账号
   onAddAccount() {
     wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
+  },
+
+  onAddCnAccount() {
+    wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
+  },
+
+  goVillageProgress() {
+    haptics.tap();
+    wx.navigateTo({ url: '/pages/toolbox/village-progress/index' });
+  },
+
+  goOreCalc() {
+    haptics.tap();
+    wx.navigateTo({ url: '/pages/toolbox/ore-calc/index' });
   },
 
   // 去绑定

@@ -1,5 +1,7 @@
 const { callApi } = require('../../../utils/api');
 const cache = require('../../../utils/cache');
+const bindingDomain = require('../../../utils/cache/domains/binding');
+const cnStore = require('../../../utils/cnAccountStore');
 const { translateItemName, formatNumber, formatRole, translateLeagueTierName, translateLeagueTierId } = require('../../../utils/cocI18n');
 const iconService = require('../../../utils/cocIconService');
 const iconCacheService = require('../../../utils/iconCacheService');
@@ -487,22 +489,20 @@ Page({
     }
 
     try {
-      const res = await callCloud('accountService', { action: 'listPlayers' });
-      const result = res.result || {};
-      if (!result.ok || !result.players || result.players.length === 0) {
-        this.setData({ error: '请先绑定玩家账号', loading: false });
+      const res = await bindingDomain.getPlayers({ preferCache: !options.forceRefresh, forceRefresh: !!options.forceRefresh });
+      const players = (res && Array.isArray(res.data)) ? res.data : [];
+      if (players.length === 0) {
+        this.setData({ error: '请先绑定或导入玩家账号', loading: false });
         return;
       }
-      const defaultTag = result.defaultPlayerTag || result.players[0].playerTag;
+      const defaultPlayerInfo = players.find(p => p.isDefault) || players[0];
+      const defaultTag = defaultPlayerInfo && defaultPlayerInfo.playerTag;
       if (!defaultTag) {
-        this.setData({ error: '请先绑定玩家账号', loading: false });
+        this.setData({ error: '请先绑定或导入玩家账号', loading: false });
         return;
       }
 
-      // 同步到本地缓存
-      const defaultPlayerInfo = result.players.find(p => p.playerTag === defaultTag) || result.players[0];
       wx.setStorageSync(DEFAULT_PLAYER, defaultPlayerInfo);
-
       await this.loadPlayerFull(defaultTag, options);
     } catch (err) {
       console.warn('[homeworld] loadData failed:', err);
@@ -513,6 +513,13 @@ Page({
   },
 
   async loadPlayerFull(playerTag, options = {}) {
+    // 国服 JSON 账号：0ms 本地适配直出
+    const cnPlayer = cnStore.getAdaptedPlayer(playerTag);
+    if (cnPlayer) {
+      await this.applyPlayer(cnPlayer);
+      return;
+    }
+
     const cacheKey = cache.makePlayerFullKey(playerTag);
     const cached = cache.getCache(cacheKey);
 
@@ -587,6 +594,10 @@ Page({
 
     this.preloadVisibleIcons(visibleSections);
     this.schedulePreloadOtherCategoryIcons();
+
+    if (player.isCn || player.region === 'cn') {
+      return;
+    }
 
     try {
       const leagueHistory = await this.fetchLeagueHistory(player.tag || '');
@@ -666,6 +677,43 @@ Page({
 
     const roleText = formatRole(player.role);
     const validRoleText = roleText && roleText !== '未知' ? roleText : '';
+
+    const isCn = !!(player.isCn || player.region === 'cn');
+    if (isCn) {
+      const cnMeta = player.cnMeta || {};
+      return {
+        name: player.name || '国服首领',
+        tag: player.tag || '',
+        expLevel: '国服',
+        levelBgIconUrl: iconService.getStaticIcon('lv-bg'),
+        roleText: '国服',
+        townHallLevel,
+        townHallIconUrl,
+        rightLeagueRows: [
+          {
+            key: 'cnProgress',
+            iconUrl: townHallIconUrl,
+            title: '全村进度',
+            primary: '国服 · JSON 同步',
+            value: (cnMeta.overallPct || 0) + '%'
+          },
+          {
+            key: 'cnHero',
+            iconUrl: iconService.getHeroIcon('Barbarian King'),
+            title: '英雄总级',
+            primary: '已解锁装备 ' + (cnMeta.equipmentOwned || 0) + ' 件',
+            value: String(cnMeta.heroTotalLevel || 0)
+          },
+          {
+            key: 'cnSync',
+            iconUrl: iconService.getStaticIcon('clan-cwl'),
+            title: '正在升级',
+            primary: cnMeta.syncTimeText || '刚刚同步',
+            value: (cnMeta.activeUpgradeCount || 0) + ' 项'
+          }
+        ]
+      };
+    }
 
     const topSummary = leagueStats.buildTopLeagueSummary(player, leagueHistory || { items: [] });
 

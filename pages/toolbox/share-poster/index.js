@@ -1,5 +1,6 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
+const cnStore = require('../../../utils/cnAccountStore');
 const iconService = require('../../../utils/cocIconService');
 const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
@@ -290,7 +291,14 @@ Page({
     try {
       if (mode === 'profile' || mode === 'ranked') {
         if (!pTag) {
-          this.setData({ loading: false, error: '请先绑定一个游戏账号再生成名片' });
+          this.setData({ loading: false, error: '请先绑定或导入一个游戏账号再生成名片' });
+          return;
+        }
+        if (mode === 'ranked' && cnStore.isCnAccount(pTag)) {
+          this.setData({
+            loading: false,
+            error: '当前为国服 JSON 账号，排位战报仅支持国际服实时账号；可切换到「首领名片」生成国服名片，或点右上角切换至国际服账号。'
+          });
           return;
         }
         const [pRes, hRes] = await Promise.all([
@@ -368,7 +376,7 @@ Page({
     const players = (this._boundPlayers || []).slice(0, 6);
     if (!players.length) return;
     wx.showActionSheet({
-      itemList: players.map(p => (p.playerName || p.name || p.playerTag) + (p.townHallLevel ? (' · TH' + p.townHallLevel) : '')),
+      itemList: players.map(p => '[' + ((p.isCn || p.region === 'cn') ? '国服' : '国际服') + '] ' + (p.playerName || p.name || p.playerTag) + (p.townHallLevel ? (' · TH' + p.townHallLevel) : '')),
       success: (res) => {
         const picked = players[res.tapIndex];
         if (!picked) return;
@@ -558,16 +566,18 @@ Page({
     ctx.textAlign = 'left';
   },
 
-  // ===== 模板一：首领荣耀名片（750 × 1200）=====
+  // ===== 模板一：首领荣耀名片（750 × 1200，兼容国际服与国服 JSON）=====
   _drawProfilePoster(ctx, p, assets) {
     const a = assets || this._loadedAssets || {};
+    const isCn = !!(p.isCn || p.region === 'cn');
+    const cnMeta = p.cnMeta || {};
     this._drawPosterCanvasBg(
       ctx,
       '#172E6B',
       '#0B1530',
       'rgba(96, 165, 250, 0.34)',
-      'CHIEF CARD',
-      'TH' + (p.townHallLevel || '-') + ' · Lv.' + (p.expLevel || '-')
+      isCn ? 'CN CHIEF' : 'CHIEF CARD',
+      isCn ? ('国服 · TH' + (p.townHallLevel || '-')) : ('TH' + (p.townHallLevel || '-') + ' · Lv.' + (p.expLevel || '-'))
     );
 
     // 1. 身份主舞台卡（Y = 304..470）
@@ -631,16 +641,18 @@ Page({
     ctx.fillStyle = '#BFDBFE';
     ctx.fillText(truncText(ctx, tagText, tagW - 22), 217, 412);
 
-    const lvText = 'Lv.' + (p.expLevel || '-');
-    fillRoundRect(ctx, 204 + tagW + 10, 388, 90, 34, 10, 'rgba(255, 255, 255, 0.12)');
-    ctx.fillStyle = '#F8FAFC';
+    const lvText = isCn ? '国服' : ('Lv.' + (p.expLevel || '-'));
+    fillRoundRect(ctx, 204 + tagW + 10, 388, 90, 34, 10, isCn ? 'rgba(245, 158, 11, 0.28)' : 'rgba(255, 255, 255, 0.12)');
+    ctx.fillStyle = isCn ? '#FDE68A' : '#F8FAFC';
     ctx.textAlign = 'center';
     ctx.fillText(lvText, 204 + tagW + 55, 412);
     ctx.textAlign = 'left';
 
-    const clanLine = (p.clan && p.clan.name)
-      ? ('部落 · ' + p.clan.name + (p.clan.clanLevel ? ('  Lv.' + p.clan.clanLevel) : ''))
-      : '自由首领 · 暂未加入部落';
+    const clanLine = isCn
+      ? ('国服首领 · ' + (cnMeta.syncTimeText || 'JSON 同步') + (p.builderHallLevel ? (' · BH' + p.builderHallLevel) : ''))
+      : ((p.clan && p.clan.name)
+        ? ('部落 · ' + p.clan.name + (p.clan.clanLevel ? ('  Lv.' + p.clan.clanLevel) : ''))
+        : '自由首领 · 暂未加入部落');
     ctx.fillStyle = 'rgba(203, 213, 225, 0.86)';
     ctx.font = '23px sans-serif';
     ctx.fillText(truncText(ctx, clanLine, nameMaxW), 204, 452);
@@ -653,12 +665,19 @@ Page({
     const eqList = (p.heroEquipment || []).filter(e => e.village === 'home' || !e.village);
     const eqMaxed = eqList.filter(e => Number(e.level) >= Number(e.maxLevel || 999)).length;
 
-    const kpis = [
-      { label: '当前奖杯', val: formatNumber(p.trophies || 0), color: '#60A5FA', accent: '#3B82F6' },
-      { label: '历史最高', val: formatNumber(p.bestTrophies || 0), color: '#FDE047', accent: '#F59E0B' },
-      { label: '战争之星', val: formatNumber(p.warStars || 0), color: '#34D399', accent: '#10B981' },
-      { label: '英雄总级', val: String(heroTotal), color: '#38BDF8', accent: '#0EA5E9' }
-    ];
+    const kpis = isCn
+      ? [
+          { label: '全村进度', val: (cnMeta.overallPct || 0) + '%', color: '#60A5FA', accent: '#3B82F6' },
+          { label: '英雄总级', val: String(heroTotal), color: '#FDE047', accent: '#F59E0B' },
+          { label: '已解锁装备', val: eqList.length + ' 件', color: '#34D399', accent: '#10B981' },
+          { label: '满级装备', val: eqMaxed + ' 件', color: '#38BDF8', accent: '#0EA5E9' }
+        ]
+      : [
+          { label: '当前奖杯', val: formatNumber(p.trophies || 0), color: '#60A5FA', accent: '#3B82F6' },
+          { label: '历史最高', val: formatNumber(p.bestTrophies || 0), color: '#FDE047', accent: '#F59E0B' },
+          { label: '战争之星', val: formatNumber(p.warStars || 0), color: '#34D399', accent: '#10B981' },
+          { label: '英雄总级', val: String(heroTotal), color: '#38BDF8', accent: '#0EA5E9' }
+        ];
 
     const tileW = 158;
     const tileGap = 15;
@@ -686,11 +705,17 @@ Page({
       topBg: 'rgba(18, 29, 54, 0.76)',
       botBg: 'rgba(10, 16, 34, 0.86)'
     });
-    const subItems = [
-      { k: '本季进攻胜', v: formatNumber(p.attackWins || 0) },
-      { k: '本季捐兵', v: formatNumber(p.donations || 0) },
-      { k: '已解锁装备', v: eqList.length + '件 · ' + eqMaxed + '满' }
-    ];
+    const subItems = isCn
+      ? [
+          { k: '夜世界大本', v: p.builderHallLevel ? ('BH' + p.builderHallLevel) : '未解锁' },
+          { k: '正在升级', v: (cnMeta.activeUpgradeCount || 0) + ' 项' },
+          { k: '已建城墙', v: (cnMeta.wallCount || 0) + ' 块' }
+        ]
+      : [
+          { k: '本季进攻胜', v: formatNumber(p.attackWins || 0) },
+          { k: '本季捐兵', v: formatNumber(p.donations || 0) },
+          { k: '已解锁装备', v: eqList.length + '件 · ' + eqMaxed + '满' }
+        ];
     const subColW = (W - 72) / 3;
     subItems.forEach((s, idx) => {
       const cx = 36 + idx * subColW + subColW / 2;

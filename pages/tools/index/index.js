@@ -7,6 +7,83 @@ const haptics = require('../../../utils/haptics');
 
 const ARMY_BOOK_KEY = 'coc_saved_armies_v1';
 
+const BASE_UTILITY_TOOLS = [
+  {
+    title: '全村进度追踪',
+    desc: '导入 JSON 算满本',
+    iconPath: '/images/icons/home.png',
+    tone: 'blue',
+    url: '/pages/toolbox/village-progress/index'
+  },
+  {
+    title: '名片与战报图',
+    desc: '生成海报发部落群',
+    iconPath: '/images/icons/camera.png',
+    tone: 'purple',
+    url: '/pages/toolbox/share-poster/index'
+  },
+  {
+    title: '阵型库',
+    desc: '收藏与复制阵型',
+    iconPath: '/images/icons/shield.png',
+    tone: 'cyan',
+    url: '/pages/clan/index/index'
+  },
+  {
+    title: '多号待办',
+    desc: '开战与催刀清单',
+    iconPath: '/images/icons/checklist.png',
+    tone: 'green',
+    url: '/pages/toolbox/todo/index'
+  },
+  {
+    title: '玩家对比',
+    desc: '双账号属性对比',
+    iconPath: '/images/icons/compare.png',
+    tone: 'indigo',
+    url: '/pages/compare/index/index'
+  },
+  {
+    title: '金票赛季',
+    desc: '赛季倒计时',
+    iconPath: '/images/icons/ticket.png',
+    tone: 'gold',
+    url: '/pages/goldpass/index/index'
+  },
+  {
+    title: 'CWL 报表',
+    desc: '导出联赛 Excel',
+    iconPath: '/images/icons/chart.png',
+    tone: 'sky',
+    globalOnly: true,
+    url: '/pages/tools/cwl_analysis/index'
+  },
+  {
+    title: '排行榜',
+    desc: '全球与地区榜单',
+    iconPath: '/images/icons/trophy.png',
+    tone: 'amber',
+    globalOnly: true,
+    url: '/pages/ranking/index/index'
+  },
+  {
+    title: '部落搜索',
+    desc: '筛选与查找部落',
+    iconPath: '/images/icons/search.png',
+    tone: 'blue',
+    globalOnly: true,
+    url: '/pages/search/index/index'
+  },
+  {
+    title: '标签查询',
+    desc: '玩家与部落标签',
+    iconPath: '/images/icons/tag.png',
+    tone: 'cyan',
+    globalOnly: true,
+    url: '/pages/labels/index/index'
+  }
+];
+
 Page({
   data: {
     themeStyle: '',
@@ -14,81 +91,11 @@ Page({
     defaultPlayerTag: '',
     defaultClanTag: '',
     savedArmyCount: 0,
+    isCnMode: false,
 
     featuredTools: [],
 
-    utilityTools: [
-      {
-        title: '全村进度追踪',
-        desc: '导入 JSON 算满本',
-        iconPath: '/images/icons/home.png',
-        tone: 'blue',
-        url: '/pages/toolbox/village-progress/index'
-      },
-      {
-        title: '名片与战报图',
-        desc: '生成海报发部落群',
-        iconPath: '/images/icons/camera.png',
-        tone: 'purple',
-        url: '/pages/toolbox/share-poster/index'
-      },
-      {
-        title: '阵型库',
-        desc: '收藏与复制阵型',
-        iconPath: '/images/icons/shield.png',
-        tone: 'cyan',
-        url: '/pages/clan/index/index'
-      },
-      {
-        title: '多号待办',
-        desc: '开战与催刀清单',
-        iconPath: '/images/icons/checklist.png',
-        tone: 'green',
-        url: '/pages/toolbox/todo/index'
-      },
-      {
-        title: 'CWL 报表',
-        desc: '导出联赛 Excel',
-        iconPath: '/images/icons/chart.png',
-        tone: 'sky',
-        url: '/pages/tools/cwl_analysis/index'
-      },
-      {
-        title: '排行榜',
-        desc: '全球与地区榜单',
-        iconPath: '/images/icons/trophy.png',
-        tone: 'amber',
-        url: '/pages/ranking/index/index'
-      },
-      {
-        title: '部落搜索',
-        desc: '筛选与查找部落',
-        iconPath: '/images/icons/search.png',
-        tone: 'blue',
-        url: '/pages/search/index/index'
-      },
-      {
-        title: '玩家对比',
-        desc: '双账号属性对比',
-        iconPath: '/images/icons/compare.png',
-        tone: 'indigo',
-        url: '/pages/compare/index/index'
-      },
-      {
-        title: '金票赛季',
-        desc: '赛季倒计时',
-        iconPath: '/images/icons/ticket.png',
-        tone: 'gold',
-        url: '/pages/goldpass/index/index'
-      },
-      {
-        title: '标签查询',
-        desc: '玩家与部落标签',
-        iconPath: '/images/icons/tag.png',
-        tone: 'cyan',
-        url: '/pages/labels/index/index'
-      }
-    ],
+    utilityTools: BASE_UTILITY_TOOLS,
 
     accountTools: [
       {
@@ -201,8 +208,11 @@ Page({
     const clanTag = clan.clanTag || clan.tag || '';
     const playerName = (player && (player.playerName || player.name)) || playerTag;
     const thLv = (player && player.townHallLevel) || 0;
-    const pClanName = (player && (player.clanName || (player.clan && player.clan.name))) || '';
-    const sig = [playerTag, playerName, thLv, pClanName, clanTag, savedList.length].join('|');
+    const isCn = !!(player && (player.isCn || player.region === 'cn'));
+    const pClanName = isCn
+      ? (player.syncTimeText ? ('国服 JSON · ' + player.syncTimeText) : '国服 JSON 账号')
+      : ((player && (player.clanName || (player.clan && player.clan.name))) || '');
+    const sig = [playerTag, playerName, thLv, isCn ? 'cn' : 'global', pClanName, clanTag, savedList.length].join('|');
 
     if (!force && this._lastDefaultsSig === sig && this.data.featuredTools.length > 0) {
       return;
@@ -212,17 +222,26 @@ Page({
     const defaultPlayer = playerTag ? {
       name: playerName,
       tag: playerTag,
+      isCn,
+      regionText: isCn ? '国服' : '国际服',
       townHallLevel: thLv,
       clanName: pClanName,
       thIconUrl: thLv ? iconService.getTownHallIcon(thLv) : ''
     } : null;
+
+    const utilityTools = BASE_UTILITY_TOOLS.map(it => ({
+      ...it,
+      showGlobalBadge: !!(isCn && it.globalOnly)
+    }));
 
     this.setData({
       defaultPlayer,
       defaultPlayerTag: playerTag,
       defaultClanTag: clanTag,
       savedArmyCount: savedList.length,
-      featuredTools: this._makeFeaturedTools(savedList.length)
+      isCnMode: isCn,
+      featuredTools: this._makeFeaturedTools(savedList.length),
+      utilityTools
     });
   },
 

@@ -50,7 +50,7 @@
             </view>
             <view class="hw-rank-content">
               <view class="hw-rank-title-row">
-                <text class="hw-rank-title">当前奖杯</text>
+                <text class="hw-rank-title">{{builderData.primaryLabel || '当前奖杯'}}</text>
                 <text class="hw-rank-value">{{builderData.builderBaseTrophies}}</text>
               </view>
               <text class="hw-rank-primary">{{builderData.builderBaseLeagueName || '未定级'}}</text>
@@ -64,7 +64,7 @@
             </view>
             <view class="hw-rank-content">
               <view class="hw-rank-title-row">
-                <text class="hw-rank-title">历史最高</text>
+                <text class="hw-rank-title">{{builderData.secondaryLabel || '历史最高'}}</text>
                 <text class="hw-rank-value">{{builderData.bestBuilderBaseTrophies}}</text>
               </view>
             </view>

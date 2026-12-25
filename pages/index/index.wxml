@@ -46,17 +46,90 @@
   <view class="empty-wrap" wx:elif="{{!hasPlayer && !loading}}">
     <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
     <text class="empty-title">还没有添加账号</text>
-    <text class="empty-desc">添加玩家账号后，可查看完整玩家资料、英雄、兵种、法术和联赛信息。</text>
+    <text class="empty-desc">支持国际服实时绑定与国服 JSON 导入，多账号一键切换。</text>
     <view class="empty-btns">
-      <button class="btn-primary" bindtap="onAddAccount" style="margin-bottom: 16rpx;">绑定/关注账号</button>
+      <button class="btn-primary" bindtap="onAddAccount" style="margin-bottom: 16rpx;">添加国际服账号</button>
+      <button class="btn-cn-entry" bindtap="onAddCnAccount">国服 JSON 一键导入</button>
     </view>
   </view>
 
   <!-- 已绑定：COC 风格资料面板 -->
   <block wx:elif="{{playerProcessed}}">
-    <!-- ===== 顶部 COC 风格玩家资料面板 ===== -->
-    <view class="profile-card">
-      <image class="hero-art-bg home-profile-art" src="/images/art/hero-me-banner.jpg" mode="aspectFill" />
+    <!-- ===== 顶部玩家资料面板（国际服 / 国服自适应） ===== -->
+    <view class="profile-card {{playerProcessed.isCn ? 'cn-mode' : ''}}">
+      <image class="hero-art-bg home-profile-art" src="/images/art/{{playerProcessed.isCn ? 'card-cn-hero.jpg' : 'hero-me-banner.jpg'}}" mode="aspectFill" />
+
+      <!-- 国服专属面板 -->
+      <block wx:if="{{playerProcessed.isCn}}">
+        <view class="profile-player-row">
+          <view class="cn-th-avatar">
+            <image class="cn-th-avatar-img" wx:if="{{playerProcessed.townHallIconUrl}}" src="{{playerProcessed.townHallIconUrl}}" mode="aspectFit" lazy-load />
+            <text class="cn-th-avatar-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
+          </view>
+          <view class="profile-player-info">
+            <view class="profile-name-row">
+              <text class="profile-name">{{playerProcessed.name}}</text>
+              <text class="profile-region-badge cn">国服</text>
+            </view>
+            <view class="profile-meta-row">
+              <text class="profile-tag" bindlongpress="copyTag" data-tag="{{playerProcessed.tag}}">{{playerProcessed.tag}}</text>
+              <text class="cn-sync-pill">{{playerProcessed.cnSyncTimeText}}</text>
+            </view>
+          </view>
+          <view class="profile-right-rail">
+            <text class="profile-th-pill" wx:if="{{playerProcessed.townHallLevel}}">TH{{playerProcessed.townHallLevel}}</text>
+          </view>
+        </view>
+
+        <!-- 国服 3 列核心数据条 -->
+        <view class="profile-stats-bar cn-stats-bar">
+          <view class="profile-stat-item" bindtap="goVillageProgress">
+            <text class="profile-stat-value cn-accent">{{playerProcessed.cnOverallPctText}}</text>
+            <text class="profile-stat-label">全村进度</text>
+          </view>
+          <view class="profile-stat-divider"></view>
+          <view class="profile-stat-item" bindtap="goHomeworld">
+            <text class="profile-stat-value">{{playerProcessed.cnHeroTotalText}}</text>
+            <text class="profile-stat-label">英雄总级</text>
+          </view>
+          <view class="profile-stat-divider"></view>
+          <view class="profile-stat-item" bindtap="goOreCalc">
+            <text class="profile-stat-value">{{playerProcessed.cnEquipOwnedText}}</text>
+            <text class="profile-stat-label">已解锁装备</text>
+          </view>
+          <view class="profile-stat-divider"></view>
+          <view class="profile-stat-item" bindtap="goVillageProgress">
+            <text class="profile-stat-value">{{playerProcessed.cnActiveUpgradesText}}</text>
+            <text class="profile-stat-label">升级中</text>
+          </view>
+        </view>
+
+        <!-- 国服最近升级倒计时快报条 -->
+        <view class="cn-upgrade-strip" wx:if="{{playerProcessed.cnNextUpgrade}}" bindtap="goVillageProgress">
+          <text class="cn-upgrade-tag">{{playerProcessed.cnNextUpgrade.done ? '已完工' : '即将完工'}}</text>
+          <text class="cn-upgrade-name">{{playerProcessed.cnNextUpgrade.name}} Lv{{playerProcessed.cnNextUpgrade.fromLv}}→{{playerProcessed.cnNextUpgrade.toLv}}</text>
+          <text class="cn-upgrade-rem">{{playerProcessed.cnNextUpgrade.remText}}</text>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="profile-btn-row">
+          <view class="profile-btn" bindtap="onUpdateCnJson">
+            <text class="profile-btn-icon">↻</text>
+            <text class="profile-btn-text">更新JSON</text>
+          </view>
+          <view class="profile-btn" bindtap="onSwitchAccount">
+            <text class="profile-btn-icon">⇄</text>
+            <text class="profile-btn-text">切换</text>
+          </view>
+          <view class="profile-btn" bindtap="onAddAccount">
+            <text class="profile-btn-icon">+</text>
+            <text class="profile-btn-text">新增</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 国际服面板 -->
+      <block wx:else>
       <!-- 玩家行 -->
       <view class="profile-player-row">
         <view class="profile-exp-badge">
@@ -174,6 +247,7 @@
           <text class="profile-btn-text">新增</text>
         </view>
       </view>
+      </block>
     </view>
 
     <!-- 主页入口 -->
@@ -193,8 +267,26 @@
       </view>
     </view>
 
-    <!-- 部落战状态卡片（单独换行） -->
-    <view class="home-entry-grid compact">
+    <!-- 国服专属第二排入口：全村进度 + 装备矿石 -->
+    <view class="home-entry-grid compact" wx:if="{{playerProcessed.isCn}}">
+      <view class="home-entry-card world" bindtap="goVillageProgress">
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-json-import.jpg" mode="aspectFill" />
+        <view class="entry-card-tag">全村进度</view>
+        <view class="cn-entry-metric">
+          <text class="cn-entry-big">{{playerProcessed.cnOverallPctText}}</text>
+          <text class="cn-entry-sub">{{playerProcessed.cnActiveUpgradesText}} 项升级中</text>
+        </view>
+      </view>
+      <view class="home-entry-card cwl-status" bindtap="goOreCalc">
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-goldpass.jpg" mode="aspectFill" />
+        <view class="entry-card-tag">装备矿石</view>
+        <image class="entry-center-art war-art" wx:if="{{playerProcessed.oreArtIconUrl}}" src="{{playerProcessed.oreArtIconUrl}}" mode="aspectFit" lazy-load />
+        <text class="entry-center-text" wx:else>矿</text>
+      </view>
+    </view>
+
+    <!-- 国际服第二排入口：部落战/联赛详情 + 排位日志 -->
+    <view class="home-entry-grid compact" wx:else>
       <view class="home-entry-card {{clanWarStatus === 'cwl' ? 'cwl-status' : clanWarStatus === 'war' ? 'war-status' : 'none-status'}}" bindtap="goClanWarStatus">
         <image class="hero-art-bg entry-bg-art" src="/images/art/{{clanWarStatus === 'cwl' ? 'card-goldpass.jpg' : 'card-war-arena.jpg'}}" mode="aspectFill" />
         <view class="entry-card-tag">

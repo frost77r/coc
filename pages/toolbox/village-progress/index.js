@@ -3,6 +3,9 @@ const haptics = require('../../../utils/haptics');
 const { translateItemName } = require('../../../utils/cocI18n');
 const villageMeta = require('../data/villageMeta');
 const iconService = require('../../../utils/cocIconService');
+const cnStore = require('../../../utils/cnAccountStore');
+const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
+const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
 const { getIconByType, getTownHallIcon } = iconService;
 
 const STORAGE_KEY = 'coc_village_export_v1';
@@ -296,8 +299,21 @@ Page({
 
   _restoreSaved() {
     try {
+      // 若当前默认账号为国服 JSON 账号，优先按账号自动载入其独立快照（无需重复粘贴）
+      const defPlayer = wx.getStorageSync(DEFAULT_PLAYER) || null;
+      const defTag = defPlayer && (defPlayer.playerTag || defPlayer.tag);
+      if (defTag && cnStore.isCnAccount(defTag)) {
+        const cnRaw = cnStore.getRawJson(defTag);
+        if (cnRaw) {
+          this._linkedCnTag = defTag;
+          this._rawExport = cnRaw;
+          this._rebuildReport();
+          return;
+        }
+      }
       const saved = wx.getStorageSync(STORAGE_KEY);
       if (saved && typeof saved === 'object') {
+        this._linkedCnTag = saved.tag && cnStore.isCnAccount(saved.tag) ? saved.tag : '';
         this._rawExport = saved;
         this._rebuildReport();
       }
@@ -313,6 +329,9 @@ Page({
       const report = parseVillageExport(this._rawExport, this.data.builderCount);
       this._allUnmaxed = report.unmaxedItems;
       const { unmaxedItems, ...summaryReport } = report;
+      if (this._linkedCnTag && report.overallPct > 0) {
+        cnStore.updateProgressPct(this._linkedCnTag, report.overallPct);
+      }
       this.setData({ report: summaryReport, townHallIcon: getTownHallIcon(report.th) }, () => this._filterUnmaxed());
     } catch (e) {
       wx.showToast({ title: e.message || '解析失败', icon: 'none' });
@@ -384,10 +403,18 @@ Page({
 
   _applyJsonText(text) {
     try {
-      const obj = JSON.parse(text);
-      parseVillageExport(obj, this.data.builderCount);
+      const obj = villageJsonAdapter.parseRawVillageJson(text);
+      const report = parseVillageExport(obj, this.data.builderCount);
       this._rawExport = obj;
       try { wx.setStorageSync(STORAGE_KEY, obj); } catch (e) {}
+      // 若标签对应已有国服账号，自动同步更新该国服账号快照与完成度
+      if (obj.tag && cnStore.isCnAccount(obj.tag)) {
+        this._linkedCnTag = obj.tag;
+        cnStore.upsertFromJson(obj, { playerTag: obj.tag });
+        if (report && report.overallPct > 0) {
+          cnStore.updateProgressPct(obj.tag, report.overallPct);
+        }
+      }
       this.setData({ activeCat: 'all', importError: '' }, () => this._rebuildReport());
       wx.showToast({ title: '全村进度已更新', icon: 'success' });
       return true;

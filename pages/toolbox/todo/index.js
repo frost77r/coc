@@ -1,5 +1,6 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
+const cnStore = require('../../../utils/cnAccountStore');
 const warStatus = require('../../../utils/warStatus');
 const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
@@ -165,6 +166,47 @@ Page({
 
       const accountCards = players.map(p => {
         const pTag = normalizeTag(p.playerTag || p.tag);
+        const isCn = !!(p.isCn || p.region === 'cn' || cnStore.isCnAccount(pTag));
+
+        // 国服 JSON 账号：展示正在升级的工人/科技完工提醒
+        if (isCn) {
+          const adapted = cnStore.getAdaptedPlayer(pTag);
+          const cnMeta = (adapted && adapted.cnMeta) || {};
+          const doneCount = cnMeta.doneUpgradeCount || 0;
+          const activeCount = cnMeta.activeUpgradeCount || 0;
+          const nextUp = cnMeta.nextUpgrade;
+          let statusText = '国服 JSON';
+          let statusTone = 'idle';
+          let subText = '国服 · 点击查看全村进度或更新 JSON';
+          let priority = 4;
+
+          if (doneCount > 0) {
+            statusText = doneCount + ' 项已完工';
+            statusTone = 'urgent';
+            subText = '国服 · ' + (nextUp ? (nextUp.name + ' 已完工') : '有升级已完工') + ' · 建议分配工人';
+            priority = 1;
+          } else if (activeCount > 0) {
+            statusText = activeCount + ' 项升级中';
+            statusTone = 'prep';
+            subText = '国服 · 最近完工 ' + (nextUp ? (nextUp.name + ' (' + nextUp.remText + ')') : '');
+            priority = 2;
+          }
+
+          return {
+            playerTag: pTag,
+            playerName: p.playerName || p.name || pTag,
+            townHallLevel: p.townHallLevel || (adapted && adapted.townHallLevel) || 0,
+            clanTag: '',
+            clanName: '国服',
+            isCn: true,
+            statusText,
+            statusTone,
+            subText,
+            remainingAttacks: 0,
+            priority
+          };
+        }
+
         const cTag = normalizeTag(p.clanTag || (p.clan && p.clan.tag));
         const cName = p.clanName || (p.clan && p.clan.name) || (cTag ? clanTagMap[cTag] : '无部落');
         const info = cTag ? warInfoMap[cTag] : null;
@@ -314,6 +356,10 @@ Page({
 
   onTapAccount(e) {
     const { clantag, playertag, tone } = e.currentTarget.dataset;
+    if (playertag && cnStore.isCnAccount(playertag)) {
+      wx.navigateTo({ url: '/pages/toolbox/village-progress/index' });
+      return;
+    }
     if (clantag && (tone === 'urgent' || tone === 'prep' || tone === 'done')) {
       wx.navigateTo({ url: '/pages/currentwar/index/index?tag=' + encodeURIComponent(clantag) });
     } else if (playertag) {

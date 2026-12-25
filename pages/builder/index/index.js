@@ -1,5 +1,6 @@
 const { callApi } = require('../../../utils/api');
 var cocDomain = require('../../../utils/cache/domains/coc');
+var bindingDomain = require('../../../utils/cache/domains/binding');
 var cocI18n = require('../../../utils/cocI18n');
 var translateItemName = cocI18n.translateItemName;
 var translateAchievementName = cocI18n.translateAchievementName;
@@ -121,32 +122,22 @@ Page({
       if (this.data.player) return;
     }
 
-    // 获取默认玩家标签
+    // 获取默认玩家标签（支持双服合并列表）
     this.setData({ loading: !this._loadedOnce, error: '' });
-    callApi('accountService', { action: 'listPlayers' })
+    bindingDomain.getPlayers({ preferCache: !opts.forceRefresh, forceRefresh: !!opts.forceRefresh })
       .then(function(res) {
-        var result = res.result || {};
-        if (!result.ok || !result.players || result.players.length === 0) {
-          self.setData({ error: '请先绑定玩家账号', loading: false });
+        var players = (res && Array.isArray(res.data)) ? res.data : [];
+        if (players.length === 0) {
+          self.setData({ error: '请先绑定或导入玩家账号', loading: false });
           return;
         }
-        var defaultTag = result.defaultPlayerTag || result.players[0].playerTag;
+        var defaultPlayerInfo = players.find(function(p) { return p.isDefault; }) || players[0];
+        var defaultTag = defaultPlayerInfo && defaultPlayerInfo.playerTag;
         if (!defaultTag) {
-          self.setData({ error: '请先绑定玩家账号', loading: false });
+          self.setData({ error: '请先绑定或导入玩家账号', loading: false });
           return;
         }
-
-        // 更新本地缓存
-        var defaultPlayerInfo = null;
-        for (var i = 0; i < result.players.length; i++) {
-          if (result.players[i].playerTag === defaultTag) {
-            defaultPlayerInfo = result.players[i];
-            break;
-          }
-        }
-        if (!defaultPlayerInfo) defaultPlayerInfo = result.players[0];
         wx.setStorageSync(DEFAULT_PLAYER, defaultPlayerInfo);
-
         self.loadPlayerFull(defaultTag, opts);
       }, function() {
         if (!self._loadedOnce) {
@@ -208,13 +199,22 @@ Page({
       leagueIcon = iconService.getIconByType('building', color);
     }
 
+    var isCn = !!(player.isCn || player.region === 'cn');
+    var ownedHeroCount = heroes.filter(function(h) { return !h.isMissing; }).length;
+    var heroLevelSum = heroes.reduce(function(sum, h) { return sum + (h.level || 0); }, 0);
+    var troopMaxedCount = troops.filter(function(t) { return !t.isMissing && t.isMaxed; }).length;
+    var troopOwnedCount = troops.filter(function(t) { return !t.isMissing; }).length;
+
     var builderData = {
+      isCn: isCn,
       builderHallLevel: builderHallLevel,
       bhIcon: iconService.getIconByType('building', 'bh' + builderHallLevel),
-      builderBaseTrophies: formatNumber(player.builderBaseTrophies || 0),
-      bestBuilderBaseTrophies: formatNumber(player.bestBuilderBaseTrophies || 0),
-      builderBaseLeagueName: translateBuilderBaseLeagueName(rawLeagueName),
-      leagueIcon: leagueIcon,
+      builderBaseTrophies: isCn ? (heroLevelSum + ' 级') : formatNumber(player.builderBaseTrophies || 0),
+      bestBuilderBaseTrophies: isCn ? (troopMaxedCount + '/' + troopOwnedCount + ' 满级') : formatNumber(player.bestBuilderBaseTrophies || 0),
+      builderBaseLeagueName: isCn ? ('国服 · ' + ownedHeroCount + ' 位夜世界英雄') : translateBuilderBaseLeagueName(rawLeagueName),
+      primaryLabel: isCn ? '英雄总等级' : '当前奖杯',
+      secondaryLabel: isCn ? '兵种满级' : '历史最高',
+      leagueIcon: isCn ? iconService.getIconByType('building', 'warmachine') : leagueIcon,
       troops: troops,
       heroes: heroes
     };
@@ -223,7 +223,7 @@ Page({
       player: {
         name: player.name,
         tag: player.tag,
-        expLevel: player.expLevel,
+        expLevel: isCn ? '国服' : player.expLevel,
         levelBgIconUrl: iconService.getStaticIcon('lv-bg')
       },
       builderData: builderData,
