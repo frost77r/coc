@@ -108,6 +108,7 @@ Page({
       const previewPlayer = villageJsonAdapter.adaptVillageJsonToPlayer(rawObj, {
         customName: this.data.cnNickname
       });
+      cnStore.assertNotGlobalTag(previewPlayer.tag);
       const existing = cnStore.getAccountMeta(previewPlayer.tag);
       const nextNick = this.data.cnNickname || (existing ? existing.playerName : '');
       const cnMeta = previewPlayer.cnMeta || {};

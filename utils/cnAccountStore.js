@@ -1,7 +1,10 @@
 // utils/cnAccountStore.js
 // 国服（JSON 导入）账号本地持久化仓库（预留云同步抽象边界）
 
-const { CN_ACCOUNTS, CN_JSON_PREFIX, ACTIVE_DEFAULT_ACCOUNT } = require('./storageKeys');
+const { CN_ACCOUNTS, CN_JSON_PREFIX, ACTIVE_DEFAULT_ACCOUNT, DEFAULT_PLAYER } = require('./storageKeys');
+
+// 已绑定/关注的国际服账号标签缓存（用于拦截同标签国服导入，避免双服标签冲突）
+const KNOWN_GLOBAL_TAGS_KEY = 'coc_known_global_tags_v1';
 const adapter = require('./villageJsonAdapter');
 
 function normalizeTag(raw) {
@@ -95,10 +98,60 @@ function getAdaptedPlayer(tag) {
   }
 }
 
+function readKnownGlobalTags() {
+  try {
+    const v = wx.getStorageSync(KNOWN_GLOBAL_TAGS_KEY);
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+// 国服 JSON 的标签若与已绑定国际服账号相同，说明导出的是国际服账号，不能作为国服账号保存
+function assertNotGlobalTag(tag) {
+  const norm = normalizeTag(tag);
+  if (!norm) return;
+  const known = readKnownGlobalTags();
+  if (Object.prototype.hasOwnProperty.call(known, norm)) {
+    const name = known[norm] ? ('「' + known[norm] + '」') : '';
+    throw new Error('该标签 ' + norm + ' 属于已绑定的国际服账号' + name + '，国服导入仅适用于国服账号的 JSON');
+  }
+}
+
+// 同步国际服账号标签，并自动清理此前误导入的同标签国服记录；返回被清理的标签列表
+function syncKnownGlobalPlayers(globalList) {
+  const map = {};
+  (globalList || []).forEach((p) => {
+    const norm = normalizeTag(p && (p.playerTag || p.tag));
+    if (norm) map[norm] = (p.playerName || p.name || '').trim();
+  });
+  try { wx.setStorageSync(KNOWN_GLOBAL_TAGS_KEY, map); } catch (e) {}
+
+  const removed = [];
+  readIndex().forEach((a) => {
+    const norm = normalizeTag(a.playerTag);
+    if (Object.prototype.hasOwnProperty.call(map, norm)) {
+      removeAccount(norm);
+      removed.push(norm);
+    }
+  });
+  if (removed.length) {
+    try {
+      const def = wx.getStorageSync(DEFAULT_PLAYER);
+      const defTag = def && normalizeTag(def.playerTag || def.tag);
+      if (defTag && removed.indexOf(defTag) >= 0 && (def.isCn || def.region === 'cn')) {
+        wx.removeStorageSync(DEFAULT_PLAYER);
+      }
+    } catch (e) {}
+  }
+  return removed;
+}
+
 function upsertFromJson(rawInput, options) {
   const opts = options || {};
   const rawObj = adapter.parseRawVillageJson(rawInput);
   const normTag = normalizeTag(rawObj.tag || opts.playerTag || ('#CN' + String(Date.now()).slice(-6)));
+  assertNotGlobalTag(normTag);
   rawObj.tag = normTag;
 
   const list = readIndex();
@@ -192,7 +245,7 @@ function removeAccount(tag) {
   removeRawJson(norm);
 
   const active = getActiveDefaultMeta();
-  if (active && normalizeTag(active.playerTag) === norm) {
+  if (active && normalizeTag(active.playerTag) === norm && active.region !== 'global') {
     clearActiveDefaultMeta();
   }
   return true;
@@ -236,6 +289,8 @@ module.exports = {
   renameAccount,
   updateProgressPct,
   removeAccount,
+  assertNotGlobalTag,
+  syncKnownGlobalPlayers,
   getActiveDefaultMeta,
   setActiveDefaultMeta,
   clearActiveDefaultMeta

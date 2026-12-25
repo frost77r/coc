@@ -311,8 +311,9 @@ Page({
     const cacheKey = cache.makePlayerFullKey(tag);
     const listPlayer = (this._playerList || []).find(p => p.playerTag === tag);
 
-    // 国服 JSON 账号：0ms 本地解析直出，不请求国际服 API
-    const cnPlayer = cnStore.getAdaptedPlayer(tag);
+    // 国服 JSON 账号：0ms 本地解析直出，不请求国际服 API（若列表明确标为国际服则跳过国服分支）
+    const isExplicitGlobal = !!(listPlayer && listPlayer.region === 'global');
+    const cnPlayer = isExplicitGlobal ? null : cnStore.getAdaptedPlayer(tag);
     if (cnPlayer) {
       this._playerFull = cnPlayer;
       const processed = normalizePlayerData(cnPlayer);

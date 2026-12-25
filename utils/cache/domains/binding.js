@@ -31,11 +31,12 @@ function mergeDualServerPlayers(globalList) {
     return cnStore.normalizeTag(p.playerTag) === activeTag;
   });
 
+  var activeRegion = activeMeta && activeMeta.region ? activeMeta.region : '';
   if (activeHit) {
     return merged.map(function(p) {
-      return Object.assign({}, p, {
-        isDefault: cnStore.normalizeTag(p.playerTag) === activeTag
-      });
+      var sameTag = cnStore.normalizeTag(p.playerTag) === activeTag;
+      var sameRegion = !activeRegion || p.region === activeRegion;
+      return Object.assign({}, p, { isDefault: sameTag && sameRegion });
     });
   }
 
@@ -75,6 +76,11 @@ function getPlayers(options) {
       var cnOnly = mergeDualServerPlayers([]);
       if (cnOnly.length > 0) return { data: cnOnly, fromCache: true };
       throw new Error('加载失败');
+    }
+    // 先记录国际服账号标签，并清理此前误导入的同标签国服记录，避免切换时串号
+    var removedConflicts = cnStore.syncKnownGlobalPlayers(res.data);
+    if (removedConflicts.length) {
+      try { wx.showToast({ title: '已移除与国际服重复的国服记录', icon: 'none' }); } catch (e) {}
     }
     return Object.assign({}, res, {
       data: mergeDualServerPlayers(res.data)
@@ -119,7 +125,11 @@ function setActiveDefaultPlayer(player) {
   if (!player || !player.playerTag) {
     return Promise.reject(new Error('无效账号'));
   }
-  var isCn = !!(player.isCn || player.region === 'cn' || cnStore.isCnAccount(player.playerTag));
+  // 以账号自带的服区为准；仅在缺失服区信息时才按标签回查，避免同标签串号
+  var hasRegion = player.region === 'cn' || player.region === 'global' || typeof player.isCn === 'boolean';
+  var isCn = hasRegion
+    ? !!(player.isCn || player.region === 'cn')
+    : cnStore.isCnAccount(player.playerTag);
   var region = isCn ? 'cn' : 'global';
   var normalized = Object.assign({}, player, {
     region: region,
@@ -142,6 +152,10 @@ function setActiveDefaultPlayer(player) {
     var result = (res && res.result) ? res.result : res;
     if (!result || !result.ok) {
       throw new Error((result && result.message) || '切换失败');
+    }
+    // 切换至国际服账号时，同步清理可能残留的同标签国服误导入记录
+    if (cnStore.isCnAccount(normalized.playerTag)) {
+      cnStore.removeAccount(normalized.playerTag);
     }
     cnStore.setActiveDefaultMeta(normalized.playerTag, 'global');
     try { wx.setStorageSync(storageKeys.DEFAULT_PLAYER, normalized); } catch (e) {}
