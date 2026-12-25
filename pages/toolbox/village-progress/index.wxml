@@ -38,7 +38,7 @@
         </view>
         <view class="hero-btns">
           <view class="mini-btn" bindtap="onReimportTap">更新JSON</view>
-          <view class="mini-btn poster" bindtap="onOpenProgressPoster" wx:if="{{report.tag !== '#DEMO19TH'}}">体检海报</view>
+          <view class="mini-btn poster" bindtap="onOpenProgressPoster" wx:if="{{report.tag !== '#DEMO19TH'}}">进度长图</view>
           <view class="mini-btn ghost" bindtap="onBackToActiveAccount" wx:if="{{isViewingOtherAccount || report.tag === '#DEMO19TH'}}">返回当前号</view>
           <view class="mini-btn ghost" bindtap="onClearSaved" wx:elif="{{!isLinkedCn}}">清除</view>
         </view>

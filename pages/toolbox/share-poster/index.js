@@ -329,7 +329,7 @@ Page({
     try {
       if (mode === 'progress') {
         if (!pTag) {
-          this.setData({ loading: false, needImportJson: true, error: '请先绑定账号并导入游戏内导出的村庄 JSON，即可生成双服通用「村庄进度体检单」' });
+          this.setData({ loading: false, needImportJson: true, error: '请先绑定账号并导入游戏内导出的村庄 JSON，即可生成全村进度长图' });
           return;
         }
         const rawJson = this._readVillageExportForTag(pTag);
@@ -337,7 +337,7 @@ Page({
           this.setData({
             loading: false,
             needImportJson: true,
-            error: '当前账号尚未导入村庄 JSON（国际服与国服均支持），前往「全村进度追踪」导入一次即可生成专属体检单海报。'
+            error: '当前账号尚未导入村庄 JSON（国际服与国服均支持），前往「全村进度追踪」导入一次即可生成全村进度长图。'
           });
           return;
         }
@@ -1365,26 +1365,26 @@ Page({
     this._drawFooter(ctx, '部落战战报');
   },
 
-  // ===== 模板四：双服通用「村庄进度体检单」（750 × 1200）=====
+  // ===== 模板四：双服通用「全村进度长图」（750 × 1200）=====
   _drawProgressPoster(ctx, data, assets) {
     const a = assets || this._loadedAssets || {};
     const rep = data.report;
     const isCn = !!data.isCn;
     const pct = Number(rep.overallPct || 0);
 
-    let gradeText = '潜龙蓄势';
+    let gradeText = '正在冲本';
     let gradeC1 = '#60A5FA';
     let gradeC2 = '#2563EB';
     if (pct >= 98) {
-      gradeText = '满本宗师';
+      gradeText = '满本大佬';
       gradeC1 = '#FDE047';
       gradeC2 = '#D97706';
     } else if (pct >= 90) {
-      gradeText = '巅峰冲刺';
+      gradeText = '即将满本';
       gradeC1 = '#34D399';
       gradeC2 = '#059669';
     } else if (pct >= 75) {
-      gradeText = '稳健发育';
+      gradeText = '稳步发育';
       gradeC1 = '#38BDF8';
       gradeC2 = '#2563EB';
     }
@@ -1394,7 +1394,7 @@ Page({
       isCn ? '#3B1D0A' : '#0F254E',
       '#0B132B',
       isCn ? 'rgba(245, 158, 11, 0.34)' : 'rgba(59, 130, 246, 0.34)',
-      'VILLAGE CHECKUP',
+      'VILLAGE PROGRESS',
       (isCn ? '国服 · ' : '国际服 · ') + 'TH' + rep.th
     );
 
@@ -1567,7 +1567,7 @@ Page({
     });
     ctx.textAlign = 'left';
 
-    // 5. 底部亮点卡：拍书最优建议 / 资源缺口（Y = 920..1084）
+    // 5. 底部亮点卡：魔法书/锤推荐与剩余资源（Y = 920..1084）
     drawGlassCard(ctx, 36, 920, W - 72, 164, 24, {
       topBg: 'rgba(18, 28, 54, 0.86)',
       botBg: 'rgba(9, 15, 32, 0.94)',
@@ -1576,7 +1576,7 @@ Page({
 
     ctx.fillStyle = '#FDE68A';
     ctx.font = 'bold 23px sans-serif';
-    ctx.fillText('拍书 / 锤最优推荐与资源缺口', 62, 962);
+    ctx.fillText('魔法书 / 锤推荐与剩余资源', 62, 962);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = 'rgba(203, 213, 225, 0.86)';
@@ -1619,7 +1619,7 @@ Page({
       });
     }
 
-    this._drawFooter(ctx, '村庄进度体检单');
+    this._drawFooter(ctx, '全村进度长图');
   },
 
   async _exportTempFile() {

@@ -102,8 +102,8 @@ Page({
     if (!clanTag || this.data.exporting) return;
 
     wx.showModal({
-      title: '导出 CWL 报表',
-      content: '将生成完整的 Excel 报表（包含进攻和防守明细），需要等待片刻。',
+      title: '导出联赛战绩表',
+      content: '将生成完整的部落联赛战绩表格（含进攻与防守明细），需要等待片刻。',
       confirmText: '开始导出',
       confirmColor: '#27AE60',
       success: function(modalRes) {

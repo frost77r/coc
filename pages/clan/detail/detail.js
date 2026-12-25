@@ -200,7 +200,7 @@ Page({
     var imageUrl = '';
 
     if (this.shareCardData && this.shareCardData.imageUrl) {
-      title = 'CWL MVP: ' + (this.shareCardData.mvp ? this.shareCardData.mvp.name : (clan ? clan.name : 'COC'));
+      title = '部落联赛 MVP：' + (this.shareCardData.mvp ? this.shareCardData.mvp.name : (clan ? clan.name : '部落冲突'));
       imageUrl = this.shareCardData.imageUrl;
     }
 

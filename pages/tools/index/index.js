@@ -102,9 +102,9 @@ Page({
         url: '/pages/toolbox/todo/index'
       },
       {
-        title: '名片与战报图',
-        desc: '生成海报发部落群',
-        badge: '海报',
+        title: '名片与战报',
+        desc: '生成长图发部落群',
+        badge: '长图',
         tone: 'indigo',
         bgArt: '/images/art/card-compare-vs.jpg',
         iconUrl: iconService.getEquipmentIcon('Magic Mirror'),
@@ -142,7 +142,7 @@ Page({
         url: '/pages/toolbox/zap-calc/index'
       },
       {
-        title: 'CWL 奖章助手',
+        title: '联赛奖章助手',
         desc: '奖章估算与发奖',
         iconUrl: iconService.getStaticIcon('clan-cwl'),
         tone: 'gold',
@@ -156,15 +156,15 @@ Page({
         url: '/pages/compare/index/index'
       },
       {
-        title: '金票赛季',
+        title: '黄金令牌',
         desc: '赛季倒计时',
         iconUrl: iconService.getEquipmentIcon('Royal Gem'),
         tone: 'gold',
         url: '/pages/goldpass/index/index'
       },
       {
-        title: 'CWL 报表',
-        desc: '导出联赛 Excel',
+        title: '联赛战绩表',
+        desc: '导出联赛数据表格',
         iconUrl: iconService.getStaticIcon('clan-war'),
         tone: 'sky',
         globalOnly: true,

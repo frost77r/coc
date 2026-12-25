@@ -198,7 +198,7 @@ Page({
           leagueIndex: matchedLeagueIdx,
           cwlClanName: (clanData && clanData.name) || tag,
           cwlLeagueName: cwlData.CWL_LEAGUES[matchedLeagueIdx].name,
-          cwlError: '当前部落未处于部落对战联赛（CWL）周期内，暂无法拉取联赛场次数据。您仍可使用「奖章估算」页签规划奖章。',
+          cwlError: '当前部落未处于部落对战联赛周期内，暂无法拉取联赛场次数据。您仍可使用「奖章估算」页签规划奖章。',
           members: [],
           selectedBonusCount: 0
         }, () => this._recomputeCalc());
@@ -381,7 +381,7 @@ Page({
     const league = cwlData.CWL_LEAGUES[this.data.leagueIndex] || cwlData.CWL_LEAGUES[0];
     const header = '【' + (this.data.cwlClanName || this.data.clanTagInput) + '】'
       + (this.data.cwlSeason ? (this.data.cwlSeason + ' ') : '')
-      + 'CWL 额外奖章名单（共 ' + picked.length + ' 人 · 每人 +' + league.bonusSize + ' 奖章）';
+      + '部落联赛额外奖章名单（共 ' + picked.length + ' 人 · 每人 +' + league.bonusSize + ' 奖章）';
     const lines = picked.map((m, idx) => {
       return (idx + 1) + '. ' + m.name + '（' + m.totalStars + '星 / ' + m.attacksUsed + '刀 / 均毁 ' + m.avgDest + '%）';
     });

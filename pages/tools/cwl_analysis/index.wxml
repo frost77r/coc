@@ -41,7 +41,7 @@
       </view>
       
       <view class="card-footer">
-        <button class="export-btn" bindtap="onExportReport" disabled="{{exporting}}">{{exporting ? '导出中...' : '导出完整Excel报表'}}</button>
+        <button class="export-btn" bindtap="onExportReport" disabled="{{exporting}}">{{exporting ? '导出中...' : '导出完整联赛战绩表'}}</button>
       </view>
     </view>
 

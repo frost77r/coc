@@ -367,7 +367,7 @@ Page({
 
     const BOM = '﻿';
     const fs = wx.getFileSystemManager();
-    const filePath = `${wx.env.USER_DATA_PATH}/CWL分配名单_${this.data.event ? this.data.event.season : '导出'}.csv`;
+    const filePath = `${wx.env.USER_DATA_PATH}/部落联赛分配名单_${this.data.event ? this.data.event.season : '导出'}.csv`;
 
     fs.writeFile({
       filePath, data: BOM + csvContent, encoding: 'utf8',
