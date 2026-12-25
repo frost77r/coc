@@ -401,6 +401,30 @@
   min-width: 0;
 }
 
+.player-name-line {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.player-region-pill {
+  flex-shrink: 0;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  font-size: 19rpx;
+  font-weight: 800;
+}
+
+.player-region-pill.global {
+  background: #EFF6FF;
+  color: #2563EB;
+}
+
+.player-region-pill.cn {
+  background: #FFF7ED;
+  color: #EA580C;
+}
+
 .player-name {
   display: block;
   font-size: 30rpx;

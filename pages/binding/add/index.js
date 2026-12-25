@@ -1,19 +1,31 @@
 const { callApi } = require('../../../utils/api');
 const bindingDomain = require('../../../utils/cache/domains/binding');
+const cnStore = require('../../../utils/cnAccountStore');
+const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
+const haptics = require('../../../utils/haptics');
 // pages/binding/add/index.js
-// 添加绑定页面 - 合并新增账号 & 新增部落（逻辑与原两个独立页保持一致）
+// 添加绑定页面 - 支持国际服（API 绑定/关注）、国服（JSON 导入）与部落绑定
 
 Page({
   data: {
     targetType: 'player', // 'player' | 'clan'
+    serverRegion: 'global', // 'global' | 'cn'
 
-    // ===== 账号部分 =====
+    // ===== 国际服账号部分 =====
     bindType: 'bind',    // 'bind' | 'follow'
     playerTag: '',
     apiToken: '',
     playerInfo: null,
     verified: null,
     loading: false,
+
+    // ===== 国服 JSON 导入部分 =====
+    cnRawJson: '',
+    cnNickname: '',
+    cnPreview: null,
+    cnError: '',
+    cnExistingUpdate: false,
+    showManualJson: false,
 
     // ===== 部落部分 =====
     clanTag: '',
@@ -24,19 +36,137 @@ Page({
   },
 
   onLoad(options) {
-    // 支持从外部跳转时预设 tab
-    if (options.type === 'clan') {
-      this.setData({ targetType: 'clan' });
+    const patch = {};
+    if (options && options.type === 'clan') {
+      patch.targetType = 'clan';
+    }
+    if (options && options.server === 'cn') {
+      patch.targetType = 'player';
+      patch.serverRegion = 'cn';
+    }
+    if (Object.keys(patch).length > 0) {
+      this.setData(patch);
     }
   },
 
   // ===== 顶部 Tab 切换（账号 / 部落）=====
   switchTargetType(e) {
     const target = e.currentTarget.dataset.target;
+    if (!target || target === this.data.targetType) return;
+    haptics.tap();
     this.setData({ targetType: target });
   },
 
-  // ===== 账号部分逻辑 =====
+  // ===== 服区切换（国际服 / 国服）=====
+  switchServerRegion(e) {
+    const region = e.currentTarget.dataset.region;
+    if (!region || region === this.data.serverRegion) return;
+    haptics.tap();
+    this.setData({ serverRegion: region });
+  },
+
+  // ===== 国服 JSON 导入逻辑 =====
+
+  onToggleManualJson() {
+    this.setData({ showManualJson: !this.data.showManualJson });
+  },
+
+  onCnJsonInput(e) {
+    this.setData({ cnRawJson: e.detail.value, cnError: '' });
+  },
+
+  onCnNicknameInput(e) {
+    this.setData({ cnNickname: e.detail.value });
+  },
+
+  onPasteCnJson() {
+    haptics.tap();
+    wx.getClipboardData({
+      success: (res) => {
+        const text = (res && res.data) || '';
+        if (!text.trim()) {
+          wx.showToast({ title: '剪贴板为空，请先在游戏内复制导出数据', icon: 'none' });
+          return;
+        }
+        this._parseCnJsonText(text);
+      },
+      fail: () => {
+        this.setData({ showManualJson: true });
+        wx.showToast({ title: '读取剪贴板失败，请手动粘贴到下方输入框', icon: 'none' });
+      }
+    });
+  },
+
+  onParseManualCnJson() {
+    haptics.tap();
+    this._parseCnJsonText(this.data.cnRawJson);
+  },
+
+  _parseCnJsonText(rawText) {
+    try {
+      const rawObj = villageJsonAdapter.parseRawVillageJson(rawText);
+      const previewPlayer = villageJsonAdapter.adaptVillageJsonToPlayer(rawObj, {
+        customName: this.data.cnNickname
+      });
+      const existing = cnStore.getAccountMeta(previewPlayer.tag);
+      const nextNick = this.data.cnNickname || (existing ? existing.playerName : '');
+      const cnMeta = previewPlayer.cnMeta || {};
+      this.setData({
+        cnRawJson: typeof rawText === 'string' ? rawText : JSON.stringify(rawObj),
+        cnNickname: nextNick,
+        cnExistingUpdate: !!existing,
+        cnError: '',
+        cnPreview: {
+          tag: previewPlayer.tag,
+          townHallLevel: previewPlayer.townHallLevel || 1,
+          builderHallLevel: previewPlayer.builderHallLevel || 0,
+          heroTotalLevel: cnMeta.heroTotalLevel || 0,
+          equipmentOwned: cnMeta.equipmentOwned || 0,
+          activeUpgradeCount: cnMeta.activeUpgradeCount || 0,
+          overallPct: cnMeta.overallPct || 0
+        }
+      });
+      haptics.success();
+      wx.showToast({ title: existing ? '已识别已有国服账号，可覆盖更新' : '解析成功', icon: 'success' });
+    } catch (err) {
+      this.setData({
+        cnPreview: null,
+        cnError: (err && err.message) || '解析失败，请确认复制了游戏内导出的完整 JSON'
+      });
+    }
+  },
+
+  onSaveCnAccount() {
+    if (!this.data.cnRawJson) {
+      wx.showToast({ title: '请先粘贴并解析国服 JSON', icon: 'none' });
+      return;
+    }
+    try {
+      const res = cnStore.upsertFromJson(this.data.cnRawJson, {
+        customName: (this.data.cnNickname || '').trim(),
+        setAsDefault: true
+      });
+      bindingDomain.invalidatePlayers();
+      wx.setStorageSync('defaultPlayer', res.account);
+      const app = getApp();
+      if (app && app.globalData) {
+        app.globalData.needReloadVillage = true;
+        app.globalData.needReloadWar = true;
+      }
+      haptics.success();
+      wx.showToast({
+        title: res.isUpdate ? '已更新国服账号' : '国服账号添加成功',
+        icon: 'success'
+      });
+      setTimeout(() => {
+        wx.switchTab({ url: '/pages/index/index' });
+      }, 450);
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || '保存失败', icon: 'none' });
+    }
+  },
+
+  // ===== 国际服账号部分逻辑 =====
 
   switchBindType(e) {
     const type = e.currentTarget.dataset.type;
@@ -77,7 +207,12 @@ Page({
     })
       .then((res) => {
         if (res.result && res.result.ok) {
-          const player = res.result.player;
+          const player = Object.assign({}, res.result.player, {
+            region: 'global',
+            regionText: '国际服',
+            isCn: false,
+            isDefault: true
+          });
           this.setData({
             playerInfo: {
               name: player.playerName,
@@ -89,13 +224,9 @@ Page({
             verified: player.verified
           });
 
-          if (bindType === 'bind') {
-            wx.showToast({ title: '绑定并验证成功', icon: 'success' });
-          } else {
-            wx.showToast({ title: '关注成功', icon: 'success' });
-          }
+          wx.showToast({ title: bindType === 'bind' ? '绑定并验证成功' : '关注成功', icon: 'success' });
 
-          // 保存到本地缓存，通知相关页面刷新
+          cnStore.setActiveDefaultMeta(player.playerTag, 'global');
           bindingDomain.invalidatePlayers();
           wx.setStorageSync('defaultPlayer', player);
           const app = getApp();
@@ -162,40 +293,31 @@ Page({
   },
 
   doBindClan() {
-    const clan = this.data.clanInfo;
-    if (!clan) return;
-
-    const type = this.data.clanBindType;
-    const action = type === 'manage' ? 'bindClan' : 'followClan';
+    const { clanInfo, clanBindType } = this.data;
+    if (!clanInfo) return;
 
     this.setData({ loadingBind: true });
 
     callApi('clanService', {
-      action: action,
-      clanTag: clan.tag
+      action: 'bindClan',
+      clanTag: clanInfo.tag,
+      type: clanBindType
     })
       .then((res) => {
         if (res.result && res.result.ok) {
-          const clanData = res.result.clan;
+          wx.showToast({ title: clanBindType === 'manage' ? '管理绑定成功' : '关注成功', icon: 'success' });
           bindingDomain.invalidateClans();
-          // 缓存到本地
-          wx.setStorageSync('defaultClan', {
-            clanTag: clanData.clanTag || clan.tag,
-            clanName: clanData.clanName || clan.name
-          });
-          // 通知相关页面刷新
           const app = getApp();
           if (app && app.globalData) {
             app.globalData.needReloadClan = true;
             app.globalData.needReloadWar = true;
           }
-          wx.showToast({ title: type === 'manage' ? '绑定成功' : '已关注', icon: 'success' });
           setTimeout(() => {
-            wx.switchTab({ url: '/pages/index/index' });
-          }, 1200);
+            wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/index/index' }) });
+          }, 500);
         } else {
           const msg = (res.result && res.result.message) || '操作失败';
-          wx.showModal({ title: '提示', content: msg, showCancel: false });
+          wx.showToast({ title: msg, icon: 'none' });
         }
       }, () => {
         wx.showToast({ title: '网络请求失败', icon: 'none' });

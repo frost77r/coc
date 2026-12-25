@@ -32,6 +32,7 @@
       <view class="binding-card card" wx:for="{{players}}" wx:key="playerTag">
         <!-- 标签栏 -->
         <view class="card-tags">
+          <view class="tag region-{{item.region}}">{{item.regionText}}</view>
           <view class="tag {{item.bindTypeClass}}">{{item.bindTypeText}}</view>
           <view class="tag default" wx:if="{{item.isDefault}}">默认</view>
         </view>
@@ -45,7 +46,12 @@
           <view class="card-main">
             <text class="card-name">{{item.playerName || '未知'}}</text>
             <text class="card-tag" catchlongpress="copyTag" data-tag="{{item.playerTag}}">{{item.playerTag}}</text>
-            <view class="card-meta">
+            <view class="card-meta" wx:if="{{item.isCn}}">
+              <text class="meta-item" wx:if="{{item.townHallLevel}}">TH{{item.townHallLevel}}</text>
+              <text class="meta-item" wx:if="{{item.builderHallLevel}}">BH{{item.builderHallLevel}}</text>
+              <text class="meta-item" wx:if="{{item.syncTimeText}}">{{item.syncTimeText}}</text>
+            </view>
+            <view class="card-meta" wx:else>
               <text class="meta-item" wx:if="{{item.townHallLevel}}" user-select="true">TH{{item.townHallLevel}}</text>
               <view class="meta-item ui-inline-meta" wx:if="{{item.trophies}}">
                 <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
@@ -65,7 +71,15 @@
                 wx:if="{{!item.isDefault}}">
             <text class="action-text">设为默认</text>
           </view>
-          <view class="action-btn" bindtap="refreshPlayer" data-tag="{{item.playerTag}}">
+          <block wx:if="{{item.isCn}}">
+            <view class="action-btn" bindtap="updateCnJson" data-tag="{{item.playerTag}}">
+              <text class="action-text">更新JSON</text>
+            </view>
+            <view class="action-btn" bindtap="renameCnPlayer" data-tag="{{item.playerTag}}" data-name="{{item.playerName}}">
+              <text class="action-text">改名</text>
+            </view>
+          </block>
+          <view class="action-btn" wx:else bindtap="refreshPlayer" data-tag="{{item.playerTag}}">
             <text class="action-text" user-select="true">刷新</text>
           </view>
           <view class="action-btn danger" bindtap="confirmDeletePlayer" data-tag="{{item.playerTag}}" data-name="{{item.playerName}}">

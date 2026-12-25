@@ -7,69 +7,167 @@
 
   <!-- ================= 账号部分 ================= -->
   <block wx:if="{{targetType === 'player'}}">
-    <view class="card">
-      <!-- 绑定类型 Tab -->
-      <view class="bind-tabs">
-        <view class="bind-tab {{bindType === 'bind' ? 'active' : ''}}" data-type="bind" bindtap="switchBindType">
-          <text>绑定账号</text>
-        </view>
-        <view class="bind-tab {{bindType === 'follow' ? 'active' : ''}}" data-type="follow" bindtap="switchBindType">
-          <text>关注账号</text>
-        </view>
+    <!-- 服区选择条（国际服 / 国服） -->
+    <view class="server-switch-wrap">
+      <view class="server-pill {{serverRegion === 'global' ? 'active global' : ''}}" data-region="global" bindtap="switchServerRegion">
+        <text class="server-pill-title">国际服</text>
+        <text class="server-pill-sub">API 实时同步</text>
       </view>
-
-      <view class="input-section">
-        <view class="input-group">
-          <text class="label">玩家标签 <text class="required">*必填</text></text>
-          <input class="input-field" placeholder="输入玩家标签，如 #XYZ789" placeholder-class="placeholder-style" value="{{playerTag}}" bindinput="onPlayerTagInput" />
-        </view>
-        <view class="input-group" wx:if="{{bindType === 'bind'}}">
-          <text class="label">API Token <text class="required">*必填</text></text>
-          <input class="input-field" placeholder="在游戏设置中复制 API Token" placeholder-class="placeholder-style" value="{{apiToken}}" bindinput="onTokenInput" password="true" />
-        </view>
-      </view>
-
-      <button class="btn-primary submit-btn" bindtap="fetchPlayer" loading="{{loading}}">
-        {{bindType === 'bind' ? '立即绑定' : '添加关注'}}
-      </button>
-    </view>
-
-    <!-- 玩家预览 -->
-    <view class="card" wx:if="{{playerInfo}}">
-      <text class="card-title">玩家预览</text>
-      <view class="info-row">
-        <text class="info-label">玩家名</text>
-        <text class="info-value">{{playerInfo.name}}</text>
-      </view>
-      <view class="info-row">
-        <text class="info-label">大本等级</text>
-        <text class="info-value th-level">TH{{playerInfo.townHallLevel}}</text>
-      </view>
-      <view class="info-row">
-        <text class="info-label">奖杯数</text>
-        <text class="info-value">{{playerInfo.trophies}}</text>
-      </view>
-      <view class="info-row" wx:if="{{playerInfo.clan}}">
-        <text class="info-label">所在部落</text>
-        <text class="info-value">{{playerInfo.clan.name}}</text>
-      </view>
-      <view class="verify-status" wx:if="{{verified !== null}}">
-        <view class="ui-inline-meta {{verified ? 'verified' : 'unverified'}}">
-          <view class="ui-check" wx:if="{{verified}}"></view>
-          <text>{{verified ? '身份已验证' : '未验证身份'}}</text>
-        </view>
-      </view>
-      <view class="action-buttons">
-        <button class="btn-gold" bindtap="doBind">前往首领页</button>
+      <view class="server-pill {{serverRegion === 'cn' ? 'active cn' : ''}}" data-region="cn" bindtap="switchServerRegion">
+        <text class="server-pill-title">国服</text>
+        <text class="server-pill-sub">JSON 一键导入</text>
       </view>
     </view>
+
+    <!-- ===== 国际服表单 ===== -->
+    <block wx:if="{{serverRegion === 'global'}}">
+      <view class="card">
+        <view class="bind-tabs">
+          <view class="bind-tab {{bindType === 'bind' ? 'active' : ''}}" data-type="bind" bindtap="switchBindType">
+            <text>绑定账号</text>
+          </view>
+          <view class="bind-tab {{bindType === 'follow' ? 'active' : ''}}" data-type="follow" bindtap="switchBindType">
+            <text>关注账号</text>
+          </view>
+        </view>
+
+        <view class="input-section">
+          <view class="input-group">
+            <text class="label">玩家标签 <text class="required">*必填</text></text>
+            <input class="input-field" placeholder="输入玩家标签，如 #XYZ789" placeholder-class="placeholder-style" value="{{playerTag}}" bindinput="onPlayerTagInput" />
+          </view>
+          <view class="input-group" wx:if="{{bindType === 'bind'}}">
+            <text class="label">API Token <text class="required">*必填</text></text>
+            <input class="input-field" placeholder="在游戏设置中复制 API Token" placeholder-class="placeholder-style" value="{{apiToken}}" bindinput="onTokenInput" password="true" />
+          </view>
+        </view>
+
+        <button class="btn-primary submit-btn" bindtap="fetchPlayer" loading="{{loading}}">
+          {{bindType === 'bind' ? '立即绑定' : '添加关注'}}
+        </button>
+      </view>
+
+      <!-- 国际服玩家预览 -->
+      <view class="card" wx:if="{{playerInfo}}">
+        <text class="card-title">玩家预览</text>
+        <view class="info-row">
+          <text class="info-label">玩家名</text>
+          <text class="info-value">{{playerInfo.name}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">大本等级</text>
+          <text class="info-value th-level">TH{{playerInfo.townHallLevel}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">奖杯数</text>
+          <text class="info-value">{{playerInfo.trophies}}</text>
+        </view>
+        <view class="info-row" wx:if="{{playerInfo.clan}}">
+          <text class="info-label">所在部落</text>
+          <text class="info-value">{{playerInfo.clan.name}}</text>
+        </view>
+        <view class="verify-status" wx:if="{{verified !== null}}">
+          <view class="ui-inline-meta {{verified ? 'verified' : 'unverified'}}">
+            <view class="ui-check" wx:if="{{verified}}"></view>
+            <text>{{verified ? '身份已验证' : '未验证身份'}}</text>
+          </view>
+        </view>
+        <view class="action-buttons">
+          <button class="btn-gold" bindtap="doBind">前往首领页</button>
+        </view>
+      </view>
+    </block>
+
+    <!-- ===== 国服 JSON 导入表单 ===== -->
+    <block wx:else>
+      <view class="card cn-hero-guide">
+        <image class="hero-art-bg cn-guide-bg" src="/images/art/card-cn-hero.jpg" mode="aspectFill" />
+        <view class="cn-guide-head">
+          <text class="cn-badge">国服专属</text>
+          <text class="cn-guide-title">导出 JSON 即可解锁全套工具</text>
+        </view>
+        <text class="cn-guide-steps">游戏内：设置 → 更多设置 → 导出数据 → 复制</text>
+        <view class="cn-paste-actions">
+          <view class="cn-paste-btn" bindtap="onPasteCnJson">从剪贴板一键粘贴解析</view>
+          <view class="cn-manual-link" bindtap="onToggleManualJson">{{showManualJson ? '收起手动粘贴' : '手动粘贴'}}</view>
+        </view>
+
+        <view class="cn-manual-box" wx:if="{{showManualJson}}">
+          <textarea
+            class="cn-textarea"
+            maxlength="-1"
+            placeholder="长按粘贴游戏内导出的完整 JSON 数据..."
+            value="{{cnRawJson}}"
+            bindinput="onCnJsonInput"
+          />
+          <view class="cn-parse-mini" bindtap="onParseManualCnJson">解析 JSON</view>
+        </view>
+
+        <text class="cn-error" wx:if="{{cnError}}">{{cnError}}</text>
+      </view>
+
+      <!-- 国服解析预览卡 -->
+      <view class="card cn-preview-card" wx:if="{{cnPreview}}">
+        <image class="hero-art-bg cn-preview-bg" src="/images/art/card-json-import.jpg" mode="aspectFill" />
+        <view class="cn-preview-body">
+          <view class="cn-preview-head">
+            <text class="card-title" style="margin-bottom: 0;">解析预览</text>
+            <text class="cn-update-tag" wx:if="{{cnExistingUpdate}}">将更新已有账号</text>
+          </view>
+
+          <view class="cn-stats-row">
+            <view class="cn-stat-box">
+              <text class="cn-stat-val">TH{{cnPreview.townHallLevel}}</text>
+              <text class="cn-stat-lbl">主世界</text>
+            </view>
+            <view class="cn-stat-box">
+              <text class="cn-stat-val">{{cnPreview.builderHallLevel ? ('BH' + cnPreview.builderHallLevel) : '-'}}</text>
+              <text class="cn-stat-lbl">夜世界</text>
+            </view>
+            <view class="cn-stat-box">
+              <text class="cn-stat-val">{{cnPreview.heroTotalLevel}}</text>
+              <text class="cn-stat-lbl">英雄总级</text>
+            </view>
+            <view class="cn-stat-box">
+              <text class="cn-stat-val">{{cnPreview.equipmentOwned}}</text>
+              <text class="cn-stat-lbl">装备数</text>
+            </view>
+          </view>
+
+          <view class="info-row">
+            <text class="info-label">玩家标签</text>
+            <text class="info-value">{{cnPreview.tag}}</text>
+          </view>
+          <view class="info-row" wx:if="{{cnPreview.activeUpgradeCount > 0}}">
+            <text class="info-label">正在升级</text>
+            <text class="info-value">{{cnPreview.activeUpgradeCount}} 项进行中</text>
+          </view>
+
+          <view class="input-group" style="margin-top: 18rpx;">
+            <text class="label">自定义昵称（选填）</text>
+            <input
+              class="input-field"
+              placeholder="如：我的国服大号（默认显示标签）"
+              placeholder-class="placeholder-style"
+              value="{{cnNickname}}"
+              maxlength="24"
+              bindinput="onCnNicknameInput"
+            />
+          </view>
+
+          <button class="btn-gold submit-btn" bindtap="onSaveCnAccount">
+            {{cnExistingUpdate ? '更新并设为当前账号' : '保存国服账号并进入首领页'}}
+          </button>
+        </view>
+      </view>
+    </block>
   </block>
 
   <!-- ================= 部落部分 ================= -->
   <block wx:if="{{targetType === 'clan'}}">
     <view class="card">
       <view class="input-group">
-        <text class="label">部落标签 <text class="required">*必填</text></text>
+        <text class="label">部落标签 <text class="required">*必填（仅支持国际服实时查询）</text></text>
         <input class="input-field" placeholder="输入部落标签，如 #ABC123" placeholder-class="placeholder-style" value="{{clanTag}}" bindinput="onClanTagInput" />
       </view>
       <button class="btn-primary submit-btn" bindtap="fetchClan" loading="{{loadingFetch}}">
@@ -109,8 +207,4 @@
       </view>
     </block>
   </block>
-
-  <!-- <view class="disclaimer">
-    本工具为非官方玩家辅助工具，未获 Supercell 认可，不自动操作游戏账号或客户端。
-  </view> -->
 </view>

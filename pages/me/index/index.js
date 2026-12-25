@@ -124,7 +124,13 @@ Page({
   _formatDefaultPlayer(raw) {
     if (!raw) return null;
     const player = { ...raw };
-    player.leagueIconUrl = iconService.getLeagueTierIcon(player.rawPlayerSnapshot || player) || player.leagueIconUrl || '';
+    const isCn = !!(player.isCn || player.region === 'cn');
+    player.isCn = isCn;
+    player.region = isCn ? 'cn' : 'global';
+    player.regionText = isCn ? '国服' : '国际服';
+    player.leagueIconUrl = isCn
+      ? (player.townHallLevel ? iconService.getTownHallIcon(player.townHallLevel) : '')
+      : (iconService.getLeagueTierIcon(player.rawPlayerSnapshot || player) || player.leagueIconUrl || '');
     if (player.builderHallLevel) {
       player.bhIcon = iconService.getIconByType('building', 'bh' + player.builderHallLevel);
     }

@@ -1,7 +1,9 @@
 const { callApi } = require('../../../utils/api');
 var bindingDomain = require('../../../utils/cache/domains/binding');
 var cocDomain = require('../../../utils/cache/domains/coc');
+var cnStore = require('../../../utils/cnAccountStore');
 var iconService = require('../../../utils/cocIconService');
+var haptics = require('../../../utils/haptics');
 var translateWarLeagueName = require('../../../utils/cocI18n').translateWarLeagueName;
 
 Page({
@@ -86,11 +88,17 @@ Page({
       var defaultItem = rawPlayers.find(function(p) { return p.isDefault; }) || rawPlayers[0] || null;
       var defaultTag = defaultItem ? defaultItem.playerTag : '';
       var players = rawPlayers.map(function(p) {
-        var leagueIconUrl = iconService.getLeagueTierIcon(p.rawPlayerSnapshot || p) || p.leagueIconUrl || '';
+        var isCn = !!(p.isCn || p.region === 'cn');
+        var leagueIconUrl = isCn
+          ? (p.townHallLevel ? iconService.getTownHallIcon(p.townHallLevel) : '')
+          : (iconService.getLeagueTierIcon(p.rawPlayerSnapshot || p) || p.leagueIconUrl || '');
         return Object.assign({}, p, {
+          isCn: isCn,
+          region: isCn ? 'cn' : 'global',
+          regionText: isCn ? '国服' : '国际服',
           leagueIconUrl: leagueIconUrl,
-          bindTypeText: p.bindTypeText || (p.verified ? '已认证' : '关注'),
-          bindTypeClass: p.bindType === 'bind' && p.verified ? 'bound' : 'follow',
+          bindTypeText: isCn ? 'JSON导入' : (p.bindTypeText || (p.verified ? '已认证' : '关注')),
+          bindTypeClass: isCn ? 'cn' : (p.bindType === 'bind' && p.verified ? 'bound' : 'follow'),
           isDefault: !!defaultTag && p.playerTag === defaultTag
         });
       });
@@ -188,21 +196,90 @@ Page({
   setDefaultPlayer: function(e) {
     var self = this;
     var tag = e.currentTarget.dataset.tag;
+    var target = (this.data.players || []).find(function(p) { return p.playerTag === tag; });
+    if (!target) return;
+    haptics.tap();
     wx.showLoading({ title: '设置中...' });
-    callApi('accountService', { action: 'setDefaultPlayer', playerTag: tag })
-      .then(function(res) {
+    bindingDomain.setActiveDefaultPlayer(target)
+      .then(function() {
         wx.hideLoading();
-        if (res.result && res.result.ok) {
-          wx.showToast({ title: '已设为默认', icon: 'success' });
-          bindingDomain.invalidatePlayers();
-          cocDomain.invalidatePlayerFull(tag);
-          self._markPlayerDataDirty();
-          self._loadedOnce = false;
-          self.loadPlayers({ forceRefresh: true, preferCache: false });
-        } else {
-          wx.showToast({ title: (res.result && res.result.message) || '设置失败', icon: 'none' });
+        wx.showToast({ title: '已设为默认', icon: 'success' });
+        cocDomain.invalidatePlayerFull(tag);
+        self._markPlayerDataDirty();
+        self._loadedOnce = false;
+        self.loadPlayers({ forceRefresh: !target.isCn, preferCache: !!target.isCn });
+      }, function(err) {
+        wx.hideLoading();
+        wx.showToast({ title: (err && err.message) || '设置失败', icon: 'none' });
+      });
+  },
+
+  updateCnJson: function(e) {
+    var self = this;
+    var tag = e.currentTarget.dataset.tag;
+    haptics.tap();
+    wx.getClipboardData({
+      success: function(res) {
+        var text = (res && res.data) || '';
+        if (!text.trim()) {
+          wx.showToast({ title: '剪贴板为空，请先在游戏内复制导出数据', icon: 'none' });
+          return;
         }
-      }, function() { wx.hideLoading(); wx.showToast({ title: '网络请求失败', icon: 'none' }); });
+        try {
+          var saved = cnStore.upsertFromJson(text, { playerTag: tag });
+          bindingDomain.invalidatePlayers();
+          self._markPlayerDataDirty();
+          if (self.data.defaultPlayerTag === saved.account.playerTag) {
+            wx.setStorageSync('defaultPlayer', saved.account);
+          }
+          haptics.success();
+          wx.showToast({ title: '已更新国服数据', icon: 'success' });
+          self.loadPlayers({ preferCache: true });
+        } catch (err) {
+          wx.showModal({
+            title: '未检测到有效 JSON',
+            content: (err && err.message) || '请先在游戏内「设置 → 更多设置 → 导出数据」复制后重试，或前往添加页手动粘贴。',
+            confirmText: '去手动粘贴',
+            success: function(r) {
+              if (r.confirm) wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+            }
+          });
+        }
+      },
+      fail: function() {
+        wx.navigateTo({ url: '/pages/binding/add/index?server=cn' });
+      }
+    });
+  },
+
+  renameCnPlayer: function(e) {
+    var self = this;
+    var tag = e.currentTarget.dataset.tag;
+    var currentName = e.currentTarget.dataset.name || '';
+    wx.showModal({
+      title: '修改国服账号昵称',
+      editable: true,
+      placeholderText: '输入新昵称（最多24字）',
+      content: currentName,
+      success: function(res) {
+        if (!res.confirm) return;
+        var nextName = (res.content || '').trim();
+        if (!nextName) {
+          wx.showToast({ title: '昵称不能为空', icon: 'none' });
+          return;
+        }
+        var updated = cnStore.renameAccount(tag, nextName);
+        if (updated) {
+          bindingDomain.invalidatePlayers();
+          self._markPlayerDataDirty();
+          if (self.data.defaultPlayerTag === tag) {
+            wx.setStorageSync('defaultPlayer', Object.assign({}, updated, { isDefault: true }));
+          }
+          wx.showToast({ title: '已改名', icon: 'success' });
+          self.loadPlayers({ preferCache: true });
+        }
+      }
+    });
   },
 
   refreshPlayer: function(e) {
@@ -240,6 +317,14 @@ Page({
 
   deletePlayer: function(tag) {
     var self = this;
+    if (cnStore.isCnAccount(tag)) {
+      cnStore.removeAccount(tag);
+      bindingDomain.invalidatePlayers();
+      self._markPlayerDataDirty();
+      wx.showToast({ title: '已删除国服账号', icon: 'success' });
+      self.loadPlayers({ preferCache: true });
+      return;
+    }
     wx.showLoading({ title: '删除中...' });
     callApi('accountService', { action: 'removePlayer', playerTag: tag })
       .then(function(res) {
@@ -332,7 +417,12 @@ Page({
 
   goPlayerDetail: function(e) {
     var tag = e.currentTarget.dataset.tag;
-    if (tag) wx.navigateTo({ url: '/pages/player/detail/detail?tag=' + encodeURIComponent(tag) });
+    if (!tag) return;
+    if (cnStore.isCnAccount(tag)) {
+      wx.navigateTo({ url: '/pages/homeworld/index/index?playerTag=' + encodeURIComponent(tag) });
+      return;
+    }
+    wx.navigateTo({ url: '/pages/player/detail/detail?tag=' + encodeURIComponent(tag) });
   },
 
   goClanDetail: function(e) {

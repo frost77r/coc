@@ -62,14 +62,17 @@
     </view>
 
     <view class="default-player-card">
-      <image class="hero-art-bg default-player-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
+      <image class="hero-art-bg default-player-bg" src="/images/art/{{defaultPlayer.isCn ? 'card-cn-hero.jpg' : 'card-clan-hero.jpg'}}" mode="aspectFill" />
       <view class="player-avatar {{defaultPlayer.leagueIconUrl ? 'has-icon' : ''}}">
         <image wx:if="{{defaultPlayer.leagueIconUrl}}" class="league-icon" src="{{defaultPlayer.leagueIconUrl}}" mode="aspectFit" lazy-load />
         <text wx:else class="player-avatar-text">{{defaultPlayer.playerName ? defaultPlayer.playerName[0] : '?'}}</text>
       </view>
       <view class="player-info">
-        <text class="player-name">{{defaultPlayer.playerName || '未知'}}</text>
-        <text class="player-tag">{{defaultPlayer.playerTag}}</text>
+        <view class="player-name-line">
+          <text class="player-name">{{defaultPlayer.playerName || '未知'}}</text>
+          <text class="player-region-pill {{defaultPlayer.isCn ? 'cn' : 'global'}}">{{defaultPlayer.regionText || '国际服'}}</text>
+        </view>
+        <text class="player-tag">{{defaultPlayer.playerTag}}{{defaultPlayer.isCn && defaultPlayer.syncTimeText ? (' · ' + defaultPlayer.syncTimeText) : ''}}</text>
       </view>
       <view class="player-th">
         <text>TH{{defaultPlayer.townHallLevel}}</text>

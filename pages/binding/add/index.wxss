@@ -35,6 +35,241 @@
   border-bottom-color: #3B82F6;
 }
 
+/* ===== 服区选择条（国际服 / 国服）===== */
+.server-switch-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14rpx;
+  margin: 20rpx 24rpx 0;
+}
+
+.server-pill {
+  padding: 18rpx 16rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2rpx solid rgba(203, 213, 225, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.server-pill:active {
+  transform: scale(0.98);
+}
+
+.server-pill.active.global {
+  background: linear-gradient(145deg, #EFF6FF 0%, #DBEAFE 100%);
+  border-color: #3B82F6;
+  box-shadow: 0 8rpx 20rpx rgba(59, 130, 246, 0.16);
+}
+
+.server-pill.active.cn {
+  background: linear-gradient(145deg, #FFFBEB 0%, #FEF3C7 100%);
+  border-color: #F59E0B;
+  box-shadow: 0 8rpx 20rpx rgba(245, 158, 11, 0.16);
+}
+
+.server-pill-title {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #1E293B;
+}
+
+.server-pill.active.global .server-pill-title { color: #1D4ED8; }
+.server-pill.active.cn .server-pill-title { color: #B45309; }
+
+.server-pill-sub {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #64748B;
+}
+
+/* ===== 国服 JSON 导入卡片 ===== */
+.cn-hero-guide {
+  position: relative;
+  overflow: hidden;
+}
+
+.cn-guide-bg {
+  opacity: 0.76;
+}
+
+.cn-guide-head,
+.cn-guide-steps,
+.cn-paste-actions,
+.cn-manual-box,
+.cn-error {
+  position: relative;
+  z-index: 1;
+}
+
+.cn-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.cn-badge {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cn-guide-title {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #0F172A;
+}
+
+.cn-guide-steps {
+  display: block;
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 22rpx;
+}
+
+.cn-paste-actions {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.cn-paste-btn {
+  flex: 1;
+  height: 86rpx;
+  line-height: 86rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%);
+  color: #FFFFFF;
+  font-size: 26rpx;
+  font-weight: 800;
+  box-shadow: 0 10rpx 24rpx rgba(59, 130, 246, 0.24);
+}
+
+.cn-paste-btn:active {
+  transform: scale(0.98);
+}
+
+.cn-manual-link {
+  flex-shrink: 0;
+  height: 86rpx;
+  line-height: 86rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(203, 213, 225, 0.85);
+  color: #475569;
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.cn-manual-box {
+  margin-top: 20rpx;
+}
+
+.cn-textarea {
+  width: 100%;
+  height: 200rpx;
+  padding: 18rpx;
+  box-sizing: border-box;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2rpx solid rgba(203, 213, 225, 0.85);
+  font-size: 22rpx;
+  color: #1E293B;
+}
+
+.cn-parse-mini {
+  margin-top: 14rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  background: #EFF6FF;
+  border: 1rpx solid #93C5FD;
+  color: #2563EB;
+  font-size: 25rpx;
+  font-weight: 800;
+}
+
+.cn-error {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #DC2626;
+}
+
+.cn-preview-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.cn-preview-bg {
+  opacity: 0.42;
+}
+
+.cn-preview-body {
+  position: relative;
+  z-index: 1;
+}
+
+.cn-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+
+.cn-update-tag {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.cn-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10rpx;
+  margin-bottom: 16rpx;
+}
+
+.cn-stat-box {
+  padding: 16rpx 8rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid rgba(226, 232, 240, 0.85);
+  text-align: center;
+}
+
+.cn-stat-val {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #0F172A;
+}
+
+.cn-stat-lbl {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: #64748B;
+  font-weight: 600;
+}
+
 /* ===== 通用卡片 ===== */
 .card {
   margin: 22rpx 24rpx 0;
