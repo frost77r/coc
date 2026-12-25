@@ -100,6 +100,10 @@
               <text class="up-helper-tag" wx:if="{{item.helperTag}}">{{item.helperTag}}</text>
             </view>
             <text class="up-lv">{{item.subText}}</text>
+            <view class="up-prog-row" wx:if="{{item.showProgress}}">
+              <view class="up-prog-bg"><view class="up-prog-fill {{item.status}}" style="width: {{item.timePct}}%;"></view></view>
+              <text class="up-prog-pct {{item.status}}">{{item.timePct}}%</text>
+            </view>
           </view>
           <view class="up-status-badge {{item.status}}">{{item.remText}}</view>
         </view>

@@ -137,6 +137,16 @@ function formatDuration(sec) {
   return Math.max(1, hours) + '小时';
 }
 
+function calcUpgradeTimePct(remSec, rawTimerSec, totalTimeSec, elapsedSec) {
+  if (remSec <= 0) return 100;
+  const rawTimer = Math.max(1, Number(rawTimerSec || 0));
+  if (totalTimeSec > 0) {
+    const denom = Math.max(totalTimeSec, rawTimer);
+    return Math.min(99, Math.max(1, Math.round(((denom - remSec) / denom) * 100)));
+  }
+  const passed = Math.max(0, Number(elapsedSec || 0));
+  return Math.min(99, Math.max(1, Math.round((passed / rawTimer) * 100)));
+}
 function formatDays(sec, workers) {
   const s = Math.max(0, Number(sec) || 0);
   if (s === 0) return '0天';
@@ -281,6 +291,8 @@ function parseVillageExport(rawObj, builderCount) {
 
       if (entry.timer && Number(entry.timer) > 0) {
         const remSec = Math.max(0, Number(entry.timer) - elapsedSec);
+        const stepTotalSec = villageMeta.getSingleStepTimeSec ? villageMeta.getSingleStepTimeSec(meta, curLv) : 0;
+        const timePct = calcUpgradeTimePct(remSec, entry.timer, stepTotalSec, elapsedSec);
         const track = meta.c === 'lab' ? 'lab' : (meta.c === 'pet' ? 'pet' : 'builder');
         const trackLabel = track === 'lab' ? '实验室' : (track === 'pet' ? '战宠' : (secKey === 'heroes' ? '英雄·工人' : (secKey === 'guardians' ? '守护者·工人' : '建筑工人')));
         activeUpgrades.push({
@@ -297,6 +309,8 @@ function parseVillageExport(rawObj, builderCount) {
           helperTag: entry.helper_recurrent ? '学徒常驻' : '',
           remSec,
           remText: formatDuration(remSec),
+          timePct,
+          showProgress: true,
           done: remSec === 0
         });
       }
@@ -353,6 +367,7 @@ function parseVillageExport(rawObj, builderCount) {
       const id = Number(entry.data);
       const curLv = Number(entry.lvl != null ? entry.lvl : (entry.level || 0));
       const remSec = Math.max(0, Number(entry.timer) - elapsedSec);
+      const timePct = calcUpgradeTimePct(remSec, entry.timer, 0, elapsedSec);
       if (sec.subTrack === 'bbLab') bbLabUsed += 1;
       else bbBuilderUsed += 1;
       activeUpgrades.push({
@@ -370,6 +385,8 @@ function parseVillageExport(rawObj, builderCount) {
         helperTag: '',
         remSec,
         remText: formatDuration(remSec),
+        timePct,
+        showProgress: true,
         done: remSec === 0
       });
     });
@@ -391,6 +408,8 @@ function parseVillageExport(rawObj, builderCount) {
         subText: 'Lv.' + t.fromLv + ' → Lv.' + t.toLv,
         helperTag: '',
         remText: formatDuration(t.remSec),
+        timePct: t.done ? 100 : calcUpgradeTimePct(t.remSec, t.remSec + elapsedSec, 0, elapsedSec),
+        showProgress: true,
         iconUrl: CRAFTING_STATION_ICON,
         iconBadge: '工'
       });

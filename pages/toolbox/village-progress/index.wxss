@@ -883,6 +883,44 @@
   color: #059669;
 }
 
+/* 正在升级：时间进度条 */
+.up-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 8rpx;
+}
+
+.up-prog-bg {
+  flex: 1;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.up-prog-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #3B82F6 0%, #06B6D4 100%);
+}
+
+.up-prog-fill.done {
+  background: linear-gradient(90deg, #10B981 0%, #34D399 100%);
+}
+
+.up-prog-pct {
+  flex-shrink: 0;
+  font-size: 19rpx;
+  font-weight: 800;
+  color: #2563EB;
+  font-variant-numeric: tabular-nums;
+}
+
+.up-prog-pct.done {
+  color: #059669;
+}
+
 /* 待升级明细：单项进度条 */
 .item-prog-row {
   display: flex;
