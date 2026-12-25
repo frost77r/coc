@@ -242,26 +242,37 @@
 
 /* 通用卡片 */
 .section-card {
-  background: var(--surface);
-  border-radius: 30rpx;
-  padding: 28rpx;
-  margin-bottom: 22rpx;
-  box-shadow: 0 14rpx 36rpx var(--shadow, rgba(30, 41, 59, 0.065));
-  border: 1rpx solid var(--border-color);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 250, 255, 0.9) 100%);
+  border-radius: 28rpx;
+  padding: 26rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 12rpx 30rpx rgba(54, 75, 99, 0.07), 0 1rpx 0 rgba(255, 255, 255, 0.96) inset;
+  border: 1rpx solid rgba(255, 255, 255, 0.95);
 }
 
 .section-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 22rpx;
+  margin-bottom: 20rpx;
 }
 
 .section-title {
-  font-size: 32rpx;
-  font-weight: 900;
+  display: flex;
+  align-items: center;
+  font-size: 29rpx;
+  font-weight: 800;
   color: #111827;
   line-height: 1.2;
+}
+
+.section-title::before {
+  content: "";
+  width: 6rpx;
+  height: 26rpx;
+  border-radius: 4rpx;
+  background: linear-gradient(180deg, #60A5FA 0%, #2563EB 100%);
+  margin-right: 12rpx;
 }
 
 .section-desc {
@@ -279,11 +290,12 @@
 
 .bind-card {
   border-radius: 24rpx;
-  padding: 24rpx;
-  background: var(--surface-soft);
+  padding: 22rpx;
+  background: linear-gradient(145deg, rgba(239, 246, 255, 0.85) 0%, rgba(255, 255, 255, 0.96) 100%);
   display: flex;
   align-items: center;
-  border: 1rpx solid var(--border-color);
+  border: 1rpx solid rgba(219, 234, 254, 0.9);
+  box-shadow: 0 6rpx 16rpx rgba(54, 75, 99, 0.05);
 }
 
 .bind-card:active {

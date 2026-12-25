@@ -6,17 +6,16 @@
 }
 
 .header-container {
-  padding: 30rpx;
-  margin-bottom: 0rpx;
+  padding: 20rpx 24rpx 16rpx;
 }
 
 .player-card {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%);
-  padding: 40rpx 30rpx;
-  border-radius: 24rpx;
-  box-shadow: 0 12rpx 32rpx rgba(37, 99, 235, 0.25);
+  background: linear-gradient(135deg, #2563EB 0%, #3B82F6 54%, #60A5FA 100%);
+  padding: 32rpx 28rpx;
+  border-radius: 28rpx;
+  box-shadow: 0 16rpx 36rpx rgba(37, 99, 235, 0.24), 0 1rpx 0 rgba(255, 255, 255, 0.34) inset;
 }
 
 .profile-glow {
@@ -49,13 +48,14 @@
 }
 
 .player-avatar {
-  width: 120rpx;
-  height: 120rpx;
+  width: 92rpx;
+  height: 92rpx;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 32rpx;
+  margin-right: 22rpx;
+  flex-shrink: 0;
 }
 
 .exp-bg {
@@ -71,10 +71,11 @@
   position: relative;
   z-index: 2;
   color: var(--surface);
-  font-size: 30rpx;
+  font-size: 26rpx;
+  line-height: 1;
   font-weight: 900;
-  text-shadow: 0 2rpx 4rpx rgba(0,0,0,0.5);
-  margin-top: -10rpx;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+  margin-top: 0;
 }
 
 .player-info {
@@ -101,11 +102,13 @@
 
 .tab-container {
   display: flex;
-  margin: 0 30rpx 0rpx;
-  background: var(--surface);
-  border-radius: 20rpx;
-  padding: 10rpx;
-  box-shadow: 0 8rpx 16rpx rgba(0,0,0,0.05);
+  gap: 8rpx;
+  margin: 0 24rpx 20rpx;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1rpx solid rgba(203, 213, 225, 0.65);
+  border-radius: 999rpx;
+  padding: 6rpx;
+  box-shadow: 0 8rpx 20rpx rgba(54, 75, 99, 0.06);
   position: relative;
   z-index: 10;
 }
@@ -113,42 +116,43 @@
 .tab-item {
   flex: 1;
   text-align: center;
-  padding: 20rpx 0;
-  border-radius: 16rpx;
-  font-size: 30rpx;
+  padding: 16rpx 0;
+  border-radius: 999rpx;
+  font-size: 26rpx;
   color: var(--text-sub);
-  font-weight: 600;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 700;
+  transition: all 0.2s ease;
 }
 
 .tab-item.active {
-  background: var(--surface-soft);
-  color: #2563EB;
-  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.1);
+  background: linear-gradient(180deg, #5EA2FF 0%, #3B82F6 52%, #2563EB 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6rpx 14rpx rgba(59, 130, 246, 0.24);
 }
 
 .content-container {
-  padding: 0 30rpx;
+  padding: 0 24rpx;
 }
 
 .achievement-list {
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 16rpx;
 }
 
 .achievement-card {
-  background: var(--surface);
-  border-radius: 20rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 250, 255, 0.9) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  border-radius: 24rpx;
   padding: 24rpx;
-  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.03);
+  box-shadow: 0 10rpx 24rpx rgba(54, 75, 99, 0.06), 0 1rpx 0 rgba(255, 255, 255, 0.96) inset;
   position: relative;
   overflow: hidden;
-  transition: transform 0.2s;
+  transition: transform 0.14s ease;
 }
 
 .achievement-card.completed {
-  background: linear-gradient(to right, var(--surface), #f0fdf4);
+  background: linear-gradient(135deg, rgba(236, 253, 245, 0.92) 0%, rgba(255, 255, 255, 0.96) 65%);
   border-left: 8rpx solid #10B981;
 }
 
@@ -201,7 +205,7 @@
 
 .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #2563EB, #818CF8);
+  background: linear-gradient(90deg, #3B82F6 0%, #60A5FA 100%);
   border-radius: 5rpx;
   transition: width 0.5s ease;
 }

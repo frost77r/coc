@@ -45,6 +45,7 @@
     </view>
 
     <view class="empty-state" wx:if="{{!leagueGroup && hasSearched && !loading}}">
+      <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
       <text class="empty-text">{{error || '未找到联赛信息'}}</text>
       <text class="empty-desc">该部落可能没有参加当前的部落对战联赛，或API暂无数据。</text>
     </view>

@@ -15,9 +15,11 @@
 .tab-bar {
   display: flex;
   align-items: center;
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding: 0 32rpx;
-  border-bottom: 1rpx solid var(--border-color);
+  border-bottom: 1rpx solid rgba(203, 213, 225, 0.55);
 }
 
 .tab-item {
@@ -359,6 +361,7 @@
   width: 82rpx;
   height: 82rpx;
   margin-bottom: 8rpx;
+  filter: drop-shadow(0 8rpx 14rpx rgba(15, 23, 42, 0.14));
 }
 
 .war-clan-badge-shell {

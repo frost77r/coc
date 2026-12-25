@@ -10,7 +10,7 @@
 .gp-hero-card {
   position: relative;
   overflow: hidden;
-  margin: 24rpx 32rpx;
+  margin: 20rpx 24rpx 20rpx;
   padding: 40rpx 32rpx;
   background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 48%, #D97706 100%);
   border-radius: 28rpx;
@@ -80,28 +80,37 @@
 
 /* 倒计时卡片 */
 .gp-countdown-card {
-  margin: 0 32rpx 24rpx;
-  padding: 32rpx;
-  background: var(--surface);
-  border: 1rpx solid var(--border-color);
-  border-radius: 24rpx;
+  margin: 0 24rpx 20rpx;
+  padding: 36rpx 28rpx;
+  background: linear-gradient(145deg, rgba(255, 251, 235, 0.96) 0%, rgba(255, 255, 255, 0.96) 60%, rgba(254, 243, 199, 0.72) 100%);
+  border: 1rpx solid rgba(253, 230, 138, 0.85);
+  border-radius: 28rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: 0 8rpx 24rpx rgba(20, 24, 40, 0.06);
+  box-shadow: 0 14rpx 32rpx rgba(217, 119, 6, 0.1), 0 1rpx 0 rgba(255, 255, 255, 0.95) inset;
 }
 
 .gp-countdown-label {
   font-size: 24rpx;
-  color: var(--text-sub);
-  margin-bottom: 12rpx;
+  font-weight: 700;
+  color: #92400E;
+  margin-bottom: 14rpx;
+  padding: 4rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(254, 243, 199, 0.9);
 }
 
 .gp-countdown-value {
-  font-size: 48rpx;
+  font-size: 52rpx;
   font-weight: 900;
-  color: #F59E0B;
+  color: #D97706;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 1rpx;
+}
+
+.card {
+  margin: 0 24rpx 20rpx;
 }
 
 /* 时间信息 */

@@ -901,13 +901,25 @@
 .hero-equipment-card {
   position: relative;
   overflow: hidden;
-  border: 1rpx solid rgba(255, 255, 255, 0.82) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.92) !important;
   box-shadow:
-    0 18rpx 46rpx rgba(54, 75, 99, 0.10),
-    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
-    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset !important;
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+    0 16rpx 40rpx rgba(54, 75, 99, 0.09),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.06) inset !important;
+}
+
+.hw-art-bg {
+  opacity: 0.45;
+}
+
+.hw-profile-header,
+.hw-profile-body {
+  position: relative;
+  z-index: 1;
+}
+
+.hw-townhall-icon {
+  filter: drop-shadow(0 16rpx 24rpx rgba(15, 23, 42, 0.16));
 }
 
 .hw-profile-card::before,
@@ -1006,9 +1018,14 @@
 
 .category-pill {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(246, 249, 255, 0.58) 100%) !important;
-  border: 1rpx solid rgba(255, 255, 255, 0.82);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 249, 255, 0.84) 100%) !important;
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    0 10rpx 24rpx rgba(54, 75, 99, 0.08),
-    0 1rpx 0 rgba(255, 255, 255, 0.9) inset !important;
+    0 8rpx 20rpx rgba(54, 75, 99, 0.07),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset !important;
+  transition: transform 0.14s ease, background-color 0.16s ease;
+}
+
+.category-pill:active {
+  transform: scale(0.95);
 }

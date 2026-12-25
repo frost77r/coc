@@ -15,6 +15,7 @@
   <block wx:elif="{{playerProcessed}}">
     <!-- 顶部资料卡 -->
     <view class="hw-profile-card" wx:if="{{topProfile}}">
+      <image class="hero-art-bg hw-art-bg" src="/images/art/hero-me-banner.jpg" mode="aspectFill" />
       <!-- 顶部身份行 -->
       <view class="hw-profile-header">
         <view class="hw-profile-name-row">

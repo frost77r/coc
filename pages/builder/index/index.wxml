@@ -5,12 +5,14 @@
   </view>
 
   <view class="empty-state" wx:elif="{{error}}">
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
     <text class="empty-title">读取失败</text>
     <text class="empty-desc">{{error}}</text>
     <button class="btn-primary" bindtap="onRetry" style="margin-top: 24rpx;">重新读取</button>
   </view>
 
   <view wx:elif="{{!builderData || !builderData.builderHallLevel}}" class="empty-state">
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
     <text class="empty-title">暂无建筑大师基地数据</text>
     <text class="empty-desc">当前账号暂未返回建筑大师基地信息</text>
   </view>
@@ -18,6 +20,7 @@
   <block wx:else>
     <!-- 顶部资料卡 -->
     <view class="hw-profile-card">
+      <image class="hero-art-bg hw-art-bg" src="/images/art/hero-me-banner.jpg" mode="aspectFill" />
       <view class="hw-profile-header">
         <view class="hw-profile-name-row">
           <view class="hw-exp-badge">
@@ -26,7 +29,7 @@
           </view>
           <view class="hw-profile-texts">
             <text class="hw-profile-name">{{player.name}}</text>
-            <text class="hw-profile-tag" style="display: inline-block; padding: 4rpx 16rpx; background: rgba(255,255,255,0.15); border-radius: 8rpx; margin-top: 8rpx; width: max-content;" catchlongpress="copyTag" data-tag="{{player.tag}}">{{player.tag}}</text>
+            <text class="hw-profile-tag" catchlongpress="copyTag" data-tag="{{player.tag}}">{{player.tag}}</text>
           </view>
         </view>
       </view>

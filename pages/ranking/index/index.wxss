@@ -29,14 +29,15 @@
   align-items: center;
   gap: 12rpx;
   padding: 12rpx 24rpx;
-  background: var(--surface-soft);
-  border-radius: 14rpx;
+  background: rgba(239, 246, 255, 0.92);
+  border: 1rpx solid rgba(191, 219, 254, 0.85);
+  border-radius: 999rpx;
 }
 
 .location-name {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: var(--text-main);
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #1E3A8A;
 }
 
 .location-arrow {
@@ -159,22 +160,42 @@
 /* ===== 排行榜列表 ===== */
 
 .ranking-list {
-  padding: 16rpx 32rpx;
+  padding: 18rpx 24rpx;
 }
 
 .ranking-item {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  background: var(--surface);
-  border: 1rpx solid var(--border-color);
-  border-radius: 20rpx;
-  padding: 20rpx 24rpx;
-  margin-bottom: 16rpx;
-  box-shadow: 0 4rpx 12rpx rgba(20, 24, 40, 0.04);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 250, 255, 0.9) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  padding: 20rpx 22rpx;
+  margin-bottom: 14rpx;
+  box-shadow: 0 10rpx 24rpx rgba(54, 75, 99, 0.06), 0 1rpx 0 rgba(255, 255, 255, 0.96) inset;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.ranking-item:nth-child(1) {
+  background: linear-gradient(135deg, rgba(254, 249, 195, 0.72) 0%, rgba(255, 255, 255, 0.96) 52%, rgba(254, 243, 199, 0.52) 100%);
+  border-color: rgba(251, 191, 36, 0.55);
+  box-shadow: 0 12rpx 28rpx rgba(217, 119, 6, 0.12);
+}
+
+.ranking-item:nth-child(2) {
+  background: linear-gradient(135deg, rgba(241, 245, 249, 0.94) 0%, rgba(255, 255, 255, 0.96) 55%, rgba(226, 232, 240, 0.55) 100%);
+  border-color: rgba(148, 163, 184, 0.45);
+}
+
+.ranking-item:nth-child(3) {
+  background: linear-gradient(135deg, rgba(255, 237, 213, 0.78) 0%, rgba(255, 255, 255, 0.96) 55%, rgba(254, 215, 170, 0.42) 100%);
+  border-color: rgba(251, 146, 60, 0.42);
 }
 
 .ranking-item:active {
-  background: var(--surface-soft);
+  transform: scale(0.985);
+  opacity: 0.9;
 }
 
 /* 排名 */
@@ -310,9 +331,14 @@
 }
 
 .score-value {
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 900;
-  color: var(--text-main);
+  color: #1D4ED8;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-item:nth-child(1) .score-value {
+  color: #B45309;
 }
 
 .score-label {

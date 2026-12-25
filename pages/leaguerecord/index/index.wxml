@@ -16,6 +16,7 @@
   <block wx:else>
     <!-- 顶部玩家概览卡 -->
     <view class="ranked-hero-card">
+      <image class="hero-art-bg" style="opacity: 0.45;" src="/images/art/hero-me-banner.jpg" mode="aspectFill" />
       <view class="ranked-hero-row">
         <image class="ranked-hero-icon" wx:if="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}"
                src="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}" mode="aspectFit" lazy-load />

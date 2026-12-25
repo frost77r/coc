@@ -1,6 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部栏 -->
   <view class="header-card">
+    <image class="hero-art-bg army-header-bg" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
     <view class="header-left">
       <text class="header-title">我的配兵库</text>
       <text class="header-sub">共 {{totalCount}} 套配兵{{cloudSynced ? ' · 云端已同步' : ''}}</text>
