@@ -1087,7 +1087,6 @@ page {
 
 .btn-compare,
 .filter-confirm,
-.refresh-btn,
 .fab-btn,
 .btn-season-history,
 .filter-toggle {

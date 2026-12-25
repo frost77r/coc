@@ -50,44 +50,84 @@
   transform: rotate(180deg);
 }
 
-.refresh-btn {
-  height: 64rpx;
-  padding: 0 22rpx;
-  display: flex;
+.ranking-refresh-btn {
+  height: 60rpx;
+  padding: 0 24rpx;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1rpx solid rgba(191, 219, 254, 0.9);
+  gap: 10rpx;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EFF6FF 100%);
+  border: 1.5rpx solid #BFDBFE;
   border-radius: 999rpx;
-  box-shadow: 0 6rpx 16rpx rgba(59, 130, 246, 0.10);
-  transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+  box-shadow: 0 6rpx 16rpx rgba(37, 99, 235, 0.10), 0 1rpx 0 rgba(255, 255, 255, 0.95) inset;
+  box-sizing: border-box;
+  transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease, border-color 0.14s ease;
 }
 
-.refresh-btn:active {
+.ranking-refresh-btn:active {
   transform: scale(0.95);
-  background: rgba(239, 246, 255, 0.98);
+  background: #DBEAFE;
+  border-color: #93C5FD;
 }
 
-.refresh-btn.loading {
-  opacity: 0.72;
+.ranking-refresh-btn.loading {
+  opacity: 0.78;
 }
 
-.refresh-icon {
-  font-size: 28rpx;
-  line-height: 1;
-  font-weight: 800;
-  color: var(--primary);
+/* 纯 CSS 矢量刷新图标（零字体依赖，iOS/Android 高清一致） */
+.ranking-refresh-icon {
+  position: relative;
+  width: 22rpx;
+  height: 22rpx;
+  border: 3rpx solid #2563EB;
+  border-right-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
-.refresh-btn.loading .refresh-icon {
-  animation: ranking-spin 0.8s linear infinite;
+.ranking-refresh-icon::after {
+  content: '';
+  position: absolute;
+  top: -3rpx;
+  right: -2rpx;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 6rpx 0 6rpx 8rpx;
+  border-color: transparent transparent transparent #2563EB;
+  transform: rotate(35deg);
 }
 
-.refresh-text {
+.ranking-refresh-btn.loading .ranking-refresh-icon {
+  animation: ranking-spin 0.75s linear infinite;
+}
+
+.ranking-refresh-text {
   font-size: 24rpx;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1;
   color: #1D4ED8;
+  letter-spacing: 1rpx;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ranking-refresh-btn {
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.22) 0%, rgba(29, 78, 216, 0.14) 100%);
+    border-color: rgba(96, 165, 250, 0.42);
+    box-shadow: none;
+  }
+  .ranking-refresh-icon {
+    border-color: #60A5FA;
+    border-right-color: transparent;
+  }
+  .ranking-refresh-icon::after {
+    border-color: transparent transparent transparent #60A5FA;
+  }
+  .ranking-refresh-text {
+    color: #93C5FD;
+  }
 }
 
 @keyframes ranking-spin {
