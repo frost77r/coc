@@ -677,6 +677,11 @@ Page({
     wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
   },
 
+  goNews() {
+    haptics.tap();
+    wx.navigateTo({ url: '/pages/news/index' });
+  },
+
   goVillageProgress() {
     haptics.tap();
     wx.navigateTo({ url: '/pages/toolbox/village-progress/index' });

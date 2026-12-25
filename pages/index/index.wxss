@@ -1,6 +1,11 @@
-/* ========================================
-   村庄页 - COC 风格玩家资料面板
-   ======================================== */
+
+/* 官方资讯入口 */
+.news-entry { display:flex; align-items:center; margin:22rpx 32rpx 28rpx; padding:22rpx 24rpx; border:1rpx solid var(--border-color); border-radius:18rpx; background:var(--card-bg, #fff); box-shadow:0 8rpx 24rpx rgba(35,54,78,.06); }
+.news-entry-mark { display:flex; align-items:center; justify-content:center; width:68rpx; height:68rpx; border-radius:16rpx; background:rgba(59,130,246,.1); color:var(--primary); font-size:22rpx; font-weight:800; }
+.news-entry-copy { display:flex; flex:1; flex-direction:column; margin-left:18rpx; }
+.news-entry-title { color:var(--text-main); font-size:28rpx; font-weight:750; }
+.news-entry-desc { margin-top:6rpx; color:var(--text-sub); font-size:22rpx; }
+.news-entry-arrow { color:var(--text-sub); font-size:40rpx; }
 
 .page {
   position: relative;

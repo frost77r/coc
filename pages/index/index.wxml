@@ -341,8 +341,15 @@
         <image class="entry-center-art battle-art" src="{{playerProcessed.battleIconUrl}}" mode="aspectFit" lazy-load />
       </view>
     </view>
-
-
+    <!-- 官方资讯入口 -->
+    <view class="news-entry" bindtap="goNews">
+      <view class="news-entry-mark">资讯</view>
+      <view class="news-entry-copy">
+        <text class="news-entry-title">官方资讯</text>
+        <text class="news-entry-desc">查看 Supercell 最新公告与更新</text>
+      </view>
+      <text class="news-entry-arrow">›</text>
+    </view>
 
     <!-- 免责声明 -->
     <!-- <view class="disclaimer">

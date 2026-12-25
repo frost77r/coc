@@ -34,7 +34,12 @@ async function run() {
     }));
     return;
   }
-  throw new Error('usage: scheduled-maintenance.js warm|close-expired|meta-armies');
+  if (action === 'news') {
+    const result = await handlers.newsService({ action: 'syncNews', internal: true, data: {} });
+    console.log(JSON.stringify({ action, count: result.count, degraded: !!result.degraded }));
+    return;
+  }
+  throw new Error('usage: scheduled-maintenance.js warm|close-expired|meta-armies|news');
 }
 
 run().catch((err) => {
