@@ -250,6 +250,14 @@
   background: linear-gradient(145deg, rgba(254, 245, 224, 0.96) 0%, rgba(255, 255, 255, 0.92) 62%, rgba(255, 237, 213, 0.9) 100%);
 }
 
+.featured-card.tone-emerald {
+  background: linear-gradient(145deg, rgba(226, 252, 239, 0.96) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(224, 247, 250, 0.9) 100%);
+}
+
+.featured-card.tone-indigo {
+  background: linear-gradient(145deg, rgba(232, 237, 255, 0.96) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(243, 232, 255, 0.9) 100%);
+}
+
 .featured-top {
   display: flex;
   align-items: flex-start;

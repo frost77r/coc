@@ -50,7 +50,7 @@ Page({
   _makeFeaturedTools(count, isCn) {
     return [
       {
-        title: '全村进度追踪',
+        title: '进度追踪',
         desc: '导入 JSON 算满本',
         badge: '满本',
         tone: 'ocean',
@@ -71,44 +71,44 @@ Page({
         url: '/pages/ranking/index/index'
       },
       {
-        title: '装备矿石计算',
-        desc: '蓝 / 紫 / 星矿缺口',
-        badge: '矿石',
-        tone: 'violet',
-        bgArt: '/images/art/card-clan-hero.jpg',
-        iconUrl: iconService.getEquipmentIcon('Spiky Ball'),
-        subIconUrl: iconService.getEquipmentIcon('Electro Boots'),
-        url: '/pages/toolbox/ore-calc/index'
-      },
-      {
-        title: '闪震 / 火球',
-        desc: '13-19 本防御配法术',
-        badge: '配法术',
+        title: '阵型库',
+        desc: '收藏与复制阵型',
+        badge: '阵型',
         tone: 'electric',
-        bgArt: '/images/art/card-war-arena.jpg',
-        iconUrl: iconService.getSpellIcon('Lightning Spell'),
-        subIconUrl: iconService.getEquipmentIcon('Fireball'),
-        url: '/pages/toolbox/zap-calc/index'
+        bgArt: '/images/art/card-clan-hero.jpg',
+        iconUrl: iconService.getIconByType('village', 'Eagle Artillery'),
+        subIconUrl: iconService.getIconByType('village', 'Inferno Tower'),
+        url: '/pages/clan/index/index'
       },
       {
         title: '配兵收藏库',
         desc: '收藏与复制配兵',
         badge: count > 0 ? (count + ' 套') : '配兵',
-        tone: 'ocean',
+        tone: 'violet',
         bgArt: '/images/art/card-builder-night.jpg',
         iconUrl: iconService.getHeroIcon('Dragon Duke'),
         subIconUrl: iconService.getSquadIcon('Balloon Squad'),
         url: '/pages/toolbox/army-book/index'
       },
       {
-        title: 'CWL 奖章助手',
-        desc: '奖章估算与发奖',
-        badge: '联赛',
-        tone: 'amber',
-        bgArt: '/images/art/card-goldpass.jpg',
-        iconUrl: iconService.getStaticIcon('clan-cwl'),
+        title: '多号待办',
+        desc: '开战与升级提醒',
+        badge: '待办',
+        tone: 'emerald',
+        bgArt: '/images/art/card-war-arena.jpg',
+        iconUrl: iconService.getIconByType('village', 'Hero Hall'),
+        subIconUrl: iconService.getStaticIcon('battle'),
+        url: '/pages/toolbox/todo/index'
+      },
+      {
+        title: '名片与战报图',
+        desc: '生成海报发部落群',
+        badge: '海报',
+        tone: 'indigo',
+        bgArt: '/images/art/card-compare-vs.jpg',
+        iconUrl: iconService.getEquipmentIcon('Magic Mirror'),
         subIconUrl: iconService.getStaticIcon('clan-war'),
-        url: '/pages/toolbox/cwl-medal/index'
+        url: '/pages/toolbox/share-poster/index'
       }
     ];
   },
@@ -116,25 +116,25 @@ Page({
   _makeUtilityTools(isCn) {
     const list = [
       {
-        title: '名片与战报图',
-        desc: '生成海报发部落群',
-        iconUrl: iconService.getEquipmentIcon('Magic Mirror'),
+        title: '装备矿石计算',
+        desc: '蓝 / 紫 / 星矿缺口',
+        iconUrl: iconService.getEquipmentIcon('Spiky Ball'),
         tone: 'purple',
-        url: '/pages/toolbox/share-poster/index'
+        url: '/pages/toolbox/ore-calc/index'
       },
       {
-        title: '阵型库',
-        desc: '收藏与复制阵型',
-        iconUrl: iconService.getIconByType('village', 'Eagle Artillery'),
+        title: '闪震 / 火球',
+        desc: '13-19 本防御配法术',
+        iconUrl: iconService.getSpellIcon('Lightning Spell'),
         tone: 'cyan',
-        url: '/pages/clan/index/index'
+        url: '/pages/toolbox/zap-calc/index'
       },
       {
-        title: '多号待办',
-        desc: '开战与升级提醒',
-        iconUrl: iconService.getStaticIcon('battle'),
-        tone: 'green',
-        url: '/pages/toolbox/todo/index'
+        title: 'CWL 奖章助手',
+        desc: '奖章估算与发奖',
+        iconUrl: iconService.getStaticIcon('clan-cwl'),
+        tone: 'gold',
+        url: '/pages/toolbox/cwl-medal/index'
       },
       {
         title: '玩家对比',
@@ -169,8 +169,8 @@ Page({
       {
         title: '标签查询',
         desc: '玩家与部落标签',
-        iconUrl: iconService.getIconByType('village', 'Hero Hall'),
-        tone: 'cyan',
+        iconUrl: iconService.getEquipmentIcon('Eternal Tome'),
+        tone: 'green',
         globalOnly: true,
         url: '/pages/labels/index/index'
       }
