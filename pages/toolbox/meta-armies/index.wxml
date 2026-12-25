@@ -1,0 +1,124 @@
+<view style="{{themeStyle}}" class="page">
+  <!-- 顶部传奇杯流派榜概览卡 -->
+  <view class="hero-card">
+    <image class="hero-art-bg" src="/images/art/card-war-arena.jpg" mode="aspectFill" />
+    <view class="hero-art-scrim meta-art-scrim"></view>
+    <view class="hero-content">
+      <view class="hero-head-row">
+        <view class="hero-title-group">
+          <text class="hero-title">传奇杯热门流派榜</text>
+          <text class="hero-sub" wx:if="{{source === 'live'}}">采样 {{playersSampled}} 位高杯首领 · {{totalBattles}} 场对局 · {{sampleDate}}</text>
+          <text class="hero-sub" wx:else>高本主流流派参考基准 · 点开查看代表配兵并一键收藏</text>
+        </view>
+        <text class="source-pill {{source === 'live' ? 'live' : 'base'}}">{{source === 'live' ? '实时榜' : '参考榜'}}</text>
+      </view>
+
+      <view class="hero-toolbar">
+        <view class="sort-tabs">
+          <view class="sort-tab {{sortBy === 'usage' ? 'active' : ''}}" data-sort="usage" bindtap="onSelectSort">按出场率</view>
+          <view class="sort-tab {{sortBy === 'threeStar' ? 'active' : ''}}" data-sort="threeStar" bindtap="onSelectSort">按三星率</view>
+        </view>
+        <view class="book-link-pill" bindtap="onGoArmyBook">我的配兵库</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载骨架屏 -->
+  <view class="skeleton-card" wx:if="{{loading}}">
+    <view class="skeleton skeleton-line" style="height: 112rpx; border-radius: 20rpx; margin-bottom: 16rpx;"></view>
+    <view class="skeleton skeleton-line" style="height: 112rpx; border-radius: 20rpx; margin-bottom: 16rpx;"></view>
+    <view class="skeleton skeleton-line" style="height: 112rpx; border-radius: 20rpx;"></view>
+  </view>
+
+  <!-- 流派排行列表 -->
+  <view class="meta-list" wx:else>
+    <view class="meta-card {{expandedId === item.id ? 'expanded' : ''}}" wx:for="{{rankings}}" wx:key="id">
+      <view class="meta-head" data-id="{{item.id}}" bindtap="onToggleExpand">
+        <view class="rank-badge rank-{{item.rank}}">{{item.rank}}</view>
+
+        <view class="arch-icon-wrap">
+          <image class="arch-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{item.iconUrl}}" />
+          <text class="arch-fallback" wx:else>{{item.name[0]}}</text>
+        </view>
+
+        <view class="arch-main">
+          <view class="arch-title-row">
+            <text class="arch-name">{{item.name}}</text>
+            <text class="arch-tag" wx:for="{{item.tags}}" wx:for-item="tg" wx:key="*this">{{tg}}</text>
+          </view>
+          <view class="usage-bar-row">
+            <view class="usage-bar-bg">
+              <view class="usage-bar-fill rank-{{item.rank}}" style="width: {{item.barPct}}%;"></view>
+            </view>
+            <text class="dest-inline">均毁 {{item.avgDestructionText}}</text>
+          </view>
+        </view>
+
+        <view class="arch-metrics">
+          <text class="metric-usage">{{item.usageRateText}}</text>
+          <text class="metric-star">三星 {{item.threeStarRateText}}</text>
+        </view>
+
+        <view class="expand-arrow {{expandedId === item.id ? 'open' : ''}}">▼</view>
+      </view>
+
+      <!-- 展开区：Top 3 实战代表配兵 -->
+      <view class="armies-body" wx:if="{{expandedId === item.id}}">
+        <view class="army-variant" wx:for="{{item.armies}}" wx:for-item="army" wx:key="shareCode">
+          <view class="variant-head">
+            <text class="variant-title">代表配兵 #{{army.idx}}</text>
+            <view class="variant-stats">
+              <text class="v-stat star">三星 {{army.threeStarRate}}%</text>
+              <text class="v-stat dest">均毁 {{army.avgDestruction}}%</text>
+            </view>
+          </view>
+
+          <!-- 英雄 + 装备 + 宠物 -->
+          <view class="hero-strip" wx:if="{{army.heroes.length > 0}}">
+            <view class="hero-chip" wx:for="{{army.heroes}}" wx:for-item="h" wx:key="id">
+              <image class="hero-ava" src="{{h.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{h.iconUrl}}" />
+              <view class="hero-sub-icons">
+                <image class="sub-eq" src="{{eq.iconUrl}}" mode="aspectFit" lazy-load wx:for="{{h.equipment}}" wx:for-item="eq" wx:key="id" wx:if="{{eq.iconUrl}}" />
+                <image class="sub-pet" src="{{h.pet.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{h.pet && h.pet.iconUrl}}" />
+              </view>
+            </view>
+          </view>
+
+          <!-- 主力兵种 + 法术 -->
+          <view class="unit-strip">
+            <view class="unit-cell" wx:for="{{army.troops}}" wx:for-item="u" wx:key="id">
+              <image class="unit-ico" src="{{u.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{u.iconUrl}}" />
+              <text class="unit-fb" wx:else>{{u.shortName}}</text>
+              <text class="unit-cnt">x{{u.count}}</text>
+            </view>
+            <view class="unit-cell spell" wx:for="{{army.spells}}" wx:for-item="s" wx:key="id">
+              <image class="unit-ico" src="{{s.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{s.iconUrl}}" />
+              <text class="unit-fb" wx:else>{{s.shortName}}</text>
+              <text class="unit-cnt">x{{s.count}}</text>
+            </view>
+          </view>
+
+          <!-- 援兵摘要 -->
+          <view class="cc-strip" wx:if="{{army.ccTroops.length > 0 || army.ccSpells.length > 0}}">
+            <text class="cc-lbl">援兵</text>
+            <view class="cc-icons">
+              <view class="unit-cell sm" wx:for="{{army.ccTroops}}" wx:for-item="cu" wx:key="id">
+                <image class="unit-ico sm" src="{{cu.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{cu.iconUrl}}" />
+                <text class="unit-cnt sm">x{{cu.count}}</text>
+              </view>
+              <view class="unit-cell sm spell" wx:for="{{army.ccSpells}}" wx:for-item="cs" wx:key="id">
+                <image class="unit-ico sm" src="{{cs.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{cs.iconUrl}}" />
+                <text class="unit-cnt sm">x{{cs.count}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="variant-actions">
+            <view class="v-btn copy" data-code="{{army.shareCode}}" bindtap="onCopyArmy">复制配兵链接</view>
+            <view class="v-btn save {{army.saved ? 'saved' : ''}}" data-code="{{army.shareCode}}" data-name="{{item.name}}" data-idx="{{army.idx}}" bindtap="onSaveArmy">{{army.saved ? '已收藏' : '收藏到配兵库'}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -67,10 +67,30 @@
       </view>
     </view>
 
-    <!-- 实用查询与辅助（双列 3D 游戏图标卡） -->
+    <!-- 实用查询与辅助（顶部热门流派榜特色横卡 + 双列 3D 游戏图标卡） -->
     <view class="section-block">
       <view class="section-head">
         <text class="section-title">更多工具</text>
+      </view>
+      <view class="meta-banner-card" wx:if="{{metaBannerTool}}" bindtap="openTool" data-item="{{metaBannerTool}}">
+        <image class="hero-art-bg meta-banner-art" src="/images/art/card-war-arena.jpg" mode="aspectFill" />
+        <view class="meta-banner-left">
+          <view class="meta-banner-icons">
+            <image class="meta-main-icon" src="{{metaBannerTool.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{metaBannerTool.iconUrl}}" />
+            <image class="meta-sub-icon" src="{{metaBannerTool.subIconUrl}}" mode="aspectFit" lazy-load wx:if="{{metaBannerTool.subIconUrl}}" />
+          </view>
+          <view class="meta-banner-info">
+            <view class="meta-banner-title-row">
+              <text class="meta-banner-title">{{metaBannerTool.title}}</text>
+              <text class="meta-hot-pill">{{metaBannerTool.badge}}</text>
+            </view>
+            <text class="meta-banner-desc">{{metaBannerTool.desc}}</text>
+          </view>
+        </view>
+        <view class="meta-banner-cta">
+          <text>查看</text>
+          <view class="ui-chevron-right sm"></view>
+        </view>
       </view>
       <view class="utility-grid">
         <view

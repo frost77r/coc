@@ -1,0 +1,505 @@
+.page {
+  min-height: 100vh;
+  background: var(--surface-soft);
+  padding: 18rpx 22rpx calc(52rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+/* 顶部英雄横幅 */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24rpx;
+  padding: 22rpx 22rpx 18rpx;
+  margin-bottom: 16rpx;
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+  box-shadow: 0 12rpx 28rpx rgba(37, 99, 235, 0.22);
+}
+
+.meta-art-scrim {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.80) 0%, rgba(30, 58, 138, 0.72) 55%, rgba(15, 23, 42, 0.82) 100%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.hero-title-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+
+.hero-sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: rgba(226, 232, 240, 0.88);
+  line-height: 1.4;
+}
+
+.source-pill {
+  flex-shrink: 0;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 19rpx;
+  font-weight: 800;
+}
+
+.source-pill.live {
+  background: rgba(16, 185, 129, 0.24);
+  color: #6EE7B7;
+  border: 1rpx solid rgba(110, 231, 183, 0.45);
+}
+
+.source-pill.base {
+  background: rgba(251, 191, 36, 0.22);
+  color: #FDE68A;
+  border: 1rpx solid rgba(251, 191, 36, 0.42);
+}
+
+.hero-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.sort-tabs {
+  display: flex;
+  gap: 6rpx;
+  padding: 4rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sort-tab {
+  padding: 8rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 800;
+  color: rgba(226, 232, 240, 0.88);
+}
+
+.sort-tab.active {
+  background: #FFFFFF;
+  color: #1D4ED8;
+}
+
+.book-link-pill {
+  padding: 9rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1rpx solid rgba(255, 255, 255, 0.34);
+  color: #FFFFFF;
+  font-size: 21rpx;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.book-link-pill:active {
+  opacity: 0.82;
+}
+
+/* 流派排行卡片 */
+.meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.meta-card {
+  border-radius: 22rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(247, 250, 255, 0.94) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8rpx 22rpx rgba(54, 75, 99, 0.06);
+  overflow: hidden;
+}
+
+.meta-card.expanded {
+  border-color: rgba(147, 197, 253, 0.9);
+  box-shadow: 0 12rpx 28rpx rgba(59, 130, 246, 0.10);
+}
+
+.meta-head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 16rpx;
+}
+
+.meta-head:active {
+  background: rgba(239, 246, 255, 0.5);
+}
+
+.rank-badge {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: #E2E8F0;
+  color: #475569;
+  font-size: 22rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rank-badge.rank-1 { background: linear-gradient(135deg, #FBBF24, #D97706); color: #FFFFFF; }
+.rank-badge.rank-2 { background: linear-gradient(135deg, #94A3B8, #475569); color: #FFFFFF; }
+.rank-badge.rank-3 { background: linear-gradient(135deg, #FB923C, #C2410C); color: #FFFFFF; }
+
+.arch-icon-wrap {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 16rpx;
+  background: #EFF6FF;
+  border: 1rpx solid #DBEAFE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rpx;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.arch-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.arch-fallback {
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #2563EB;
+}
+
+.arch-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.arch-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.arch-name {
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #0F172A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-tag {
+  flex-shrink: 0;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  background: #F1F5F9;
+  color: #64748B;
+  font-size: 17rpx;
+  font-weight: 700;
+}
+
+.usage-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 8rpx;
+}
+
+.usage-bar-bg {
+  flex: 1;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.usage-bar-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #60A5FA 0%, #2563EB 100%);
+}
+
+.usage-bar-fill.rank-1 {
+  background: linear-gradient(90deg, #FBBF24 0%, #F59E0B 100%);
+}
+
+.dest-inline {
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #64748B;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.arch-metrics {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.metric-usage {
+  font-size: 26rpx;
+  font-weight: 900;
+  color: #1D4ED8;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-star {
+  margin-top: 2rpx;
+  font-size: 18rpx;
+  font-weight: 800;
+  color: #059669;
+  white-space: nowrap;
+}
+
+.expand-arrow {
+  font-size: 16rpx;
+  color: #94A3B8;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.expand-arrow.open {
+  transform: rotate(180deg);
+  color: #2563EB;
+}
+
+/* 展开区：Top 3 实战配兵 */
+.armies-body {
+  padding: 4rpx 14rpx 14rpx;
+  border-top: 1rpx solid #EEF2F7;
+  background: rgba(248, 250, 255, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.army-variant {
+  padding: 14rpx;
+  border-radius: 16rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E2E8F0;
+}
+
+.variant-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10rpx;
+}
+
+.variant-title {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+.variant-stats {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.v-stat {
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  font-size: 18rpx;
+  font-weight: 800;
+}
+
+.v-stat.star {
+  background: #ECFDF5;
+  color: #059669;
+}
+
+.v-stat.dest {
+  background: #EFF6FF;
+  color: #2563EB;
+}
+
+/* 英雄装备条 */
+.hero-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 10rpx;
+}
+
+.hero-chip {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 4rpx 8rpx 4rpx 4rpx;
+  border-radius: 12rpx;
+  background: #F8FAFC;
+  border: 1rpx solid #E2E8F0;
+}
+
+.hero-ava {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 8rpx;
+}
+
+.hero-sub-icons {
+  display: flex;
+  align-items: center;
+  gap: 2rpx;
+}
+
+.sub-eq,
+.sub-pet {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 6rpx;
+}
+
+/* 兵种与法术图标网格 */
+.unit-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6rpx;
+  margin-bottom: 10rpx;
+}
+
+.unit-cell {
+  position: relative;
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 10rpx;
+  background: #F8FAFC;
+  border: 1rpx solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.unit-cell.spell {
+  background: #EFF6FF;
+  border-color: #DBEAFE;
+}
+
+.unit-cell.sm {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.unit-ico {
+  width: 46rpx;
+  height: 46rpx;
+}
+
+.unit-ico.sm {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.unit-fb {
+  font-size: 16rpx;
+  font-weight: 800;
+  color: #475569;
+}
+
+.unit-cnt {
+  position: absolute;
+  right: 2rpx;
+  bottom: 1rpx;
+  padding: 0 5rpx;
+  border-radius: 6rpx;
+  background: rgba(15, 23, 42, 0.78);
+  color: #FFFFFF;
+  font-size: 16rpx;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.unit-cnt.sm {
+  font-size: 14rpx;
+}
+
+.cc-strip {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 8rpx 10rpx;
+  margin-bottom: 12rpx;
+  border-radius: 12rpx;
+  background: #F8FAFC;
+}
+
+.cc-lbl {
+  font-size: 19rpx;
+  font-weight: 800;
+  color: #64748B;
+  flex-shrink: 0;
+}
+
+.cc-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6rpx;
+}
+
+.variant-actions {
+  display: flex;
+  gap: 10rpx;
+}
+
+.v-btn {
+  flex: 1;
+  height: 62rpx;
+  line-height: 62rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.v-btn.copy {
+  background: linear-gradient(180deg, #5EA2FF 0%, #2563EB 100%);
+  color: #FFFFFF;
+}
+
+.v-btn.save {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1rpx solid #BFDBFE;
+}
+
+.v-btn.save.saved {
+  background: #ECFDF5;
+  color: #059669;
+  border-color: #A7F3D0;
+}
+
+.v-btn:active {
+  transform: scale(0.97);
+  opacity: 0.86;
+}

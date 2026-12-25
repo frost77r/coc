@@ -464,3 +464,126 @@
   font-size: 17rpx;
   font-weight: 800;
 }
+
+
+/* ===== 热门流派榜整行特色横卡（方案 A，保持下方 4×2 网格对称） ===== */
+.meta-banner-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 18rpx 20rpx;
+  margin-bottom: 16rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, rgba(255, 244, 232, 0.96) 0%, rgba(255, 255, 255, 0.94) 55%, rgba(239, 246, 255, 0.94) 100%);
+  border: 1rpx solid rgba(253, 186, 116, 0.55);
+  box-shadow: 0 10rpx 24rpx rgba(234, 88, 12, 0.08), 0 1rpx 0 rgba(255, 255, 255, 0.95) inset;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.meta-banner-card:active {
+  transform: scale(0.985);
+  opacity: 0.9;
+}
+
+.meta-banner-art {
+  opacity: 0.24;
+}
+
+.meta-banner-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.meta-banner-icons {
+  position: relative;
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid rgba(253, 186, 116, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.meta-main-icon {
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.meta-sub-icon {
+  position: absolute;
+  right: -6rpx;
+  bottom: -6rpx;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 10rpx;
+  background: #FFFFFF;
+  box-shadow: 0 4rpx 8rpx rgba(15, 23, 42, 0.16);
+}
+
+.meta-banner-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta-banner-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.meta-banner-title {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #0F172A;
+}
+
+.meta-hot-pill {
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+  color: #FFFFFF;
+  font-size: 18rpx;
+  font-weight: 800;
+}
+
+.meta-banner-desc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #64748B;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-banner-cta {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  height: 48rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, #FB923C 0%, #EA580C 100%);
+  color: #FFFFFF;
+  font-size: 21rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  box-shadow: 0 6rpx 14rpx rgba(234, 88, 12, 0.22);
+}
+
+.meta-banner-cta .ui-chevron-right {
+  border-color: #FFFFFF;
+}

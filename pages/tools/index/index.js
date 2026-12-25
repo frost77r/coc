@@ -18,6 +18,7 @@ Page({
     emptyHeroIconUrl: '',
 
     featuredTools: [],
+    metaBannerTool: null,
     utilityTools: [],
     accountTools: []
   },
@@ -111,6 +112,17 @@ Page({
         url: '/pages/toolbox/share-poster/index'
       }
     ];
+  },
+
+  _makeMetaBannerTool() {
+    return {
+      title: '热门流派榜',
+      desc: '传奇杯高胜率流派与代表配兵，一键收藏',
+      badge: '热榜',
+      iconUrl: iconService.getIconByType('troops', 'Root Rider'),
+      subIconUrl: iconService.getEquipmentIcon('Fireball'),
+      url: '/pages/toolbox/meta-armies/index'
+    };
   },
 
   _makeUtilityTools(isCn) {
@@ -252,6 +264,7 @@ Page({
       isCnMode: isCn,
       emptyHeroIconUrl: iconService.getTownHallIcon(19),
       featuredTools: this._makeFeaturedTools(savedList.length, isCn),
+      metaBannerTool: this._makeMetaBannerTool(),
       utilityTools: this._makeUtilityTools(isCn),
       accountTools: this._makeAccountTools(isCn)
     });

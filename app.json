@@ -56,7 +56,8 @@
         "cwl-medal/index",
         "todo/index",
         "village-progress/index",
-        "share-poster/index"
+        "share-poster/index",
+        "meta-armies/index"
       ]
     }
   ],
