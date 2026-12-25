@@ -1,4 +1,4 @@
-<view style="{{themeStyle}}" class="container">
+<view style="{{themeStyle}}" class="container clan-detail-page">
 
   <!-- 加载骨架屏 -->
   <block wx:if="{{loading}}">
@@ -35,7 +35,7 @@
   <!-- 部落详情内容 -->
   <block wx:elif="{{clan}}">
     <!-- 1. 顶部部落冰霜玻璃名片卡 -->
-    <view class="clan-hero-card">
+    <view class="clan-profile-card">
       <image class="hero-art-bg clan-hero-art" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
       <view class="clan-hero-top">
         <view class="clan-badge-shell" wx:if="{{clanBadgeUrl}}">
@@ -47,22 +47,22 @@
             <text class="clan-lv-pill">Lv{{clan.clanLevel}}</text>
           </view>
           <view class="clan-tag-row">
-            <text class="clan-hero-tag" catchlongpress="copyTag" data-tag="{{clan.tag}}">{{clan.tag}}</text>
+            <text class="clan-tag-pill" catchlongpress="copyTag" data-tag="{{clan.tag}}">{{clan.tag}}</text>
             <text class="clan-league-pill" wx:if="{{clan.warLeagueNameText}}">{{clan.warLeagueNameText}}</text>
           </view>
         </view>
       </view>
 
       <!-- 元数据胶囊 -->
-      <view class="clan-hero-extra">
-        <view class="extra-item" wx:if="{{clan.type}}">
-          <text class="extra-text">{{clan.typeText}}</text>
+      <view class="clan-meta-tags">
+        <view class="clan-meta-pill" wx:if="{{clan.type}}">
+          <text class="clan-meta-text">{{clan.typeText}}</text>
         </view>
-        <view class="extra-item" wx:if="{{clan.locationName}}">
-          <text class="extra-text">{{clan.locationName}}</text>
+        <view class="clan-meta-pill" wx:if="{{clan.locationName}}">
+          <text class="clan-meta-text">{{clan.locationName}}</text>
         </view>
-        <view class="extra-item {{clan.isWarLogPublic ? 'public' : ''}}">
-          <text class="extra-text">{{clan.isWarLogPublic ? '公开战绩' : '隐藏战绩'}}</text>
+        <view class="clan-meta-pill {{clan.isWarLogPublic ? 'public' : ''}}">
+          <text class="clan-meta-text">{{clan.isWarLogPublic ? '公开战绩' : '隐藏战绩'}}</text>
         </view>
       </view>
 
@@ -133,9 +133,9 @@
     </view>
 
     <!-- 3. 部落战表现独立卡片 -->
-    <view class="section-card war-record-card">
-      <view class="section-head static">
-        <text class="section-title">部落战表现</text>
+    <view class="clan-panel war-record-card">
+      <view class="clan-panel-head static">
+        <text class="clan-panel-title">部落战表现</text>
         <text class="war-freq-pill">{{clan.warFrequencyText || '未知频率'}}</text>
       </view>
       <view class="war-metrics-grid">
@@ -159,10 +159,10 @@
     </view>
 
     <!-- 4. 成员活跃度视图 -->
-    <view class="section-card" wx:if="{{activityList.length > 0}}">
-      <view class="section-head" bindtap="toggleActivityCollapse">
+    <view class="clan-panel" wx:if="{{activityList.length > 0}}">
+      <view class="clan-panel-head" bindtap="toggleActivityCollapse">
         <view class="act-head-left">
-          <text class="section-title">成员活跃度</text>
+          <text class="clan-panel-title">成员活跃度</text>
           <text class="act-head-pill high" wx:if="{{activitySummary}}">高活 {{activitySummary.highCount}}</text>
           <text class="act-head-pill low" wx:if="{{activitySummary && activitySummary.lowCount > 0}}">低活 {{activitySummary.lowCount}}</text>
         </view>
@@ -171,7 +171,7 @@
         </view>
       </view>
 
-      <view class="section-body" wx:if="{{!collapseActivity}}">
+      <view class="clan-panel-body" wx:if="{{!collapseActivity}}">
         <view class="act-sort-bar">
           <view class="act-sort-pill {{activitySort === 'score' ? 'active' : ''}}" data-sort="score" bindtap="onSortActivity">综合</view>
           <view class="act-sort-pill {{activitySort === 'donations' ? 'active' : ''}}" data-sort="donations" bindtap="onSortActivity">捐兵</view>
@@ -195,18 +195,18 @@
     </view>
 
     <!-- 5. 成员列表 -->
-    <view class="section-card" wx:if="{{members.length > 0}}">
-      <view class="section-head" bindtap="toggleMembersCollapse">
+    <view class="clan-panel" wx:if="{{members.length > 0}}">
+      <view class="clan-panel-head" bindtap="toggleMembersCollapse">
         <view class="act-head-left">
-          <text class="section-title">成员列表</text>
+          <text class="clan-panel-title">成员列表</text>
           <text class="section-count-pill">{{members.length}} 人</text>
         </view>
         <view class="collapse-btn">
           <text class="collapse-arrow {{collapseMembers ? 'collapsed' : ''}}">▼</text>
         </view>
       </view>
-      <view class="section-body member-list" wx:if="{{!collapseMembers}}">
-        <view class="member-item-new role-{{item.role || 'member'}}" wx:for="{{members}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
+      <view class="clan-panel-body member-list" wx:if="{{!collapseMembers}}">
+        <view class="clan-member-row role-{{item.role || 'member'}}" wx:for="{{members}}" wx:key="tag" bindtap="goPlayerDetail" data-tag="{{item.tag}}">
           <view class="member-avatar-wrap {{item.hasLeagueIcon ? 'has-icon' : 'no-icon'}}">
             <image
               class="member-league-icon"
@@ -248,18 +248,18 @@
     </view>
 
     <!-- 6. 战争日志 -->
-    <view class="section-card" wx:if="{{warLog.length > 0}}">
-      <view class="section-head" bindtap="toggleWarLogCollapse">
+    <view class="clan-panel" wx:if="{{warLog.length > 0}}">
+      <view class="clan-panel-head" bindtap="toggleWarLogCollapse">
         <view class="act-head-left">
-          <text class="section-title">战争日志</text>
+          <text class="clan-panel-title">战争日志</text>
           <text class="section-count-pill">近 {{warLog.length}} 场</text>
         </view>
         <view class="collapse-btn">
           <text class="collapse-arrow {{collapseWarLog ? 'collapsed' : ''}}">▼</text>
         </view>
       </view>
-      <view class="section-body warlog-list" wx:if="{{!collapseWarLog}}">
-        <view class="warlog-card {{item.resultClass}}" wx:for="{{warLog}}" wx:key="index">
+      <view class="clan-panel-body warlog-list" wx:if="{{!collapseWarLog}}">
+        <view class="clan-warlog-row {{item.resultClass}}" wx:for="{{warLog}}" wx:key="index">
           <view class="warlog-row">
             <text class="warlog-result-badge {{item.resultClass}}">{{item.resultText}}</text>
             <text class="warlog-size">{{item.teamSizeText}}</text>
@@ -280,15 +280,15 @@
     </view>
 
     <!-- warlog 私密提示 -->
-    <view class="section-card private-tip-card" wx:if="{{warLogPrivate}}">
+    <view class="clan-panel private-tip-card" wx:if="{{warLogPrivate}}">
       <text class="empty-hint">该部落已设置隐藏战争日志</text>
     </view>
 
     <!-- 7. 都城突袭 -->
-    <view class="section-card" wx:if="{{capitalSeasons.length > 0}}">
-      <view class="section-head" bindtap="toggleCapitalCollapse">
+    <view class="clan-panel" wx:if="{{capitalSeasons.length > 0}}">
+      <view class="clan-panel-head" bindtap="toggleCapitalCollapse">
         <view class="act-head-left">
-          <text class="section-title">都城突袭</text>
+          <text class="clan-panel-title">都城突袭</text>
           <text class="section-count-pill">近 {{capitalSeasons.length}} 周</text>
         </view>
         <view class="collapse-btn">
@@ -296,7 +296,7 @@
         </view>
       </view>
 
-      <view class="section-body capital-body" wx:if="{{!collapseCapital}}">
+      <view class="clan-panel-body capital-body" wx:if="{{!collapseCapital}}">
         <!-- 都城概况信息 -->
         <view class="capital-summary-bar" wx:if="{{clan.capitalHallLevel > 0}}">
           <view class="capital-stat">
@@ -316,7 +316,7 @@
         </view>
 
         <view class="season-list">
-          <view class="season-card" wx:for="{{capitalSeasons}}" wx:key="startTime">
+          <view class="clan-season-card" wx:for="{{capitalSeasons}}" wx:key="startTime">
             <!-- 赛季头部 -->
             <view class="season-header" bindtap="toggleCapitalExpand" data-index="{{index}}">
               <view class="season-info">
@@ -330,20 +330,20 @@
             </view>
 
             <!-- 赛季概览 -->
-            <view class="season-overview">
-              <view class="overview-item">
+            <view class="clan-season-overview">
+              <view class="clan-overview-item">
                 <text class="overview-value">{{item.raidsCompleted}}</text>
                 <text class="overview-label">完成突袭</text>
               </view>
-              <view class="overview-item">
+              <view class="clan-overview-item">
                 <text class="overview-value">{{item.totalAttacks}}</text>
                 <text class="overview-label">总进攻</text>
               </view>
-              <view class="overview-item">
+              <view class="clan-overview-item">
                 <text class="overview-value">{{item.enemyDistrictsDestroyed}}</text>
                 <text class="overview-label">摧毁区域</text>
               </view>
-              <view class="overview-item">
+              <view class="clan-overview-item">
                 <text class="overview-value">{{item.offensiveReward}}</text>
                 <text class="overview-label">进攻奖励</text>
               </view>
@@ -351,29 +351,29 @@
 
             <!-- 展开详情 -->
             <view class="season-detail" wx:if="{{expandedCapitalIndex === index}}">
-              <view class="reward-row">
-                <view class="reward-item">
+              <view class="clan-reward-row">
+                <view class="clan-reward-item">
                   <image class="reward-icon ui-icon ui-icon-sm" src="/images/icons/sword.png" mode="aspectFit" />
                   <text class="reward-text">进攻奖励 {{item.offensiveReward}}</text>
                 </view>
-                <view class="reward-item">
+                <view class="clan-reward-item">
                   <image class="reward-icon ui-icon ui-icon-sm" src="/images/icons/shield.png" mode="aspectFit" />
                   <text class="reward-text">防守奖励 {{item.defensiveReward}}</text>
                 </view>
               </view>
 
-              <view class="mvp-section" wx:if="{{item.mvp}}">
+              <view class="clan-mvp-section" wx:if="{{item.mvp}}">
                 <view class="sub-block-title ui-inline-meta">
                   <image class="ui-icon ui-icon-sm" src="/images/icons/star-filled.png" mode="aspectFit" />
                   <text>掠夺 MVP</text>
                 </view>
-                <view class="mvp-card">
+                <view class="clan-mvp-card">
                   <text class="mvp-name">{{item.mvp.name}}</text>
                   <text class="mvp-loot">{{item.mvpLootText}}</text>
                 </view>
               </view>
 
-              <view class="members-section">
+              <view class="clan-members-section">
                 <view class="sub-block-title ui-inline-meta">
                   <image class="ui-icon ui-icon-sm" src="/images/icons/users.png" mode="aspectFit" />
                   <text>成员战绩 ({{item.members.length}}人)</text>
