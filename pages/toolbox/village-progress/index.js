@@ -713,6 +713,7 @@ Page({
   },
 
   onLoad() {
+    this._isPageVisible = true;
     this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     if (iconService.onManifestUpdated) {
       this._offManifest = iconService.onManifestUpdated(() => {
@@ -724,6 +725,7 @@ Page({
   },
 
   onShow() {
+    this._isPageVisible = true;
     const ctx = this._getActiveAccountContext();
     const key = ctx ? (ctx.region + ':' + ctx.tag) : 'none';
     if (this._loadedAccountKey !== key) {
@@ -734,10 +736,12 @@ Page({
   },
 
   onHide() {
+    this._isPageVisible = false;
     this._stopCountdownTicker();
   },
 
   onUnload() {
+    this._isPageVisible = false;
     this._stopCountdownTicker();
     if (this._offManifest) {
       this._offManifest();
@@ -752,14 +756,16 @@ Page({
     }
   },
 
-  // 自适应刷新间隔：仅当存在 < 1小时（显示分和秒）的升级时才每秒刷新；否则 30 秒低频检查
+  // 自适应整秒对齐刷新：< 1小时对齐下一整秒边界（防跳秒/抖动）；>= 1小时按 30 秒低频检查
   _startCountdownTicker() {
     this._stopCountdownTicker();
+    if (this._isPageVisible === false) return;
     const busyList = (this._allUpgradeSlots || []).filter(s => s.status === 'busy' && s.rawTimer > 0 && s.remSec > 0);
     if (!busyList.length) return;
     const minRemSec = busyList.reduce((min, s) => Math.min(min, s.remSec), Infinity);
+    const nowMs = Date.now();
     const delayMs = minRemSec < 3600
-      ? 1000
+      ? (1000 - (nowMs % 1000) + 20)
       : Math.min(30000, Math.max(1000, (minRemSec - 3599) * 1000));
     this._countdownTimer = setTimeout(() => this._tickCountdowns(), delayMs);
     if (this._countdownTimer && typeof this._countdownTimer.unref === 'function') {

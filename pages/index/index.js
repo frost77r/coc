@@ -153,6 +153,7 @@ Page({
     clanWarStatus: 'none'
   },
   onLoad() {
+    this._isPageVisible = true;
     this._playerFull = null;
     this._playerList = [];
     this._leagueSignupLoading = false;
@@ -208,10 +209,12 @@ Page({
   },
 
   onHide() {
+    this._isPageVisible = false;
     this._stopHomeUpgradeTicker();
   },
 
   onUnload() {
+    this._isPageVisible = false;
     this._stopHomeUpgradeTicker();
     if (this.offIconManifestUpdated) {
       this.offIconManifestUpdated();
@@ -226,14 +229,16 @@ Page({
     }
   },
 
-  // 自适应刷新间隔：< 1小时（显示分和秒）每秒刷新；>= 1小时按 30 秒低频检查
+  // 自适应整秒对齐刷新：< 1小时对齐下一整秒边界（防跳秒/抖动）；>= 1小时按 30 秒低频检查
   _startHomeUpgradeTicker(overrideRemSec) {
     this._stopHomeUpgradeTicker();
+    if (this._isPageVisible === false) return;
     const card = this.data.playerProcessed && this.data.playerProcessed.homeUpgradeCard;
     if (!card || card.done || !this.data.defaultPlayerTag) return;
     const remSec = Number(overrideRemSec != null ? overrideRemSec : (card.remSec || 0));
+    const nowMs = Date.now();
     const delayMs = remSec < 3600
-      ? 1000
+      ? (1000 - (nowMs % 1000) + 20)
       : Math.min(30000, Math.max(1000, (remSec - 3599) * 1000));
     this._homeUpgradeTimer = setTimeout(() => this._tickHomeUpgradeCard(), delayMs);
     if (this._homeUpgradeTimer && typeof this._homeUpgradeTimer.unref === 'function') {
@@ -274,6 +279,7 @@ Page({
   },
 
   onShow() {
+    this._isPageVisible = true;
     // 设置 tabBar 选中状态
     const tabBar = typeof this.getTabBar === 'function' ? this.getTabBar() : null;
     if (tabBar && tabBar.syncSelectedByRoute) {
