@@ -76,8 +76,8 @@ Page({
         badge: '阵型',
         tone: 'electric',
         bgArt: '/images/art/card-clan-hero.jpg',
-        iconUrl: iconService.getIconByType('village', 'Eagle Artillery'),
-        subIconUrl: iconService.getIconByType('village', 'Inferno Tower'),
+        iconUrl: iconService.getBuildingLevelIcon('Revenge Tower', 2),
+        subIconUrl: iconService.getBuildingLevelIcon('Monolith', 5),
         url: '/pages/clan/index/index'
       },
       {

@@ -291,11 +291,16 @@ function getBuildingLevelIcon(name, level) {
     manifestSource = manifestSource || 'fallback';
   }
   const lvKey = level != null ? String(level) : '';
-  const levelMap = manifest.buildingLevels && manifest.buildingLevels[name];
-  const path = levelMap && lvKey ? levelMap[lvKey] : '';
+  let levelMap = manifest.buildingLevels && manifest.buildingLevels[name];
+  let path = levelMap && lvKey ? levelMap[lvKey] : '';
+  let baseUrl = manifest.baseUrl || '';
+  if (!path && fallbackManifest.buildingLevels && fallbackManifest.buildingLevels[name] && lvKey) {
+    path = fallbackManifest.buildingLevels[name][lvKey] || '';
+    baseUrl = fallbackManifest.baseUrl || baseUrl;
+  }
   if (path) {
     if (/^https?:\/\//.test(path) || /^cloud:\/\//.test(path)) return path;
-    return joinUrl(manifest.baseUrl || '', path);
+    return joinUrl(baseUrl, path);
   }
   return getUnitIcon('village', name);
 }
