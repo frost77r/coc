@@ -3,7 +3,7 @@
 
 const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
 const iconService = require('../../../utils/cocIconService');
-const themeManager = require('../../../utils/themeManager');
+const haptics = require('../../../utils/haptics');
 
 const ARMY_BOOK_KEY = 'coc_saved_armies_v1';
 
@@ -119,11 +119,12 @@ Page({
   onLoad() {
     if (iconService.onManifestUpdated) {
       this._offManifest = iconService.onManifestUpdated(() => {
-        this._buildFeaturedTools();
+        this._lastDefaultsSig = '';
+        this.loadDefaults(true);
       });
     }
     iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
-    this._buildFeaturedTools();
+    this.loadDefaults(true);
   },
 
   onUnload() {
@@ -137,13 +138,11 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar() && this.getTabBar().syncSelectedByRoute) {
       this.getTabBar().syncSelectedByRoute();
     }
-    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
-    this.loadDefaults();
+    this.loadDefaults(false);
   },
 
-  _buildFeaturedTools(savedCount) {
-    const count = savedCount !== undefined ? savedCount : this.data.savedArmyCount;
-    const featuredTools = [
+  _makeFeaturedTools(count) {
+    return [
       {
         title: '装备矿石计算',
         desc: '蓝 / 紫 / 星矿缺口',
@@ -181,10 +180,9 @@ Page({
         url: '/pages/toolbox/cwl-medal/index'
       }
     ];
-    this.setData({ featuredTools });
   },
 
-  loadDefaults() {
+  loadDefaults(force) {
     const player = wx.getStorageSync(DEFAULT_PLAYER) || null;
     const clan = wx.getStorageSync(DEFAULT_CLAN) || {};
     let savedList = [];
@@ -196,32 +194,46 @@ Page({
     }
 
     const playerTag = (player && (player.playerTag || player.tag)) || '';
+    const clanTag = clan.clanTag || clan.tag || '';
+    const playerName = (player && (player.playerName || player.name)) || playerTag;
+    const thLv = (player && player.townHallLevel) || 0;
+    const pClanName = (player && (player.clanName || (player.clan && player.clan.name))) || '';
+    const sig = [playerTag, playerName, thLv, pClanName, clanTag, savedList.length].join('|');
+
+    if (!force && this._lastDefaultsSig === sig && this.data.featuredTools.length > 0) {
+      return;
+    }
+    this._lastDefaultsSig = sig;
+
     const defaultPlayer = playerTag ? {
-      name: player.playerName || player.name || playerTag,
+      name: playerName,
       tag: playerTag,
-      townHallLevel: player.townHallLevel || 0,
-      clanName: player.clanName || (player.clan && player.clan.name) || '',
-      thIconUrl: player.townHallLevel ? iconService.getTownHallIcon(player.townHallLevel) : ''
+      townHallLevel: thLv,
+      clanName: pClanName,
+      thIconUrl: thLv ? iconService.getTownHallIcon(thLv) : ''
     } : null;
 
     this.setData({
       defaultPlayer,
       defaultPlayerTag: playerTag,
-      defaultClanTag: clan.clanTag || clan.tag || '',
-      savedArmyCount: savedList.length
+      defaultClanTag: clanTag,
+      savedArmyCount: savedList.length,
+      featuredTools: this._makeFeaturedTools(savedList.length)
     });
-    this._buildFeaturedTools(savedList.length);
   },
 
   goManageBindings() {
+    haptics.tap();
     wx.navigateTo({ url: '/pages/binding/manage/manage' });
   },
 
   goAddBinding() {
+    haptics.tap();
     wx.navigateTo({ url: '/pages/binding/add/index?type=player' });
   },
 
   openTool(e) {
+    haptics.tap();
     const item = e.currentTarget.dataset.item;
     if (!item || !item.url) {
       wx.showToast({ title: '功能入口无效', icon: 'none' });

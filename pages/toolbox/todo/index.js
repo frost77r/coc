@@ -4,6 +4,9 @@ const warStatus = require('../../../utils/warStatus');
 const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
+const TODO_SNAP_KEY = 'coc_war_todo_snap_v1';
+const TODO_SNAP_TTL_MS = 10 * 60 * 1000;
+
 function normalizeTag(raw) {
   const s = String(raw || '').trim().toUpperCase();
   if (!s) return '';
@@ -56,6 +59,22 @@ Page({
 
   onLoad() {
     this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
+    // SWR 瞬时预渲染：10 分钟内缓存立刻上屏，后台静默同步最新战况
+    try {
+      const snap = wx.getStorageSync(TODO_SNAP_KEY);
+      if (snap && snap.ts && (Date.now() - snap.ts) < TODO_SNAP_TTL_MS && Array.isArray(snap.accountCards)) {
+        this._loadedOnce = true;
+        this.setData({
+          loading: false,
+          totalAccounts: snap.totalAccounts || 0,
+          pendingAccounts: snap.pendingAccounts || 0,
+          totalPendingAttacks: snap.totalPendingAttacks || 0,
+          activeWarsCount: snap.activeWarsCount || 0,
+          accountCards: snap.accountCards,
+          clanPingCards: Array.isArray(snap.clanPingCards) ? snap.clanPingCards : []
+        });
+      }
+    } catch (e) {}
     this._loadAll(false);
   },
 
@@ -268,15 +287,21 @@ Page({
       });
 
       this._loadedOnce = true;
-      this.setData({
-        loading: false,
-        refreshing: false,
+      const nextPayload = {
         totalAccounts: players.length,
         pendingAccounts,
         totalPendingAttacks,
         activeWarsCount: clanPingCards.length,
         accountCards,
         clanPingCards
+      };
+      try {
+        wx.setStorageSync(TODO_SNAP_KEY, { ts: Date.now(), ...nextPayload });
+      } catch (e) {}
+      this.setData({
+        loading: false,
+        refreshing: false,
+        ...nextPayload
       });
     } catch (e) {
       this.setData({

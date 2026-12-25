@@ -1,5 +1,5 @@
 {
   "navigationBarTitleText": "装备矿石计算器",
-  "enablePullDownRefresh": false,
+  "enablePullDownRefresh": true,
   "backgroundColor": "#F5F9FF"
 }

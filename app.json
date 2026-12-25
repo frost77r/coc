@@ -60,6 +60,16 @@
       ]
     }
   ],
+  "preloadRule": {
+    "pages/tools/index/index": {
+      "network": "all",
+      "packages": ["toolbox"]
+    },
+    "pages/index/index": {
+      "network": "wifi",
+      "packages": ["toolbox"]
+    }
+  },
   "window": {
     "navigationBarTitleText": "",
     "navigationBarBackgroundColor": "#FFFFFF",

@@ -1,3 +1,5 @@
+const haptics = require('../utils/haptics');
+
 Component({
   options: {
     styleIsolation: 'apply-shared'
@@ -66,6 +68,7 @@ Component({
       if (Number.isInteger(index) && index === this.data.selected) {
         return;
       }
+      haptics.tap();
       if (Number.isInteger(index)) {
         this.setData({ selected: index });
       }

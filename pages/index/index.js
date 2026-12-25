@@ -128,16 +128,37 @@ Page({
 
     // 联赛报名入口
     leagueSignupEntry: null,
-    loadingLeagueSignupEntry: false,
 
     // 战争状态: 'none' | 'war' | 'cwl'
-    clanWarStatus: 'none',
-    leagueSignupEntryLoadedAt: 0,
-    leagueSignupEntryPlayerTag: ''
+    clanWarStatus: 'none'
   },
   onLoad() {
     this._playerFull = null;
     this._playerList = [];
+    this._leagueSignupLoading = false;
+    this._leagueSignupLoadedAt = 0;
+    this._leagueSignupTag = '';
+
+    // 冷启动瞬时预渲染：优先用本地缓存的默认账号完整资料秒开首屏，消除骨架屏白等
+    try {
+      const localDef = wx.getStorageSync('defaultPlayer');
+      const localTag = localDef && (localDef.playerTag || localDef.tag);
+      if (localTag) {
+        const cached = cache.getCache(cache.makePlayerFullKey(localTag));
+        if (cached && cached.hit && cached.data && cached.data.tag) {
+          const enriched = { ...cached.data, verified: !!(cached.data.verified || localDef.verified) };
+          this._playerFull = enriched;
+          this.setData({
+            loading: false,
+            error: null,
+            hasPlayer: true,
+            defaultPlayerTag: localTag,
+            playerProcessed: normalizePlayerData(enriched)
+          });
+        }
+      }
+    } catch (e) {}
+
     // 监听 manifest 更新
     if (iconService.onManifestUpdated) {
       this.offIconManifestUpdated = iconService.onManifestUpdated(() => {
@@ -190,7 +211,11 @@ Page({
     if (this._playersLoading) return;
     this._playersLoading = true;
     const forceRefresh = !!options.forceRefresh;
-    this.setData({ loading: true, error: null });
+    if (!this.data.playerProcessed) {
+      this.setData({ loading: true, error: null });
+    } else if (this.data.error) {
+      this.setData({ error: null });
+    }
     bindingDomain.getPlayers({
       preferCache: !forceRefresh,
       forceRefresh: forceRefresh,
@@ -218,10 +243,12 @@ Page({
         const hasDefault = playerList.some(p => p.playerTag === defaultTag);
         const targetTag = hasDefault ? defaultTag : playerList[0].playerTag;
 
-        this.setData({
-          hasPlayer: true,
-          defaultPlayerTag: targetTag
-        });
+        if (!this.data.hasPlayer || this.data.defaultPlayerTag !== targetTag) {
+          this.setData({
+            hasPlayer: true,
+            defaultPlayerTag: targetTag
+          });
+        }
 
         this.loadPlayerFull();
       }, () => {
@@ -263,12 +290,15 @@ Page({
       this.loadClanWarStatus(enriched.clan ? enriched.clan.tag : '', { forceRefresh: !!forceWarRefresh });
     };
 
-    // 非强制刷新时，优先读取缓存
+    // 非强制刷新时，优先读取缓存（SWR：未过期直接命中；已过期也先瞬时渲染旧值，后台静默刷新）
     if (!forceRefresh) {
       const cached = cache.getCache(cacheKey);
       if (cached.hit && !cached.expired) {
         applyPlayerView(cached.data, false);
         return Promise.resolve();
+      }
+      if (cached.hit && cached.data && !this.data.playerProcessed) {
+        applyPlayerView(cached.data, false);
       }
     } else {
       // 强制刷新时，先清空缓存确保完全重新拉取数据
@@ -384,12 +414,12 @@ Page({
           app.globalData.needReloadWar = true;
         }
         this._playerFull = null;
+        this._leagueSignupLoadedAt = 0;
+        this._leagueSignupTag = '';
         this.setData({
           defaultPlayerTag: player.playerTag,
           playerProcessed: null,
           leagueSignupEntry: null,
-          leagueSignupEntryLoadedAt: 0,
-          leagueSignupEntryPlayerTag: '',
           loadedOnce: false,
           loading: true,
           error: null
@@ -423,44 +453,37 @@ Page({
     const playerTag = player ? (player.tag || '') : '';
     const now = Date.now();
 
-    if (this.data.loadingLeagueSignupEntry) return;
+    if (this._leagueSignupLoading) return;
 
     if (
-      this.data.leagueSignupEntryPlayerTag === playerTag &&
-      this.data.leagueSignupEntryLoadedAt &&
-      now - this.data.leagueSignupEntryLoadedAt < 60 * 1000
+      this._leagueSignupTag === playerTag &&
+      this._leagueSignupLoadedAt &&
+      now - this._leagueSignupLoadedAt < 60 * 1000
     ) {
       return;
     }
 
-    this.setData({ loadingLeagueSignupEntry: true });
+    this._leagueSignupLoading = true;
     callApi('leagueService', {
       action: 'getSignupEntryForPlayer',
       playerTag: playerTag
     })
       .then((res) => {
+        this._leagueSignupLoading = false;
+        this._leagueSignupLoadedAt = now;
+        this._leagueSignupTag = playerTag;
         if (res.result && res.result.ok && res.result.visible && res.result.entry) {
-          this.setData({
-            leagueSignupEntry: res.result.entry,
-            loadingLeagueSignupEntry: false,
-            leagueSignupEntryLoadedAt: now,
-            leagueSignupEntryPlayerTag: playerTag
-          });
-        } else {
-          this.setData({
-            leagueSignupEntry: null,
-            loadingLeagueSignupEntry: false,
-            leagueSignupEntryLoadedAt: now,
-            leagueSignupEntryPlayerTag: playerTag
-          });
+          this.setData({ leagueSignupEntry: res.result.entry });
+        } else if (this.data.leagueSignupEntry !== null) {
+          this.setData({ leagueSignupEntry: null });
         }
       }, () => {
-        this.setData({
-          leagueSignupEntry: null,
-          loadingLeagueSignupEntry: false,
-          leagueSignupEntryLoadedAt: now,
-          leagueSignupEntryPlayerTag: playerTag
-        });
+        this._leagueSignupLoading = false;
+        this._leagueSignupLoadedAt = now;
+        this._leagueSignupTag = playerTag;
+        if (this.data.leagueSignupEntry !== null) {
+          this.setData({ leagueSignupEntry: null });
+        }
       });
   },
 

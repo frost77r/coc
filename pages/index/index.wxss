@@ -1501,16 +1501,14 @@
   padding: 24rpx;
   color: #111827;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(248, 251, 255, 0.56) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 250, 255, 0.86) 100%),
     linear-gradient(135deg, rgba(137, 196, 255, 0.22) 0%, rgba(255, 255, 255, 0) 34%, rgba(145, 214, 255, 0.08) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.86);
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
   border-radius: 36rpx;
   box-shadow:
-    0 26rpx 68rpx rgba(54, 75, 99, 0.16),
-    0 1rpx 0 rgba(255, 255, 255, 0.9) inset,
-    0 -1rpx 0 rgba(148, 163, 184, 0.1) inset;
-  backdrop-filter: blur(36px) saturate(1.7);
-  -webkit-backdrop-filter: blur(36px) saturate(1.7);
+    0 22rpx 52rpx rgba(54, 75, 99, 0.14),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset;
 }
 
 .profile-card::before {
@@ -1687,15 +1685,13 @@
 .profile-stats-bar {
   position: relative;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.54);
-  border: 1rpx solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
   border-radius: 28rpx;
   box-shadow:
-    0 14rpx 34rpx rgba(54, 75, 99, 0.08),
-    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
-    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset;
-  backdrop-filter: blur(30px) saturate(1.6);
-  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+    0 12rpx 28rpx rgba(54, 75, 99, 0.07),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.06) inset;
 }
 
 .profile-clan-focus::before,
@@ -1860,14 +1856,12 @@
   padding: 0;
   color: #111827;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(243, 247, 252, 0.5) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.86);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(243, 247, 252, 0.82) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
   border-radius: 20rpx;
   box-shadow:
     0 10rpx 24rpx rgba(54, 75, 99, 0.08),
-    0 1rpx 0 rgba(255, 255, 255, 0.9) inset;
-  backdrop-filter: blur(22px) saturate(1.62);
-  -webkit-backdrop-filter: blur(22px) saturate(1.62);
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset;
 }
 
 .profile-btn::before {
@@ -1924,15 +1918,13 @@
   align-items: center;
   justify-content: center;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 253, 0.56) 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.86);
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 248, 253, 0.84) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
   border-radius: 30rpx;
   box-shadow:
-    0 18rpx 46rpx rgba(54, 75, 99, 0.12),
-    0 1rpx 0 rgba(255, 255, 255, 0.92) inset,
-    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset;
-  backdrop-filter: blur(34px) saturate(1.72);
-  -webkit-backdrop-filter: blur(34px) saturate(1.72);
+    0 16rpx 40rpx rgba(54, 75, 99, 0.11),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.07) inset;
 }
 
 .home-entry-card::before {
@@ -1978,13 +1970,11 @@
   line-height: 42rpx;
   padding: 0 16rpx;
   color: #42546b;
-  background: rgba(255, 255, 255, 0.62);
-  border: 1rpx solid rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
   border-radius: 999rpx;
   font-size: 21rpx;
   font-weight: 800;
-  backdrop-filter: blur(18px) saturate(1.65);
-  -webkit-backdrop-filter: blur(18px) saturate(1.65);
 }
 
 .entry-title {

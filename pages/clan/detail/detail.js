@@ -1,6 +1,7 @@
 var warStatus = require('../../../utils/warStatus');
 var iconService = require('../../../utils/cocIconService');
 var cocDomain = require('../../../utils/cache/domains/coc');
+var haptics = require('../../../utils/haptics');
 
 Page({
   data: {
@@ -102,16 +103,23 @@ Page({
   },
 
   _loadAllData(tag, opts) {
-    this.setData({ loading: true, error: '' });
-    this.loadClan(tag, opts);
-    this.loadClanWarStatus(tag);
-    wx.stopPullDownRefresh();
+    if (!this.data.clan) {
+      this.setData({ loading: true, error: '' });
+    } else if (this.data.error) {
+      this.setData({ error: '' });
+    }
+    return Promise.all([
+      this.loadClan(tag, opts),
+      this.loadClanWarStatus(tag, opts)
+    ]).finally(function() {
+      wx.stopPullDownRefresh();
+    });
   },
 
   loadClan(tag, opts) {
     var options = opts || {};
     var self = this;
-    cocDomain.getClanFull(tag, {
+    return cocDomain.getClanFull(tag, {
       preferCache: !options.forceRefresh,
       backgroundRefresh: !options.forceRefresh,
       forceRefresh: !!options.forceRefresh
@@ -197,16 +205,19 @@ Page({
   },
 
   toggleMembersCollapse() {
+    haptics.tap();
     this.setData({ collapseMembers: !this.data.collapseMembers });
   },
 
   toggleActivityCollapse() {
+    haptics.tap();
     this.setData({ collapseActivity: !this.data.collapseActivity });
   },
 
   onSortActivity(e) {
     var sort = e.currentTarget.dataset.sort;
     if (!sort || sort === this.data.activitySort) return;
+    haptics.tap();
     this.setData({ activitySort: sort }, this._rebuildActivityView.bind(this));
   },
 
@@ -279,10 +290,12 @@ Page({
     });
   },
 
-  async loadClanWarStatus(clanTag) {
+  async loadClanWarStatus(clanTag, opts) {
     const requestTag = clanTag;
     this._warStatusTag = requestTag;
-    const status = await warStatus.getClanWarStatus(requestTag);
+    const status = await warStatus.getClanWarStatus(requestTag, {
+      forceRefresh: !!(opts && opts.forceRefresh)
+    });
     if (this._warStatusTag === requestTag) {
       this.setData({ clanWarStatus: status });
     }

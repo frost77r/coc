@@ -12,9 +12,12 @@
     </view>
   </view>
 
-  <!-- 加载中 -->
-  <view class="state-card" wx:if="{{loading}}">
-    <text class="state-text">正在汇总各账号开战状态...</text>
+  <!-- 加载中骨架屏 -->
+  <view class="skeleton-card" wx:if="{{loading}}">
+    <view class="skeleton skeleton-line skeleton-line-short" style="height: 28rpx; margin-bottom: 24rpx;"></view>
+    <view class="skeleton skeleton-line" style="height: 88rpx; border-radius: 18rpx; margin-bottom: 14rpx;"></view>
+    <view class="skeleton skeleton-line" style="height: 88rpx; border-radius: 18rpx; margin-bottom: 14rpx;"></view>
+    <view class="skeleton skeleton-line" style="height: 88rpx; border-radius: 18rpx; margin-bottom: 0;"></view>
   </view>
 
   <!-- 错误 -->

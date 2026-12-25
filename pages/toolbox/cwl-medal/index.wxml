@@ -131,9 +131,13 @@
       </view>
     </view>
 
-    <!-- 加载中 -->
-    <view class="state-card" wx:if="{{loadingCwl}}">
-      <text class="state-text">正在拉取联赛各轮战绩，请稍候...</text>
+    <!-- 加载中骨架屏 -->
+    <view class="skeleton-card" wx:if="{{loadingCwl}}">
+      <view class="skeleton skeleton-line skeleton-line-medium" style="height: 30rpx; margin-bottom: 18rpx;"></view>
+      <view class="skeleton skeleton-line skeleton-line-long" style="height: 24rpx; margin-bottom: 24rpx;"></view>
+      <view class="skeleton skeleton-line" style="height: 80rpx; border-radius: 16rpx; margin-bottom: 12rpx;"></view>
+      <view class="skeleton skeleton-line" style="height: 80rpx; border-radius: 16rpx; margin-bottom: 12rpx;"></view>
+      <view class="skeleton skeleton-line" style="height: 80rpx; border-radius: 16rpx; margin-bottom: 0;"></view>
     </view>
 
     <!-- 错误/非联赛期提示 -->

@@ -70,6 +70,16 @@ Page({
     this._initAccount();
   },
 
+  onPullDownRefresh() {
+    const done = () => wx.stopPullDownRefresh();
+    if (this.data.playerTag) {
+      this.loadPlayerEquipment(this.data.playerTag, this.data.playerName, true).finally(done);
+    } else {
+      this._initAccount();
+      done();
+    }
+  },
+
   _loadInventory() {
     try {
       const saved = wx.getStorageSync(INVENTORY_KEY) || {};
@@ -124,9 +134,13 @@ Page({
     this.loadPlayerEquipment(tag, name || '');
   },
 
-  loadPlayerEquipment(tag, fallbackName) {
-    this.setData({ loading: true, error: '', playerTag: tag, playerName: fallbackName || tag });
-    cocDomain.getPlayerFull(tag, { preferCache: true })
+  loadPlayerEquipment(tag, fallbackName, forceRefresh) {
+    if (!forceRefresh || !this._allEquipment || !this._allEquipment.length) {
+      this.setData({ loading: true, error: '', playerTag: tag, playerName: fallbackName || tag });
+    } else {
+      this.setData({ error: '', playerTag: tag, playerName: fallbackName || tag });
+    }
+    return cocDomain.getPlayerFull(tag, { preferCache: !forceRefresh, forceRefresh: !!forceRefresh })
       .then((res) => {
         const raw = (res && res.data) || {};
         const p = raw.data || raw.player || raw;

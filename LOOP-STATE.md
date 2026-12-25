@@ -272,3 +272,11 @@
    - 修复部落搜索页（`pages/search/index`）两个肉眼缺陷：`images/icons/filter.png` 原为纯白图标置于近白按钮导致筛选按钮空白（已重绘为冰霜蓝 `#3B82F6` 并配蓝调毛玻璃按钮），以及 `.search-bar` 内嵌套 `.search-input` 触发全局边框规则导致的双层矩形框冲突（已改胶囊搜索框）。
    - 修复全村进度页（`pages/toolbox/village-progress/index.js`）`setData` 传入 `unmaxedItems: undefined` 的运行期告警，改为解构剔除。
    - 清零全仓最后 6 处遗留紫靛色（`#667eea`/`#764ba2`/`#8B5CF6`/`#7B68EE`/`rgba(124,92,255,0.08)`）；零增量复用主包图美化首页与玩家详情主卡、升级绑定管理空态插画、为工具页 2×2 精装卡补齐顶部玻璃高光并把搜索/排行/阵型/绑定管理顶栏升级为半透明毛玻璃吸顶栏。
+6. **响应速度、GPU 帧率与感知体验深度优化**
+   - **分包预下载（`app.json` `preloadRule`）**：进入工具页全网络静默预载 `toolbox` 分包（275 KB），进入首页在 Wi-Fi 下自动预载 `toolbox`，点击 7 大工具实现近零下载等待。
+   - **冷启动 SWR 瞬时预渲染与 `setData` 消重**：
+     - 首页（`pages/index/index.js`）冷启动 `onLoad` 优先同步绘制本地缓存玩家资料（即使缓存过期也先秒出界面再后台刷新），将 3 个纯内部状态字段移出 `this.data`，无报名活动时 `loadLeagueSignupEntry` 由每次 2 次 `setData` 降至 **0 次**。
+     - 工具页（`pages/tools/index/index.js`）合并 `defaultPlayer` 与 `featuredTools` 为单次 `setData` 并加状态签名去重，重复切回工具 Tab 由 **3 次 `setData` → 0 次**。
+     - 多号待办页（`pages/toolbox/todo/index.js`）新增 10 分钟 SWR 本地快照，重开即秒显战况；装备矿石计算器（`pages/toolbox/ore-calc`）补齐下拉刷新强制同步线上装备等级。
+   - **部落详情下拉刷新不闪屏**：修复 `pages/clan/detail/detail.js` 刷新前提前 `stopPullDownRefresh()` 且把页面置白的问题，改为保留已渲染内容并等待请求完成后收起刷新态。
+   - **滚动 GPU 帧率与加载体验**：移除首页与全局普通白底卡片的 16 处嵌套重度 `backdrop-filter: blur(22px–36px)`（保留吸顶栏/底栏/弹窗轻度毛玻璃），大幅降低中端机滚动合成开销；为多号待办、CWL 发奖与矿石计算器换上闪烁骨架屏，并为底部 3-Tab 切换补齐轻触感反馈。

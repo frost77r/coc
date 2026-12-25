@@ -85,10 +85,12 @@
     </view>
   </scroll-view>
 
-  <!-- 加载 / 错误 -->
-  <view class="loading-wrap" wx:if="{{loading}}">
-    <view class="loading-spinner"></view>
-    <text class="loading-text">同步账号装备中...</text>
+  <!-- 加载骨架屏 / 错误 -->
+  <view class="skeleton-card" wx:if="{{loading}}">
+    <view class="skeleton skeleton-line skeleton-line-medium" style="height: 28rpx; margin-bottom: 20rpx;"></view>
+    <view class="skeleton skeleton-line" style="height: 96rpx; border-radius: 20rpx; margin-bottom: 14rpx;"></view>
+    <view class="skeleton skeleton-line" style="height: 96rpx; border-radius: 20rpx; margin-bottom: 14rpx;"></view>
+    <view class="skeleton skeleton-line" style="height: 96rpx; border-radius: 20rpx; margin-bottom: 0;"></view>
   </view>
 
   <view class="empty-state" wx:elif="{{error}}">
