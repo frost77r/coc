@@ -70,7 +70,7 @@ const CACHE_SPECS = {
   getClanLabels: { ttlMs: TTL.day, key: (e) => pick(e, ['limit', 'after', 'before']) },
   getPlayerLabels: { ttlMs: TTL.day, key: (e) => pick(e, ['limit', 'after', 'before']) },
   getGoldPassSeason: { ttlMs: TTL.sixHours, key: () => ({ scope: 'current' }) },
-  getIconManifest: { ttlMs: TTL.day, key: () => ({ scope: 'manifest-v4-village-webp' }) },
+  getIconManifest: { ttlMs: TTL.day, key: () => ({ scope: 'manifest-v5-village-levels-webp' }) },
   getArmyIdMap: { ttlMs: TTL.sixHours, key: () => ({ scope: 'army-id-map' }) },
 };
 
