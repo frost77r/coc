@@ -316,3 +316,27 @@
       - 绑定管理与个人页（`pages/binding/manage`、`pages/me/index`）：双服统一展示、清晰 `国际服`/`国服` 徽标、国服支持一键更新 JSON / 改名 / 设默认 / 删除。
       - 首领首页 / 主世界 / 夜世界（`pages/index`、`pages/homeworld`、`pages/builder`）：国服账号自动展示专属总览卡（全村进度%、英雄总级、已解锁装备、正在升级数 + 即将完工快报条 + 一键更新 JSON），4 大入口自动切换为主世界 / 夜世界 / 全村进度 / 装备矿石；双服账号随时一键互切。
       - 工具生态全面联动（`pages/tools`、`village-progress`、`ore-calc`、`zap-calc`、`share-poster`、`todo`、`compare`）：国服模式下常用工具置顶且国际服专属实时工具轻标 `国际服` 角标；全村进度自动按国服号隔离快照并回写完成度；矿石/闪震自动同步 JSON 装备与法术等级；名片海报自动渲染国服专属荣耀名片（0 越界）；多号待办新增国服升级完工提醒；玩家对比支持跨服/国服双号 PK。
+
+
+---
+
+### 第七批（v1.2）：全村进度 2.0、双服体检单海报、原生意见反馈与传奇杯热门流派榜（完成，2026-12-25）
+
+1. **传奇杯实时「热门流派榜」后端链路** — `cd7d9ec`
+   - 新增 SQLite 迁移 `server/migrations/005_meta_armies.sql`（`meta_army_snapshots` 快照表）。
+   - 新增流派聚类引擎 `server/src/metaArmyClassifier.js`（解析 `armyShareCode`，覆盖 11 大主流高本体系与 19 本小队、去重聚合出场率 / 三星率 / 均毁 / Top 3 代表配兵，并内置首次采样前参考基准）。
+   - 新增只读服务 `server/src/handlers/metaArmyService.js`（`getHotArmies` 匿名只读 + 30 分钟缓存，`syncHotArmies` 严格限内部定时触发、外部请求返回 401/403），接入 `server/scripts/scheduled-maintenance.js meta-armies`（2 并发 + 250ms 限速，适配 1.6GB 内存）。
+   - 新增 `server/test/meta-armies.test.js` 单测与接口鉴权测试。
+2. **全村进度 2.0** — `547b2ec`
+   - 抽取共享引擎 `pages/toolbox/data/progressEngine.js` 与夜世界元数据 `pages/toolbox/data/builderMeta.js`（BH1–BH10 满级表 + 第六工人 B.O.B 4 项条件自动判定，兼容高本合并改装防御）。
+   - `pages/toolbox/village-progress` 新增：**金票折扣（0/10/15/20%）+ 村落助手真实加速配置条**（本地持久化）、**魔法书/锤最优推荐 Top 5**（建筑·陷阱 / 英雄 / 实验室·战宠三栏）、**夜世界进度 & 第六工人追踪卡**、以及顶部「体检海报」直达按钮。
+3. **双服通用「村庄进度体检单」长图海报 & 原生意见反馈** — `1dba7b0`
+   - `pages/toolbox/share-poster` 顶部升级为 4 模板（首领名片 / 进度体检 / 排位战报 / 部落战报），新增 Canvas 2D `750×1200`（导出 `1500×2400`）双服通用「村庄进度体检单」（总进度评级、6 大分类条、4 宫格摘要与拍书最优推荐，自动沿用金票/助手口径）。
+   - `pages/me/index` 设置卡片新增微信原生 `<button open-type="feedback">` 意见反馈与建议入口。
+4. **传奇杯「热门流派榜」分包页 & 工具页特色横卡入口** — `1f88ead`
+   - 新建分包页 `pages/toolbox/meta-armies/*`（零主包增量）：支持按出场率/三星率排序、展开查看 Top 3 实战代表配兵（英雄/装备/宠物/兵种/法术/援兵全解码图标）、一键复制导入链接与一键收藏到配兵收藏库（接入 `toolboxSync`），服务端未同步前自动回退内置参考基准。
+   - `pages/tools/index` 按方案 A 在「更多工具」顶部新增整行特色横卡入口，保持下方 4×2 对称网格。
+5. **生产后端增量同步核对发现**
+   - 实测线上 `https://api.frost77r.cn`：`GET /health` 200、`toolboxService/health` 200，但 `cocApiService/getArmyIdMap` 返回 `读取单位字典失败`（生产缺少 `/opt/coc-api/data/army-id-map.json`），且 `icon-manifest.json` 需同步本地已修的 `builder-s-hut-*` 路径。待按同步清单上线 `data/army-id-map.json`、`data/icon-manifest.json` 与 `metaArmyService`。
+6. **验收结果**
+   - JS 语法 `108/108` 通过（0 失败），Emoji `0` 命中（102 文件），46 页 `0` 缺失/死按钮/断链，视觉/资产/图层/安全审计 `0` 问题；本地媒体总计 **`178.67 KB < 200 KB`**；`npm --prefix server run check` 与 `meta-armies.test.js` 通过。
