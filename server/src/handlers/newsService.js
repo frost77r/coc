@@ -94,7 +94,7 @@ async function translateNews(item, key) {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'auto',
+      model: 'deepseek-v4.1-flash-1214',
       messages: [{ role: 'user', content: `将以下部落冲突官方资讯标题和摘要翻译成简体中文。保留游戏专有名词，并使用官方中文译名（例如 Town Hall=大本营、Clan War League=部落战联赛）。只返回 JSON 对象，不要代码围栏或额外文字，格式为 {"title_zh":"...","summary_zh":"..."}。\n标题：${item.title}\n摘要：${item.summary}` }],
       response_format: { type: 'json_object' },
     }),
