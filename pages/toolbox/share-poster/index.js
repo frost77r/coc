@@ -1,11 +1,16 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const cnStore = require('../../../utils/cnAccountStore');
+const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
+const progressEngine = require('../data/progressEngine');
 const iconService = require('../../../utils/cocIconService');
 const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 const { formatNumber, translateItemName, translateLeagueTierName } = require('../../../utils/cocI18n');
-const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
+const { DEFAULT_PLAYER, DEFAULT_CLAN, VILLAGE_EXPORT_PREFIX } = require('../../../utils/storageKeys');
+
+const LEGACY_EXPORT_KEY = 'coc_village_export_v1';
+const BOOST_PREFS_KEY = 'coc_progress_boost_prefs_v1';
 
 // 5:8 高清电竞海报比例（2x 导出为 1500x2400 超锐利长图）
 const W = 750;
@@ -175,11 +180,12 @@ function getHeroShortName(name) {
 Page({
   data: {
     themeStyle: '',
-    mode: 'profile', // 'profile' | 'ranked' | 'war'
+    mode: 'profile', // 'profile' | 'progress' | 'ranked' | 'war'
     bgVariant: 1,
     loading: true,
     rendering: false,
     error: '',
+    needImportJson: false,
     saving: false,
     canvasReady: false,
 
@@ -193,11 +199,12 @@ Page({
     this._imageCache = {};
     this._boundPlayers = [];
     this._boundClans = [];
+    const optTag = (options && (options.playerTag || options.tag)) ? decodeURIComponent(options.playerTag || options.tag) : '';
     this.setData({
       themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
       mode,
       bgVariant: pickRandomBgVariant(0),
-      playerTag: options && options.playerTag ? decodeURIComponent(options.playerTag) : '',
+      playerTag: optTag,
       clanTag: options && options.clanTag ? decodeURIComponent(options.clanTag) : ''
     });
     iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
@@ -286,9 +293,74 @@ Page({
     }
   },
 
-  async _loadModeData(mode, pTag, cTag) {
-    this.setData({ loading: true, error: '' });
+  _readVillageExportForTag(pTag) {
+    const norm = villageJsonAdapter.normalizeTag(pTag);
+    if (!norm) return null;
+    if (cnStore.isCnAccount(norm)) {
+      return cnStore.getRawJson(norm) || null;
+    }
+    const key = VILLAGE_EXPORT_PREFIX + norm.replace(/^#/, '');
     try {
+      const saved = wx.getStorageSync(key);
+      if (saved && typeof saved === 'object') return saved;
+      const legacy = wx.getStorageSync(LEGACY_EXPORT_KEY);
+      if (legacy && typeof legacy === 'object' && villageJsonAdapter.normalizeTag(legacy.tag) === norm) {
+        return legacy;
+      }
+    } catch (e) {}
+    return null;
+  },
+
+  _loadBoostPrefs() {
+    try {
+      const saved = wx.getStorageSync(BOOST_PREFS_KEY);
+      if (saved && typeof saved === 'object') {
+        return {
+          goldPassDiscount: [0, 10, 15, 20].includes(Number(saved.goldPassDiscount)) ? Number(saved.goldPassDiscount) : 0,
+          useHelpers: saved.useHelpers !== false
+        };
+      }
+    } catch (e) {}
+    return { goldPassDiscount: 0, useHelpers: true };
+  },
+
+  async _loadModeData(mode, pTag, cTag) {
+    this.setData({ loading: true, error: '', needImportJson: false });
+    try {
+      if (mode === 'progress') {
+        if (!pTag) {
+          this.setData({ loading: false, needImportJson: true, error: '请先绑定账号并导入游戏内导出的村庄 JSON，即可生成双服通用「村庄进度体检单」' });
+          return;
+        }
+        const rawJson = this._readVillageExportForTag(pTag);
+        if (!rawJson) {
+          this.setData({
+            loading: false,
+            needImportJson: true,
+            error: '当前账号尚未导入村庄 JSON（国际服与国服均支持），前往「全村进度追踪」导入一次即可生成专属体检单海报。'
+          });
+          return;
+        }
+        const prefs = this._loadBoostPrefs();
+        const report = progressEngine.parseVillageExport(rawJson, prefs);
+        const normTag = villageJsonAdapter.normalizeTag(pTag);
+        const isCn = cnStore.isCnAccount(normTag);
+        const matched = (this._boundPlayers || []).find(x => x && villageJsonAdapter.normalizeTag(x.playerTag || x.tag) === normTag);
+        const cnMeta = isCn ? cnStore.getAccountMeta(normTag) : null;
+        const localDef = wx.getStorageSync(DEFAULT_PLAYER) || null;
+        const defMatch = localDef && villageJsonAdapter.normalizeTag(localDef.playerTag || localDef.tag) === normTag ? localDef : null;
+        const displayName = (cnMeta && cnMeta.playerName) || (matched && (matched.playerName || matched.name)) || (defMatch && (defMatch.playerName || defMatch.name)) || normTag;
+
+        this._progressData = {
+          name: displayName,
+          tag: normTag,
+          isCn,
+          report
+        };
+        this.setData({ loading: false });
+        this._scheduleDraw();
+        return;
+      }
       if (mode === 'profile' || mode === 'ranked') {
         if (!pTag) {
           this.setData({ loading: false, error: '请先绑定或导入一个游戏账号再生成名片' });
@@ -387,6 +459,11 @@ Page({
     });
   },
 
+  onGoImportProgress() {
+    haptics.tap();
+    wx.navigateTo({ url: '/pages/toolbox/village-progress/index' });
+  },
+
   onRetry() {
     this._loadModeData(this.data.mode, this.data.playerTag, this.data.clanTag);
   },
@@ -430,12 +507,16 @@ Page({
 
   async _preloadModeAssets(mode) {
     const assets = { bg: null, thIcon: null, leagueIcon: null, heroIcons: {}, warIcon: null };
-    const bgUrl = `https://api.frost77r.cn/poster-bg/${mode}-${this.data.bgVariant || 1}.webp`;
+    const bgCategory = mode === 'progress' ? 'profile' : mode;
+    const bgUrl = `https://api.frost77r.cn/poster-bg/${bgCategory}-${this.data.bgVariant || 1}.webp`;
     const tasks = [
       this._loadImage(bgUrl, 4500).then(img => { assets.bg = img; })
     ];
 
-    if ((mode === 'profile' || mode === 'ranked') && this._player) {
+    if (mode === 'progress' && this._progressData && this._progressData.report) {
+      const thUrl = iconService.getTownHallIcon(this._progressData.report.th);
+      if (thUrl) tasks.push(this._loadImage(thUrl).then(img => { assets.thIcon = img; }));
+    } else if ((mode === 'profile' || mode === 'ranked') && this._player) {
       const p = this._player;
       const thUrl = p.townHallLevel ? iconService.getTownHallIcon(p.townHallLevel) : '';
       const leagueUrl = iconService.getLeagueTierIcon(p);
@@ -480,6 +561,8 @@ Page({
 
     if (mode === 'profile' && this._player) {
       this._drawProfilePoster(ctx, this._player, assets);
+    } else if (mode === 'progress' && this._progressData) {
+      this._drawProgressPoster(ctx, this._progressData, assets);
     } else if (mode === 'ranked' && this._player) {
       this._drawRankedPoster(ctx, this._player, this._history || [], assets);
     } else if (mode === 'war' && this._war) {
@@ -1280,6 +1363,263 @@ Page({
     }
 
     this._drawFooter(ctx, '部落战战报');
+  },
+
+  // ===== 模板四：双服通用「村庄进度体检单」（750 × 1200）=====
+  _drawProgressPoster(ctx, data, assets) {
+    const a = assets || this._loadedAssets || {};
+    const rep = data.report;
+    const isCn = !!data.isCn;
+    const pct = Number(rep.overallPct || 0);
+
+    let gradeText = '潜龙蓄势';
+    let gradeC1 = '#60A5FA';
+    let gradeC2 = '#2563EB';
+    if (pct >= 98) {
+      gradeText = '满本宗师';
+      gradeC1 = '#FDE047';
+      gradeC2 = '#D97706';
+    } else if (pct >= 90) {
+      gradeText = '巅峰冲刺';
+      gradeC1 = '#34D399';
+      gradeC2 = '#059669';
+    } else if (pct >= 75) {
+      gradeText = '稳健发育';
+      gradeC1 = '#38BDF8';
+      gradeC2 = '#2563EB';
+    }
+
+    this._drawPosterCanvasBg(
+      ctx,
+      isCn ? '#3B1D0A' : '#0F254E',
+      '#0B132B',
+      isCn ? 'rgba(245, 158, 11, 0.34)' : 'rgba(59, 130, 246, 0.34)',
+      'VILLAGE CHECKUP',
+      (isCn ? '国服 · ' : '国际服 · ') + 'TH' + rep.th
+    );
+
+    // 1. 头部身份卡（Y = 236..366）
+    drawGlassCard(ctx, 36, 236, W - 72, 130, 26, {
+      topBg: 'rgba(18, 30, 58, 0.84)',
+      botBg: 'rgba(10, 17, 36, 0.92)',
+      border: isCn ? 'rgba(251, 191, 36, 0.34)' : 'rgba(96, 165, 250, 0.34)'
+    });
+
+    // 大本营图标框
+    fillRoundRect(ctx, 56, 252, 96, 96, 22, 'rgba(255, 255, 255, 0.08)');
+    strokeRoundRect(ctx, 56, 252, 96, 96, 22, 'rgba(255, 255, 255, 0.18)', 1.5);
+    if (a.thIcon) {
+      drawImageContain(ctx, a.thIcon, 64, 260, 80, 80);
+    } else {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TH' + rep.th, 104, 312);
+      ctx.textAlign = 'left';
+    }
+
+    // 首领名 + 区服胶囊 + 标签
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(truncText(ctx, data.name || data.tag, 330), 170, 294);
+
+    // 评级徽章（右上）
+    const gGrad = ctx.createLinearGradient(W - 196, 0, W - 56, 0);
+    gGrad.addColorStop(0, gradeC1);
+    gGrad.addColorStop(1, gradeC2);
+    fillRoundRect(ctx, W - 196, 264, 140, 42, 21, gGrad);
+    ctx.fillStyle = pct >= 98 ? '#0F172A' : '#FFFFFF';
+    ctx.font = 'bold 21px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(gradeText, W - 126, 293);
+    ctx.textAlign = 'left';
+
+    // 次行：标签 + 大本 + 夜世界
+    let px = 170;
+    fillRoundRect(ctx, px, 312, 86, 30, 15, isCn ? 'rgba(245, 158, 11, 0.24)' : 'rgba(59, 130, 246, 0.26)');
+    ctx.fillStyle = isCn ? '#FDE68A' : '#93C5FD';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(isCn ? '国服号' : '国际服', px + 43, 333);
+    ctx.textAlign = 'left';
+    px += 96;
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.88)';
+    ctx.font = 'bold 21px sans-serif';
+    const tagLine = data.tag + (rep.builderBase ? (' · BH' + rep.builderBase.bh) : '');
+    ctx.fillText(truncText(ctx, tagLine, 320), px, 334);
+
+    // 2. 全村总进度核心卡（Y = 384..534）
+    drawGlassCard(ctx, 36, 384, W - 72, 150, 26, {
+      topBg: 'rgba(19, 34, 68, 0.86)',
+      botBg: 'rgba(9, 16, 34, 0.94)',
+      accent: isCn ? '#F59E0B' : '#3B82F6',
+      accentWidth: 110
+    });
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.85)';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('主村 TH' + rep.th + ' 满本总进度', 64, 428);
+
+    // 右侧加速口径标签
+    fillRoundRect(ctx, W - 270, 404, 206, 34, 17, 'rgba(255, 255, 255, 0.08)');
+    ctx.fillStyle = '#93C5FD';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(truncText(ctx, rep.boostSummaryText || '原价无加成', 190), W - 167, 427);
+    ctx.textAlign = 'left';
+
+    // 超大总百分比 + 预计工期
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 54px sans-serif';
+    ctx.fillText(pct.toFixed(1) + '%', 64, 488);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = 'bold 23px sans-serif';
+    ctx.fillText('建筑 ' + rep.builderDaysText + ' · 研 ' + rep.labDaysText + ' · 宠 ' + rep.petDaysText, W - 64, 480);
+    ctx.textAlign = 'left';
+
+    // 总进度渐变条
+    const barX = 64, barY = 504, barW = W - 128;
+    fillRoundRect(ctx, barX, barY, barW, 14, 7, 'rgba(255, 255, 255, 0.12)');
+    const pGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+    pGrad.addColorStop(0, '#38BDF8');
+    pGrad.addColorStop(0.55, '#3B82F6');
+    pGrad.addColorStop(1, '#FBBF24');
+    fillRoundRect(ctx, barX, barY, Math.max(20, Math.round(barW * Math.min(100, pct) / 100)), 14, 7, pGrad);
+
+    // 3. 六大分类进度 2×3 网格（Y = 552..782）
+    const catColors = {
+      bld: ['#60A5FA', '#2563EB'],
+      wall: ['#FBBF24', '#D97706'],
+      trap: ['#F87171', '#DC2626'],
+      hero: ['#C084FC', '#7C3AED'],
+      lab: ['#34D399', '#059669'],
+      pet: ['#38BDF8', '#0284C7']
+    };
+    const cats = (rep.categories || []).slice(0, 6);
+    const tileW = 216;
+    const tileH = 106;
+    const gapX = 15;
+    const gapY = 14;
+    cats.forEach((c, idx) => {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      const tx = 36 + col * (tileW + gapX);
+      const ty = 552 + row * (tileH + gapY);
+      const pal = catColors[c.key] || ['#60A5FA', '#2563EB'];
+
+      drawGlassCard(ctx, tx, ty, tileW, tileH, 20, {
+        topBg: 'rgba(22, 34, 62, 0.80)',
+        botBg: 'rgba(11, 18, 38, 0.90)'
+      });
+
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(c.label, tx + 18, ty + 36);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = c.pct >= 100 ? '#34D399' : '#FFFFFF';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(c.pct + '%', tx + tileW - 18, ty + 36);
+      ctx.textAlign = 'left';
+
+      // 条形进度
+      const bw = tileW - 36;
+      fillRoundRect(ctx, tx + 18, ty + 52, bw, 10, 5, 'rgba(255, 255, 255, 0.12)');
+      const cg = ctx.createLinearGradient(tx + 18, 0, tx + 18 + bw, 0);
+      cg.addColorStop(0, pal[0]);
+      cg.addColorStop(1, pal[1]);
+      fillRoundRect(ctx, tx + 18, ty + 52, Math.max(10, Math.round(bw * Math.min(100, c.pct) / 100)), 10, 5, cg);
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
+      ctx.font = '18px sans-serif';
+      ctx.fillText(truncText(ctx, c.pct >= 100 ? '已满本' : c.timeText, bw), tx + 18, ty + 88);
+    });
+
+    // 4. 核心摘要 4 宫格（Y = 796..904）
+    const totalCols = rep.collections && rep.collections.items
+      ? rep.collections.items.reduce((s, it) => s + (Number(it.val) || 0), 0)
+      : 0;
+    const bbVal = rep.builderBase ? (rep.builderBase.overallPct + '%') : '-';
+    const summaryTiles = [
+      { label: '英雄总级', val: String(rep.heroTotalLv || 0), color: '#C084FC' },
+      { label: '解锁装备', val: String(rep.equipmentCount || 0) + '件', color: '#60A5FA' },
+      { label: '夜世界进度', val: bbVal, color: '#34D399' },
+      { label: '村庄藏品', val: String(totalCols) + '件', color: '#FDE047' }
+    ];
+    const sW = 158;
+    const sGap = 15;
+    summaryTiles.forEach((st, i) => {
+      const sx = 36 + i * (sW + sGap);
+      drawGlassCard(ctx, sx, 796, sW, 104, 20, {
+        topBg: 'rgba(20, 30, 56, 0.84)',
+        botBg: 'rgba(10, 16, 34, 0.92)'
+      });
+      ctx.textAlign = 'center';
+      ctx.fillStyle = st.color;
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillText(truncText(ctx, st.val, sW - 16), sx + sW / 2, 848);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.88)';
+      ctx.font = '19px sans-serif';
+      ctx.fillText(st.label, sx + sW / 2, 882);
+    });
+    ctx.textAlign = 'left';
+
+    // 5. 底部亮点卡：拍书最优建议 / 资源缺口（Y = 920..1084）
+    drawGlassCard(ctx, 36, 920, W - 72, 164, 24, {
+      topBg: 'rgba(18, 28, 54, 0.86)',
+      botBg: 'rgba(9, 15, 32, 0.94)',
+      border: 'rgba(251, 191, 36, 0.24)'
+    });
+
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = 'bold 23px sans-serif';
+    ctx.fillText('拍书 / 锤最优推荐与资源缺口', 62, 962);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.86)';
+    ctx.font = 'bold 19px sans-serif';
+    ctx.fillText('金 ' + rep.totalGoldText + ' · 水 ' + rep.totalElixirText + ' · 黑 ' + rep.totalDarkText, W - 62, 962);
+    ctx.textAlign = 'left';
+
+    const topBld = rep.magicRecs && rep.magicRecs.bld && rep.magicRecs.bld[0];
+    const topLabOrHero = (rep.magicRecs && rep.magicRecs.hero && rep.magicRecs.hero[0])
+      || (rep.magicRecs && rep.magicRecs.lab && rep.magicRecs.lab[0]);
+    const recLines = [];
+    if (topBld) recLines.push({ badge: '建筑书', text: topBld.name + ' ' + topBld.lvBadge, save: '省 ' + topBld.stepTimeText });
+    if (topLabOrHero) recLines.push({ badge: topLabOrHero.bucket === 'hero' ? '英雄书' : '科技书', text: topLabOrHero.name + ' ' + topLabOrHero.lvBadge, save: '省 ' + topLabOrHero.stepTimeText });
+
+    if (recLines.length === 0) {
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('当前大本核心建筑与科技已全部满级！', W / 2, 1034);
+      ctx.textAlign = 'left';
+    } else {
+      recLines.forEach((line, idx) => {
+        const ly = 984 + idx * 44;
+        fillRoundRect(ctx, 62, ly, 86, 30, 15, 'rgba(59, 130, 246, 0.25)');
+        ctx.fillStyle = '#93C5FD';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(line.badge, 105, ly + 21);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText(truncText(ctx, line.text, 340), 162, ly + 23);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#FDE047';
+        ctx.font = 'bold 21px sans-serif';
+        ctx.fillText(line.save, W - 62, ly + 23);
+        ctx.textAlign = 'left';
+      });
+    }
+
+    this._drawFooter(ctx, '村庄进度体检单');
   },
 
   async _exportTempFile() {

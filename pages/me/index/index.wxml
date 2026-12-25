@@ -113,6 +113,16 @@
         </view>
         <view class="menu-arrow"><view class="ui-chevron-right"></view></view>
       </view>
+
+      <button class="menu-item feedback-menu-btn" open-type="feedback" hover-class="menu-item-hover">
+        <view class="menu-icon feedback">
+          <image class="me-menu-game-icon" src="/images/icons/bulb.png" mode="aspectFit" lazy-load />
+        </view>
+        <view class="menu-main">
+          <text class="menu-title">意见反馈与建议</text>
+        </view>
+        <view class="menu-arrow"><view class="ui-chevron-right"></view></view>
+      </button>
     </view>
   </view>
 </view>

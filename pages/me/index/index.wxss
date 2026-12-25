@@ -611,6 +611,33 @@
   color: var(--primary);
 }
 
+.menu-icon.feedback {
+  background: #FEF3C7;
+  color: #D97706;
+}
+
+.feedback-menu-btn {
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  text-align: left;
+  line-height: normal;
+  font-weight: normal;
+  box-sizing: border-box;
+}
+
+.feedback-menu-btn:last-child {
+  margin-bottom: 0 !important;
+}
+
+.feedback-menu-btn::after {
+  border: none;
+}
+
+.menu-item-hover {
+  opacity: 0.78;
+}
+
 .menu-icon.admin {
   background: #FFF7ED;
   color: #D97706;

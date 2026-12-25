@@ -2,6 +2,7 @@
   <!-- 顶部模板切换 -->
   <view class="mode-bar">
     <view class="mode-pill {{mode === 'profile' ? 'active' : ''}}" data-mode="profile" bindtap="onSelectMode">首领名片</view>
+    <view class="mode-pill {{mode === 'progress' ? 'active' : ''}}" data-mode="progress" bindtap="onSelectMode">进度体检</view>
     <view class="mode-pill {{mode === 'ranked' ? 'active' : ''}}" data-mode="ranked" bindtap="onSelectMode">排位战报</view>
     <view class="mode-pill {{mode === 'war' ? 'active' : ''}}" data-mode="war" bindtap="onSelectMode">部落战报</view>
   </view>
@@ -30,7 +31,10 @@
   <view class="err-card" wx:elif="{{error}}">
     <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
     <text class="err-text">{{error}}</text>
-    <view class="retry-btn" bindtap="onRetry">重试</view>
+    <view class="err-actions">
+      <view class="retry-btn" wx:if="{{needImportJson}}" bindtap="onGoImportProgress">去导入村庄 JSON</view>
+      <view class="retry-btn {{needImportJson ? 'ghost' : ''}}" bindtap="onRetry">重试</view>
+    </view>
   </view>
 
   <!-- Canvas 2D 高清海报展示区（离屏定位确保双端稳定拿到 canvas node） -->

@@ -7,8 +7,8 @@
 
 .mode-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8rpx;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6rpx;
   padding: 6rpx;
   border-radius: 999rpx;
   background: var(--surface);
@@ -18,11 +18,12 @@
 
 .mode-pill {
   text-align: center;
-  padding: 14rpx 0;
+  padding: 13rpx 0;
   border-radius: 999rpx;
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 800;
   color: var(--text-sub);
+  white-space: nowrap;
 }
 
 .mode-pill.active {
@@ -128,15 +129,28 @@
   line-height: 1.6;
 }
 
+.err-actions {
+  margin-top: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14rpx;
+}
+
 .retry-btn {
   display: inline-block;
-  margin-top: 28rpx;
-  padding: 16rpx 44rpx;
+  padding: 16rpx 40rpx;
   border-radius: 999rpx;
   background: #3B82F6;
   color: #FFFFFF;
   font-size: 25rpx;
   font-weight: 800;
+}
+
+.retry-btn.ghost {
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+  box-shadow: none !important;
 }
 
 .action-bar {
