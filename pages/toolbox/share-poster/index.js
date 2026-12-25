@@ -9,24 +9,16 @@ const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
 // 5:8 高清电竞海报比例（2x 导出为 1500x2400 超锐利长图）
 const W = 750;
 const H = 1200;
+const BG_VARIANT_COUNT = 3;
 
-const MODE_BG_STYLES = {
-  profile: [
-    { id: 1, label: '云巅浮城' },
-    { id: 2, label: '冰霜极光' },
-    { id: 3, label: '星穹圣殿' }
-  ],
-  ranked: [
-    { id: 1, label: '荣耀金杯' },
-    { id: 2, label: '冠军圣台' },
-    { id: 3, label: '传奇星耀' }
-  ],
-  war: [
-    { id: 1, label: '双城落日' },
-    { id: 2, label: '炽焰战场' },
-    { id: 3, label: '破晓决战' }
-  ]
-};
+function pickRandomBgVariant(exclude) {
+  const pool = [];
+  for (let i = 1; i <= BG_VARIANT_COUNT; i++) {
+    if (i !== exclude) pool.push(i);
+  }
+  const arr = pool.length ? pool : [1];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
 
 // ===== Canvas 2D 高级绘图原语 =====
 
@@ -184,7 +176,6 @@ Page({
     themeStyle: '',
     mode: 'profile', // 'profile' | 'ranked' | 'war'
     bgVariant: 1,
-    bgStyles: MODE_BG_STYLES.profile,
     loading: true,
     rendering: false,
     error: '',
@@ -204,8 +195,7 @@ Page({
     this.setData({
       themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
       mode,
-      bgVariant: 1,
-      bgStyles: MODE_BG_STYLES[mode] || MODE_BG_STYLES.profile,
+      bgVariant: pickRandomBgVariant(0),
       playerTag: options && options.playerTag ? decodeURIComponent(options.playerTag) : '',
       clanTag: options && options.clanTag ? decodeURIComponent(options.clanTag) : ''
     });
@@ -352,20 +342,10 @@ Page({
     haptics.tap();
     this.setData({
       mode,
-      bgVariant: 1,
-      bgStyles: MODE_BG_STYLES[mode] || MODE_BG_STYLES.profile
+      bgVariant: pickRandomBgVariant(this.data.bgVariant)
     });
     this._updateSwitchableFlag(mode);
     this._loadModeData(mode, this.data.playerTag, this.data.clanTag);
-  },
-
-  onSelectBgVariant(e) {
-    const variant = Number(e.currentTarget.dataset.variant) || 1;
-    if (variant === this.data.bgVariant || this.data.loading || this.data.error) return;
-    haptics.tap();
-    this.setData({ bgVariant: variant }, () => {
-      this._scheduleDraw();
-    });
   },
 
   onSwitchTarget() {
@@ -551,7 +531,7 @@ Page({
       strokeRoundRect(ctx, W - 36 - tw, 36, tw, 40, 20, 'rgba(255, 255, 255, 0.22)', 1);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.textAlign = 'center';
-      ctx.fillText(rightTag, W - 36 - tw / 2, 63);
+      ctx.fillText(truncText(ctx, rightTag, tw - 20), W - 36 - tw / 2, 63);
       ctx.textAlign = 'left';
     }
   },
@@ -649,7 +629,7 @@ Page({
     fillRoundRect(ctx, 204, 388, tagW, 34, 10, 'rgba(59, 130, 246, 0.24)');
     strokeRoundRect(ctx, 204, 388, tagW, 34, 10, 'rgba(96, 165, 250, 0.4)', 1);
     ctx.fillStyle = '#BFDBFE';
-    ctx.fillText(tagText, 217, 412);
+    ctx.fillText(truncText(ctx, tagText, tagW - 22), 217, 412);
 
     const lvText = 'Lv.' + (p.expLevel || '-');
     fillRoundRect(ctx, 204 + tagW + 10, 388, 90, 34, 10, 'rgba(255, 255, 255, 0.12)');
@@ -724,7 +704,7 @@ Page({
       ctx.fillText(s.k, cx, 661);
       ctx.fillStyle = '#F8FAFC';
       ctx.font = 'bold 22px sans-serif';
-      ctx.fillText(s.v, cx, 690);
+      ctx.fillText(truncText(ctx, s.v, subColW - 20), cx, 690);
     });
     ctx.textAlign = 'left';
 
@@ -876,7 +856,7 @@ Page({
 
     ctx.fillStyle = 'rgba(203, 213, 225, 0.78)';
     ctx.font = '21px sans-serif';
-    ctx.fillText((p.tag || '') + ' · TH' + (p.townHallLevel || '-'), 184, 438);
+    ctx.fillText(truncText(ctx, (p.tag || '') + ' · TH' + (p.townHallLevel || '-'), 290), 184, 438);
 
     // 右侧当前奖杯巨型发光数字
     ctx.textAlign = 'right';
@@ -885,7 +865,7 @@ Page({
     ctx.fillText('当前奖杯', W - 58, 356);
     ctx.fillStyle = '#FDE047';
     ctx.font = 'bold 54px sans-serif';
-    ctx.fillText(formatNumber(p.trophies || 0), W - 58, 422);
+    ctx.fillText(truncText(ctx, formatNumber(p.trophies || 0), 196), W - 58, 422);
     ctx.textAlign = 'left';
 
     // 2. 三核心指标卡（Y = 478..598）
@@ -919,7 +899,7 @@ Page({
       ctx.fillText(m.label, mx + mW / 2, 520);
       ctx.fillStyle = m.color;
       ctx.font = 'bold 36px sans-serif';
-      ctx.fillText(m.val, mx + mW / 2, 570);
+      ctx.fillText(truncText(ctx, m.val, mW - 24), mx + mW / 2, 570);
     });
     ctx.textAlign = 'left';
 
@@ -1026,11 +1006,11 @@ Page({
         ctx.textAlign = 'center';
         ctx.fillStyle = pt.isPeak ? '#FDE047' : '#E2E8F0';
         ctx.font = 'bold 20px sans-serif';
-        ctx.fillText(String(pt.v), pt.cx, pt.cy - 18);
+        ctx.fillText(truncText(ctx, String(pt.v), Math.max(48, step - 6)), pt.cx, pt.cy - 18);
 
         ctx.fillStyle = 'rgba(148, 163, 184, 0.88)';
         ctx.font = '20px sans-serif';
-        ctx.fillText(pt.lbl, pt.cx, chartBottom + 36);
+        ctx.fillText(truncText(ctx, pt.lbl, Math.max(48, step - 6)), pt.cx, chartBottom + 36);
       });
       ctx.textAlign = 'left';
     } else {
@@ -1118,28 +1098,33 @@ Page({
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 25px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(statusEn + ' · ' + statusText, W / 2, 318);
+    ctx.fillText(truncText(ctx, statusEn + ' · ' + statusText, W - 456), W / 2, 318);
     ctx.textAlign = 'left';
 
-    // 2. 电竞双边对决比分板（Y = 358..652）
+    // 2. 电竞双边对决比分板（Y = 358..652，左右严格对称且不越界）
     drawGlassCard(ctx, 36, 358, W - 72, 294, 28, {
       topBg: 'rgba(26, 20, 34, 0.86)',
       botBg: 'rgba(11, 14, 28, 0.94)',
       border: 'rgba(255, 255, 255, 0.16)'
     });
 
+    const leftCx = 188;
+    const rightCx = W - 188;
+    const sideMaxW = 248;
+
     // 左：我方盾牌 + 队名 + 巨星分
-    drawVectorShield(ctx, 186, 424, 72, '#3B82F6', '#1D4ED8', our.name || '我');
+    drawVectorShield(ctx, leftCx, 424, 72, '#3B82F6', '#1D4ED8', our.name || '我');
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 27px sans-serif';
-    ctx.fillText(truncText(ctx, our.name || '我方部落', 246), 186, 492);
+    ctx.fillText(truncText(ctx, our.name || '我方部落', sideMaxW), leftCx, 492);
     ctx.fillStyle = '#FDE047';
     ctx.font = 'bold 74px sans-serif';
-    ctx.fillText(String(ourStars), 186, 566);
+    ctx.fillText(String(ourStars), leftCx, 566);
     ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
     ctx.font = 'bold 21px sans-serif';
-    ctx.fillText(ourDest.toFixed(1) + '%  ·  ' + (our.attacks || 0) + (maxAttacks ? ('/' + maxAttacks) : '') + '刀', 186, 600);
+    const ourSubText = ourDest.toFixed(1) + '% · ' + (our.attacks || 0) + (maxAttacks ? ('/' + maxAttacks) : '') + '刀';
+    ctx.fillText(truncText(ctx, ourSubText, sideMaxW), leftCx, 600);
 
     // 中央 VS 发光圆章
     drawCircle(ctx, W / 2, 488, 38, 'rgba(255, 255, 255, 0.08)', 'rgba(251, 191, 36, 0.45)', 2);
@@ -1148,20 +1133,23 @@ Page({
     } else {
       ctx.fillStyle = '#FDE047';
       ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
       ctx.fillText('VS', W / 2, 498);
     }
 
-    // 右：敌方盾牌 + 队名 + 巨星分
-    drawVectorShield(ctx, W - 186, 424, 72, '#EF4444', '#991B1B', enemy.name || '敌');
+    // 右：敌方盾牌 + 队名 + 巨星分（drawVectorShield 后必须重新居中对齐）
+    drawVectorShield(ctx, rightCx, 424, 72, '#EF4444', '#991B1B', enemy.name || '敌');
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 27px sans-serif';
-    ctx.fillText(truncText(ctx, enemy.name || '敌方部落', 246), W - 186, 492);
+    ctx.fillText(truncText(ctx, enemy.name || '敌方部落', sideMaxW), rightCx, 492);
     ctx.fillStyle = '#FCA5A5';
     ctx.font = 'bold 74px sans-serif';
-    ctx.fillText(String(enemyStars), W - 186, 566);
+    ctx.fillText(String(enemyStars), rightCx, 566);
     ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
     ctx.font = 'bold 21px sans-serif';
-    ctx.fillText(enemyDest.toFixed(1) + '%  ·  ' + (enemy.attacks || 0) + (maxAttacks ? ('/' + maxAttacks) : '') + '刀', W - 186, 600);
+    const enemySubText = enemyDest.toFixed(1) + '% · ' + (enemy.attacks || 0) + (maxAttacks ? ('/' + maxAttacks) : '') + '刀';
+    ctx.fillText(truncText(ctx, enemySubText, sideMaxW), rightCx, 600);
     ctx.textAlign = 'left';
 
     // 底部拔河进度条（星数对比）
@@ -1259,7 +1247,7 @@ Page({
         ctx.fillStyle = 'rgba(203, 213, 225, 0.88)';
         ctx.font = 'bold 21px sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText(m.used + '刀 · ' + m.avgDest + '%', W - 78, ry + 35);
+        ctx.fillText(truncText(ctx, m.used + '刀 · ' + m.avgDest + '%', 136), W - 78, ry + 35);
         ctx.textAlign = 'left';
       });
     }

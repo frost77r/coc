@@ -6,20 +6,11 @@
     <view class="mode-pill {{mode === 'war' ? 'active' : ''}}" data-mode="war" bindtap="onSelectMode">部落战报</view>
   </view>
 
-  <!-- 风格切换 + 账号/全屏工具栏 -->
-  <view class="sub-toolbar">
-    <view class="style-pills">
-      <view
-        class="style-pill {{bgVariant === item.id ? 'active' : ''}}"
-        wx:for="{{bgStyles}}"
-        wx:key="id"
-        data-variant="{{item.id}}"
-        bindtap="onSelectBgVariant"
-      >{{item.label}}</view>
-    </view>
+  <!-- 账号切换与全屏预览工具栏（背景由系统自动随机搭配） -->
+  <view class="sub-toolbar" wx:if="{{canSwitchTarget || (!loading && !error)}}">
     <view class="tool-right">
-      <view class="mini-tool-pill" wx:if="{{canSwitchTarget}}" bindtap="onSwitchTarget">切换</view>
-      <view class="mini-tool-pill primary" wx:if="{{!loading && !error}}" bindtap="onPreviewFull">全屏</view>
+      <view class="mini-tool-pill" wx:if="{{canSwitchTarget}}" bindtap="onSwitchTarget">{{mode === 'war' ? '切换部落' : '切换账号'}}</view>
+      <view class="mini-tool-pill primary" wx:if="{{!loading && !error}}" bindtap="onPreviewFull">全屏预览</view>
     </view>
   </view>
 
