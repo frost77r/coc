@@ -296,6 +296,12 @@
   white-space: nowrap;
 }
 
+.featured-badge.global-tag {
+  color: #2563EB;
+  background: rgba(239, 246, 255, 0.96);
+  border-color: rgba(147, 197, 253, 0.85);
+}
+
 .featured-title {
   font-size: 29rpx;
   font-weight: 800;
@@ -336,19 +342,20 @@
 }
 
 .utility-icon-wrap {
-  width: 68rpx;
-  height: 68rpx;
-  border-radius: 18rpx;
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 16rpx;
+  margin-right: 14rpx;
   flex-shrink: 0;
 }
 
 .utility-icon {
-  width: 38rpx;
-  height: 38rpx;
+  width: 60rpx;
+  height: 60rpx;
+  filter: drop-shadow(0 4rpx 8rpx rgba(15, 23, 42, 0.12));
 }
 
 .utility-info {
@@ -400,9 +407,9 @@
 }
 
 .account-icon-wrap {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 18rpx;
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 22rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -410,8 +417,9 @@
 }
 
 .account-icon {
-  width: 36rpx;
-  height: 36rpx;
+  width: 60rpx;
+  height: 60rpx;
+  filter: drop-shadow(0 4rpx 8rpx rgba(15, 23, 42, 0.12));
 }
 
 .account-title {

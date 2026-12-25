@@ -45,6 +45,12 @@
   border-radius: 24rpx;
 }
 
+.gp-hero-game-icon {
+  width: 76rpx;
+  height: 76rpx;
+  filter: drop-shadow(0 6rpx 12rpx rgba(146, 64, 14, 0.25));
+}
+
 .gp-hero-info {
   position: relative;
   z-index: 1;

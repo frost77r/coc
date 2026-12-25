@@ -36,7 +36,7 @@
     <view class="bind-grid">
       <view class="bind-card" bindtap="goBindingManage" data-tab="player">
         <view class="bind-icon player">
-          <image class="ui-icon ui-icon-md" src="/images/icons/user.png" mode="aspectFit" />
+          <image class="me-game-icon" src="{{meIcons.player || '/images/icons/user.png'}}" mode="aspectFit" lazy-load />
         </view>
         <view class="bind-main">
           <text class="bind-num">{{playerCount}}</text>
@@ -46,7 +46,7 @@
 
       <view class="bind-card" bindtap="goBindingManage" data-tab="clan">
         <view class="bind-icon clan">
-          <image class="ui-icon ui-icon-md" src="/images/icons/shield.png" mode="aspectFit" />
+          <image class="me-game-icon" src="{{meIcons.clan || '/images/icons/shield.png'}}" mode="aspectFit" lazy-load />
         </view>
         <view class="bind-main">
           <text class="bind-num">{{clanCount}}</text>
@@ -88,7 +88,7 @@
     <view class="menu-list">
       <view class="menu-item" bindtap="onClearCache">
         <view class="menu-icon clean">
-          <image class="ui-icon ui-icon-md" src="/images/icons/trash.png" mode="aspectFit" />
+          <image class="me-menu-game-icon" src="{{meIcons.clean || '/images/icons/trash.png'}}" mode="aspectFit" lazy-load />
         </view>
         <view class="menu-main">
           <text class="menu-title">清除本地缓存</text>
@@ -106,7 +106,7 @@
     <view class="menu-list">
       <view class="menu-item" bindtap="onResync">
         <view class="menu-icon sync">
-          <image class="ui-icon ui-icon-md" src="/images/icons/sync.png" mode="aspectFit" />
+          <image class="me-menu-game-icon" src="{{meIcons.sync || '/images/icons/sync.png'}}" mode="aspectFit" lazy-load />
         </view>
         <view class="menu-main">
           <text class="menu-title">重新同步资料</text>

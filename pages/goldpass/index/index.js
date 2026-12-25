@@ -2,6 +2,7 @@
 // 金票赛季页面
 
 var cocDomain = require('../../../utils/cache/domains/coc');
+var iconService = require('../../../utils/cocIconService');
 
 Page({
   data: {
@@ -10,13 +11,15 @@ Page({
     goldPass: null,
     countdown: '',
     startTimeText: '',
-    endTimeText: ''
+    endTimeText: '',
+    heroIconUrl: ''
   },
 
   _loadedOnce: false,
   countdownTimer: null,
 
   onLoad() {
+    this.setData({ heroIconUrl: iconService.getEquipmentIcon('Royal Gem') });
     this.loadGoldPass();
   },
 

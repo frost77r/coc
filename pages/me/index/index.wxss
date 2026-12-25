@@ -425,6 +425,18 @@
   color: #EA580C;
 }
 
+.me-game-icon {
+  width: 62rpx;
+  height: 62rpx;
+  filter: drop-shadow(0 4rpx 8rpx rgba(15, 23, 42, 0.12));
+}
+
+.me-menu-game-icon {
+  width: 54rpx;
+  height: 54rpx;
+  filter: drop-shadow(0 4rpx 8rpx rgba(15, 23, 42, 0.10));
+}
+
 .player-name {
   display: block;
   font-size: 30rpx;

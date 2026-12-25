@@ -23,8 +23,39 @@ Page({
     // 默认账号
     defaultPlayer: null,
 
-    // 缓存设置（已隐藏技术细节）
-    // autoRefreshText: '30分钟自动刷新'
+    // 游戏 3D 图标
+    meIcons: {
+      player: '',
+      clan: '',
+      clean: '',
+      sync: ''
+    }
+  },
+
+  onLoad() {
+    this._syncMeIcons();
+    if (iconService.onManifestUpdated) {
+      this._offManifest = iconService.onManifestUpdated(() => this._syncMeIcons());
+    }
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
+  },
+
+  onUnload() {
+    if (this._offManifest) {
+      this._offManifest();
+      this._offManifest = null;
+    }
+  },
+
+  _syncMeIcons() {
+    this.setData({
+      meIcons: {
+        player: iconService.getHeroIcon('Barbarian King'),
+        clan: iconService.getIconByType('village', 'Clan Castle'),
+        clean: iconService.getSpellIcon('Recall Spell'),
+        sync: iconService.getIconByType('village', 'Laboratory')
+      }
+    });
   },
 
   onShow() {

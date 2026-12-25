@@ -1,88 +1,11 @@
 // pages/tools/index/index.js
-// 工具页 - 视觉重塑后的全功能工具中心
+// 工具页 - 冰霜蓝全功能工具中心（核心常用 2×3 精装卡 + 全套官方 3D 游戏图标）
 
 const { DEFAULT_PLAYER, DEFAULT_CLAN } = require('../../../utils/storageKeys');
 const iconService = require('../../../utils/cocIconService');
 const haptics = require('../../../utils/haptics');
 
 const ARMY_BOOK_KEY = 'coc_saved_armies_v1';
-
-const BASE_UTILITY_TOOLS = [
-  {
-    title: '全村进度追踪',
-    desc: '导入 JSON 算满本',
-    iconPath: '/images/icons/home.png',
-    tone: 'blue',
-    url: '/pages/toolbox/village-progress/index'
-  },
-  {
-    title: '名片与战报图',
-    desc: '生成海报发部落群',
-    iconPath: '/images/icons/camera.png',
-    tone: 'purple',
-    url: '/pages/toolbox/share-poster/index'
-  },
-  {
-    title: '阵型库',
-    desc: '收藏与复制阵型',
-    iconPath: '/images/icons/shield.png',
-    tone: 'cyan',
-    url: '/pages/clan/index/index'
-  },
-  {
-    title: '多号待办',
-    desc: '开战与催刀清单',
-    iconPath: '/images/icons/checklist.png',
-    tone: 'green',
-    url: '/pages/toolbox/todo/index'
-  },
-  {
-    title: '玩家对比',
-    desc: '双账号属性对比',
-    iconPath: '/images/icons/compare.png',
-    tone: 'indigo',
-    url: '/pages/compare/index/index'
-  },
-  {
-    title: '金票赛季',
-    desc: '赛季倒计时',
-    iconPath: '/images/icons/ticket.png',
-    tone: 'gold',
-    url: '/pages/goldpass/index/index'
-  },
-  {
-    title: 'CWL 报表',
-    desc: '导出联赛 Excel',
-    iconPath: '/images/icons/chart.png',
-    tone: 'sky',
-    globalOnly: true,
-    url: '/pages/tools/cwl_analysis/index'
-  },
-  {
-    title: '排行榜',
-    desc: '全球与地区榜单',
-    iconPath: '/images/icons/trophy.png',
-    tone: 'amber',
-    globalOnly: true,
-    url: '/pages/ranking/index/index'
-  },
-  {
-    title: '部落搜索',
-    desc: '筛选与查找部落',
-    iconPath: '/images/icons/search.png',
-    tone: 'blue',
-    globalOnly: true,
-    url: '/pages/search/index/index'
-  },
-  {
-    title: '标签查询',
-    desc: '玩家与部落标签',
-    iconPath: '/images/icons/tag.png',
-    tone: 'cyan',
-    globalOnly: true,
-    url: '/pages/labels/index/index'
-  }
-];
 
 Page({
   data: {
@@ -92,35 +15,11 @@ Page({
     defaultClanTag: '',
     savedArmyCount: 0,
     isCnMode: false,
+    emptyHeroIconUrl: '',
 
     featuredTools: [],
-
-    utilityTools: BASE_UTILITY_TOOLS,
-
-    accountTools: [
-      {
-        title: '绑定管理',
-        desc: '账号与部落',
-        iconPath: '/images/icons/user.png',
-        tone: 'blue',
-        url: '/pages/binding/manage/manage'
-      },
-      {
-        title: '游戏成就',
-        desc: '成就完成度',
-        iconPath: '/images/icons/award.png',
-        tone: 'purple',
-        url: '/pages/achievement/index/index',
-        needPlayerTag: true
-      },
-      {
-        title: '新增绑定',
-        desc: '绑定或关注',
-        iconPath: '/images/icons/plus.png',
-        tone: 'green',
-        url: '/pages/binding/add/index'
-      }
-    ]
+    utilityTools: [],
+    accountTools: []
   },
 
   onLoad() {
@@ -148,8 +47,29 @@ Page({
     this.loadDefaults(false);
   },
 
-  _makeFeaturedTools(count) {
+  _makeFeaturedTools(count, isCn) {
     return [
+      {
+        title: '全村进度追踪',
+        desc: '导入 JSON 算满本',
+        badge: '满本',
+        tone: 'ocean',
+        bgArt: '/images/art/card-json-import.jpg',
+        iconUrl: iconService.getTownHallIcon(19),
+        subIconUrl: iconService.getIconByType('village', "Builder's Hut"),
+        url: '/pages/toolbox/village-progress/index'
+      },
+      {
+        title: '排行榜',
+        desc: '全球与地区巅峰榜',
+        badge: isCn ? '国际服' : '榜单',
+        tone: 'amber',
+        globalOnly: true,
+        bgArt: '/images/art/card-goldpass.jpg',
+        iconUrl: iconService.getStaticIcon('league_i'),
+        subIconUrl: iconService.getIconByType('building', 'diamond'),
+        url: '/pages/ranking/index/index'
+      },
       {
         title: '装备矿石计算',
         desc: '蓝 / 紫 / 星矿缺口',
@@ -187,8 +107,103 @@ Page({
         tone: 'amber',
         bgArt: '/images/art/card-goldpass.jpg',
         iconUrl: iconService.getStaticIcon('clan-cwl'),
-        subIconUrl: '',
+        subIconUrl: iconService.getStaticIcon('clan-war'),
         url: '/pages/toolbox/cwl-medal/index'
+      }
+    ];
+  },
+
+  _makeUtilityTools(isCn) {
+    const list = [
+      {
+        title: '名片与战报图',
+        desc: '生成海报发部落群',
+        iconUrl: iconService.getEquipmentIcon('Magic Mirror'),
+        tone: 'purple',
+        url: '/pages/toolbox/share-poster/index'
+      },
+      {
+        title: '阵型库',
+        desc: '收藏与复制阵型',
+        iconUrl: iconService.getIconByType('village', 'Eagle Artillery'),
+        tone: 'cyan',
+        url: '/pages/clan/index/index'
+      },
+      {
+        title: '多号待办',
+        desc: '开战与升级提醒',
+        iconUrl: iconService.getStaticIcon('battle'),
+        tone: 'green',
+        url: '/pages/toolbox/todo/index'
+      },
+      {
+        title: '玩家对比',
+        desc: '双账号属性对比',
+        iconUrl: iconService.getHeroIcon('Barbarian King'),
+        tone: 'indigo',
+        url: '/pages/compare/index/index'
+      },
+      {
+        title: '金票赛季',
+        desc: '赛季倒计时',
+        iconUrl: iconService.getEquipmentIcon('Royal Gem'),
+        tone: 'gold',
+        url: '/pages/goldpass/index/index'
+      },
+      {
+        title: 'CWL 报表',
+        desc: '导出联赛 Excel',
+        iconUrl: iconService.getStaticIcon('clan-war'),
+        tone: 'sky',
+        globalOnly: true,
+        url: '/pages/tools/cwl_analysis/index'
+      },
+      {
+        title: '部落搜索',
+        desc: '筛选与查找部落',
+        iconUrl: iconService.getIconByType('village', 'Clan Castle'),
+        tone: 'blue',
+        globalOnly: true,
+        url: '/pages/search/index/index'
+      },
+      {
+        title: '标签查询',
+        desc: '玩家与部落标签',
+        iconUrl: iconService.getIconByType('village', 'Hero Hall'),
+        tone: 'cyan',
+        globalOnly: true,
+        url: '/pages/labels/index/index'
+      }
+    ];
+    return list.map(it => ({
+      ...it,
+      showGlobalBadge: !!(isCn && it.globalOnly)
+    }));
+  },
+
+  _makeAccountTools() {
+    return [
+      {
+        title: '绑定管理',
+        desc: '账号与部落',
+        iconUrl: iconService.getHeroIcon('Archer Queen'),
+        tone: 'blue',
+        url: '/pages/binding/manage/manage'
+      },
+      {
+        title: '游戏成就',
+        desc: '成就完成度',
+        iconUrl: iconService.getEquipmentIcon('Heroic Torch'),
+        tone: 'purple',
+        url: '/pages/achievement/index/index',
+        needPlayerTag: true
+      },
+      {
+        title: '新增绑定',
+        desc: '国际服 / 国服',
+        iconUrl: iconService.getIconByType('village', 'Town Hall'),
+        tone: 'green',
+        url: '/pages/binding/add/index'
       }
     ];
   },
@@ -229,19 +244,16 @@ Page({
       thIconUrl: thLv ? iconService.getTownHallIcon(thLv) : ''
     } : null;
 
-    const utilityTools = BASE_UTILITY_TOOLS.map(it => ({
-      ...it,
-      showGlobalBadge: !!(isCn && it.globalOnly)
-    }));
-
     this.setData({
       defaultPlayer,
       defaultPlayerTag: playerTag,
       defaultClanTag: clanTag,
       savedArmyCount: savedList.length,
       isCnMode: isCn,
-      featuredTools: this._makeFeaturedTools(savedList.length),
-      utilityTools
+      emptyHeroIconUrl: iconService.getTownHallIcon(19),
+      featuredTools: this._makeFeaturedTools(savedList.length, isCn),
+      utilityTools: this._makeUtilityTools(isCn),
+      accountTools: this._makeAccountTools()
     });
   },
 
@@ -292,5 +304,9 @@ Page({
         wx.showToast({ title: '页面打开失败，请稍后重试', icon: 'none' });
       }
     });
+  },
+
+  onShareAppMessage() {
+    return { title: 'COC万能助手 - 全功能工具中心', path: '/pages/tools/index/index' };
   }
 });

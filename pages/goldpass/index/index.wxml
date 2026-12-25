@@ -21,7 +21,7 @@
       <image class="hero-art-bg" src="/images/art/card-goldpass.jpg" mode="aspectFill" />
       <view class="gp-hero-scrim"></view>
       <view class="gp-hero-icon">
-        <image class="ui-icon ui-icon-lg" src="/images/icons/ticket.png" mode="aspectFit" />
+        <image class="gp-hero-game-icon" src="{{heroIconUrl || '/images/icons/ticket.png'}}" mode="aspectFit" lazy-load />
       </view>
       <view class="gp-hero-info">
         <text class="gp-hero-title">黄金令牌</text>

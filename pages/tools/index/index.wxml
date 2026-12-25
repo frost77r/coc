@@ -27,22 +27,23 @@
       <image class="hero-art-bg" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
       <view class="hero-strip-left">
         <view class="hero-th-box placeholder">
-          <image class="ui-icon ui-icon-md" src="/images/icons/user.png" mode="aspectFit" />
+          <image wx:if="{{emptyHeroIconUrl}}" class="hero-th-img" src="{{emptyHeroIconUrl}}" mode="aspectFit" lazy-load />
+          <text wx:else class="hero-th-text">TH</text>
         </view>
         <view class="hero-strip-info">
-          <text class="hero-player-name">绑定游戏账号</text>
-          <text class="hero-strip-sub">同步账号数据与装备等级</text>
+          <text class="hero-player-name">绑定或导入账号</text>
+          <text class="hero-strip-sub">支持国际服实时同步与国服 JSON 导入</text>
         </view>
       </view>
       <view class="hero-strip-action primary">
-        <text>去绑定</text>
+        <text>去添加</text>
       </view>
     </view>
 
-    <!-- 高频战斗与成长神器（2×2 精装渐变卡） -->
+    <!-- 高频核心工具（2×3 精装渐变卡：全村进度、排行榜置顶） -->
     <view class="section-block">
       <view class="section-head">
-        <text class="section-title">战斗与规划</text>
+        <text class="section-title">核心常用</text>
       </view>
       <view class="featured-grid">
         <view
@@ -58,7 +59,7 @@
               <image wx:if="{{item.iconUrl}}" class="featured-main-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
               <image wx:if="{{item.subIconUrl}}" class="featured-sub-icon" src="{{item.subIconUrl}}" mode="aspectFit" lazy-load />
             </view>
-            <text class="featured-badge">{{item.badge}}</text>
+            <text class="featured-badge {{item.globalOnly && isCnMode ? 'global-tag' : ''}}">{{item.badge}}</text>
           </view>
           <text class="featured-title">{{item.title}}</text>
           <text class="featured-desc">{{item.desc}}</text>
@@ -66,10 +67,10 @@
       </view>
     </view>
 
-    <!-- 实用查询与辅助（双列分色图标卡） -->
+    <!-- 实用查询与辅助（双列 3D 游戏图标卡） -->
     <view class="section-block">
       <view class="section-head">
-        <text class="section-title">常用工具</text>
+        <text class="section-title">更多工具</text>
       </view>
       <view class="utility-grid">
         <view
@@ -81,7 +82,7 @@
         >
           <text class="utility-region-tag" wx:if="{{item.showGlobalBadge}}">国际服</text>
           <view class="utility-icon-wrap tone-{{item.tone}}">
-            <image class="utility-icon" src="{{item.iconPath}}" mode="aspectFit" lazy-load />
+            <image class="utility-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
           </view>
           <view class="utility-info">
             <text class="utility-title">{{item.title}}</text>
@@ -91,7 +92,7 @@
       </view>
     </view>
 
-    <!-- 账号与资料（三列轻卡片） -->
+    <!-- 账号与资料（三列 3D 游戏图标轻卡片） -->
     <view class="section-block">
       <view class="section-head">
         <text class="section-title">账号与资料</text>
@@ -105,7 +106,7 @@
           data-item="{{item}}"
         >
           <view class="account-icon-wrap tone-{{item.tone}}">
-            <image class="account-icon" src="{{item.iconPath}}" mode="aspectFit" lazy-load />
+            <image class="account-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
           </view>
           <text class="account-title">{{item.title}}</text>
           <text class="account-desc">{{item.desc}}</text>
