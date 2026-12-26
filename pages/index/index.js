@@ -153,7 +153,7 @@ Page({
     // 战争状态: 'none' | 'war' | 'cwl'
     clanWarStatus: 'none',
 
-    // 跨账号升级完工播报条（有已完工项时展示）
+    // 首页升级提醒入口复用播报摘要，不额外请求
     upgradeAlertBanner: null,
     alertIconUrl: '',
     newsPreview: '',
@@ -222,8 +222,8 @@ Page({
       const summary = upgradeAlertService.getHomeAlertSummary();
       const prev = this.data.upgradeAlertBanner;
       const alertIconUrl = iconService.getIconByType('village', "Builder's Hut") || '';
-      const next = summary && summary.hasFinished ? summary : null;
-      if (JSON.stringify(prev) !== JSON.stringify(next) || (next && this.data.alertIconUrl !== alertIconUrl)) {
+      const next = summary || null;
+      if (JSON.stringify(prev) !== JSON.stringify(next) || this.data.alertIconUrl !== alertIconUrl) {
         this.setData({ upgradeAlertBanner: next, alertIconUrl });
       }
     } catch (e) {}
