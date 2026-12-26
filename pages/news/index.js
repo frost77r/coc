@@ -31,8 +31,9 @@ Page({
   },
   formatTime(value) {
     const timestamp = Number(value || 0);
+    if (!timestamp) return '官方发布';
     const date = new Date(timestamp);
-    if (!timestamp || Number.isNaN(date.getTime())) return '时间未提供';
+    if (Number.isNaN(date.getTime())) return '官方发布';
     const elapsed = Math.max(0, Date.now() - timestamp);
     const hour = 60 * 60 * 1000;
     if (elapsed < hour) return '刚刚';

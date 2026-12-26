@@ -1,10 +1,150 @@
 
-/* 官方资讯入口沿用首页快捷卡片的圆角、阴影和图标规格。 */
-.news-entry { min-height:178rpx; padding:0; border:2rpx solid rgba(255,255,255,.08); border-radius:22rpx; background:linear-gradient(145deg,#172554 0%,#2563eb 100%); box-shadow:0 12rpx 28rpx rgba(30,64,125,.24); }
-.news-entry .entry-bg-art { opacity:.48; }
-.news-entry .entry-card-tag { z-index:3; }
-.news-entry-art { right:14rpx; bottom:-12rpx; width:150rpx; height:150rpx; opacity:.94; }
-.news-entry-preview { display:none; }
+/* ===== 首页官方资讯入口横卡（与 2x2 快捷入口等宽对齐） ===== */
+.home-news-card {
+  position: relative;
+  overflow: hidden;
+  margin: 16rpx 24rpx 0;
+  border-radius: 30rpx;
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 62%, #2563EB 100%);
+  border: 1rpx solid rgba(191, 219, 254, 0.36);
+  box-shadow:
+    0 16rpx 36rpx rgba(23, 37, 84, 0.20),
+    0 1rpx 0 rgba(255, 255, 255, 0.28) inset;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.home-news-card:active {
+  transform: scale(0.985);
+  opacity: 0.92;
+}
+
+.home-news-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+.home-news-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(11, 19, 43, 0.92) 0%, rgba(20, 35, 76, 0.80) 56%, rgba(15, 23, 42, 0.38) 100%);
+  pointer-events: none;
+}
+
+.home-news-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 24rpx 24rpx 24rpx 26rpx;
+}
+
+.home-news-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-news-badges {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.home-news-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  padding: 0 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.home-news-pill.primary {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4rpx 12rpx rgba(37, 99, 235, 0.34);
+}
+
+.home-news-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #FDE047;
+}
+
+.home-news-pill.cat {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1rpx solid rgba(255, 255, 255, 0.24);
+  color: #E0F2FE;
+}
+
+.home-news-headline {
+  display: -webkit-box;
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.38;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-news-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  margin-top: 12rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: rgba(191, 219, 254, 0.92);
+}
+
+.home-news-arrow {
+  font-size: 26rpx;
+  line-height: 1;
+}
+
+.home-news-thumb-wrap {
+  position: relative;
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 22rpx;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2rpx solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 10rpx 24rpx rgba(7, 12, 26, 0.38);
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.home-news-thumb {
+  width: 100%;
+  height: 100%;
+}
+
+.home-news-read-chip {
+  position: absolute;
+  right: 8rpx;
+  bottom: 8rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1rpx solid rgba(255, 255, 255, 0.26);
+  color: #FFFFFF;
+  font-size: 18rpx;
+  font-weight: 800;
+}
 
 .page {
   position: relative;

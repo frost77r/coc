@@ -156,7 +156,9 @@ Page({
     // 跨账号升级完工播报条（有已完工项时展示）
     upgradeAlertBanner: null,
     alertIconUrl: '',
-    newsPreview: ''
+    newsPreview: '',
+    newsCategoryLabel: '最新动态',
+    newsCoverUrl: 'https://api.frost77r.cn/news/hero-bg.webp'
   },
   onLoad() {
     this._isPageVisible = true;
@@ -710,9 +712,19 @@ Page({
   },
 
   loadNewsPreview() {
+    const now = Date.now();
+    if (this._newsPreviewLoadedAt && (now - this._newsPreviewLoadedAt) < 120000 && this.data.newsPreview) return;
+    const catMap = { news: '新闻', 'release-notes': '更新日志', esports: '电竞', community: '社区' };
     callApi('newsService', { action: 'getNews' }).then((res) => {
       const first = res && res.result && Array.isArray(res.result.data) && res.result.data[0];
-      if (first) this.setData({ newsPreview: first.title || first.titleZh || first.titleEn || '' });
+      if (first) {
+        this._newsPreviewLoadedAt = Date.now();
+        this.setData({
+          newsPreview: first.title || first.titleZh || first.titleEn || '',
+          newsCategoryLabel: catMap[first.category] || '官方公告',
+          newsCoverUrl: first.aiImageUrl || first.imageUrl || 'https://api.frost77r.cn/news/hero-bg.webp'
+        });
+      }
     }).catch(() => {});
   },
 

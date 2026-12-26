@@ -1,9 +1,99 @@
-<view class="page">
-  <view class="state-card" wx:if="{{loading}}"><text class="state-caption">正在加载资讯详情…</text></view>
-  <view class="state-card" wx:elif="{{error}}"><text class="state-title">详情暂时无法显示</text><text class="state-caption">{{error}}</text><button class="retry-button" bindtap="onRetry">重试</button></view>
+<view style="{{themeStyle}}" class="page">
+  <!-- 骨架屏加载 -->
+  <block wx:if="{{loading}}">
+    <view class="skeleton-hero skeleton"></view>
+    <view class="skeleton-card">
+      <view class="skeleton skeleton-line skeleton-line-short" style="height: 30rpx; margin-bottom: 20rpx;"></view>
+      <view class="skeleton skeleton-line" style="height: 24rpx; margin-bottom: 14rpx;"></view>
+      <view class="skeleton skeleton-line skeleton-line-long" style="height: 24rpx; margin-bottom: 14rpx;"></view>
+      <view class="skeleton skeleton-line skeleton-line-medium" style="height: 24rpx;"></view>
+    </view>
+    <view class="skeleton-card">
+      <view class="skeleton skeleton-line skeleton-line-medium" style="height: 30rpx; margin-bottom: 20rpx;"></view>
+      <view class="skeleton skeleton-line" style="height: 24rpx; margin-bottom: 14rpx;"></view>
+      <view class="skeleton skeleton-line skeleton-line-long" style="height: 24rpx;"></view>
+    </view>
+  </block>
+
+  <!-- 错误状态 -->
+  <view class="state-card" wx:elif="{{error}}">
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
+    <text class="state-title">资讯详情暂时无法加载</text>
+    <text class="state-caption">{{error}}</text>
+    <view class="retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <!-- 正文内容 -->
   <block wx:elif="{{detail}}">
-    <view class="detail-hero"><image wx:if="{{detail.aiImageUrl || detail.imageUrl}}" class="detail-image" src="{{detail.aiImageUrl || detail.imageUrl}}" mode="aspectFill" /><view class="detail-shade"></view><view class="detail-hero-copy"><text class="detail-category">{{categoryLabel}}</text><text class="detail-title">{{detail.title}}</text><text class="detail-time">{{timeText}}</text></view></view>
-    <view class="detail-card"><view class="detail-label">AI 详细解读</view><view class="detail-content" wx:if="{{detail.aiDetail}}">{{detail.aiDetail}}</view><view class="detail-content muted" wx:else>{{detail.aiSummary || '暂无详细解读，请前往原文查看。'}}</view></view>
-    <button class="copy-original" bindtap="onCopyUrl">复制原文链接</button>
+    <!-- 顶部头图卡片 -->
+    <view class="detail-hero" bindtap="onPreviewCover">
+      <image class="detail-image" src="{{coverUrl}}" mode="aspectFill" />
+      <view class="detail-shade"></view>
+      <view class="detail-top-bar">
+        <text class="detail-category">{{categoryLabel}}</text>
+        <text class="detail-time">{{timeText}}</text>
+      </view>
+      <view class="detail-hero-copy">
+        <text class="detail-title">{{detail.title}}</text>
+        <text class="detail-title-en" wx:if="{{detail.titleEn && detail.titleEn !== detail.title}}">{{detail.titleEn}}</text>
+      </view>
+    </view>
+
+    <!-- 核心速览卡 -->
+    <view class="summary-callout" wx:if="{{summaryText}}">
+      <view class="callout-head">
+        <view class="callout-dot"></view>
+        <text class="callout-label">核心速览</text>
+      </view>
+      <text class="callout-text" user-select="true">{{summaryText}}</text>
+    </view>
+
+    <!-- 结构化中文解读分节卡片 -->
+    <block wx:if="{{sections.length > 0}}">
+      <view class="sec-card" wx:for="{{sections}}" wx:key="indexText" wx:for-item="sec">
+        <view class="sec-head" wx:if="{{sec.title}}">
+          <text class="sec-num">{{sec.indexText}}</text>
+          <text class="sec-title">{{sec.title}}</text>
+        </view>
+        <view class="sec-blocks">
+          <block wx:for="{{sec.blocks}}" wx:key="index" wx:for-item="blk">
+            <text class="blk-h3" wx:if="{{blk.type === 'h3'}}">{{blk.text}}</text>
+
+            <view class="blk-bullet" wx:elif="{{blk.type === 'bullet'}}">
+              <view class="bullet-dot"></view>
+              <view class="blk-rich" user-select="true">
+                <text class="seg {{seg.bold ? 'bold' : ''}}" wx:for="{{blk.segments}}" wx:key="index" wx:for-item="seg">{{seg.text}}</text>
+              </view>
+            </view>
+
+            <view class="blk-numbered" wx:elif="{{blk.type === 'numbered'}}">
+              <text class="num-pill">{{blk.num}}</text>
+              <view class="blk-rich" user-select="true">
+                <text class="seg {{seg.bold ? 'bold' : ''}}" wx:for="{{blk.segments}}" wx:key="index" wx:for-item="seg">{{seg.text}}</text>
+              </view>
+            </view>
+
+            <view class="blk-para" wx:else user-select="true">
+              <text class="seg {{seg.bold ? 'bold' : ''}}" wx:for="{{blk.segments}}" wx:key="index" wx:for-item="seg">{{seg.text}}</text>
+            </view>
+          </block>
+        </view>
+      </view>
+    </block>
+
+    <!-- 兜底无详版解读提示 -->
+    <view class="sec-card" wx:else>
+      <view class="sec-head">
+        <text class="sec-num">01</text>
+        <text class="sec-title">内容概览</text>
+      </view>
+      <text class="blk-para muted" user-select="true">{{summaryText || '暂无详细中文解读，可点击下方复制原文链接查看完整官方公告。'}}</text>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="bottom-bar">
+      <button class="bar-btn share" open-type="share">转发给部落友</button>
+      <view class="bar-btn copy" bindtap="onCopyUrl">复制原文链接</view>
+    </view>
   </block>
 </view>

@@ -361,11 +361,29 @@
       </view>
     </view>
     <!-- 官方资讯入口 -->
-    <view class="home-entry-card news-entry" bindtap="goNews">
-      <image class="hero-art-bg entry-bg-art" src="/images/art/card-news.jpg" mode="aspectFill" />
-      <view class="entry-card-tag">官方资讯</view>
-      <image class="entry-center-art news-entry-art" src="https://api.frost77r.cn/news/hero-bg.webp" mode="aspectFit" lazy-load />
-      <text class="news-entry-preview" wx:if="{{newsPreview}}">{{newsPreview}}</text>
+    <view class="home-news-card" bindtap="goNews">
+      <image class="home-news-bg" src="{{newsCoverUrl || 'https://api.frost77r.cn/news/hero-bg.webp'}}" mode="aspectFill" lazy-load />
+      <view class="home-news-scrim"></view>
+      <view class="home-news-body">
+        <view class="home-news-left">
+          <view class="home-news-badges">
+            <view class="home-news-pill primary">
+              <view class="home-news-dot"></view>
+              <text>官方资讯</text>
+            </view>
+            <text class="home-news-pill cat">{{newsCategoryLabel || '最新动态'}}</text>
+          </view>
+          <text class="home-news-headline">{{newsPreview || '查看部落冲突最新官方更新与中文解读'}}</text>
+          <view class="home-news-foot">
+            <text>查看全部公告与中文解读</text>
+            <text class="home-news-arrow">›</text>
+          </view>
+        </view>
+        <view class="home-news-thumb-wrap">
+          <image class="home-news-thumb" src="{{newsCoverUrl || 'https://api.frost77r.cn/news/hero-bg.webp'}}" mode="aspectFill" lazy-load />
+          <view class="home-news-read-chip">阅读</view>
+        </view>
+      </view>
     </view>
 
     <!-- 免责声明 -->
