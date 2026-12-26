@@ -155,7 +155,8 @@ Page({
 
     // 跨账号升级完工播报条（有已完工项时展示）
     upgradeAlertBanner: null,
-    alertIconUrl: ''
+    alertIconUrl: '',
+    newsPreview: ''
   },
   onLoad() {
     this._isPageVisible = true;
@@ -301,6 +302,7 @@ Page({
 
   onShow() {
     this._isPageVisible = true;
+    this.loadNewsPreview();
     this._refreshUpgradeAlertBanner();
     // 设置 tabBar 选中状态
     const tabBar = typeof this.getTabBar === 'function' ? this.getTabBar() : null;
@@ -705,6 +707,13 @@ Page({
 
   onAddCnAccount() {
     wx.navigateTo({ url: '/pages/binding/add/index?type=player&server=cn' });
+  },
+
+  loadNewsPreview() {
+    callApi('newsService', { action: 'getNews' }).then((res) => {
+      const first = res && res.result && Array.isArray(res.result.data) && res.result.data[0];
+      if (first) this.setData({ newsPreview: first.title || first.titleZh || first.titleEn || '' });
+    }).catch(() => {});
   },
 
   goNews() {

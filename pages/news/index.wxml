@@ -34,6 +34,7 @@
       <view class="featured-copy">
         <view class="featured-meta"><text class="category-pill">{{item.categoryLabel}}</text><text class="featured-date">{{item.timeText}}</text></view>
         <text class="featured-title">{{item.title}}</text>
+        <view class="featured-ai" wx:if="{{item.aiSummary}}"><text class="featured-ai-label">AI 速览</text><text class="featured-ai-text">{{item.aiSummary}}</text></view>
         <text class="featured-hint">阅读官方资讯 <text class="hint-arrow">→</text></text>
       </view>
       <view class="featured-index">{{item.displayIndex}}</view>
@@ -45,6 +46,7 @@
       <view class="news-content">
         <view class="news-meta"><text class="news-category">{{item.categoryLabel}}</text><text class="news-date">{{item.timeText}}</text></view>
         <text class="news-title">{{item.title}}</text>
+        <view class="ai-summary" wx:if="{{item.aiSummary}}"><text class="ai-summary-label">AI 速览</text><text class="ai-summary-text">{{item.aiSummary}}</text></view>
         <text class="news-summary" wx:if="{{item.summary}}">{{item.summary}}</text>
         <view class="news-footer"><text>SUPERCELL OFFICIAL</text><text class="copy-hint">查看原文 <text>→</text></text></view>
       </view>

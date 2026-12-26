@@ -362,12 +362,15 @@
     </view>
     <!-- 官方资讯入口 -->
     <view class="news-entry" bindtap="goNews">
-      <view class="news-entry-mark">资讯</view>
+      <image class="news-entry-image" src="https://api.frost77r.cn/news/hero-bg.webp" mode="aspectFill" />
+      <view class="news-entry-shade"></view>
       <view class="news-entry-copy">
+        <text class="news-entry-eyebrow">SUPERCELL · NEWS</text>
         <text class="news-entry-title">官方资讯</text>
-        <text class="news-entry-desc">查看 Supercell 最新公告与更新</text>
+        <text class="news-entry-desc">官方公告与更新 · 中文速览</text>
+        <text class="news-entry-preview" wx:if="{{newsPreview}}">{{newsPreview}}</text>
       </view>
-      <text class="news-entry-arrow">›</text>
+      <view class="news-entry-arrow">›</view>
     </view>
 
     <!-- 免责声明 -->

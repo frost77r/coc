@@ -30,11 +30,21 @@ test('news listing parser extracts canonical article links and strips text marku
   assert.equal(stripTags('A &amp; B'), 'A & B');
 });
 
-test('news presentation retains the AI image URL', () => {
-  const [row] = presentNews([{ title: 'English', summary: 'Summary', titleZh: '中文', summaryZh: '摘要', aiImageUrl: 'https://api.frost77r.cn/news/ai-1.webp' }]);
+test('news presentation retains AI image URL and AI summary', () => {
+  const [row] = presentNews([{ title: 'English', summary: 'Summary', titleZh: '中文', summaryZh: '摘要', aiSummary: '玩家要点', aiImageUrl: 'https://api.frost77r.cn/news/ai-1.webp' }]);
   assert.equal(row.aiImageUrl, 'https://api.frost77r.cn/news/ai-1.webp');
+  assert.equal(row.aiSummary, '玩家要点');
   assert.equal(row.title, '中文');
   assert.equal(row.titleEn, 'English');
+});
+
+test('migration 009 adds the AI summary field to a fresh isolated database', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'news-migration-'));
+  const file = path.join(dir, 'test.sqlite');
+  try {
+    const result = execFileSync(process.execPath, ['-e', "const db=require('./src/db').initDatabase(); console.log(db.prepare('PRAGMA table_info(official_news)').all().map(x=>x.name).includes('ai_summary_zh'))"], { cwd: path.resolve(__dirname, '..'), env: { ...process.env, SQLITE_PATH: file }, encoding: 'utf8' });
+    assert.equal(result.trim(), 'true');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('migration 008 adds the AI image URL field to a fresh isolated database', () => {

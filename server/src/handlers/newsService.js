@@ -43,7 +43,7 @@ function getArticles(html) {
   return [...found.values()];
 }
 function readNews() {
-  return getDb().prepare('SELECT id, title, summary, title_zh AS titleZh, summary_zh AS summaryZh, image_url AS imageUrl, ai_image_url AS aiImageUrl, published_at AS publishedAt, url, category FROM official_news ORDER BY published_at DESC, id DESC').all();
+  return getDb().prepare('SELECT id, title, summary, title_zh AS titleZh, summary_zh AS summaryZh, ai_summary_zh AS aiSummary, image_url AS imageUrl, ai_image_url AS aiImageUrl, published_at AS publishedAt, url, category FROM official_news ORDER BY published_at DESC, id DESC').all();
 }
 function presentNews(rows) {
   return rows.map((row) => ({ ...row, title: row.titleZh || row.title, summary: row.titleZh ? (row.summaryZh || '') : row.summary, titleEn: row.title }));
@@ -159,6 +159,36 @@ async function generateMissingNewsImages(db) {
   }
   return generatedCount;
 }
+async function summarizeNews(item, key) {
+  const resp = await fetch('http://127.0.0.1:38471/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'deepseek-v4.1-flash-1214',
+      messages: [{ role: 'user', content: `请基于以下部落冲突官方资讯英文标题和摘要，写 2-3 句简体中文要点总结。突出玩家关心的时间、奖励和改动（原文未提及则不要臆测），游戏术语使用官方中文译名。只返回总结正文，不要标题或额外说明。\n英文标题：${item.title}\n英文摘要：${item.summary || ''}` }],
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!resp.ok) throw new Error(`AI summary HTTP ${resp.status}`);
+  const payload = await resp.json();
+  const content = payload?.choices?.[0]?.message?.content;
+  if (typeof content !== 'string' || !content.trim()) throw new Error('invalid AI summary response');
+  return content.trim();
+}
+async function summarizeMissingNews(db) {
+  const pending = db.prepare("SELECT id, title, summary FROM official_news WHERE ai_summary_zh IS NULL OR trim(ai_summary_zh) = '' ORDER BY published_at DESC, id DESC").all();
+  if (!pending.length) return 0;
+  let key;
+  try { key = await getTranslationKey(); } catch { return 0; }
+  if (!key) return 0;
+  const update = db.prepare("UPDATE official_news SET ai_summary_zh = ?, updated_at = ? WHERE id = ? AND (ai_summary_zh IS NULL OR trim(ai_summary_zh) = '')");
+  let count = 0;
+  for (const item of pending) {
+    try { count += update.run(await summarizeNews(item, key), now(), item.id).changes; }
+    catch (err) { console.warn('news AI summary failed for item:', item.id, err.message); }
+  }
+  return count;
+}
 async function translateNews(item, key) {
   const resp = await fetch('http://127.0.0.1:38471/v1/chat/completions', {
     method: 'POST',
@@ -200,6 +230,7 @@ async function syncNews() {
     const db = getDb();
     existing = readNews();
     await translateMissingNews(db);
+    await summarizeMissingNews(db);
     existing = readNews();
     cache.del(CACHE_KEY);
   } catch (err) { console.warn('news translation pass failed:', err.message); }
@@ -228,6 +259,7 @@ async function syncNews() {
       published_at=excluded.published_at, category=excluded.category, updated_at=excluded.updated_at`);
     db.transaction((items) => { for (const item of items) insert.run(item.title, item.summary, item.imageUrl, item.publishedAt, item.url, item.category, now()); })(rows);
     await translateMissingNews(db);
+    await summarizeMissingNews(db);
     imagePassAttempted = true;
     await generateMissingNewsImages(db);
     cache.del(CACHE_KEY);
