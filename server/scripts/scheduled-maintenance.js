@@ -39,7 +39,12 @@ async function run() {
     console.log(JSON.stringify({ action, count: result.count, degraded: !!result.degraded }));
     return;
   }
-  throw new Error('usage: scheduled-maintenance.js warm|close-expired|meta-armies|news');
+  if (action === 'dispatch-reminders') {
+    const result = await handlers.reminderService({ action: 'dispatchDueReminders', internal: true, data: {} });
+    console.log(JSON.stringify({ action, ...result }));
+    return;
+  }
+  throw new Error('usage: scheduled-maintenance.js warm|close-expired|meta-armies|news|dispatch-reminders');
 }
 
 run().catch((err) => {

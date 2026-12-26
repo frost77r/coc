@@ -24,6 +24,10 @@ module.exports = {
   host: process.env.HOST || '127.0.0.1', // 只听本地，由反代对外
   wxAppId: process.env.WX_APPID || '',
   wxAppSecret: process.env.WX_APPSECRET || '', // 未生成前留空，登录接口明确 503
+  wxSubscribeTemplateId: (process.env.WX_SUBSCRIBE_TEMPLATE_ID || '').trim(),
+  wxSubscribePage: (process.env.WX_SUBSCRIBE_PAGE || 'pages/toolbox/upgrade-alerts/index').trim(),
+  wxSubscribeFieldMap: (process.env.WX_SUBSCRIBE_FIELD_MAP || '').trim(),
+  reminderPollIntervalMs: Math.max(30_000, Number(process.env.REMINDER_POLL_INTERVAL_MS || 120_000)),
   tokenSecret: process.env.TOKEN_SECRET || '',
   tokenTtlSeconds: Number(process.env.TOKEN_TTL_SECONDS || 7 * 24 * 3600),
   // Clash API：优先走现有 coc-proxy（Key 只在代理侧），直连为备选
