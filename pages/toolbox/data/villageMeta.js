@@ -28,12 +28,18 @@ function isUpgradeFromCurrentRow(meta) {
   return last[2] === 0 && last[3] === 0;
 }
 
-function calcRemainingForItem(meta, curLv, th, count) {
+// 各大本最高级城墙分批上限（如 19 本总计 350 块城墙，当前版本开放 150 块升至 20 级，其余 200 块上限为 19 级）
+const WALL_TOP_LEVEL_CAP = {
+  19: { level: 20, maxCount: 150, fallbackLevel: 19 }
+};
+
+function calcRemainingForItem(meta, curLv, th, count, targetMaxLvOverride) {
   // 超级兵等无独立升级消耗/时间的衍生兵种，不计入实验室待升级项
   if (meta && meta.c === 'lab' && isAllZeroUpgrade(meta)) {
     return { maxLv: 0, doneLv: 0, totalLv: 0, cost: 0, timeSec: 0 };
   }
-  const maxLv = getMaxLevelForTh(meta, th);
+  const baseMaxLv = getMaxLevelForTh(meta, th);
+  const maxLv = targetMaxLvOverride != null ? Math.min(baseMaxLv, Number(targetMaxLvOverride)) : baseMaxLv;
   const cnt = Math.max(1, Number(count) || 1);
   if (maxLv <= 0) return { maxLv: 0, doneLv: 0, totalLv: 0, cost: 0, timeSec: 0 };
   const clampedCur = Math.min(Math.max(0, Number(curLv) || 0), maxLv);
@@ -82,6 +88,7 @@ function getSingleStepTimeSec(meta, curLv) {
 
 module.exports = {
   VILLAGE_META,
+  WALL_TOP_LEVEL_CAP,
   getMaxLevelForTh,
   getSingleStepUpgrade,
   getSingleStepTimeSec,

@@ -228,140 +228,183 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
   let petTimeSec = 0;
   let heroTotalLv = 0;
 
+  // 预处理城墙分批满级上限（例如 19 本当前仅开放 150 块升至 20 级，其余 200 块上限为 19 级）
+  const wallCap = villageMeta.WALL_TOP_LEVEL_CAP && villageMeta.WALL_TOP_LEVEL_CAP[th];
+  const wallSlices = [];
+  if (wallCap && Array.isArray(rawObj.buildings)) {
+    const rawWalls = [];
+    let alreadyAtTop = 0;
+    rawObj.buildings.forEach((b, idx) => {
+      if (!b || Number(b.data) !== 1000010) return;
+      const lv = Number(b.lvl != null ? b.lvl : (b.level || 0));
+      const cnt = Math.max(1, Number(b.cnt || 1));
+      if (lv >= wallCap.level) alreadyAtTop += cnt;
+      rawWalls.push({ entry: b, idx, curLv: lv, cnt });
+    });
+    rawWalls.sort((a, b) => b.curLv - a.curLv);
+    let topSlotsLeft = Math.max(0, wallCap.maxCount - alreadyAtTop);
+    rawWalls.forEach(w => {
+      if (w.curLv >= wallCap.level) {
+        wallSlices.push({ entry: w.entry, idx: w.idx, curLv: w.curLv, cnt: w.cnt, targetMaxLv: wallCap.level });
+      } else if (topSlotsLeft > 0) {
+        const toTop = Math.min(w.cnt, topSlotsLeft);
+        topSlotsLeft -= toTop;
+        wallSlices.push({ entry: w.entry, idx: w.idx, curLv: w.curLv, cnt: toTop, targetMaxLv: wallCap.level });
+        if (w.cnt > toTop) {
+          wallSlices.push({ entry: w.entry, idx: w.idx, curLv: w.curLv, cnt: w.cnt - toTop, targetMaxLv: wallCap.fallbackLevel });
+        }
+      } else {
+        wallSlices.push({ entry: w.entry, idx: w.idx, curLv: w.curLv, cnt: w.cnt, targetMaxLv: wallCap.fallbackLevel });
+      }
+    });
+  }
+
+  function processItemSlice(secKey, entry, idx, id, meta, curLv, cnt, targetMaxLvOverride) {
+    const calc = villageMeta.calcRemainingForItem(meta, curLv, th, cnt, targetMaxLvOverride);
+    if (calc.maxLv <= 0) return;
+
+    const discountedCost = Math.round(calc.cost * discountFactor);
+    const discountedTime = Math.round(calc.timeSec * discountFactor);
+
+    const displayName = meta.n === meta.e ? translateItemName(meta.e) : meta.n;
+    const cs = catStats[meta.c];
+    if (cs) {
+      cs.doneLv += calc.doneLv;
+      cs.totalLv += calc.totalLv;
+      cs.timeSec += discountedTime;
+      if (meta.r === 'g') cs.costGold += discountedCost;
+      else if (meta.r === 'e') cs.costElixir += discountedCost;
+      else if (meta.r === 'd') cs.costDark += discountedCost;
+    }
+
+    totalDoneLv += calc.doneLv;
+    totalAllLv += calc.totalLv;
+    if (meta.r === 'g') totalGold += discountedCost;
+    else if (meta.r === 'e') totalElixir += discountedCost;
+    else if (meta.r === 'd') totalDark += discountedCost;
+
+    if (meta.c === 'lab') labTimeSec += discountedTime;
+    else if (meta.c === 'pet') petTimeSec += discountedTime;
+    else if (meta.c !== 'wall') builderTimeSec += discountedTime;
+
+    if (entry.timer && Number(entry.timer) > 0) {
+      const remSec = Math.max(0, Number(entry.timer) - elapsedSec);
+      const stepTotalSec = villageMeta.getSingleStepTimeSec ? villageMeta.getSingleStepTimeSec(meta, curLv) : 0;
+      const timePct = calcUpgradeTimePct(remSec, entry.timer, stepTotalSec, elapsedSec);
+      const track = meta.c === 'lab' ? 'lab' : (meta.c === 'pet' ? 'pet' : 'builder');
+      const trackLabel = track === 'lab' ? '实验室' : (track === 'pet' ? '战宠' : (secKey === 'heroes' ? '英雄·工人' : (secKey === 'guardians' ? '守护者·工人' : '建筑工人')));
+      activeUpgrades.push({
+        key: secKey + '_' + id + '_' + idx,
+        track,
+        trackLabel,
+        status: remSec === 0 ? 'done' : 'busy',
+        name: displayName,
+        iconUrl: getMetaIcon(meta, curLv + 1),
+        fallbackIconUrl: (meta.c === 'bld' || meta.c === 'wall' || meta.c === 'trap') ? getIconByType('village', meta.e) : '',
+        iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
+        fromLv: curLv,
+        toLv: curLv + 1,
+        lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
+        subText: 'Lv.' + curLv + ' → Lv.' + (curLv + 1),
+        helperTag: entry.helper_recurrent ? '学徒常驻' : '',
+        remSec,
+        rawTimer: Number(entry.timer),
+        stepTotalSec,
+        exportTs,
+        remText: formatLiveCountdown(remSec),
+        timePct,
+        showProgress: true,
+        done: remSec === 0
+      });
+    }
+
+    if (curLv < calc.maxLv) {
+      if (cs) cs.unmaxedCount += cnt;
+      const groupKey = meta.c === 'wall'
+        ? (meta.c + '_' + id + '_' + curLv + '_' + calc.maxLv)
+        : (meta.c + '_' + id + '_' + curLv);
+      if (!unmaxedGroupMap[groupKey]) {
+        unmaxedGroupMap[groupKey] = {
+          key: groupKey,
+          id,
+          cat: meta.c,
+          name: displayName,
+          meta,
+          iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
+          curLv,
+          maxLv: calc.maxLv,
+          resLabel: meta.r === 'g' ? '金币' : (meta.r === 'e' ? '圣水' : (meta.r === 'd' ? '黑油' : '')),
+          resCode: meta.r,
+          count: 0,
+          doneLvSum: 0,
+          maxLvSum: 0,
+          cost: 0,
+          timeSec: 0
+        };
+      }
+      const grp = unmaxedGroupMap[groupKey];
+      grp.count += cnt;
+      grp.doneLvSum += curLv * cnt;
+      grp.maxLvSum += calc.maxLv * cnt;
+      grp.cost += discountedCost;
+      grp.timeSec += discountedTime;
+
+      // 收集魔法物品（书/锤）单步最优候选（按单步耗时最高优先，去重同一建筑同一等级）
+      if (meta.c !== 'wall') {
+        const step = villageMeta.getSingleStepUpgrade(meta, curLv);
+        const stepTime = Math.round(step.timeSec * discountFactor);
+        const stepCost = Math.round(step.cost * discountFactor);
+        if (stepTime > 0) {
+          const bucket = (meta.c === 'bld' || meta.c === 'trap')
+            ? 'bld'
+            : (meta.c === 'hero' ? 'hero' : 'lab');
+          const mKey = bucket + '_' + id + '_' + curLv;
+          if (!magicCandidateMap[mKey]) {
+            magicCandidateMap[mKey] = {
+              key: mKey,
+              bucket,
+              cat: meta.c,
+              name: displayName,
+              iconUrl: getMetaIcon(meta, curLv + 1),
+              fallbackIconUrl: (meta.c === 'bld' || meta.c === 'trap') ? getIconByType('village', meta.e) : '',
+              iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研'))),
+              lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
+              stepTimeSec: stepTime,
+              stepTimeText: formatDuration(stepTime),
+              stepCost,
+              stepCostText: formatCostShort(stepCost),
+              resLabel: meta.r === 'g' ? '金币' : (meta.r === 'e' ? '圣水' : (meta.r === 'd' ? '黑油' : '')),
+              resCode: meta.r
+            };
+          }
+        }
+      }
+    }
+  }
+
+  if (wallSlices.length > 0) {
+    const wallMeta = villageMeta.VILLAGE_META[1000010];
+    if (wallMeta) {
+      wallSlices.forEach(s => processItemSlice('buildings', s.entry, s.idx, 1000010, wallMeta, s.curLv, s.cnt, s.targetMaxLv));
+    }
+  }
+
   sections.forEach(secKey => {
     const arr = Array.isArray(rawObj[secKey]) ? rawObj[secKey] : [];
     arr.forEach((entry, idx) => {
       if (!entry || typeof entry !== 'object') return;
       const rawId = Number(entry.data);
-      if (rawId === 1000097) return; // 工艺台限时建筑单独解析
+      if (rawId === 1000097) return; // 精制台限时建筑单独解析
+      if (wallCap && secKey === 'buildings' && rawId === 1000010) return; // 已按分批满级上限单独切分处理
       const lookupId = (secKey === 'guardians' && rawId >= 161000000 && rawId < 162000000)
         ? (107000000 + (rawId % 1000000))
         : rawId;
       const meta = villageMeta.VILLAGE_META[lookupId];
       if (!meta) return;
-      const id = lookupId;
       const curLv = Number(entry.lvl != null ? entry.lvl : (entry.level || 0));
       const cnt = Math.max(1, Number(entry.cnt || 1));
       if (secKey === 'heroes') heroTotalLv += curLv;
-
-      const calc = villageMeta.calcRemainingForItem(meta, curLv, th, cnt);
-      if (calc.maxLv <= 0) return;
-
-      const discountedCost = Math.round(calc.cost * discountFactor);
-      const discountedTime = Math.round(calc.timeSec * discountFactor);
-
-      const displayName = meta.n === meta.e ? translateItemName(meta.e) : meta.n;
-      const cs = catStats[meta.c];
-      if (cs) {
-        cs.doneLv += calc.doneLv;
-        cs.totalLv += calc.totalLv;
-        cs.timeSec += discountedTime;
-        if (meta.r === 'g') cs.costGold += discountedCost;
-        else if (meta.r === 'e') cs.costElixir += discountedCost;
-        else if (meta.r === 'd') cs.costDark += discountedCost;
-      }
-
-      totalDoneLv += calc.doneLv;
-      totalAllLv += calc.totalLv;
-      if (meta.r === 'g') totalGold += discountedCost;
-      else if (meta.r === 'e') totalElixir += discountedCost;
-      else if (meta.r === 'd') totalDark += discountedCost;
-
-      if (meta.c === 'lab') labTimeSec += discountedTime;
-      else if (meta.c === 'pet') petTimeSec += discountedTime;
-      else if (meta.c !== 'wall') builderTimeSec += discountedTime;
-
-      if (entry.timer && Number(entry.timer) > 0) {
-        const remSec = Math.max(0, Number(entry.timer) - elapsedSec);
-        const stepTotalSec = villageMeta.getSingleStepTimeSec ? villageMeta.getSingleStepTimeSec(meta, curLv) : 0;
-        const timePct = calcUpgradeTimePct(remSec, entry.timer, stepTotalSec, elapsedSec);
-        const track = meta.c === 'lab' ? 'lab' : (meta.c === 'pet' ? 'pet' : 'builder');
-        const trackLabel = track === 'lab' ? '实验室' : (track === 'pet' ? '战宠' : (secKey === 'heroes' ? '英雄·工人' : (secKey === 'guardians' ? '守护者·工人' : '建筑工人')));
-        activeUpgrades.push({
-          key: secKey + '_' + id + '_' + idx,
-          track,
-          trackLabel,
-          status: remSec === 0 ? 'done' : 'busy',
-          name: displayName,
-          iconUrl: getMetaIcon(meta, curLv + 1),
-          fallbackIconUrl: (meta.c === 'bld' || meta.c === 'wall' || meta.c === 'trap') ? getIconByType('village', meta.e) : '',
-          iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
-          fromLv: curLv,
-          toLv: curLv + 1,
-          lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
-          subText: 'Lv.' + curLv + ' → Lv.' + (curLv + 1),
-          helperTag: entry.helper_recurrent ? '学徒常驻' : '',
-          remSec,
-          rawTimer: Number(entry.timer),
-          stepTotalSec,
-          exportTs,
-          remText: formatLiveCountdown(remSec),
-          timePct,
-          showProgress: true,
-          done: remSec === 0
-        });
-      }
-
-      if (curLv < calc.maxLv) {
-        if (cs) cs.unmaxedCount += cnt;
-        const groupKey = meta.c + '_' + id + '_' + curLv;
-        if (!unmaxedGroupMap[groupKey]) {
-          unmaxedGroupMap[groupKey] = {
-            key: groupKey,
-            id,
-            cat: meta.c,
-            name: displayName,
-            meta,
-            iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'wall' ? '墙' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研')))),
-            curLv,
-            maxLv: calc.maxLv,
-            resLabel: meta.r === 'g' ? '金币' : (meta.r === 'e' ? '圣水' : (meta.r === 'd' ? '黑油' : '')),
-            resCode: meta.r,
-            count: 0,
-            doneLvSum: 0,
-            maxLvSum: 0,
-            cost: 0,
-            timeSec: 0
-          };
-        }
-        const grp = unmaxedGroupMap[groupKey];
-        grp.count += cnt;
-        grp.doneLvSum += curLv * cnt;
-        grp.maxLvSum += calc.maxLv * cnt;
-        grp.cost += discountedCost;
-        grp.timeSec += discountedTime;
-
-        // 收集魔法物品（书/锤）单步最优候选（按单步耗时最高优先，去重同一建筑同一等级）
-        if (meta.c !== 'wall') {
-          const step = villageMeta.getSingleStepUpgrade(meta, curLv);
-          const stepTime = Math.round(step.timeSec * discountFactor);
-          const stepCost = Math.round(step.cost * discountFactor);
-          if (stepTime > 0) {
-            const bucket = (meta.c === 'bld' || meta.c === 'trap')
-              ? 'bld'
-              : (meta.c === 'hero' ? 'hero' : 'lab');
-            const mKey = bucket + '_' + id + '_' + curLv;
-            if (!magicCandidateMap[mKey]) {
-              magicCandidateMap[mKey] = {
-                key: mKey,
-                bucket,
-                cat: meta.c,
-                name: displayName,
-                iconUrl: getMetaIcon(meta, curLv + 1),
-                fallbackIconUrl: (meta.c === 'bld' || meta.c === 'trap') ? getIconByType('village', meta.e) : '',
-                iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研'))),
-                lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
-                stepTimeSec: stepTime,
-                stepTimeText: formatDuration(stepTime),
-                stepCost,
-                stepCostText: formatCostShort(stepCost),
-                resLabel: meta.r === 'g' ? '金币' : (meta.r === 'e' ? '圣水' : (meta.r === 'd' ? '黑油' : '')),
-                resCode: meta.r
-              };
-            }
-          }
-        }
-      }
+      processItemSlice(secKey, entry, idx, lookupId, meta, curLv, cnt, null);
     });
   });
 
