@@ -271,8 +271,8 @@ async function syncNews() {
     const html = await fetchText(BLOG_URL);
     const articles = getArticles(html);
     if (!articles.length) throw new Error('博客列表未解析到文章');
-    const upsert = db.prepare(`INSERT INTO official_news (title, summary, image_url, published_at, url, category, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET title=excluded.title, summary=excluded.summary, image_url=COALESCE(NULLIF(excluded.image_url,''),official_news.image_url), updated_at=excluded.updated_at`);
+    const upsert = db.prepare(`INSERT INTO official_news (title, summary, image_url, published_at, url, category, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET title=excluded.title, summary=excluded.summary, image_url=COALESCE(NULLIF(excluded.image_url,''),official_news.image_url), updated_at=excluded.updated_at`);
     for (const article of articles) {
       try {
         const articleHtml = await fetchText(article.url);
@@ -280,7 +280,7 @@ async function syncNews() {
         const imageUrl = meta(articleHtml, ['og:image']);
         const published = Date.parse(meta(articleHtml, ['article:published_time']) || '') || now();
         const savedImage = await saveImage(imageUrl);
-        upsert.run(article.title, summary, savedImage || imageUrl, published, article.url, article.category, now(), now());
+        upsert.run(article.title, summary, savedImage || imageUrl, published, article.url, article.category, now());
       } catch (err) { console.warn('news article sync failed:', article.url, err.message); }
     }
     await translateMissingNews(db);
