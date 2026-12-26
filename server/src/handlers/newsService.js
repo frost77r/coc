@@ -159,6 +159,17 @@ async function generateMissingNewsImages(db) {
   }
   return generatedCount;
 }
+// 代码层过滤模型思考泄漏：剥离 think 标签；若开头是英文思考草稿（We need/The user wants 等），
+// 截取从第一个中文句段开始；最终仍以英文思考开头则视为无效，抛错走重试。
+function stripThinking(text) {
+  let t = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  if (/^(we need|the user wants|need output|need answer|let me think|thinking)/i.test(t)) {
+    const idx = t.search(/[一-鿿]/);
+    if (idx > 0) t = t.slice(idx).trim();
+  }
+  if (/^(we need|the user wants|need output|need answer|let me think|thinking)/i.test(t)) throw new Error('AI output leaked thinking');
+  return t;
+}
 async function summarizeNews(item, key) {
   const resp = await fetch('http://127.0.0.1:38471/v1/chat/completions', {
     method: 'POST',
@@ -173,7 +184,7 @@ async function summarizeNews(item, key) {
   const payload = await resp.json();
   const content = payload?.choices?.[0]?.message?.content;
   if (typeof content !== 'string' || !content.trim()) throw new Error('invalid AI summary response');
-  return content.trim();
+  return stripThinking(content);
 }
 async function summarizeMissingNews(db) {
   const pending = db.prepare("SELECT id, title, summary FROM official_news WHERE ai_summary_zh IS NULL OR trim(ai_summary_zh) = '' ORDER BY published_at DESC, id DESC").all();
