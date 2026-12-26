@@ -44,6 +44,11 @@ Page({
   onPullDownRefresh() { this.loadNews(); },
   onRetry() { this.loadNews(); },
   onNewsTap(event) {
+    const id = event.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/pages/news/detail?id=${id}` });
+  },
+  onCopyUrl(event) {
     const url = event.currentTarget.dataset.url;
     if (!url) return;
     wx.setClipboardData({ data: url, success: () => wx.showToast({ title: '原文链接已复制', icon: 'success' }) });

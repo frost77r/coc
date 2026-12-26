@@ -361,16 +361,11 @@
       </view>
     </view>
     <!-- 官方资讯入口 -->
-    <view class="news-entry" bindtap="goNews">
-      <image class="news-entry-image" src="https://api.frost77r.cn/news/hero-bg.webp" mode="aspectFill" />
-      <view class="news-entry-shade"></view>
-      <view class="news-entry-copy">
-        <text class="news-entry-eyebrow">SUPERCELL · NEWS</text>
-        <text class="news-entry-title">官方资讯</text>
-        <text class="news-entry-desc">官方公告与更新 · 中文速览</text>
-        <text class="news-entry-preview" wx:if="{{newsPreview}}">{{newsPreview}}</text>
-      </view>
-      <view class="news-entry-arrow">›</view>
+    <view class="home-entry-card news-entry" bindtap="goNews">
+      <image class="hero-art-bg entry-bg-art" src="/images/art/card-news.jpg" mode="aspectFill" />
+      <view class="entry-card-tag">官方资讯</view>
+      <image class="entry-center-art news-entry-art" src="https://api.frost77r.cn/news/hero-bg.webp" mode="aspectFit" lazy-load />
+      <text class="news-entry-preview" wx:if="{{newsPreview}}">{{newsPreview}}</text>
     </view>
 
     <!-- 免责声明 -->

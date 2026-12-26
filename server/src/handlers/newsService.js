@@ -14,7 +14,7 @@ const PUBLIC_DIR = '/opt/coc-api/public/news';
 const PUBLIC_BASE = 'https://api.frost77r.cn/news/';
 const CACHE_KEY = 'officialNews:list';
 const CACHE_TTL_MS = 15 * 60 * 1000;
-const ACTIONS = ['getNews', 'syncNews', 'health'];
+const ACTIONS = ['getNews', 'getNewsDetail', 'syncNews', 'health'];
 
 function decodeHtml(value) {
   return String(value || '').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
@@ -42,11 +42,52 @@ function getArticles(html) {
   }
   return [...found.values()];
 }
+function extractArticleBody(html) {
+  const candidates = [];
+  const re = /<(article|main|div)\b[^>]*(?:class|id)=["'][^"']*(?:article|content|post|blog|richtext|prose)[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi;
+  let match;
+  while ((match = re.exec(html)) && candidates.length < 20) {
+    const text = stripTags(match[2]);
+    if (text.length > 120) candidates.push(text);
+  }
+  if (!candidates.length) {
+    const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+    if (body) candidates.push(stripTags(body[1]));
+  }
+  return (candidates.sort((a, b) => b.length - a.length)[0] || '').slice(0, 20000);
+}
 function readNews() {
   return getDb().prepare('SELECT id, title, summary, title_zh AS titleZh, summary_zh AS summaryZh, ai_summary_zh AS aiSummary, image_url AS imageUrl, ai_image_url AS aiImageUrl, published_at AS publishedAt, url, category FROM official_news ORDER BY published_at DESC, id DESC').all();
 }
 function presentNews(rows) {
   return rows.map((row) => ({ ...row, title: row.titleZh || row.title, summary: row.titleZh ? (row.summaryZh || '') : row.summary, titleEn: row.title }));
+}
+function presentNewsDetail(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    title: row.titleZh || row.title,
+    titleEn: row.title,
+    imageUrl: row.imageUrl,
+    aiImageUrl: row.aiImageUrl,
+    category: row.category,
+    publishedAt: row.publishedAt,
+    aiDetail: row.aiDetail || '',
+    aiSummary: row.aiSummary || '',
+    url: row.url,
+  };
+}
+function getNewsDetail(id) {
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId < 1) return { ok: false, message: '资讯编号无效' };
+  try {
+    const row = getDb().prepare('SELECT id, title, title_zh AS titleZh, ai_summary_zh AS aiSummary, ai_detail_zh AS aiDetail, image_url AS imageUrl, ai_image_url AS aiImageUrl, published_at AS publishedAt, url, category FROM official_news WHERE id = ?').get(numericId);
+    if (!row) return { ok: false, message: '资讯不存在' };
+    return { ok: true, data: presentNewsDetail(row) };
+  } catch (err) {
+    console.warn('newsService getNewsDetail failed:', err.message);
+    return { ok: false, message: '资讯详情暂不可用' };
+  }
 }
 function getNews() {
   try {
@@ -162,137 +203,110 @@ async function generateMissingNewsImages(db) {
 // 代码层过滤模型思考泄漏：剥离 think 标签；若开头是英文思考草稿（We need/The user wants 等），
 // 截取从第一个中文句段开始；最终仍以英文思考开头则视为无效，抛错走重试。
 function stripThinking(text) {
-  let t = String(text || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-  if (/^(we need|the user wants|need output|need answer|let me think|thinking)/i.test(t)) {
-    const idx = t.search(/[一-鿿]/);
-    if (idx > 0) t = t.slice(idx).trim();
-  }
-  if (/^(we need|the user wants|need output|need answer|let me think|thinking)/i.test(t)) throw new Error('AI output leaked thinking');
-  return t;
+  let value = String(text || '').replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, '').trim();
+  const chineseStart = value.search(/[\u3400-\u9fff]/);
+  if (chineseStart > 0 && /^(we need|the user|user wants|analysis:|we should)/i.test(value)) value = value.slice(chineseStart);
+  if (!value || /^(we need|the user|user wants|analysis:|we should)/i.test(value)) throw new Error('AI response contained no usable Chinese content');
+  return value;
 }
-async function summarizeNews(item, key) {
+async function requestTierflow(prompt) {
+  const key = await getTranslationKey();
+  if (!key) throw new Error('translation key unavailable');
   const resp = await fetch('http://127.0.0.1:38471/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'tierflow',
-      messages: [{ role: 'system', content: '你是部落冲突资讯编辑。直接输出最终中文总结，不要输出思考过程。' }, { role: 'user', content: `请基于以下部落冲突官方资讯英文标题和摘要，写 2-3 句简体中文要点总结。突出玩家关心的时间、奖励和改动（原文未提及则不要臆测），游戏术语使用官方中文译名。只返回总结正文，不要标题或额外说明。\n英文标题：${item.title}\n英文摘要：${item.summary || ''}` }],
-    }),
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!resp.ok) throw new Error(`AI summary HTTP ${resp.status}`);
-  const payload = await resp.json();
-  const content = payload?.choices?.[0]?.message?.content;
-  if (typeof content !== 'string' || !content.trim()) throw new Error('invalid AI summary response');
-  return stripThinking(content);
-}
-async function summarizeMissingNews(db) {
-  const pending = db.prepare("SELECT id, title, summary FROM official_news WHERE ai_summary_zh IS NULL OR trim(ai_summary_zh) = '' ORDER BY published_at DESC, id DESC").all();
-  if (!pending.length) return 0;
-  let key;
-  try { key = await getTranslationKey(); } catch { return 0; }
-  if (!key) return 0;
-  const update = db.prepare("UPDATE official_news SET ai_summary_zh = ?, updated_at = ? WHERE id = ? AND (ai_summary_zh IS NULL OR trim(ai_summary_zh) = '')");
-  let count = 0;
-  for (const item of pending) {
-    try { count += update.run(await summarizeNews(item, key), now(), item.id).changes; }
-    catch (err) { console.warn('news AI summary failed for item:', item.id, err.message); }
-  }
-  return count;
-}
-async function translateNews(item, key) {
-  const resp = await fetch('http://127.0.0.1:38471/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'deepseek-v4.1-flash-1214',
-      messages: [{ role: 'user', content: `将以下部落冲突官方资讯标题和摘要翻译成简体中文。保留游戏专有名词，并使用官方中文译名（例如 Town Hall=大本营、Clan War League=部落战联赛）。只返回 JSON 对象，不要代码围栏或额外文字，格式为 {"title_zh":"...","summary_zh":"..."}。\n标题：${item.title}\n摘要：${item.summary}` }],
-      response_format: { type: 'json_object' },
-    }),
-    signal: AbortSignal.timeout(30000),
+    method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'tierflow', messages: [{ role: 'user', content: prompt }], temperature: 0.3 }),
+    signal: AbortSignal.timeout(90000),
   });
   if (!resp.ok) throw new Error(`translation HTTP ${resp.status}`);
   const payload = await resp.json();
-  const content = payload?.choices?.[0]?.message?.content;
-  const translated = typeof content === 'string' ? JSON.parse(content) : content;
-  if (!translated || typeof translated.title_zh !== 'string' || typeof translated.summary_zh !== 'string' || !translated.title_zh.trim()) throw new Error('invalid translation response');
-  return { titleZh: translated.title_zh.trim(), summaryZh: translated.summary_zh.trim() };
+  return stripThinking(payload?.choices?.[0]?.message?.content || '');
+}
+async function translateText(text, mode = 'summary') {
+  const prompt = mode === 'detail'
+    ? `请将以下 Supercell《部落冲突》官方文章整理为准确、易读的中文详细解读。使用分段小标题和要点，覆盖明确的时间、奖励、改动内容、参与方式；没有的信息不要猜测。游戏术语使用官方中文译名。只输出中文正文，不要思考过程。\n\n${text.slice(0, 20000)}`
+    : `请用简洁中文概括以下《部落冲突》官方资讯，保留核心内容与关键时间/奖励，术语使用官方译名。只输出摘要，不要思考过程。\n\n${text.slice(0, 12000)}`;
+  return requestTierflow(prompt);
 }
 async function translateMissingNews(db) {
-  const pending = db.prepare("SELECT id, title, summary FROM official_news WHERE title_zh IS NULL OR trim(title_zh) = ''").all();
-  if (!pending.length) return 0;
-  let key;
-  try { key = await getTranslationKey(); } catch { return 0; }
-  if (!key) return 0;
-  const update = db.prepare('UPDATE official_news SET title_zh = ?, summary_zh = ?, updated_at = ? WHERE id = ? AND (title_zh IS NULL OR trim(title_zh) = \'\')');
-  let translatedCount = 0;
+  const pending = db.prepare("SELECT id, title, summary FROM official_news WHERE title_zh IS NULL OR trim(title_zh) = '' ORDER BY published_at DESC, id DESC LIMIT 6").all();
+  if (!pending.length) return;
+  const update = db.prepare("UPDATE official_news SET title_zh = ?, summary_zh = ?, updated_at = ? WHERE id = ? AND (title_zh IS NULL OR trim(title_zh) = '')");
   for (const item of pending) {
     try {
-      const translated = await translateNews(item, key);
-      translatedCount += update.run(translated.titleZh, translated.summaryZh, now(), item.id).changes;
+      const content = await requestTierflow(`将以下部落冲突官方资讯标题和摘要翻译成简体中文。保留游戏专有名词并使用官方中文译名。只返回 JSON 对象，不要代码围栏或额外文字，格式为 {"title_zh":"...","summary_zh":"..."}。\n标题：${item.title}\n摘要：${item.summary || ''}`);
+      const translated = JSON.parse(content);
+      if (!translated.title_zh || typeof translated.summary_zh !== 'string') throw new Error('invalid translation response');
+      update.run(translated.title_zh.trim(), translated.summary_zh.trim(), now(), item.id);
     } catch (err) { console.warn('news translation failed for item:', item.id, err.message); }
   }
-  return translatedCount;
+}
+async function summarizeMissingNews(db) {
+  const pending = db.prepare("SELECT id, title, summary FROM official_news WHERE ai_summary_zh IS NULL OR trim(ai_summary_zh) = '' ORDER BY published_at DESC, id DESC LIMIT 6").all();
+  if (!pending.length) return;
+  const update = db.prepare("UPDATE official_news SET ai_summary_zh = ?, updated_at = ? WHERE id = ? AND (ai_summary_zh IS NULL OR trim(ai_summary_zh) = '')");
+  for (const item of pending) {
+    try { update.run(await translateText(`标题：${item.title}\n摘要：${item.summary || ''}`, 'summary'), now(), item.id); }
+    catch (err) { console.warn('news AI summary failed for item:', item.id, err.message); }
+  }
+}
+async function syncMissingArticleContent(db) {
+  const pending = db.prepare("SELECT id, title, summary, url, body_en AS bodyEn, ai_summary_zh AS aiSummary, ai_detail_zh AS aiDetail FROM official_news WHERE trim(COALESCE(body_en, '')) = '' OR trim(COALESCE(ai_detail_zh, '')) = '' ORDER BY published_at DESC, id DESC LIMIT 6").all();
+  const updateBody = db.prepare("UPDATE official_news SET body_en = ?, updated_at = ? WHERE id = ? AND trim(COALESCE(body_en, '')) = ''");
+  const updateDetail = db.prepare("UPDATE official_news SET ai_detail_zh = ?, updated_at = ? WHERE id = ? AND trim(COALESCE(ai_detail_zh, '')) = ''");
+  for (const item of pending) {
+    let body = item.bodyEn || '';
+    if (!body) {
+      try { body = extractArticleBody(await fetchText(item.url)); if (body) updateBody.run(body, now(), item.id); }
+      catch (err) { console.warn('news article body fetch failed:', item.id, err.message); }
+    }
+    if (!item.aiDetail && body) {
+      try { updateDetail.run(await translateText(`标题：${item.title}\n摘要：${item.summary || ''}\n正文：${body}`, 'detail'), now(), item.id); }
+      catch (err) { console.warn('news detail generation failed:', item.id, err.message); }
+    }
+  }
 }
 async function syncNews() {
-  let existing = [];
-  let imagePassAttempted = false;
-  try {
-    const db = getDb();
-    existing = readNews();
-    await translateMissingNews(db);
-    await summarizeMissingNews(db);
-    existing = readNews();
-    cache.del(CACHE_KEY);
-  } catch (err) { console.warn('news translation pass failed:', err.message); }
+  const db = getDb();
   try {
     const html = await fetchText(BLOG_URL);
     const articles = getArticles(html);
     if (!articles.length) throw new Error('博客列表未解析到文章');
-    const rows = [];
-    for (const article of articles.slice(0, 20)) {
+    const upsert = db.prepare(`INSERT INTO official_news (title, summary, image_url, published_at, url, category, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET title=excluded.title, summary=excluded.summary, image_url=COALESCE(NULLIF(excluded.image_url,''),official_news.image_url), updated_at=excluded.updated_at`);
+    for (const article of articles) {
       try {
-        const body = await fetchText(article.url);
-        const title = meta(body, ['og:title']) || (body.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || article.title;
-        const summary = meta(body, ['og:description', 'description']);
-        const remoteImage = meta(body, ['og:image', 'twitter:image']);
-        const imageUrl = await saveImage(remoteImage);
-        const rawDate = meta(body, ['article:published_time', 'og:published_time']) || ((body.match(/<time\b[^>]*datetime=["']([^"']+)/i) || [])[1] || '');
-        const parsedTime = Date.parse(rawDate);
-        rows.push({ title: stripTags(title), summary: stripTags(summary), imageUrl, publishedAt: Number.isFinite(parsedTime) ? parsedTime : 0, url: article.url, category: article.category });
-      } catch (err) { console.warn('news article parse failed:', article.url, err.message); }
+        const articleHtml = await fetchText(article.url);
+        const summary = meta(articleHtml, ['description', 'og:description']);
+        const imageUrl = meta(articleHtml, ['og:image']);
+        const published = Date.parse(meta(articleHtml, ['article:published_time']) || '') || now();
+        const savedImage = await saveImage(imageUrl);
+        upsert.run(article.title, summary, savedImage || imageUrl, published, article.url, article.category, now(), now());
+      } catch (err) { console.warn('news article sync failed:', article.url, err.message); }
     }
-    if (!rows.length) throw new Error('没有成功解析文章详情');
-    const db = getDb();
-    const insert = db.prepare(`INSERT INTO official_news (title, summary, image_url, published_at, url, category, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET title=excluded.title, summary=excluded.summary,
-      image_url=CASE WHEN excluded.image_url='' THEN official_news.image_url ELSE excluded.image_url END,
-      published_at=excluded.published_at, category=excluded.category, updated_at=excluded.updated_at`);
-    db.transaction((items) => { for (const item of items) insert.run(item.title, item.summary, item.imageUrl, item.publishedAt, item.url, item.category, now()); })(rows);
     await translateMissingNews(db);
     await summarizeMissingNews(db);
-    imagePassAttempted = true;
+    await syncMissingArticleContent(db);
     await generateMissingNewsImages(db);
     cache.del(CACHE_KEY);
-    return { ok: true, count: rows.length, data: presentNews(readNews()) };
+    return { ok: true, count: articles.length, data: presentNews(readNews()) };
   } catch (err) {
     console.warn('news sync failed, preserving existing data:', err.message);
     try {
-      if (!imagePassAttempted) {
-        imagePassAttempted = true;
-        await generateMissingNewsImages(getDb());
-      }
-      existing = readNews();
+      await generateMissingNewsImages(db);
       cache.del(CACHE_KEY);
-    } catch (imageErr) { console.warn('news AI image pass failed:', imageErr.message); }
-    return { ok: existing.length > 0, count: existing.length, data: presentNews(existing), degraded: true, message: existing.length ? '官方博客暂不可达，已保留现有资讯' : '官方博客暂不可达，暂时没有可用资讯' };
+      const rows = readNews();
+      return { ok: rows.length > 0, count: rows.length, data: presentNews(rows), degraded: true, message: rows.length ? '官方博客暂不可达，已保留现有资讯' : '官方博客暂不可达，暂时没有可用资讯' };
+    } catch (fallbackErr) { return { ok: false, message: '资讯同步失败' }; }
   }
 }
 async function newsService(ctx) {
-  if (!ACTIONS.includes(ctx.action)) return { ok: false, message: `未知 action: ${ctx.action}` };
-  if (ctx.action === 'health') return { ok: true, service: 'newsService', count: (() => { try { return readNews().length; } catch { return 0; } })() };
-  if (ctx.action === 'getNews') return getNews();
+  const action = ctx.action;
+  const data = ctx.data || {};
+  if (!ACTIONS.includes(action)) return { ok: false, message: `未知 action: ${action}` };
+  if (action === 'getNews') return getNews();
+  if (action === 'getNewsDetail') return getNewsDetail(data.id);
+  if (action === 'health') return { ok: true, service: 'newsService', count: (() => { try { return readNews().length; } catch { return 0; } })() };
   if (!ctx.internal) { const err = new Error('仅允许内部定时任务触发'); err.status = 403; throw err; }
   return syncNews();
 }
-module.exports = { newsService, getArticles, stripTags, presentNews };
+module.exports = { newsService, getArticles, stripTags, presentNews, extractArticleBody, stripThinking, getNewsDetail };

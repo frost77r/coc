@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { newsService, getArticles, stripTags, presentNews } = require('../src/handlers/newsService');
+const { newsService, getArticles, stripTags, presentNews, extractArticleBody, stripThinking } = require('../src/handlers/newsService');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -28,6 +28,17 @@ test('news listing parser extracts canonical article links and strips text marku
   assert.equal(items[0].category, 'updates');
   assert.equal(items[0].url, 'https://supercell.com/en/games/clashofclans/blog/updates/sample-post/');
   assert.equal(stripTags('A &amp; B'), 'A & B');
+});
+
+test('article body extraction keeps readable text and truncates long pages', () => {
+  const text = extractArticleBody('<article class="article-content"><h1>Title</h1><p>' + '正文内容。'.repeat(5000) + '</p></article>');
+  assert.ok(text.startsWith('Title'));
+  assert.equal(text.length, 20000);
+});
+
+test('thinking filter removes think blocks and rejects English-only drafts', () => {
+  assert.equal(stripThinking('<think>draft</think>更新说明如下。'), '更新说明如下。');
+  assert.throws(() => stripThinking('We need to summarize this article'));
 });
 
 test('news presentation retains AI image URL and AI summary', () => {

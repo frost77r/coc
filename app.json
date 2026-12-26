@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/news/index",
+    "pages/news/detail",
     "pages/player/detail/detail",
     "pages/clan/index/index",
     "pages/clan/detail/detail",

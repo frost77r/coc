@@ -38,7 +38,7 @@ const ACTIONS = {
   signupService: ['submitSignup', 'getMySignups', 'deleteSignup', 'health'],
   toolboxService: ['listArmies', 'saveArmy', 'deleteArmy', 'syncArmies', 'listLayouts', 'saveLayout', 'deleteLayout', 'syncLayouts', 'health'],
   metaArmyService: ['getHotArmies', 'syncHotArmies', 'health'],
-  newsService: ['getNews', 'syncNews', 'health'],
+  newsService: ['getNews', 'getNewsDetail', 'syncNews', 'health'],
   reminderService: ['getConfig', 'syncUpgrades', 'recordSubscription', 'togglePush', 'listMyReminders', 'dismissReminder', 'dispatchDueReminders', 'health'],
   userService: ['getProfile', 'updateProfile', 'getLoginState', 'health'],
 };
@@ -50,7 +50,7 @@ const ANON = {
   leagueBattleService: ['health'],
   leagueService: ['listOpenEvents', 'getEvent', 'getOpenMonthlyLeague', 'verifyJoinAccess', 'fetchClanForLeague', 'health'],
   metaArmyService: ['getHotArmies', 'health'],
-  newsService: ['getNews', 'health'],
+  newsService: ['getNews', 'getNewsDetail', 'health'],
   reminderService: ['getConfig', 'health'],
 };
 

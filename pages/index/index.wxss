@@ -1,14 +1,10 @@
 
-/* 官方资讯入口 */
-.news-entry { position:relative; display:flex; align-items:flex-end; min-height:230rpx; overflow:hidden; margin:22rpx 32rpx 28rpx; padding:24rpx; border:1rpx solid rgba(255,255,255,.18); border-radius:24rpx; background:#283b53; box-shadow:0 12rpx 30rpx rgba(22,39,59,.2); box-sizing:border-box; }
-.news-entry-image, .news-entry-shade { position:absolute; inset:0; width:100%; height:100%; }
-.news-entry-shade { background:linear-gradient(90deg,rgba(10,20,33,.88),rgba(10,20,33,.48) 72%,rgba(10,20,33,.24)),linear-gradient(0deg,rgba(9,18,29,.44),transparent 76%); }
-.news-entry-copy { position:relative; z-index:1; display:flex; flex:1; min-width:0; flex-direction:column; }
-.news-entry-eyebrow { margin-bottom:6rpx; color:rgba(255,255,255,.72); font-size:17rpx; font-weight:700; letter-spacing:3rpx; }
-.news-entry-title { color:#fff; font-size:36rpx; line-height:1.2; font-weight:800; }
-.news-entry-desc { margin-top:7rpx; color:rgba(255,255,255,.82); font-size:21rpx; }
-.news-entry-preview { display:-webkit-box; overflow:hidden; margin-top:14rpx; padding-top:12rpx; border-top:1rpx solid rgba(255,255,255,.24); color:#fff; font-size:22rpx; line-height:1.4; text-overflow:ellipsis; -webkit-box-orient:vertical; -webkit-line-clamp:1; }
-.news-entry-arrow { position:relative; z-index:1; display:flex; flex:0 0 44rpx; align-items:center; justify-content:center; width:44rpx; height:44rpx; margin-left:12rpx; border:1rpx solid rgba(255,255,255,.55); border-radius:50%; color:#fff; font-size:32rpx; }
+/* 官方资讯入口沿用首页快捷卡片的圆角、阴影和图标规格。 */
+.news-entry { min-height:178rpx; padding:0; border:2rpx solid rgba(255,255,255,.08); border-radius:22rpx; background:linear-gradient(145deg,#172554 0%,#2563eb 100%); box-shadow:0 12rpx 28rpx rgba(30,64,125,.24); }
+.news-entry .entry-bg-art { opacity:.48; }
+.news-entry .entry-card-tag { z-index:3; }
+.news-entry-art { right:14rpx; bottom:-12rpx; width:150rpx; height:150rpx; opacity:.94; }
+.news-entry-preview { display:none; }
 
 .page {
   position: relative;
