@@ -8,11 +8,11 @@
 .alert-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 28rpx;
-  padding: 26rpx 26rpx 22rpx;
-  margin-bottom: 18rpx;
+  border-radius: 26rpx;
+  padding: 20rpx 22rpx 18rpx;
+  margin-bottom: 14rpx;
   background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 56%, #3B82F6 100%);
-  box-shadow: 0 14rpx 32rpx rgba(37, 99, 235, 0.22);
+  box-shadow: 0 12rpx 28rpx rgba(37, 99, 235, 0.20);
 }
 
 .alert-hero-bg {
@@ -102,9 +102,9 @@
 .hero-kpis {
   display: flex;
   align-items: center;
-  margin-top: 22rpx;
-  padding: 16rpx 12rpx;
-  border-radius: 20rpx;
+  margin-top: 16rpx;
+  padding: 12rpx 10rpx;
+  border-radius: 18rpx;
   background: rgba(15, 23, 42, 0.22);
   border: 1rpx solid rgba(255, 255, 255, 0.14);
 }
@@ -145,19 +145,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14rpx;
-  padding: 18rpx 20rpx;
-  margin-bottom: 18rpx;
-  border-radius: 24rpx;
+  gap: 12rpx;
+  padding: 14rpx 18rpx;
+  margin-bottom: 14rpx;
+  border-radius: 22rpx;
   background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%);
   border: 1rpx solid #DBEAFE;
-  box-shadow: 0 8rpx 20rpx rgba(37, 99, 235, 0.06);
+  box-shadow: 0 6rpx 16rpx rgba(37, 99, 235, 0.06);
 }
 
 .push-icon-box {
-  width: 68rpx;
-  height: 68rpx;
-  border-radius: 18rpx;
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 16rpx;
   background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
   border: 1rpx solid #BFDBFE;
   display: flex;
@@ -167,8 +167,8 @@
 }
 
 .push-bell-icon {
-  width: 50rpx;
-  height: 50rpx;
+  width: 44rpx;
+  height: 44rpx;
 }
 
 .push-left {
