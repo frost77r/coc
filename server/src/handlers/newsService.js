@@ -164,8 +164,8 @@ async function summarizeNews(item, key) {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'deepseek-v4.1-flash-1214',
-      messages: [{ role: 'user', content: `请基于以下部落冲突官方资讯英文标题和摘要，写 2-3 句简体中文要点总结。突出玩家关心的时间、奖励和改动（原文未提及则不要臆测），游戏术语使用官方中文译名。只返回总结正文，不要标题或额外说明。\n英文标题：${item.title}\n英文摘要：${item.summary || ''}` }],
+      model: 'tierflow',
+      messages: [{ role: 'system', content: '你是部落冲突资讯编辑。直接输出最终中文总结，不要输出思考过程。' }, { role: 'user', content: `请基于以下部落冲突官方资讯英文标题和摘要，写 2-3 句简体中文要点总结。突出玩家关心的时间、奖励和改动（原文未提及则不要臆测），游戏术语使用官方中文译名。只返回总结正文，不要标题或额外说明。\n英文标题：${item.title}\n英文摘要：${item.summary || ''}` }],
     }),
     signal: AbortSignal.timeout(30000),
   });
