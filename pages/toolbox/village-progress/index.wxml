@@ -86,6 +86,10 @@
         <view class="sec-badges">
           <text class="slot-stat-pill busy">进行中 {{report.totalBusy}}/{{report.totalCap}}</text>
           <text class="slot-stat-pill idle" wx:if="{{report.idleSlotCount > 0}}">空闲 {{report.idleSlotCount}}</text>
+          <view class="slot-stat-pill alert-entry" bindtap="onOpenUpgradeAlerts">
+            <text>完工通知</text>
+            <text class="alert-dot-cnt" wx:if="{{crossFinishedCount > 0}}">{{crossFinishedCount}}</text>
+          </view>
         </view>
       </view>
 
@@ -124,7 +128,10 @@
             </view>
             <text class="up-lv" wx:else>{{item.subText}}</text>
           </view>
-          <view class="up-status-badge {{item.status}}">{{item.remText}}</view>
+          <view class="up-right-col">
+            <view class="up-status-badge {{item.status}}">{{item.remText}}</view>
+            <view class="up-cal-btn {{item.calendarAdded ? 'added' : ''}}" wx:if="{{item.status === 'busy'}}" data-index="{{index}}" bindtap="onAddSlotCalendar">{{item.calendarAdded ? '已设提醒' : '日历提醒'}}</view>
+          </view>
         </view>
       </view>
     </view>

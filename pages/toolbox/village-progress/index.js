@@ -3,6 +3,7 @@ const haptics = require('../../../utils/haptics');
 const iconService = require('../../../utils/cocIconService');
 const cnStore = require('../../../utils/cnAccountStore');
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
+const upgradeAlertService = require('../../../utils/upgradeAlertService');
 const progressEngine = require('../data/progressEngine');
 const { DEFAULT_PLAYER, VILLAGE_EXPORT_PREFIX, VILLAGE_SUMMARY_PREFIX } = require('../../../utils/storageKeys');
 
@@ -128,6 +129,7 @@ Page({
     collapseBuilderBase: true,
     activeUpgradeTab: 'all',
     visibleUpgradeSlots: [],
+    crossFinishedCount: 0,
     activeCat: 'all',
     report: null,
     visibleUnmaxed: [],
@@ -158,6 +160,7 @@ Page({
 
   onShow() {
     this._isPageVisible = true;
+    this._refreshCrossFinishedCount();
     const ctx = this._getActiveAccountContext();
     const key = ctx ? (ctx.region + ':' + ctx.tag) : 'none';
     if (this._loadedAccountKey !== key) {
@@ -526,6 +529,64 @@ Page({
     this.setData({ collapseBuilderBase: !this.data.collapseBuilderBase });
   },
 
+  _refreshCrossFinishedCount() {
+    try {
+      const s = upgradeAlertService.getHomeAlertSummary();
+      const cnt = s ? Number(s.finishedCount || 0) : 0;
+      if (cnt !== this.data.crossFinishedCount) {
+        this.setData({ crossFinishedCount: cnt });
+      }
+    } catch (e) {}
+  },
+
+  onOpenUpgradeAlerts() {
+    haptics.tap();
+    const tag = this.data.report && this.data.report.tag && this.data.report.tag !== '#DEMO19TH'
+      ? encodeURIComponent(this.data.report.tag)
+      : '';
+    wx.navigateTo({ url: '/pages/toolbox/upgrade-alerts/index' + (tag ? ('?tag=' + tag) : '') });
+  },
+
+  async onAddSlotCalendar(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    const slot = this.data.visibleUpgradeSlots && this.data.visibleUpgradeSlots[idx];
+    if (!slot || slot.status !== 'busy') return;
+    haptics.tap();
+    const exportTs = Number(slot.exportTs || 0);
+    const rawTimer = Number(slot.rawTimer || 0);
+    const finishAtMs = exportTs > 1000000000
+      ? (exportTs + rawTimer) * 1000
+      : (Date.now() + Number(slot.remSec || 0) * 1000);
+    const reportTag = (this.data.report && this.data.report.tag) || '';
+    const isCn = !!this.data.isLinkedCn;
+    const item = {
+      uid: villageJsonAdapter.normalizeTag(reportTag) + '|' + exportTs + '|' + slot.key,
+      tag: reportTag,
+      accountName: this.data.accountName || reportTag,
+      regionLabel: isCn ? '国服' : '国际服',
+      trackLabel: slot.trackLabel || '升级',
+      name: slot.name,
+      lvBadge: slot.lvBadge || ('Lv.' + slot.fromLv + '→' + slot.toLv),
+      finishAtMs
+    };
+    try {
+      const res = await upgradeAlertService.addUpgradeToCalendar(item);
+      if (res && res.ok) {
+        this.setData({ [`visibleUpgradeSlots[${idx}].calendarAdded`]: true });
+        wx.showToast({ title: '已加入手机日历提醒', icon: 'success' });
+      } else if (res && res.authDenied) {
+        wx.showModal({
+          title: '需要日历写入权限',
+          content: '你之前拒绝了写入日历权限，前往设置开启后即可到点准时响铃提醒。',
+          confirmText: '去开启',
+          success: (m) => { if (m.confirm) wx.openSetting({}); }
+        });
+      }
+    } catch (err) {
+      wx.showToast({ title: (err && err.message) || '添加失败', icon: 'none' });
+    }
+  },
+
   onOpenProgressPoster() {
     haptics.tap();
     const tag = this.data.report && this.data.report.tag && this.data.report.tag !== '#DEMO19TH'
@@ -703,7 +764,8 @@ Page({
       this._manualBuilderOverride = false;
 
       if (normTag && normTag !== '#DEMO19TH') {
-        if (cnStore.isCnAccount(normTag)) {
+        const isCn = cnStore.isCnAccount(normTag);
+        if (isCn) {
           this._linkedCnTag = normTag;
           cnStore.upsertFromJson(obj, { playerTag: normTag });
           if (report && report.overallPct > 0) {
@@ -714,9 +776,15 @@ Page({
           const storageKey = getExportStorageKey(normTag);
           try { wx.setStorageSync(storageKey, obj); } catch (e) {}
         }
+        upgradeAlertService.clearHandledForTag(normTag);
+        const disp = this._resolveAccountDisplay(normTag);
+        upgradeAlertService.syncAccountUpgradesToCloud(normTag, disp.name || normTag, isCn ? 'cn' : 'global', obj);
       }
 
-      this.setData({ activeCat: 'all', activeUpgradeTab: 'all', importError: '' }, () => this._rebuildReport());
+      this.setData({ activeCat: 'all', activeUpgradeTab: 'all', importError: '' }, () => {
+        this._rebuildReport();
+        this._refreshCrossFinishedCount();
+      });
       wx.showToast({ title: '全村进度已更新', icon: 'success' });
       return true;
     } catch (e) {

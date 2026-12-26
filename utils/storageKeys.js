@@ -10,5 +10,7 @@ module.exports = {
   CN_JSON_PREFIX: 'coc_cn_json_v1_',
   ACTIVE_DEFAULT_ACCOUNT: 'coc_active_default_account_v1',
   VILLAGE_EXPORT_PREFIX: 'coc_village_export_v2_',
-  VILLAGE_SUMMARY_PREFIX: 'coc_village_summary_v1_'
+  VILLAGE_SUMMARY_PREFIX: 'coc_village_summary_v1_',
+  UPGRADE_ALERTS_HANDLED: 'coc_upgrade_alerts_handled_v1',
+  UPGRADE_CALENDAR_ADDED: 'coc_upgrade_calendar_added_v1'
 };

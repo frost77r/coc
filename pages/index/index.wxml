@@ -292,6 +292,25 @@
       </block>
     </view>
 
+    <!-- 跨账号升级完工播报条（仅当任意绑定账号有未处理完工项时显示） -->
+    <view class="home-alert-strip" wx:if="{{upgradeAlertBanner && upgradeAlertBanner.hasFinished}}" bindtap="goUpgradeAlerts">
+      <view class="has-icon-box">
+        <image class="has-game-icon" src="{{alertIconUrl}}" mode="aspectFit" wx:if="{{alertIconUrl}}" />
+        <text class="has-icon-fallback" wx:else>完</text>
+      </view>
+      <view class="has-copy">
+        <view class="has-head-row">
+          <text class="has-badge">完工提醒</text>
+          <text class="has-title">{{upgradeAlertBanner.headline}}</text>
+        </view>
+        <text class="has-sub">{{upgradeAlertBanner.subline}}</text>
+      </view>
+      <view class="has-cta">
+        <text>查看</text>
+        <text class="action-arrow">›</text>
+      </view>
+    </view>
+
     <!-- 主页入口 -->
     <view class="home-entry-grid compact">
       <view class="home-entry-card world" bindtap="goHomeworld">

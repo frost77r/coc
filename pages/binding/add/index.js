@@ -2,6 +2,7 @@ const { callApi } = require('../../../utils/api');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const cnStore = require('../../../utils/cnAccountStore');
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
+const upgradeAlertService = require('../../../utils/upgradeAlertService');
 const haptics = require('../../../utils/haptics');
 // pages/binding/add/index.js
 // 添加绑定页面 - 支持国际服（API 绑定/关注）、国服（JSON 导入）与部落绑定
@@ -147,6 +148,11 @@ Page({
         customName: (this.data.cnNickname || '').trim(),
         setAsDefault: true
       });
+      upgradeAlertService.clearHandledForTag(res.account.playerTag);
+      const freshRaw = cnStore.getRawJson(res.account.playerTag);
+      if (freshRaw) {
+        upgradeAlertService.syncAccountUpgradesToCloud(res.account.playerTag, res.account.playerName, 'cn', freshRaw);
+      }
       bindingDomain.invalidatePlayers();
       wx.setStorageSync('defaultPlayer', res.account);
       const app = getApp();

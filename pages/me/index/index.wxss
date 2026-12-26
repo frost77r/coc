@@ -616,6 +616,21 @@
   color: #D97706;
 }
 
+.me-alert-badge {
+  min-width: 34rpx;
+  height: 34rpx;
+  line-height: 34rpx;
+  padding: 0 10rpx;
+  margin-right: 8rpx;
+  border-radius: 999rpx;
+  text-align: center;
+  background: #EF4444;
+  color: #FFFFFF;
+  font-size: 20rpx;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
 .feedback-menu-btn {
   width: 100% !important;
   margin-left: 0 !important;

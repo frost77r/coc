@@ -898,6 +898,96 @@
   border-radius: 999rpx;
 }
 
+/* ===== 跨账号升级完工播报条 ===== */
+.home-alert-strip {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 0 24rpx 18rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 55%, #FEFCE8 100%);
+  border: 1rpx solid #A7F3D0;
+  box-shadow: 0 8rpx 20rpx rgba(16, 185, 129, 0.10);
+}
+
+.has-icon-box {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #BBF7D0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.has-game-icon {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.has-icon-fallback {
+  font-size: 22rpx;
+  font-weight: 900;
+  color: #059669;
+}
+
+.has-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.has-head-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.has-badge {
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: #10B981;
+  color: #FFFFFF;
+  font-size: 18rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.has-title {
+  font-size: 24rpx;
+  font-weight: 900;
+  color: #065F46;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.has-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #047857;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.has-cta {
+  display: flex;
+  align-items: center;
+  gap: 2rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  font-size: 21rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
 /* ===== 信息行 ===== */
 
 .info-row {

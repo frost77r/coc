@@ -4,6 +4,7 @@ const cache = require('../../utils/cache');
 const bindingDomain = require('../../utils/cache/domains/binding');
 const cnStore = require('../../utils/cnAccountStore');
 const villageJsonAdapter = require('../../utils/villageJsonAdapter');
+const upgradeAlertService = require('../../utils/upgradeAlertService');
 const warStatus = require('../../utils/warStatus');
 const {
   formatRole, formatWarPreference, formatVillage, translateItemName,
@@ -150,7 +151,11 @@ Page({
     leagueSignupEntry: null,
 
     // 战争状态: 'none' | 'war' | 'cwl'
-    clanWarStatus: 'none'
+    clanWarStatus: 'none',
+
+    // 跨账号升级完工播报条（有已完工项时展示）
+    upgradeAlertBanner: null,
+    alertIconUrl: ''
   },
   onLoad() {
     this._isPageVisible = true;
@@ -203,9 +208,22 @@ Page({
     }
 
     // 独立请求/初始化图标 manifest，确保大本营等图标能正常解析
+    this._refreshUpgradeAlertBanner();
     iconService.initIconManifest({ backgroundRefresh: true }).catch(err => {
       console.warn('[index] init icon manifest failed:', err);
     });
+  },
+
+  _refreshUpgradeAlertBanner() {
+    try {
+      const summary = upgradeAlertService.getHomeAlertSummary();
+      const prev = this.data.upgradeAlertBanner;
+      const alertIconUrl = iconService.getIconByType('village', "Builder's Hut") || '';
+      const next = summary && summary.hasFinished ? summary : null;
+      if (JSON.stringify(prev) !== JSON.stringify(next) || (next && this.data.alertIconUrl !== alertIconUrl)) {
+        this.setData({ upgradeAlertBanner: next, alertIconUrl });
+      }
+    } catch (e) {}
   },
 
   onHide() {
@@ -258,7 +276,10 @@ Page({
     if (!nextCard) return;
     const prev = p.homeUpgradeCard;
     if (prev.name !== nextCard.name || prev.done !== nextCard.done || prev.activeCount !== nextCard.activeCount) {
-      this.setData({ 'playerProcessed.homeUpgradeCard': nextCard }, () => this._startHomeUpgradeTicker(nextCard.remSec));
+      this.setData({ 'playerProcessed.homeUpgradeCard': nextCard }, () => {
+        this._startHomeUpgradeTicker(nextCard.remSec);
+        if (nextCard.done) this._refreshUpgradeAlertBanner();
+      });
       return;
     }
     const patch = {};
@@ -280,6 +301,7 @@ Page({
 
   onShow() {
     this._isPageVisible = true;
+    this._refreshUpgradeAlertBanner();
     // 设置 tabBar 选中状态
     const tabBar = typeof this.getTabBar === 'function' ? this.getTabBar() : null;
     if (tabBar && tabBar.syncSelectedByRoute) {
@@ -575,6 +597,11 @@ Page({
             if (!confirmRes.confirm) return;
             try {
               const saved = cnStore.upsertFromJson(text, { playerTag: normExpected || parsedTag, setAsDefault: true });
+              upgradeAlertService.clearHandledForTag(saved.account.playerTag);
+              const freshRaw = cnStore.getRawJson(saved.account.playerTag);
+              if (freshRaw) {
+                upgradeAlertService.syncAccountUpgradesToCloud(saved.account.playerTag, saved.account.playerName, 'cn', freshRaw);
+              }
               bindingDomain.invalidatePlayers();
               wx.setStorageSync('defaultPlayer', saved.account);
               this._playerFull = saved.player;
@@ -583,7 +610,10 @@ Page({
                 playerProcessed: normalizePlayerData(saved.player),
                 loading: false,
                 error: null
-              }, () => this._startHomeUpgradeTicker());
+              }, () => {
+                this._startHomeUpgradeTicker();
+                this._refreshUpgradeAlertBanner();
+              });
               haptics.success();
               wx.showToast({ title: '国服数据已更新', icon: 'success' });
             } catch (e) {
@@ -892,6 +922,11 @@ Page({
   // 成就筛选切换
   toggleIncompleteOnly() {
     this.setData({ showIncompleteOnly: !this.data.showIncompleteOnly });
+  },
+
+  goUpgradeAlerts() {
+    haptics.tap();
+    wx.navigateTo({ url: '/pages/toolbox/upgrade-alerts/index' });
   },
 
   // 分享

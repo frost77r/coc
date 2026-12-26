@@ -1,0 +1,165 @@
+<view style="{{themeStyle}}" class="page">
+  <!-- 顶部总览英雄卡 -->
+  <view class="alert-hero">
+    <image class="hero-art-bg alert-hero-bg" src="/images/art/card-json-import.jpg" mode="aspectFill" />
+    <view class="hero-row">
+      <view class="hero-left">
+        <view class="hero-icon-box">
+          <image class="hero-game-icon" src="{{heroIconUrl}}" mode="aspectFit" wx:if="{{heroIconUrl}}" />
+          <text class="hero-icon-fallback" wx:else>工</text>
+        </view>
+        <view class="hero-copy">
+          <text class="hero-title">升级完工通知</text>
+          <text class="hero-sub">跨账号追踪建筑 · 英雄 · 实验室 · 战宠</text>
+        </view>
+      </view>
+      <view class="hero-action" bindtap="onGoUpdateJson">导入JSON</view>
+    </view>
+
+    <view class="hero-kpis">
+      <view class="kpi-item">
+        <text class="kpi-val {{finishedCount > 0 ? 'hot' : ''}}">{{finishedCount}}</text>
+        <text class="kpi-lbl">已完工待处理</text>
+      </view>
+      <view class="kpi-divider"></view>
+      <view class="kpi-item">
+        <text class="kpi-val">{{soonCount}}</text>
+        <text class="kpi-lbl">24h 内完工</text>
+      </view>
+      <view class="kpi-divider"></view>
+      <view class="kpi-item">
+        <text class="kpi-val">{{trackedAccountCount}}</text>
+        <text class="kpi-lbl">追踪账号数</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 微信服务通知 / 手机日历提醒控制条 -->
+  <view class="push-bar">
+    <block wx:if="{{pushConfig.configured}}">
+      <view class="push-left">
+        <view class="push-title-row">
+          <view class="push-dot {{pushConfig.pushEnabled && pushConfig.remainingQuota > 0 ? 'on' : ''}}"></view>
+          <text class="push-title">微信服务通知</text>
+          <text class="push-quota">剩余 {{pushConfig.remainingQuota}} 次</text>
+        </view>
+        <text class="push-desc">到期自动合并推送，点击服务通知直达进度页</text>
+      </view>
+      <view class="push-actions">
+        <view class="push-pill ghost" bindtap="onTogglePush">{{pushConfig.pushEnabled ? '暂停' : '开启'}}</view>
+        <view class="push-pill primary" bindtap="onSubscribeWeChat">{{subscribing ? '授权中...' : '预约 +1'}}</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="push-left">
+        <view class="push-title-row">
+          <view class="push-dot on"></view>
+          <text class="push-title">手机日历提醒已就绪</text>
+        </view>
+        <text class="push-desc">进行中项目可一键写入系统日历，到点准时响铃</text>
+      </view>
+      <view class="push-actions">
+        <view class="push-pill ghost" bindtap="onSubscribeWeChat">微信推送</view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 尚未导入任何账号 JSON -->
+  <view class="empty-card" wx:if="{{trackedAccountCount === 0}}">
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
+    <text class="empty-title">暂无追踪中的村庄进度</text>
+    <text class="empty-desc">在「全村进度追踪」导入国际服或国服村庄 JSON 后，这里会自动跨账号监控所有升级倒计时与完工动态。</text>
+    <view class="primary-btn" bindtap="onGoUpdateJson">去导入村庄 JSON</view>
+  </view>
+
+  <block wx:else>
+    <!-- 状态双 Tab -->
+    <view class="seg-tabs">
+      <view class="seg-tab {{activeTab === 'done' ? 'active' : ''}}" data-tab="done" bindtap="onSelectTab">
+        <text>已完工</text>
+        <text class="seg-badge {{finishedCount > 0 ? 'hot' : ''}}">{{finishedCount}}</text>
+      </view>
+      <view class="seg-tab {{activeTab === 'active' ? 'active' : ''}}" data-tab="active" bindtap="onSelectTab">
+        <text>进行中</text>
+        <text class="seg-badge">{{activeCount}}</text>
+      </view>
+    </view>
+
+    <!-- 多账号筛选胶囊 -->
+    <scroll-view class="acc-scroll" scroll-x enhanced show-scrollbar="{{false}}" wx:if="{{accountFilters.length > 2}}">
+      <view class="acc-row">
+        <view
+          class="acc-pill {{selectedTag === item.tag ? 'active' : ''}}"
+          wx:for="{{accountFilters}}"
+          wx:key="tag"
+          data-tag="{{item.tag}}"
+          bindtap="onSelectAccount"
+        >
+          <view class="acc-region-dot {{item.isCn ? 'cn' : 'gl'}}" wx:if="{{item.tag !== 'all'}}"></view>
+          <text class="acc-pill-name">{{item.name}}</text>
+          <text class="acc-pill-cnt" wx:if="{{item.count > 0}}">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 当前 Tab 空态 -->
+    <view class="tab-empty-card" wx:if="{{visibleGroups.length === 0}}">
+      <text class="tab-empty-title">{{activeTab === 'done' ? '太棒了，当前没有待处理的已完工项目' : '当前没有进行中的升级倒计时'}}</text>
+      <text class="tab-empty-desc">{{activeTab === 'done' ? '可以切换到「进行中」查看即将完工的项目并设置日历提醒' : '在游戏内新开升级后，点右上角导入最新 JSON 即可继续追踪'}}</text>
+    </view>
+
+    <!-- 按账号分组卡片 -->
+    <view class="group-card" wx:for="{{visibleGroups}}" wx:key="tag" wx:for-item="grp" wx:for-index="gidx">
+      <view class="grp-head">
+        <view class="grp-id">
+          <image class="grp-th-icon" src="{{grp.thIconUrl}}" mode="aspectFit" wx:if="{{grp.thIconUrl}}" />
+          <view class="grp-th-fallback" wx:else>TH{{grp.th}}</view>
+          <view class="grp-meta">
+            <view class="grp-name-row">
+              <text class="grp-name">{{grp.name}}</text>
+              <text class="region-tag {{grp.isCn ? 'cn' : 'gl'}}">{{grp.regionLabel}}</text>
+            </view>
+            <view class="grp-sub-row">
+              <text class="grp-tag">{{grp.tag}}</text>
+              <text class="grp-idle-pill" wx:if="{{grp.idleHintsText}}">{{grp.idleHintsText}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="grp-head-acts">
+          <view class="mini-pill done-all" wx:if="{{activeTab === 'done' && grp.items.length >= 2}}" data-tag="{{grp.tag}}" bindtap="onMarkAccountAllHandled">全部已处理</view>
+          <view class="mini-pill" bindtap="onGoUpdateJson">更新</view>
+        </view>
+      </view>
+
+      <view class="item-list">
+        <view class="alert-row {{activeTab === 'done' ? 'is-done' : ''}}" wx:for="{{grp.items}}" wx:key="uid">
+          <view class="item-icon-box {{activeTab === 'done' ? 'done' : ''}}">
+            <image class="item-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load binderror="onIconError" data-gidx="{{gidx}}" data-idx="{{index}}" wx:if="{{item.iconUrl}}" />
+            <text class="item-fallback" wx:else>{{item.iconBadge}}</text>
+          </view>
+          <view class="item-mid">
+            <view class="item-title-line">
+              <text class="item-name">{{item.name}}</text>
+              <text class="item-lv">{{item.lvBadge}}</text>
+              <text class="item-track">{{item.trackLabel}}</text>
+            </view>
+            <block wx:if="{{activeTab === 'done'}}">
+              <text class="item-done-ago">{{item.doneAgoText}}</text>
+            </block>
+            <block wx:else>
+              <view class="prog-row">
+                <view class="prog-bg"><view class="prog-fill {{item.soon ? 'soon' : ''}}" style="width: {{item.timePct}}%;"></view></view>
+                <text class="prog-rem {{item.soon ? 'soon' : ''}}">{{item.remText}}</text>
+              </view>
+              <text class="item-clock">预计 {{item.finishClockText}} 完工</text>
+            </block>
+          </view>
+          <view class="item-right">
+            <view class="row-btn handle" wx:if="{{activeTab === 'done'}}" data-gidx="{{gidx}}" data-idx="{{index}}" bindtap="onMarkHandled">已处理</view>
+            <view class="row-btn cal {{item.calendarAdded ? 'added' : ''}}" wx:else data-gidx="{{gidx}}" data-idx="{{index}}" bindtap="onAddCalendar">{{item.calendarAdded ? '已加日历' : '日历提醒'}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>
