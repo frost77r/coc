@@ -223,7 +223,7 @@ Page({
     try {
       const summary = upgradeAlertService.getHomeAlertSummary();
       const prev = this.data.upgradeAlertBanner;
-      const alertIconUrl = iconService.getIconByType('village', "Builder's Hut") || '';
+      const alertIconUrl = iconService.getIconByType('village', 'Helper Hut') || '';
       const newsIconUrl = iconService.getEquipmentIcon('Eternal Tome') || '';
       const next = summary || null;
       if (

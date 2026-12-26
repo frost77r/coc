@@ -36,11 +36,11 @@ Page({
     if (initTag) this._initTag = initTag;
     this.setData({
       themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
-      heroIconUrl: iconService.getIconByType('village', "Builder's Hut") || ''
+      heroIconUrl: iconService.getIconByType('village', 'Helper Hut') || ''
     });
     if (iconService.onManifestUpdated) {
       this._offManifest = iconService.onManifestUpdated(() => {
-        this.setData({ heroIconUrl: iconService.getIconByType('village', "Builder's Hut") || '' });
+        this.setData({ heroIconUrl: iconService.getIconByType('village', 'Helper Hut') || '' });
         this._refreshLocal();
       });
     }

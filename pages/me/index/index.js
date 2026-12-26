@@ -58,7 +58,7 @@ Page({
         clan: iconService.getIconByType('village', 'Clan Castle'),
         clean: iconService.getSpellIcon('Recall Spell'),
         sync: iconService.getIconByType('village', 'Laboratory'),
-        alerts: iconService.getIconByType('village', "Builder's Hut"),
+        alerts: iconService.getIconByType('village', 'Helper Hut'),
         feedback: iconService.getEquipmentIcon('Healing Tome')
       }
     });
