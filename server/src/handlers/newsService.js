@@ -3,6 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const runFile = promisify(execFile);
 const { getDb, now } = require('../db');
 const cache = require('../cache');
 
@@ -40,7 +43,7 @@ function getArticles(html) {
   return [...found.values()];
 }
 function readNews() {
-  return getDb().prepare('SELECT id, title, summary, title_zh AS titleZh, summary_zh AS summaryZh, image_url AS imageUrl, published_at AS publishedAt, url, category FROM official_news ORDER BY published_at DESC, id DESC').all();
+  return getDb().prepare('SELECT id, title, summary, title_zh AS titleZh, summary_zh AS summaryZh, image_url AS imageUrl, ai_image_url AS aiImageUrl, published_at AS publishedAt, url, category FROM official_news ORDER BY published_at DESC, id DESC').all();
 }
 function presentNews(rows) {
   return rows.map((row) => ({ ...row, title: row.titleZh || row.title, summary: row.titleZh ? (row.summaryZh || '') : row.summary, titleEn: row.title }));
@@ -89,6 +92,73 @@ async function getTranslationKey() {
     return row && row.key;
   } finally { db.close(); }
 }
+async function getImageGenerationKey() {
+  const Database = require('better-sqlite3');
+  const db = new Database('/opt/metapi/data/hub.db', { readonly: true, fileMustExist: true });
+  try {
+    const row = db.prepare('SELECT key FROM downstream_api_keys WHERE id = ? AND enabled = 1').get(21);
+    return row && row.key;
+  } finally { db.close(); }
+}
+async function generateAiImage(item, key) {
+  const prompt = `Create an original landscape illustration for a Clash of Clans official news article. Use a polished, colorful Clash of Clans cartoon game-art style. Make the scene clearly relevant to this news: interpret the subject of the title and summary visually, with specific fitting setting and objects (for example, winter hunting means a snowy village; a forge event means a blacksmith workshop; equipment rarity means glowing fantasy equipment). English title: ${item.title}. English summary: ${item.summary || 'No summary provided.'}. Compose an attractive scene with its visual focal point in the upper and middle areas; keep the lower part of the image slightly darker and visually calm so a headline can be overlaid. No text, no letters, no logo, no watermark.`;
+  const resp = await fetch('http://127.0.0.1:38471/v1/images/generations', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'gpt-image-2.6-sunburst', prompt, size: '1536x1024' }),
+    signal: AbortSignal.timeout(50000),
+  });
+  if (!resp.ok) throw new Error(`image generation HTTP ${resp.status}`);
+  const payload = await resp.json();
+  const itemData = payload?.data?.[0];
+  if (typeof itemData?.b64_json === 'string' && itemData.b64_json) return Buffer.from(itemData.b64_json, 'base64');
+  if (typeof itemData?.url === 'string' && itemData.url) {
+    const parsed = new URL(itemData.url);
+    if (parsed.protocol !== 'https:') throw new Error('generated image URL must use HTTPS');
+    fs.mkdirSync(PUBLIC_DIR, { recursive: true, mode: 0o755 });
+    const tempPath = path.join(PUBLIC_DIR, `.generated-${process.pid}-${crypto.randomBytes(8).toString('hex')}`);
+    try {
+      await runFile('curl', ['--fail', '--silent', '--show-error', '--location', '--proto', '=https', '--proto-redir', '=https', '--max-filesize', '25165824', '--max-time', '30', '--proxy', 'http://127.0.0.1:7890', '--output', tempPath, parsed.toString()], { timeout: 35000 });
+      const bytes = fs.readFileSync(tempPath);
+      if (!bytes.length || bytes.length > 24 * 1024 * 1024) throw new Error('generated image size invalid');
+      return bytes;
+    } finally { try { fs.unlinkSync(tempPath); } catch { /* no temporary file */ } }
+  }
+  throw new Error('image generation response missing image data');
+}
+function isPng(bytes) { return Buffer.isBuffer(bytes) && bytes.length >= 24 && bytes.length <= 24 * 1024 * 1024 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) && bytes.toString('ascii', 12, 16) === 'IHDR'; }
+async function generateMissingNewsImages(db) {
+  const pending = db.prepare("SELECT id, title, summary FROM official_news WHERE ai_image_url IS NULL OR trim(ai_image_url) = '' ORDER BY published_at DESC, id DESC LIMIT 3").all();
+  if (!pending.length) return 0;
+  let key;
+  try { key = await getImageGenerationKey(); } catch { return 0; }
+  if (!key) return 0;
+  const update = db.prepare("UPDATE official_news SET ai_image_url = ?, updated_at = ? WHERE id = ? AND (ai_image_url IS NULL OR trim(ai_image_url) = '')");
+  let generatedCount = 0;
+  for (const item of pending) {
+    try {
+      const bytes = await generateAiImage(item, key);
+      if (!bytes.length || bytes.length > 24 * 1024 * 1024) throw new Error('generated image size invalid');
+      fs.mkdirSync(PUBLIC_DIR, { recursive: true, mode: 0o755 });
+      const base = `ai-${item.id}`;
+      const tmpBase = `.ai-${item.id}-${crypto.randomBytes(8).toString('hex')}`;
+      const tmpPng = path.join(PUBLIC_DIR, `${tmpBase}.png`);
+      const tmpWebp = path.join(PUBLIC_DIR, `${tmpBase}.webp`);
+      const finalPng = path.join(PUBLIC_DIR, `${base}.png`);
+      const finalWebp = path.join(PUBLIC_DIR, `${base}.webp`);
+      fs.writeFileSync(tmpPng, bytes, { mode: 0o644, flag: 'wx' });
+      let filename = `${base}.png`;
+      try {
+        await runFile('cwebp', ['-quiet', '-resize', '1080', '0', '-q', '80', tmpPng, '-o', tmpWebp], { timeout: 30000 });
+        fs.renameSync(tmpWebp, finalWebp);
+        filename = `${base}.webp`;
+      } catch { fs.renameSync(tmpPng, finalPng); }
+      try { fs.unlinkSync(tmpPng); } catch { /* converted to WebP */ }
+      generatedCount += update.run(`${PUBLIC_BASE}${filename}`, now(), item.id).changes;
+    } catch (err) { console.warn('news AI image generation failed for item:', item.id, err.message); }
+  }
+  return generatedCount;
+}
 async function translateNews(item, key) {
   const resp = await fetch('http://127.0.0.1:38471/v1/chat/completions', {
     method: 'POST',
@@ -125,6 +195,7 @@ async function translateMissingNews(db) {
 }
 async function syncNews() {
   let existing = [];
+  let imagePassAttempted = false;
   try {
     const db = getDb();
     existing = readNews();
@@ -157,10 +228,20 @@ async function syncNews() {
       published_at=excluded.published_at, category=excluded.category, updated_at=excluded.updated_at`);
     db.transaction((items) => { for (const item of items) insert.run(item.title, item.summary, item.imageUrl, item.publishedAt, item.url, item.category, now()); })(rows);
     await translateMissingNews(db);
+    imagePassAttempted = true;
+    await generateMissingNewsImages(db);
     cache.del(CACHE_KEY);
     return { ok: true, count: rows.length, data: presentNews(readNews()) };
   } catch (err) {
     console.warn('news sync failed, preserving existing data:', err.message);
+    try {
+      if (!imagePassAttempted) {
+        imagePassAttempted = true;
+        await generateMissingNewsImages(getDb());
+      }
+      existing = readNews();
+      cache.del(CACHE_KEY);
+    } catch (imageErr) { console.warn('news AI image pass failed:', imageErr.message); }
     return { ok: existing.length > 0, count: existing.length, data: presentNews(existing), degraded: true, message: existing.length ? '官方博客暂不可达，已保留现有资讯' : '官方博客暂不可达，暂时没有可用资讯' };
   }
 }

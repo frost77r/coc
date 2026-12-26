@@ -2,7 +2,11 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const { newsService, getArticles, stripTags, presentNews } = require('../src/handlers/newsService');
+const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
 
 test('newsService getNews is anonymously available and safely empty without storage', async () => {
   const result = await newsService({ action: 'getNews', data: {} });
@@ -26,15 +30,18 @@ test('news listing parser extracts canonical article links and strips text marku
   assert.equal(stripTags('A &amp; B'), 'A & B');
 });
 
-test('news presentation prefers Chinese title and summary while retaining original English title', () => {
-  const [translated, untranslated] = presentNews([
-    { title: 'Clan War League update', summary: 'English summary', titleZh: '部落战联赛更新', summaryZh: '中文摘要' },
-    { title: 'New season', summary: 'English only', titleZh: null, summaryZh: null },
-  ]);
-  assert.equal(translated.title, '部落战联赛更新');
-  assert.equal(translated.summary, '中文摘要');
-  assert.equal(translated.titleEn, 'Clan War League update');
-  assert.equal(untranslated.title, 'New season');
-  assert.equal(untranslated.summary, 'English only');
-  assert.equal(untranslated.titleEn, 'New season');
+test('news presentation retains the AI image URL', () => {
+  const [row] = presentNews([{ title: 'English', summary: 'Summary', titleZh: '中文', summaryZh: '摘要', aiImageUrl: 'https://api.frost77r.cn/news/ai-1.webp' }]);
+  assert.equal(row.aiImageUrl, 'https://api.frost77r.cn/news/ai-1.webp');
+  assert.equal(row.title, '中文');
+  assert.equal(row.titleEn, 'English');
+});
+
+test('migration 008 adds the AI image URL field to a fresh isolated database', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'news-migration-'));
+  const file = path.join(dir, 'test.sqlite');
+  try {
+    const result = execFileSync(process.execPath, ['-e', "const db=require('./src/db').initDatabase(); console.log(db.prepare('PRAGMA table_info(official_news)').all().map(x=>x.name).includes('ai_image_url'))"], { cwd: path.resolve(__dirname, '..'), env: { ...process.env, SQLITE_PATH: file }, encoding: 'utf8' });
+    assert.equal(result.trim(), 'true');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

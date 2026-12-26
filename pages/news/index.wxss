@@ -1,12 +1,18 @@
-page { background: var(--page-bg, #f5f9ff); }
-.page { min-height: 100vh; padding: 24rpx 28rpx calc(150rpx + env(safe-area-inset-bottom)); box-sizing: border-box; background: var(--page-bg, #f5f9ff); }
-.hero { position: relative; height: 360rpx; overflow: hidden; margin-bottom: 26rpx; border-radius: 28rpx; background: #263447; box-shadow: 0 14rpx 36rpx rgba(18, 31, 49, .16); }
+page { background: var(--page-bg, #f5f8fc); }
+.page { min-height: 100vh; padding: 20rpx 28rpx calc(150rpx + env(safe-area-inset-bottom)); box-sizing: border-box; background: var(--page-bg, #f5f8fc); }
+.hero { position: relative; height: 390rpx; overflow: hidden; margin-bottom: 38rpx; border-radius: 30rpx; background: #263447; box-shadow: 0 18rpx 42rpx rgba(18, 31, 49, .18); }
 .hero-image, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero-shade { background: linear-gradient(90deg, rgba(9, 18, 30, .78), rgba(9, 18, 30, .32) 68%, rgba(9, 18, 30, .2)), linear-gradient(0deg, rgba(9, 18, 30, .36), transparent 70%); }
-.hero-copy { position: absolute; left: 32rpx; right: 28rpx; bottom: 32rpx; color: #fff; }
-.hero-eyebrow { display: block; margin-bottom: 10rpx; color: rgba(255, 255, 255, .76); font-size: 19rpx; font-weight: 700; letter-spacing: 3rpx; }
-.hero-title { display: block; font-size: 58rpx; line-height: 1.2; font-weight: 800; letter-spacing: 2rpx; }
-.hero-subtitle { display: block; margin-top: 10rpx; color: rgba(255, 255, 255, .86); font-size: 24rpx; }
+.hero-shade { background: linear-gradient(90deg, rgba(8, 17, 28, .76), rgba(8, 17, 28, .25) 75%), linear-gradient(0deg, rgba(8, 17, 28, .52), transparent 78%); }
+.hero-copy { position: absolute; left: 34rpx; right: 30rpx; bottom: 76rpx; color: #fff; }
+.hero-eyebrow { display: block; margin-bottom: 12rpx; color: rgba(255, 255, 255, .76); font-size: 19rpx; font-weight: 700; letter-spacing: 4rpx; }
+.hero-title { display: block; font-size: 62rpx; line-height: 1.18; font-weight: 800; letter-spacing: 2rpx; }
+.hero-subtitle { display: block; margin-top: 11rpx; color: rgba(255, 255, 255, .88); font-size: 24rpx; }
+.hero-accent { position: absolute; left: 34rpx; right: 30rpx; bottom: 25rpx; display: flex; align-items: center; gap: 12rpx; color: rgba(255,255,255,.72); font-size: 19rpx; letter-spacing: 1rpx; }
+.accent-line { width: 36rpx; height: 2rpx; background: #f6c768; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; margin: 0 4rpx 19rpx; }
+.section-kicker { display: block; margin-bottom: 4rpx; color: #8896a8; font-size: 17rpx; font-weight: 700; letter-spacing: 3rpx; }
+.section-title { display: block; color: var(--text-main, #223047); font-size: 34rpx; font-weight: 800; letter-spacing: 1rpx; }
+.section-note { padding-bottom: 5rpx; color: var(--text-sub, #8995a5); font-size: 19rpx; }
 .state-card, .news-card { background: var(--card-bg, #fff); border: 1rpx solid var(--border-color, #e7edf5); border-radius: 22rpx; box-shadow: 0 8rpx 24rpx rgba(35, 54, 78, .06); }
 .state-card { padding: 42rpx 28rpx; color: var(--text-sub, #718096); text-align: center; font-size: 26rpx; }
 .state-title { display: block; color: var(--text-main, #243247); font-size: 29rpx; font-weight: 700; }
@@ -20,24 +26,27 @@ page { background: var(--page-bg, #f5f9ff); }
 @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
 .retry-button { width: 180rpx; margin: 26rpx auto 0; color: var(--primary, #3b82f6); background: transparent; border: 1rpx solid var(--border-color, #d9e2ef); border-radius: 12rpx; font-size: 25rpx; }
 .news-list { display: flex; flex-direction: column; gap: 20rpx; }
-.featured-card { position: relative; height: 440rpx; overflow: hidden; border-radius: 24rpx; background: #34445a; box-shadow: 0 10rpx 30rpx rgba(35, 54, 78, .13); }
+.featured-card { position: relative; height: 470rpx; overflow: hidden; border-radius: 26rpx; background: #34445a; box-shadow: 0 14rpx 36rpx rgba(35, 54, 78, .15); }
 .featured-image { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--surface, #dce5ef); }
 .featured-image-empty { background: linear-gradient(135deg, #465a73, #27364a); }
-.featured-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9, 18, 30, .9), rgba(9, 18, 30, .04) 78%); }
-.featured-copy { position: absolute; left: 26rpx; right: 26rpx; bottom: 24rpx; }
+.featured-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7, 15, 26, .94), rgba(7, 15, 26, .22) 57%, rgba(7, 15, 26, .02)); }
+.featured-copy { position: absolute; left: 28rpx; right: 28rpx; bottom: 27rpx; }
 .featured-meta, .news-meta, .news-footer { display: flex; align-items: center; justify-content: space-between; }
-.category-pill { padding: 6rpx 13rpx; color: #fff; background: rgba(59, 130, 246, .82); border-radius: 8rpx; font-size: 21rpx; }
-.featured-date { color: rgba(255, 255, 255, .82); font-size: 22rpx; }
-.featured-title { display: -webkit-box; overflow: hidden; margin-top: 14rpx; color: #fff; font-size: 34rpx; line-height: 1.42; font-weight: 750; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.featured-hint { display: block; margin-top: 12rpx; color: rgba(255, 255, 255, .7); font-size: 21rpx; }
-.news-card { display: flex; overflow: hidden; min-height: 186rpx; }
-.news-cover { flex: 0 0 220rpx; width: 220rpx; min-height: 186rpx; background: var(--surface, #edf2f7); }
+.category-pill { padding: 7rpx 14rpx; color: #fff; background: rgba(45, 115, 213, .9); border-radius: 8rpx; font-size: 21rpx; }
+.featured-date { color: rgba(255, 255, 255, .82); font-size: 21rpx; }
+.featured-title { display: -webkit-box; overflow: hidden; margin-top: 15rpx; color: #fff; font-size: 36rpx; line-height: 1.42; font-weight: 750; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.featured-hint { display: block; margin-top: 13rpx; color: rgba(255, 255, 255, .75); font-size: 21rpx; }
+.hint-arrow { margin-left: 5rpx; color: #f6c768; }
+.featured-index { position: absolute; top: 20rpx; right: 22rpx; color: rgba(255,255,255,.75); font-size: 20rpx; font-weight: 700; letter-spacing: 2rpx; }
+.news-card { position: relative; display: flex; overflow: hidden; min-height: 194rpx; }
+.news-cover { flex: 0 0 220rpx; width: 220rpx; min-height: 194rpx; background: var(--surface, #edf2f7); }
 .news-cover-empty { display: flex; align-items: center; justify-content: center; color: var(--text-sub, #718096); font-size: 19rpx; letter-spacing: 2rpx; }
-.news-content { flex: 1; min-width: 0; padding: 18rpx 18rpx 15rpx; }
+.cover-mark { position: absolute; top: 12rpx; left: 13rpx; padding: 4rpx 9rpx; color: #fff; background: rgba(20, 32, 47, .58); border-radius: 6rpx; font-size: 17rpx; letter-spacing: 1rpx; }
+.news-content { flex: 1; min-width: 0; padding: 18rpx 18rpx 14rpx; }
 .news-category { max-width: 180rpx; overflow: hidden; padding: 4rpx 10rpx; color: var(--primary, #3b82f6); background: rgba(59, 130, 246, .1); border-radius: 7rpx; font-size: 20rpx; text-overflow: ellipsis; white-space: nowrap; }
-.news-date { flex-shrink: 0; margin-left: 8rpx; color: var(--text-sub, #8995a5); font-size: 20rpx; }
+.news-date { flex-shrink: 0; margin-left: 8rpx; color: var(--text-sub, #8995a5); font-size: 19rpx; }
 .news-title { display: -webkit-box; overflow: hidden; margin-top: 11rpx; color: var(--text-main, #243247); font-size: 27rpx; line-height: 1.4; font-weight: 700; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.news-summary { display: -webkit-box; overflow: hidden; margin-top: 7rpx; color: var(--text-sub, #65748a); font-size: 22rpx; line-height: 1.45; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.news-footer { margin-top: 10rpx; padding-top: 9rpx; border-top: 1rpx solid var(--border-color, #edf0f4); color: var(--text-sub, #718096); font-size: 19rpx; }
-.copy-hint { color: var(--primary, #3b82f6); }
+.news-summary { display: -webkit-box; overflow: hidden; margin-top: 7rpx; color: var(--text-sub, #65748a); font-size: 21rpx; line-height: 1.45; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.news-footer { margin-top: 10rpx; padding-top: 9rpx; border-top: 1rpx solid var(--border-color, #edf0f4); color: var(--text-sub, #718096); font-size: 17rpx; letter-spacing: .5rpx; }
+.copy-hint { color: var(--primary, #3b82f6); font-size: 19rpx; }
 @media (max-width: 360px) { .news-cover { flex-basis: 190rpx; width: 190rpx; } .news-content { padding-left: 14rpx; padding-right: 14rpx; } }

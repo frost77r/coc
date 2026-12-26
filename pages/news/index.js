@@ -8,7 +8,7 @@ const CATEGORY_LABELS = {
 };
 
 Page({
-  data: { news: [], loading: true, error: '' },
+  data: { news: [], loading: true, error: '', heroImageUrl: 'https://api.frost77r.cn/news/hero-bg.webp' },
   onLoad() { this.loadNews(); },
   async loadNews() {
     this.setData({ loading: true, error: '' });
@@ -16,8 +16,9 @@ Page({
       const res = await callApi('newsService', { action: 'getNews' });
       const body = res && res.result;
       if (!body || !body.ok) throw new Error((body && body.message) || '资讯加载失败');
-      const news = Array.isArray(body.data) ? body.data.map(item => ({
+      const news = Array.isArray(body.data) ? body.data.map((item, index) => ({
         ...item,
+        displayIndex: String(index + 1).padStart(2, '0'),
         categoryLabel: CATEGORY_LABELS[item.category] || item.category || '官方资讯',
         timeText: this.formatTime(item.publishedAt),
       })) : [];
