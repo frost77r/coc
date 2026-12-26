@@ -339,42 +339,38 @@
       </view>
     </view>
 
-    <!-- 官方资讯与升级提醒：与上方 2×2 卡片统一亮色玻璃质感 + 3D 游戏图标与封面图 -->
+    <!-- 官方资讯与升级提醒：紧凑双列横排玻璃卡（3D游戏图标 + 精炼双行信息） -->
     <view class="home-feature-grid">
-      <view class="home-feature-card home-news-card" bindtap="goNews">
-        <image class="home-feature-bg" src="{{newsCoverUrl || 'https://api.frost77r.cn/news/hero-bg.webp'}}" mode="aspectFill" lazy-load />
-        <view class="home-feature-scrim news-scrim"></view>
-        <view class="home-feature-top">
-          <text class="hf-tag">官方资讯</text>
-          <text class="hf-pill blue">{{newsCategoryLabel || '最新动态'}}</text>
+      <view class="home-feature-card news-tone" bindtap="goNews">
+        <image class="hf-bg-wash" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" lazy-load />
+        <view class="hf-icon-wrap news">
+          <image class="hf-game-icon" wx:if="{{newsIconUrl}}" src="{{newsIconUrl}}" mode="aspectFit" lazy-load />
+          <text class="hf-icon-fb" wx:else>讯</text>
         </view>
-        <view class="home-feature-visual">
-          <view class="hf-news-stage">
-            <image class="hf-news-thumb" src="{{newsCoverUrl || 'https://api.frost77r.cn/news/hero-bg.webp'}}" mode="aspectFill" lazy-load />
-            <image class="hf-corner-icon" wx:if="{{newsIconUrl}}" src="{{newsIconUrl}}" mode="aspectFit" lazy-load />
+        <view class="hf-info">
+          <view class="hf-title-row">
+            <text class="hf-title">官方资讯</text>
+            <view class="hf-dot-blue" wx:if="{{newsPreview}}"></view>
           </view>
+          <text class="hf-sub">{{newsPreview || '最新官方公告解读'}}</text>
         </view>
-        <text class="home-feature-foot">{{newsPreview || '部落冲突最新官方动态'}}</text>
       </view>
 
-      <view class="home-feature-card home-upgrade-alert-card {{upgradeAlertBanner && upgradeAlertBanner.hasFinished ? 'has-done' : ''}}" bindtap="goUpgradeAlerts">
-        <image class="home-feature-bg" src="/images/art/card-json-import.jpg" mode="aspectFill" lazy-load />
-        <view class="home-feature-scrim alert-scrim {{upgradeAlertBanner && upgradeAlertBanner.hasFinished ? 'done' : ''}}"></view>
-        <view class="home-feature-top">
-          <text class="hf-tag">升级提醒</text>
-          <text class="hf-pill done" wx:if="{{upgradeAlertBanner && upgradeAlertBanner.hasFinished}}">{{upgradeAlertBanner.finishedCount}}项完工</text>
-          <text class="hf-pill soon" wx:elif="{{upgradeAlertBanner && upgradeAlertBanner.soonCount}}">{{upgradeAlertBanner.soonCount}}项将完工</text>
-          <text class="hf-pill soft" wx:else>多号追踪</text>
+      <view class="home-feature-card alert-tone {{upgradeAlertBanner && upgradeAlertBanner.hasFinished ? 'is-done' : ''}}" bindtap="goUpgradeAlerts">
+        <image class="hf-bg-wash" src="/images/art/card-json-import.jpg" mode="aspectFill" lazy-load />
+        <view class="hf-icon-wrap alert {{upgradeAlertBanner && upgradeAlertBanner.hasFinished ? 'done' : ''}}">
+          <image class="hf-game-icon" wx:if="{{alertIconUrl}}" src="{{alertIconUrl}}" mode="aspectFit" lazy-load />
+          <text class="hf-icon-fb" wx:else>工</text>
         </view>
-        <view class="home-feature-visual">
-          <view class="hf-alert-stage">
-            <image class="hf-main-game-icon" wx:if="{{alertIconUrl}}" src="{{alertIconUrl}}" mode="aspectFit" lazy-load />
-            <image class="hf-corner-bell" wx:if="{{alertSubIconUrl}}" src="{{alertSubIconUrl}}" mode="aspectFit" lazy-load />
+        <view class="hf-info">
+          <view class="hf-title-row">
+            <text class="hf-title">升级提醒</text>
+            <text class="hf-count-badge" wx:if="{{upgradeAlertBanner && upgradeAlertBanner.hasFinished}}">{{upgradeAlertBanner.finishedCount}}</text>
           </view>
+          <text class="hf-sub done" wx:if="{{upgradeAlertBanner && upgradeAlertBanner.hasFinished}}">{{upgradeAlertBanner.finishedCount}} 项已完工待处理</text>
+          <text class="hf-sub soon" wx:elif="{{upgradeAlertBanner && upgradeAlertBanner.soonCount}}">{{upgradeAlertBanner.soonCount}} 项 24h 内完工</text>
+          <text class="hf-sub" wx:else>多账号升级追踪</text>
         </view>
-        <text class="home-feature-foot {{upgradeAlertBanner && upgradeAlertBanner.hasFinished ? 'done' : ''}}" wx:if="{{upgradeAlertBanner && upgradeAlertBanner.hasFinished}}">{{upgradeAlertBanner.subline || '查看已完工升级'}}</text>
-        <text class="home-feature-foot" wx:elif="{{upgradeAlertBanner && upgradeAlertBanner.soonCount}}">24h 内即将完工</text>
-        <text class="home-feature-foot" wx:else>跨账号完工监控</text>
       </view>
     </view>
 

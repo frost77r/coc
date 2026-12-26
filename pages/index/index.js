@@ -156,7 +156,6 @@ Page({
     // 首页升级提醒与资讯入口图标及摘要
     upgradeAlertBanner: null,
     alertIconUrl: '',
-    alertSubIconUrl: '',
     newsIconUrl: '',
     newsPreview: '',
     newsCategoryLabel: '最新动态',
@@ -225,16 +224,14 @@ Page({
       const summary = upgradeAlertService.getHomeAlertSummary();
       const prev = this.data.upgradeAlertBanner;
       const alertIconUrl = iconService.getIconByType('village', "Builder's Hut") || '';
-      const alertSubIconUrl = iconService.getEquipmentIcon('Heroic Torch') || iconService.getIconByType('village', 'Helper Hut') || '';
       const newsIconUrl = iconService.getEquipmentIcon('Eternal Tome') || '';
       const next = summary || null;
       if (
         JSON.stringify(prev) !== JSON.stringify(next)
         || this.data.alertIconUrl !== alertIconUrl
-        || this.data.alertSubIconUrl !== alertSubIconUrl
         || this.data.newsIconUrl !== newsIconUrl
       ) {
-        this.setData({ upgradeAlertBanner: next, alertIconUrl, alertSubIconUrl, newsIconUrl });
+        this.setData({ upgradeAlertBanner: next, alertIconUrl, newsIconUrl });
       }
     } catch (e) {}
   },
