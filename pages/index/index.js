@@ -153,9 +153,11 @@ Page({
     // 战争状态: 'none' | 'war' | 'cwl'
     clanWarStatus: 'none',
 
-    // 首页升级提醒入口复用播报摘要，不额外请求
+    // 首页升级提醒与资讯入口图标及摘要
     upgradeAlertBanner: null,
     alertIconUrl: '',
+    alertSubIconUrl: '',
+    newsIconUrl: '',
     newsPreview: '',
     newsCategoryLabel: '最新动态',
     newsCoverUrl: 'https://api.frost77r.cn/news/hero-bg.webp'
@@ -207,6 +209,7 @@ Page({
           const processed = normalizePlayerData(this._playerFull);
           this.setData({ playerProcessed: processed });
         }
+        this._refreshUpgradeAlertBanner();
       });
     }
 
@@ -222,9 +225,16 @@ Page({
       const summary = upgradeAlertService.getHomeAlertSummary();
       const prev = this.data.upgradeAlertBanner;
       const alertIconUrl = iconService.getIconByType('village', "Builder's Hut") || '';
+      const alertSubIconUrl = iconService.getEquipmentIcon('Heroic Torch') || iconService.getIconByType('village', 'Helper Hut') || '';
+      const newsIconUrl = iconService.getEquipmentIcon('Eternal Tome') || '';
       const next = summary || null;
-      if (JSON.stringify(prev) !== JSON.stringify(next) || this.data.alertIconUrl !== alertIconUrl) {
-        this.setData({ upgradeAlertBanner: next, alertIconUrl });
+      if (
+        JSON.stringify(prev) !== JSON.stringify(next)
+        || this.data.alertIconUrl !== alertIconUrl
+        || this.data.alertSubIconUrl !== alertSubIconUrl
+        || this.data.newsIconUrl !== newsIconUrl
+      ) {
+        this.setData({ upgradeAlertBanner: next, alertIconUrl, alertSubIconUrl, newsIconUrl });
       }
     } catch (e) {}
   },

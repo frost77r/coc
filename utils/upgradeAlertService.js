@@ -60,11 +60,7 @@ const GUARDIAN_EN_BY_SHORT = {
   8: 'Logger'
 };
 
-const CRAFTED_ICON_LOCAL = {
-  'Light Beam': '/images/icons/crafted-light-beam.png',
-  'Hero Bell': '/images/icons/crafted-hero-bell.png',
-  'Bomb Hive': '/images/icons/crafted-bomb-hive.png'
-};
+const CRAFTED_ICON_LOCAL = {};
 
 const FULL_UNIT_EN = {};
 ['troops', 'sieges', 'squads', 'spells', 'pets'].forEach(bucket => {

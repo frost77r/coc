@@ -145,13 +145,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
-  padding: 20rpx 22rpx;
+  gap: 14rpx;
+  padding: 18rpx 20rpx;
   margin-bottom: 18rpx;
-  border-radius: 22rpx;
-  background: #FFFFFF;
-  border: 1rpx solid #E2E8F0;
-  box-shadow: 0 6rpx 18rpx rgba(15, 23, 42, 0.04);
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%);
+  border: 1rpx solid #DBEAFE;
+  box-shadow: 0 8rpx 20rpx rgba(37, 99, 235, 0.06);
+}
+
+.push-icon-box {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+  border: 1rpx solid #BFDBFE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.push-bell-icon {
+  width: 50rpx;
+  height: 50rpx;
 }
 
 .push-left {

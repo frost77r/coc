@@ -1,27 +1,42 @@
 
-/* ===== 首页双列方形功能入口 ===== */
+/* ===== 首页官方资讯与升级提醒双列卡片（与上方 2×2 玻璃卡片统一风格） ===== */
 .home-feature-grid {
   display: flex;
-  gap: 18rpx;
-  margin: 18rpx 24rpx 0;
+  gap: 14rpx;
+  margin: 14rpx 24rpx 0;
 }
 
 .home-feature-card {
   position: relative;
   flex: 1;
   min-width: 0;
-  aspect-ratio: 1 / 1;
+  height: 232rpx;
   overflow: hidden;
-  border-radius: 28rpx;
-  background: #1E293B;
-  border: 1rpx solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 12rpx 28rpx rgba(15, 23, 42, 0.18), 0 1rpx 0 rgba(255, 255, 255, 0.22) inset;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18rpx 18rpx 16rpx;
+  box-sizing: border-box;
+  border-radius: 30rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(244, 248, 253, 0.88) 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 16rpx 40rpx rgba(54, 75, 99, 0.11),
+    0 1rpx 0 rgba(255, 255, 255, 0.94) inset,
+    0 -1rpx 0 rgba(148, 163, 184, 0.08) inset;
   transition: transform 0.16s ease, opacity 0.16s ease;
 }
 
+.home-feature-card.has-done {
+  border-color: rgba(110, 231, 183, 0.85);
+  box-shadow:
+    0 16rpx 36rpx rgba(16, 185, 129, 0.14),
+    0 1rpx 0 rgba(255, 255, 255, 0.96) inset;
+}
+
 .home-feature-card:active {
-  transform: scale(0.975);
-  opacity: 0.92;
+  transform: scale(0.98);
+  opacity: 0.9;
 }
 
 .home-feature-bg {
@@ -29,67 +44,166 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0.34;
+  pointer-events: none;
 }
 
 .home-feature-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(9, 16, 35, 0.42) 0%, rgba(9, 16, 35, 0.66) 42%, rgba(9, 16, 35, 0.94) 100%);
+  pointer-events: none;
 }
 
-.home-news-bg { opacity: 0.60; }
-.home-news-scrim { background: linear-gradient(155deg, rgba(11, 19, 43, 0.38) 0%, rgba(20, 35, 76, 0.70) 43%, rgba(15, 23, 42, 0.96) 100%); }
-.upgrade-alert-scrim { background: linear-gradient(155deg, rgba(6, 48, 43, 0.30) 0%, rgba(6, 48, 43, 0.66) 42%, rgba(6, 28, 33, 0.96) 100%); }
+.home-feature-scrim.news-scrim {
+  background: linear-gradient(180deg, rgba(239, 246, 255, 0.64) 0%, rgba(248, 250, 252, 0.82) 56%, rgba(239, 246, 255, 0.96) 100%);
+}
 
-.home-feature-content {
+.home-feature-scrim.alert-scrim {
+  background: linear-gradient(180deg, rgba(240, 249, 255, 0.64) 0%, rgba(248, 250, 252, 0.84) 56%, rgba(240, 253, 244, 0.95) 100%);
+}
+
+.home-feature-scrim.alert-scrim.done {
+  background: linear-gradient(180deg, rgba(236, 253, 245, 0.66) 0%, rgba(240, 253, 244, 0.84) 56%, rgba(236, 253, 245, 0.97) 100%);
+}
+
+.home-feature-top {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  height: 100%;
-  box-sizing: border-box;
-  padding: 22rpx 20rpx 20rpx;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
 }
 
-.home-feature-icon {
+.hf-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  line-height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1rpx solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 4rpx 12rpx rgba(54, 75, 99, 0.08);
+  color: #1E293B;
+  font-size: 21rpx;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.hf-pill {
+  height: 36rpx;
+  line-height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  font-size: 18rpx;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hf-pill.blue {
+  background: rgba(59, 130, 246, 0.14);
+  color: #1D4ED8;
+}
+
+.hf-pill.done {
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  box-shadow: 0 4rpx 10rpx rgba(16, 185, 129, 0.28);
+}
+
+.hf-pill.soon {
+  background: rgba(245, 158, 11, 0.16);
+  color: #B45309;
+}
+
+.hf-pill.soft {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563EB;
+}
+
+.home-feature-visual {
+  position: relative;
+  z-index: 2;
+  flex: 1;
   display: flex;
-  width: 62rpx;
-  height: 62rpx;
   align-items: center;
   justify-content: center;
-  border-radius: 20rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.38);
-  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.20);
+  margin: 6rpx 0;
 }
-.home-feature-icon image { width: 38rpx; height: 38rpx; }
-.news-icon { background: rgba(59, 130, 246, 0.86); }
-.upgrade-icon { background: rgba(16, 185, 129, 0.86); }
-.home-feature-label { margin-top: 16rpx; color: rgba(255, 255, 255, 0.88); font-size: 21rpx; font-weight: 800; letter-spacing: 1rpx; }
-.home-feature-title {
-  display: -webkit-box;
-  width: 100%;
-  margin-top: 8rpx;
-  color: #FFFFFF;
-  font-size: 27rpx;
-  font-weight: 900;
-  line-height: 1.38;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
+
+.hf-news-stage {
+  position: relative;
+  width: 152rpx;
+  height: 98rpx;
 }
-.home-feature-meta {
+
+.hf-news-thumb {
+  width: 138rpx;
+  height: 92rpx;
+  border-radius: 18rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10rpx 22rpx rgba(30, 58, 138, 0.18);
+  background: #DBEAFE;
+}
+
+.hf-corner-icon {
+  position: absolute;
+  right: -4rpx;
+  bottom: -6rpx;
+  width: 60rpx;
+  height: 60rpx;
+  filter: drop-shadow(0 6rpx 10rpx rgba(15, 23, 42, 0.24));
+}
+
+.hf-alert-stage {
+  position: relative;
+  width: 124rpx;
+  height: 102rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hf-main-game-icon {
+  width: 106rpx;
+  height: 106rpx;
+  filter: drop-shadow(0 10rpx 16rpx rgba(15, 23, 42, 0.16));
+}
+
+.hf-corner-bell {
+  position: absolute;
+  right: -2rpx;
+  bottom: -2rpx;
+  width: 48rpx;
+  height: 48rpx;
+  filter: drop-shadow(0 6rpx 10rpx rgba(15, 23, 42, 0.24));
+}
+
+.home-feature-foot {
+  position: relative;
+  z-index: 2;
+  display: block;
   width: 100%;
-  margin-top: auto;
-  padding-top: 12rpx;
-  color: rgba(226, 232, 240, 0.90);
-  font-size: 19rpx;
-  font-weight: 650;
-  line-height: 1.35;
+  padding: 6rpx 12rpx;
+  border-radius: 12rpx;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1rpx solid rgba(226, 232, 240, 0.85);
+  box-sizing: border-box;
+  color: #334155;
+  font-size: 20rpx;
+  font-weight: 800;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.home-feature-foot.done {
+  background: rgba(236, 253, 245, 0.92);
+  border-color: rgba(167, 243, 208, 0.92);
+  color: #047857;
 }
 
 .page {

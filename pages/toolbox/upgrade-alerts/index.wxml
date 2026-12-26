@@ -36,14 +36,16 @@
 
   <!-- 微信服务通知 / 手机日历提醒控制条 -->
   <view class="push-bar">
+    <view class="push-icon-box">
+      <image class="push-bell-icon" src="../assets/helper-apprentice.png" mode="aspectFit" />
+    </view>
     <block wx:if="{{pushConfig.configured}}">
       <view class="push-left">
         <view class="push-title-row">
-          <view class="push-dot {{pushConfig.pushEnabled && pushConfig.remainingQuota > 0 ? 'on' : ''}}"></view>
           <text class="push-title">微信服务通知</text>
           <text class="push-quota">剩余 {{pushConfig.remainingQuota}} 次</text>
         </view>
-        <text class="push-desc">到期自动合并推送，点击服务通知直达进度页</text>
+        <text class="push-desc">到期自动合并推送，点通知直达进度页</text>
       </view>
       <view class="push-actions">
         <view class="push-pill ghost" bindtap="onTogglePush">{{pushConfig.pushEnabled ? '暂停' : '开启'}}</view>
@@ -53,10 +55,9 @@
     <block wx:else>
       <view class="push-left">
         <view class="push-title-row">
-          <view class="push-dot on"></view>
           <text class="push-title">手机日历提醒已就绪</text>
         </view>
-        <text class="push-desc">进行中项目可一键写入系统日历，到点准时响铃</text>
+        <text class="push-desc">进行中项目可一键写入系统日历响铃</text>
       </view>
       <view class="push-actions">
         <view class="push-pill ghost" bindtap="onSubscribeWeChat">微信推送</view>
