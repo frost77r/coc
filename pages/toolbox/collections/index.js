@@ -1,68 +1,362 @@
+'use strict';
+
 const catalog = require('../data/collectionsMeta');
 const { DEFAULT_PLAYER, VILLAGE_EXPORT_PREFIX } = require('../../../utils/storageKeys');
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
 const cnStore = require('../../../utils/cnAccountStore');
+const iconService = require('../../../utils/cocIconService');
+const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
-const FIELD_MAP = { skins: ['skins', 'skins2'], sceneries: ['sceneries', 'sceneries2'], decorations: ['decos', 'decos2'], obstacles: ['obstacles', 'obstacles2'], house_parts: ['house_parts'], emotes: ['emotes'] };
-const CN_THRESHOLDS = { skins: 52000400, sceneries: 60000500, decorations: 18000250 };
-function tagStorage(tag) { const n = villageJsonAdapter.normalizeTag(tag); return n ? VILLAGE_EXPORT_PREFIX + n.replace(/^#/, '') : ''; }
+const ICON_BASE = 'https://api.frost77r.cn/icons/';
+const PAGE_SIZE = 48;
+
+const FIELD_MAP = {
+  skins: ['skins', 'skins2'],
+  sceneries: ['sceneries', 'sceneries2'],
+  decorations: ['decos', 'decos2'],
+  obstacles: ['obstacles', 'obstacles2'],
+  house_parts: ['house_parts'],
+  emotes: ['emotes']
+};
+
+const CN_THRESHOLDS = {
+  skins: 52000400,
+  sceneries: 60000500,
+  decorations: 18000250
+};
+
+const TIER_MAP = {
+  Legendary: { label: '传奇', cls: 'legendary' },
+  Gold: { label: '金票', cls: 'gold' }
+};
+
+function tagStorage(tag) {
+  const n = villageJsonAdapter.normalizeTag(tag);
+  return n ? VILLAGE_EXPORT_PREFIX + n.replace(/^#/, '') : '';
+}
+
 function idsFrom(raw, category) {
-  const ids = new Set(), quantities = {};
-  (FIELD_MAP[category.key] || []).forEach(field => (Array.isArray(raw[field]) ? raw[field] : []).forEach(entry => {
-    const value = entry && typeof entry === 'object' ? (entry.data != null ? entry.data : entry.id) : entry;
-    if (value != null) { const id = String(value); ids.add(id); quantities[id] = (quantities[id] || 0) + Math.max(1, Number(entry && entry.cnt || 1)); }
-  }));
+  const ids = new Set();
+  const quantities = {};
+  (FIELD_MAP[category.key] || []).forEach(field => {
+    const arr = Array.isArray(raw[field]) ? raw[field] : [];
+    arr.forEach(entry => {
+      const value = entry && typeof entry === 'object'
+        ? (entry.data != null ? entry.data : entry.id)
+        : entry;
+      if (value != null) {
+        const id = String(value);
+        ids.add(id);
+        quantities[id] = (quantities[id] || 0) + Math.max(1, Number((entry && entry.cnt) || 1));
+      }
+    });
+  });
   return { ids, quantities };
 }
+
 Page({
-  data: { categoryTabs: catalog.categories, categories: [], categoryKey: 'all', onlyOwned: false, region: 'global', ownedCount: 0, totalCount: 0, rate: 0, accountLabel: '', hasImport: false },
-  onShow() { this.loadCatalog(); },
+  data: {
+    themeStyle: '',
+    heroIconUrl: '',
+    categoryTabs: [],
+    categories: [],
+    categoryKey: 'all',
+    searchQuery: '',
+    onlyOwned: false,
+    ownedFirst: true,
+    region: 'global',
+    isAccountCn: false,
+    ownedCount: 0,
+    totalCount: 0,
+    visibleCount: 0,
+    filteredTotal: 0,
+    hasMore: false,
+    rate: 0,
+    accountLabel: '',
+    hasImport: false
+  },
+
+  onLoad() {
+    this._regionTouched = false;
+    this._visibleLimit = PAGE_SIZE;
+    this._failedIds = {};
+    this.setData({
+      themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
+      heroIconUrl: iconService.getEquipmentIcon('Magic Mirror') || ''
+    });
+    if (iconService.onManifestUpdated) {
+      this._offManifest = iconService.onManifestUpdated(() => {
+        this.setData({ heroIconUrl: iconService.getEquipmentIcon('Magic Mirror') || '' });
+      });
+    }
+    iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
+  },
+
+  onShow() {
+    this.loadCatalog();
+  },
+
+  onUnload() {
+    if (this._offManifest) {
+      this._offManifest();
+      this._offManifest = null;
+    }
+  },
+
+  onReachBottom() {
+    if (this.data.hasMore) {
+      this._visibleLimit = (this._visibleLimit || PAGE_SIZE) + PAGE_SIZE;
+      this._applyFilters();
+    }
+  },
+
   loadCatalog() {
-    let raw = null, label = '';
+    let raw = null;
+    let label = '';
+    let isCn = false;
+
     try {
       const player = wx.getStorageSync(DEFAULT_PLAYER) || {};
       const tag = villageJsonAdapter.normalizeTag(player.playerTag || player.tag);
-      const isCn = !!(player.isCn || player.region === 'cn' || (tag && cnStore.isCnAccount(tag)));
+      isCn = !!(player.isCn || player.region === 'cn' || (tag && cnStore.isCnAccount(tag)));
       label = tag ? ((isCn ? '国服' : '国际服') + ' · ' + (player.playerName || player.name || tag)) : '';
-      if (isCn && tag) raw = cnStore.getRawJson(tag);
-      if (!raw && tag) raw = wx.getStorageSync(tagStorage(tag));
-      if (!raw) { const legacy = wx.getStorageSync('coc_village_export_v1'); if (legacy && typeof legacy === 'object') raw = legacy; }
+      if (isCn && tag) {
+        raw = cnStore.getRawJson(tag);
+      }
+      if (!raw && tag) {
+        raw = wx.getStorageSync(tagStorage(tag));
+      }
+      if (!raw) {
+        const legacy = wx.getStorageSync('coc_village_export_v1');
+        if (legacy && typeof legacy === 'object') {
+          const legacyTag = villageJsonAdapter.normalizeTag(legacy.tag);
+          if (!tag || !legacyTag || legacyTag === tag) {
+            raw = legacy;
+          }
+        }
+      }
     } catch (e) {}
+
+    const activeRegion = this._regionTouched ? this.data.region : (isCn ? 'cn' : 'global');
+    this._accountLabel = label;
+    this._hasImport = !!raw;
+    this._isAccountCn = isCn;
+
     const source = catalog.categories.map(cat => {
       const collection = raw ? idsFrom(raw, cat) : { ids: new Set(), quantities: {} };
       const items = cat.items.map(item => {
         const exclusive = !!(CN_THRESHOLDS[cat.key] && Number(item.id) >= CN_THRESHOLDS[cat.key]);
-        return { ...item, title: exclusive ? ('国服专属 #' + item.id) : (item.cn || item.name), owned: collection.ids.has(item.id), quantity: collection.quantities[item.id] || 0, exclusive };
+        const tierMeta = TIER_MAP[item.tier] || null;
+        const owned = collection.ids.has(item.id);
+        const title = exclusive ? ('国服专属 #' + item.id.slice(-4)) : (item.cn || item.name);
+        const sub = item.cn && item.name && item.cn !== item.name ? item.name : '';
+        return {
+          id: item.id,
+          title,
+          sub,
+          searchKey: (title + ' ' + (item.name || '') + ' ' + item.id).toLowerCase(),
+          img: item.img ? (ICON_BASE + item.img) : '',
+          owned,
+          quantity: collection.quantities[item.id] || 0,
+          exclusive,
+          tierLabel: tierMeta ? tierMeta.label : '',
+          tierCls: tierMeta ? tierMeta.cls : ''
+        };
       });
-      if (this.data.region === 'cn' && raw && CN_THRESHOLDS[cat.key]) {
+
+      if (activeRegion === 'cn' && raw && CN_THRESHOLDS[cat.key]) {
         const existing = new Set(items.map(item => item.id));
         collection.ids.forEach(id => {
-          if (Number(id) >= CN_THRESHOLDS[cat.key] && !existing.has(id)) items.push({ id, name: '', cn: '', img: '', title: '国服专属 #' + id, owned: true, quantity: collection.quantities[id] || 1, exclusive: true });
+          if (Number(id) >= CN_THRESHOLDS[cat.key] && !existing.has(id)) {
+            const shortId = String(id).slice(-4);
+            items.push({
+              id,
+              title: '国服专属 #' + shortId,
+              sub: 'ID ' + id,
+              searchKey: ('国服专属 ' + id).toLowerCase(),
+              img: '',
+              owned: true,
+              quantity: collection.quantities[id] || 1,
+              exclusive: true,
+              tierLabel: '',
+              tierCls: ''
+            });
+          }
         });
       }
-      return { ...cat, items };
+      return { key: cat.key, label: cat.label, items };
     });
+
     this._catalogSource = source;
-    this._applyFilters(label, !!raw);
+    this._activeRegion = activeRegion;
+    this._applyFilters();
   },
-  _applyFilters(label, hasImport) {
-    const categories = (this._catalogSource || []).map(cat => ({
-      ...cat,
-      items: cat.items
-        .filter(item => this.data.region !== 'global' || !item.exclusive)
-        .filter(item => !this.data.onlyOwned || item.owned)
-    })).filter(cat => this.data.categoryKey === 'all' || cat.key === this.data.categoryKey);
-    const countCategories = (this._catalogSource || []).map(cat => ({
-      ...cat,
-      items: cat.items.filter(item => this.data.region !== 'global' || !item.exclusive)
-    })).filter(cat => this.data.categoryKey === 'all' || cat.key === this.data.categoryKey);
-    let totalCount = 0, ownedCount = 0;
-    countCategories.forEach(cat => cat.items.forEach(item => { totalCount++; if (item.owned) ownedCount++; }));
-    this.setData({ categories, accountLabel: label || '', hasImport, totalCount, ownedCount, rate: totalCount ? Math.round(ownedCount * 100 / totalCount) : 0 });
+
+  _applyFilters() {
+    const region = this._activeRegion || this.data.region;
+    const categoryKey = this.data.categoryKey;
+    const onlyOwned = this.data.onlyOwned;
+    const ownedFirst = this.data.ownedFirst;
+    const q = String(this.data.searchQuery || '').trim().toLowerCase();
+    const limit = this._visibleLimit || PAGE_SIZE;
+
+    // 1. 先按区服统计每个分类的已拥有数（用于顶部 Tab 徽标）
+    const regionSource = (this._catalogSource || []).map(cat => {
+      const regionItems = cat.items.filter(item => region !== 'global' || !item.exclusive);
+      const ownedCnt = regionItems.reduce((acc, it) => acc + (it.owned ? 1 : 0), 0);
+      return {
+        key: cat.key,
+        label: cat.label,
+        total: regionItems.length,
+        owned: ownedCnt,
+        items: regionItems
+      };
+    });
+
+    const allOwnedTotal = regionSource.reduce((s, c) => s + c.owned, 0);
+    const categoryTabs = [
+      { key: 'all', label: '全部', owned: allOwnedTotal }
+    ].concat(regionSource.map(c => ({ key: c.key, label: c.label, owned: c.owned })));
+
+    // 2. 当前选定分类的总计完成率
+    const scopedCats = regionSource.filter(c => categoryKey === 'all' || c.key === categoryKey);
+    let totalCount = 0;
+    let ownedCount = 0;
+    scopedCats.forEach(c => {
+      totalCount += c.total;
+      ownedCount += c.owned;
+    });
+
+    // 3. 过滤、排序并按分批上限切片（避免一次性 setData 800+ 节点导致卡顿）
+    let filteredTotal = 0;
+    let remaining = limit;
+    const categories = [];
+
+    scopedCats.forEach(cat => {
+      let list = cat.items;
+      if (onlyOwned) list = list.filter(it => it.owned);
+      if (q) list = list.filter(it => it.searchKey.indexOf(q) >= 0);
+      if (ownedFirst) {
+        list = list.slice().sort((a, b) => (b.owned ? 1 : 0) - (a.owned ? 1 : 0));
+      }
+      filteredTotal += list.length;
+      if (list.length === 0 || remaining <= 0) return;
+
+      const slice = list.slice(0, remaining).map(it => ({
+        id: it.id,
+        title: it.title,
+        sub: it.sub,
+        img: this._failedIds[it.id] ? '' : it.img,
+        owned: it.owned,
+        quantity: it.quantity,
+        exclusive: it.exclusive,
+        tierLabel: it.tierLabel,
+        tierCls: it.tierCls
+      }));
+      remaining -= slice.length;
+      categories.push({
+        key: cat.key,
+        label: cat.label,
+        totalMatch: list.length,
+        ownedInCat: cat.owned,
+        totalInCat: cat.total,
+        items: slice
+      });
+    });
+
+    const visibleCount = categories.reduce((s, c) => s + c.items.length, 0);
+    const rate = totalCount ? Math.round((ownedCount * 100) / totalCount) : 0;
+
+    this.setData({
+      region,
+      isAccountCn: !!this._isAccountCn,
+      accountLabel: this._accountLabel || '',
+      hasImport: !!this._hasImport,
+      categoryTabs,
+      categories,
+      totalCount,
+      ownedCount,
+      visibleCount,
+      filteredTotal,
+      hasMore: visibleCount < filteredTotal,
+      rate
+    });
   },
-  onSelectCategory(e) { haptics.tap(); this.setData({ categoryKey: e.currentTarget.dataset.key }, () => this._applyFilters(this.data.accountLabel, this.data.hasImport)); },
-  onToggleOwned() { haptics.tap(); this.setData({ onlyOwned: !this.data.onlyOwned }, () => this._applyFilters(this.data.accountLabel, this.data.hasImport)); },
-  onToggleRegion() { haptics.tap(); this.setData({ region: this.data.region === 'global' ? 'cn' : 'global' }, () => this.loadCatalog()); },
-  onImport() { wx.navigateTo({ url: '/pages/toolbox/village-progress/index' }); }
+
+  onSelectCategory(e) {
+    const key = e.currentTarget.dataset.key;
+    if (!key || key === this.data.categoryKey) return;
+    haptics.tap();
+    this._visibleLimit = PAGE_SIZE;
+    this.setData({ categoryKey: key }, () => this._applyFilters());
+  },
+
+  onSearchInput(e) {
+    this._visibleLimit = PAGE_SIZE;
+    this.setData({ searchQuery: e.detail.value || '' }, () => this._applyFilters());
+  },
+
+  onClearSearch() {
+    haptics.tap();
+    this._visibleLimit = PAGE_SIZE;
+    this.setData({ searchQuery: '' }, () => this._applyFilters());
+  },
+
+  onToggleOwned() {
+    haptics.tap();
+    this._visibleLimit = PAGE_SIZE;
+    this.setData({ onlyOwned: !this.data.onlyOwned }, () => this._applyFilters());
+  },
+
+  onToggleOwnedFirst() {
+    haptics.tap();
+    this._visibleLimit = PAGE_SIZE;
+    this.setData({ ownedFirst: !this.data.ownedFirst }, () => this._applyFilters());
+  },
+
+  onToggleRegion(e) {
+    const next = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.region)
+      || (this.data.region === 'global' ? 'cn' : 'global');
+    if (next === this.data.region) return;
+    haptics.tap();
+    this._regionTouched = true;
+    this._visibleLimit = PAGE_SIZE;
+    this.setData({ region: next }, () => this.loadCatalog());
+  },
+
+  onLoadMore() {
+    haptics.tap();
+    this._visibleLimit = (this._visibleLimit || PAGE_SIZE) + PAGE_SIZE;
+    this._applyFilters();
+  },
+
+  onTapItem(e) {
+    const { cidx, idx } = e.currentTarget.dataset;
+    const cat = this.data.categories[Number(cidx)];
+    const entry = cat && cat.items && cat.items[Number(idx)];
+    if (!entry) return;
+    haptics.tap();
+    if (entry.img) {
+      const urls = cat.items.filter(x => x.img).map(x => x.img);
+      wx.previewImage({
+        current: entry.img,
+        urls: urls.length ? urls : [entry.img]
+      });
+    } else {
+      const status = entry.owned ? ('已拥有' + (entry.quantity > 1 ? (' ×' + entry.quantity) : '')) : '暂未收集';
+      wx.showToast({ title: entry.title + ' · ' + status, icon: 'none' });
+    }
+  },
+
+  onImgError(e) {
+    const { cidx, idx, id } = e.currentTarget.dataset;
+    if (id) this._failedIds[id] = true;
+    this.setData({ [`categories[${cidx}].items[${idx}].img`]: '' });
+  },
+
+  onImport() {
+    haptics.tap();
+    wx.navigateTo({ url: '/pages/toolbox/village-progress/index' });
+  }
 });

@@ -146,7 +146,9 @@ function resolveItemIcon(secKey, id, nextLv) {
     return iconService.getIconByType('building', id === 28000005 ? 'battle-copter' : 'warmachine') || '';
   }
   if (secKey === 'buildings2' || secKey === 'traps2') {
-    return iconService.getIconByType('building', 'bh10') || '';
+    return (iconService.getBuilderBaseLevelIcon && iconService.getBuilderBaseLevelIcon(id, nextLv))
+      || iconService.getIconByType('building', 'bh10')
+      || '';
   }
   if (secKey === 'units2') {
     return iconService.getIconByType('building', 'pekka2') || '';

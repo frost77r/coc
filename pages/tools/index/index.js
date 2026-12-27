@@ -157,10 +157,17 @@ Page({
       },
       {
         title: '藏品图鉴',
-        desc: '皮肤、场景与收藏品',
+        desc: '皮肤、场景与装饰收藏',
         iconUrl: iconService.getEquipmentIcon('Magic Mirror'),
         tone: 'gold',
         url: '/pages/toolbox/collections/index'
+      },
+      {
+        title: '升级完工通知',
+        desc: '跨号完工提醒与日历',
+        iconUrl: iconService.getIconByType('village', 'Helper Hut'),
+        tone: 'green',
+        url: '/pages/toolbox/upgrade-alerts/index'
       },
       {
         title: '黄金令牌',

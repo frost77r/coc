@@ -116,7 +116,7 @@ Page({
   data: {
     themeStyle: '',
     townHallIcon: '',
-    collectionIcon: iconService.getEquipmentIcon('Magic Mirror'),
+    collectionIcon: '',
     activeAccount: null,
     accountName: '',
     isLinkedCn: false,
@@ -147,11 +147,13 @@ Page({
     const prefs = loadBoostPrefs();
     this.setData({
       themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
+      collectionIcon: iconService.getEquipmentIcon('Magic Mirror') || '',
       goldPassDiscount: prefs.goldPassDiscount,
       useHelpers: prefs.useHelpers
     });
     if (iconService.onManifestUpdated) {
       this._offManifest = iconService.onManifestUpdated(() => {
+        this.setData({ collectionIcon: iconService.getEquipmentIcon('Magic Mirror') || '' });
         if (this._rawExport) this._rebuildReport();
       });
     }

@@ -109,12 +109,14 @@ async function sendSubscribeMessage({ openid, templateId, page, data }) {
     res = await attempt(true);
   }
   const errcode = Number(res && res.errcode != null ? res.errcode : -1);
+  if (errcode !== 0) {
+    console.warn('[wxSubscribe] send failed:', errcode, (res && res.errmsg) || '');
+  }
   return {
     ok: errcode === 0,
     errcode,
     errmsg: (res && res.errmsg) || '',
     quotaExhausted: errcode === 43101,
-    ...(errcode !== 0 ? (console.warn('[wxSubscribe] send failed:', errcode, (res && res.errmsg) || ''), {}) : {}),
   };
 }
 

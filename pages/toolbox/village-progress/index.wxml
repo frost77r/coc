@@ -1,5 +1,17 @@
 <view style="{{themeStyle}}" class="page">
-  <view class="collection-entry card" wx:if="{{!report}}" bindtap="onOpenCollections"><image class="collection-entry-icon" src="{{collectionIcon}}" mode="aspectFit" /><view><text class="sec-title">藏品图鉴</text><text class="collection-entry-sub">查看皮肤、场景与收藏清单</text></view><text class="collection-entry-arrow">查看 ›</text></view>
+  <view class="collection-entry card" wx:if="{{!report}}" bindtap="onOpenCollections">
+    <view class="collection-entry-left">
+      <view class="collection-icon-box">
+        <image class="collection-entry-icon" src="{{collectionIcon}}" mode="aspectFit" wx:if="{{collectionIcon}}" />
+        <text class="icon-fallback" wx:else>藏</text>
+      </view>
+      <view class="collection-entry-copy">
+        <text class="sec-title">藏品图鉴</text>
+        <text class="collection-entry-sub">查看英雄皮肤、场景与限定装饰收藏</text>
+      </view>
+    </view>
+    <text class="collection-entry-arrow">查看 ›</text>
+  </view>
   <view class="empty-card" wx:if="{{!report}}">
     <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" />
     <view class="empty-account-pill" wx:if="{{activeAccount}}">
@@ -337,7 +349,23 @@
       </block>
     </view>
 
-    <view class="collection-entry card" bindtap="onOpenCollections"><view><text class="sec-title">藏品图鉴</text><text class="collection-entry-sub">查看皮肤、场景与收藏清单</text></view><text class="collection-entry-arrow">查看 ›</text></view>
+    <view class="collection-entry card" bindtap="onOpenCollections">
+      <view class="collection-entry-left">
+        <view class="collection-icon-box">
+          <image class="collection-entry-icon" src="{{collectionIcon}}" mode="aspectFit" wx:if="{{collectionIcon}}" />
+          <text class="icon-fallback" wx:else>藏</text>
+        </view>
+        <view class="collection-entry-copy">
+          <view class="collection-title-row">
+            <text class="sec-title">藏品图鉴</text>
+            <text class="collection-badge" wx:if="{{report.collections && report.collections.cnExclusiveGuess > 0}}">含国服专属</text>
+          </view>
+          <text class="collection-entry-sub" wx:if="{{report.collections && report.collections.items.length}}">已统计皮肤、场景、装饰与障碍物图鉴</text>
+          <text class="collection-entry-sub" wx:else>查看英雄皮肤、场景与限定装饰收藏</text>
+        </view>
+      </view>
+      <text class="collection-entry-arrow">图鉴 ›</text>
+    </view>
   </block>
 
   <view class="modal-mask" wx:if="{{showModal}}" bindtap="onCloseModal">

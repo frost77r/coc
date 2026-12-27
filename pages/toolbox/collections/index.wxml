@@ -1,22 +1,149 @@
-<view class="page">
-  <view class="summary card">
-    <view class="summary-main"><text class="summary-count">拥有 {{ownedCount}} / {{totalCount}}</text><text class="summary-sub">{{accountLabel || '尚未导入村庄 JSON'}}</text></view>
-    <view class="rate"><text class="rate-value">{{rate}}%</text><text class="rate-label">完成率</text></view>
+<view style="{{themeStyle}}" class="page">
+  <!-- 顶部藏品总览英雄卡 -->
+  <view class="col-hero">
+    <image class="hero-art-bg col-hero-bg" src="/images/art/card-achievement.jpg" mode="aspectFill" />
+    <view class="hero-top">
+      <view class="hero-id">
+        <view class="hero-icon-box">
+          <image class="hero-game-icon" src="{{heroIconUrl}}" mode="aspectFit" wx:if="{{heroIconUrl}}" />
+          <text class="hero-icon-fb" wx:else>藏</text>
+        </view>
+        <view class="hero-copy">
+          <text class="hero-title">村庄藏品图鉴</text>
+          <text class="hero-sub">{{accountLabel || '尚未导入村庄 JSON'}}</text>
+        </view>
+      </view>
+      <view class="hero-action" bindtap="onImport">{{hasImport ? '更新JSON' : '去导入'}}</view>
+    </view>
+
+    <view class="hero-progress-wrap">
+      <view class="hero-stat-row">
+        <view class="hero-stat-left">
+          <text class="hero-owned-num">{{ownedCount}}</text>
+          <text class="hero-total-num">/ {{totalCount}} 件</text>
+        </view>
+        <text class="hero-rate-pill">收集率 {{rate}}%</text>
+      </view>
+      <view class="hero-bar-bg">
+        <view class="hero-bar-fill" style="width: {{rate}}%;"></view>
+      </view>
+    </view>
   </view>
-  <view class="hint card" wx:if="{{!hasImport}}"><view><text class="hint-title">导入村庄数据，点亮你的收藏</text><text class="hint-sub">图鉴会读取进度追踪中已导入的游戏 JSON</text></view><button bindtap="onImport">去导入</button></view>
-  <view class="controls card">
-    <scroll-view scroll-x class="tabs" show-scrollbar="{{false}}"><view class="tab-row">
-      <view class="tab {{categoryKey === 'all' ? 'active' : ''}}" data-key="all" bindtap="onSelectCategory">全部</view>
-      <view wx:for="{{categoryTabs}}" wx:key="key" class="tab {{categoryKey === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="onSelectCategory">{{item.label}}</view>
-    </view></scroll-view>
-    <view class="filter-row"><view class="switch-row" bindtap="onToggleOwned"><view class="switch {{onlyOwned ? 'on' : ''}}"></view><text>只看已拥有</text></view><view class="region-toggle" bindtap="onToggleRegion">{{region === 'global' ? '国际服视图' : '国服视图'}}<text class="region-arrow">切换</text></view></view>
+
+  <!-- 未导入引导条 -->
+  <view class="import-banner" wx:if="{{!hasImport}}" bindtap="onImport">
+    <view class="import-copy">
+      <text class="import-title">导入村庄 JSON，点亮全部皮肤与限定装饰</text>
+      <text class="import-sub">国际服与国服均支持，自动识别国服专属藏品</text>
+    </view>
+    <view class="import-cta">去导入 ›</view>
   </view>
-  <view wx:for="{{categories}}" wx:key="key" class="category-section">
-    <view class="section-title"><text>{{item.label}}</text><text class="section-count">{{item.items.length}} 件</text></view>
-    <view class="grid"><view wx:for="{{item.items}}" wx:for-item="entry" wx:key="id" class="collectible {{entry.owned ? 'owned' : 'unowned'}}">
-      <view class="art"><image wx:if="{{entry.img}}" src="https://api.frost77r.cn/icons/{{entry.img}}" mode="aspectFit" lazy-load /><text class="no-image" wx:else>{{entry.exclusive ? '专属' : '无图'}}</text><text class="owned-mark" wx:if="{{entry.owned}}">✓</text><text class="owned-count" wx:if="{{entry.owned && entry.quantity > 1}}">×{{entry.quantity}}</text><text class="exclusive-mark" wx:if="{{entry.exclusive}}">国服专属</text></view>
-      <text class="item-name">{{entry.title}}</text><text class="item-en" wx:if="{{entry.cn}}">{{entry.name}}</text>
-    </view></view>
+
+  <!-- 搜索 + 分类 + 筛选控制台 -->
+  <view class="console-card">
+    <view class="search-box">
+      <image class="search-icon" src="/images/icons/search.png" mode="aspectFit" />
+      <input
+        class="search-input"
+        placeholder="搜索皮肤、场景、装饰名称或 ID"
+        placeholder-class="search-ph"
+        value="{{searchQuery}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+      />
+      <view class="search-clear" wx:if="{{searchQuery}}" bindtap="onClearSearch">清空</view>
+    </view>
+
+    <scroll-view scroll-x enhanced class="tabs" show-scrollbar="{{false}}">
+      <view class="tab-row">
+        <view
+          wx:for="{{categoryTabs}}"
+          wx:key="key"
+          class="tab {{categoryKey === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectCategory"
+        >
+          <text>{{item.label}}</text>
+          <text class="tab-cnt" wx:if="{{hasImport && item.owned > 0}}">{{item.owned}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="filter-bar">
+      <view class="filter-pills">
+        <view class="f-pill {{onlyOwned ? 'active' : ''}}" bindtap="onToggleOwned">只看已拥有</view>
+        <view class="f-pill {{ownedFirst ? 'active' : ''}}" bindtap="onToggleOwnedFirst">已拥有优先</view>
+      </view>
+      <view class="region-seg">
+        <text class="r-opt {{region === 'global' ? 'active' : ''}}" data-region="global" bindtap="onToggleRegion">国际服</text>
+        <text class="r-opt {{region === 'cn' ? 'active' : ''}}" data-region="cn" bindtap="onToggleRegion">国服</text>
+      </view>
+    </view>
   </view>
-  <view class="empty card" wx:if="{{totalCount === 0}}">当前筛选下没有藏品</view>
+
+  <!-- 藏品分类展示区 -->
+  <block wx:if="{{visibleCount > 0}}">
+    <view wx:for="{{categories}}" wx:key="key" wx:for-index="cidx" class="category-section">
+      <view class="section-head">
+        <view class="section-title-row">
+          <view class="section-bar"></view>
+          <text class="section-title">{{item.label}}</text>
+        </view>
+        <text class="section-count">已拥有 {{item.ownedInCat}} / {{item.totalInCat}}</text>
+      </view>
+
+      <view class="grid">
+        <view
+          wx:for="{{item.items}}"
+          wx:for-item="entry"
+          wx:key="id"
+          class="collectible {{entry.owned ? 'owned' : 'unowned'}} {{entry.owned && entry.tierCls === 'legendary' ? 'tier-legendary' : ''}}"
+          data-cidx="{{cidx}}"
+          data-idx="{{index}}"
+          bindtap="onTapItem"
+        >
+          <view class="art">
+            <image
+              wx:if="{{entry.img}}"
+              class="art-img"
+              src="{{entry.img}}"
+              mode="aspectFit"
+              lazy-load
+              binderror="onImgError"
+              data-cidx="{{cidx}}"
+              data-idx="{{index}}"
+              data-id="{{entry.id}}"
+            />
+            <view class="no-image-box" wx:else>
+              <text class="no-image">{{entry.exclusive ? '国服专属' : '暂无图标'}}</text>
+            </view>
+
+            <view class="tier-badge {{entry.tierCls}}" wx:if="{{entry.tierLabel}}">{{entry.tierLabel}}</view>
+            <view class="owned-badge" wx:if="{{entry.owned}}">
+              <view class="check-mark"></view>
+            </view>
+            <text class="owned-count" wx:if="{{entry.owned && entry.quantity > 1}}">×{{entry.quantity}}</text>
+            <text class="exclusive-mark" wx:if="{{entry.exclusive}}">国服专属</text>
+          </view>
+
+          <text class="item-name">{{entry.title}}</text>
+          <text class="item-en" wx:if="{{entry.sub}}">{{entry.sub}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分页加载提示 -->
+    <view class="load-more-wrap" wx:if="{{hasMore}}">
+      <view class="load-more-btn" bindtap="onLoadMore">加载更多（已显示 {{visibleCount}} / {{filteredTotal}} 件）</view>
+    </view>
+    <view class="list-end-tip" wx:elif="{{filteredTotal > 12}}">已展示全部 {{filteredTotal}} 件藏品</view>
+  </block>
+
+  <!-- 空状态 -->
+  <view class="empty-card" wx:else>
+    <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" lazy-load />
+    <text class="empty-title">{{onlyOwned && !hasImport ? '尚未导入村庄数据' : '没有符合条件的藏品'}}</text>
+    <text class="empty-desc">{{onlyOwned ? '试试关闭「只看已拥有」或导入最新村庄 JSON' : '换个关键词或切换分类看看吧'}}</text>
+    <view class="empty-btn" wx:if="{{!hasImport}}" bindtap="onImport">去导入村庄 JSON</view>
+  </view>
 </view>
