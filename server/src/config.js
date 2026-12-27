@@ -27,6 +27,7 @@ module.exports = {
   wxSubscribeTemplateId: (process.env.WX_SUBSCRIBE_TEMPLATE_ID || '').trim(),
   wxSubscribePage: (process.env.WX_SUBSCRIBE_PAGE || 'pages/toolbox/upgrade-alerts/index').trim(),
   wxSubscribeFieldMap: (process.env.WX_SUBSCRIBE_FIELD_MAP || '').trim(),
+  wxSubscribeState: (process.env.WX_SUBSCRIBE_STATE || 'formal').trim(),
   reminderPollIntervalMs: Math.max(30_000, Number(process.env.REMINDER_POLL_INTERVAL_MS || 120_000)),
   tokenSecret: process.env.TOKEN_SECRET || '',
   tokenTtlSeconds: Number(process.env.TOKEN_TTL_SECONDS || 7 * 24 * 3600),

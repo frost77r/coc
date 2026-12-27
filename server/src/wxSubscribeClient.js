@@ -95,7 +95,7 @@ async function sendSubscribeMessage({ openid, templateId, page, data }) {
         touser: openid,
         template_id: tplId,
         page: page || config.wxSubscribePage || 'pages/toolbox/upgrade-alerts/index',
-        miniprogram_state: 'formal',
+        miniprogram_state: config.wxSubscribeState || 'formal',
         lang: 'zh_CN',
         data,
       }),
@@ -114,6 +114,7 @@ async function sendSubscribeMessage({ openid, templateId, page, data }) {
     errcode,
     errmsg: (res && res.errmsg) || '',
     quotaExhausted: errcode === 43101,
+    ...(errcode !== 0 ? (console.warn('[wxSubscribe] send failed:', errcode, (res && res.errmsg) || ''), {}) : {}),
   };
 }
 
