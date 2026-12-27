@@ -116,6 +116,7 @@ Page({
   data: {
     themeStyle: '',
     townHallIcon: '',
+    collectionIcon: iconService.getEquipmentIcon('Magic Mirror'),
     activeAccount: null,
     accountName: '',
     isLinkedCn: false,
@@ -648,6 +649,11 @@ Page({
     if (!item) return;
     const nextUrl = item.fallbackIconUrl && item.fallbackIconUrl !== item.iconUrl ? item.fallbackIconUrl : '';
     this.setData({ [`visibleUnmaxed[${idx}].iconUrl`]: nextUrl });
+  },
+
+  onOpenCollections() {
+    haptics.tap();
+    wx.navigateTo({ url: '/pages/toolbox/collections/index' });
   },
 
   onReimportTap() {

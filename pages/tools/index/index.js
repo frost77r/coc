@@ -156,6 +156,13 @@ Page({
         url: '/pages/compare/index/index'
       },
       {
+        title: '藏品图鉴',
+        desc: '皮肤、场景与收藏品',
+        iconUrl: iconService.getEquipmentIcon('Magic Mirror'),
+        tone: 'gold',
+        url: '/pages/toolbox/collections/index'
+      },
+      {
         title: '黄金令牌',
         desc: '赛季倒计时',
         iconUrl: '/images/icons/gold-pass.png',

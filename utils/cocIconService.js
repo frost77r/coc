@@ -283,6 +283,27 @@ function getTownHallIcon(level) {
   return getUnitIcon('townhalls', key);
 }
 
+function getBuilderBaseLevelIcon(id, level) {
+  if (!manifest) {
+    manifest = fallbackManifest;
+    manifestSource = manifestSource || 'fallback';
+  }
+  const key = String(id == null ? '' : id);
+  const remoteMap = manifest.builderBaseLevels && manifest.builderBaseLevels[key];
+  const fallbackMap = fallbackManifest.builderBaseLevels && fallbackManifest.builderBaseLevels[key];
+  const mapForId = remoteMap || fallbackMap;
+  if (!mapForId) return getUnitIcon('village', "Builder's Hut");
+  const levels = Object.keys(mapForId).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+  if (!levels.length) return getUnitIcon('village', "Builder's Hut");
+  const requested = Number(level);
+  const exact = Number.isFinite(requested) && mapForId[String(requested)];
+  const usable = exact || mapForId[String(levels[levels.length - 1])];
+  const baseUrl = remoteMap
+    ? manifest.baseUrl || fallbackManifest.baseUrl || ''
+    : fallbackManifest.baseUrl || manifest.baseUrl || '';
+  return joinUrl(baseUrl, usable);
+}
+
 // 预留：按等级获取建筑/陷阱外观图标（服务端 manifest 补齐 buildingLevels 后自动生效，未命中回退默认单图）
 function getBuildingLevelIcon(name, level) {
   if (!name) return '';
@@ -374,6 +395,7 @@ module.exports = {
   getStaticIcon,
   getTownHallIcon,
   getBuildingLevelIcon,
+  getBuilderBaseLevelIcon,
   getLeagueTierIconKey,
   getLeagueTierIcon,
   getWarEntryIcon,

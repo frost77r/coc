@@ -1001,59 +1001,28 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 村庄藏品轻量统计 */
-.cn-exclusive-note {
-  color: #D97706;
-  font-size: 20rpx;
-}
 
-.collection-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12rpx;
-}
+.bb-cat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12rpx; margin-top:14rpx; }
+.bb-cat-tile { padding:14rpx; border-radius:16rpx; background:var(--surface-soft); border:1rpx solid var(--border-color); }
+.bb-cat-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:9rpx; }
+.bb-cat-lbl { font-size:21rpx; font-weight:700; color:var(--text-main); }
+.bb-cat-pct { font-size:20rpx; font-weight:800; color:#2563EB; }
+.bb-bar-bg { height:8rpx; border-radius:99rpx; background:#dce4ee; overflow:hidden; }
+.bb-bar-fill { height:100%; background:linear-gradient(90deg,#3b82f6,#10b981); border-radius:99rpx; }
+.bb-pct-pill { padding:3rpx 10rpx; border-radius:99rpx; background:#eaf3ff; color:#2875de; font-size:19rpx; font-weight:800; }
+.bob-badge { margin-left:8rpx; padding:4rpx 10rpx; border-radius:99rpx; background:#fff5dd; color:#b7791f; font-size:18rpx; }
+.bob-badge.done { background:#e5f8ee; color:#13834f; }
+.bob-box { margin-top:14rpx; padding:16rpx; border:1rpx solid var(--border-color); border-radius:16rpx; background:var(--surface-soft); }
+.bob-head { display:flex; justify-content:space-between; margin-bottom:10rpx; }
+.bob-title { font-weight:800; font-size:22rpx; }.bob-status { color:var(--text-sub); font-size:19rpx; }
+.bob-task { margin-top:10rpx; }.bob-task-top { display:flex; justify-content:space-between; margin-bottom:5rpx; font-size:19rpx; }.bob-task-val { color:var(--text-sub); }.bob-task-val.done { color:#13834f; }
+.bob-bar-bg { height:7rpx; border-radius:99rpx; background:#dce4ee; overflow:hidden; }.bob-bar-fill { height:100%; width:0; border-radius:99rpx; background:#f0ad35; }.bob-bar-fill.done { background:#20a36a; }
+.collection-entry { display:flex; align-items:center; justify-content:space-between; padding:20rpx 22rpx; margin:14rpx 0; }
+.collection-entry-sub { display:block; margin-top:6rpx; color:var(--text-sub); font-size:20rpx; }
+.collection-entry-arrow { color:#2875de; font-size:22rpx; font-weight:700; }
+.collection-entry-icon { width:54rpx; height:54rpx; margin-right:16rpx; flex-shrink:0; }
+.collection-entry > view { flex:1; }
 
-.collection-tile {
-  padding: 16rpx 10rpx;
-  border-radius: 16rpx;
-  background: var(--surface-soft);
-  border: 1rpx solid var(--border-color);
-  text-align: center;
-}
-
-.col-val {
-  display: block;
-  font-size: 28rpx;
-  font-weight: 900;
-  color: var(--text-main);
-  font-variant-numeric: tabular-nums;
-}
-
-.col-lbl {
-  display: block;
-  margin-top: 4rpx;
-  font-size: 21rpx;
-  font-weight: 700;
-  color: var(--text-main);
-}
-
-.col-sub {
-  display: block;
-  margin-top: 2rpx;
-  font-size: 18rpx;
-  color: var(--text-sub);
-}
-
-@media (prefers-color-scheme: dark) {
-  .cat-tile.active, .item-icon-wrap, .cat-icon-wrap, .empty-mark { background: rgba(59, 130, 246, 0.16); border-color: rgba(96, 165, 250, 0.28); }
-  .snapshot-bar { background: rgba(59, 130, 246, 0.14); border-color: rgba(96, 165, 250, 0.28); }
-  .snapshot-bar.stale { background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.3); }
-  .snapshot-text { color: var(--text-main); }
-  .upgrade-row.idle, .upgrade-row.done { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.28); }
-}
-
-
-/* ===== 全村进度 2.0：加速条、体检海报按钮、魔法物品推荐、夜世界与第六工人 ===== */
 .mini-btn.poster {
   background: rgba(254, 243, 199, 0.94);
   color: #B45309;

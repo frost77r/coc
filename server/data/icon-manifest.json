@@ -1,5 +1,5 @@
 {
-  "version": "heroes-equipment-pets-village-levels-2026-12-25-v8-webp",
+  "version": "heroes-equipment-pets-village-levels-builder-base-2026-12-27-v10-webp",
   "baseUrl": "https://api.frost77r.cn/icons",
   "fallback": {
     "hero": "",
@@ -1008,6 +1008,381 @@
       "2": "village-levels/giga-bomb-2.webp",
       "3": "village-levels/giga-bomb-3.webp",
       "4": "village-levels/giga-bomb-4.webp"
+    }
+  },
+  "builderBaseLevels": {
+    "1000033": {
+      "1": "builder-base/1000033-1.webp",
+      "2": "builder-base/1000033-2.webp",
+      "3": "builder-base/1000033-3.webp",
+      "4": "builder-base/1000033-4.webp",
+      "5": "builder-base/1000033-5.webp",
+      "6": "builder-base/1000033-6.webp",
+      "7": "builder-base/1000033-7.webp",
+      "8": "builder-base/1000033-8.webp",
+      "9": "builder-base/1000033-9.webp",
+      "10": "builder-base/1000033-10.webp"
+    },
+    "1000034": {
+      "1": "builder-base/1000034-1.webp",
+      "2": "builder-base/1000034-2.webp",
+      "3": "builder-base/1000034-3.webp",
+      "4": "builder-base/1000034-4.webp",
+      "5": "builder-base/1000034-5.webp",
+      "6": "builder-base/1000034-6.webp",
+      "7": "builder-base/1000034-7.webp",
+      "8": "builder-base/1000034-8.webp",
+      "9": "builder-base/1000034-9.webp",
+      "10": "builder-base/1000034-10.webp"
+    },
+    "1000035": {
+      "1": "builder-base/1000035-1.webp",
+      "2": "builder-base/1000035-2.webp",
+      "3": "builder-base/1000035-3.webp",
+      "4": "builder-base/1000035-4.webp",
+      "5": "builder-base/1000035-5.webp",
+      "6": "builder-base/1000035-6.webp",
+      "7": "builder-base/1000035-7.webp",
+      "8": "builder-base/1000035-8.webp",
+      "9": "builder-base/1000035-9.webp",
+      "10": "builder-base/1000035-10.webp"
+    },
+    "1000036": {
+      "1": "builder-base/1000036-1.webp",
+      "2": "builder-base/1000036-2.webp",
+      "3": "builder-base/1000036-3.webp",
+      "4": "builder-base/1000036-4.webp",
+      "5": "builder-base/1000036-5.webp",
+      "6": "builder-base/1000036-6.webp",
+      "7": "builder-base/1000036-7.webp",
+      "8": "builder-base/1000036-8.webp",
+      "9": "builder-base/1000036-9.webp",
+      "10": "builder-base/1000036-10.webp"
+    },
+    "1000037": {
+      "1": "builder-base/1000037-1.webp",
+      "2": "builder-base/1000037-2.webp",
+      "3": "builder-base/1000037-3.webp",
+      "4": "builder-base/1000037-4.webp",
+      "5": "builder-base/1000037-5.webp",
+      "6": "builder-base/1000037-6.webp",
+      "7": "builder-base/1000037-7.webp",
+      "8": "builder-base/1000037-8.webp",
+      "9": "builder-base/1000037-9.webp",
+      "10": "builder-base/1000037-10.webp"
+    },
+    "1000038": {
+      "1": "builder-base/1000038-1.webp",
+      "2": "builder-base/1000038-2.webp",
+      "3": "builder-base/1000038-3.webp",
+      "4": "builder-base/1000038-4.webp",
+      "5": "builder-base/1000038-5.webp",
+      "6": "builder-base/1000038-6.webp",
+      "7": "builder-base/1000038-7.webp",
+      "8": "builder-base/1000038-8.webp",
+      "9": "builder-base/1000038-9.webp",
+      "10": "builder-base/1000038-10.webp"
+    },
+    "1000039": {
+      "1": "builder-base/1000039-1.webp",
+      "2": "builder-base/1000039-2.webp",
+      "3": "builder-base/1000039-3.webp",
+      "4": "builder-base/1000039-4.webp",
+      "5": "builder-base/1000039-5.webp",
+      "6": "builder-base/1000039-6.webp",
+      "7": "builder-base/1000039-7.webp",
+      "8": "builder-base/1000039-8.webp",
+      "9": "builder-base/1000039-9.webp",
+      "10": "builder-base/1000039-10.webp",
+      "11": "builder-base/1000039-11.webp",
+      "12": "builder-base/1000039-12.webp"
+    },
+    "1000040": {
+      "1": "builder-base/1000040-1.webp",
+      "2": "builder-base/1000040-2.webp",
+      "3": "builder-base/1000040-3.webp",
+      "4": "builder-base/1000040-4.webp",
+      "5": "builder-base/1000040-5.webp",
+      "6": "builder-base/1000040-6.webp",
+      "7": "builder-base/1000040-7.webp",
+      "8": "builder-base/1000040-8.webp",
+      "9": "builder-base/1000040-9.webp",
+      "10": "builder-base/1000040-10.webp",
+      "11": "builder-base/1000040-11.webp",
+      "12": "builder-base/1000040-12.webp"
+    },
+    "1000041": {
+      "1": "builder-base/1000041-1.webp",
+      "2": "builder-base/1000041-2.webp",
+      "3": "builder-base/1000041-3.webp",
+      "4": "builder-base/1000041-4.webp",
+      "5": "builder-base/1000041-5.webp",
+      "6": "builder-base/1000041-6.webp",
+      "7": "builder-base/1000041-7.webp",
+      "8": "builder-base/1000041-8.webp",
+      "9": "builder-base/1000041-9.webp",
+      "10": "builder-base/1000041-10.webp"
+    },
+    "1000042": {
+      "1": "builder-base/1000042-1.webp"
+    },
+    "1000043": {
+      "1": "builder-base/1000043-1.webp",
+      "2": "builder-base/1000043-2.webp",
+      "3": "builder-base/1000043-3.webp",
+      "4": "builder-base/1000043-4.webp",
+      "5": "builder-base/1000043-5.webp",
+      "6": "builder-base/1000043-6.webp",
+      "7": "builder-base/1000043-7.webp",
+      "8": "builder-base/1000043-8.webp",
+      "9": "builder-base/1000043-9.webp",
+      "10": "builder-base/1000043-10.webp"
+    },
+    "1000044": {
+      "1": "builder-base/1000044-1.webp",
+      "2": "builder-base/1000044-2.webp",
+      "3": "builder-base/1000044-3.webp",
+      "4": "builder-base/1000044-4.webp",
+      "5": "builder-base/1000044-5.webp",
+      "6": "builder-base/1000044-6.webp",
+      "7": "builder-base/1000044-7.webp",
+      "8": "builder-base/1000044-8.webp",
+      "9": "builder-base/1000044-9.webp",
+      "10": "builder-base/1000044-10.webp"
+    },
+    "1000045": {
+      "1": "builder-base/1000045-1.webp",
+      "2": "builder-base/1000045-2.webp",
+      "3": "builder-base/1000045-3.webp",
+      "4": "builder-base/1000045-4.webp",
+      "5": "builder-base/1000045-5.webp",
+      "6": "builder-base/1000045-6.webp",
+      "7": "builder-base/1000045-7.webp",
+      "8": "builder-base/1000045-8.webp",
+      "9": "builder-base/1000045-9.webp",
+      "10": "builder-base/1000045-10.webp"
+    },
+    "1000046": {
+      "1": "builder-base/1000046-1.webp",
+      "2": "builder-base/1000046-2.webp",
+      "3": "builder-base/1000046-3.webp",
+      "4": "builder-base/1000046-4.webp",
+      "5": "builder-base/1000046-5.webp",
+      "6": "builder-base/1000046-6.webp",
+      "7": "builder-base/1000046-7.webp",
+      "8": "builder-base/1000046-8.webp",
+      "9": "builder-base/1000046-9.webp",
+      "10": "builder-base/1000046-10.webp"
+    },
+    "1000048": {
+      "1": "builder-base/1000048-1.webp",
+      "2": "builder-base/1000048-2.webp",
+      "3": "builder-base/1000048-3.webp",
+      "4": "builder-base/1000048-4.webp",
+      "5": "builder-base/1000048-5.webp",
+      "6": "builder-base/1000048-6.webp",
+      "7": "builder-base/1000048-7.webp",
+      "8": "builder-base/1000048-8.webp",
+      "9": "builder-base/1000048-9.webp",
+      "10": "builder-base/1000048-10.webp"
+    },
+    "1000049": {
+      "1": "builder-base/1000049-1.webp",
+      "2": "builder-base/1000049-2.webp",
+      "3": "builder-base/1000049-3.webp",
+      "4": "builder-base/1000049-4.webp",
+      "5": "builder-base/1000049-5.webp",
+      "6": "builder-base/1000049-6.webp",
+      "7": "builder-base/1000049-7.webp",
+      "8": "builder-base/1000049-8.webp",
+      "9": "builder-base/1000049-9.webp",
+      "10": "builder-base/1000049-10.webp"
+    },
+    "1000050": {
+      "1": "builder-base/1000050-1.webp",
+      "2": "builder-base/1000050-2.webp",
+      "3": "builder-base/1000050-3.webp",
+      "4": "builder-base/1000050-4.webp",
+      "5": "builder-base/1000050-5.webp",
+      "6": "builder-base/1000050-6.webp",
+      "7": "builder-base/1000050-7.webp",
+      "8": "builder-base/1000050-8.webp",
+      "9": "builder-base/1000050-9.webp",
+      "10": "builder-base/1000050-10.webp"
+    },
+    "1000051": {
+      "1": "builder-base/1000051-1.webp",
+      "2": "builder-base/1000051-2.webp",
+      "3": "builder-base/1000051-3.webp",
+      "4": "builder-base/1000051-4.webp",
+      "5": "builder-base/1000051-5.webp",
+      "6": "builder-base/1000051-6.webp",
+      "7": "builder-base/1000051-7.webp",
+      "8": "builder-base/1000051-8.webp",
+      "9": "builder-base/1000051-9.webp",
+      "10": "builder-base/1000051-10.webp"
+    },
+    "1000052": {
+      "1": "builder-base/1000052-1.webp",
+      "2": "builder-base/1000052-2.webp",
+      "3": "builder-base/1000052-3.webp",
+      "4": "builder-base/1000052-4.webp",
+      "5": "builder-base/1000052-5.webp",
+      "6": "builder-base/1000052-6.webp",
+      "7": "builder-base/1000052-7.webp",
+      "8": "builder-base/1000052-8.webp",
+      "9": "builder-base/1000052-9.webp",
+      "10": "builder-base/1000052-10.webp"
+    },
+    "1000053": {
+      "1": "builder-base/1000053-1.webp"
+    },
+    "1000054": {
+      "1": "builder-base/1000054-1.webp",
+      "2": "builder-base/1000054-2.webp",
+      "3": "builder-base/1000054-3.webp",
+      "4": "builder-base/1000054-4.webp",
+      "5": "builder-base/1000054-5.webp",
+      "6": "builder-base/1000054-6.webp",
+      "7": "builder-base/1000054-7.webp",
+      "8": "builder-base/1000054-8.webp",
+      "9": "builder-base/1000054-9.webp",
+      "10": "builder-base/1000054-10.webp"
+    },
+    "1000055": {
+      "1": "builder-base/1000055-1.webp",
+      "2": "builder-base/1000055-2.webp",
+      "3": "builder-base/1000055-3.webp",
+      "4": "builder-base/1000055-4.webp",
+      "5": "builder-base/1000055-5.webp",
+      "6": "builder-base/1000055-6.webp",
+      "7": "builder-base/1000055-7.webp",
+      "8": "builder-base/1000055-8.webp",
+      "9": "builder-base/1000055-9.webp",
+      "10": "builder-base/1000055-10.webp"
+    },
+    "1000056": {
+      "1": "builder-base/1000056-1.webp",
+      "2": "builder-base/1000056-2.webp",
+      "3": "builder-base/1000056-3.webp",
+      "4": "builder-base/1000056-4.webp",
+      "5": "builder-base/1000056-5.webp",
+      "6": "builder-base/1000056-6.webp",
+      "7": "builder-base/1000056-7.webp",
+      "8": "builder-base/1000056-8.webp",
+      "9": "builder-base/1000056-9.webp",
+      "10": "builder-base/1000056-10.webp"
+    },
+    "1000057": {
+      "1": "builder-base/1000057-1.webp",
+      "2": "builder-base/1000057-2.webp",
+      "3": "builder-base/1000057-3.webp",
+      "4": "builder-base/1000057-4.webp",
+      "5": "builder-base/1000057-5.webp",
+      "6": "builder-base/1000057-6.webp",
+      "7": "builder-base/1000057-7.webp",
+      "8": "builder-base/1000057-8.webp",
+      "9": "builder-base/1000057-9.webp",
+      "10": "builder-base/1000057-10.webp"
+    },
+    "1000058": {
+      "1": "builder-base/1000058-1.webp",
+      "2": "builder-base/1000058-2.webp",
+      "3": "builder-base/1000058-3.webp",
+      "4": "builder-base/1000058-4.webp",
+      "5": "builder-base/1000058-5.webp",
+      "6": "builder-base/1000058-6.webp",
+      "7": "builder-base/1000058-7.webp",
+      "8": "builder-base/1000058-8.webp",
+      "9": "builder-base/1000058-9.webp",
+      "10": "builder-base/1000058-10.webp"
+    },
+    "1000063": {
+      "1": "builder-base/1000063-1.webp",
+      "2": "builder-base/1000063-2.webp",
+      "3": "builder-base/1000063-3.webp",
+      "4": "builder-base/1000063-4.webp",
+      "5": "builder-base/1000063-5.webp"
+    },
+    "1000065": {
+      "1": "builder-base/1000065-1.webp",
+      "2": "builder-base/1000065-2.webp",
+      "3": "builder-base/1000065-3.webp",
+      "4": "builder-base/1000065-4.webp",
+      "5": "builder-base/1000065-5.webp",
+      "6": "builder-base/1000065-6.webp",
+      "7": "builder-base/1000065-7.webp",
+      "8": "builder-base/1000065-8.webp",
+      "9": "builder-base/1000065-9.webp",
+      "10": "builder-base/1000065-10.webp"
+    },
+    "1000078": {
+      "1": "builder-base/1000078-1.webp",
+      "2": "builder-base/1000078-2.webp",
+      "3": "builder-base/1000078-3.webp",
+      "4": "builder-base/1000078-4.webp",
+      "5": "builder-base/1000078-5.webp"
+    },
+    "1000080": {
+      "1": "builder-base/1000080-1.webp"
+    },
+    "1000081": {
+      "1": "builder-base/1000081-1.webp",
+      "2": "builder-base/1000081-2.webp",
+      "3": "builder-base/1000081-3.webp",
+      "4": "builder-base/1000081-4.webp",
+      "5": "builder-base/1000081-5.webp"
+    },
+    "1000082": {
+      "1": "builder-base/1000082-1.webp",
+      "2": "builder-base/1000082-2.webp",
+      "3": "builder-base/1000082-3.webp",
+      "4": "builder-base/1000082-4.webp",
+      "5": "builder-base/1000082-5.webp",
+      "6": "builder-base/1000082-6.webp"
+    },
+    "12000010": {
+      "1": "builder-base/12000010-1.webp",
+      "2": "builder-base/12000010-2.webp",
+      "3": "builder-base/12000010-3.webp",
+      "4": "builder-base/12000010-4.webp",
+      "5": "builder-base/12000010-5.webp"
+    },
+    "12000011": {
+      "1": "builder-base/12000011-1.webp",
+      "2": "builder-base/12000011-2.webp",
+      "3": "builder-base/12000011-3.webp",
+      "4": "builder-base/12000011-4.webp",
+      "5": "builder-base/12000011-5.webp",
+      "6": "builder-base/12000011-6.webp",
+      "7": "builder-base/12000011-7.webp",
+      "8": "builder-base/12000011-8.webp",
+      "9": "builder-base/12000011-9.webp",
+      "10": "builder-base/12000011-10.webp"
+    },
+    "12000013": {
+      "1": "builder-base/12000013-1.webp",
+      "2": "builder-base/12000013-2.webp",
+      "3": "builder-base/12000013-3.webp",
+      "4": "builder-base/12000013-4.webp",
+      "5": "builder-base/12000013-5.webp",
+      "6": "builder-base/12000013-6.webp",
+      "7": "builder-base/12000013-7.webp",
+      "8": "builder-base/12000013-8.webp",
+      "9": "builder-base/12000013-9.webp",
+      "10": "builder-base/12000013-10.webp"
+    },
+    "12000014": {
+      "1": "builder-base/12000014-1.webp",
+      "2": "builder-base/12000014-2.webp",
+      "3": "builder-base/12000014-3.webp",
+      "4": "builder-base/12000014-4.webp",
+      "5": "builder-base/12000014-5.webp",
+      "6": "builder-base/12000014-6.webp",
+      "7": "builder-base/12000014-7.webp",
+      "8": "builder-base/12000014-8.webp",
+      "9": "builder-base/12000014-9.webp",
+      "10": "builder-base/12000014-10.webp"
     }
   }
 }

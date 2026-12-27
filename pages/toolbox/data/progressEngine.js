@@ -7,7 +7,7 @@ const builderMeta = require('./builderMeta');
 const iconService = require('../../../utils/cocIconService');
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
 
-const { getIconByType, getTownHallIcon, getBuildingLevelIcon } = iconService;
+const { getIconByType, getTownHallIcon, getBuildingLevelIcon, getBuilderBaseLevelIcon } = iconService;
 
 const CAT_DEFS = [
   { key: 'bld', label: '建筑', iconType: 'townhalls', iconName: '19', badge: '建' },
@@ -95,14 +95,14 @@ function getMetaIcon(meta, level) {
   return '';
 }
 
-function getBuilderBaseIcon(secKey, id) {
+function getBuilderBaseIcon(secKey, id, level) {
   if (secKey === 'heroes2') {
     return Number(id) === 28000005 ? getIconByType('heroes', 'Battle Copter') : getIconByType('heroes', 'Battle Machine');
   }
   if (secKey === 'units2') {
     return getIconByType('troops', 'Raged Barbarian');
   }
-  return getIconByType('village', "Builder's Hut");
+  return getBuilderBaseLevelIcon ? getBuilderBaseLevelIcon(id, level) : getIconByType('village', "Builder's Hut");
 }
 
 function detectSlotCapacities(rawObj, fallbackBuilders) {
@@ -446,7 +446,7 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
         trackLabel: sec.trackLabel,
         status: remSec === 0 ? 'done' : 'busy',
         name: villageJsonAdapter.resolveNameForId(id, sec.key),
-        iconUrl: getBuilderBaseIcon(sec.key, id),
+        iconUrl: getBuilderBaseIcon(sec.key, id, curLv + 1),
         iconBadge: sec.badge,
         fromLv: curLv,
         toLv: curLv + 1,

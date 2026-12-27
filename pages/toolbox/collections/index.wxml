@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="summary card">
+    <view class="summary-main"><text class="summary-count">拥有 {{ownedCount}} / {{totalCount}}</text><text class="summary-sub">{{accountLabel || '尚未导入村庄 JSON'}}</text></view>
+    <view class="rate"><text class="rate-value">{{rate}}%</text><text class="rate-label">完成率</text></view>
+  </view>
+  <view class="hint card" wx:if="{{!hasImport}}"><view><text class="hint-title">导入村庄数据，点亮你的收藏</text><text class="hint-sub">图鉴会读取进度追踪中已导入的游戏 JSON</text></view><button bindtap="onImport">去导入</button></view>
+  <view class="controls card">
+    <scroll-view scroll-x class="tabs" show-scrollbar="{{false}}"><view class="tab-row">
+      <view class="tab {{categoryKey === 'all' ? 'active' : ''}}" data-key="all" bindtap="onSelectCategory">全部</view>
+      <view wx:for="{{categoryTabs}}" wx:key="key" class="tab {{categoryKey === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="onSelectCategory">{{item.label}}</view>
+    </view></scroll-view>
+    <view class="filter-row"><view class="switch-row" bindtap="onToggleOwned"><view class="switch {{onlyOwned ? 'on' : ''}}"></view><text>只看已拥有</text></view><view class="region-toggle" bindtap="onToggleRegion">{{region === 'global' ? '国际服视图' : '国服视图'}}<text class="region-arrow">切换</text></view></view>
+  </view>
+  <view wx:for="{{categories}}" wx:key="key" class="category-section">
+    <view class="section-title"><text>{{item.label}}</text><text class="section-count">{{item.items.length}} 件</text></view>
+    <view class="grid"><view wx:for="{{item.items}}" wx:for-item="entry" wx:key="id" class="collectible {{entry.owned ? 'owned' : 'unowned'}}">
+      <view class="art"><image wx:if="{{entry.img}}" src="https://api.frost77r.cn/icons/{{entry.img}}" mode="aspectFit" lazy-load /><text class="no-image" wx:else>{{entry.exclusive ? '专属' : '无图'}}</text><text class="owned-mark" wx:if="{{entry.owned}}">✓</text><text class="owned-count" wx:if="{{entry.owned && entry.quantity > 1}}">×{{entry.quantity}}</text><text class="exclusive-mark" wx:if="{{entry.exclusive}}">国服专属</text></view>
+      <text class="item-name">{{entry.title}}</text><text class="item-en" wx:if="{{entry.cn}}">{{entry.name}}</text>
+    </view></view>
+  </view>
+  <view class="empty card" wx:if="{{totalCount === 0}}">当前筛选下没有藏品</view>
+</view>

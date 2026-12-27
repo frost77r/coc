@@ -1,4 +1,5 @@
 <view style="{{themeStyle}}" class="page">
+  <view class="collection-entry card" wx:if="{{!report}}" bindtap="onOpenCollections"><image class="collection-entry-icon" src="{{collectionIcon}}" mode="aspectFit" /><view><text class="sec-title">藏品图鉴</text><text class="collection-entry-sub">查看皮肤、场景与收藏清单</text></view><text class="collection-entry-arrow">查看 ›</text></view>
   <view class="empty-card" wx:if="{{!report}}">
     <image class="empty-art-img" src="/images/art/empty-village-art.png" mode="aspectFit" />
     <view class="empty-account-pill" wx:if="{{activeAccount}}">
@@ -336,20 +337,7 @@
       </block>
     </view>
 
-    <!-- 藏品统计（0 额外图片轻量概览） -->
-    <view class="card" wx:if="{{report.collections && report.collections.items.length > 0}}">
-      <view class="sec-head">
-        <text class="sec-title">村庄藏品统计</text>
-        <text class="sec-right cn-exclusive-note" wx:if="{{report.collections.cnExclusiveGuess > 0}}">含国服专属藏品</text>
-      </view>
-      <view class="collection-grid">
-        <view class="collection-tile" wx:for="{{report.collections.items}}" wx:key="key">
-          <text class="col-val">{{item.val}}</text>
-          <text class="col-lbl">{{item.label}}</text>
-          <text class="col-sub">{{item.sub}}</text>
-        </view>
-      </view>
-    </view>
+    <view class="collection-entry card" bindtap="onOpenCollections"><view><text class="sec-title">藏品图鉴</text><text class="collection-entry-sub">查看皮肤、场景与收藏清单</text></view><text class="collection-entry-arrow">查看 ›</text></view>
   </block>
 
   <view class="modal-mask" wx:if="{{showModal}}" bindtap="onCloseModal">
