@@ -2,7 +2,7 @@ const { callApi } = require('../../../utils/api');
 // pages/league/roster/roster.js
 // 联赛名单 - 按最终分配部落 assignedClan 分组
 
-var leagueDomain = require('../../../utils/cache/domains/league');
+var leagueDomain = require('../utils/leagueDomain');
 var bindingDomain = require('../../../utils/cache/domains/binding');
 var iconService = require('../../../utils/cocIconService');
 

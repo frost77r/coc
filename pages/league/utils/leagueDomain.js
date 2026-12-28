@@ -3,8 +3,8 @@
  * 覆盖 league 所有子页面
  */
 
-var cache = require('../index');
-var cloud = require('../../cloud');
+var cache = require('../../../utils/cache/index');
+var cloud = require('../../../utils/cloud');
 var keys = cache.keys;
 var policies = cache.policies;
 var dirty = cache.dirty;
@@ -249,6 +249,25 @@ function invalidateRosterPublished(eventId) {
   invalidateMySignup(eventId);
 }
 
+
+function getGroupList(options) {
+  var opts = options || {};
+  return cache.cachedCall({
+    key: keys.groupList(),
+    ttl: policies.group.list,
+    request: function() { return cloud.callCloud('groupService', { action: 'listMyGroups' }); },
+    preferCache: opts.preferCache !== false,
+    forceRefresh: !!opts.forceRefresh,
+    backgroundRefresh: !!opts.backgroundRefresh,
+    staleOnError: opts.staleOnError !== false,
+    consumeDirtyKey: opts.forceRefresh ? keys.groupList() : undefined,
+    transform: function(result) { return (result && result.ok) ? (result.groups || []) : null; }
+  }).then(function(res) {
+    if (res.data === null) throw new Error('加载失败');
+    return res;
+  });
+}
+
 module.exports = {
   getSetupStatus: getSetupStatus,
   getOpenEvent: getOpenEvent,
@@ -274,5 +293,6 @@ module.exports = {
   invalidateSignupChanged: invalidateSignupChanged,
   invalidateAfterSignupSubmit: invalidateAfterSignupSubmit,
   invalidateAssignmentChanged: invalidateAssignmentChanged,
-  invalidateRosterPublished: invalidateRosterPublished
+  invalidateRosterPublished: invalidateRosterPublished,
+  getGroupList: getGroupList
 };

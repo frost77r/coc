@@ -1,9 +1,8 @@
 const { callApi } = require('../../../utils/api');
 const iconService = require('../../../utils/cocIconService');
-var leagueDomain = require('../../../utils/cache/domains/league');
+var leagueDomain = require('../utils/leagueDomain');
 var bindingDomain = require('../../../utils/cache/domains/binding');
 var cocDomain = require('../../../utils/cache/domains/coc');
-var groupDomain = require('../../../utils/cache/domains/group');
 
 function formatWarLeagueName(name) {
   const map = {
@@ -114,7 +113,7 @@ Page({
   },
 
   loadMyGroupsForSelect() {
-    groupDomain.getList({ preferCache: true })
+    leagueDomain.getGroupList({ preferCache: true })
       .then((res) => {
         const groups = (res && res.data) || [];
         if (groups.length === 0) {

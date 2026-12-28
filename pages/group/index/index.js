@@ -1,6 +1,6 @@
 const { callApi } = require('../../../utils/api');
-var groupCache = require('../../../utils/groupCache');
-var leagueDomain = require('../../../utils/cache/domains/league');
+var groupCache = require('../utils/groupCache');
+var groupDomain = require('../utils/groupDomain');
 
 Page({
   data: {
@@ -181,7 +181,7 @@ Page({
       this._checkingLeagueSignup = true;
 
       var self = this;
-      leagueDomain.getOpenEvent(groupId, { preferCache: true })
+      groupDomain.getOpenEvent(groupId, { preferCache: true })
         .then(function(res) {
           var result = (res && res.data) || {};
           var evt = result.event || (result._id ? result : null);

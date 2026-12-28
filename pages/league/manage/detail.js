@@ -1,5 +1,5 @@
 const { callApi } = require('../../../utils/api');
-var leagueDomain = require('../../../utils/cache/domains/league');
+var leagueDomain = require('../utils/leagueDomain');
 var cache = require('../../../utils/cache');
 
 Page({

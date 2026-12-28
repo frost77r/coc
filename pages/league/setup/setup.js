@@ -1,7 +1,6 @@
 const { callApi } = require('../../../utils/api');
-var leagueDomain = require('../../../utils/cache/domains/league');
+var leagueDomain = require('../utils/leagueDomain');
 var bindingDomain = require('../../../utils/cache/domains/binding');
-var groupDomain = require('../../../utils/cache/domains/group');
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -137,7 +136,7 @@ Page({
   },
 
   loadMyGroupsForSelect() {
-    groupDomain.getList({ preferCache: true })
+    leagueDomain.getGroupList({ preferCache: true })
       .then((res) => {
         const groups = (res && res.data) || [];
         if (groups.length === 0) {

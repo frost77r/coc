@@ -1,13 +1,12 @@
 /**
- * 联盟(group) 相关缓存管理
- * 内部已改为调用 utils/cache 体系，对外 API 保持不变
- * 现有页面 require('../../../utils/groupCache') 路径无需修改
+ * 联盟(group) 相关缓存管理（随 pages/group 分包打包）
+ * 内部调用 utils/cache 体系，供分包内页面复用
  */
 
-var core = require('./cache/core');
-var keys = require('./cache/keys');
-var policies = require('./cache/policies');
-var dirty = require('./cache/dirty');
+var core = require('../../../utils/cache/core');
+var keys = require('../../../utils/cache/keys');
+var policies = require('../../../utils/cache/policies');
+var dirty = require('../../../utils/cache/dirty');
 
 // ============ TTL（导出供兼容） ============
 

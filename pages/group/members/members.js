@@ -1,5 +1,5 @@
 const { callApi } = require('../../../utils/api');
-var groupCache = require('../../../utils/groupCache');
+var groupCache = require('../utils/groupCache');
 
 var ROLE_TEXT_MAP = { leader: '首领', deputy: '副手', member: '成员' };
 

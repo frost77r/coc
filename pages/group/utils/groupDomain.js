@@ -3,8 +3,8 @@
  * 覆盖 group 所有子页面
  */
 
-var cache = require('../index');
-var cloud = require('../../cloud');
+var cache = require('../../../utils/cache/index');
+var cloud = require('../../../utils/cloud');
 var keys = cache.keys;
 var policies = cache.policies;
 var dirty = cache.dirty;
@@ -315,6 +315,22 @@ function normalizeDetailResult(result) {
   };
 }
 
+
+function getOpenEvent(groupId, options) {
+  var opts = options || {};
+  return cache.cachedCall({
+    key: keys.leagueOpenEvent(groupId),
+    ttl: policies.league.openEvent,
+    request: function() { return cloud.callCloud('leagueService', { action: 'getOpenMonthlyLeague', groupId: groupId }); },
+    preferCache: opts.preferCache !== false,
+    forceRefresh: !!opts.forceRefresh,
+    backgroundRefresh: !!opts.backgroundRefresh,
+    staleOnError: opts.staleOnError !== false,
+    consumeDirtyKey: opts.forceRefresh ? keys.leagueOpenEvent(groupId) : undefined,
+    transform: function(result) { return (result && result.ok) ? result : null; }
+  });
+}
+
 module.exports = {
   getList: getList,
   getDetail: getDetail,
@@ -330,5 +346,6 @@ module.exports = {
   invalidateRequests: invalidateRequests,
   invalidateSearch: invalidateSearch,
 
-  normalizeDetailResult: normalizeDetailResult
+  normalizeDetailResult: normalizeDetailResult,
+  getOpenEvent: getOpenEvent
 };

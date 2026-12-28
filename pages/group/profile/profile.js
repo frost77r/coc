@@ -1,5 +1,5 @@
 const { callApi } = require('../../../utils/api');
-var groupCache = require('../../../utils/groupCache');
+var groupCache = require('../utils/groupCache');
 
 Page({
   data: {

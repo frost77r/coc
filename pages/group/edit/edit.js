@@ -1,5 +1,5 @@
 const { callApi } = require('../../../utils/api');
-var groupCache = require('../../../utils/groupCache');
+var groupCache = require('../utils/groupCache');
 var bindingDomain = require('../../../utils/cache/domains/binding');
 
 var MANAGER_ROLES = ['leader', 'deputy', 'coLeader', 'admin'];

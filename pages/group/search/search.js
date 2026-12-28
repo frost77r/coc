@@ -1,5 +1,5 @@
 const { callApi } = require('../../../utils/api');
-var groupDomain = require('../../../utils/cache/domains/group');
+var groupDomain = require('../utils/groupDomain');
 
 Page({
   data: {
