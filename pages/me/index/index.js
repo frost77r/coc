@@ -5,7 +5,6 @@ const { DEFAULT_PLAYER, DEFAULT_CLAN, USER_PROFILE } = require('../../../utils/s
 const cache = require('../../../utils/cache');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const iconService = require('../../../utils/cocIconService');
-const upgradeAlertService = require('../../../utils/upgradeAlertService');
 
 Page({
   data: {
@@ -30,10 +29,8 @@ Page({
       clan: '',
       clean: '',
       sync: '',
-      alerts: '',
       feedback: ''
-    },
-    alertFinishedCount: 0
+    }
   },
 
   onLoad() {
@@ -58,7 +55,6 @@ Page({
         clan: iconService.getIconByType('village', 'Clan Castle'),
         clean: iconService.getSpellIcon('Recall Spell'),
         sync: iconService.getIconByType('village', 'Laboratory'),
-        alerts: iconService.getIconByType('village', 'Helper Hut'),
         feedback: iconService.getEquipmentIcon('Healing Tome')
       }
     });
@@ -74,15 +70,6 @@ Page({
     }
     this.loadStats();
     this.loadDefaultPlayer();
-    try {
-      const s = upgradeAlertService.getHomeAlertSummary();
-      const cnt = s ? Number(s.finishedCount || 0) : 0;
-      if (cnt !== this.data.alertFinishedCount) this.setData({ alertFinishedCount: cnt });
-    } catch (e) {}
-  },
-
-  goUpgradeAlerts() {
-    wx.navigateTo({ url: '/pages/toolbox/upgrade-alerts/index' });
   },
 
   loadProfile() {
