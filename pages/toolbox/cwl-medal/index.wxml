@@ -9,7 +9,7 @@
   <block wx:if="{{activeTab === 'calc'}}">
     <!-- 结果总览卡 -->
     <view class="hero-card" wx:if="{{calcResult}}">
-      <image class="hero-art-bg" src="../assets/banner-cwl.jpg" mode="aspectFill" />
+      <image class="hero-art-bg" src="../assets/banner-cwl.jpg" mode="aspectFill" lazy-load />
       <view class="hero-art-scrim cwl-art-scrim"></view>
       <view class="hero-top">
         <view>
@@ -149,7 +149,7 @@
     <!-- 联赛发奖名单 -->
     <block wx:elif="{{members.length > 0}}">
       <view class="card bonus-summary">
-        <image class="hero-art-bg bonus-art-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
+        <image class="hero-art-bg bonus-art-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" lazy-load />
         <view class="bs-top">
           <view>
             <text class="bs-title">{{cwlClanName}} · {{cwlLeagueName}}</text>

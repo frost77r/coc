@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 /**
  * 路由分发（盘点结论的扁平协议）：
  *   POST /api/:name       body: { action, ...字段 }（兼容 { data: {action,...} }）
@@ -22,7 +23,19 @@ const NEWS_TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/
 const SOFT_BUSINESS_REASONS = new Set(['notFound', 'accessDenied', 'notInWar', 'noDefaultPlayer']);
 const HARD_AUTH_REASONS = new Set(['invalidIp', 'invalidAuthorization']);
 
-function serveStaticImage(req, res, pathname, routePrefix, root, types, label, maxAge) {
+const realRootCache = new Map();
+async function getRealRoot(root) {
+  if (realRootCache.has(root)) return realRootCache.get(root);
+  try {
+    const resolved = await fs.promises.realpath(root);
+    realRootCache.set(root, resolved);
+    return resolved;
+  } catch {
+    return root;
+  }
+}
+
+async function serveStaticImage(req, res, pathname, routePrefix, root, types, label, maxAge) {
   let relative;
   try { relative = decodeURIComponent(pathname.slice(routePrefix.length)); }
   catch { return send(res, 400, { ok: false, message: `非法${label}路径` }); }
@@ -32,15 +45,43 @@ function serveStaticImage(req, res, pathname, routePrefix, root, types, label, m
   const ext = path.extname(file).toLowerCase();
   if (!types[ext]) return send(res, 404, { ok: false, message: `${label}不存在` });
   let stat;
-  try { stat = fs.statSync(file); } catch { return send(res, 404, { ok: false, message: `${label}不存在` }); }
+  try { stat = await fs.promises.stat(file); } catch { return send(res, 404, { ok: false, message: `${label}不存在` }); }
   if (!stat.isFile()) return send(res, 404, { ok: false, message: `${label}不存在` });
-  if (!fs.realpathSync(file).startsWith(fs.realpathSync(root) + path.sep)) return send(res, 400, { ok: false, message: `非法${label}路径` });
-  res.writeHead(200, { 'Content-Type': types[ext], 'Content-Length': stat.size, 'Cache-Control': `public, max-age=${maxAge}`, 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'" });
-  fs.createReadStream(file).pipe(res);
+  const [realFile, realRoot] = await Promise.all([
+    fs.promises.realpath(file).catch(() => ''),
+    getRealRoot(root)
+  ]);
+  if (!realFile || !realFile.startsWith(realRoot + path.sep)) return send(res, 400, { ok: false, message: `非法${label}路径` });
+
+  const etag = `W/"${stat.size}-${Math.floor(stat.mtimeMs)}"`;
+  const headers = {
+    'Content-Type': types[ext],
+    'Cache-Control': `public, max-age=${maxAge}`,
+    'ETag': etag,
+    'Last-Modified': stat.mtime.toUTCString(),
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'"
+  };
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return;
+  }
+  headers['Content-Length'] = stat.size;
+  res.writeHead(200, headers);
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  const stream = fs.createReadStream(file);
+  stream.on('error', () => { if (!res.writableEnded) res.destroy(); });
+  stream.pipe(res);
 }
 
 function serveIcon(req, res, pathname) {
-  return serveStaticImage(req, res, pathname, '/icons/', ICON_ROOT, ICON_TYPES, '图标', 300);
+  return serveStaticImage(req, res, pathname, '/icons/', ICON_ROOT, ICON_TYPES, '图标', 86400);
 }
 
 function servePosterBg(req, res, pathname) {
@@ -83,16 +124,36 @@ function rateLimited(ip) {
   return ++b.count > config.rateLimitPerMinute;
 }
 
-function send(res, status, obj) {
-  res.writeHead(status, {
+function send(res, status, obj, req) {
+  const raw = Buffer.from(JSON.stringify(obj), 'utf8');
+  const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'no-referrer',
     'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
     'Cache-Control': 'no-store',
-  });
-  res.end(JSON.stringify(obj));
+  };
+  const acceptEnc = req && req.headers && String(req.headers['accept-encoding'] || '');
+  if (raw.length >= 1024 && /\bgzip\b/i.test(acceptEnc)) {
+    zlib.gzip(raw, { level: 6 }, (err, compressed) => {
+      if (err || !compressed) {
+        headers['Content-Length'] = raw.length;
+        res.writeHead(status, headers);
+        res.end(raw);
+        return;
+      }
+      headers['Content-Encoding'] = 'gzip';
+      headers['Vary'] = 'Accept-Encoding';
+      headers['Content-Length'] = compressed.length;
+      res.writeHead(status, headers);
+      res.end(compressed);
+    });
+    return;
+  }
+  headers['Content-Length'] = raw.length;
+  res.writeHead(status, headers);
+  res.end(raw);
 }
 
 async function readJson(req) {
@@ -114,14 +175,15 @@ async function readJson(req) {
 async function route(req, res) {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (req.method === 'GET' && url.pathname.startsWith('/icons/')) {
-      return serveIcon(req, res, url.pathname);
+    const isReadMethod = req.method === 'GET' || req.method === 'HEAD';
+    if (isReadMethod && url.pathname.startsWith('/icons/')) {
+      return await serveIcon(req, res, url.pathname);
     }
-    if (req.method === 'GET' && url.pathname.startsWith('/poster-bg/')) {
-      return servePosterBg(req, res, url.pathname);
+    if (isReadMethod && url.pathname.startsWith('/poster-bg/')) {
+      return await servePosterBg(req, res, url.pathname);
     }
-    if (req.method === 'GET' && url.pathname.startsWith('/news/')) {
-      return serveNewsImage(req, res, url.pathname);
+    if (isReadMethod && url.pathname.startsWith('/news/')) {
+      return await serveNewsImage(req, res, url.pathname);
     }
     if (req.method === 'GET' && url.pathname === '/health') {
       return send(res, 200, { ok: true, service: 'coc-api', ts: Date.now() });
@@ -182,7 +244,7 @@ async function route(req, res) {
       const status = result && result.retryable
         ? 409
         : (result && result.ok === false && !isSoftBusinessEmpty ? 400 : 200);
-      return send(res, status, result);
+      return send(res, status, result, req);
     }
     return send(res, 404, { ok: false, message: 'not found' });
   } catch (err) {

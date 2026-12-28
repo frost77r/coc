@@ -1,7 +1,6 @@
 'use strict';
 
 const { callApi } = require('../../utils/api');
-const themeManager = require('../../utils/themeManager');
 const haptics = require('../../utils/haptics');
 
 const CATEGORY_LABELS = {
@@ -127,9 +126,6 @@ Page({
 
   onLoad(options) {
     this.newsId = options && options.id ? Number(options.id) : 0;
-    this.setData({
-      themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default')
-    });
     this.loadDetail();
   },
 

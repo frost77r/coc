@@ -1,7 +1,6 @@
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const { DEFAULT_CLAN } = require('../../../utils/storageKeys');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 const cwlData = require('../data/cwlMedalData');
 
@@ -78,7 +77,6 @@ Page({
   },
 
   onLoad() {
-    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     this._recomputeCalc();
     this._loadBoundClans();
   },

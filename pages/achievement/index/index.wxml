@@ -19,7 +19,7 @@
   <block wx:else>
     <view class="header-container">
       <view class="player-card">
-        <image class="hero-art-bg" src="/images/art/card-achievement.jpg" mode="aspectFill" />
+        <image class="hero-art-bg" src="/images/art/card-achievement.jpg" mode="aspectFill" lazy-load />
         <view class="player-card-content">
           <view class="player-avatar">
             <image class="exp-bg" src="{{player.levelBgIconUrl}}" mode="aspectFit" lazy-load></image>
@@ -61,9 +61,9 @@
                   </view>
                 </view>
                 <view class="stars-container ui-star-row">
-                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars lazy-load > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars lazy-load > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{item.stars lazy-load > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                 </view>
               </view>
             </view>

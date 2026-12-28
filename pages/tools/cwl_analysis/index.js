@@ -2,7 +2,6 @@ const { callApi, BASE_URL } = require('../../../utils/api');
 const { safeCall } = require('../../../utils/request');
 const { formatLeagueGroupState } = require('../../../utils/cocI18n');
 const bindingDomain = require('../../../utils/cache/domains/binding');
-const themeManager = require('../../../utils/themeManager');
 
 const API_ORIGIN = BASE_URL.replace(/\/api\/?$/, '');
 
@@ -26,7 +25,6 @@ Page({
   },
 
   onLoad(options) {
-    this.setData({ themeStyle: themeManager.getThemeStyle() });
     bindingDomain.getClans({ preferCache: true }).then((res) => {
       const list = (res && Array.isArray(res.data)) ? res.data : [];
       if (list.length > 0) {

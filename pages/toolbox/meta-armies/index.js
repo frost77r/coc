@@ -4,7 +4,6 @@ const { callApi } = require('../../../utils/api');
 const { parseArmyShareCode, initArmyIdMap, onArmyMapUpdated } = require('../../../utils/cocArmy');
 const iconService = require('../../../utils/cocIconService');
 const toolboxSync = require('../../../utils/toolboxSync');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
 const CACHE_KEY = 'coc_meta_armies_live_v2';
@@ -65,7 +64,6 @@ Page({
   },
 
   onLoad() {
-    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     if (iconService.onManifestUpdated) {
       this._offManifest = iconService.onManifestUpdated(() => {
         if (this._rawData) this._renderData(this._rawData);

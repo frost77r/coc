@@ -4,7 +4,6 @@ const cnStore = require('../../../utils/cnAccountStore');
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
 const progressEngine = require('../data/progressEngine');
 const iconService = require('../../../utils/cocIconService');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 const { formatNumber, translateItemName, translateLeagueTierName } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER, DEFAULT_CLAN, VILLAGE_EXPORT_PREFIX } = require('../../../utils/storageKeys');
@@ -201,7 +200,6 @@ Page({
     this._boundClans = [];
     const optTag = (options && (options.playerTag || options.tag)) ? decodeURIComponent(options.playerTag || options.tag) : '';
     this.setData({
-      themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
       mode,
       bgVariant: pickRandomBgVariant(0),
       playerTag: optTag,

@@ -2,7 +2,6 @@ const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const iconService = require('../../../utils/cocIconService');
 const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 const zapData = require('../data/zapData');
 
@@ -73,7 +72,6 @@ Page({
   },
 
   onLoad() {
-    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
     this._syncIcons();
     this._recomputeAll();

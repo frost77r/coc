@@ -10,10 +10,14 @@ const iconCacheService = require('./iconCacheService');
 
 const MANIFEST_CACHE_KEY = 'coc_icon_manifest_cache';
 const MANIFEST_VERSION_KEY = 'coc_icon_manifest_version';
+const BG_REFRESH_COOLDOWN_MS = 10 * 60 * 1000;
 
 let manifest = null;
 let initialized = false;
 let manifestSource = ''; // 'remote' | 'storage' | 'fallback'
+let lastBgRefreshAt = 0;
+let bgRefreshPromise = null;
+let initPromise = null;
 
 // ========== 事件机制 ==========
 const listeners = [];
@@ -70,17 +74,27 @@ function applyRemoteManifest(remoteManifest) {
 }
 
 async function refreshManifestInBackground() {
-  try {
-    const remoteManifest = await fetchRemoteManifest();
-    const remoteVersion = remoteManifest.version || '';
-    const currentVersion = (manifest && manifest.version) || '';
+  const now = Date.now();
+  if (bgRefreshPromise) return bgRefreshPromise;
+  if (lastBgRefreshAt && (now - lastBgRefreshAt) < BG_REFRESH_COOLDOWN_MS) return;
+  lastBgRefreshAt = now;
+  bgRefreshPromise = (async () => {
+    try {
+      const remoteManifest = await fetchRemoteManifest();
+      const remoteVersion = remoteManifest.version || '';
+      const currentVersion = (manifest && manifest.version) || '';
 
-    if (remoteVersion && remoteVersion !== currentVersion) {
-      applyRemoteManifest(remoteManifest);
+      if (remoteVersion && remoteVersion !== currentVersion) {
+        applyRemoteManifest(remoteManifest);
+      }
+    } catch (err) {
+      lastBgRefreshAt = 0;
+      console.warn('[icon manifest] background refresh failed:', err);
+    } finally {
+      bgRefreshPromise = null;
     }
-  } catch (err) {
-    console.warn('[icon manifest] background refresh failed:', err);
-  }
+  })();
+  return bgRefreshPromise;
 }
 
 function useFallback() {
@@ -105,15 +119,18 @@ function initIconManifest(options = {}) {
     manifest = null;
     initialized = false;
     manifestSource = '';
+    lastBgRefreshAt = 0;
+    initPromise = null;
     try {
       wx.removeStorageSync(MANIFEST_CACHE_KEY);
       wx.removeStorageSync(MANIFEST_VERSION_KEY);
     } catch (e) {}
 
     return fetchRemoteManifest({
-  forceRefresh: true,
-  debugCache: true
-}).then(remoteManifest => {
+      forceRefresh: true,
+      debugCache: true
+    }).then(remoteManifest => {
+      lastBgRefreshAt = Date.now();
       applyRemoteManifest(remoteManifest);
       return manifest;
     }).catch(() => {
@@ -122,15 +139,18 @@ function initIconManifest(options = {}) {
     });
   }
 
-  // 如果当前用的是 fallback，必须重新尝试拉云端
+  // 如果当前用的是 fallback，必须重新尝试拉云端（复用并发中的请求）
   if (initialized && manifestSource === 'fallback') {
-    return fetchRemoteManifest().then(remoteManifest => {
+    if (bgRefreshPromise) return bgRefreshPromise.then(() => manifest);
+    bgRefreshPromise = fetchRemoteManifest().then(remoteManifest => {
+      lastBgRefreshAt = Date.now();
       applyRemoteManifest(remoteManifest);
       return manifest;
-    }).catch(() => manifest);
+    }).catch(() => manifest).finally(() => { bgRefreshPromise = null; });
+    return bgRefreshPromise;
   }
 
-  // 已初始化且非 fallback：先用缓存，后台刷新
+  // 已初始化且非 fallback：先用缓存，按 10 分钟冷却期后台检查更新
   if (initialized) {
     if (backgroundRefresh) {
       refreshManifestInBackground();
@@ -138,8 +158,10 @@ function initIconManifest(options = {}) {
     return Promise.resolve(manifest);
   }
 
+  if (initPromise) return initPromise;
+
   // 首次初始化
-  return new Promise((resolve) => {
+  initPromise = new Promise((resolve) => {
     // 1. 尝试从 wx storage 读取缓存
     try {
       const cachedVersion = wx.getStorageSync(MANIFEST_VERSION_KEY);
@@ -160,19 +182,23 @@ function initIconManifest(options = {}) {
 
     // 2. 无缓存，从云端获取
     fetchRemoteManifest().then(remoteManifest => {
+      lastBgRefreshAt = Date.now();
       applyRemoteManifest(remoteManifest);
       resolve(manifest);
     }).catch(() => {
       useFallback();
       resolve(manifest);
     });
-  });
+  }).finally(() => { initPromise = null; });
+  return initPromise;
 }
 
 function clearManifestCache(options = {}) {
   manifest = null;
   initialized = false;
   manifestSource = '';
+  lastBgRefreshAt = 0;
+  initPromise = null;
   try {
     wx.removeStorageSync(MANIFEST_CACHE_KEY);
     wx.removeStorageSync(MANIFEST_VERSION_KEY);

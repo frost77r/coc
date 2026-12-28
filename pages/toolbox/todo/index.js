@@ -2,7 +2,6 @@ const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const cnStore = require('../../../utils/cnAccountStore');
 const warStatus = require('../../../utils/warStatus');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
 const TODO_SNAP_KEY = 'coc_war_todo_snap_v1';
@@ -59,7 +58,6 @@ Page({
   },
 
   onLoad() {
-    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     // SWR 瞬时预渲染：10 分钟内缓存立刻上屏，后台静默同步最新战况
     try {
       const snap = wx.getStorageSync(TODO_SNAP_KEY);

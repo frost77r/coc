@@ -1,4 +1,3 @@
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 const iconService = require('../../../utils/cocIconService');
 const cnStore = require('../../../utils/cnAccountStore');
@@ -146,7 +145,6 @@ Page({
     this._isPageVisible = true;
     const prefs = loadBoostPrefs();
     this.setData({
-      themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
       collectionIcon: iconService.getEquipmentIcon('Magic Mirror') || '',
       goldPassDiscount: prefs.goldPassDiscount,
       useHelpers: prefs.useHelpers

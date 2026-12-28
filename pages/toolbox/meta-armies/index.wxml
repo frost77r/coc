@@ -1,7 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部传奇杯流派榜概览卡 -->
   <view class="hero-card">
-    <image class="hero-art-bg" src="/images/art/card-war-arena.jpg" mode="aspectFill" />
+    <image class="hero-art-bg" src="/images/art/card-war-arena.jpg" mode="aspectFill" lazy-load />
     <view class="hero-art-scrim meta-art-scrim"></view>
     <view class="hero-content">
       <view class="hero-head-row">

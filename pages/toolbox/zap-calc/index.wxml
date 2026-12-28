@@ -16,7 +16,7 @@
   <view class="card spell-card">
     <view class="spell-row">
       <view class="spell-left">
-        <image class="spell-icon" wx:if="{{lightningIcon}}" src="{{lightningIcon}}" mode="aspectFit" />
+        <image class="spell-icon" wx:if="{{lightningIcon}}" src="{{lightningIcon}}" mode="aspectFit" lazy-load />
         <view class="spell-info">
           <text class="spell-name">雷电法术</text>
           <text class="spell-meta">单发伤害 {{lightningDmg}}</text>
@@ -31,7 +31,7 @@
 
     <view class="spell-row">
       <view class="spell-left">
-        <image class="spell-icon" wx:if="{{eqIcon}}" src="{{eqIcon}}" mode="aspectFit" />
+        <image class="spell-icon" wx:if="{{eqIcon}}" src="{{eqIcon}}" mode="aspectFit" lazy-load />
         <view class="spell-info">
           <text class="spell-name">地震法术</text>
           <text class="spell-meta">首震 {{eqPct}}% · 半径 {{eqRadius}}格</text>
@@ -46,7 +46,7 @@
 
     <view class="spell-row" wx:if="{{mode === 'fireball'}}">
       <view class="spell-left">
-        <image class="spell-icon" wx:if="{{fireballIcon}}" src="{{fireballIcon}}" mode="aspectFit" />
+        <image class="spell-icon" wx:if="{{fireballIcon}}" src="{{fireballIcon}}" mode="aspectFit" lazy-load />
         <view class="spell-info">
           <text class="spell-name">大火球（咏王）</text>
           <text class="spell-meta">爆发伤害 {{fireballDmg}}</text>
@@ -62,7 +62,7 @@
 
   <!-- 最优结果展示卡 -->
   <view class="result-card {{mode === 'fireball' ? 'fire' : ''}}" wx:if="{{bestPlan}}">
-    <image class="hero-art-bg zap-art-bg" src="../assets/banner-zap.jpg" mode="aspectFill" />
+    <image class="hero-art-bg zap-art-bg" src="../assets/banner-zap.jpg" mode="aspectFill" lazy-load />
     <view class="hero-art-scrim zap-art-scrim"></view>
     <view class="result-head">
       <view>

@@ -1,11 +1,11 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部藏品总览英雄卡 -->
   <view class="col-hero">
-    <image class="hero-art-bg col-hero-bg" src="/images/art/card-achievement.jpg" mode="aspectFill" />
+    <image class="hero-art-bg col-hero-bg" src="/images/art/card-achievement.jpg" mode="aspectFill" lazy-load />
     <view class="hero-top">
       <view class="hero-id">
         <view class="hero-icon-box">
-          <image class="hero-game-icon" src="{{heroIconUrl}}" mode="aspectFit" wx:if="{{heroIconUrl}}" />
+          <image class="hero-game-icon" src="{{heroIconUrl}}" mode="aspectFit" wx:if="{{heroIconUrl}}" lazy-load />
           <text class="hero-icon-fb" wx:else>藏</text>
         </view>
         <view class="hero-copy">
@@ -42,7 +42,7 @@
   <!-- 搜索 + 分类 + 筛选控制台 -->
   <view class="console-card">
     <view class="search-box">
-      <image class="search-icon" src="/images/icons/search.png" mode="aspectFit" />
+      <image class="search-icon" src="/images/icons/search.png" mode="aspectFit" lazy-load />
       <input
         class="search-input"
         placeholder="搜索皮肤、场景、装饰名称或 ID"

@@ -2,7 +2,6 @@
 
 const upgradeAlertService = require('../../../utils/upgradeAlertService');
 const iconService = require('../../../utils/cocIconService');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 const adapter = require('../../../utils/villageJsonAdapter');
 
@@ -35,7 +34,6 @@ Page({
     const initTag = options && options.tag ? adapter.normalizeTag(decodeURIComponent(options.tag)) : '';
     if (initTag) this._initTag = initTag;
     this.setData({
-      themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
       heroIconUrl: iconService.getIconByType('village', 'Helper Hut') || ''
     });
     if (iconService.onManifestUpdated) {

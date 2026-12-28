@@ -5,7 +5,6 @@ const { DEFAULT_PLAYER, VILLAGE_EXPORT_PREFIX } = require('../../../utils/storag
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
 const cnStore = require('../../../utils/cnAccountStore');
 const iconService = require('../../../utils/cocIconService');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
 const ICON_BASE = 'https://api.frost77r.cn/icons/';
@@ -87,7 +86,6 @@ Page({
     this._failedIds = {};
     this._ckUsed = {};
     this.setData({
-      themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
       heroIconUrl: iconService.getEquipmentIcon('Magic Mirror') || ''
     });
     if (iconService.onManifestUpdated) {

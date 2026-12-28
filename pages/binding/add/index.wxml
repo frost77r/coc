@@ -81,7 +81,7 @@
     <!-- ===== 国服 JSON 导入表单 ===== -->
     <block wx:else>
       <view class="card cn-hero-guide">
-        <image class="hero-art-bg cn-guide-bg" src="/images/art/card-cn-hero.jpg" mode="aspectFill" />
+        <image class="hero-art-bg cn-guide-bg" src="/images/art/card-cn-hero.jpg" mode="aspectFill" lazy-load />
         <view class="cn-guide-head">
           <text class="cn-badge">国服专属</text>
           <text class="cn-guide-title">导出 JSON 即可解锁全套工具</text>
@@ -108,7 +108,7 @@
 
       <!-- 国服解析预览卡 -->
       <view class="card cn-preview-card" wx:if="{{cnPreview}}">
-        <image class="hero-art-bg cn-preview-bg" src="/images/art/card-json-import.jpg" mode="aspectFill" />
+        <image class="hero-art-bg cn-preview-bg" src="/images/art/card-json-import.jpg" mode="aspectFill" lazy-load />
         <view class="cn-preview-body">
           <view class="cn-preview-head">
             <text class="card-title" style="margin-bottom: 0;">解析预览</text>

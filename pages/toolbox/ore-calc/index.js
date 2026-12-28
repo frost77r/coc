@@ -4,7 +4,6 @@ const cnStore = require('../../../utils/cnAccountStore');
 const iconService = require('../../../utils/cocIconService');
 const { translateItemName, formatNumber } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER } = require('../../../utils/storageKeys');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 const oreData = require('../data/oreData');
 
@@ -65,7 +64,6 @@ Page({
   },
 
   onLoad() {
-    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
     this._loadInventory();
     this._initAccount();

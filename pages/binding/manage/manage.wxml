@@ -54,7 +54,7 @@
             <view class="card-meta" wx:else>
               <text class="meta-item" wx:if="{{item.townHallLevel}}" user-select="true">TH{{item.townHallLevel}}</text>
               <view class="meta-item ui-inline-meta" wx:if="{{item.trophies}}">
-                <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" lazy-load />
                 <text>{{item.trophies}}</text>
               </view>
               <text class="meta-item" wx:if="{{item.clanName}}">{{item.clanName}}</text>
@@ -121,7 +121,7 @@
             <view class="card-meta">
               <text class="meta-item" wx:if="{{item.clanLevel}}" user-select="true">Lv{{item.clanLevel}}</text>
               <view class="meta-item ui-inline-meta" wx:if="{{item.members}}">
-                <image class="ui-icon ui-icon-xs" src="/images/icons/users.png" mode="aspectFit" />
+                <image class="ui-icon ui-icon-xs" src="/images/icons/users.png" mode="aspectFit" lazy-load />
                 <text>{{item.members}}</text>
               </view>
               <text class="meta-item" wx:if="{{item.warLeague}}">{{item.warLeague}}</text>

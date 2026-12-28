@@ -1,7 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部标题与操作区 -->
   <view class="header-section">
-    <image class="hero-art-bg header-art-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
+    <image class="hero-art-bg header-art-bg" src="/images/art/card-clan-hero.jpg" mode="aspectFill" lazy-load />
     <view class="header-info">
       <text class="header-title">阵型库</text>
     </view>
@@ -27,7 +27,7 @@
       <view class="layout-image-wrap">
         <image wx:if="{{item.imageUrl}}" class="layout-image" src="{{item.imageUrl}}" mode="aspectFill" bindtap="previewImage" data-url="{{item.imageUrl}}" lazy-load></image>
         <view wx:else class="layout-image-fallback">
-          <image class="ui-icon ui-icon-lg" src="/images/icons/shield.png" mode="aspectFit" />
+          <image class="ui-icon ui-icon-lg" src="/images/icons/shield.png" mode="aspectFit" lazy-load />
         </view>
         <view class="layout-tag {{item.type}}">
           {{item.type === 'fun' ? '娱乐' : item.type === 'ranked' ? '排位' : '部落战'}}
@@ -37,11 +37,11 @@
         <text class="layout-name">{{item.name}}</text>
         <view class="layout-actions">
           <view class="action-btn copy-btn" bindtap="copyLink" data-link="{{item.link}}">
-            <image class="action-icon ui-icon ui-icon-sm" src="/images/icons/link.png" mode="aspectFit" />
+            <image class="action-icon ui-icon ui-icon-sm" src="/images/icons/link.png" mode="aspectFit" lazy-load />
             <text class="action-text">复制阵型</text>
           </view>
           <view class="action-btn delete-btn" bindtap="deleteLayout" data-id="{{item._id}}">
-            <image class="action-icon ui-icon ui-icon-sm" src="/images/icons/trash.png" mode="aspectFit" />
+            <image class="action-icon ui-icon ui-icon-sm" src="/images/icons/trash.png" mode="aspectFit" lazy-load />
           </view>
         </view>
       </view>
@@ -85,7 +85,7 @@
         <view class="image-uploader" bindtap="chooseImage">
           <image wx:if="{{uploadForm.imageUrl}}" class="preview-img" src="{{uploadForm.imageUrl}}" mode="aspectFill" lazy-load></image>
           <view wx:else class="uploader-placeholder">
-            <image class="uploader-icon ui-icon ui-icon-lg" src="/images/icons/camera.png" mode="aspectFit" />
+            <image class="uploader-icon ui-icon ui-icon-lg" src="/images/icons/camera.png" mode="aspectFit" lazy-load />
             <text class="uploader-text">点击上传图片</text>
           </view>
         </view>

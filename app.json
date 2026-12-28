@@ -7,15 +7,6 @@
     "pages/clan/index/index",
     "pages/clan/detail/detail",
     "pages/clan/manage/manage",
-    "pages/group/index/index",
-    "pages/group/detail/detail",
-    "pages/group/edit/edit",
-    "pages/group/members/members",
-    "pages/group/clans/clans",
-    "pages/group/join/join",
-    "pages/group/profile/profile",
-    "pages/group/search/search",
-    "pages/group/requests/requests",
     "pages/builder/index/index",
     "pages/me/index/index",
     "pages/theme/index/index",
@@ -34,6 +25,21 @@
     "pages/currentwar/index/index"
   ],
   "subPackages": [
+    {
+      "root": "pages/group",
+      "name": "group",
+      "pages": [
+        "index/index",
+        "detail/detail",
+        "edit/edit",
+        "members/members",
+        "clans/clans",
+        "join/join",
+        "profile/profile",
+        "search/search",
+        "requests/requests"
+      ]
+    },
     {
       "root": "pages/league",
       "name": "league",

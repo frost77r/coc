@@ -4,7 +4,7 @@
   <!-- 搜索栏 -->
   <view class="search-header">
     <view class="search-bar">
-      <image class="search-icon ui-icon ui-icon-sm" src="/images/icons/search.png" mode="aspectFit" />
+      <image class="search-icon ui-icon ui-icon-sm" src="/images/icons/search.png" mode="aspectFit" lazy-load />
       <input
         class="search-input"
         placeholder="输入部落名称搜索..."
@@ -19,7 +19,7 @@
       </view>
     </view>
     <view class="filter-toggle" bindtap="toggleFilter">
-      <image class="filter-icon ui-icon ui-icon-sm" src="/images/icons/filter.png" mode="aspectFit" />
+      <image class="filter-icon ui-icon ui-icon-sm" src="/images/icons/filter.png" mode="aspectFit" lazy-load />
       <view class="filter-badge" wx:if="{{warFrequency || minClanLevel || minMembers}}"></view>
     </view>
   </view>
@@ -71,7 +71,7 @@
     <!-- 初始状态 -->
     <view class="empty-state" wx:elif="{{!hasSearched}}">
       <view class="search-hint-icon">
-        <image class="ui-icon ui-icon-xl" src="/images/icons/search.png" mode="aspectFit" />
+        <image class="ui-icon ui-icon-xl" src="/images/icons/search.png" mode="aspectFit" lazy-load />
       </view>
       <text class="empty-title">输入关键词搜索部落</text>
     </view>

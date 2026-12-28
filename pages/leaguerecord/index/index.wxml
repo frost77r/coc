@@ -16,7 +16,7 @@
   <block wx:else>
     <!-- 顶部玩家概览卡 -->
     <view class="ranked-hero-card">
-      <image class="hero-art-bg" style="opacity: 0.45;" src="/images/art/hero-me-banner.jpg" mode="aspectFill" />
+      <image class="hero-art-bg" style="opacity: 0.45;" src="/images/art/hero-me-banner.jpg" mode="aspectFill" lazy-load />
       <view class="ranked-hero-row">
         <image class="ranked-hero-icon" wx:if="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}"
                src="{{playerProcessed.leagueTierIconUrl || playerProcessed.leagueIconUrl}}" mode="aspectFit" lazy-load />
@@ -63,7 +63,7 @@
     <block wx:if="{{activeTab === 'battlelog'}}">
       <!-- 排位联赛状况 -->
       <view class="legend-day-card" wx:if="{{playerProcessed.isRanked}}">
-        <image class="hero-art-bg" style="opacity: 0.30;" src="/images/art/card-war-arena.jpg" mode="aspectFill" />
+        <image class="hero-art-bg" style="opacity: 0.30;" src="/images/art/card-war-arena.jpg" mode="aspectFill" lazy-load />
         <view class="legend-day-top">
           <view class="legend-player">
             <text class="legend-name">{{playerName || playerTag}}</text>
@@ -71,7 +71,7 @@
           <view class="legend-total ui-inline-meta">
             <text>总计：</text>
             <text class="legend-total-cups {{legendDailySummary.netTotal >= 0 ? 'positive' : 'negative'}}">{{legendDailySummary.netText}}</text>
-            <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+            <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" lazy-load />
           </view>
         </view>
 
@@ -96,7 +96,7 @@
                   <text class="battle-side-label">进攻</text>
                   <view class="battle-cups ui-inline-meta {{item.attack.trophyClass || 'positive'}}">
                     <text>{{item.attack.trophyText}}</text>
-                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" lazy-load />
                   </view>
                 </block>
                 <block wx:else>
@@ -105,15 +105,15 @@
                     <view class="battle-sub battle-result-line">
                       <text class="battle-percent">{{item.attack.destructionText}}</text>
                       <view class="battle-stars ui-star-row" wx:if="{{!item.attack.empty}}">
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars lazy-load > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars lazy-load > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars lazy-load > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                       </view>
                     </view>
                   </view>
                   <view class="battle-cups ui-inline-meta {{item.attack.trophyClass || (item.attack.empty ? 'neutral' : 'positive')}}">
                     <text>{{item.attack.trophyText}}</text>
-                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" lazy-load />
                   </view>
                 </block>
               </view>
@@ -124,7 +124,7 @@
                   <text class="battle-side-label">防守</text>
                   <view class="battle-cups ui-inline-meta {{item.defense.trophyClass || 'negative'}}">
                     <text>{{item.defense.trophyText}}</text>
-                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" lazy-load />
                   </view>
                 </block>
                 <block wx:else>
@@ -133,15 +133,15 @@
                     <view class="battle-sub battle-result-line">
                       <text class="battle-percent">{{item.defense.destructionText}}</text>
                       <view class="battle-stars ui-star-row" wx:if="{{!item.defense.empty}}">
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars lazy-load > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars lazy-load > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars lazy-load > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
                       </view>
                     </view>
                   </view>
                   <view class="battle-cups ui-inline-meta {{item.defense.trophyClass || (item.defense.empty ? 'neutral' : 'negative')}}">
                     <text>{{item.defense.trophyText}}</text>
-                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                    <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" lazy-load />
                   </view>
                 </block>
               </view>
@@ -200,7 +200,7 @@
                     </view>
                     <view class="ranked-log-stats-row">
                       <view class="ranked-log-stars ui-star-row">
-                        <image class="ui-star-icon sm" wx:for="{{item.starsArray}}" wx:for-item="star" wx:key="index" src="/images/icons/{{star.filled ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon sm" wx:for="{{item.starsArray}}" wx:for-item="star" wx:key="index" src="/images/icons/{{star.filled ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
                       </view>
                       <view class="ranked-log-destruction">
                         <text>{{item.destructionText}}%</text>
@@ -313,7 +313,7 @@
 
         <block wx:else>
           <view class="ranked-summary-card" wx:if="{{historySummary}}">
-            <image class="hero-art-bg" style="opacity: 0.44;" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
+            <image class="hero-art-bg" style="opacity: 0.44;" src="/images/art/card-clan-hero.jpg" mode="aspectFill" lazy-load />
             <view class="ranked-summary-title">赛季历史统计</view>
             <view class="ranked-summary-grid">
               <view class="ranked-summary-item">
@@ -333,7 +333,7 @@
 
           <!-- 奖杯趋势图 -->
           <view class="trend-card" wx:if="{{activeTrend}}">
-            <image class="hero-art-bg" style="opacity: 0.30;" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
+            <image class="hero-art-bg" style="opacity: 0.30;" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" lazy-load />
             <view class="trend-head">
               <view class="trend-title-wrap">
                 <text class="trend-title">奖杯趋势</text>

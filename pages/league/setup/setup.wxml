@@ -3,7 +3,7 @@
   <!-- 多部落组选择 -->
   <view class="empty-state" wx:if="{{groupSelectVisible}}">
     <view class="empty-icon">
-      <image class="ui-icon ui-icon-xl" src="/images/icons/clipboard.png" mode="aspectFit" />
+      <image class="ui-icon ui-icon-xl" src="/images/icons/clipboard.png" mode="aspectFit" lazy-load />
     </view>
     <text class="empty-title" user-select="true">选择部落组</text>
     <text class="empty-desc">请选择要管理联赛报名的部落组</text>
@@ -28,7 +28,7 @@
   <!-- 错误状态 -->
   <view class="empty-state" wx:elif="{{setupError}}">
     <view class="empty-icon">
-      <image class="ui-icon ui-icon-xl" src="/images/icons/warning.png" mode="aspectFit" />
+      <image class="ui-icon ui-icon-xl" src="/images/icons/warning.png" mode="aspectFit" lazy-load />
     </view>
     <text class="empty-title">{{setupError}}</text>
     <button class="btn-primary" wx:if="{{setupError.includes('部落组')}}" bindtap="goToGroupList">创建部落组</button>
@@ -44,7 +44,7 @@
   <!-- 无权限 -->
   <view class="empty-state" wx:elif="{{!canManage}}">
     <view class="empty-icon">
-      <image class="ui-icon ui-icon-xl" src="/images/icons/lock.png" mode="aspectFit" />
+      <image class="ui-icon ui-icon-xl" src="/images/icons/lock.png" mode="aspectFit" lazy-load />
     </view>
     <text class="empty-title" wx:if="{{myGroups.length === 0}}">请先创建或加入部落组</text>
     <text class="empty-title" wx:else>仅首领或副手可以开启联赛</text>
@@ -79,7 +79,7 @@
 
     <!-- 已开启提示 -->
     <view class="notice-card" wx:if="{{currentEvent}}">
-      <image class="notice-icon ui-icon ui-icon-sm" src="/images/icons/edit.png" mode="aspectFit" />
+      <image class="notice-icon ui-icon ui-icon-sm" src="/images/icons/edit.png" mode="aspectFit" lazy-load />
       <text class="notice-text">当前赛季已开启联赛，修改后将更新配置</text>
     </view>
 

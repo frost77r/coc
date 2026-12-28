@@ -27,7 +27,7 @@
   <block wx:elif="{{detail}}">
     <!-- 顶部头图卡片 -->
     <view class="detail-hero" bindtap="onPreviewCover">
-      <image class="detail-image" src="{{coverUrl}}" mode="aspectFill" />
+      <image class="detail-image" src="{{coverUrl}}" mode="aspectFill" lazy-load />
       <view class="detail-shade"></view>
       <view class="detail-top-bar">
         <text class="detail-category">{{categoryLabel}}</text>

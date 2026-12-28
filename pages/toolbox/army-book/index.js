@@ -1,7 +1,6 @@
 const { parseArmyShareCode, onArmyMapUpdated } = require('../../../utils/cocArmy');
 const iconService = require('../../../utils/cocIconService');
 const toolboxSync = require('../../../utils/toolboxSync');
-const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
 const ARMY_BOOK_KEY = toolboxSync.ARMY_BOOK_KEY;
@@ -111,7 +110,6 @@ Page({
   },
 
   onShow() {
-    this.setData({ themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default') });
     this._reloadList();
     this._syncCloud();
   },

@@ -2,7 +2,7 @@
   <view class="tools-body">
     <!-- 顶部当前账号快捷状态卡 -->
     <view class="hero-strip" wx:if="{{defaultPlayer}}" bindtap="goManageBindings">
-      <image class="hero-art-bg" src="/images/art/{{defaultPlayer.isCn ? 'card-cn-hero.jpg' : 'hero-tools-banner.jpg'}}" mode="aspectFill" />
+      <image class="hero-art-bg" src="/images/art/{{defaultPlayer.isCn ? 'card-cn-hero.jpg' : 'hero-tools-banner.jpg'}}" mode="aspectFill" lazy-load />
       <view class="hero-strip-left">
         <view class="hero-th-box">
           <image wx:if="{{defaultPlayer.thIconUrl}}" class="hero-th-img" src="{{defaultPlayer.thIconUrl}}" mode="aspectFit" lazy-load />
@@ -24,7 +24,7 @@
     </view>
 
     <view class="hero-strip empty" wx:else bindtap="goAddBinding">
-      <image class="hero-art-bg" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
+      <image class="hero-art-bg" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" lazy-load />
       <view class="hero-strip-left">
         <view class="hero-th-box placeholder">
           <image wx:if="{{emptyHeroIconUrl}}" class="hero-th-img" src="{{emptyHeroIconUrl}}" mode="aspectFit" lazy-load />
@@ -53,7 +53,7 @@
           bindtap="openTool"
           data-item="{{item}}"
         >
-          <image wx:if="{{item.bgArt}}" class="hero-art-bg featured-bg-art" src="{{item.bgArt}}" mode="aspectFill" />
+          <image wx:if="{{item.bgArt}}" class="hero-art-bg featured-bg-art" src="{{item.bgArt}}" mode="aspectFill" lazy-load />
           <view class="featured-top">
             <view class="featured-icons">
               <image wx:if="{{item.iconUrl}}" class="featured-main-icon" src="{{item.iconUrl}}" mode="aspectFit" lazy-load />
@@ -73,7 +73,7 @@
         <text class="section-title">更多工具</text>
       </view>
       <view class="meta-banner-card" wx:if="{{metaBannerTool}}" bindtap="openTool" data-item="{{metaBannerTool}}">
-        <image class="hero-art-bg meta-banner-art" src="/images/art/card-war-arena.jpg" mode="aspectFill" />
+        <image class="hero-art-bg meta-banner-art" src="/images/art/card-war-arena.jpg" mode="aspectFill" lazy-load />
         <view class="meta-banner-left">
           <view class="meta-banner-icons">
             <image class="meta-main-icon" src="{{metaBannerTool.iconUrl}}" mode="aspectFit" lazy-load wx:if="{{metaBannerTool.iconUrl}}" />

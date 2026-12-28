@@ -12,7 +12,7 @@
         <view class="group-header-right">
           <view class="group-edit-capsule-wrap" wx:if="{{canEditGroup}}" bindtap="goEditGroup">
             <view class="group-edit-capsule ui-inline-meta">
-              <image class="ui-icon ui-icon-xs" src="/images/icons/edit.png" mode="aspectFit" />
+              <image class="ui-icon ui-icon-xs" src="/images/icons/edit.png" mode="aspectFit" lazy-load />
               <text>修改</text>
             </view>
           </view>

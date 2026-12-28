@@ -1,7 +1,7 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部总览卡 -->
   <view class="summary-card {{totalPendingAttacks > 0 ? 'urgent' : 'calm'}}">
-    <image class="hero-art-bg todo-art-bg" src="../assets/banner-todo-overlay.png" mode="aspectFill" />
+    <image class="hero-art-bg todo-art-bg" src="../assets/banner-todo-overlay.png" mode="aspectFill" lazy-load />
     <view class="summary-top">
       <view>
         <text class="summary-label">本人待出部落战刀数</text>

@@ -36,7 +36,7 @@
   <block wx:elif="{{clan}}">
     <!-- 1. 顶部部落冰霜玻璃名片卡 -->
     <view class="clan-profile-card">
-      <image class="hero-art-bg clan-hero-art" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
+      <image class="hero-art-bg clan-hero-art" src="/images/art/card-clan-hero.jpg" mode="aspectFill" lazy-load />
       <view class="clan-hero-top">
         <view class="clan-badge-shell" wx:if="{{clanBadgeUrl}}">
           <image class="clan-hero-badge" src="{{clanBadgeUrl}}" mode="aspectFit" lazy-load />
@@ -112,7 +112,7 @@
       <image
         class="hero-art-bg war-banner-bg"
         src="/images/art/{{clanWarStatus === 'cwl' ? 'card-goldpass.jpg' : 'card-war-arena.jpg'}}"
-        mode="aspectFill"
+        mode="aspectFill" lazy-load
       />
       <view class="war-banner-left">
         <image
@@ -228,7 +228,7 @@
             <view class="member-meta-row">
               <text class="member-league-name" wx:if="{{item.leagueNameText || item.leagueTierNameText}}">{{item.leagueTierNameText || item.leagueNameText}}</text>
               <view class="member-trophy ui-inline-meta">
-                <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" />
+                <image class="ui-icon ui-icon-xs" src="/images/icons/trophy.png" mode="aspectFit" lazy-load />
                 <text>{{item.trophiesText}}</text>
               </view>
             </view>
@@ -353,18 +353,18 @@
             <view class="season-detail" wx:if="{{expandedCapitalIndex === index}}">
               <view class="clan-reward-row">
                 <view class="clan-reward-item">
-                  <image class="reward-icon ui-icon ui-icon-sm" src="/images/icons/sword.png" mode="aspectFit" />
+                  <image class="reward-icon ui-icon ui-icon-sm" src="/images/icons/sword.png" mode="aspectFit" lazy-load />
                   <text class="reward-text">进攻奖励 {{item.offensiveReward}}</text>
                 </view>
                 <view class="clan-reward-item">
-                  <image class="reward-icon ui-icon ui-icon-sm" src="/images/icons/shield.png" mode="aspectFit" />
+                  <image class="reward-icon ui-icon ui-icon-sm" src="/images/icons/shield.png" mode="aspectFit" lazy-load />
                   <text class="reward-text">防守奖励 {{item.defensiveReward}}</text>
                 </view>
               </view>
 
               <view class="clan-mvp-section" wx:if="{{item.mvp}}">
                 <view class="sub-block-title ui-inline-meta">
-                  <image class="ui-icon ui-icon-sm" src="/images/icons/star-filled.png" mode="aspectFit" />
+                  <image class="ui-icon ui-icon-sm" src="/images/icons/star-filled.png" mode="aspectFit" lazy-load />
                   <text>掠夺 MVP</text>
                 </view>
                 <view class="clan-mvp-card">
@@ -375,7 +375,7 @@
 
               <view class="clan-members-section">
                 <view class="sub-block-title ui-inline-meta">
-                  <image class="ui-icon ui-icon-sm" src="/images/icons/users.png" mode="aspectFit" />
+                  <image class="ui-icon ui-icon-sm" src="/images/icons/users.png" mode="aspectFit" lazy-load />
                   <text>成员战绩 ({{item.members.length}}人)</text>
                 </view>
                 <view class="member-row header">

@@ -1,11 +1,11 @@
 <view style="{{themeStyle}}" class="page">
   <!-- 顶部总览英雄卡 -->
   <view class="alert-hero">
-    <image class="hero-art-bg alert-hero-bg" src="/images/art/card-json-import.jpg" mode="aspectFill" />
+    <image class="hero-art-bg alert-hero-bg" src="/images/art/card-json-import.jpg" mode="aspectFill" lazy-load />
     <view class="hero-row">
       <view class="hero-left">
         <view class="hero-icon-box">
-          <image class="hero-game-icon" src="{{heroIconUrl}}" mode="aspectFit" wx:if="{{heroIconUrl}}" />
+          <image class="hero-game-icon" src="{{heroIconUrl}}" mode="aspectFit" wx:if="{{heroIconUrl}}" lazy-load />
           <text class="hero-icon-fallback" wx:else>工</text>
         </view>
         <view class="hero-copy">
@@ -37,7 +37,7 @@
   <!-- 微信服务通知 / 手机日历提醒控制条 -->
   <view class="push-bar">
     <view class="push-icon-box">
-      <image class="push-bell-icon" src="../assets/helper-apprentice.png" mode="aspectFit" />
+      <image class="push-bell-icon" src="../assets/helper-apprentice.png" mode="aspectFit" lazy-load />
     </view>
     <block wx:if="{{pushConfig.configured}}">
       <view class="push-left">
@@ -113,7 +113,7 @@
     <view class="group-card" wx:for="{{visibleGroups}}" wx:key="tag" wx:for-item="grp" wx:for-index="gidx">
       <view class="grp-head">
         <view class="grp-id">
-          <image class="grp-th-icon" src="{{grp.thIconUrl}}" mode="aspectFit" wx:if="{{grp.thIconUrl}}" />
+          <image class="grp-th-icon" src="{{grp.thIconUrl}}" mode="aspectFit" wx:if="{{grp.thIconUrl}}" lazy-load />
           <view class="grp-th-fallback" wx:else>TH{{grp.th}}</view>
           <view class="grp-meta">
             <view class="grp-name-row">

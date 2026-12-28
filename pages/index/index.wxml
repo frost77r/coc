@@ -57,7 +57,7 @@
   <block wx:elif="{{playerProcessed}}">
     <!-- ===== 顶部玩家资料面板（国际服 / 国服自适应） ===== -->
     <view class="profile-card {{playerProcessed.isCn ? 'cn-mode' : ''}}">
-      <image class="hero-art-bg home-profile-art" src="/images/art/{{playerProcessed.isCn ? 'card-cn-hero.jpg' : 'hero-me-banner.jpg'}}" mode="aspectFill" />
+      <image class="hero-art-bg home-profile-art" src="/images/art/{{playerProcessed.isCn ? 'card-cn-hero.jpg' : 'hero-me-banner.jpg'}}" mode="aspectFill" lazy-load />
 
       <!-- 国服专属面板 -->
       <block wx:if="{{playerProcessed.isCn}}">
@@ -295,13 +295,13 @@
     <!-- 主页入口 -->
     <view class="home-entry-grid compact">
       <view class="home-entry-card world" bindtap="goHomeworld">
-        <image class="hero-art-bg entry-bg-art" src="/images/art/card-clan-hero.jpg" mode="aspectFill" />
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-clan-hero.jpg" mode="aspectFill" lazy-load />
         <view class="entry-card-tag">主世界</view>
         <image class="entry-center-art th-art" wx:if="{{playerProcessed.townHallIconUrl}}" src="{{playerProcessed.townHallIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>TH{{playerProcessed.townHallLevel}}</text>
       </view>
       <view class="home-entry-card builder" bindtap="goBuilderBase">
-        <image class="hero-art-bg entry-bg-art" src="/images/art/card-builder-night.jpg" mode="aspectFill" />
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-builder-night.jpg" mode="aspectFill" lazy-load />
         <view class="entry-card-tag">夜世界</view>
         <image class="entry-center-art bh-art" wx:if="{{playerProcessed.builderHallIconUrl}}" src="{{playerProcessed.builderHallIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>BH{{playerProcessed.builderHallLevel || ''}}</text>
@@ -311,14 +311,14 @@
     <!-- 国服专属第二排入口：全村进度 + 装备矿石 -->
     <view class="home-entry-grid compact" wx:if="{{playerProcessed.isCn}}">
       <view class="home-entry-card world" bindtap="goVillageProgress">
-        <image class="hero-art-bg entry-bg-art" src="/images/art/card-json-import.jpg" mode="aspectFill" />
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-json-import.jpg" mode="aspectFill" lazy-load />
         <view class="entry-card-tag">全村进度</view>
         <image class="entry-center-art war-art" wx:if="{{playerProcessed.progressArtIconUrl}}" src="{{playerProcessed.progressArtIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>进</text>
         <view class="cn-progress-pill" wx:if="{{playerProcessed.cnHasProgress}}">{{playerProcessed.cnOverallPctText}}</view>
       </view>
       <view class="home-entry-card cwl-status" bindtap="goOreCalc">
-        <image class="hero-art-bg entry-bg-art" src="/images/art/card-goldpass.jpg" mode="aspectFill" />
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-goldpass.jpg" mode="aspectFill" lazy-load />
         <view class="entry-card-tag">装备矿石</view>
         <image class="entry-center-art war-art" wx:if="{{playerProcessed.oreArtIconUrl}}" src="{{playerProcessed.oreArtIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>矿</text>
@@ -328,12 +328,12 @@
     <!-- 国际服第二排入口：部落战/联赛详情 + 排位日志 -->
     <view class="home-entry-grid compact" wx:else>
       <view class="home-entry-card {{clanWarStatus === 'cwl' ? 'cwl-status' : clanWarStatus === 'war' ? 'war-status' : 'none-status'}}" bindtap="goClanWarStatus">
-        <image class="hero-art-bg entry-bg-art" src="/images/art/{{clanWarStatus === 'cwl' ? 'card-goldpass.jpg' : 'card-war-arena.jpg'}}" mode="aspectFill" />
+        <image class="hero-art-bg entry-bg-art" src="/images/art/{{clanWarStatus === 'cwl' ? 'card-goldpass.jpg' : 'card-war-arena.jpg'}}" mode="aspectFill" lazy-load />
         <view class="entry-card-tag">{{clanWarStatus === 'cwl' ? '联赛详情' : clanWarStatus === 'war' ? '部落战详情' : '无对战'}}</view>
         <image class="entry-center-art war-art {{clanWarStatus === 'cwl' ? 'cwl-art' : ''}} {{clanWarStatus === 'none' ? 'muted' : ''}}" src="{{clanWarStatus === 'cwl' ? playerProcessed.clanCwlIconUrl : playerProcessed.clanWarIconUrl}}" mode="aspectFit" lazy-load />
       </view>
       <view class="home-entry-card record" bindtap="goLeagueRecord">
-        <image class="hero-art-bg entry-bg-art" src="/images/art/card-compare-vs.jpg" mode="aspectFill" />
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-compare-vs.jpg" mode="aspectFill" lazy-load />
         <view class="entry-card-tag">排位日志</view>
         <image class="entry-center-art battle-art" src="{{playerProcessed.battleIconUrl}}" mode="aspectFit" lazy-load />
       </view>
@@ -342,13 +342,13 @@
     <!-- 第三排入口：官方资讯 + 升级提醒（与上方快捷入口完全统一样式） -->
     <view class="home-entry-grid compact">
       <view class="home-entry-card world" bindtap="goNews">
-        <image class="hero-art-bg entry-bg-art" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" />
+        <image class="hero-art-bg entry-bg-art" src="/images/art/hero-tools-banner.jpg" mode="aspectFill" lazy-load />
         <view class="entry-card-tag">官方资讯</view>
         <image class="entry-center-art war-art" wx:if="{{newsIconUrl}}" src="{{newsIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>讯</text>
       </view>
       <view class="home-entry-card record" bindtap="goUpgradeAlerts">
-        <image class="hero-art-bg entry-bg-art" src="/images/art/card-achievement.jpg" mode="aspectFill" />
+        <image class="hero-art-bg entry-bg-art" src="/images/art/card-achievement.jpg" mode="aspectFill" lazy-load />
         <view class="entry-card-tag">升级提醒</view>
         <image class="entry-center-art war-art" wx:if="{{alertIconUrl}}" src="{{alertIconUrl}}" mode="aspectFit" lazy-load />
         <text class="entry-center-text" wx:else>工</text>
