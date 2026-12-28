@@ -74,9 +74,8 @@
         <view class="f-pill {{onlyOwned ? 'active' : ''}}" bindtap="onToggleOwned">只看已拥有</view>
         <view class="f-pill {{ownedFirst ? 'active' : ''}}" bindtap="onToggleOwnedFirst">已拥有优先</view>
       </view>
-      <view class="region-seg">
-        <text class="r-opt {{region === 'global' ? 'active' : ''}}" data-region="global" bindtap="onToggleRegion">国际服</text>
-        <text class="r-opt {{region === 'cn' ? 'active' : ''}}" data-region="cn" bindtap="onToggleRegion">国服</text>
+      <view class="region-tag {{region === 'cn' ? 'cn' : 'global'}}">
+        <text>{{region === 'cn' ? '国服图鉴' : '国际服图鉴'}}</text>
       </view>
     </view>
   </view>
@@ -115,7 +114,8 @@
               data-id="{{entry.id}}"
             />
             <view class="no-image-box" wx:else>
-              <text class="no-image">{{entry.exclusive ? '国服专属' : '暂无图标'}}</text>
+              <image wx:if="{{entry.heroIcon}}" class="hero-placeholder-img" src="{{entry.heroIcon}}" mode="aspectFit" lazy-load />
+              <text class="no-image">{{entry.exclusive ? '国服专属' : (entry.heroIcon ? '新皮肤待收录' : '图标待收录')}}</text>
             </view>
 
             <view class="tier-badge {{entry.tierCls}}" wx:if="{{entry.tierLabel}}">{{entry.tierLabel}}</view>

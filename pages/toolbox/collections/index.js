@@ -9,6 +9,7 @@ const themeManager = require('../../../utils/themeManager');
 const haptics = require('../../../utils/haptics');
 
 const ICON_BASE = 'https://api.frost77r.cn/icons/';
+const CK_BASE = 'https://assets.clashk.ing/';
 const PAGE_SIZE = 48;
 
 const FIELD_MAP = {
@@ -46,7 +47,11 @@ function idsFrom(raw, category) {
         ? (entry.data != null ? entry.data : entry.id)
         : entry;
       if (value != null) {
-        const id = String(value);
+        let num = Number(value);
+        if (category.key === 'emotes' && num >= 240000000 && num < 240001000) {
+          num -= 114000000;
+        }
+        const id = String(num);
         ids.add(id);
         quantities[id] = (quantities[id] || 0) + Math.max(1, Number((entry && entry.cnt) || 1));
       }
@@ -78,9 +83,9 @@ Page({
   },
 
   onLoad() {
-    this._regionTouched = false;
     this._visibleLimit = PAGE_SIZE;
     this._failedIds = {};
+    this._ckUsed = {};
     this.setData({
       themeStyle: themeManager.getThemeStyle(wx.getStorageSync('appTheme') || 'default'),
       heroIconUrl: iconService.getEquipmentIcon('Magic Mirror') || ''
@@ -88,6 +93,7 @@ Page({
     if (iconService.onManifestUpdated) {
       this._offManifest = iconService.onManifestUpdated(() => {
         this.setData({ heroIconUrl: iconService.getEquipmentIcon('Magic Mirror') || '' });
+        if (this._catalogSource) this.loadCatalog();
       });
     }
     iconService.initIconManifest({ backgroundRefresh: true }).catch(() => {});
@@ -138,7 +144,7 @@ Page({
       }
     } catch (e) {}
 
-    const activeRegion = this._regionTouched ? this.data.region : (isCn ? 'cn' : 'global');
+    const activeRegion = isCn ? 'cn' : 'global';
     this._accountLabel = label;
     this._hasImport = !!raw;
     this._isAccountCn = isCn;
@@ -150,13 +156,17 @@ Page({
         const tierMeta = TIER_MAP[item.tier] || null;
         const owned = collection.ids.has(item.id);
         const title = exclusive ? ('国服专属 #' + item.id.slice(-4)) : (item.cn || item.name);
-        const sub = item.cn && item.name && item.cn !== item.name ? item.name : '';
+        const sub = exclusive ? ('ID ' + item.id) : '';
+        const ckImg = item.ck ? (CK_BASE + encodeURI(item.ck)) : '';
+        const heroIcon = (!item.img && item.hero) ? (iconService.getHeroIcon(item.hero) || '') : '';
         return {
           id: item.id,
           title,
           sub,
           searchKey: (title + ' ' + (item.name || '') + ' ' + item.id).toLowerCase(),
           img: item.img ? (ICON_BASE + item.img) : '',
+          ckImg,
+          heroIcon,
           owned,
           quantity: collection.quantities[item.id] || 0,
           exclusive,
@@ -176,6 +186,8 @@ Page({
               sub: 'ID ' + id,
               searchKey: ('国服专属 ' + id).toLowerCase(),
               img: '',
+              ckImg: '',
+              heroIcon: '',
               owned: true,
               quantity: collection.quantities[id] || 1,
               exclusive: true,
@@ -243,17 +255,27 @@ Page({
       filteredTotal += list.length;
       if (list.length === 0 || remaining <= 0) return;
 
-      const slice = list.slice(0, remaining).map(it => ({
-        id: it.id,
-        title: it.title,
-        sub: it.sub,
-        img: this._failedIds[it.id] ? '' : it.img,
-        owned: it.owned,
-        quantity: it.quantity,
-        exclusive: it.exclusive,
-        tierLabel: it.tierLabel,
-        tierCls: it.tierCls
-      }));
+      const slice = list.slice(0, remaining).map(it => {
+        let img = it.img;
+        if (this._failedIds[it.id]) {
+          img = '';
+        } else if (this._ckUsed[it.id] && it.ckImg) {
+          img = it.ckImg;
+        }
+        return {
+          id: it.id,
+          title: it.title,
+          sub: it.sub,
+          img,
+          ckImg: it.ckImg,
+          heroIcon: it.heroIcon,
+          owned: it.owned,
+          quantity: it.quantity,
+          exclusive: it.exclusive,
+          tierLabel: it.tierLabel,
+          tierCls: it.tierCls
+        };
+      });
       remaining -= slice.length;
       categories.push({
         key: cat.key,
@@ -315,16 +337,6 @@ Page({
     this.setData({ ownedFirst: !this.data.ownedFirst }, () => this._applyFilters());
   },
 
-  onToggleRegion(e) {
-    const next = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.region)
-      || (this.data.region === 'global' ? 'cn' : 'global');
-    if (next === this.data.region) return;
-    haptics.tap();
-    this._regionTouched = true;
-    this._visibleLimit = PAGE_SIZE;
-    this.setData({ region: next }, () => this.loadCatalog());
-  },
-
   onLoadMore() {
     haptics.tap();
     this._visibleLimit = (this._visibleLimit || PAGE_SIZE) + PAGE_SIZE;
@@ -351,6 +363,13 @@ Page({
 
   onImgError(e) {
     const { cidx, idx, id } = e.currentTarget.dataset;
+    const cat = this.data.categories[Number(cidx)];
+    const entry = cat && cat.items && cat.items[Number(idx)];
+    if (entry && entry.ckImg && id && !this._ckUsed[id]) {
+      this._ckUsed[id] = true;
+      this.setData({ [`categories[${cidx}].items[${idx}].img`]: entry.ckImg });
+      return;
+    }
     if (id) this._failedIds[id] = true;
     this.setData({ [`categories[${cidx}].items[${idx}].img`]: '' });
   },

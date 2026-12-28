@@ -324,26 +324,22 @@
   border-color: #93C5FD;
 }
 
-.region-seg {
-  display: inline-flex;
-  padding: 4rpx;
+.region-tag {
+  padding: 6rpx 16rpx;
   border-radius: 999rpx;
-  background: #F1F5F9;
+  font-size: 19rpx;
+  font-weight: 800;
   flex-shrink: 0;
 }
 
-.r-opt {
-  padding: 6rpx 16rpx;
-  border-radius: 999rpx;
-  font-size: 20rpx;
-  font-weight: 800;
-  color: #64748B;
+.region-tag.global {
+  background: #EFF6FF;
+  color: #2563EB;
 }
 
-.r-opt.active {
-  background: #FFFFFF;
-  color: #1D4ED8;
-  box-shadow: 0 2rpx 8rpx rgba(15, 23, 42, 0.08);
+.region-tag.cn {
+  background: #FFF7ED;
+  color: #EA580C;
 }
 
 /* 分类区块与 3 列展示网格 */
@@ -447,11 +443,23 @@
 }
 
 .no-image-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
   padding: 0 12rpx;
 }
 
+.hero-placeholder-img {
+  width: 78rpx;
+  height: 78rpx;
+  opacity: 0.42;
+  filter: grayscale(0.6);
+}
+
 .no-image {
-  font-size: 20rpx;
+  font-size: 18rpx;
   font-weight: 700;
   color: #94A3B8;
 }
