@@ -164,9 +164,9 @@
               <view class="attack-right">
                 <text class="attack-destruction">{{atk.destructionPercentage}}%</text>
                 <view class="attack-stars ui-star-row">
-                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars lazy-load > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars lazy-load > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars lazy-load > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
                 </view>
               </view>
             </view>
@@ -220,9 +220,9 @@
               <view class="attack-right">
                 <text class="attack-destruction">{{atk.destructionPercentage}}%</text>
                 <view class="attack-stars ui-star-row">
-                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars lazy-load > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars lazy-load > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars lazy-load > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
+                  <image class="ui-star-icon sm" src="/images/icons/{{atk.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
                 </view>
               </view>
             </view>

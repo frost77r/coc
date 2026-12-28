@@ -105,9 +105,9 @@
                     <view class="battle-sub battle-result-line">
                       <text class="battle-percent">{{item.attack.destructionText}}</text>
                       <view class="battle-stars ui-star-row" wx:if="{{!item.attack.empty}}">
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars lazy-load > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars lazy-load > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars lazy-load > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.attack.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
                       </view>
                     </view>
                   </view>
@@ -133,9 +133,9 @@
                     <view class="battle-sub battle-result-line">
                       <text class="battle-percent">{{item.defense.destructionText}}</text>
                       <view class="battle-stars ui-star-row" wx:if="{{!item.defense.empty}}">
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars lazy-load > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars lazy-load > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
-                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars lazy-load > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 0 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 1 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
+                        <image class="ui-star-icon xs" src="/images/icons/{{item.defense.stars > 2 ? 'star-filled' : 'star-empty'}}.png" mode="aspectFit" lazy-load />
                       </view>
                     </view>
                   </view>
