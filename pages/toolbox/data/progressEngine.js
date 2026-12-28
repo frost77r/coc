@@ -216,6 +216,7 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
   });
 
   const activeUpgrades = [];
+  const activeUpgradeKeys = new Set();
   const unmaxedGroupMap = {};
   const magicCandidateMap = {};
   let totalDoneLv = 0;
@@ -287,7 +288,9 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
     else if (meta.c === 'pet') petTimeSec += discountedTime;
     else if (meta.c !== 'wall') builderTimeSec += discountedTime;
 
-    if (entry.timer && Number(entry.timer) > 0) {
+    const isUpgrading = Boolean(entry.timer && Number(entry.timer) > 0);
+    if (isUpgrading) {
+      activeUpgradeKeys.add(id + '_' + curLv);
       const remSec = Math.max(0, Number(entry.timer) - elapsedSec);
       const stepTotalSec = villageMeta.getSingleStepTimeSec ? villageMeta.getSingleStepTimeSec(meta, curLv) : 0;
       const timePct = calcUpgradeTimePct(remSec, entry.timer, stepTotalSec, elapsedSec);
@@ -349,8 +352,8 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
       grp.cost += discountedCost;
       grp.timeSec += discountedTime;
 
-      // 收集魔法物品（书/锤）单步最优候选（按单步耗时最高优先，去重同一建筑同一等级）
-      if (meta.c !== 'wall') {
+      // 收集魔法物品（书/锤）单步最优候选（排除正在升级中的条目，按单步耗时最高优先，去重同一建筑同一等级）
+      if (meta.c !== 'wall' && !isUpgrading) {
         const step = villageMeta.getSingleStepUpgrade(meta, curLv);
         const stepTime = Math.round(step.timeSec * discountFactor);
         const stepCost = Math.round(step.cost * discountFactor);
@@ -362,6 +365,7 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
           if (!magicCandidateMap[mKey]) {
             magicCandidateMap[mKey] = {
               key: mKey,
+              itemKey: id + '_' + curLv,
               bucket,
               cat: meta.c,
               name: displayName,
@@ -369,6 +373,7 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
               fallbackIconUrl: (meta.c === 'bld' || meta.c === 'trap') ? getIconByType('village', meta.e) : '',
               iconBadge: meta.c === 'bld' ? '建' : (meta.c === 'trap' ? '陷' : (meta.c === 'hero' ? '英' : (meta.c === 'pet' ? '宠' : '研'))),
               lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
+              idleCount: cnt,
               stepTimeSec: stepTime,
               stepTimeText: formatDuration(stepTime),
               stepCost,
@@ -376,6 +381,8 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
               resLabel: meta.r === 'g' ? '金币' : (meta.r === 'e' ? '圣水' : (meta.r === 'd' ? '黑油' : '')),
               resCode: meta.r
             };
+          } else {
+            magicCandidateMap[mKey].idleCount += cnt;
           }
         }
       }
@@ -408,11 +415,17 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
     });
   });
 
-  // 魔法物品 Top 5 推荐（建筑·陷阱 / 英雄 / 实验室·战宠）
+  // 魔法物品 Top 5 推荐（建筑·陷阱 / 英雄 / 实验室·战宠，已排除正在升级中的条目）
   const magicRecs = { bld: [], hero: [], lab: [] };
   Object.keys(magicCandidateMap).forEach(k => {
     const item = magicCandidateMap[k];
-    if (magicRecs[item.bucket]) magicRecs[item.bucket].push(item);
+    if (magicRecs[item.bucket]) {
+      const hasSiblingUpgrading = activeUpgradeKeys.has(item.itemKey);
+      magicRecs[item.bucket].push({
+        ...item,
+        idleHint: hasSiblingUpgrading ? ('另余 ' + item.idleCount + ' 个空闲') : ''
+      });
+    }
   });
   ['bld', 'hero', 'lab'].forEach(bk => {
     magicRecs[bk].sort((a, b) => b.stepTimeSec - a.stepTimeSec || b.stepCost - a.stepCost);

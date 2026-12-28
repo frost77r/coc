@@ -176,12 +176,13 @@
                 <text class="up-name">{{item.name}}</text>
                 <text class="lv-inline">{{item.lvBadge}}</text>
               </view>
-              <text class="magic-cost {{item.resCode}}" wx:if="{{item.stepCost > 0}}">省 {{item.resLabel}} {{item.stepCostText}}</text>
+              <text class="magic-cost {{item.resCode}}" wx:if="{{item.stepCost > 0}}">省 {{item.resLabel}} {{item.stepCostText}}{{item.idleHint ? (' · ' + item.idleHint) : ''}}</text>
+              <text class="magic-cost" wx:elif="{{item.idleHint}}">{{item.idleHint}}</text>
             </view>
             <view class="magic-save-pill">省 {{item.stepTimeText}}</view>
           </view>
         </view>
-        <view class="magic-empty" wx:else>该类别已全部满级，无需使用魔法物品</view>
+        <view class="magic-empty" wx:else>该类别暂无空闲待升项（已满级或均在升级中）</view>
       </block>
     </view>
 
