@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-28T01:19:02.024Z",
-  "count": 91,
+  "updatedAt": "2026-12-28T02:27:11.347Z",
+  "count": 105,
   "items": [
     {
       "id": "52000004",
@@ -729,6 +729,118 @@
       "url": "https://assets.clashk.ing/emotes/126000009/static.webp",
       "name": "Ultimate Glory",
       "cn": "至高荣耀"
+    },
+    {
+      "id": "52000323",
+      "category": "skins",
+      "target": "collections/skins/52000323.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/AQ_8e759e5a-8c5d-44a1-a035-749de83846a4_480x480.jpg?v=1788433804",
+      "name": "Alexa Queen",
+      "cn": "亚历克莎女皇"
+    },
+    {
+      "id": "52000324",
+      "category": "skins",
+      "target": "collections/skins/52000324.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_aq_pose02_shadow_480x480.png?v=1790836226",
+      "name": "Shroud Queen",
+      "cn": "幽影女皇"
+    },
+    {
+      "id": "52000335",
+      "category": "skins",
+      "target": "collections/skins/52000335.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/GW_47f9b402-4f42-44da-bd98-06207df8acb0_480x480.jpg?v=1788433805",
+      "name": "Undertaker Warden",
+      "cn": "送葬者守护者"
+    },
+    {
+      "id": "52000336",
+      "category": "skins",
+      "target": "collections/skins/52000336.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_gw_pose01_shadows_480x480.png?v=1790836227",
+      "name": "Spider Warden",
+      "cn": "蛛魔守护者"
+    },
+    {
+      "id": "52000351",
+      "category": "skins",
+      "target": "collections/skins/52000351.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/DD_ddc73319-2ff4-417a-baec-c1448f0bda2f_480x480.jpg?v=1788433804",
+      "name": "KANE DUKE",
+      "cn": "凯恩公爵"
+    },
+    {
+      "id": "52000352",
+      "category": "skins",
+      "target": "collections/skins/52000352.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_dd_pose03_shadows_480x480.png?v=1790836227",
+      "name": "Behemoth Duke",
+      "cn": "巨兽公爵"
+    },
+    {
+      "id": "52000355",
+      "category": "skins",
+      "target": "collections/skins/52000355.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/MP_c4cd92e3-5966-4770-bdf0-843114f6700c_480x480.jpg?v=1788433804",
+      "name": "Uso Prince",
+      "cn": "乌索王子"
+    },
+    {
+      "id": "52000356",
+      "category": "skins",
+      "target": "collections/skins/52000356.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_mp_pose01_no_shadows_480x480.png?v=1790836226",
+      "name": "Nasty Prince",
+      "cn": "恶棍王子"
+    },
+    {
+      "id": "52000368",
+      "category": "skins",
+      "target": "collections/skins/52000368.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/BK_1d73e87b-e7d7-49d2-83e8-c3032dafeb9c_480x480.jpg?v=1788542871",
+      "name": "King Rhodes",
+      "cn": "罗兹蛮王"
+    },
+    {
+      "id": "52000369",
+      "category": "skins",
+      "target": "collections/skins/52000369.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_bk_pose01_shadow_480x480.png?v=1790836227",
+      "name": "Savage King",
+      "cn": "暴烈蛮王"
+    },
+    {
+      "id": "52000380",
+      "category": "skins",
+      "target": "collections/skins/52000380.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/RC_d9889c8c-b479-45e7-87d6-bb213dcafc97_480x480.jpg?v=1788433805",
+      "name": "Sky Champion",
+      "cn": "紫雷战神"
+    },
+    {
+      "id": "52000381",
+      "category": "skins",
+      "target": "collections/skins/52000381.webp",
+      "url": "https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_rc_pose02_shadows_480x480.png?v=1790836226",
+      "name": "Terror Champion",
+      "cn": "噬魂战神"
+    },
+    {
+      "id": "60000094",
+      "category": "sceneries",
+      "target": "collections/sceneries/60000094.webp",
+      "url": "https://wsrv.nl/?url=static.wikia.nocookie.net/clashofclans/images/e/e0/Scenery_Money_in_the_Bank_Scenery.png/revision/latest&w=400&output=webp",
+      "name": "Money in the Bank Scenery",
+      "cn": "合约公文包"
+    },
+    {
+      "id": "60000096",
+      "category": "sceneries",
+      "target": "collections/sceneries/60000096.webp",
+      "url": "https://wsrv.nl/?url=static.wikia.nocookie.net/clashofclans/images/6/6f/Scenery_Cosmic_Portals_Scenery.png/revision/latest&w=400&output=webp",
+      "name": "Cosmic Portals Scenery",
+      "cn": "宇宙裂隙"
     }
   ]
 }

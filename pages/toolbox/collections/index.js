@@ -157,7 +157,7 @@ Page({
         const owned = collection.ids.has(item.id);
         const title = exclusive ? ('国服专属 #' + item.id.slice(-4)) : (item.cn || item.name);
         const sub = exclusive ? ('ID ' + item.id) : '';
-        const ckImg = item.ck ? (CK_BASE + encodeURI(item.ck)) : '';
+        const ckImg = item.fb || (item.ck ? (CK_BASE + encodeURI(item.ck)) : '');
         const heroIcon = (!item.img && item.hero) ? (iconService.getHeroIcon(item.hero) || '') : '';
         return {
           id: item.id,

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * 将缺失的 91 个藏品图标从 ClashKing 官方静态源（原生 WebP）同步到自托管图标目录：
+ * 将缺失的 105 个藏品图标（ClashKing / Supercell Fankit / Wiki 原生 WebP）同步到自托管图标目录：
  *   node scripts/sync-collection-icons.js [/opt/coc-api/public/icons] [--force]
  */
 const fs = require('node:fs');
@@ -31,7 +31,10 @@ async function main() {
         return;
       }
       try {
-        const res = await fetch(item.url, { signal: AbortSignal.timeout(20000) });
+        const res = await fetch(item.url, {
+          headers: { Accept: 'image/webp,*/*' },
+          signal: AbortSignal.timeout(20000)
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buf = Buffer.from(await res.arrayBuffer());
         if (buf.length < 128) throw new Error(`unexpected small payload (${buf.length}B)`);

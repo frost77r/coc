@@ -1,4 +1,4 @@
-// 全量藏品元数据（官方中文译名源自 Supercell 简体中文词库 + 营房部件完整汉化；缺图项支持 ClashKing WebP 自动兜底）。
+// 全量藏品元数据（802 项全量官方中文译名 + 802 项全量图标映射，缺本地镜像时自动回退上游源）。
 module.exports = {
   categories: [
     { key: "skins", label: "英雄皮肤", items: [
@@ -267,15 +267,15 @@ module.exports = {
       {"id":"52000320","name":"Majestic Archer Queen","cn":"至尊弓箭女皇","img":"collections/skins/52000320.webp","tier":"Legendary"},
       {"id":"52000321","name":"Rosy Half-Time Queen","cn":"粉兔啦啦队女皇","img":"collections/skins/52000321.webp","ck":"skins/rosy_half-time_queen/icon.webp","tier":"Legendary"},
       {"id":"52000322","name":"Elven Archer","cn":"精灵女皇","img":"collections/skins/52000322.webp","tier":"Legendary"},
-      {"id":"52000323","name":"Alexa Queen","cn":"亚历克莎女皇","tier":"Legendary","hero":"Archer Queen"},
-      {"id":"52000324","name":"Shroud Queen","cn":"幽影女皇","tier":"Gold","hero":"Archer Queen"},
+      {"id":"52000323","name":"Alexa Queen","cn":"亚历克莎女皇","img":"collections/skins/52000323.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/AQ_8e759e5a-8c5d-44a1-a035-749de83846a4_480x480.jpg?v=1788433804","tier":"Legendary"},
+      {"id":"52000324","name":"Shroud Queen","cn":"幽影女皇","img":"collections/skins/52000324.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_aq_pose02_shadow_480x480.png?v=1790836226","tier":"Gold"},
       {"id":"52000329","name":"Manga Fury Warden","cn":"狂怒漫画守护者","img":"collections/skins/52000329.webp","ck":"skins/anime_fury_warden/icon.webp","tier":"Legendary"},
       {"id":"52000330","name":"Poseidon Warden","cn":"波塞冬守护者","img":"collections/skins/52000330.webp","tier":"Legendary"},
       {"id":"52000331","name":"Majestic Grand Warden","cn":"至尊大守护者","img":"collections/skins/52000331.webp","tier":"Legendary"},
       {"id":"52000333","name":"Violet Half-Time Warden","cn":"紫电摇滚守护者","img":"collections/skins/52000333.webp","ck":"skins/violet_half-time_warden/icon.webp","tier":"Legendary"},
       {"id":"52000334","name":"Grand Mage","cn":"万法守护者","img":"collections/skins/52000334.webp","tier":"Legendary"},
-      {"id":"52000335","name":"Undertaker Warden","cn":"送葬者守护者","tier":"Legendary","hero":"Grand Warden"},
-      {"id":"52000336","name":"Spider Warden","cn":"蛛魔守护者","tier":"Legendary","hero":"Grand Warden"},
+      {"id":"52000335","name":"Undertaker Warden","cn":"送葬者守护者","img":"collections/skins/52000335.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/GW_47f9b402-4f42-44da-bd98-06207df8acb0_480x480.jpg?v=1788433805","tier":"Legendary"},
+      {"id":"52000336","name":"Spider Warden","cn":"蛛魔守护者","img":"collections/skins/52000336.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_gw_pose01_shadows_480x480.png?v=1790836227","tier":"Legendary"},
       {"id":"52000342","name":"Dragon Duke","cn":"飞龙公爵","img":"collections/skins/52000342.webp"},
       {"id":"52000343","name":"Imprisoned Duke","cn":"囚徒公爵","img":"collections/skins/52000343.webp","tier":"Legendary"},
       {"id":"52000344","name":"Showmaster Duke","cn":"表演大师公爵","img":"collections/skins/52000344.webp","tier":"Legendary"},
@@ -285,18 +285,18 @@ module.exports = {
       {"id":"52000348","name":"Hydra Duke","cn":"海德拉公爵","img":"collections/skins/52000348.webp","tier":"Legendary"},
       {"id":"52000349","name":"Majestic Dragon Duke","cn":"至尊飞龙公爵","img":"collections/skins/52000349.webp","tier":"Legendary"},
       {"id":"52000350","name":"Drakan Duke","cn":"魔龙公爵","img":"collections/skins/52000350.webp","tier":"Legendary"},
-      {"id":"52000351","name":"KANE DUKE","cn":"凯恩公爵","tier":"Legendary","hero":"Dragon Duke"},
-      {"id":"52000352","name":"Behemoth Duke","cn":"巨兽公爵","tier":"Legendary","hero":"Dragon Duke"},
+      {"id":"52000351","name":"KANE DUKE","cn":"凯恩公爵","img":"collections/skins/52000351.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/DD_ddc73319-2ff4-417a-baec-c1448f0bda2f_480x480.jpg?v=1788433804","tier":"Legendary"},
+      {"id":"52000352","name":"Behemoth Duke","cn":"巨兽公爵","img":"collections/skins/52000352.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_dd_pose03_shadows_480x480.png?v=1790836227","tier":"Legendary"},
       {"id":"52000353","name":"Lich Prince","cn":"巫妖王子","img":"collections/skins/52000353.webp","tier":"Legendary"},
       {"id":"52000354","name":"League Prince","cn":"联赛王子","img":"collections/skins/52000354.webp","tier":"Legendary"},
-      {"id":"52000355","name":"Uso Prince","cn":"乌索王子","tier":"Gold","hero":"Minion Prince"},
-      {"id":"52000356","name":"Nasty Prince","cn":"恶棍王子","tier":"Legendary","hero":"Minion Prince"},
-      {"id":"52000368","name":"King Rhodes","cn":"罗兹蛮王","tier":"Legendary","hero":"Barbarian King"},
-      {"id":"52000369","name":"Savage King","cn":"暴烈蛮王","tier":"Legendary","hero":"Barbarian King"},
+      {"id":"52000355","name":"Uso Prince","cn":"乌索王子","img":"collections/skins/52000355.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/MP_c4cd92e3-5966-4770-bdf0-843114f6700c_480x480.jpg?v=1788433804","tier":"Gold"},
+      {"id":"52000356","name":"Nasty Prince","cn":"恶棍王子","img":"collections/skins/52000356.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_mp_pose01_no_shadows_480x480.png?v=1790836226","tier":"Legendary"},
+      {"id":"52000368","name":"King Rhodes","cn":"罗兹蛮王","img":"collections/skins/52000368.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/BK_1d73e87b-e7d7-49d2-83e8-c3032dafeb9c_480x480.jpg?v=1788542871","tier":"Legendary"},
+      {"id":"52000369","name":"Savage King","cn":"暴烈蛮王","img":"collections/skins/52000369.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_bk_pose01_shadow_480x480.png?v=1790836227","tier":"Legendary"},
       {"id":"52000378","name":"Amber Half-Time Champion","cn":"琥珀音浪战神","img":"collections/skins/52000378.webp","ck":"skins/amber_half-time_champion/icon.webp","tier":"Legendary"},
       {"id":"52000379","name":"Tempest Champion","cn":"风暴战神","img":"collections/skins/52000379.webp","tier":"Gold"},
-      {"id":"52000380","name":"Sky Champion","cn":"紫雷战神","tier":"Legendary","hero":"Royal Champion"},
-      {"id":"52000381","name":"Terror Champion","cn":"噬魂战神","tier":"Legendary","hero":"Royal Champion"}
+      {"id":"52000380","name":"Sky Champion","cn":"紫雷战神","img":"collections/skins/52000380.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/RC_d9889c8c-b479-45e7-87d6-bb213dcafc97_480x480.jpg?v=1788433805","tier":"Legendary"},
+      {"id":"52000381","name":"Terror Champion","cn":"噬魂战神","img":"collections/skins/52000381.webp","fb":"https://cdn.shopify.com/s/files/1/0472/7265/7051/files/cosmiccurse_rc_pose02_shadows_480x480.png?v=1790836226","tier":"Legendary"}
     ]},
     { key: "sceneries", label: "村庄场景", items: [
       {"id":"60000000","name":"Classic Scenery","cn":"经典场景","img":"collections/sceneries/60000000.webp","village":"home"},
@@ -376,8 +376,8 @@ module.exports = {
       {"id":"60000090","name":"Anime Fury Scenery","cn":"狂怒动漫神殿","img":"collections/sceneries/60000090.webp","village":"home"},
       {"id":"60000092","name":"Barbarian's Odyssey Scenery","cn":"奥德赛遗迹","img":"collections/sceneries/60000092.webp","ck":"sceneries/barbarian's_odyssey_scenery/icon.webp","village":"home"},
       {"id":"60000093","name":"The Awesome Quest Scenery","cn":"神勇大陆","img":"collections/sceneries/60000093.webp","village":"home"},
-      {"id":"60000094","name":"Money in the Bank Scenery","cn":"合约公文包","village":"home"},
-      {"id":"60000096","name":"Cosmic Portals Scenery","cn":"宇宙裂隙","village":"home"}
+      {"id":"60000094","name":"Money in the Bank Scenery","cn":"合约公文包","img":"collections/sceneries/60000094.webp","fb":"https://wsrv.nl/?url=static.wikia.nocookie.net/clashofclans/images/e/e0/Scenery_Money_in_the_Bank_Scenery.png/revision/latest&w=400&output=webp","village":"home"},
+      {"id":"60000096","name":"Cosmic Portals Scenery","cn":"宇宙裂隙","img":"collections/sceneries/60000096.webp","fb":"https://wsrv.nl/?url=static.wikia.nocookie.net/clashofclans/images/6/6f/Scenery_Cosmic_Portals_Scenery.png/revision/latest&w=400&output=webp","village":"home"}
     ]},
     { key: "decorations", label: "限定装饰", items: [
       {"id":"18000000","name":"Mighty Statue","cn":"威武雕像","img":"collections/decorations/18000000.webp","village":"home"},
