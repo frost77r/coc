@@ -33,8 +33,8 @@ var CFG = {
   listSwipeFrom: [640, 620],
   listSwipeTo: [640, 280],
   listSwipeMs: 420,
-  maxListPages: 5,                 // 5 页 × 5 行（含重叠）≈ 覆盖 20v20~25v25，总包 < 500KB
-  jpgQuality: 65,
+  maxListPages: 4,                 // 4 页 × 5 行（含重叠）≈ 覆盖 20v20，控包体 < 220KB 稳过 AutoX OkHttp
+  jpgQuality: 52,
 
   // 裁剪区域 [x, y, w, h]（去掉背景，既省流量又提高大模型识别精度）
   cropStats: [240, 80, 800, 220],  // 顶部红横幅（比分 + 总摧毁率）
@@ -156,7 +156,10 @@ function postJson(body) {
   var jsonStr = JSON.stringify(body);
   log("上传包体大小: " + Math.round(jsonStr.length / 1024) + " KB");
   try {
-    var r = http.postJson(CFG.reportUrl, body, { timeout: 90000 });
+    var r = http.postJson(CFG.reportUrl, body, {
+      timeout: 180000,
+      headers: { "Connection": "close" }
+    });
     log("服务端返回: " + r.statusCode + " " + r.body.string());
     return r.statusCode === 200;
   } catch (e) {
@@ -215,6 +218,9 @@ function main() {
       if (lRaw) lRaw.recycle();
       if (lB64) listImages.push(lB64);
     }
+
+    // 截图已全部拿齐，立刻强杀游戏释放云手机内存；脚本继续等服务端返回后再退出
+    stopGame();
 
     log("截图完成：listImages=" + listImages.length + " 张，开始上传服务端调智谱 glm-4v-flash...");
     postJson({

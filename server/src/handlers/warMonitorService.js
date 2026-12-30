@@ -385,8 +385,8 @@ const PROMPT_MEMBER_LIST = [
   '这是部落冲突国服部落战我方战队成员列表截图。请严格只输出JSON数组，不要markdown和多余文字。',
   '每项包含：',
   'pos(整数序号), name(玩家昵称，保留原始符号),',
-  'atk1_used(布尔，第1次进攻显示未使用为false否则true),',
-  'atk2_used(布尔，第2次进攻显示未使用为false否则true),',
+  'atk1_used(布尔：第1次进攻栏写着“未使用”填false；有百分比/对手名/星星填true),',
+  'atk2_used(布尔：第2次进攻栏写着“未使用”填false；有百分比/对手名/星星填true),',
   'total_stars(右侧黄框内总星数整数0~6)。',
 ].join('');
 
@@ -402,9 +402,14 @@ async function parseImages(data) {
     : [];
 
   let header = {};
-  const headerSource = statsImg || homeImg;
-  const headerTask = headerSource
-    ? callVlm(headerSource, PROMPT_WAR_HEADER).then((raw) => {
+  const homeHeaderTask = homeImg
+    ? callVlm(homeImg, PROMPT_WAR_HEADER).then((raw) => {
+      const parsed = extractJsonBlock(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    }).catch(() => ({}))
+    : Promise.resolve({});
+  const statsHeaderTask = statsImg
+    ? callVlm(statsImg, PROMPT_WAR_HEADER).then((raw) => {
       const parsed = extractJsonBlock(raw);
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     }).catch(() => ({}))
@@ -425,31 +430,47 @@ async function parseImages(data) {
     })
     .catch(() => []));
 
-  const [parsedHeader, tagFromClanImg, listResults] = await Promise.all([
-    headerTask,
+  const [homeHeader, statsHeader, tagFromClanImg, listResults] = await Promise.all([
+    homeHeaderTask,
+    statsHeaderTask,
     tagTask,
     Promise.all(listTasks),
   ]);
-  header = parsedHeader;
+  // phase / remaining_sec 优先取主页顶部条；our_stars / opp_stars / destruction 优先取 stats 红横幅
+  header = {
+    our_clan: statsHeader.our_clan || homeHeader.our_clan || '',
+    opp_clan: statsHeader.opp_clan || homeHeader.opp_clan || '',
+    phase: homeHeader.phase && homeHeader.phase !== 'unknown' ? homeHeader.phase : (statsHeader.phase || 'unknown'),
+    remaining_sec: homeHeader.remaining_sec ?? statsHeader.remaining_sec ?? null,
+    our_stars: statsHeader.our_stars ?? homeHeader.our_stars ?? null,
+    opp_stars: statsHeader.opp_stars ?? homeHeader.opp_stars ?? null,
+    our_destruction: statsHeader.our_destruction ?? homeHeader.our_destruction ?? null,
+    opp_destruction: statsHeader.opp_destruction ?? homeHeader.opp_destruction ?? null,
+    clan_tag: statsHeader.clan_tag || homeHeader.clan_tag || '',
+  };
 
   let clanTag = knownTag || normalizeTag(header.clan_tag || '') || tagFromClanImg;
 
+  const isTrue = (v) => v === true || v === 'true' || v === 1;
   const memberMap = new Map();
   for (const parsedList of listResults) {
     for (const item of parsedList) {
       if (!item || typeof item !== 'object') continue;
       const pos = Number(item.pos);
       if (!Number.isInteger(pos) || pos < 1 || pos > 50 || memberMap.has(pos)) continue;
-      const u1 = !!item.atk1_used;
-      const u2 = !!item.atk2_used;
-      const attacksLeft = (u1 ? 0 : 1) + (u2 ? 0 : 1);
+      const u1 = isTrue(item.atk1_used);
+      const u2 = isTrue(item.atk2_used);
       const totalStars = Math.max(0, Math.min(6, Number(item.total_stars) || 0));
+      // 兜底：若总星数 > 0，不可能两刀都未使用
+      const used1 = u1 || (!u1 && !u2 && totalStars > 0);
+      const used2 = u2 || (totalStars > 3);
+      const attacksLeft = (used1 ? 0 : 1) + (used2 ? 0 : 1);
       memberMap.set(pos, {
         pos,
         name: String(item.name || '').trim().slice(0, 64),
         attacks_left: attacksLeft,
-        atk1_stars: u1 ? Math.min(3, totalStars) : null,
-        atk2_stars: u2 ? Math.max(0, totalStars - Math.min(3, totalStars)) : null,
+        atk1_stars: used1 ? Math.min(3, totalStars) : null,
+        atk2_stars: used2 ? Math.max(0, totalStars - Math.min(3, totalStars)) : null,
         total_stars: totalStars,
       });
     }
