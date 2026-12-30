@@ -147,6 +147,7 @@ async function reportSnapshot(data) {
   const enemyMembers = sanitizeMembers(data.enemy_members || data.enemyMembers);
 
   const sanitizedRaw = {
+    complete: data.complete !== false,
     clan_tag: clanTag,
     our_clan: String(data.our_clan || '').trim().slice(0, 64),
     opp_clan: String(data.opp_clan || '').trim().slice(0, 64),
@@ -239,31 +240,45 @@ function getLatest(ctx, data) {
   if (!row) return { ok: true, snapshot: null, members: [], notAttacked: [], alerts: [] };
   const tag = row.clan_tag;
   const rawObj = parseJson(row.raw_json, {});
-  const membersFromTable = tag
-    ? db.prepare('SELECT pos, name, attacks_left, stars_text, attacks_raw, updated_at FROM war_monitor_members WHERE clan_tag = ? ORDER BY pos ASC').all(tag)
+  // 若传了 clanTag 按该部落查；优先返回已完成（complete !== false）的快照，避免前端渲染半成品批次
+  let targetRow = row;
+  if (rawObj.complete === false) {
+    const fallbackRows = clanTag
+      ? db.prepare('SELECT * FROM war_monitor_snapshots WHERE clan_tag = ? ORDER BY captured_at DESC, id DESC LIMIT 15').all(clanTag)
+      : db.prepare('SELECT * FROM war_monitor_snapshots ORDER BY captured_at DESC, id DESC LIMIT 15').all();
+    const completed = fallbackRows.find((r) => {
+      const parsed = parseJson(r.raw_json, {});
+      return parsed.complete !== false;
+    });
+    if (completed) targetRow = completed;
+  }
+  const finalTag = targetRow.clan_tag;
+  const finalRaw = parseJson(targetRow.raw_json, {});
+  const membersFromTable = finalTag
+    ? db.prepare('SELECT pos, name, attacks_left, stars_text, attacks_raw, updated_at FROM war_monitor_members WHERE clan_tag = ? ORDER BY pos ASC').all(finalTag)
     : [];
-  const rawMembers = Array.isArray(rawObj.members) ? rawObj.members : [];
+  const rawMembers = Array.isArray(finalRaw.members) ? finalRaw.members : [];
   const members = rawMembers.length >= membersFromTable.length ? rawMembers : membersFromTable;
-  const enemyMembers = Array.isArray(rawObj.enemy_members) ? rawObj.enemy_members : [];
-  const alerts = tag
-    ? db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts WHERE clan_tag = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(tag)
+  const enemyMembers = Array.isArray(finalRaw.enemy_members) ? finalRaw.enemy_members : [];
+  const alerts = finalTag
+    ? db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts WHERE clan_tag = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(finalTag)
     : db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts ORDER BY created_at DESC, id DESC LIMIT 20').all();
   return {
     ok: true,
     snapshot: {
-      id: row.id,
-      clanTag: row.clan_tag,
-      ourClan: row.our_clan,
-      oppClan: row.opp_clan,
-      phase: row.phase,
-      phaseRaw: row.phase_raw,
-      remainingSec: row.remaining_sec,
-      countdownRaw: row.countdown_raw,
-      memberCount: row.member_count,
-      notAttackedCount: row.not_attacked_count,
-      alert: row.alert,
-      capturedAt: row.captured_at,
-      raw: rawObj,
+      id: targetRow.id,
+      clanTag: targetRow.clan_tag,
+      ourClan: targetRow.our_clan,
+      oppClan: targetRow.opp_clan,
+      phase: targetRow.phase,
+      phaseRaw: targetRow.phase_raw,
+      remainingSec: targetRow.remaining_sec,
+      countdownRaw: targetRow.countdown_raw,
+      memberCount: targetRow.member_count,
+      notAttackedCount: targetRow.not_attacked_count,
+      alert: targetRow.alert,
+      capturedAt: targetRow.captured_at,
+      raw: finalRaw,
     },
     members,
     enemyMembers,
@@ -455,10 +470,25 @@ function normalizeVlmMember(item) {
   };
 }
 
+async function parseListImageWithRetry(img) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const raw = await callVlm(img, PROMPT_MEMBER_LIST);
+      const parsed = extractJsonBlock(raw);
+      if (Array.isArray(parsed) && parsed.length >= 4) return parsed;
+      if (attempt === 1) return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      if (attempt === 1) return [];
+    }
+  }
+  return [];
+}
+
 async function parseImages(data) {
   requireMonitorToken(data);
   const existingSnapshotId = Number(data.snapshotId || data.snapshot_id || 0);
   const side = data.side === 'enemy' ? 'enemy' : 'our';
+  const finalize = data.finalize === undefined ? true : !!data.finalize;
   const homeImg = data.homeImage || data.home_image || '';
   const statsImg = data.statsImage || data.stats_image || '';
   const clanImg = data.clanImage || data.clan_image || '';
@@ -475,13 +505,7 @@ async function parseImages(data) {
       err.status = 404;
       throw err;
     }
-    const batchTasks = listImages.filter(Boolean).map((img) => callVlm(img, PROMPT_MEMBER_LIST)
-      .then((raw) => {
-        const parsed = extractJsonBlock(raw);
-        return Array.isArray(parsed) ? parsed : [];
-      })
-      .catch(() => []));
-    const batchResults = await Promise.all(batchTasks);
+    const batchResults = await Promise.all(listImages.filter(Boolean).map(parseListImageWithRetry));
     const rawObj = parseJson(row.raw_json, {});
     const targetKey = side === 'enemy' ? 'enemy_members' : 'members';
     const memberMap = new Map();
@@ -503,6 +527,7 @@ async function parseImages(data) {
     const notAttacked = ourMembers.filter((m) => m.attacks_left > 0);
     const ts = now();
     const clanTag = normalizeTag(row.clan_tag || data.clan_tag || data.clanTag || '');
+    rawObj.complete = finalize;
     rawObj.not_attacked = notAttacked;
     rawObj.member_count = ourMembers.length;
     rawObj.not_attacked_count = notAttacked.length;
@@ -529,6 +554,7 @@ async function parseImages(data) {
     return {
       ok: true,
       id: existingSnapshotId,
+      complete: finalize,
       side,
       clanTag,
       phase: row.phase,
@@ -561,12 +587,7 @@ async function parseImages(data) {
     }).catch(() => '')
     : Promise.resolve('');
 
-  const listTasks = listImages.filter(Boolean).map((img) => callVlm(img, PROMPT_MEMBER_LIST)
-    .then((raw) => {
-      const parsed = extractJsonBlock(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    })
-    .catch(() => []));
+  const listTasks = listImages.filter(Boolean).map(parseListImageWithRetry);
 
   const [homeHeader, statsHeader, tagFromClanImg, listResults] = await Promise.all([
     homeHeaderTask,
@@ -620,6 +641,7 @@ async function parseImages(data) {
 
   return reportSnapshot({
     token: data.token,
+    complete: finalize,
     captured_at: data.captured_at || now(),
     clan_tag: clanTag,
     our_clan: header.our_clan || data.our_clan || '',

@@ -273,11 +273,13 @@ function main() {
     stopGame();
     log("截图完成：我方 " + ourImages.length + " 页，敌方 " + enemyImages.length + " 页，开始分批上传服务端...");
 
-    // 第 1 批：主页 + 统计 + 部落标签 + 我方前 2 页列表
+    var hasMoreBatches = (ourImages.length > 2) || (enemyImages.length > 0);
+    // 第 1 批：主页 + 统计 + 部落标签 + 我方前 2 页列表（还有后续批次时标记 complete: false，小程序先不渲染半成品）
     var firstRes = postJson({
       action: "parseImages",
       token: CFG.reportToken,
       side: "our",
+      finalize: !hasMoreBatches,
       clan_tag: CFG.fallbackClanTag,
       captured_at: Date.now(),
       homeImage: homeB64,
@@ -297,26 +299,30 @@ function main() {
     // 我方后续批次
     for (var i = 2; i < ourImages.length; i += CFG.batchSize) {
       var ourBatch = ourImages.slice(i, i + CFG.batchSize);
+      var isLastOur = (i + CFG.batchSize >= ourImages.length) && (enemyImages.length === 0);
       log("上传我方追加批次 [" + (i + 1) + "~" + (i + ourBatch.length) + "] / " + ourImages.length);
       postJson({
         action: "parseImages",
         token: CFG.reportToken,
         snapshotId: snapshotId,
         side: "our",
+        finalize: isLastOur,
         clan_tag: clanTag,
         listImages: ourBatch
       });
     }
 
-    // 敌方全部批次
+    // 敌方全部批次（仅最后一批 finalize: true，届时小程序才切换到这条完整快照）
     for (var j = 0; j < enemyImages.length; j += CFG.batchSize) {
       var enemyBatch = enemyImages.slice(j, j + CFG.batchSize);
-      log("上传敌方批次 [" + (j + 1) + "~" + (j + enemyBatch.length) + "] / " + enemyImages.length);
+      var isLastEnemy = (j + CFG.batchSize >= enemyImages.length);
+      log("上传敌方批次 [" + (j + 1) + "~" + (j + enemyBatch.length) + "] / " + enemyImages.length + (isLastEnemy ? " [FINAL]" : ""));
       postJson({
         action: "parseImages",
         token: CFG.reportToken,
         snapshotId: snapshotId,
         side: "enemy",
+        finalize: isLastEnemy,
         clan_tag: clanTag,
         listImages: enemyBatch
       });
