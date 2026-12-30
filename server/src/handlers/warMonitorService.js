@@ -403,27 +403,39 @@ async function parseImages(data) {
 
   let header = {};
   const headerSource = statsImg || homeImg;
-  if (headerSource) {
-    const rawHeader = await callVlm(headerSource, PROMPT_WAR_HEADER);
-    const parsedHeader = extractJsonBlock(rawHeader);
-    if (parsedHeader && typeof parsedHeader === 'object' && !Array.isArray(parsedHeader)) {
-      header = parsedHeader;
-    }
-  }
+  const headerTask = headerSource
+    ? callVlm(headerSource, PROMPT_WAR_HEADER).then((raw) => {
+      const parsed = extractJsonBlock(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    }).catch(() => ({}))
+    : Promise.resolve({});
 
-  let clanTag = normalizeTag(data.clan_tag || data.clanTag || header.clan_tag || '');
-  if (!clanTag && clanImg) {
-    const tagRaw = await callVlm(clanImg, PROMPT_CLAN_TAG);
-    const tm = String(tagRaw || '').replace(/[Oo]/g, '0').match(/#[0-9A-Z]{5,12}/);
-    if (tm) clanTag = tm[0];
-  }
+  const knownTag = normalizeTag(data.clan_tag || data.clanTag || '');
+  const tagTask = (!knownTag && clanImg)
+    ? callVlm(clanImg, PROMPT_CLAN_TAG).then((raw) => {
+      const tm = String(raw || '').replace(/[Oo]/g, '0').match(/#[0-9A-Z]{5,12}/);
+      return tm ? tm[0] : '';
+    }).catch(() => '')
+    : Promise.resolve('');
+
+  const listTasks = listImages.filter(Boolean).map((img) => callVlm(img, PROMPT_MEMBER_LIST)
+    .then((raw) => {
+      const parsed = extractJsonBlock(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    })
+    .catch(() => []));
+
+  const [parsedHeader, tagFromClanImg, listResults] = await Promise.all([
+    headerTask,
+    tagTask,
+    Promise.all(listTasks),
+  ]);
+  header = parsedHeader;
+
+  let clanTag = knownTag || normalizeTag(header.clan_tag || '') || tagFromClanImg;
 
   const memberMap = new Map();
-  for (const img of listImages) {
-    if (!img) continue;
-    const rawList = await callVlm(img, PROMPT_MEMBER_LIST);
-    const parsedList = extractJsonBlock(rawList);
-    if (!Array.isArray(parsedList)) continue;
+  for (const parsedList of listResults) {
     for (const item of parsedList) {
       if (!item || typeof item !== 'object') continue;
       const pos = Number(item.pos);
