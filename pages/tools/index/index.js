@@ -128,6 +128,13 @@ Page({
   _makeUtilityTools(isCn) {
     const list = [
       {
+        title: '国服战况监控',
+        desc: '云手机实时快照与催刀',
+        iconUrl: iconService.getStaticIcon('clan-war'),
+        tone: 'emerald',
+        url: '/pages/currentwar/index/index?mode=monitor'
+      },
+      {
         title: '装备矿石计算',
         desc: '蓝 / 紫 / 星矿缺口',
         iconUrl: iconService.getEquipmentIcon('Spiky Ball'),

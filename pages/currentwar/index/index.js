@@ -150,6 +150,11 @@ Page({
   _loadedOnce: false,
 
   onLoad(options) {
+    if (options && options.mode === 'monitor') {
+      this.setData({ loading: true, error: '' });
+      this.loadMonitorFallback('', '暂无国服监控上报数据');
+      return;
+    }
     var incomingTag = options && (options.tag || options.clanTag);
     if (incomingTag) {
       var decodedTag = decodeURIComponent(incomingTag);
@@ -252,6 +257,7 @@ Page({
         var loginAlert = alerts.find(function(a) { return a.alert_type === 'login_page'; });
         self.processWarData(mapped);
         self.setData({
+          clanTag: payload.snapshot.clanTag || tag || '',
           monitorSourceText: '国服监控 · ' + formatRelativeTime(payload.snapshot.capturedAt) + '更新',
           monitorAlert: loginAlert ? '监控账号登录态已过期，请在云手机上重新登录 QQ' : '',
           collapseOur: false
