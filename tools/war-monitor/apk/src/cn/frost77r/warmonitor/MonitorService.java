@@ -23,6 +23,7 @@ public class MonitorService extends Service {
     public static final String KEY_TOKEN = "report_token";
     public static final String KEY_INTERVAL = "interval_min";
     public static final String KEY_TAG = "fallback_tag";
+    public static final String KEY_MODE = "run_mode";
     public static final String DEFAULT_URL = "https://api.frost77r.cn/api/warMonitorService";
 
     private static final String CHANNEL_ID = "frost_war_monitor_ch";
@@ -54,25 +55,26 @@ public class MonitorService extends Service {
         final String url = sp.getString(KEY_URL, DEFAULT_URL).trim();
         final String token = sp.getString(KEY_TOKEN, "").trim();
         final String tag = sp.getString(KEY_TAG, "").trim();
+        final int mode = sp.getInt(KEY_MODE, MonitorRunner.MODE_SILENT);
         int intervalMin = sp.getInt(KEY_INTERVAL, 15);
-        if (intervalMin < 3) intervalMin = 3;
+        if (intervalMin < 1) intervalMin = 1;
         if (intervalMin > 180) intervalMin = 180;
 
-        startForeground(NOTIF_ID, buildNotification("每 " + intervalMin + " 分钟自动采集国服部落战"));
+        startForeground(NOTIF_ID, buildNotification(MonitorRunner.modeLabel(mode) + " · 每 " + intervalMin + " 分钟采集"));
         running = true;
 
         if (future != null) {
             future.cancel(false);
             future = null;
         }
-        LogBus.append("定时监控服务已启动（间隔 " + intervalMin + " 分钟，立即执行首轮）");
+        LogBus.append("定时监控已启动 [" + MonitorRunner.modeLabel(mode) + "]，间隔 " + intervalMin + " 分钟，立即执行首轮");
         final Context appCtx = getApplicationContext();
         future = scheduler.scheduleWithFixedDelay(new Runnable() {
             @Override
             public void run() {
                 try {
                     if (wakeLock != null && !wakeLock.isHeld()) wakeLock.acquire(180 * 1000L);
-                    MonitorRunner.runOnce(appCtx, url, token, tag);
+                    MonitorRunner.runOnce(appCtx, url, token, tag, mode);
                 } finally {
                     if (wakeLock != null && wakeLock.isHeld()) {
                         try { wakeLock.release(); } catch (Exception ignored) {}

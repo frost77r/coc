@@ -20,6 +20,13 @@ public final class MonitorRunner {
     public static final String COC_ACT = "com.supercell.titan.tencent.GameAppTencent";
     private static final String TMP_PNG = "/data/local/tmp/frost_boot.png";
 
+    /** 0 = 纯静默共存（不拉起、不点屏幕、不强杀，最安全与爱玩同开） */
+    public static final int MODE_SILENT = 0;
+    /** 1 = 轻触刷新共存（仅当游戏已运行且停在村庄空闲页时，点一次部落战再回营，不强杀） */
+    public static final int MODE_COEXIST_TAP = 1;
+    /** 2 = 独立独占模式（拉起游戏 → 采集 → 强杀释放内存） */
+    public static final int MODE_STANDALONE = 2;
+
     private static final double[][] CLOSE_CYCLE = new double[][] {
         { 1062.0 / 1280.0, 118.0 / 720.0 },
         { 1015.0 / 1280.0, 162.0 / 720.0 },
@@ -30,6 +37,12 @@ public final class MonitorRunner {
     private static final AtomicBoolean BUSY = new AtomicBoolean(false);
 
     private MonitorRunner() {}
+
+    public static String modeLabel(int mode) {
+        if (mode == MODE_COEXIST_TAP) return "轻触刷新共存";
+        if (mode == MODE_STANDALONE) return "独立独占";
+        return "纯静默共存";
+    }
 
     public static boolean isBusy() {
         return BUSY.get();
@@ -56,7 +69,7 @@ public final class MonitorRunner {
             return;
         }
         try {
-            LogBus.append("=== 开始环境自检 ===");
+            LogBus.append("=== 开始环境自检 (v1.1.0) ===");
             RootShell.Result rId = RootShell.exec("id", 8);
             String idOut = rId.stdout.trim();
             boolean rootOk = idOut.contains("uid=0");
@@ -75,8 +88,19 @@ public final class MonitorRunner {
             if (pid.length() > 0) {
                 RootShell.Result rMem = RootShell.exec("ls -la /proc/" + pid + "/mem && head -n 1 /proc/" + pid + "/maps", 8);
                 LogBus.append("4) 进程内存可读性(PID=" + pid + "): " + (rMem.code == 0 ? "通过" : "受限 (" + rMem.stderr.trim() + ")"));
+                if (rMem.code == 0 && dexOk) {
+                    JSONObject probe = readWarMemory(apkPath, pid);
+                    if (probe != null && probe.optBoolean("ok", false)) {
+                        LogBus.append("   ↳ 实测已直接读出部落战: " + probe.optString("our_clan") + "(" + probe.optString("clan_tag")
+                            + ") vs " + probe.optString("opp_clan") + " | " + probe.optString("phase")
+                            + " (" + probe.optLong("elapsed_ms") + "ms)");
+                    } else {
+                        String pErr = probe != null ? probe.optString("error", "未命中") : "无返回";
+                        LogBus.append("   ↳ 内存扫描已执行（当前无部落战缓存：" + pErr + "）");
+                    }
+                }
             } else {
-                LogBus.append("4) 进程内存可读性: 当前游戏未启动（点击「立即采集一次」会自动拉起测试）");
+                LogBus.append("4) 进程内存可读性: 当前游戏未启动（打开游戏后再自检可顺带实测内存读取）");
             }
 
             if (reportUrl != null && reportUrl.trim().length() > 0) {
@@ -91,29 +115,88 @@ public final class MonitorRunner {
         }
     }
 
-    public static void runOnce(Context ctx, String reportUrl, String reportToken, String fallbackClanTag) {
+    public static void runOnce(Context ctx, String reportUrl, String reportToken, String fallbackClanTag, int mode) {
         if (!BUSY.compareAndSet(false, true)) {
             LogBus.append("上一轮采集尚未结束，跳过本次触发");
             return;
         }
         long startAll = System.currentTimeMillis();
+        boolean touchedWarScreen = false;
+        int lastW = 1280;
+        int lastH = 720;
         try {
-            LogBus.append("=== 开始新一轮国服部落战内存采集 ===");
+            LogBus.append("=== 开始采集 [" + modeLabel(mode) + "] ===");
             String apkPath = ctx.getApplicationInfo().sourceDir;
 
+            if (mode == MODE_SILENT) {
+                // 纯静默模式：绝不拉起、绝不截屏、绝不点击、绝不强杀
+                String pid = getGamePid();
+                if (pid.length() == 0) {
+                    LogBus.append("纯静默检测：CoC 未运行，跳过本轮（不拉起游戏）");
+                    return;
+                }
+                LogBus.append("纯静默检测：发现 CoC PID=" + pid + "，直接只读扫描内存...");
+                JSONObject parsed = readWarMemory(apkPath, pid);
+                if (parsed == null || !parsed.optBoolean("ok", false)) {
+                    String err = parsed != null ? parsed.optString("error", "未命中") : "无输出";
+                    LogBus.append("纯静默检测：暂未在内存中发现部落战数据（" + err + "），等待游戏点开部落战后自动读取");
+                    return;
+                }
+                uploadParsed(parsed, reportUrl, reportToken, fallbackClanTag, startAll);
+                return;
+            }
+
+            if (mode == MODE_COEXIST_TAP) {
+                // 轻触刷新共存模式：绝不拉起、绝不强杀，仅当游戏已在运行且停在村庄空闲画面时点一次部落战再回营
+                String pid = getGamePid();
+                if (pid.length() == 0) {
+                    LogBus.append("共存检测：CoC 未运行，跳过本轮（不抢拉游戏）");
+                    return;
+                }
+                int[] sz = checkIsVillageNow();
+                if (sz == null) {
+                    LogBus.append("共存检测：游戏当前不在村庄空闲页（爱玩可能在打资源/弹窗中），本轮不点击，先尝试静默直读...");
+                    JSONObject silentParsed = readWarMemory(apkPath, pid);
+                    if (silentParsed != null && silentParsed.optBoolean("ok", false)) {
+                        uploadParsed(silentParsed, reportUrl, reportToken, fallbackClanTag, startAll);
+                    } else {
+                        LogBus.append("共存检测：未打扰当前画面，下轮再试");
+                    }
+                    return;
+                }
+                lastW = sz[0];
+                lastH = sz[1];
+                int warX = (int) Math.round(lastW * (62.0 / 1280.0));
+                int warY = (int) Math.round(lastH * (466.0 / 720.0));
+                LogBus.append("共存检测：村庄空闲 (" + lastW + "x" + lastH + ")，轻点部落对战 (" + warX + "," + warY + ") 刷新数据...");
+                RootShell.exec("input tap " + warX + " " + warY, 8);
+                touchedWarScreen = true;
+                sleepMs(3500);
+
+                JSONObject parsed = readWarMemory(apkPath, pid);
+                if (parsed == null || !parsed.optBoolean("ok", false)) {
+                    sleepMs(2000);
+                    parsed = readWarMemory(apkPath, pid);
+                }
+                // 立刻点左下「回营」交还村庄界面给爱玩（绝不强杀游戏！）
+                tapReturnToVillage(lastW, lastH);
+                touchedWarScreen = false;
+
+                if (parsed == null || !parsed.optBoolean("ok", false)) {
+                    String err = parsed != null ? parsed.optString("error", "未命中") : "无输出";
+                    LogBus.append("共存采集未命中部落战数据: " + err);
+                    return;
+                }
+                uploadParsed(parsed, reportUrl, reportToken, fallbackClanTag, startAll);
+                return;
+            }
+
+            // MODE_STANDALONE：独立独占模式（拉起 → 进村 → 点部落战 → 读内存 → 强杀游戏 → 上报）
             RootShell.exec("am start -n " + COC_PKG + "/" + COC_ACT, 12);
             int[] screenSize = waitUntilVillage(55);
             if (screenSize == null) {
                 LogBus.append("等待进村超时（可能掉登录或卡加载）");
-                if (reportUrl.length() > 0 && reportToken.length() > 0) {
-                    JSONObject alertBody = new JSONObject();
-                    alertBody.put("action", "reportSnapshot");
-                    alertBody.put("token", reportToken);
-                    alertBody.put("captured_at", System.currentTimeMillis());
-                    alertBody.put("clan_tag", fallbackClanTag);
-                    alertBody.put("alert", "enter_village_timeout");
-                    postJson(reportUrl, alertBody.toString(), 20000);
-                }
+                sendAlert(reportUrl, reportToken, fallbackClanTag, "enter_village_timeout");
                 return;
             }
 
@@ -141,71 +224,111 @@ public final class MonitorRunner {
                 parsed = readWarMemory(apkPath, pid);
             }
 
-            // 读完内存立刻强杀释放云手机内存
             stopGame();
 
             if (parsed == null || !parsed.optBoolean("ok", false)) {
                 String err2 = parsed != null ? parsed.optString("error", "未知错误") : "无输出";
                 LogBus.append("内存解码失败: " + err2);
-                if (reportUrl.length() > 0 && reportToken.length() > 0) {
-                    JSONObject alertBody = new JSONObject();
-                    alertBody.put("action", "reportSnapshot");
-                    alertBody.put("token", reportToken);
-                    alertBody.put("captured_at", System.currentTimeMillis());
-                    alertBody.put("clan_tag", fallbackClanTag);
-                    alertBody.put("alert", "mem_read_failed");
-                    postJson(reportUrl, alertBody.toString(), 20000);
-                }
+                sendAlert(reportUrl, reportToken, fallbackClanTag, "mem_read_failed");
                 return;
             }
 
-            JSONObject sum = parsed.optJSONObject("summary");
-            String summaryLine = sum != null
-                ? (sum.optInt("our_stars") + "-" + sum.optInt("opp_stars")
-                   + ", " + sum.optDouble("our_destruction") + "% vs " + sum.optDouble("opp_destruction") + "%")
-                : "";
-            LogBus.append("✓ 内存解码成功(" + parsed.optLong("elapsed_ms") + "ms): "
-                + parsed.optString("our_clan") + "(" + parsed.optString("clan_tag") + ") vs "
-                + parsed.optString("opp_clan") + " | " + parsed.optString("phase")
-                + " | " + summaryLine
-                + " | 人数=" + parsed.optInt("member_count") + "/" + (parsed.optJSONArray("enemy_members") != null ? parsed.optJSONArray("enemy_members").length() : 0));
-
-            if (reportUrl.length() == 0 || reportToken.length() == 0) {
-                LogBus.append("未填写上报地址或 Token，仅完成本机测试，跳过上传");
-                return;
-            }
-
-            JSONObject payload = new JSONObject();
-            payload.put("action", "reportSnapshot");
-            payload.put("token", reportToken);
-            payload.put("complete", true);
-            payload.put("source", "memory");
-            payload.put("captured_at", parsed.optLong("captured_at", System.currentTimeMillis()));
-            String tag = parsed.optString("clan_tag", "");
-            payload.put("clan_tag", tag.length() > 0 ? tag : fallbackClanTag);
-            payload.put("our_clan", parsed.optString("our_clan", ""));
-            payload.put("opp_clan", parsed.optString("opp_clan", ""));
-            payload.put("phase", parsed.optString("phase", "unknown"));
-            payload.put("phase_raw", parsed.optString("phase_raw", ""));
-            payload.put("remaining_sec", parsed.optLong("remaining_sec", 0));
-            long endEpoch = parsed.optLong("end_epoch", 0);
-            payload.put("countdown_raw", endEpoch > 0 ? ("epoch:" + endEpoch) : "");
-            payload.put("summary", sum != null ? sum : new JSONObject());
-            payload.put("member_count", parsed.optInt("member_count", 0));
-            payload.put("not_attacked_count", parsed.optInt("not_attacked_count", 0));
-            payload.put("members", parsed.optJSONArray("members"));
-            payload.put("enemy_members", parsed.optJSONArray("enemy_members"));
-
-            String bodyStr = payload.toString();
-            LogBus.append("正在上报服务端 (" + Math.max(1, bodyStr.length() / 1024) + " KB)...");
-            String resp = postJson(reportUrl, bodyStr, 30000);
-            long totalSec = (System.currentTimeMillis() - startAll) / 1000L;
-            LogBus.append("服务端响应 (" + totalSec + "s): " + (resp != null ? resp : "上传失败"));
+            uploadParsed(parsed, reportUrl, reportToken, fallbackClanTag, startAll);
         } catch (Throwable t) {
             LogBus.append("采集异常: " + t.getClass().getSimpleName() + ": " + t.getMessage());
         } finally {
-            stopGame();
+            if (touchedWarScreen) {
+                tapReturnToVillage(lastW, lastH);
+            }
+            if (mode == MODE_STANDALONE) {
+                stopGame();
+            }
             BUSY.set(false);
+        }
+    }
+
+    private static void tapReturnToVillage(int w, int h) {
+        int backX = (int) Math.round(w * (82.0 / 1280.0));
+        int backY = (int) Math.round(h * (640.0 / 720.0));
+        RootShell.exec("input tap " + backX + " " + backY, 8);
+        LogBus.append("已点击左下「回营」(" + backX + "," + backY + ") 交还村庄界面");
+    }
+
+    private static void sendAlert(String reportUrl, String reportToken, String fallbackClanTag, String alertType) {
+        if (reportUrl == null || reportUrl.length() == 0 || reportToken == null || reportToken.length() == 0) return;
+        try {
+            JSONObject alertBody = new JSONObject();
+            alertBody.put("action", "reportSnapshot");
+            alertBody.put("token", reportToken);
+            alertBody.put("captured_at", System.currentTimeMillis());
+            alertBody.put("clan_tag", fallbackClanTag);
+            alertBody.put("alert", alertType);
+            postJson(reportUrl, alertBody.toString(), 20000);
+        } catch (Exception ignored) {}
+    }
+
+    private static void uploadParsed(JSONObject parsed, String reportUrl, String reportToken, String fallbackClanTag, long startAll) throws Exception {
+        JSONObject sum = parsed.optJSONObject("summary");
+        String summaryLine = sum != null
+            ? (sum.optInt("our_stars") + "-" + sum.optInt("opp_stars")
+               + ", " + sum.optDouble("our_destruction") + "% vs " + sum.optDouble("opp_destruction") + "%")
+            : "";
+        LogBus.append("✓ 内存解码成功(" + parsed.optLong("elapsed_ms") + "ms): "
+            + parsed.optString("our_clan") + "(" + parsed.optString("clan_tag") + ") vs "
+            + parsed.optString("opp_clan") + " | " + parsed.optString("phase")
+            + " | " + summaryLine
+            + " | 人数=" + parsed.optInt("member_count") + "/" + (parsed.optJSONArray("enemy_members") != null ? parsed.optJSONArray("enemy_members").length() : 0));
+
+        if (reportUrl == null || reportUrl.length() == 0 || reportToken == null || reportToken.length() == 0) {
+            LogBus.append("未填写上报地址或 Token，仅完成本机测试，跳过上传");
+            return;
+        }
+
+        JSONObject payload = new JSONObject();
+        payload.put("action", "reportSnapshot");
+        payload.put("token", reportToken);
+        payload.put("complete", true);
+        payload.put("source", "memory");
+        payload.put("captured_at", parsed.optLong("captured_at", System.currentTimeMillis()));
+        String tag = parsed.optString("clan_tag", "");
+        payload.put("clan_tag", tag.length() > 0 ? tag : fallbackClanTag);
+        payload.put("our_clan", parsed.optString("our_clan", ""));
+        payload.put("opp_clan", parsed.optString("opp_clan", ""));
+        payload.put("phase", parsed.optString("phase", "unknown"));
+        payload.put("phase_raw", parsed.optString("phase_raw", ""));
+        payload.put("remaining_sec", parsed.optLong("remaining_sec", 0));
+        long endEpoch = parsed.optLong("end_epoch", 0);
+        payload.put("countdown_raw", endEpoch > 0 ? ("epoch:" + endEpoch) : "");
+        payload.put("summary", sum != null ? sum : new JSONObject());
+        payload.put("member_count", parsed.optInt("member_count", 0));
+        payload.put("not_attacked_count", parsed.optInt("not_attacked_count", 0));
+        payload.put("members", parsed.optJSONArray("members"));
+        payload.put("enemy_members", parsed.optJSONArray("enemy_members"));
+
+        String bodyStr = payload.toString();
+        LogBus.append("正在上报服务端 (" + Math.max(1, bodyStr.length() / 1024) + " KB)...");
+        String resp = postJson(reportUrl, bodyStr, 30000);
+        long totalSec = (System.currentTimeMillis() - startAll) / 1000L;
+        LogBus.append("服务端响应 (" + totalSec + "s): " + (resp != null ? resp : "上传失败"));
+    }
+
+    private static int[] checkIsVillageNow() {
+        RootShell.exec("screencap -p " + TMP_PNG + " && chmod 644 " + TMP_PNG, 10);
+        Bitmap bmp = BitmapFactory.decodeFile(TMP_PNG);
+        if (bmp == null) return null;
+        try {
+            int w = bmp.getWidth();
+            int h = bmp.getHeight();
+            if (w <= h) return null;
+            boolean leftYellow = hasYellowBtn(bmp,
+                (int) (w * 20.0 / 1280.0), (int) (h * 580.0 / 720.0),
+                (int) (w * 145.0 / 1280.0), (int) (h * 700.0 / 720.0));
+            boolean rightYellow = hasYellowBtn(bmp,
+                (int) (w * 1130.0 / 1280.0), (int) (h * 580.0 / 720.0),
+                (int) (w * 1260.0 / 1280.0), (int) (h * 700.0 / 720.0));
+            return (leftYellow && rightYellow) ? new int[] { w, h } : null;
+        } finally {
+            bmp.recycle();
         }
     }
 

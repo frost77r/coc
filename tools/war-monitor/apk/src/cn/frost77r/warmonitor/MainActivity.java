@@ -20,6 +20,8 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,6 +37,10 @@ public class MainActivity extends Activity {
     private EditText etToken;
     private EditText etInterval;
     private EditText etTag;
+    private RadioGroup rgMode;
+    private RadioButton rbSilent;
+    private RadioButton rbCoexistTap;
+    private RadioButton rbStandalone;
     private Button btnToggleService;
     private TextView tvLog;
     private ScrollView svLog;
@@ -97,10 +103,10 @@ public class MainActivity extends Activity {
         root.addView(header);
 
         TextView sub = new TextView(this);
-        sub.setText("纯只读 · 零OCR/零模型费 · 采集完自动强杀游戏");
+        sub.setText("v1.1.0 · 支持与爱玩辅助共存 · 零OCR/零模型费");
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         sub.setTextColor(Color.parseColor("#475569"));
-        sub.setPadding(0, dp(2), 0, dp(10));
+        sub.setPadding(0, dp(2), 0, dp(6));
         root.addView(sub);
 
         etUrl = addField(root, "上报接口 URL", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
@@ -124,6 +130,27 @@ public class MainActivity extends Activity {
         etTag = addField(colRight, "备用标签(可留空)", InputType.TYPE_CLASS_TEXT);
         rowSmall.addView(colRight);
         root.addView(rowSmall);
+
+        // 运行模式选择（与爱玩共存必选前两种，绝不强杀游戏）
+        TextView modeLabel = new TextView(this);
+        modeLabel.setText("运行模式");
+        modeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        modeLabel.setTextColor(Color.parseColor("#334155"));
+        modeLabel.setPadding(0, dp(6), 0, dp(2));
+        root.addView(modeLabel);
+
+        rgMode = new RadioGroup(this);
+        rgMode.setOrientation(RadioGroup.VERTICAL);
+        rgMode.setBackgroundColor(Color.WHITE);
+        rgMode.setPadding(dp(8), dp(4), dp(8), dp(4));
+
+        rbSilent = makeRadio("纯静默共存（不点屏幕/不杀游戏，推荐与爱玩同开）");
+        rbCoexistTap = makeRadio("轻触刷新共存（村庄空闲时点一次部落战再回营，不杀游戏）");
+        rbStandalone = makeRadio("独立独占（自动启动游戏 → 采集 → 强杀释放内存）");
+        rgMode.addView(rbSilent);
+        rgMode.addView(rbCoexistTap);
+        rgMode.addView(rbStandalone);
+        root.addView(rgMode);
 
         // 按钮行 1
         LinearLayout btnRow1 = makeBtnRow();
@@ -152,8 +179,9 @@ public class MainActivity extends Activity {
                 final String url = etUrl.getText().toString().trim();
                 final String token = etToken.getText().toString().trim();
                 final String tag = etTag.getText().toString().trim();
+                final int mode = getSelectedMode();
                 new Thread(new Runnable() {
-                    @Override public void run() { MonitorRunner.runOnce(getApplicationContext(), url, token, tag); }
+                    @Override public void run() { MonitorRunner.runOnce(getApplicationContext(), url, token, tag, mode); }
                 }).start();
             }
         });
@@ -298,12 +326,28 @@ public class MainActivity extends Activity {
         return b;
     }
 
+    private RadioButton makeRadio(String text) {
+        RadioButton rb = new RadioButton(this);
+        rb.setText(text);
+        rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        rb.setTextColor(Color.parseColor("#0F172A"));
+        rb.setPadding(dp(2), dp(3), dp(2), dp(3));
+        return rb;
+    }
+
+    private int getSelectedMode() {
+        if (rbCoexistTap != null && rbCoexistTap.isChecked()) return MonitorRunner.MODE_COEXIST_TAP;
+        if (rbStandalone != null && rbStandalone.isChecked()) return MonitorRunner.MODE_STANDALONE;
+        return MonitorRunner.MODE_SILENT;
+    }
+
     private void loadPrefs() {
         SharedPreferences sp = getSharedPreferences(MonitorService.PREFS_NAME, MODE_PRIVATE);
         String url = sp.getString(MonitorService.KEY_URL, MonitorService.DEFAULT_URL);
         String token = sp.getString(MonitorService.KEY_TOKEN, "");
         int interval = sp.getInt(MonitorService.KEY_INTERVAL, 15);
         String tag = sp.getString(MonitorService.KEY_TAG, "");
+        int mode = sp.getInt(MonitorService.KEY_MODE, MonitorRunner.MODE_SILENT);
 
         // 如尚未填写 Token，尝试自动读取 /sdcard/脚本/config.local.json（方便已配过的设备一键导入）
         if (token.length() == 0) {
@@ -328,12 +372,15 @@ public class MainActivity extends Activity {
         etToken.setText(token);
         etInterval.setText(String.valueOf(interval));
         etTag.setText(tag);
+        if (mode == MonitorRunner.MODE_COEXIST_TAP) rbCoexistTap.setChecked(true);
+        else if (mode == MonitorRunner.MODE_STANDALONE) rbStandalone.setChecked(true);
+        else rbSilent.setChecked(true);
     }
 
     private void savePrefs() {
         int interval = 15;
         try { interval = Integer.parseInt(etInterval.getText().toString().trim()); } catch (Exception ignored) {}
-        if (interval < 3) interval = 3;
+        if (interval < 1) interval = 1;
         if (interval > 180) interval = 180;
         SharedPreferences sp = getSharedPreferences(MonitorService.PREFS_NAME, MODE_PRIVATE);
         sp.edit()
@@ -341,6 +388,7 @@ public class MainActivity extends Activity {
             .putString(MonitorService.KEY_TOKEN, etToken.getText().toString().trim())
             .putInt(MonitorService.KEY_INTERVAL, interval)
             .putString(MonitorService.KEY_TAG, etTag.getText().toString().trim())
+            .putInt(MonitorService.KEY_MODE, getSelectedMode())
             .apply();
     }
 
