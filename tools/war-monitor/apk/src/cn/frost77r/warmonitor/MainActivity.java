@@ -15,7 +15,6 @@ import android.os.Looper;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -87,17 +86,21 @@ public class MainActivity extends Activity {
     }
 
     private void buildUi() {
-        ScrollView pageScroll = new ScrollView(this);
-        pageScroll.setBackgroundColor(Color.parseColor("#F1F5F9"));
-        pageScroll.setFillViewport(true);
+        // 上下分离双独立滚动区（无嵌套 ScrollView，表单区与日志区各自丝滑滚动）
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setBackgroundColor(Color.parseColor("#F1F5F9"));
+        int pad = dp(10);
+        outer.setPadding(pad, pad, pad, pad);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(12);
-        root.setPadding(pad, pad, pad, pad);
+        ScrollView topScroll = new ScrollView(this);
+        topScroll.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.15f));
 
-        etUrl = addField(root, "上报 URL", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        etToken = addField(root, "Token", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+
+        etUrl = addField(form, "上报 URL", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        etToken = addField(form, "Token", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
         LinearLayout rowSmall = new LinearLayout(this);
         rowSmall.setOrientation(LinearLayout.HORIZONTAL);
@@ -116,20 +119,19 @@ public class MainActivity extends Activity {
         colRight.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         etTag = addField(colRight, "备用标签", InputType.TYPE_CLASS_TEXT);
         rowSmall.addView(colRight);
-        root.addView(rowSmall);
+        form.addView(rowSmall);
 
-        // 运行模式（精简直观）
         TextView modeLabel = new TextView(this);
         modeLabel.setText("运行模式");
         modeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         modeLabel.setTextColor(Color.parseColor("#334155"));
         modeLabel.setPadding(0, dp(6), 0, dp(2));
-        root.addView(modeLabel);
+        form.addView(modeLabel);
 
         rgMode = new RadioGroup(this);
         rgMode.setOrientation(RadioGroup.VERTICAL);
         rgMode.setBackgroundColor(Color.WHITE);
-        rgMode.setPadding(dp(8), dp(4), dp(8), dp(4));
+        rgMode.setPadding(dp(8), dp(2), dp(8), dp(2));
 
         rbSilent = makeRadio("纯静默共存");
         rbCoexistTap = makeRadio("轻触刷新共存");
@@ -137,9 +139,8 @@ public class MainActivity extends Activity {
         rgMode.addView(rbSilent);
         rgMode.addView(rbCoexistTap);
         rgMode.addView(rbStandalone);
-        root.addView(rgMode);
+        form.addView(rgMode);
 
-        // 按钮行 1
         LinearLayout btnRow1 = makeBtnRow();
         Button btnDiag = makeButton("环境自检", "#0284C7");
         btnDiag.setOnClickListener(new View.OnClickListener() {
@@ -173,9 +174,8 @@ public class MainActivity extends Activity {
             }
         });
         btnRow1.addView(btnRunOnce);
-        root.addView(btnRow1);
+        form.addView(btnRow1);
 
-        // 按钮行 2
         LinearLayout btnRow2 = makeBtnRow();
         btnToggleService = makeButton("启动定时监控", "#2563EB");
         btnToggleService.setOnClickListener(new View.OnClickListener() {
@@ -217,13 +217,16 @@ public class MainActivity extends Activity {
             }
         });
         btnRow2.addView(btnKill);
-        root.addView(btnRow2);
+        form.addView(btnRow2);
 
-        // 日志标题栏
+        topScroll.addView(form);
+        outer.addView(topScroll);
+
+        // 日志标题栏（固定在中间，不随滚动消失）
         LinearLayout logBar = new LinearLayout(this);
         logBar.setOrientation(LinearLayout.HORIZONTAL);
         logBar.setGravity(Gravity.CENTER_VERTICAL);
-        logBar.setPadding(0, dp(10), 0, dp(4));
+        logBar.setPadding(0, dp(8), 0, dp(4));
 
         TextView logTitle = new TextView(this);
         logTitle.setText("日志");
@@ -236,7 +239,7 @@ public class MainActivity extends Activity {
         TextView btnCopy = new TextView(this);
         btnCopy.setText("复制");
         btnCopy.setTextColor(Color.parseColor("#2563EB"));
-        btnCopy.setPadding(dp(10), dp(2), dp(10), dp(2));
+        btnCopy.setPadding(dp(12), dp(2), dp(12), dp(2));
         btnCopy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -257,34 +260,24 @@ public class MainActivity extends Activity {
             @Override public void onClick(View v) { LogBus.clear(); }
         });
         logBar.addView(btnClear);
-        root.addView(logBar);
+        outer.addView(logBar);
 
+        // 独立日志滚动区（去掉 setTextIsSelectable 避免抢占滑动事件）
         svLog = new ScrollView(this);
         svLog.setBackgroundColor(Color.parseColor("#0F172A"));
         svLog.setPadding(dp(8), dp(8), dp(8), dp(8));
-        svLog.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260)));
-        // 允许在外层 ScrollView 内独立流畅滚动日志区
-        svLog.setOnTouchListener(new View.OnTouchListener() {
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                v.getParent().requestDisallowInterceptTouchEvent(true);
-                if ((event.getAction() & MotionEvent.ACTION_MASK) == MotionEvent.ACTION_UP) {
-                    v.getParent().requestDisallowInterceptTouchEvent(false);
-                }
-                return false;
-            }
-        });
+        svLog.setVerticalScrollBarEnabled(true);
+        svLog.setScrollbarFadingEnabled(false);
+        svLog.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 0.85f));
 
         tvLog = new TextView(this);
         tvLog.setTextColor(Color.parseColor("#E2E8F0"));
         tvLog.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         tvLog.setTypeface(Typeface.MONOSPACE);
-        tvLog.setTextIsSelectable(true);
         svLog.addView(tvLog);
-        root.addView(svLog);
+        outer.addView(svLog);
 
-        pageScroll.addView(root);
-        setContentView(pageScroll);
+        setContentView(outer);
     }
 
     private EditText addField(LinearLayout parent, String labelText, int inputType) {
@@ -292,7 +285,7 @@ public class MainActivity extends Activity {
         lb.setText(labelText);
         lb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         lb.setTextColor(Color.parseColor("#334155"));
-        lb.setPadding(0, dp(4), 0, dp(2));
+        lb.setPadding(0, dp(3), 0, dp(2));
         parent.addView(lb);
 
         EditText et = new EditText(this);
@@ -301,7 +294,7 @@ public class MainActivity extends Activity {
         et.setBackgroundColor(Color.WHITE);
         et.setTextColor(Color.parseColor("#0F172A"));
         et.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        int p = dp(8);
+        int p = dp(7);
         et.setPadding(p, p, p, p);
         parent.addView(et);
         return et;
@@ -310,7 +303,7 @@ public class MainActivity extends Activity {
     private LinearLayout makeBtnRow() {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(8), 0, 0);
+        row.setPadding(0, dp(6), 0, 0);
         return row;
     }
 
@@ -320,7 +313,7 @@ public class MainActivity extends Activity {
         b.setTextColor(Color.WHITE);
         b.setBackgroundColor(Color.parseColor(colorHex));
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        b.setLayoutParams(new LinearLayout.LayoutParams(0, dp(42), 1f));
+        b.setLayoutParams(new LinearLayout.LayoutParams(0, dp(40), 1f));
         return b;
     }
 
@@ -329,7 +322,7 @@ public class MainActivity extends Activity {
         rb.setText(text);
         rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         rb.setTextColor(Color.parseColor("#0F172A"));
-        rb.setPadding(dp(4), dp(4), dp(4), dp(4));
+        rb.setPadding(dp(4), dp(3), dp(4), dp(3));
         return rb;
     }
 
