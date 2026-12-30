@@ -394,12 +394,97 @@ const PROMPT_CLAN_TAG = '请从这张部落冲突部落详情截图中识别我�
 
 async function parseImages(data) {
   requireMonitorToken(data);
+  const existingSnapshotId = Number(data.snapshotId || data.snapshot_id || 0);
   const homeImg = data.homeImage || data.home_image || '';
   const statsImg = data.statsImage || data.stats_image || '';
   const clanImg = data.clanImage || data.clan_image || '';
   const listImages = Array.isArray(data.listImages || data.list_images)
     ? (data.listImages || data.list_images).slice(0, 12)
     : [];
+
+  // 分批追加模式：将后续批次的列表图解析结果合并进同一个 snapshotId
+  if (Number.isInteger(existingSnapshotId) && existingSnapshotId > 0) {
+    const db = getDb();
+    const row = db.prepare('SELECT * FROM war_monitor_snapshots WHERE id = ?').get(existingSnapshotId);
+    if (!row) {
+      const err = new Error(`找不到 snapshotId=${existingSnapshotId}`);
+      err.status = 404;
+      throw err;
+    }
+    const batchTasks = listImages.filter(Boolean).map((img) => callVlm(img, PROMPT_MEMBER_LIST)
+      .then((raw) => {
+        const parsed = extractJsonBlock(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      })
+      .catch(() => []));
+    const batchResults = await Promise.all(batchTasks);
+    const rawObj = parseJson(row.raw_json, {});
+    const isTrue = (v) => v === true || v === 'true' || v === 1;
+    const memberMap = new Map();
+    for (const m of (Array.isArray(rawObj.members) ? rawObj.members : [])) {
+      if (m && Number.isInteger(Number(m.pos))) memberMap.set(Number(m.pos), m);
+    }
+    let batchAdded = 0;
+    for (const parsedList of batchResults) {
+      for (const item of parsedList) {
+        if (!item || typeof item !== 'object') continue;
+        const pos = Number(item.pos);
+        if (!Number.isInteger(pos) || pos < 1 || pos > 50 || memberMap.has(pos)) continue;
+        const u1 = isTrue(item.atk1_used);
+        const u2 = isTrue(item.atk2_used);
+        const totalStars = Math.max(0, Math.min(6, Number(item.total_stars) || 0));
+        const used1 = u1 || (!u1 && !u2 && totalStars > 0);
+        const used2 = u2 || (totalStars > 3);
+        const attacksLeft = (used1 ? 0 : 1) + (used2 ? 0 : 1);
+        memberMap.set(pos, {
+          pos,
+          name: String(item.name || '').trim().slice(0, 64),
+          attacks_left: attacksLeft,
+          atk1_stars: used1 ? Math.min(3, totalStars) : null,
+          atk2_stars: used2 ? Math.max(0, totalStars - Math.min(3, totalStars)) : null,
+          total_stars: totalStars,
+        });
+        batchAdded++;
+      }
+    }
+    const mergedMembers = sanitizeMembers(Array.from(memberMap.values()));
+    const notAttacked = mergedMembers.filter((m) => m.attacks_left > 0);
+    const ts = now();
+    const clanTag = normalizeTag(row.clan_tag || data.clan_tag || data.clanTag || '');
+    rawObj.members = mergedMembers;
+    rawObj.not_attacked = notAttacked;
+    rawObj.member_count = mergedMembers.length;
+    rawObj.not_attacked_count = notAttacked.length;
+    const tx = db.transaction(() => {
+      db.prepare('UPDATE war_monitor_snapshots SET member_count = ?, not_attacked_count = ?, raw_json = ? WHERE id = ?')
+        .run(mergedMembers.length, notAttacked.length, json(rawObj, {}), existingSnapshotId);
+      if (clanTag && mergedMembers.length) {
+        const upsert = db.prepare(`
+          INSERT INTO war_monitor_members (clan_tag, pos, name, attacks_left, stars_text, attacks_raw, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(clan_tag, pos) DO UPDATE SET
+            name = excluded.name,
+            attacks_left = excluded.attacks_left,
+            stars_text = excluded.stars_text,
+            attacks_raw = excluded.attacks_raw,
+            updated_at = excluded.updated_at
+        `);
+        for (const m of mergedMembers) {
+          upsert.run(clanTag, m.pos, m.name, m.attacks_left, m.stars_text || '', m.attacks_raw || '', ts);
+        }
+      }
+    });
+    tx();
+    return {
+      ok: true,
+      id: existingSnapshotId,
+      clanTag,
+      phase: row.phase,
+      batchAdded,
+      memberCount: mergedMembers.length,
+      notAttackedCount: notAttacked.length,
+    };
+  }
 
   let header = {};
   const homeHeaderTask = homeImg

@@ -1,11 +1,12 @@
 /**
- * 国服《部落冲突》部落战超轻量截图上报脚本 (VLM 服务端识图版)
+ * 国服《部落冲突》部落战超轻量截图上报脚本 (VLM 自动判底 + 分批上传版)
  *
- * 优化点（基于 2026-12-30 MuMu 12 实测）：
- *   1. 纯图色进村判据：检测左下「战斗」+ 右下「建造」两块亮黄按钮（<1ms、零 OCR、兼容 mini 版）
- *   2. 裁剪掉弹窗外无用背景：list 图仅裁 [140,155,1000,540]、stats 图仅裁 [240,80,800,220]
- *      单张体积从 ~311KB 降到 ~55~75KB，整批 POST < 600KB，不会触发 Nginx/HTTP2 体积重置
- *   3. 密钥只读本地 config.local.json（不入库、不写死在脚本里）
+ * 特点：
+ *   1. 兼容 AutoX.js v7 与 mini 版（零本地 OCR 依赖）
+ *   2. 纯图色进村检测（左下「战斗」+ 右下「建造」亮黄按钮，自动处理竖屏启动与常见弹窗）
+ *   3. 自动翻页判底（比较相邻两页列表采样像素相似度 >= 95% 即停，通吃 5v5~50v50）
+ *   4. 截图拿齐立刻强杀游戏释放内存，再按每批 2~3 张高清裁剪图分批上传合并到同一条快照
+ *   5. 密钥只读本地 config.local.json（不入库、不写死在脚本里）
  */
 
 var CFG = {
@@ -27,16 +28,17 @@ var CFG = {
     [1120, 58],
     "BACK"
   ],
-  btnViewMap: [639, 641],          // 已结束结算面板绿色「查看地图」
+  btnViewMap: [639, 641],          // 已结束结算面板绿色「查看地图」（绝不点右侧「发起战争！」）
   btnWarDetails: [1196, 646],      // 右下角「对战详细信息」
   btnTab4OurTeam: [722, 66],       // 4-tab 模式第 3 个 tab「我方战队」
-  listSwipeFrom: [640, 620],
-  listSwipeTo: [640, 280],
-  listSwipeMs: 420,
-  maxListPages: 4,                 // 4 页 × 5 行（含重叠）≈ 覆盖 20v20，控包体 < 220KB 稳过 AutoX OkHttp
-  jpgQuality: 52,
 
-  // 裁剪区域 [x, y, w, h]（去掉背景，既省流量又提高大模型识别精度）
+  listSwipeFrom: [640, 620],
+  listSwipeTo: [640, 260],         // 每次上滑 ~360px（约 4.1 行，留 ~1 行重叠防漏人）
+  listSwipeMs: 420,
+  maxListPages: 14,                // 安全上限 14 页（足以覆盖 50v50）
+  batchSize: 3,                    // 每批最多上传 3 张列表图（每批 < 200KB，稳且快）
+  jpgQuality: 60,                  // 保持文字清晰度
+
   cropStats: [240, 80, 800, 220],  // 顶部红横幅（比分 + 总摧毁率）
   cropClan: [180, 150, 420, 160],  // 我方部落名 + #标签
   cropList: [140, 155, 1000, 540], // 成员列表区域
@@ -98,6 +100,33 @@ function toJpgBase64(img, region, saveName) {
   }
 }
 
+// 采样列表中间区域像素签名，用于判断翻页后是否已经滑到底部（<1ms）
+function sampleListSignature(img) {
+  var sig = [];
+  if (!img) return sig;
+  for (var y = 200; y <= 640; y += 22) {
+    for (var x = 200; x <= 1060; x += 40) {
+      var c = img.pixel(x, y);
+      sig.push(colors.red(c), colors.green(c), colors.blue(c));
+    }
+  }
+  return sig;
+}
+
+function isSameSignature(a, b) {
+  if (!a || !b || a.length === 0 || a.length !== b.length) return false;
+  var same = 0;
+  var pixels = a.length / 3;
+  for (var i = 0; i < a.length; i += 3) {
+    if (Math.abs(a[i] - b[i]) <= 12 &&
+        Math.abs(a[i + 1] - b[i + 1]) <= 12 &&
+        Math.abs(a[i + 2] - b[i + 2]) <= 12) {
+      same++;
+    }
+  }
+  return (same / pixels) >= 0.95;
+}
+
 // 纯图色判据：左下「战斗」+ 右下「建造」均为亮黄按钮（无需 OCR）
 function isYellowBtn(img, x0, y0, x1, y1) {
   var hit = 0;
@@ -121,7 +150,6 @@ function waitUntilVillage(maxSec) {
     var img = grabRaw("_boot");
     if (img) {
       try {
-        // 启动初期仍为竖屏 (720x1280)，等待游戏切到横屏 (1280x720) 后再测按钮颜色
         if (img.getWidth() <= img.getHeight()) {
           sleep(2000);
           continue;
@@ -132,7 +160,6 @@ function waitUntilVillage(maxSec) {
           log("第 " + tries + " 次检测：已进入村庄！");
           return true;
         }
-        // 轮流尝试关闭常见进村弹窗（欢迎回家红X / 登录奖励白X / 通用红X / BACK）
         if (tries >= 5) {
           var act = CFG.closeCycle[(tries - 5) % CFG.closeCycle.length];
           if (act === "BACK") sh("input keyevent 4");
@@ -151,7 +178,7 @@ function waitUntilVillage(maxSec) {
 function postJson(body) {
   if (!CFG.reportUrl || !CFG.reportToken) {
     log("未配置 reportUrl / reportToken，跳过上传");
-    return false;
+    return null;
   }
   var jsonStr = JSON.stringify(body);
   log("上传包体大小: " + Math.round(jsonStr.length / 1024) + " KB");
@@ -160,11 +187,15 @@ function postJson(body) {
       timeout: 180000,
       headers: { "Connection": "close" }
     });
-    log("服务端返回: " + r.statusCode + " " + r.body.string());
-    return r.statusCode === 200;
+    var text = r.body.string();
+    log("服务端返回: " + r.statusCode + " " + text);
+    if (r.statusCode === 200) {
+      try { return JSON.parse(text); } catch (e) { return { ok: true }; }
+    }
+    return null;
   } catch (e) {
     log("上传失败: " + e);
-    return false;
+    return null;
   }
 }
 
@@ -177,7 +208,7 @@ function stopGame() {
 
 function main() {
   try {
-    log("=== 开始部落战 VLM 轻量截图上报 ===");
+    log("=== 开始部落战 VLM 自动判底分批上报 ===");
     sh("am start -n " + CFG.pkg + "/" + CFG.act);
 
     var ok = waitUntilVillage(55);
@@ -202,28 +233,40 @@ function main() {
     var statsB64 = toJpgBase64(statsRaw, CFG.cropStats, "vlm_stats_crop");
     if (statsRaw) statsRaw.recycle();
 
-    // 切到「我方战队」tab，抓部落标签 + 逐页裁剪列表图
+    // 切到「我方战队」tab，抓部落标签
     tap(CFG.btnTab4OurTeam[0], CFG.btnTab4OurTeam[1]);
     sleep(1500);
     var clanRaw = grabRaw("vlm_clan");
     var clanB64 = toJpgBase64(clanRaw, CFG.cropClan, "vlm_clan_crop");
     if (clanRaw) clanRaw.recycle();
 
+    // 自动翻页截完所有成员（直到画面不再变化 = 滑到底部）
     var listImages = [];
+    var prevSig = null;
     for (var p = 0; p < CFG.maxListPages; p++) {
       swipe(CFG.listSwipeFrom[0], CFG.listSwipeFrom[1], CFG.listSwipeTo[0], CFG.listSwipeTo[1], CFG.listSwipeMs);
       sleep(1100);
       var lRaw = grabRaw("vlm_list_" + p);
+      if (!lRaw) continue;
+      var curSig = sampleListSignature(lRaw);
+      if (prevSig && isSameSignature(prevSig, curSig)) {
+        log("第 " + (p + 1) + " 页与上一页几乎一致，已滑到底部，停止翻页");
+        lRaw.recycle();
+        break;
+      }
+      prevSig = curSig;
       var lB64 = toJpgBase64(lRaw, CFG.cropList, "vlm_list_crop_" + p);
-      if (lRaw) lRaw.recycle();
+      lRaw.recycle();
       if (lB64) listImages.push(lB64);
     }
 
-    // 截图已全部拿齐，立刻强杀游戏释放云手机内存；脚本继续等服务端返回后再退出
+    // 所有截图拿齐，立刻强杀游戏释放云手机内存；脚本继续分批上传直到全部完成
     stopGame();
+    log("共截取列表 " + listImages.length + " 页，开始分批上传服务端调智谱 glm-4v-flash...");
 
-    log("截图完成：listImages=" + listImages.length + " 张，开始上传服务端调智谱 glm-4v-flash...");
-    postJson({
+    // 第 1 批：主页 + 统计 + 部落标签 + 前 2 页列表，创建快照拿到 snapshotId
+    var firstBatch = listImages.slice(0, 2);
+    var firstRes = postJson({
       action: "parseImages",
       token: CFG.reportToken,
       clan_tag: CFG.fallbackClanTag,
@@ -231,8 +274,30 @@ function main() {
       homeImage: homeB64,
       statsImage: statsB64,
       clanImage: clanB64,
-      listImages: listImages
+      listImages: firstBatch
     });
+
+    if (!firstRes || !firstRes.id) {
+      log("首批上传失败，中止后续批次");
+      return;
+    }
+
+    var snapshotId = firstRes.id;
+    var clanTag = firstRes.clanTag || CFG.fallbackClanTag;
+
+    // 后续批次：每批最多 CFG.batchSize 张高清列表图，追加合并进同一个 snapshotId
+    for (var idx = 2; idx < listImages.length; idx += CFG.batchSize) {
+      var batch = listImages.slice(idx, idx + CFG.batchSize);
+      log("上传追加批次 [" + (idx + 1) + "~" + (idx + batch.length) + "] / " + listImages.length + " 页...");
+      postJson({
+        action: "parseImages",
+        token: CFG.reportToken,
+        snapshotId: snapshotId,
+        clan_tag: clanTag,
+        listImages: batch
+      });
+    }
+    log("✓ 全部批次上传与合并完成，snapshotId=" + snapshotId);
   } finally {
     stopGame();
   }
