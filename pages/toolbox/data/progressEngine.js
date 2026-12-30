@@ -6,6 +6,7 @@ const villageMeta = require('./villageMeta');
 const builderMeta = require('./builderMeta');
 const iconService = require('../../../utils/cocIconService');
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
+const upgradeBoostEngine = require('../../../utils/upgradeBoostEngine');
 
 const { getIconByType, getTownHallIcon, getBuildingLevelIcon, getBuilderBaseLevelIcon } = iconService;
 
@@ -197,8 +198,11 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
   const labSpeedRate = 1 + (useHelpers && labAssistantLv > 0 ? (labAssistantLv / 24) : 0);
 
   const exportTs = Number(rawObj.timestamp || 0);
-  const nowSec = Math.floor(Date.now() / 1000);
+  const nowMs = Date.now();
+  const nowSec = Math.floor(nowMs / 1000);
   const elapsedSec = exportTs > 1000000000 ? Math.max(0, nowSec - exportTs) : 0;
+  const speedHelpers = upgradeBoostEngine.extractSpeedHelpers(rawObj);
+  const calibrations = upgradeBoostEngine.getAccountCalibrations(rawObj.tag, exportTs);
 
   const catStats = {};
   CAT_DEFS.forEach(c => {
@@ -291,16 +295,26 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
     const isUpgrading = Boolean(entry.timer && Number(entry.timer) > 0);
     if (isUpgrading) {
       activeUpgradeKeys.add(id + '_' + curLv);
-      const remSec = Math.max(0, Number(entry.timer) - elapsedSec);
-      const stepTotalSec = villageMeta.getSingleStepTimeSec ? villageMeta.getSingleStepTimeSec(meta, curLv) : 0;
-      const timePct = calcUpgradeTimePct(remSec, entry.timer, stepTotalSec, elapsedSec);
+      const itemKey = secKey + '_' + id + '_' + idx;
       const track = meta.c === 'lab' ? 'lab' : (meta.c === 'pet' ? 'pet' : 'builder');
       const trackLabel = track === 'lab' ? '实验室' : (track === 'pet' ? '战宠' : (secKey === 'heroes' ? '英雄·工人' : (secKey === 'guardians' ? '守护者·工人' : '建筑工人')));
+      const timing = upgradeBoostEngine.computeSlotTiming({
+        rawTimer: Number(entry.timer),
+        exportTs,
+        nowMs,
+        track,
+        jsonRecurrent: !!entry.helper_recurrent,
+        speedHelpers,
+        useHelpers,
+        calibration: calibrations[itemKey]
+      });
+      const stepTotalSec = villageMeta.getSingleStepTimeSec ? villageMeta.getSingleStepTimeSec(meta, curLv) : 0;
+      const timePct = calcUpgradeTimePct(timing.remSec, timing.effectiveTotalWallSec, stepTotalSec, elapsedSec);
       activeUpgrades.push({
-        key: secKey + '_' + id + '_' + idx,
+        key: itemKey,
         track,
         trackLabel,
-        status: remSec === 0 ? 'done' : 'busy',
+        status: timing.done ? 'done' : 'busy',
         name: displayName,
         iconUrl: getMetaIcon(meta, curLv + 1),
         fallbackIconUrl: (meta.c === 'bld' || meta.c === 'wall' || meta.c === 'trap') ? getIconByType('village', meta.e) : '',
@@ -309,15 +323,25 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
         toLv: curLv + 1,
         lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
         subText: 'Lv.' + curLv + ' → Lv.' + (curLv + 1),
-        helperTag: entry.helper_recurrent ? '学徒常驻' : '',
-        remSec,
+        helperTag: timing.helperTag,
+        jsonRecurrent: !!entry.helper_recurrent,
+        isRecurrent: timing.isRecurrent,
+        applyRecurrent: timing.applyRecurrent,
+        boostingNow: timing.boostingNow,
+        helperLevel: timing.helperLevel,
+        manualSavedSec: timing.manualSavedSec,
+        savedTotalSec: timing.savedTotalSec,
+        hasManualCalibration: timing.hasManualCalibration,
+        remSec: timing.remSec,
+        finishAtMs: timing.finishAtMs,
+        effectiveTotalWallSec: timing.effectiveTotalWallSec,
         rawTimer: Number(entry.timer),
         stepTotalSec,
         exportTs,
-        remText: formatLiveCountdown(remSec),
+        remText: formatLiveCountdown(timing.remSec),
         timePct,
         showProgress: true,
-        done: remSec === 0
+        done: timing.done
       });
     }
 
@@ -448,16 +472,26 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
       if (!entry || !entry.timer || Number(entry.timer) <= 0) return;
       const id = Number(entry.data);
       const curLv = Number(entry.lvl != null ? entry.lvl : (entry.level || 0));
-      const remSec = Math.max(0, Number(entry.timer) - elapsedSec);
-      const timePct = calcUpgradeTimePct(remSec, entry.timer, 0, elapsedSec);
+      const itemKey = sec.key + '_' + id + '_' + idx;
+      const timing = upgradeBoostEngine.computeSlotTiming({
+        rawTimer: Number(entry.timer),
+        exportTs,
+        nowMs,
+        track: 'builderBase',
+        jsonRecurrent: false,
+        speedHelpers,
+        useHelpers,
+        calibration: calibrations[itemKey]
+      });
+      const timePct = calcUpgradeTimePct(timing.remSec, timing.effectiveTotalWallSec, 0, elapsedSec);
       if (sec.subTrack === 'bbLab') bbLabUsed += 1;
       else bbBuilderUsed += 1;
       activeUpgrades.push({
-        key: sec.key + '_' + id + '_' + idx,
+        key: itemKey,
         track: 'builderBase',
         subTrack: sec.subTrack,
         trackLabel: sec.trackLabel,
-        status: remSec === 0 ? 'done' : 'busy',
+        status: timing.done ? 'done' : 'busy',
         name: villageJsonAdapter.resolveNameForId(id, sec.key),
         iconUrl: getBuilderBaseIcon(sec.key, id, curLv + 1),
         iconBadge: sec.badge,
@@ -465,15 +499,20 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
         toLv: curLv + 1,
         lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
         subText: 'Lv.' + curLv + ' → Lv.' + (curLv + 1),
-        helperTag: '',
-        remSec,
+        helperTag: timing.helperTag,
+        manualSavedSec: timing.manualSavedSec,
+        savedTotalSec: timing.savedTotalSec,
+        hasManualCalibration: timing.hasManualCalibration,
+        remSec: timing.remSec,
+        finishAtMs: timing.finishAtMs,
+        effectiveTotalWallSec: timing.effectiveTotalWallSec,
         rawTimer: Number(entry.timer),
         stepTotalSec: 0,
         exportTs,
-        remText: formatLiveCountdown(remSec),
+        remText: formatLiveCountdown(timing.remSec),
         timePct,
         showProgress: true,
-        done: remSec === 0
+        done: timing.done
       });
     });
   });
@@ -735,6 +774,7 @@ function parseVillageExport(rawObj, builderCountOrOpts) {
     useHelpers,
     apprenticeLv,
     labAssistantLv,
+    speedHelpers,
     hasAnySpeedHelper: apprenticeLv > 0 || labAssistantLv > 0,
     boostSummaryText,
     builderDaysText: formatDays(builderTimeSec, builderSpeedRate),

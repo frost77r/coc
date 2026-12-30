@@ -3,6 +3,7 @@ const iconService = require('../../../utils/cocIconService');
 const cnStore = require('../../../utils/cnAccountStore');
 const villageJsonAdapter = require('../../../utils/villageJsonAdapter');
 const upgradeAlertService = require('../../../utils/upgradeAlertService');
+const upgradeBoostEngine = require('../../../utils/upgradeBoostEngine');
 const progressEngine = require('../data/progressEngine');
 const { DEFAULT_PLAYER, VILLAGE_EXPORT_PREFIX, VILLAGE_SUMMARY_PREFIX } = require('../../../utils/storageKeys');
 
@@ -212,7 +213,8 @@ Page({
     this._countdownTimer = null;
     const all = this._allUpgradeSlots || [];
     if (!all.length) return;
-    const nowSec = Math.floor(Date.now() / 1000);
+    const nowMs = Date.now();
+    const nowSec = Math.floor(nowMs / 1000);
     let crossedZero = false;
     let stillBusy = false;
     const changedByKey = {};
@@ -220,9 +222,12 @@ Page({
     all.forEach(slot => {
       if (slot.status !== 'busy' || !slot.rawTimer) return;
       const elapsed = slot.exportTs > 1000000000 ? Math.max(0, nowSec - slot.exportTs) : 0;
-      const remSec = Math.max(0, slot.rawTimer - elapsed);
+      const finishAtMs = Number(slot.finishAtMs || 0);
+      const remSec = finishAtMs > 1000000000000
+        ? Math.max(0, Math.ceil((finishAtMs - nowMs) / 1000))
+        : Math.max(0, slot.rawTimer - elapsed);
       const nextRemText = formatLiveCountdown(remSec);
-      const nextTimePct = calcUpgradeTimePct(remSec, slot.rawTimer, slot.stepTotalSec || 0, elapsed);
+      const nextTimePct = calcUpgradeTimePct(remSec, slot.effectiveTotalWallSec || slot.rawTimer, slot.stepTotalSec || 0, elapsed);
       const textChanged = slot.remText !== nextRemText;
       const pctChanged = slot.timePct !== nextTimePct;
       slot.remSec = remSec;
@@ -423,6 +428,8 @@ Page({
                 name: u.name,
                 fromLv: u.fromLv,
                 toLv: u.toLv,
+                finishAtMs: Number(u.finishAtMs || 0),
+                effectiveTotalWallSec: Number(u.effectiveTotalWallSec || u.rawTimer || 0),
                 rawTimer: Number(u.rawTimer || u.remSec || 0),
                 stepTotalSec: Number(u.stepTotalSec || 0),
                 trackLabel: u.trackLabel || ''
@@ -509,7 +516,140 @@ Page({
     haptics.tap();
     const next = !this.data.useHelpers;
     saveBoostPrefs(this.data.goldPassDiscount, next);
-    this.setData({ useHelpers: next }, () => this._rebuildReport());
+    this.setData({ useHelpers: next }, () => {
+      this._rebuildReport();
+      this._syncCurrentAccountCloudReminders();
+    });
+  },
+
+  _syncCurrentAccountCloudReminders() {
+    try {
+      const reportTag = this.data.report && villageJsonAdapter.normalizeTag(this.data.report.tag);
+      if (!reportTag || reportTag === '#DEMO19TH' || !this._rawExport) return;
+      upgradeAlertService.syncAccountUpgradesToCloud(
+        reportTag,
+        this.data.accountName || reportTag,
+        this.data.isLinkedCn ? 'cn' : 'global',
+        this._rawExport
+      );
+    } catch (e) {}
+  },
+
+  onCalibrateSlot(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    const slot = this.data.visibleUpgradeSlots && this.data.visibleUpgradeSlots[idx];
+    if (!slot || slot.status !== 'busy') return;
+    const report = this.data.report;
+    const reportTag = report && villageJsonAdapter.normalizeTag(report.tag);
+    if (!reportTag) return;
+    haptics.tap();
+
+    const exportTs = Number(slot.exportTs || 0);
+    const apprenticeLv = Number((report && report.apprenticeLv) || 0);
+    const labAssistantLv = Number((report && report.labAssistantLv) || 0);
+    const actions = [];
+
+    if (slot.track === 'builder') {
+      if (apprenticeLv > 0) {
+        actions.push({
+          label: '记一次学徒加速 (-' + apprenticeLv + '小时)',
+          run: () => {
+            upgradeBoostEngine.addOneOffBoost(reportTag, exportTs, slot.key, apprenticeLv * 3600);
+            return '已记学徒加速 -' + apprenticeLv + '小时';
+          }
+        });
+        actions.push({
+          label: slot.isRecurrent
+            ? '取消本项学徒常驻推算'
+            : ('设为学徒常驻 (每23h省' + apprenticeLv + '时)'),
+          run: () => {
+            const sibKeys = (this._allUpgradeSlots || [])
+              .filter(s => s.status === 'busy' && s.track === 'builder')
+              .map(s => s.key);
+            upgradeBoostEngine.setRecurrentOverride(reportTag, exportTs, slot.key, !slot.isRecurrent, sibKeys);
+            return slot.isRecurrent ? '已取消学徒常驻' : '已开启学徒常驻推算';
+          }
+        });
+      }
+      actions.push({
+        label: '记一瓶工人药水 (全部工人 -9小时)',
+        run: () => {
+          const bKeys = (this._allUpgradeSlots || [])
+            .filter(s => s.status === 'busy' && s.track === 'builder')
+            .map(s => s.key);
+          upgradeBoostEngine.addBatchBoost(reportTag, exportTs, bKeys, upgradeBoostEngine.BUILDER_POTION_SAVE_SEC);
+          return '全部建筑工人已减 9 小时';
+        }
+      });
+    } else if (slot.track === 'lab') {
+      if (labAssistantLv > 0) {
+        actions.push({
+          label: '记一次实验助手加速 (-' + labAssistantLv + '小时)',
+          run: () => {
+            upgradeBoostEngine.addOneOffBoost(reportTag, exportTs, slot.key, labAssistantLv * 3600);
+            return '已记实验助手加速 -' + labAssistantLv + '小时';
+          }
+        });
+        actions.push({
+          label: slot.isRecurrent
+            ? '取消实验助手常驻推算'
+            : ('设为实验助手常驻 (每23h省' + labAssistantLv + '时)'),
+          run: () => {
+            const sibKeys = (this._allUpgradeSlots || [])
+              .filter(s => s.status === 'busy' && s.track === 'lab')
+              .map(s => s.key);
+            upgradeBoostEngine.setRecurrentOverride(reportTag, exportTs, slot.key, !slot.isRecurrent, sibKeys);
+            return slot.isRecurrent ? '已取消实验助手常驻' : '已开启实验助手常驻推算';
+          }
+        });
+      }
+      actions.push({
+        label: '记一瓶研究药水 (-23小时)',
+        run: () => {
+          upgradeBoostEngine.addOneOffBoost(reportTag, exportTs, slot.key, upgradeBoostEngine.RESEARCH_POTION_SAVE_SEC);
+          return '实验室已减 23 小时';
+        }
+      });
+    } else {
+      actions.push({
+        label: '手动提前 6 小时',
+        run: () => {
+          upgradeBoostEngine.addOneOffBoost(reportTag, exportTs, slot.key, 6 * 3600);
+          return '已提前 6 小时';
+        }
+      });
+    }
+
+    actions.push({
+      label: '手动提前 1 小时',
+      run: () => {
+        upgradeBoostEngine.addOneOffBoost(reportTag, exportTs, slot.key, 3600);
+        return '已提前 1 小时';
+      }
+    });
+
+    if (slot.hasManualCalibration) {
+      actions.push({
+        label: '重置本项加速校正',
+        run: () => {
+          upgradeBoostEngine.resetItemCalibration(reportTag, exportTs, slot.key);
+          return '已恢复原始 JSON 倒计时';
+        }
+      });
+    }
+
+    wx.showActionSheet({
+      itemList: actions.map(a => a.label),
+      success: (res) => {
+        const picked = actions[res.tapIndex];
+        if (!picked) return;
+        const msg = picked.run();
+        this._rebuildReport();
+        this._refreshCrossFinishedCount();
+        this._syncCurrentAccountCloudReminders();
+        wx.showToast({ title: msg || '已校正完工时间', icon: 'none' });
+      }
+    });
   },
 
   onSelectMagicTab(e) {
@@ -555,9 +695,9 @@ Page({
     haptics.tap();
     const exportTs = Number(slot.exportTs || 0);
     const rawTimer = Number(slot.rawTimer || 0);
-    const finishAtMs = exportTs > 1000000000
-      ? (exportTs + rawTimer) * 1000
-      : (Date.now() + Number(slot.remSec || 0) * 1000);
+    const finishAtMs = Number(slot.finishAtMs || 0) > 1000000000000
+      ? Number(slot.finishAtMs)
+      : (exportTs > 1000000000 ? (exportTs + rawTimer) * 1000 : (Date.now() + Number(slot.remSec || 0) * 1000));
     const reportTag = (this.data.report && this.data.report.tag) || '';
     const isCn = !!this.data.isLinkedCn;
     const item = {

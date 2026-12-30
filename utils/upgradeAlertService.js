@@ -16,12 +16,23 @@ const {
 } = require('./storageKeys');
 const cnStore = require('./cnAccountStore');
 const adapter = require('./villageJsonAdapter');
+const upgradeBoostEngine = require('./upgradeBoostEngine');
 const iconService = require('./cocIconService');
 const { callApi } = require('./api');
 const armyIdMap = require('../army-id-map.latest.js');
 
 const LEGACY_EXPORT_KEY = 'coc_village_export_v1';
 const KNOWN_GLOBAL_TAGS_KEY = 'coc_known_global_tags_v1';
+const BOOST_PREFS_KEY = 'coc_progress_boost_prefs_v1';
+
+function readUseHelpersPref() {
+  if (typeof wx === 'undefined' || !wx.getStorageSync) return true;
+  try {
+    const saved = wx.getStorageSync(BOOST_PREFS_KEY);
+    if (saved && typeof saved === 'object' && saved.useHelpers === false) return false;
+  } catch (e) {}
+  return true;
+}
 
 const HOME_EN_BY_ID = {
   1000000: 'Army Camp', 1000001: 'Town Hall', 1000002: 'Elixir Collector',
@@ -218,6 +229,9 @@ function extractAccountUpgrades(accountInfo, rawObj, nowMs, handledMap, calendar
   if (!th) th = Number(accountInfo.townHallLevel || 19);
 
   const stepLookup = loadStepTotalLookup(accountInfo.tag);
+  const speedHelpers = upgradeBoostEngine.extractSpeedHelpers(rawObj);
+  const calibrations = upgradeBoostEngine.getAccountCalibrations(accountInfo.tag, exportTs);
+  const useHelpers = readUseHelpersPref();
   const items = [];
   let builderBusy = 0;
   let labBusy = 0;
@@ -246,12 +260,20 @@ function extractAccountUpgrades(accountInfo, rawObj, nowMs, handledMap, calendar
       if (sec.key === 'buildings' && id === 1000097) return;
       const curLv = Number(entry.lvl != null ? entry.lvl : (entry.level || 0));
       const rawTimer = Math.max(1, Number(entry.timer));
-      const finishAtMs = exportTs > 1000000000
-        ? (exportTs + rawTimer) * 1000
-        : (nowMs + rawTimer * 1000);
-      const remSec = Math.max(0, Math.floor((finishAtMs - nowMs) / 1000));
-      const done = remSec === 0;
       const itemKey = sec.key + '_' + id + '_' + idx;
+      const timing = upgradeBoostEngine.computeSlotTiming({
+        rawTimer,
+        exportTs,
+        nowMs,
+        track: sec.track,
+        jsonRecurrent: !!entry.helper_recurrent,
+        speedHelpers,
+        useHelpers,
+        calibration: calibrations[itemKey]
+      });
+      const finishAtMs = timing.finishAtMs;
+      const remSec = timing.remSec;
+      const done = timing.done;
       const uid = makeAlertUid(accountInfo.tag, exportTs, itemKey);
       const handled = !!handledMap[uid];
 
@@ -266,10 +288,10 @@ function extractAccountUpgrades(accountInfo, rawObj, nowMs, handledMap, calendar
       let timePct = 100;
       if (!done) {
         if (stepTotalSec > 0) {
-          const denom = Math.max(stepTotalSec, rawTimer);
+          const denom = Math.max(stepTotalSec, timing.effectiveTotalWallSec);
           timePct = Math.min(99, Math.max(2, Math.round(((denom - remSec) / denom) * 100)));
         } else {
-          timePct = Math.min(99, Math.max(5, Math.round((elapsedSec / rawTimer) * 100)));
+          timePct = Math.min(99, Math.max(5, Math.round(((timing.effectiveTotalWallSec - remSec) / Math.max(1, timing.effectiveTotalWallSec)) * 100)));
         }
       }
 
@@ -290,8 +312,10 @@ function extractAccountUpgrades(accountInfo, rawObj, nowMs, handledMap, calendar
         fromLv: curLv,
         toLv: curLv + 1,
         lvBadge: 'Lv.' + curLv + '→' + (curLv + 1),
+        helperTag: timing.helperTag,
         iconUrl: resolveItemIcon(sec.key, id, curLv + 1),
         rawTimer,
+        effectiveTotalWallSec: timing.effectiveTotalWallSec,
         stepTotalSec,
         finishAtMs,
         finishClockText: formatFinishClock(finishAtMs),

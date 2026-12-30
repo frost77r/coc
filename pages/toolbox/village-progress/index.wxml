@@ -143,7 +143,10 @@
           </view>
           <view class="up-right-col">
             <view class="up-status-badge {{item.status}}">{{item.remText}}</view>
-            <view class="up-cal-btn {{item.calendarAdded ? 'added' : ''}}" wx:if="{{item.status === 'busy'}}" data-index="{{index}}" bindtap="onAddSlotCalendar">{{item.calendarAdded ? '已设提醒' : '日历提醒'}}</view>
+            <view class="up-slot-actions" wx:if="{{item.status === 'busy'}}">
+              <view class="up-boost-btn {{item.hasManualCalibration || item.applyRecurrent ? 'active' : ''}}" data-index="{{index}}" bindtap="onCalibrateSlot">{{item.hasManualCalibration ? '已加速' : '加速'}}</view>
+              <view class="up-cal-btn {{item.calendarAdded ? 'added' : ''}}" data-index="{{index}}" bindtap="onAddSlotCalendar">{{item.calendarAdded ? '已设提醒' : '日历提醒'}}</view>
+            </view>
           </view>
         </view>
       </view>

@@ -152,7 +152,7 @@
                 <view class="prog-bg"><view class="prog-fill {{item.soon ? 'soon' : ''}}" style="width: {{item.timePct}}%;"></view></view>
                 <text class="prog-rem {{item.soon ? 'soon' : ''}}">{{item.remText}}</text>
               </view>
-              <text class="item-clock">预计 {{item.finishClockText}} 完工</text>
+              <text class="item-clock">预计 {{item.finishClockText}} 完工{{item.helperTag ? (' · ' + item.helperTag) : ''}}</text>
             </block>
           </view>
           <view class="item-right">

@@ -4,6 +4,7 @@
 const bundledArmyIdMap = require('../army-id-map.latest.js');
 const { translateItemName } = require('./cocI18n');
 const { VILLAGE_EXPORT_PREFIX, VILLAGE_SUMMARY_PREFIX } = require('./storageKeys');
+const upgradeBoostEngine = require('./upgradeBoostEngine');
 
 // 主世界建筑名称（用于正在升级倒计时展示）
 const HOME_BUILDING_NAMES = {
@@ -311,12 +312,14 @@ function parseHelpers(rawHelpers) {
     if (!meta) return null;
     const lvl = Number(h.lvl != null ? h.lvl : (h.level || 0));
     const maxLevel = Math.max(lvl, meta.maxLevel || lvl || 1);
+    const cooldown = Math.max(0, Math.round(Number(h.helper_cooldown || h.cooldown || 0)));
     return {
       id,
       name: meta.cn,
       enName: meta.name,
       lvl,
       maxLevel,
+      cooldown,
       isMax: lvl >= maxLevel
     };
   }).filter(Boolean);
@@ -621,19 +624,22 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
   const baseSec = exportTsSec > 1000000000 ? exportTsSec : Math.floor(importedAt / 1000);
   const elapsedSec = Math.max(0, Math.floor(Date.now() / 1000) - baseSec);
 
+  const speedHelpers = upgradeBoostEngine.extractSpeedHelpers(raw);
+  const calibrations = upgradeBoostEngine.getAccountCalibrations(tag, exportTsSec);
+  const nowMs = Date.now();
   const activeUpgrades = [];
   const timerSections = [
-    { key: 'buildings', cat: '建筑' },
-    { key: 'traps', cat: '陷阱' },
-    { key: 'heroes', cat: '英雄' },
-    { key: 'guardians', cat: '守护者' },
-    { key: 'units', cat: '实验室' },
-    { key: 'siege_machines', cat: '实验室' },
-    { key: 'spells', cat: '实验室' },
-    { key: 'pets', cat: '战宠' },
-    { key: 'buildings2', cat: '夜世界' },
-    { key: 'heroes2', cat: '夜世界' },
-    { key: 'units2', cat: '夜世界' }
+    { key: 'buildings', cat: '建筑', track: 'builder' },
+    { key: 'traps', cat: '陷阱', track: 'builder' },
+    { key: 'heroes', cat: '英雄', track: 'builder' },
+    { key: 'guardians', cat: '守护者', track: 'builder' },
+    { key: 'units', cat: '实验室', track: 'lab' },
+    { key: 'siege_machines', cat: '实验室', track: 'lab' },
+    { key: 'spells', cat: '实验室', track: 'lab' },
+    { key: 'pets', cat: '战宠', track: 'pet' },
+    { key: 'buildings2', cat: '夜世界', track: 'builderBase' },
+    { key: 'heroes2', cat: '夜世界', track: 'builderBase' },
+    { key: 'units2', cat: '夜世界', track: 'builderBase' }
   ];
 
   timerSections.forEach((sec) => {
@@ -642,16 +648,28 @@ function adaptVillageJsonToPlayer(rawInput, meta) {
       if (!item || !item.timer || Number(item.timer) <= 0) return;
       const id = Number(item.data);
       const curLv = Number(item.lvl != null ? item.lvl : (item.level || 0));
-      const remSec = Math.max(0, Number(item.timer) - elapsedSec);
+      const itemKey = sec.key + '_' + id + '_' + idx;
+      const timing = upgradeBoostEngine.computeSlotTiming({
+        rawTimer: Number(item.timer),
+        exportTs: exportTsSec,
+        nowMs,
+        track: sec.track,
+        jsonRecurrent: !!item.helper_recurrent,
+        speedHelpers,
+        useHelpers: true,
+        calibration: calibrations[itemKey]
+      });
       activeUpgrades.push({
-        key: sec.key + '_' + id + '_' + idx,
+        key: itemKey,
         cat: sec.cat,
         name: resolveNameForId(id, sec.key),
         fromLv: curLv,
         toLv: curLv + 1,
-        remSec,
-        remText: formatShortDuration(remSec),
-        done: remSec === 0
+        finishAtMs: timing.finishAtMs,
+        helperTag: timing.helperTag,
+        remSec: timing.remSec,
+        remText: formatShortDuration(timing.remSec),
+        done: timing.done
       });
     });
   });
@@ -734,18 +752,23 @@ function getHomeUpgradeCard(tag, fallbackNextUpgrade, fallbackActiveCount) {
 
   function buildCardFromTimers(timers, exportTs) {
     if (!Array.isArray(timers) || !timers.length) return null;
+    const nowMs = Date.now();
     const elapsedSec = exportTs > 1000000000 ? Math.max(0, nowSec - exportTs) : 0;
     const computed = timers.map((t) => {
       const rawTimer = Math.max(1, Number(t.rawTimer || t.timer || 0));
-      const remSec = Math.max(0, rawTimer - elapsedSec);
+      const finishAtMs = Number(t.finishAtMs || 0);
+      const remSec = finishAtMs > 1000000000000
+        ? Math.max(0, Math.ceil((finishAtMs - nowMs) / 1000))
+        : Math.max(0, rawTimer - elapsedSec);
       const stepTotalSec = Number(t.stepTotalSec || 0);
+      const effectiveWall = Number(t.effectiveTotalWallSec || rawTimer);
       let timePct = 100;
       if (remSec > 0) {
         if (stepTotalSec > 0) {
-          const denom = Math.max(stepTotalSec, rawTimer);
+          const denom = Math.max(stepTotalSec, effectiveWall);
           timePct = Math.min(99, Math.max(2, Math.round(((denom - remSec) / denom) * 100)));
         } else {
-          timePct = Math.min(99, Math.max(5, Math.round((elapsedSec / rawTimer) * 100)));
+          timePct = Math.min(99, Math.max(5, Math.round(((effectiveWall - remSec) / Math.max(1, effectiveWall)) * 100)));
         }
       }
       return {
@@ -799,6 +822,7 @@ function getHomeUpgradeCard(tag, fallbackNextUpgrade, fallbackActiveCount) {
             name: u.name,
             fromLv: u.fromLv,
             toLv: u.toLv,
+            finishAtMs: u.finishAtMs || 0,
             rawTimer: u.remSec + elapsedSec,
             stepTotalSec: 0
           }));

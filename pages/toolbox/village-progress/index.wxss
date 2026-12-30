@@ -890,6 +890,28 @@
   flex-shrink: 0;
 }
 
+.up-slot-actions {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.up-boost-btn {
+  padding: 4rpx 12rpx;
+  border-radius: 999rpx;
+  background: #FEF3C7;
+  color: #B45309;
+  border: 1rpx solid #FDE68A;
+  font-size: 18rpx;
+  font-weight: 800;
+}
+
+.up-boost-btn.active {
+  background: #F59E0B;
+  color: #FFFFFF;
+  border-color: #D97706;
+}
+
 .up-cal-btn {
   padding: 4rpx 12rpx;
   border-radius: 999rpx;
