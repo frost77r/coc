@@ -14,6 +14,47 @@ const { getDb, now, json, parseJson } = require('../db');
 const config = require('../config');
 
 const VALID_PHASES = new Set(['prep_day', 'battle_day', 'war_ended', 'not_in_war', 'unknown']);
+const VALID_VISIBILITIES = new Set(['invite', 'public', 'private']);
+const INVITE_ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+function sha256Hex(str) {
+  return crypto.createHash('sha256').update(String(str || ''), 'utf8').digest('hex');
+}
+
+function generateDeviceToken() {
+  return 'fmd_' + crypto.randomBytes(24).toString('hex');
+}
+
+function generateInviteCode(db) {
+  for (let tries = 0; tries < 20; tries++) {
+    const bytes = crypto.randomBytes(6);
+    let code = '';
+    for (let i = 0; i < 6; i++) code += INVITE_ALPHA[bytes[i] % INVITE_ALPHA.length];
+    const exists = db.prepare('SELECT 1 FROM war_monitor_clans WHERE invite_code = ?').get(code);
+    if (!exists) return code;
+  }
+  return crypto.randomBytes(4).toString('hex').toUpperCase();
+}
+
+function normalizeAllowedClans(input) {
+  if (typeof input === 'string') {
+    input = input.split(/[\s,，;；]+/);
+  }
+  if (!Array.isArray(input)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of input.slice(0, 30)) {
+    const s = String(raw || '').trim();
+    if (!s) continue;
+    if (s === '*') return ['*'];
+    const tag = normalizeTag(s);
+    if (tag && !seen.has(tag)) {
+      seen.add(tag);
+      out.push(tag);
+    }
+  }
+  return out;
+}
 
 function normalizeTag(tag) {
   const s = String(tag || '').trim().toUpperCase().replace(/\s+/g, '').replace(/O/g, '0');
@@ -28,18 +69,71 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ba, bb);
 }
 
-function requireMonitorToken(data) {
-  const expected = (config.warMonitorToken || '').trim();
-  if (!expected) {
-    const err = new Error('服务端未配置 WAR_MONITOR_TOKEN');
-    err.status = 503;
+/**
+ * 校验监控上报令牌：
+ *   1. 优先兼容全局环境变量 WAR_MONITOR_TOKEN（超管模式，允许任意部落）
+ *   2. 否则按 SHA-256 查 war_monitor_devices，校验设备启用状态、allowed_clans 白名单与跨租户部落归属隔离
+ */
+function authenticateMonitorToken(data, clanTag) {
+  const rawToken = String((data && data.token) || '').trim();
+  if (!rawToken) {
+    const err = new Error('缺少监控上报令牌');
+    err.status = 401;
     throw err;
   }
-  if (!safeEqual(data && data.token, expected)) {
+  const envToken = (config.warMonitorToken || '').trim();
+  if (envToken && safeEqual(rawToken, envToken)) {
+    return { mode: 'global', device: null, ownerOpenid: '' };
+  }
+  const db = getDb();
+  const hash = sha256Hex(rawToken);
+  const device = db.prepare('SELECT * FROM war_monitor_devices WHERE token_hash = ?').get(hash);
+  if (!device) {
     const err = new Error('监控上报令牌无效');
     err.status = 401;
     throw err;
   }
+  if (device.status !== 'enabled') {
+    const err = new Error('该监控设备已被停用或吊销');
+    err.status = 403;
+    throw err;
+  }
+  const normTag = normalizeTag(clanTag);
+  const allowed = parseJson(device.allowed_clans, []);
+  if (normTag) {
+    if (Array.isArray(allowed) && allowed.length > 0 && !allowed.includes('*') && !allowed.includes(normTag)) {
+      const err = new Error(`该设备未授权上报部落 ${normTag}`);
+      err.status = 403;
+      throw err;
+    }
+    // 防止越权覆盖已归属其他管理员的部落
+    const clanRow = db.prepare('SELECT owner_openid FROM war_monitor_clans WHERE clan_tag = ?').get(normTag);
+    if (clanRow && clanRow.owner_openid && clanRow.owner_openid !== device.owner_openid) {
+      const isAdminViewer = db.prepare('SELECT 1 FROM war_monitor_clan_viewers WHERE clan_tag = ? AND openid = ? AND role = ?')
+        .get(normTag, device.owner_openid, 'admin');
+      if (!isAdminViewer) {
+        const err = new Error(`部落 ${normTag} 已归属其他管理员，当前设备无权覆盖`);
+        err.status = 403;
+        throw err;
+      }
+    }
+  }
+  return { mode: 'device', device, ownerOpenid: device.owner_openid };
+}
+
+function canViewClan(db, openid, clanTag) {
+  const tag = normalizeTag(clanTag);
+  if (!tag) return true;
+  const clan = db.prepare('SELECT clan_tag, owner_openid, visibility FROM war_monitor_clans WHERE clan_tag = ?').get(tag);
+  if (!clan) return true; // 尚未被任何管理员认领的历史/全局数据保持可读
+  if (clan.visibility === 'public') return true;
+  if (clan.owner_openid === openid) return true;
+  const viewer = db.prepare('SELECT 1 FROM war_monitor_clan_viewers WHERE clan_tag = ? AND openid = ?').get(tag, openid);
+  return !!viewer;
+}
+
+function requireMonitorToken(data) {
+  return authenticateMonitorToken(data, '');
 }
 
 function requireLogin(ctx) {
@@ -184,10 +278,10 @@ function sanitizeMembers(rawMembers) {
 }
 
 async function reportSnapshot(data) {
-  requireMonitorToken(data);
+  const clanTag = normalizeTag(data.clan_tag || data.clanTag);
+  const auth = authenticateMonitorToken(data, clanTag);
   const db = getDb();
   const ts = now();
-  const clanTag = normalizeTag(data.clan_tag || data.clanTag);
   const phase = VALID_PHASES.has(data.phase) ? data.phase : 'unknown';
   const alert = String(data.alert || '').trim().slice(0, 64);
   const capturedAt = Number(data.captured_at || data.capturedAt) || ts;
@@ -311,6 +405,28 @@ async function reportSnapshot(data) {
       );
     }
 
+    // 设备心跳与多账号自动认领：若为独立设备令牌，更新在线心跳并自动归属该设备新探测到的未认领部落
+    if (auth.mode === 'device' && auth.device) {
+      db.prepare('UPDATE war_monitor_devices SET last_seen_at = ?, last_clan_tag = ?, updated_at = ? WHERE id = ?')
+        .run(ts, clanTag || auth.device.last_clan_tag || '', ts, auth.device.id);
+      if (clanTag) {
+        const existingClan = db.prepare('SELECT clan_tag, clan_name FROM war_monitor_clans WHERE clan_tag = ?').get(clanTag);
+        if (!existingClan) {
+          const inviteCode = generateInviteCode(db);
+          db.prepare(`
+            INSERT INTO war_monitor_clans (clan_tag, clan_name, owner_openid, visibility, invite_code, custom_badge_url, created_at, updated_at)
+            VALUES (?, ?, ?, 'invite', ?, '', ?, ?)
+          `).run(clanTag, sanitizedRaw.our_clan || '', auth.ownerOpenid, inviteCode, ts, ts);
+        } else if (sanitizedRaw.our_clan && existingClan.clan_name !== sanitizedRaw.our_clan) {
+          db.prepare('UPDATE war_monitor_clans SET clan_name = ?, updated_at = ? WHERE clan_tag = ?')
+            .run(sanitizedRaw.our_clan, ts, clanTag);
+        }
+      }
+    } else if (clanTag && sanitizedRaw.our_clan) {
+      db.prepare('UPDATE war_monitor_clans SET clan_name = ?, updated_at = ? WHERE clan_tag = ?')
+        .run(sanitizedRaw.our_clan, ts, clanTag);
+    }
+
     return Number(info.lastInsertRowid);
   });
 
@@ -330,26 +446,29 @@ function getLatest(ctx, data) {
   requireLogin(ctx);
   const db = getDb();
   const clanTag = normalizeTag(data && (data.clanTag || data.clan_tag));
-  const row = clanTag
-    ? db.prepare('SELECT * FROM war_monitor_snapshots WHERE clan_tag = ? ORDER BY captured_at DESC, id DESC LIMIT 1').get(clanTag)
-    : db.prepare('SELECT * FROM war_monitor_snapshots ORDER BY captured_at DESC, id DESC LIMIT 1').get();
-  if (!row) return { ok: true, snapshot: null, members: [], notAttacked: [], alerts: [] };
-  const tag = row.clan_tag;
-  const rawObj = parseJson(row.raw_json, {});
-  // 若传了 clanTag 按该部落查；优先返回已完成（complete !== false）的快照，避免前端渲染半成品批次
-  let targetRow = row;
-  if (rawObj.complete === false) {
-    const fallbackRows = clanTag
-      ? db.prepare('SELECT * FROM war_monitor_snapshots WHERE clan_tag = ? ORDER BY captured_at DESC, id DESC LIMIT 15').all(clanTag)
-      : db.prepare('SELECT * FROM war_monitor_snapshots ORDER BY captured_at DESC, id DESC LIMIT 15').all();
-    const completed = fallbackRows.find((r) => {
-      const parsed = parseJson(r.raw_json, {});
-      return parsed.complete !== false;
-    });
-    if (completed) targetRow = completed;
+  if (clanTag && !canViewClan(db, ctx.openid, clanTag)) {
+    const err = new Error('暂无权限查看该部落战况，请向首领获取 6 位邀请码加入');
+    err.status = 403;
+    throw err;
   }
+
+  let targetRow = null;
+  if (clanTag) {
+    const rows = db.prepare('SELECT * FROM war_monitor_snapshots WHERE clan_tag = ? ORDER BY captured_at DESC, id DESC LIMIT 15').all(clanTag);
+    targetRow = rows.find((r) => parseJson(r.raw_json, {}).complete !== false) || rows[0] || null;
+  } else {
+    // 未指定 clanTag：优先找当前用户有权限查看的最近已完成快照，绝不越权返回其他人的私密/邀请制部落
+    const recentRows = db.prepare('SELECT * FROM war_monitor_snapshots ORDER BY captured_at DESC, id DESC LIMIT 40').all();
+    const visibleRows = recentRows.filter((r) => canViewClan(db, ctx.openid, r.clan_tag));
+    targetRow = visibleRows.find((r) => parseJson(r.raw_json, {}).complete !== false) || visibleRows[0] || null;
+  }
+  if (!targetRow) return { ok: true, snapshot: null, members: [], enemyMembers: [], notAttacked: [], alerts: [] };
+
   const finalTag = targetRow.clan_tag;
   const finalRaw = parseJson(targetRow.raw_json, {});
+  const clanMetaRow = finalTag
+    ? db.prepare('SELECT clan_tag, clan_name, owner_openid, visibility, custom_badge_url FROM war_monitor_clans WHERE clan_tag = ?').get(finalTag)
+    : null;
   const membersFromTable = finalTag
     ? db.prepare('SELECT pos, name, attacks_left, stars_text, attacks_raw, updated_at FROM war_monitor_members WHERE clan_tag = ? ORDER BY pos ASC').all(finalTag)
     : [];
@@ -358,7 +477,7 @@ function getLatest(ctx, data) {
   const enemyMembers = Array.isArray(finalRaw.enemy_members) ? finalRaw.enemy_members : [];
   const alerts = finalTag
     ? db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts WHERE clan_tag = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(finalTag)
-    : db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts ORDER BY created_at DESC, id DESC LIMIT 20').all();
+    : [];
   return {
     ok: true,
     snapshot: {
@@ -376,6 +495,13 @@ function getLatest(ctx, data) {
       capturedAt: targetRow.captured_at,
       raw: finalRaw,
     },
+    clanMeta: clanMetaRow ? {
+      clanTag: clanMetaRow.clan_tag,
+      clanName: clanMetaRow.clan_name,
+      visibility: clanMetaRow.visibility,
+      customBadgeUrl: clanMetaRow.custom_badge_url || '',
+      isOwner: clanMetaRow.owner_openid === ctx.openid,
+    } : null,
     members,
     enemyMembers,
     notAttacked: members.filter((m) => m.attacks_left > 0),
@@ -387,10 +513,16 @@ function listSnapshots(ctx, data) {
   requireLogin(ctx);
   const db = getDb();
   const clanTag = normalizeTag(data && (data.clanTag || data.clan_tag));
+  if (clanTag && !canViewClan(db, ctx.openid, clanTag)) {
+    const err = new Error('暂无权限查看该部落历史快照');
+    err.status = 403;
+    throw err;
+  }
   const limit = Math.max(1, Math.min(100, Number(data && data.limit) || 20));
   const rows = clanTag
     ? db.prepare('SELECT id, clan_tag, our_clan, opp_clan, phase, remaining_sec, member_count, not_attacked_count, alert, captured_at FROM war_monitor_snapshots WHERE clan_tag = ? ORDER BY captured_at DESC, id DESC LIMIT ?').all(clanTag, limit)
-    : db.prepare('SELECT id, clan_tag, our_clan, opp_clan, phase, remaining_sec, member_count, not_attacked_count, alert, captured_at FROM war_monitor_snapshots ORDER BY captured_at DESC, id DESC LIMIT ?').all(limit);
+    : db.prepare('SELECT id, clan_tag, our_clan, opp_clan, phase, remaining_sec, member_count, not_attacked_count, alert, captured_at FROM war_monitor_snapshots ORDER BY captured_at DESC, id DESC LIMIT ?').all(limit * 2)
+      .filter((r) => canViewClan(db, ctx.openid, r.clan_tag)).slice(0, limit);
   return { ok: true, items: rows };
 }
 
@@ -398,11 +530,315 @@ function listAlerts(ctx, data) {
   requireLogin(ctx);
   const db = getDb();
   const clanTag = normalizeTag(data && (data.clanTag || data.clan_tag));
+  if (clanTag && !canViewClan(db, ctx.openid, clanTag)) {
+    const err = new Error('暂无权限查看该部落告警');
+    err.status = 403;
+    throw err;
+  }
   const limit = Math.max(1, Math.min(100, Number(data && data.limit) || 30));
   const rows = clanTag
     ? db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts WHERE clan_tag = ? ORDER BY created_at DESC, id DESC LIMIT ?').all(clanTag, limit)
-    : db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts ORDER BY created_at DESC, id DESC LIMIT ?').all(limit);
+    : db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts ORDER BY created_at DESC, id DESC LIMIT ?').all(limit * 2)
+      .filter((r) => canViewClan(db, ctx.openid, r.clan_tag)).slice(0, limit);
   return { ok: true, items: rows };
+}
+
+// ---- 多设备与多部落管理 API（微信小程序登录态） ----
+
+function getClanLatestSummary(db, clanTag) {
+  const rows = db.prepare('SELECT id, our_clan, opp_clan, phase, member_count, captured_at, raw_json FROM war_monitor_snapshots WHERE clan_tag = ? ORDER BY captured_at DESC, id DESC LIMIT 10').all(clanTag);
+  const row = rows.find((r) => parseJson(r.raw_json, {}).complete !== false) || rows[0];
+  if (!row) return null;
+  const raw = parseJson(row.raw_json, {});
+  const sum = raw.summary || {};
+  return {
+    snapshotId: row.id,
+    ourClan: row.our_clan || '',
+    oppClan: row.opp_clan || '',
+    phase: row.phase || 'unknown',
+    ourStars: sum.our_stars ?? null,
+    oppStars: sum.opp_stars ?? null,
+    ourDestruction: sum.our_destruction ?? null,
+    oppDestruction: sum.opp_destruction ?? null,
+    teamSize: sum.team_size || row.member_count || 0,
+    capturedAt: row.captured_at,
+  };
+}
+
+function listMyMonitorOverview(ctx) {
+  requireLogin(ctx);
+  const db = getDb();
+  const deviceRows = db.prepare('SELECT id, name, token_prefix, allowed_clans, status, last_seen_at, last_clan_tag, created_at FROM war_monitor_devices WHERE owner_openid = ? ORDER BY created_at DESC, id DESC').all(ctx.openid);
+  const devices = deviceRows.map((d) => ({
+    id: d.id,
+    name: d.name || `设备 #${d.id}`,
+    tokenPrefix: d.token_prefix,
+    allowedClans: parseJson(d.allowed_clans, []),
+    status: d.status,
+    lastSeenAt: d.last_seen_at,
+    lastClanTag: d.last_clan_tag || '',
+    createdAt: d.created_at,
+  }));
+
+  const ownedRows = db.prepare('SELECT * FROM war_monitor_clans WHERE owner_openid = ? ORDER BY updated_at DESC').all(ctx.openid);
+  const myClans = ownedRows.map((c) => {
+    const latest = getClanLatestSummary(db, c.clan_tag);
+    const viewerCountRow = db.prepare('SELECT COUNT(*) AS cnt FROM war_monitor_clan_viewers WHERE clan_tag = ?').get(c.clan_tag);
+    return {
+      clanTag: c.clan_tag,
+      clanName: c.clan_name || (latest && latest.ourClan) || c.clan_tag,
+      visibility: c.visibility,
+      inviteCode: c.invite_code,
+      customBadgeUrl: c.custom_badge_url || '',
+      viewerCount: viewerCountRow ? Number(viewerCountRow.cnt || 0) : 0,
+      isOwner: true,
+      latest,
+    };
+  });
+
+  const joinedRows = db.prepare(`
+    SELECT c.*, v.role, v.joined_at
+    FROM war_monitor_clan_viewers v
+    JOIN war_monitor_clans c ON c.clan_tag = v.clan_tag
+    WHERE v.openid = ? AND c.owner_openid != ?
+    ORDER BY v.joined_at DESC
+  `).all(ctx.openid, ctx.openid);
+  const joinedClans = joinedRows.map((c) => {
+    const latest = getClanLatestSummary(db, c.clan_tag);
+    return {
+      clanTag: c.clan_tag,
+      clanName: c.clan_name || (latest && latest.ourClan) || c.clan_tag,
+      visibility: c.visibility,
+      customBadgeUrl: c.custom_badge_url || '',
+      role: c.role,
+      isOwner: false,
+      latest,
+    };
+  });
+
+  // 列出全局旧令牌已上报但尚未被任何管理员认领的部落，方便一键认领
+  const unclaimedRows = db.prepare(`
+    SELECT s.clan_tag, MAX(s.captured_at) AS last_at
+    FROM war_monitor_snapshots s
+    LEFT JOIN war_monitor_clans c ON c.clan_tag = s.clan_tag
+    WHERE s.clan_tag != '' AND c.clan_tag IS NULL
+    GROUP BY s.clan_tag
+    ORDER BY last_at DESC
+    LIMIT 15
+  `).all();
+  const unclaimedClans = unclaimedRows.map((r) => {
+    const latest = getClanLatestSummary(db, r.clan_tag);
+    return {
+      clanTag: r.clan_tag,
+      clanName: (latest && latest.ourClan) || r.clan_tag,
+      latest,
+    };
+  });
+
+  return { ok: true, devices, myClans, joinedClans, unclaimedClans };
+}
+
+function createDevice(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const countRow = db.prepare('SELECT COUNT(*) AS cnt FROM war_monitor_devices WHERE owner_openid = ?').get(ctx.openid);
+  if (countRow && Number(countRow.cnt) >= 20) {
+    const err = new Error('单个账号最多创建 20 台监控设备');
+    err.status = 400;
+    throw err;
+  }
+  const name = String((data && data.name) || '').trim().slice(0, 40) || '游游蜂云手机';
+  const allowedClans = normalizeAllowedClans(data && (data.allowedClans ?? data.allowed_clans));
+  const plainToken = generateDeviceToken();
+  const tokenHash = sha256Hex(plainToken);
+  const tokenPrefix = plainToken.slice(0, 12) + '...';
+  const ts = now();
+  const info = db.prepare(`
+    INSERT INTO war_monitor_devices (owner_openid, name, token_hash, token_prefix, allowed_clans, status, last_seen_at, last_clan_tag, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, 'enabled', 0, '', ?, ?)
+  `).run(ctx.openid, name, tokenHash, tokenPrefix, json(allowedClans, []), ts, ts);
+  return {
+    ok: true,
+    device: {
+      id: Number(info.lastInsertRowid),
+      name,
+      tokenPrefix,
+      allowedClans,
+      status: 'enabled',
+      lastSeenAt: 0,
+      lastClanTag: '',
+      createdAt: ts,
+    },
+    token: plainToken, // 明文仅在创建时返回这一次
+  };
+}
+
+function updateDevice(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const deviceId = Number(data && (data.deviceId || data.id));
+  const row = db.prepare('SELECT * FROM war_monitor_devices WHERE id = ? AND owner_openid = ?').get(deviceId, ctx.openid);
+  if (!row) {
+    const err = new Error('设备不存在或无权操作');
+    err.status = 404;
+    throw err;
+  }
+  const name = data.name !== undefined ? (String(data.name).trim().slice(0, 40) || row.name) : row.name;
+  const allowedClans = (data.allowedClans !== undefined || data.allowed_clans !== undefined)
+    ? normalizeAllowedClans(data.allowedClans ?? data.allowed_clans)
+    : parseJson(row.allowed_clans, []);
+  const status = (data.status === 'enabled' || data.status === 'revoked') ? data.status : row.status;
+  const ts = now();
+  db.prepare('UPDATE war_monitor_devices SET name = ?, allowed_clans = ?, status = ?, updated_at = ? WHERE id = ?')
+    .run(name, json(allowedClans, []), status, ts, deviceId);
+  return { ok: true, id: deviceId, name, allowedClans, status };
+}
+
+function rotateDeviceToken(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const deviceId = Number(data && (data.deviceId || data.id));
+  const row = db.prepare('SELECT * FROM war_monitor_devices WHERE id = ? AND owner_openid = ?').get(deviceId, ctx.openid);
+  if (!row) {
+    const err = new Error('设备不存在或无权操作');
+    err.status = 404;
+    throw err;
+  }
+  const plainToken = generateDeviceToken();
+  const tokenHash = sha256Hex(plainToken);
+  const tokenPrefix = plainToken.slice(0, 12) + '...';
+  const ts = now();
+  db.prepare('UPDATE war_monitor_devices SET token_hash = ?, token_prefix = ?, status = ?, updated_at = ? WHERE id = ?')
+    .run(tokenHash, tokenPrefix, 'enabled', ts, deviceId);
+  return { ok: true, id: deviceId, tokenPrefix, token: plainToken };
+}
+
+function deleteDevice(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const deviceId = Number(data && (data.deviceId || data.id));
+  const info = db.prepare('DELETE FROM war_monitor_devices WHERE id = ? AND owner_openid = ?').run(deviceId, ctx.openid);
+  if (!info.changes) {
+    const err = new Error('设备不存在或无权操作');
+    err.status = 404;
+    throw err;
+  }
+  return { ok: true, id: deviceId };
+}
+
+function bindMonitorClan(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const clanTag = normalizeTag(data && (data.clanTag || data.clan_tag));
+  if (!clanTag || clanTag.length < 4 || clanTag.length > 16) {
+    const err = new Error('请输入有效的部落标签（如 #2QUC0000R）');
+    err.status = 400;
+    throw err;
+  }
+  const existing = db.prepare('SELECT * FROM war_monitor_clans WHERE clan_tag = ?').get(clanTag);
+  if (existing && existing.owner_openid !== ctx.openid) {
+    const err = new Error('该部落已被其他管理员绑定，请向首领获取邀请码加入查看');
+    err.status = 409;
+    throw err;
+  }
+  const visibility = VALID_VISIBILITIES.has(data && data.visibility) ? data.visibility : (existing ? existing.visibility : 'invite');
+  const customBadgeUrl = data && data.customBadgeUrl !== undefined
+    ? String(data.customBadgeUrl || '').trim().slice(0, 300)
+    : (existing ? existing.custom_badge_url : '');
+  const latestSnap = db.prepare('SELECT our_clan FROM war_monitor_snapshots WHERE clan_tag = ? ORDER BY captured_at DESC, id DESC LIMIT 1').get(clanTag);
+  const clanName = String((data && (data.clanName || data.clan_name)) || '').trim().slice(0, 64)
+    || (existing && existing.clan_name)
+    || (latestSnap && latestSnap.our_clan)
+    || '';
+  const ts = now();
+  const inviteCode = (existing && existing.invite_code) ? existing.invite_code : generateInviteCode(db);
+  if (existing) {
+    db.prepare('UPDATE war_monitor_clans SET clan_name = ?, visibility = ?, custom_badge_url = ?, updated_at = ? WHERE clan_tag = ?')
+      .run(clanName, visibility, customBadgeUrl, ts, clanTag);
+  } else {
+    db.prepare(`
+      INSERT INTO war_monitor_clans (clan_tag, clan_name, owner_openid, visibility, invite_code, custom_badge_url, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(clanTag, clanName, ctx.openid, visibility, inviteCode, customBadgeUrl, ts, ts);
+  }
+  return { ok: true, clanTag, clanName, visibility, inviteCode, customBadgeUrl };
+}
+
+function updateMonitorClan(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const clanTag = normalizeTag(data && (data.clanTag || data.clan_tag));
+  const row = db.prepare('SELECT * FROM war_monitor_clans WHERE clan_tag = ? AND owner_openid = ?').get(clanTag, ctx.openid);
+  if (!row) {
+    const err = new Error('部落不存在或无权管理');
+    err.status = 404;
+    throw err;
+  }
+  const clanName = data.clanName !== undefined ? String(data.clanName || '').trim().slice(0, 64) : row.clan_name;
+  const visibility = VALID_VISIBILITIES.has(data.visibility) ? data.visibility : row.visibility;
+  const customBadgeUrl = data.customBadgeUrl !== undefined ? String(data.customBadgeUrl || '').trim().slice(0, 300) : row.custom_badge_url;
+  const inviteCode = data.resetInviteCode ? generateInviteCode(db) : row.invite_code;
+  const ts = now();
+  db.prepare('UPDATE war_monitor_clans SET clan_name = ?, visibility = ?, custom_badge_url = ?, invite_code = ?, updated_at = ? WHERE clan_tag = ?')
+    .run(clanName, visibility, customBadgeUrl, inviteCode, ts, clanTag);
+  return { ok: true, clanTag, clanName, visibility, inviteCode, customBadgeUrl };
+}
+
+function removeMonitorClan(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const clanTag = normalizeTag(data && (data.clanTag || data.clan_tag));
+  const row = db.prepare('SELECT clan_tag FROM war_monitor_clans WHERE clan_tag = ? AND owner_openid = ?').get(clanTag, ctx.openid);
+  if (!row) {
+    const err = new Error('部落不存在或无权操作');
+    err.status = 404;
+    throw err;
+  }
+  const tx = db.transaction(() => {
+    db.prepare('DELETE FROM war_monitor_clan_viewers WHERE clan_tag = ?').run(clanTag);
+    db.prepare('DELETE FROM war_monitor_clans WHERE clan_tag = ?').run(clanTag);
+  });
+  tx();
+  return { ok: true, clanTag };
+}
+
+function joinClanByCode(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const code = String((data && (data.inviteCode || data.invite_code || data.code)) || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!code || code.length < 4) {
+    const err = new Error('请输入有效的邀请码');
+    err.status = 400;
+    throw err;
+  }
+  const clan = db.prepare('SELECT * FROM war_monitor_clans WHERE invite_code = ?').get(code);
+  if (!clan) {
+    const err = new Error('邀请码无效或已重置');
+    err.status = 404;
+    throw err;
+  }
+  if (clan.visibility === 'private' && clan.owner_openid !== ctx.openid) {
+    const err = new Error('该部落当前已设为仅管理员可见');
+    err.status = 403;
+    throw err;
+  }
+  const ts = now();
+  if (clan.owner_openid !== ctx.openid) {
+    db.prepare(`
+      INSERT INTO war_monitor_clan_viewers (clan_tag, openid, role, joined_at)
+      VALUES (?, ?, 'viewer', ?)
+      ON CONFLICT(clan_tag, openid) DO UPDATE SET joined_at = excluded.joined_at
+    `).run(clan.clan_tag, ctx.openid, ts);
+  }
+  return { ok: true, clanTag: clan.clan_tag, clanName: clan.clan_name || clan.clan_tag };
+}
+
+function leaveMonitorClan(ctx, data) {
+  requireLogin(ctx);
+  const db = getDb();
+  const clanTag = normalizeTag(data && (data.clanTag || data.clan_tag));
+  db.prepare('DELETE FROM war_monitor_clan_viewers WHERE clan_tag = ? AND openid = ?').run(clanTag, ctx.openid);
+  return { ok: true, clanTag };
 }
 
 function extractJsonBlock(rawText) {
@@ -788,6 +1224,7 @@ async function parseImages(data) {
       err.status = 404;
       throw err;
     }
+    authenticateMonitorToken(data, row.clan_tag);
     // 限制同时并发 2 路，避免触发智谱免费版 glm-4v-flash 429 并发限流丢整页
     const batchResults = await mapWithConcurrency(listImages.filter(Boolean), 2, parseListImageWithRetry);
     const rawObj = parseJson(row.raw_json, {});
@@ -980,6 +1417,26 @@ async function warMonitorService(ctx) {
       return listSnapshots(ctx, data);
     case 'listAlerts':
       return listAlerts(ctx, data);
+    case 'listMyMonitorOverview':
+      return listMyMonitorOverview(ctx);
+    case 'createDevice':
+      return createDevice(ctx, data);
+    case 'updateDevice':
+      return updateDevice(ctx, data);
+    case 'rotateDeviceToken':
+      return rotateDeviceToken(ctx, data);
+    case 'deleteDevice':
+      return deleteDevice(ctx, data);
+    case 'bindMonitorClan':
+      return bindMonitorClan(ctx, data);
+    case 'updateMonitorClan':
+      return updateMonitorClan(ctx, data);
+    case 'removeMonitorClan':
+      return removeMonitorClan(ctx, data);
+    case 'joinClanByCode':
+      return joinClanByCode(ctx, data);
+    case 'leaveMonitorClan':
+      return leaveMonitorClan(ctx, data);
     default:
       return { ok: false, message: `未知 action: ${action}` };
   }

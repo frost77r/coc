@@ -1,0 +1,147 @@
+<view class="page">
+  <!-- 顶部快捷操作 -->
+  <view class="action-bar">
+    <view class="act-btn primary" bindtap="openCreateDevice">+ 新增云手机</view>
+    <view class="act-btn" bindtap="openBindClan">+ 绑定部落</view>
+    <view class="act-btn" bindtap="openJoinByCode">邀请码加入</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中...</view>
+
+  <block wx:else>
+    <!-- 1. 我管理的部落 -->
+    <view class="sec-head">
+      <text class="sec-title">我管理的部落 ({{myClans.length}})</text>
+    </view>
+    <view class="empty-card" wx:if="{{myClans.length === 0}}">
+      <text>暂无绑定部落。新增云手机后，设备上报的部落会自动出现在这里，也可手动点上方「+ 绑定部落」。</text>
+    </view>
+    <view class="card" wx:for="{{myClans}}" wx:key="clanTag">
+      <view class="card-top">
+        <view class="clan-title-wrap">
+          <text class="clan-name">{{item.clanName}}</text>
+          <text class="clan-tag">{{item.clanTag}}</text>
+        </view>
+        <view class="pill">{{item.visibilityText}}</view>
+      </view>
+      <view class="meta-row">
+        <text>{{item.phaseText}}{{item.scoreText ? (' · ' + item.scoreText) : ''}}</text>
+        <text>{{item.updatedText}}</text>
+      </view>
+      <view class="invite-row" wx:if="{{item.inviteCode}}">
+        <text class="invite-label">群邀请码：</text>
+        <text class="invite-code">{{item.inviteCode}}</text>
+        <text class="link-btn" bindtap="copyText" data-text="{{item.inviteCode}}" data-tip="邀请码已复制">复制</text>
+        <text class="link-btn muted" bindtap="onResetInviteCode" data-tag="{{item.clanTag}}">重置</text>
+      </view>
+      <view class="card-ops">
+        <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">查看战况</view>
+        <view class="op-btn" bindtap="onChangeVisibility" data-tag="{{item.clanTag}}">权限</view>
+        <view class="op-btn danger" bindtap="onRemoveClan" data-tag="{{item.clanTag}}">解绑</view>
+      </view>
+    </view>
+
+    <!-- 2. 我加入查看的部落 -->
+    <block wx:if="{{joinedClans.length > 0}}">
+      <view class="sec-head">
+        <text class="sec-title">我加入查看的部落 ({{joinedClans.length}})</text>
+      </view>
+      <view class="card" wx:for="{{joinedClans}}" wx:key="clanTag">
+        <view class="card-top">
+          <view class="clan-title-wrap">
+            <text class="clan-name">{{item.clanName}}</text>
+            <text class="clan-tag">{{item.clanTag}}</text>
+          </view>
+          <view class="pill blue">成员</view>
+        </view>
+        <view class="meta-row">
+          <text>{{item.phaseText}}{{item.scoreText ? (' · ' + item.scoreText) : ''}}</text>
+          <text>{{item.updatedText}}</text>
+        </view>
+        <view class="card-ops">
+          <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">查看战况</view>
+          <view class="op-btn danger" bindtap="onLeaveClan" data-tag="{{item.clanTag}}">退出</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 3. 待认领部落（旧全局 Token 上报的数据） -->
+    <block wx:if="{{unclaimedClans.length > 0}}">
+      <view class="sec-head">
+        <text class="sec-title">已探测到 · 待认领部落 ({{unclaimedClans.length}})</text>
+      </view>
+      <view class="card" wx:for="{{unclaimedClans}}" wx:key="clanTag">
+        <view class="card-top">
+          <view class="clan-title-wrap">
+            <text class="clan-name">{{item.clanName}}</text>
+            <text class="clan-tag">{{item.clanTag}}</text>
+          </view>
+          <view class="pill warn">未认领</view>
+        </view>
+        <view class="meta-row">
+          <text>{{item.phaseText}}{{item.scoreText ? (' · ' + item.scoreText) : ''}}</text>
+          <text>{{item.updatedText}}</text>
+        </view>
+        <view class="card-ops">
+          <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">查看战况</view>
+          <view class="op-btn primary-outline" bindtap="onClaimClan" data-tag="{{item.clanTag}}" data-name="{{item.clanName}}">一键认领</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 4. 云手机设备 -->
+    <view class="sec-head">
+      <text class="sec-title">我的云手机设备 ({{devices.length}})</text>
+    </view>
+    <view class="empty-card" wx:if="{{devices.length === 0}}">
+      <text>点「+ 新增云手机」生成专属 Token 贴入游游蜂 APK；一台云手机挂爱玩多账号时，只需 1 个 Token 即可同时监控该机器轮切的全部部落。</text>
+    </view>
+    <view class="card" wx:for="{{devices}}" wx:key="id">
+      <view class="card-top">
+        <text class="clan-name">{{item.name}}</text>
+        <view class="pill {{item.status === 'enabled' ? 'green' : 'gray'}}">{{item.statusText}}</view>
+      </view>
+      <view class="meta-row">
+        <text>Token: {{item.tokenPrefix}}</text>
+        <text>{{item.lastSeenText}}</text>
+      </view>
+      <view class="sub-line">允许部落：{{item.allowedText}}</view>
+      <view class="card-ops">
+        <view class="op-btn" bindtap="openEditDevice" data-index="{{index}}">编辑</view>
+        <view class="op-btn" bindtap="onRotateToken" data-id="{{item.id}}">重置Token</view>
+        <view class="op-btn" bindtap="onToggleDeviceStatus" data-id="{{item.id}}" data-status="{{item.status}}">{{item.status === 'enabled' ? '停用' : '启用'}}</view>
+        <view class="op-btn danger" bindtap="onDeleteDevice" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 一次性 Token 展示弹窗 -->
+  <view class="modal-mask" wx:if="{{tokenModalVisible}}">
+    <view class="modal-box">
+      <view class="modal-title">{{tokenModalTitle}}</view>
+      <view class="modal-tip">请立即复制并粘贴到游游蜂「Frost战况监控」APK 的 Token 栏，关闭后无法再次查看明文：</view>
+      <view class="token-box">{{tokenModalValue}}</view>
+      <view class="modal-btns">
+        <view class="modal-btn primary" bindtap="copyText" data-text="{{tokenModalValue}}" data-tip="Token 已复制">复制 Token</view>
+        <view class="modal-btn" bindtap="closeTokenModal">我已保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 通用表单弹窗 -->
+  <view class="modal-mask" wx:if="{{formModalVisible}}">
+    <view class="modal-box">
+      <view class="modal-title">{{formTitle}}</view>
+      <view class="field-label">{{formField1Label}}</view>
+      <input class="field-input" value="{{formField1Value}}" placeholder="{{formField1Placeholder}}" bindinput="onField1Input" />
+      <block wx:if="{{formField2Label}}">
+        <view class="field-label">{{formField2Label}}</view>
+        <input class="field-input" value="{{formField2Value}}" placeholder="{{formField2Placeholder}}" bindinput="onField2Input" />
+      </block>
+      <view class="modal-btns">
+        <view class="modal-btn" bindtap="closeFormModal">取消</view>
+        <view class="modal-btn primary" bindtap="submitFormModal">确定</view>
+      </view>
+    </view>
+  </view>
+</view>

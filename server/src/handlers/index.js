@@ -41,7 +41,12 @@ const ACTIONS = {
   metaArmyService: ['getHotArmies', 'syncHotArmies', 'health'],
   newsService: ['getNews', 'getNewsDetail', 'syncNews', 'health'],
   reminderService: ['getConfig', 'syncUpgrades', 'recordSubscription', 'togglePush', 'listMyReminders', 'dismissReminder', 'dispatchDueReminders', 'health'],
-  warMonitorService: ['reportSnapshot', 'parseImages', 'getLatest', 'listSnapshots', 'listAlerts', 'health'],
+  warMonitorService: [
+    'reportSnapshot', 'parseImages', 'getLatest', 'listSnapshots', 'listAlerts',
+    'listMyMonitorOverview', 'createDevice', 'updateDevice', 'rotateDeviceToken', 'deleteDevice',
+    'bindMonitorClan', 'updateMonitorClan', 'removeMonitorClan', 'joinClanByCode', 'leaveMonitorClan',
+    'health',
+  ],
   userService: ['getProfile', 'updateProfile', 'getLoginState', 'health'],
 };
 

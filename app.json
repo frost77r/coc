@@ -67,7 +67,8 @@
         "upgrade-alerts/index",
         "share-poster/index",
         "meta-armies/index",
-        "collections/index"
+        "collections/index",
+        "war-monitor-manage/index"
       ]
     }
   ],

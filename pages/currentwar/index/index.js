@@ -158,6 +158,7 @@ function mapMonitorToWar(res) {
       tag: snap.clanTag || '',
       name: snap.ourClan || '我方部落',
       clanLevel: Number(summary.our_clan_level || 0),
+      badgeUrls: (res && res.clanMeta && res.clanMeta.customBadgeUrl) ? { small: res.clanMeta.customBadgeUrl } : undefined,
       stars: Number(summary.our_stars || 0),
       destructionPercentage: Number(summary.our_destruction || 0),
       attacks: ourUsed,
@@ -189,6 +190,7 @@ Page({
     countdownClass: '',
     collapseOur: true,
     collapseEnemy: true,
+    monitorMode: false,
     monitorSourceText: '',
     monitorAlert: ''
   },
@@ -197,14 +199,14 @@ Page({
   _loadedOnce: false,
 
   onLoad(options) {
+    var incomingTag = options && (options.tag || options.clanTag);
+    var decodedTag = incomingTag ? decodeURIComponent(incomingTag) : '';
     if (options && options.mode === 'monitor') {
-      this.setData({ loading: true, error: '' });
-      this.loadMonitorFallback('', '暂无国服监控上报数据');
+      this.setData({ loading: true, error: '', monitorMode: true, clanTag: decodedTag });
+      this.loadMonitorFallback(decodedTag, '暂无国服监控上报数据');
       return;
     }
-    var incomingTag = options && (options.tag || options.clanTag);
-    if (incomingTag) {
-      var decodedTag = decodeURIComponent(incomingTag);
+    if (decodedTag) {
       this.loadCurrentWar(decodedTag, { preferCache: true, backgroundRefresh: true });
       return;
     }
@@ -294,8 +296,9 @@ Page({
       .then(function(res) {
         var payload = res && res.result;
         if (!payload || !payload.ok || !payload.snapshot) {
-          if (!self._loadedOnce) {
-            self.setData({ error: fallbackError || '当前没有进行中的部落战', loading: false });
+          var msg = (payload && payload.message) || fallbackError || '当前没有进行中的部落战';
+          if (!self._loadedOnce || self.data.monitorMode) {
+            self.setData({ war: null, error: msg, loading: false });
           }
           return;
         }
@@ -315,9 +318,10 @@ Page({
         });
         self._loadedOnce = true;
       })
-      .catch(function() {
-        if (!self._loadedOnce) {
-          self.setData({ error: fallbackError || '当前没有进行中的部落战', loading: false });
+      .catch(function(err) {
+        var msg = (err && err.message) || fallbackError || '当前没有进行中的部落战';
+        if (!self._loadedOnce || self.data.monitorMode) {
+          self.setData({ war: null, error: msg, loading: false });
         }
       });
   },
@@ -463,6 +467,11 @@ Page({
   },
 
   onPullDownRefresh: function() {
+    if (this.data.monitorMode) {
+      Promise.resolve(this.loadMonitorFallback(this.data.clanTag || '', '暂无国服监控上报数据'))
+        .finally(function() { wx.stopPullDownRefresh(); });
+      return;
+    }
     if (!this.data.clanTag) {
       wx.stopPullDownRefresh();
       return;
@@ -472,12 +481,23 @@ Page({
   },
 
   onRefresh: function() {
+    if (this.data.monitorMode) {
+      this.loadMonitorFallback(this.data.clanTag || '', '暂无国服监控上报数据');
+      wx.showToast({ title: '已刷新', icon: 'success' });
+      return;
+    }
     if (this.data.clanTag) {
       this.loadCurrentWar(this.data.clanTag, { forceRefresh: true, preferCache: false });
       wx.showToast({ title: '已刷新', icon: 'success' });
     } else {
       this.onRetry();
     }
+  },
+
+  onOpenMonitorManage: function() {
+    wx.navigateTo({
+      url: '/pages/toolbox/war-monitor-manage/index'
+    });
   },
 
   onOpenWarPoster: function() {
@@ -520,12 +540,54 @@ Page({
   onRetry: function() {
     this.setData({ error: '', loading: true });
     this._loadedOnce = false;
+    if (this.data.monitorMode) {
+      this.loadMonitorFallback(this.data.clanTag || '', '暂无国服监控上报数据');
+      return;
+    }
     this.detectClan();
   },
 
   onSwitchClan: function() {
     var self = this;
     var currentTag = this.data.clanTag;
+    if (this.data.monitorMode || this.data.monitorSourceText) {
+      callApi('warMonitorService', { action: 'listMyMonitorOverview' })
+        .then(function(res) {
+          var r = (res && res.result) || {};
+          var all = [].concat(r.myClans || [], r.joinedClans || [], r.unclaimedClans || []);
+          var seen = {};
+          var list = [];
+          all.forEach(function(c) {
+            if (c && c.clanTag && !seen[c.clanTag]) {
+              seen[c.clanTag] = true;
+              list.push(c);
+            }
+          });
+          var items = list.map(function(c) {
+            var mark = c.clanTag === currentTag ? '✓ ' : '';
+            return mark + (c.clanName || '未命名') + ' ' + c.clanTag;
+          });
+          items.push('⚙ 管理监控设备与部落...');
+          wx.showActionSheet({
+            itemList: items,
+            success: function(sheetRes) {
+              if (sheetRes.tapIndex === list.length) {
+                self.onOpenMonitorManage();
+                return;
+              }
+              var picked = list[sheetRes.tapIndex];
+              if (picked && picked.clanTag) {
+                self.setData({ loading: true, error: '', monitorMode: true, clanTag: picked.clanTag });
+                self.loadMonitorFallback(picked.clanTag, '该部落暂无监控上报数据');
+              }
+            }
+          });
+        })
+        .catch(function() {
+          self.onOpenMonitorManage();
+        });
+      return;
+    }
     bindingDomain.getClans({ preferCache: true })
       .then(function(res) {
         var clans = res.data || [];

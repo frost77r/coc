@@ -29,14 +29,20 @@
   <!-- 错误 -->
   <view class="error-card" wx:elif="{{error}}">
     <text class="error-text">{{error}}</text>
-    <button class="btn-sm btn-sm-primary" bindtap="onRetry" style="margin-top: 30rpx;">重新加载</button>
+    <view style="display:flex; gap: 20rpx; margin-top: 30rpx; justify-content: center;">
+      <button class="btn-sm btn-sm-primary" bindtap="onRetry">重新加载</button>
+      <button class="btn-sm" wx:if="{{monitorMode}}" bindtap="onOpenMonitorManage">设备与部落管理</button>
+    </view>
   </view>
 
   <!-- 战况 -->
   <block wx:elif="{{war}}">
     <!-- 国服监控来源与告警提示 -->
     <view wx:if="{{monitorSourceText || monitorAlert}}" style="margin: 16rpx 24rpx 0; padding: 14rpx 20rpx; border-radius: 14rpx; background: {{monitorAlert ? '#FEF2F2' : '#EFF6FF'}}; border: 1rpx solid {{monitorAlert ? '#FECACA' : '#BFDBFE'}}; font-size: 24rpx; color: {{monitorAlert ? '#B91C1C' : '#1D4ED8'}};">
-      <view wx:if="{{monitorSourceText}}">{{monitorSourceText}}</view>
+      <view style="display:flex; align-items:center; justify-content:space-between;">
+        <text wx:if="{{monitorSourceText}}">{{monitorSourceText}}</text>
+        <text bindtap="onOpenMonitorManage" style="font-weight:600; padding: 4rpx 14rpx; border-radius: 999rpx; background: #DBEAFE; color: #1D4ED8;">设备/部落管理</text>
+      </view>
       <view wx:if="{{monitorAlert}}" style="margin-top: 6rpx; font-weight: 600;">{{monitorAlert}}</view>
     </view>
 
