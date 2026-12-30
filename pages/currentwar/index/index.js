@@ -255,12 +255,16 @@ Page({
         }
         var mapped = mapMonitorToWar(payload);
         var alerts = payload.alerts || [];
-        var loginAlert = alerts.find(function(a) { return a.alert_type === 'login_page'; });
+        var snap = payload.snapshot || {};
+        var isCurrentLoginExpired = snap.alert === 'login_page'
+          || alerts.some(function(a) {
+            return a.alert_type === 'login_page' && Number(a.created_at || 0) >= Number(snap.capturedAt || 0) && !snap.memberCount;
+          });
         self.processWarData(mapped);
         self.setData({
-          clanTag: payload.snapshot.clanTag || tag || '',
-          monitorSourceText: '国服监控 · ' + formatRelativeTime(payload.snapshot.capturedAt) + '更新',
-          monitorAlert: loginAlert ? '监控账号登录态已过期，请在云手机上重新登录 QQ' : '',
+          clanTag: snap.clanTag || tag || '',
+          monitorSourceText: '国服监控 · ' + formatRelativeTime(snap.capturedAt) + '更新',
+          monitorAlert: isCurrentLoginExpired ? '监控账号登录态已过期，请在云手机上重新登录 QQ' : '',
           collapseOur: false
         });
         self._loadedOnce = true;
