@@ -38,6 +38,10 @@ desktop.ini
 
 .claude
 
-# 国服战况监控本地密钥配置（不入库）
+# 国服战况监控本地密钥配置与 APK 构建产物（不入库）
 tools/war-monitor/config.local.json
+tools/war-monitor/apk/build/
+tools/war-monitor/apk/*.jks
+tools/war-monitor/*.apk
+tools/war-monitor/*.idsig
 
