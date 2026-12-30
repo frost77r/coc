@@ -1,0 +1,5 @@
+{
+  "reportUrl": "https://api.frost77r.cn/api/warMonitorService",
+  "reportToken": "在此填入与服务器 .env 一致的 WAR_MONITOR_TOKEN",
+  "ocrEngine": "gmlkit"
+}

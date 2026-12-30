@@ -19,6 +19,8 @@ var CFG = {
   pkg: "com.tencent.tmgp.supercell.clashofclans",
   act: "com.supercell.titan.tencent.GameAppTencent",
 
+  // 敏感配置从本地 config.local.json 读取（不写死在脚本里，不提交到 Git）
+  // 手机端放到 /sdcard/脚本/config.local.json 或 /sdcard/coc_war_debug/config.local.json
   reportUrl: "",
   reportToken: "",
   debugDir: "/sdcard/coc_war_debug/",
@@ -73,6 +75,28 @@ var CFG = {
 };
 
 files.ensureDir(CFG.debugDir);
+
+function loadLocalConfig() {
+  var cands = [
+    files.cwd() + "/config.local.json",
+    "/sdcard/脚本/config.local.json",
+    CFG.debugDir + "config.local.json"
+  ];
+  for (var i = 0; i < cands.length; i++) {
+    try {
+      if (!files.exists(cands[i])) continue;
+      var raw = JSON.parse(files.read(cands[i]));
+      if (raw && raw.reportUrl) CFG.reportUrl = String(raw.reportUrl).trim();
+      if (raw && raw.reportToken) CFG.reportToken = String(raw.reportToken).trim();
+      if (raw && raw.ocrEngine) CFG.ocrEngine = String(raw.ocrEngine).trim();
+      log("已加载本地配置: " + cands[i]);
+      return;
+    } catch (e) {
+      log("读取本地配置失败 (" + cands[i] + "): " + e);
+    }
+  }
+}
+loadLocalConfig();
 
 // ==================== 2. Root 底层原语 ====================
 function sh(cmd) {
