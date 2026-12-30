@@ -34,9 +34,9 @@ var CFG = {
   btnTab4OppTeam: [884, 66],       // 4-tab 模式第 4 个 tab「敌方战队」
 
   listSwipeFrom: [640, 620],
-  listSwipeTo: [640, 260],         // 每次上滑 ~360px（约 4.1 行，留 ~1 行重叠防漏人）
+  listSwipeTo: [640, 310],         // 每次上滑 ~310px（约 3.5 行，至少留 ~1.5 行重叠防漏人）
   listSwipeMs: 420,
-  maxListPages: 14,                // 安全上限 14 页（足以覆盖 50v50）
+  maxListPages: 16,                // 安全上限 16 页（足以覆盖 50v50）
   batchSize: 3,                    // 每批最多上传 3 张列表图（每批 < 200KB，稳且快）
   jpgQuality: 60,                  // 保持文字清晰度
 

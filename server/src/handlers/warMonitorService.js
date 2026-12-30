@@ -396,7 +396,8 @@ const PROMPT_WAR_HEADER = [
   'our_clan(我方部落名字符串), opp_clan(敌方部落名字符串),',
   'phase(只能是 prep_day / battle_day / war_ended / not_in_war / unknown 之一),',
   'team_size(参战人数，如左下21/70则总人数=35，否则null),',
-  'our_stars(我方星数整数或null), opp_stars(敌方星数整数或null),',
+  'our_stars(我方总星数整数，如中间大号黄字55-105的左边55或左侧黄条末尾的55，注意不是1或3),',
+  'opp_stars(敌方总星数整数，如中间大号黄字55-105的右边105或右侧黄条开头的105，注意不是1或3),',
   'our_attacks_used(我方已出刀数整数如21或null), opp_attacks_used(敌方已出刀数整数如47或null),',
   'our_destruction(我方总摧毁率小数如53.26或null), opp_destruction(敌方总摧毁率小数如100.00或null),',
   'remaining_sec(倒计时换算秒数，如2小时39分钟=9540，无则null),',
@@ -406,7 +407,7 @@ const PROMPT_WAR_HEADER = [
 const PROMPT_MEMBER_LIST = [
   '这是部落冲突国服部落战战队成员列表截图。请严格只输出JSON数组，不要markdown和多余文字。',
   '每项包含：',
-  'pos(整数序号), name(玩家昵称，保留原始符号), total_stars(右侧黄框内总星数整数0~6),',
+  'pos(整数序号), name(玩家昵称，保留原始符号，严禁把左侧蓝色经验等级徽章里的数字拼到昵称前面), total_stars(右侧黄框内总星数整数0~6),',
   'attacks(长度固定为2的数组，依次对应第1次进攻、第2次进攻；每项包含：',
   'order(1或2), used(布尔，写着“未使用”为false，否则true),',
   'defender_pos(对手序号整数，未使用填null), defender_name(对手昵称，未使用填空字符串),',
@@ -573,16 +574,29 @@ async function parseImages(data) {
     tagTask,
     Promise.all(listTasks),
   ]);
+  // 星数合理性择优：主页进度条旁白字更清晰，优先选 >= used 且更大的合理值，避免红横幅误读成 1 或 3
+  const pickStars = (a, b, used) => {
+    const cands = [a, b].map((v) => (v === null || v === undefined ? null : Number(v)))
+      .filter((v) => Number.isFinite(v) && v >= 0 && v <= 150);
+    if (!cands.length) return null;
+    if (Number.isFinite(used) && used >= 5) {
+      const sane = cands.filter((v) => v >= used);
+      if (sane.length) return sane[0];
+    }
+    return cands[0];
+  };
+  const ourUsed = homeHeader.our_attacks_used ?? statsHeader.our_attacks_used ?? null;
+  const oppUsed = homeHeader.opp_attacks_used ?? statsHeader.opp_attacks_used ?? null;
   header = {
-    our_clan: statsHeader.our_clan || homeHeader.our_clan || '',
-    opp_clan: statsHeader.opp_clan || homeHeader.opp_clan || '',
+    our_clan: homeHeader.our_clan || statsHeader.our_clan || '',
+    opp_clan: homeHeader.opp_clan || statsHeader.opp_clan || '',
     phase: homeHeader.phase && homeHeader.phase !== 'unknown' ? homeHeader.phase : (statsHeader.phase || 'unknown'),
     team_size: homeHeader.team_size ?? statsHeader.team_size ?? null,
     remaining_sec: homeHeader.remaining_sec ?? statsHeader.remaining_sec ?? null,
-    our_stars: statsHeader.our_stars ?? homeHeader.our_stars ?? null,
-    opp_stars: statsHeader.opp_stars ?? homeHeader.opp_stars ?? null,
-    our_attacks_used: homeHeader.our_attacks_used ?? statsHeader.our_attacks_used ?? null,
-    opp_attacks_used: homeHeader.opp_attacks_used ?? statsHeader.opp_attacks_used ?? null,
+    our_stars: pickStars(homeHeader.our_stars, statsHeader.our_stars, Number(ourUsed)),
+    opp_stars: pickStars(homeHeader.opp_stars, statsHeader.opp_stars, Number(oppUsed)),
+    our_attacks_used: ourUsed,
+    opp_attacks_used: oppUsed,
     our_destruction: statsHeader.our_destruction ?? homeHeader.our_destruction ?? null,
     opp_destruction: statsHeader.opp_destruction ?? homeHeader.opp_destruction ?? null,
     clan_tag: statsHeader.clan_tag || homeHeader.clan_tag || '',

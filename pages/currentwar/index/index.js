@@ -130,7 +130,9 @@ function mapMonitorToWar(res) {
     state: state,
     teamSize: teamSize,
     attacksPerMember: 2,
-    startTime: state === 'preparation' && targetMs ? toCocIso(targetMs) : '',
+    startTime: state === 'preparation' && targetMs
+      ? toCocIso(targetMs)
+      : (state === 'inWar' && targetMs ? toCocIso(targetMs - 24 * 3600 * 1000) : ''),
     endTime: state === 'inWar' && targetMs ? toCocIso(targetMs) : '',
     clan: {
       tag: snap.clanTag || '',
