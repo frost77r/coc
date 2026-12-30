@@ -13,7 +13,7 @@ const config = require('../config');
 const VALID_PHASES = new Set(['prep_day', 'battle_day', 'war_ended', 'not_in_war', 'unknown']);
 
 function normalizeTag(tag) {
-  const s = String(tag || '').trim().toUpperCase().replace(/\s+/g, '');
+  const s = String(tag || '').trim().toUpperCase().replace(/\s+/g, '').replace(/O/g, '0');
   if (!s) return '';
   return s.startsWith('#') ? s : `#${s}`;
 }

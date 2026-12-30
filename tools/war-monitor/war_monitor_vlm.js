@@ -30,8 +30,10 @@ var CFG = {
   ],
   btnViewMap: [639, 641],          // 已结束结算面板绿色「查看地图」（绝不点右侧「发起战争！」）
   btnWarDetails: [1196, 646],      // 右下角「对战详细信息」
-  btnTab4OurTeam: [722, 66],       // 4-tab 模式第 3 个 tab「我方战队」
-  btnTab4OppTeam: [884, 66],       // 4-tab 模式第 4 个 tab「敌方战队」
+  btnTab2OurTeam: [575, 58],       // 2-tab 模式（准备日）：我方战队
+  btnTab2OppTeam: [730, 58],       // 2-tab 模式（准备日）：敌方战队
+  btnTab4OurTeam: [722, 66],       // 4-tab 模式（战斗日/已结束）：我方战队
+  btnTab4OppTeam: [884, 66],       // 4-tab 模式（战斗日/已结束）：敌方战队
 
   listSwipeFrom: [640, 620],
   listSwipeTo: [640, 310],         // 每次上滑 ~310px（约 3.5 行，至少留 ~1.5 行重叠防漏人）
@@ -238,9 +240,17 @@ function captureTeamList(sideTag) {
   return listImages;
 }
 
+// 区分准备日（2-tab）与战斗日/已结束（4-tab）：4-tab 初始选中第 1 个 tab，(398,66) 为浅米白且下方横幅为暗红
+function detectIsFourTabs(img) {
+  if (!img) return true;
+  var cTab1 = img.pixel(398, 66);
+  var lumTab1 = 0.299 * colors.red(cTab1) + 0.587 * colors.green(cTab1) + 0.114 * colors.blue(cTab1);
+  return lumTab1 > 200;
+}
+
 function main() {
   try {
-    log("=== 开始部落战 VLM 全量采集 (敌我双方 + 进攻明细) ===");
+    log("=== 开始部落战 VLM 全量采集 (自动识别 2-tab/4-tab + 敌我双方) ===");
     sh("am start -n " + CFG.pkg + "/" + CFG.act);
 
     var ok = waitUntilVillage(55);
@@ -258,23 +268,29 @@ function main() {
     var homeB64 = toJpgBase64(homeRaw, CFG.cropHome, "vlm_home_crop");
     if (homeRaw) homeRaw.recycle();
 
-    // 打开「对战详细信息」→ 抓统计横幅
+    // 打开「对战详细信息」，纯图色判断是准备日（2-tab）还是战斗日/已结束（4-tab）
     tap(CFG.btnWarDetails[0], CFG.btnWarDetails[1]);
     sleep(2000);
-    var statsRaw = grabRaw("vlm_stats");
-    var statsB64 = toJpgBase64(statsRaw, CFG.cropStats, "vlm_stats_crop");
-    if (statsRaw) statsRaw.recycle();
+    var detRaw = grabRaw("vlm_stats");
+    var isFourTabs = detectIsFourTabs(detRaw);
+    log("详细信息面板模式: " + (isFourTabs ? "4-tab(战斗日/已结束)" : "2-tab(准备日)"));
+    var statsB64 = isFourTabs ? toJpgBase64(detRaw, CFG.cropStats, "vlm_stats_crop") : "";
+    var clanB64 = !isFourTabs ? toJpgBase64(detRaw, CFG.cropClan, "vlm_clan_crop") : "";
+    if (detRaw) detRaw.recycle();
 
-    // 切到「我方战队」tab → 抓部落标签 + 自动翻到底截完我方全部成员
-    tap(CFG.btnTab4OurTeam[0], CFG.btnTab4OurTeam[1]);
-    sleep(1500);
-    var clanRaw = grabRaw("vlm_clan");
-    var clanB64 = toJpgBase64(clanRaw, CFG.cropClan, "vlm_clan_crop");
-    if (clanRaw) clanRaw.recycle();
+    // 切到「我方战队」→ 准备日已在我方战队无需再点；战斗日点 4-tab 第 3 项
+    if (isFourTabs) {
+      tap(CFG.btnTab4OurTeam[0], CFG.btnTab4OurTeam[1]);
+      sleep(1500);
+      var clanRaw = grabRaw("vlm_clan");
+      clanB64 = toJpgBase64(clanRaw, CFG.cropClan, "vlm_clan_crop");
+      if (clanRaw) clanRaw.recycle();
+    }
     var ourImages = captureTeamList("our");
 
-    // 切到「敌方战队」tab → 自动翻到底截完敌方全部成员
-    tap(CFG.btnTab4OppTeam[0], CFG.btnTab4OppTeam[1]);
+    // 切到「敌方战队」→ 准备日点 (730,58)，战斗日点 (884,66)
+    var oppBtn = isFourTabs ? CFG.btnTab4OppTeam : CFG.btnTab2OppTeam;
+    tap(oppBtn[0], oppBtn[1]);
     sleep(1500);
     var enemyImages = captureTeamList("enemy");
 
