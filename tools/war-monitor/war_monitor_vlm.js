@@ -264,6 +264,7 @@ function main() {
     tap(CFG.btnWar[0], CFG.btnWar[1]);
     sleep(3000);
 
+    var homeCapturedAt = Date.now();
     var homeRaw = grabRaw("vlm_home");
     var homeB64 = toJpgBase64(homeRaw, CFG.cropHome, "vlm_home_crop");
     if (homeRaw) homeRaw.recycle();
@@ -306,7 +307,7 @@ function main() {
       side: "our",
       finalize: !hasMoreBatches,
       clan_tag: CFG.fallbackClanTag,
-      captured_at: Date.now(),
+      captured_at: homeCapturedAt,
       homeImage: homeB64,
       statsImage: statsB64,
       clanImage: clanB64,

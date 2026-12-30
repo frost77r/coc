@@ -47,6 +47,77 @@ function requireLogin(ctx) {
   }
 }
 
+function toOptionalNum(v, min = -Infinity, max = Infinity, round = false) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return null;
+  const clamped = Math.max(min, Math.min(max, n));
+  return round ? Math.round(clamped) : clamped;
+}
+
+function parseCountdownToSec(rawText, obj) {
+  const s = String(rawText || '').trim();
+  if (s) {
+    let total = 0;
+    let matched = false;
+    const dM = s.match(/(\d+)\s*(?:天|日|d(?:ays?)?)/i);
+    const hM = s.match(/(\d+)\s*(?:小时|时|h(?:ours?|r)?)/i);
+    const mM = s.match(/(\d+)\s*(?:分钟|分|m(?:in(?:utes?)?)?)(?!s)/i);
+    const sM = s.match(/(\d+)\s*(?:秒|s(?:ec(?:onds?)?)?)/i);
+    if (dM) { total += Number(dM[1]) * 86400; matched = true; }
+    if (hM) { total += Number(hM[1]) * 3600; matched = true; }
+    if (mM) { total += Number(mM[1]) * 60; matched = true; }
+    if (sM) { total += Number(sM[1]); matched = true; }
+    if (!matched) {
+      const colon3 = s.match(/(\d{1,2})\s*:\s*(\d{1,2})\s*:\s*(\d{1,2})/);
+      const colon2 = s.match(/(\d{1,2})\s*:\s*(\d{1,2})/);
+      if (colon3) {
+        total = Number(colon3[1]) * 3600 + Number(colon3[2]) * 60 + Number(colon3[3]);
+        matched = true;
+      } else if (colon2) {
+        total = Number(colon2[1]) * 60 + Number(colon2[2]);
+        matched = true;
+      }
+    }
+    if (matched) {
+      return (total > 0 && total <= 25 * 3600) ? Math.round(total) : null;
+    }
+  }
+  if (obj && typeof obj === 'object') {
+    const d = toOptionalNum(obj.countdown_days, 0, 2, true);
+    const h = toOptionalNum(obj.countdown_hours, 0, 24, true);
+    const m = toOptionalNum(obj.countdown_minutes, 0, 59, true);
+    const sec = toOptionalNum(obj.countdown_seconds, 0, 59, true);
+    if (d !== null || h !== null || m !== null || sec !== null) {
+      const total = (d || 0) * 86400 + (h || 0) * 3600 + (m || 0) * 60 + (sec || 0);
+      if (total > 0 && total <= 25 * 3600) return total;
+    }
+    const fallback = toOptionalNum(obj.remaining_sec, 1, 25 * 3600, true);
+    if (fallback !== null) return fallback;
+  }
+  return null;
+}
+
+function parseAttacksRatio(rawText) {
+  const m = String(rawText || '').match(/(\d{1,3})\s*\/\s*(\d{1,3})/);
+  if (!m) return { used: null, total: null };
+  const used = Number(m[1]);
+  const total = Number(m[2]);
+  if (!Number.isFinite(used) || !Number.isFinite(total) || total <= 0 || total > 100 || used > total) {
+    return { used: null, total: null };
+  }
+  return { used, total };
+}
+
+function inferPhaseFromRaw(phase, phaseRaw) {
+  if (VALID_PHASES.has(phase) && phase !== 'unknown') return phase;
+  const s = String(phaseRaw || '').trim();
+  if (/准备/.test(s)) return 'prep_day';
+  if (/战斗/.test(s)) return 'battle_day';
+  if (/结束|胜利|失败|平局/.test(s)) return 'war_ended';
+  return VALID_PHASES.has(phase) ? phase : 'unknown';
+}
+
 function sanitizeMembers(rawMembers) {
   if (!Array.isArray(rawMembers)) return [];
   const out = [];
@@ -73,8 +144,8 @@ function sanitizeMembers(rawMembers) {
         used: !!(a && (a.used === true || a.used === 'true' || a.used === 1)),
         defender_pos: Number.isInteger(Number(a && a.defender_pos)) && Number(a.defender_pos) > 0 ? Number(a.defender_pos) : null,
         defender_name: String((a && a.defender_name) || '').trim().slice(0, 64),
-        destruction: Number.isFinite(Number(a && a.destruction)) ? Math.max(0, Math.min(100, Number(a.destruction))) : null,
-        stars: a && a.stars !== null && a.stars !== undefined && a.stars !== '' ? Math.max(0, Math.min(3, Number(a.stars) || 0)) : null,
+        destruction: toOptionalNum(a && a.destruction, 0, 100, false),
+        stars: toOptionalNum(a && a.stars, 0, 3, true),
       }));
     };
     const atk1 = normStar(m.atk1_stars ?? m.atk1Stars);
@@ -103,9 +174,7 @@ async function reportSnapshot(data) {
   const phase = VALID_PHASES.has(data.phase) ? data.phase : 'unknown';
   const alert = String(data.alert || '').trim().slice(0, 64);
   const capturedAt = Number(data.captured_at || data.capturedAt) || ts;
-  const remainingSec = data.remaining_sec !== undefined && data.remaining_sec !== null && Number.isFinite(Number(data.remaining_sec))
-    ? Math.max(0, Math.round(Number(data.remaining_sec)))
-    : null;
+  const remainingSec = toOptionalNum(data.remaining_sec, 0, 25 * 3600, true);
   const members = sanitizeMembers(data.members);
   const notAttacked = members.length
     ? members.filter((m) => m.attacks_left > 0)
@@ -136,13 +205,13 @@ async function reportSnapshot(data) {
 
   const rawSummary = data && data.summary && typeof data.summary === 'object' ? data.summary : {};
   const summary = {
-    team_size: Number.isFinite(Number(rawSummary.team_size)) && Number(rawSummary.team_size) > 0 ? Math.round(Number(rawSummary.team_size)) : null,
-    our_stars: Number.isFinite(Number(rawSummary.our_stars)) ? Number(rawSummary.our_stars) : null,
-    opp_stars: Number.isFinite(Number(rawSummary.opp_stars)) ? Number(rawSummary.opp_stars) : null,
-    our_attacks_used: Number.isFinite(Number(rawSummary.our_attacks_used)) ? Math.round(Number(rawSummary.our_attacks_used)) : null,
-    opp_attacks_used: Number.isFinite(Number(rawSummary.opp_attacks_used)) ? Math.round(Number(rawSummary.opp_attacks_used)) : null,
-    our_destruction: Number.isFinite(Number(rawSummary.our_destruction)) ? Number(rawSummary.our_destruction) : null,
-    opp_destruction: Number.isFinite(Number(rawSummary.opp_destruction)) ? Number(rawSummary.opp_destruction) : null,
+    team_size: toOptionalNum(rawSummary.team_size, 1, 50, true),
+    our_stars: toOptionalNum(rawSummary.our_stars, 0, 150, true),
+    opp_stars: toOptionalNum(rawSummary.opp_stars, 0, 150, true),
+    our_attacks_used: toOptionalNum(rawSummary.our_attacks_used, 0, 100, true),
+    opp_attacks_used: toOptionalNum(rawSummary.opp_attacks_used, 0, 100, true),
+    our_destruction: toOptionalNum(rawSummary.our_destruction, 0, 100, false),
+    opp_destruction: toOptionalNum(rawSummary.opp_destruction, 0, 100, false),
   };
   const enemyMembers = sanitizeMembers(data.enemy_members || data.enemyMembers);
 
@@ -453,18 +522,28 @@ function findMissingPositions(members, teamSize) {
   return missing;
 }
 
-const PROMPT_WAR_HEADER = [
-  '这是部落冲突国服部落战主页/结算/统计截图。请严格只输出一个JSON对象，不要markdown和多余文字。',
+const PROMPT_HOME_HEADER = [
+  '这是部落冲突国服部落战主页顶部信息条截图。请原样抄录文字，不要自己做加减乘除换算！严格只输出一个JSON对象，不要markdown和多余文字。',
   '字段：',
-  'our_clan(我方部落名字符串), opp_clan(敌方部落名字符串),',
+  'our_clan(左侧我方部落名字符串), opp_clan(右侧敌方部落名字符串),',
+  'phase_raw(中间最下面显示的阶段原文，如"准备日"或"战斗日"或"已结束"，无则空字符串),',
   'phase(只能是 prep_day / battle_day / war_ended / not_in_war / unknown 之一),',
-  'team_size(参战人数，如左下21/70则总人数=35，否则null),',
-  'our_stars(我方总星数整数，如中间大号黄字55-105的左边55或左侧黄条末尾的55，注意不是1或3),',
-  'opp_stars(敌方总星数整数，如中间大号黄字55-105的右边105或右侧黄条开头的105，注意不是1或3),',
-  'our_attacks_used(我方已出刀数整数如21或null), opp_attacks_used(敌方已出刀数整数如47或null),',
-  'our_destruction(我方总摧毁率小数如53.26或null), opp_destruction(敌方总摧毁率小数如100.00或null),',
-  'remaining_sec(倒计时换算秒数，如2小时39分钟=9540，无则null),',
-  'clan_tag(以#开头的我方部落标签或空字符串)。',
+  'countdown_raw(中间徽章正下方的倒计时原文，必须逐字抄录，例如"10小时 2分钟"或"45分钟 12秒"；不要把徽章上的部落等级数字当成时间；无则空字符串),',
+  'countdown_days(倒计时中的天数整数，无则0), countdown_hours(小时数整数，无则0), countdown_minutes(分钟数整数，无则0), countdown_seconds(秒数整数，无则0),',
+  'our_stars(左侧黄色进度条末尾的大号白字星数整数，准备日没有则返回null),',
+  'opp_stars(右侧黄色进度条开头的大号白字星数整数，准备日没有则返回null),',
+  'our_attacks_raw(左下角小双剑旁边的原文如"a/b"，没有则空字符串),',
+  'opp_attacks_raw(右下角小双剑旁边的原文如"a/b"，没有则空字符串)。',
+].join('');
+
+const PROMPT_STATS_HEADER = [
+  '这是部落冲突国服部落战红色统计横幅截图。请严格只输出一个JSON对象，不要markdown和多余文字。',
+  '字段：',
+  'our_clan(红横幅左侧我方部落名), opp_clan(红横幅右侧敌方部落名),',
+  'our_stars(中间大号比分"左-右"的左边整数，不是徽章上的等级数字),',
+  'opp_stars(中间大号比分"左-右"的右边整数，不是徽章上的等级数字),',
+  'our_destruction(横幅下方"总摧毁率"左侧的百分数数值，不含%号),',
+  'opp_destruction(横幅下方"总摧毁率"右侧的百分数数值，不含%号)。',
 ].join('');
 
 const PROMPT_MEMBER_LIST = [
@@ -629,13 +708,13 @@ async function parseImages(data) {
 
   let header = {};
   const homeHeaderTask = homeImg
-    ? callVlm(homeImg, PROMPT_WAR_HEADER).then((raw) => {
+    ? callVlm(homeImg, PROMPT_HOME_HEADER).then((raw) => {
       const parsed = extractJsonBlock(raw);
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     }).catch(() => ({}))
     : Promise.resolve({});
   const statsHeaderTask = statsImg
-    ? callVlm(statsImg, PROMPT_WAR_HEADER).then((raw) => {
+    ? callVlm(statsImg, PROMPT_STATS_HEADER).then((raw) => {
       const parsed = extractJsonBlock(raw);
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     }).catch(() => ({}))
@@ -664,21 +743,33 @@ async function parseImages(data) {
     }
     return cands[0];
   };
-  const ourUsed = homeHeader.our_attacks_used ?? statsHeader.our_attacks_used ?? null;
-  const oppUsed = homeHeader.opp_attacks_used ?? statsHeader.opp_attacks_used ?? null;
+  const ourRatio = parseAttacksRatio(homeHeader.our_attacks_raw);
+  const oppRatio = parseAttacksRatio(homeHeader.opp_attacks_raw);
+  const ourUsed = ourRatio.used ?? toOptionalNum(homeHeader.our_attacks_used, 0, 100, true);
+  const oppUsed = oppRatio.used ?? toOptionalNum(homeHeader.opp_attacks_used, 0, 100, true);
+  const totalAttacksFromRatio = ourRatio.total || oppRatio.total || null;
+  const computedTeamSize = totalAttacksFromRatio && totalAttacksFromRatio % 2 === 0 && totalAttacksFromRatio >= 10 && totalAttacksFromRatio <= 100
+    ? totalAttacksFromRatio / 2
+    : toOptionalNum(homeHeader.team_size ?? statsHeader.team_size, 1, 50, true);
+  const phaseRaw = String(homeHeader.phase_raw || '').trim().slice(0, 64);
+  const countdownRaw = String(homeHeader.countdown_raw || '').trim().slice(0, 64);
+  const resolvedPhase = inferPhaseFromRaw(homeHeader.phase, phaseRaw);
+  const isPrep = resolvedPhase === 'prep_day';
   header = {
     our_clan: homeHeader.our_clan || statsHeader.our_clan || '',
     opp_clan: homeHeader.opp_clan || statsHeader.opp_clan || '',
-    phase: homeHeader.phase && homeHeader.phase !== 'unknown' ? homeHeader.phase : (statsHeader.phase || 'unknown'),
-    team_size: homeHeader.team_size ?? statsHeader.team_size ?? null,
-    remaining_sec: homeHeader.remaining_sec ?? statsHeader.remaining_sec ?? null,
-    our_stars: pickStars(homeHeader.our_stars, statsHeader.our_stars, Number(ourUsed)),
-    opp_stars: pickStars(homeHeader.opp_stars, statsHeader.opp_stars, Number(oppUsed)),
-    our_attacks_used: ourUsed,
-    opp_attacks_used: oppUsed,
-    our_destruction: statsHeader.our_destruction ?? homeHeader.our_destruction ?? null,
-    opp_destruction: statsHeader.opp_destruction ?? homeHeader.opp_destruction ?? null,
-    clan_tag: statsHeader.clan_tag || homeHeader.clan_tag || '',
+    phase: resolvedPhase,
+    phase_raw: phaseRaw,
+    countdown_raw: countdownRaw,
+    team_size: computedTeamSize,
+    remaining_sec: parseCountdownToSec(countdownRaw, homeHeader),
+    our_stars: isPrep ? 0 : pickStars(homeHeader.our_stars, statsHeader.our_stars, Number(ourUsed)),
+    opp_stars: isPrep ? 0 : pickStars(homeHeader.opp_stars, statsHeader.opp_stars, Number(oppUsed)),
+    our_attacks_used: isPrep ? 0 : ourUsed,
+    opp_attacks_used: isPrep ? 0 : oppUsed,
+    our_destruction: isPrep ? 0 : (toOptionalNum(statsHeader.our_destruction, 0, 100, false) ?? toOptionalNum(homeHeader.our_destruction, 0, 100, false)),
+    opp_destruction: isPrep ? 0 : (toOptionalNum(statsHeader.opp_destruction, 0, 100, false) ?? toOptionalNum(homeHeader.opp_destruction, 0, 100, false)),
+    clan_tag: homeHeader.clan_tag || statsHeader.clan_tag || '',
   };
 
   let clanTag = knownTag || normalizeTag(header.clan_tag || '') || tagFromClanImg;
@@ -693,9 +784,7 @@ async function parseImages(data) {
   }
 
   const members = Array.from(memberMap.values()).sort((a, b) => a.pos - b.pos);
-  const remainingSec = Number.isFinite(Number(header.remaining_sec)) && Number(header.remaining_sec) > 0 && Number(header.remaining_sec) <= 25 * 3600
-    ? Math.round(Number(header.remaining_sec))
-    : null;
+  const remainingSec = header.remaining_sec;
 
   return reportSnapshot({
     token: data.token,
@@ -705,7 +794,9 @@ async function parseImages(data) {
     our_clan: header.our_clan || data.our_clan || '',
     opp_clan: header.opp_clan || data.opp_clan || '',
     phase: header.phase || data.phase || 'unknown',
+    phase_raw: header.phase_raw || '',
     remaining_sec: remainingSec,
+    countdown_raw: header.countdown_raw || '',
     summary: {
       team_size: header.team_size ?? null,
       our_stars: header.our_stars ?? null,
