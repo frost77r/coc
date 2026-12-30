@@ -53,6 +53,7 @@ public class WarMemReader {
         long ptr;
         String tag;
         String name;
+        long badgeId;
         int level;
         int size;
         long arrData;
@@ -509,6 +510,7 @@ public class WarMemReader {
         String name = mem.readScString(infoPtr + 0x08L);
         if (name.length() == 0) return null;
 
+        long badgeId = getI32LE(infoBuf, 0x18) & 0xffffffffL;
         int level = getI32LE(infoBuf, 0x1c);
         if (level < 1 || level > 60) return null;
 
@@ -523,6 +525,7 @@ public class WarMemReader {
         c.ptr = clanPtr;
         c.tag = tag;
         c.name = name;
+        c.badgeId = badgeId;
         c.level = level;
         c.size = size;
         c.arrData = arrData;
@@ -740,6 +743,8 @@ public class WarMemReader {
         sb.append(",\"end_epoch\":").append(war.endEpoch);
         sb.append(",\"our_clan_level\":").append(war.ourClan.level);
         sb.append(",\"opp_clan_level\":").append(war.oppClan.level);
+        sb.append(",\"our_badge_id\":").append(war.ourClan.badgeId);
+        sb.append(",\"opp_badge_id\":").append(war.oppClan.badgeId);
         sb.append(",\"opp_clan_tag\":\"").append(jsonEscape(war.oppClan.tag)).append('"');
         sb.append(",\"our_stars\":").append(isPrep ? 0 : ourStars);
         sb.append(",\"opp_stars\":").append(isPrep ? 0 : oppStars);

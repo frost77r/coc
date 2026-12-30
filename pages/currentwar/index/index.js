@@ -148,6 +148,8 @@ function mapMonitorToWar(res) {
     startTime = toCocIso(targetMs - 24 * 3600 * 1000);
     endTime = toCocIso(targetMs);
   }
+  var ourBadgeUrl = (res && res.clanMeta && res.clanMeta.customBadgeUrl) || summary.our_badge_url || '';
+  var oppBadgeUrl = summary.opp_badge_url || '';
   return {
     state: state,
     teamSize: teamSize,
@@ -158,7 +160,7 @@ function mapMonitorToWar(res) {
       tag: snap.clanTag || '',
       name: snap.ourClan || '我方部落',
       clanLevel: Number(summary.our_clan_level || 0),
-      badgeUrls: (res && res.clanMeta && res.clanMeta.customBadgeUrl) ? { small: res.clanMeta.customBadgeUrl } : undefined,
+      badgeUrls: ourBadgeUrl ? { small: ourBadgeUrl } : undefined,
       stars: Number(summary.our_stars || 0),
       destructionPercentage: Number(summary.our_destruction || 0),
       attacks: ourUsed,
@@ -168,6 +170,7 @@ function mapMonitorToWar(res) {
       tag: summary.opp_clan_tag || '',
       name: snap.oppClan || '敌方部落',
       clanLevel: Number(summary.opp_clan_level || 0),
+      badgeUrls: oppBadgeUrl ? { small: oppBadgeUrl } : undefined,
       stars: Number(summary.opp_stars || 0),
       destructionPercentage: Number(summary.opp_destruction || 0),
       attacks: oppUsed,

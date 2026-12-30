@@ -12,6 +12,7 @@ const https = require('node:https');
 const tls = require('node:tls');
 const { getDb, now, json, parseJson } = require('../db');
 const config = require('../config');
+const { ensureClanBadgeUrl } = require('../utils/clanBadgeComposer');
 
 const VALID_PHASES = new Set(['prep_day', 'battle_day', 'war_ended', 'not_in_war', 'unknown']);
 const VALID_VISIBILITIES = new Set(['invite', 'public', 'private']);
@@ -319,12 +320,20 @@ async function reportSnapshot(data) {
     }
   }
 
+  const ourClanLevel = toOptionalNum(rawSummary.our_clan_level, 1, 60, true);
+  const oppClanLevel = toOptionalNum(rawSummary.opp_clan_level, 1, 60, true);
+  const ourBadgeId = toOptionalNum(rawSummary.our_badge_id, 0, 0xffffffff, true);
+  const oppBadgeId = toOptionalNum(rawSummary.opp_badge_id, 0, 0xffffffff, true);
   const summary = {
     team_size: toOptionalNum(rawSummary.team_size, 1, 50, true),
     attacks_per_member: toOptionalNum(rawSummary.attacks_per_member, 1, 2, true),
     end_epoch: endEpoch,
-    our_clan_level: toOptionalNum(rawSummary.our_clan_level, 1, 60, true),
-    opp_clan_level: toOptionalNum(rawSummary.opp_clan_level, 1, 60, true),
+    our_clan_level: ourClanLevel,
+    opp_clan_level: oppClanLevel,
+    our_badge_id: ourBadgeId,
+    opp_badge_id: oppBadgeId,
+    our_badge_url: ensureClanBadgeUrl(ourBadgeId, ourClanLevel),
+    opp_badge_url: ensureClanBadgeUrl(oppBadgeId, oppClanLevel),
     opp_clan_tag: normalizeTag(rawSummary.opp_clan_tag || data.opp_clan_tag),
     our_stars: toOptionalNum(rawSummary.our_stars, 0, 150, true),
     opp_stars: toOptionalNum(rawSummary.opp_stars, 0, 150, true),
@@ -466,6 +475,15 @@ function getLatest(ctx, data) {
 
   const finalTag = targetRow.clan_tag;
   const finalRaw = parseJson(targetRow.raw_json, {});
+  if (finalRaw && finalRaw.summary && typeof finalRaw.summary === 'object') {
+    const sum = finalRaw.summary;
+    if (sum.our_badge_id) {
+      sum.our_badge_url = ensureClanBadgeUrl(sum.our_badge_id, sum.our_clan_level) || sum.our_badge_url || '';
+    }
+    if (sum.opp_badge_id) {
+      sum.opp_badge_url = ensureClanBadgeUrl(sum.opp_badge_id, sum.opp_clan_level) || sum.opp_badge_url || '';
+    }
+  }
   const clanMetaRow = finalTag
     ? db.prepare('SELECT clan_tag, clan_name, owner_openid, visibility, custom_badge_url FROM war_monitor_clans WHERE clan_tag = ?').get(finalTag)
     : null;
@@ -560,6 +578,7 @@ function getClanLatestSummary(db, clanTag) {
     oppStars: sum.opp_stars ?? null,
     ourDestruction: sum.our_destruction ?? null,
     oppDestruction: sum.opp_destruction ?? null,
+    ourBadgeUrl: (sum.our_badge_id ? ensureClanBadgeUrl(sum.our_badge_id, sum.our_clan_level) : '') || sum.our_badge_url || '',
     teamSize: sum.team_size || row.member_count || 0,
     capturedAt: row.captured_at,
   };
