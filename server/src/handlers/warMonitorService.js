@@ -7,6 +7,9 @@
  * - getLatest / listSnapshots / listAlerts：需微信小程序登录后查询。
  */
 const crypto = require('node:crypto');
+const http = require('node:http');
+const https = require('node:https');
+const tls = require('node:tls');
 const { getDb, now, json, parseJson } = require('../db');
 const config = require('../config');
 
@@ -403,6 +406,121 @@ function normalizeImageDataUrl(img) {
   return `data:image/jpeg;base64,${s}`;
 }
 
+function postJsonViaHttpProxy(apiUrl, bodyStr, headers, proxyUrl, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    let target;
+    let proxy;
+    try {
+      target = new URL(apiUrl);
+      proxy = new URL(proxyUrl);
+    } catch (e) {
+      reject(new Error(`URL 或代理地址无效: ${e.message}`));
+      return;
+    }
+    if (proxy.protocol !== 'http:' && proxy.protocol !== 'https:') {
+      reject(new Error(`VLM_PROXY_URL 仅支持 http:// 或 https:// 代理，当前为 ${proxy.protocol}`));
+      return;
+    }
+    let settled = false;
+    let activeSocket = null;
+    let activeReq = null;
+    const finish = (err, val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (err) {
+        if (activeReq) activeReq.destroy();
+        if (activeSocket) activeSocket.destroy();
+        reject(err);
+      } else {
+        resolve(val);
+      }
+    };
+    const timer = setTimeout(() => finish(new Error(`VLM 代理请求超时 (${timeoutMs}ms)`)), timeoutMs);
+
+    const proxyAuth = (proxy.username || proxy.password)
+      ? `Basic ${Buffer.from(`${decodeURIComponent(proxy.username)}:${decodeURIComponent(proxy.password)}`).toString('base64')}`
+      : '';
+    const reqHeaders = Object.assign({}, headers, {
+      'Content-Length': Buffer.byteLength(bodyStr),
+      Connection: 'close',
+    });
+
+    const readResponse = (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => {
+        const textBody = Buffer.concat(chunks).toString('utf8');
+        const status = res.statusCode || 0;
+        finish(null, {
+          status,
+          ok: status >= 200 && status < 300,
+          text: async () => textBody,
+          json: async () => JSON.parse(textBody),
+        });
+      });
+      res.on('error', (e) => finish(e));
+    };
+
+    const proxyMod = proxy.protocol === 'https:' ? https : http;
+    const proxyPort = Number(proxy.port) || (proxy.protocol === 'https:' ? 443 : 80);
+
+    if (target.protocol === 'http:') {
+      if (proxyAuth) reqHeaders['Proxy-Authorization'] = proxyAuth;
+      const req = proxyMod.request({
+        hostname: proxy.hostname,
+        port: proxyPort,
+        method: 'POST',
+        path: target.toString(),
+        headers: reqHeaders,
+      }, readResponse);
+      activeReq = req;
+      req.on('error', (e) => finish(e));
+      req.write(bodyStr);
+      req.end();
+      return;
+    }
+
+    const targetPort = Number(target.port) || 443;
+    const connectHeaders = { Host: `${target.hostname}:${targetPort}` };
+    if (proxyAuth) connectHeaders['Proxy-Authorization'] = proxyAuth;
+    const connectReq = proxyMod.request({
+      hostname: proxy.hostname,
+      port: proxyPort,
+      method: 'CONNECT',
+      path: `${target.hostname}:${targetPort}`,
+      headers: connectHeaders,
+    });
+    activeReq = connectReq;
+    connectReq.on('error', (e) => finish(new Error(`连接代理失败: ${e.message}`)));
+    connectReq.on('connect', (res, socket) => {
+      activeSocket = socket;
+      if (res.statusCode !== 200) {
+        finish(new Error(`代理 CONNECT 失败 HTTP ${res.statusCode}`));
+        return;
+      }
+      socket.on('error', (e) => finish(e));
+      const tlsSocket = tls.connect({ socket, servername: target.hostname });
+      activeSocket = tlsSocket;
+      tlsSocket.on('error', (e) => finish(e));
+      const innerReq = https.request({
+        hostname: target.hostname,
+        port: targetPort,
+        method: 'POST',
+        path: `${target.pathname}${target.search}`,
+        headers: reqHeaders,
+        agent: false,
+        createConnection: () => tlsSocket,
+      }, readResponse);
+      activeReq = innerReq;
+      innerReq.on('error', (e) => finish(e));
+      innerReq.write(bodyStr);
+      innerReq.end();
+    });
+    connectReq.end();
+  });
+}
+
 async function callVlm(imageInput, prompt) {
   if (!config.vlmApiKey) {
     const err = new Error('服务端未配置 VLM_API_KEY');
@@ -439,19 +557,23 @@ async function callVlm(imageInput, prompt) {
     };
 
   let lastErr = null;
+  const reqHeaders = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${config.vlmApiKey}`,
+  };
+  const bodyStr = JSON.stringify(payload);
   for (let attempt = 0; attempt < 3; attempt++) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 45_000);
     try {
-      const resp = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.vlmApiKey}`,
-        },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
-      });
+      const resp = config.vlmProxyUrl
+        ? await postJsonViaHttpProxy(apiUrl, bodyStr, reqHeaders, config.vlmProxyUrl, 45_000)
+        : await fetch(apiUrl, {
+          method: 'POST',
+          headers: reqHeaders,
+          body: bodyStr,
+          signal: controller.signal,
+        });
       if (resp.status === 429 || resp.status >= 500) {
         const errBody = await resp.text().catch(() => '');
         lastErr = new Error(`VLM HTTP ${resp.status}: ${errBody.slice(0, 160)}`);
@@ -822,6 +944,7 @@ async function warMonitorService(ctx) {
         tokenConfigured: !!config.warMonitorToken,
         vlmConfigured: !!config.vlmApiKey,
         vlmModel: config.vlmModel,
+        vlmProxyConfigured: !!config.vlmProxyUrl,
       };
     case 'reportSnapshot':
       return reportSnapshot(data);

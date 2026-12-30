@@ -33,6 +33,7 @@ module.exports = {
   vlmApiUrl: (process.env.VLM_API_URL || 'https://open.bigmodel.cn/api/paas/v4/chat/completions').trim(),
   vlmApiKey: (process.env.VLM_API_KEY || '').trim(),
   vlmModel: (process.env.VLM_MODEL || 'glm-4v-flash').trim(),
+  vlmProxyUrl: (process.env.VLM_PROXY_URL || '').trim(),
   tokenSecret: process.env.TOKEN_SECRET || '',
   tokenTtlSeconds: Number(process.env.TOKEN_TTL_SECONDS || 7 * 24 * 3600),
   // Clash API：优先走现有 coc-proxy（Key 只在代理侧），直连为备选
