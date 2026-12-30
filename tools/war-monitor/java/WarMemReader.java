@@ -15,16 +15,10 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 国服《部落冲突》只读进程内存部落战数据提取器（纯标准 Java，编译为 DEX 后用 Android app_process 在 Root 下运行）。
- *
- * 特点：
- *   - 纯只读：只读取 /proc/<pid>/smaps(maps) 与 /proc/<pid>/mem，不写入内存、不注入、不挂调试器
- *   - 架构无关：同一份 war_mem.dex 同时兼容 ARM64 云手机（如游游蜂）与 x86_64 模拟器（MuMu 12）
- *   - 动态特征定位：不写死 libg.so 偏移或 vtable 地址
- *   - 毫秒级解码：一次扫描直出双方完整名单、大本营等级（TH）、部落等级、玩家标签、绝对结束时间戳与每刀进攻详情
+ * 国服《部落冲突》只读进程内存部落战数据提取器（流式 2MB 窗口，峰值内存 < 6MB，零 OOM）。
  *
  * 用法：
- *   CLASSPATH=/sdcard/脚本/war_mem.dex app_process / WarMemReader <pid>
+ *   CLASSPATH=/data/app/.../base.apk app_process64 / WarMemReader <pid>
  *   java WarMemReader --self-test
  */
 public class WarMemReader {
@@ -38,14 +32,14 @@ public class WarMemReader {
         0x3c, 0x00, 0x00, 0x00
     };
     private static final int MAX_REGION_BYTES = 128 * 1024 * 1024;
-    private static final int CHUNK_BYTES = 1024 * 1024;
+    private static final int STREAM_BUF_BYTES = 2 * 1024 * 1024; // 单块 2MB 复用缓冲区，绝不 OOM
+    private static final int OVERLAP_BYTES = 64;
 
     static final class Region {
         final long start;
         final long end;
         final int size;
         final String name;
-        byte[] data;
 
         Region(long start, long end, String name) {
             this.start = start;
@@ -117,6 +111,89 @@ public class WarMemReader {
         BestDefense bestDef;
     }
 
+    /** 封装 /proc/<pid>/mem 的轻量随机只读器（零大数组常驻，仅复用小缓冲） */
+    static final class ProcMem {
+        final FileChannel ch;
+        final List<Region> regions;
+        final ByteBuffer smallBuf = ByteBuffer.allocate(256);
+
+        ProcMem(FileChannel ch, List<Region> regions) {
+            this.ch = ch;
+            this.regions = regions;
+        }
+
+        boolean isMapped(long addr, int len) {
+            if (addr <= 0x100000000L || len <= 0) return false;
+            for (int i = 0; i < regions.size(); i++) {
+                Region r = regions.get(i);
+                if (addr >= r.start && (addr + len) <= r.end) return true;
+            }
+            return false;
+        }
+
+        byte[] readExact(long addr, int len) {
+            if (addr <= 0x100000000L || len <= 0 || len > 4096) return null;
+            if (!isMapped(addr, len)) return null;
+            ByteBuffer bb = (len <= smallBuf.capacity()) ? smallBuf : ByteBuffer.allocate(len);
+            bb.clear();
+            bb.limit(len);
+            try {
+                int got = 0;
+                while (got < len) {
+                    int n = ch.read(bb, addr + got);
+                    if (n <= 0) return null;
+                    got += n;
+                }
+                byte[] out = new byte[len];
+                bb.flip();
+                bb.get(out, 0, len);
+                return out;
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        int readI32(long addr) {
+            byte[] b = readExact(addr, 4);
+            if (b == null) return -1;
+            return getI32LE(b, 0);
+        }
+
+        long readU32(long addr) {
+            byte[] b = readExact(addr, 4);
+            if (b == null) return -1L;
+            return getI32LE(b, 0) & 0xffffffffL;
+        }
+
+        long readU64(long addr) {
+            byte[] b = readExact(addr, 8);
+            if (b == null) return 0L;
+            return getU64LE(b, 0);
+        }
+
+        String readScString(long addr) {
+            byte[] hdr = readExact(addr, 16);
+            if (hdr == null) return "";
+            int len = getI32LE(hdr, 4);
+            if (len <= 0 || len > 192) return "";
+            if (len <= 7) {
+                return decodeCleanUtf8(hdr, 8, len);
+            }
+            long ptr = getU64LE(hdr, 8);
+            byte[] sb = readExact(ptr, len);
+            if (sb == null) return "";
+            return decodeCleanUtf8(sb, 0, len);
+        }
+
+        String readLogicLongTag(long ptr) {
+            byte[] b = readExact(ptr, 8);
+            if (b == null) return "";
+            long hi = getI32LE(b, 0) & 0xffffffffL;
+            long lo = getI32LE(b, 4) & 0xffffffffL;
+            return decodeTag(hi, lo);
+        }
+    }
+
     public static void main(String[] args) {
         if (args != null && args.length >= 1 && "--self-test".equals(args[0])) {
             runSelfTest();
@@ -157,41 +234,34 @@ public class WarMemReader {
         try {
             raf = new RandomAccessFile("/proc/" + pid + "/mem", "r");
             FileChannel ch = raf.getChannel();
-            int loadedRegions = 0;
-            long totalLoadedBytes = 0;
-            ByteBuffer chunk = ByteBuffer.allocate(CHUNK_BYTES);
+            ProcMem mem = new ProcMem(ch, regions);
 
-            for (Region r : regions) {
-                if (r.start <= 0 || r.size <= 0 || r.size > MAX_REGION_BYTES) continue;
-                byte[] buf = readRegionSafe(ch, r.start, r.size, chunk);
-                if (buf != null) {
-                    r.data = buf;
-                    loadedRegions++;
-                    totalLoadedBytes += buf.length;
-                }
-            }
-            if (loadedRegions == 0) {
+            // 单块 2MB 缓冲区复用，整轮扫描常驻堆内存 < 6MB
+            byte[] streamBuf = new byte[STREAM_BUF_BYTES + OVERLAP_BYTES];
+            ByteBuffer bb = ByteBuffer.wrap(streamBuf);
+            long[] scannedBytesOut = new long[] { 0L };
+
+            // Phase 1: 流式扫描 AllianceWarClan 特征
+            List<ClanCandidate> clans = findWarClansStreaming(mem, streamBuf, bb, scannedBytesOut);
+            if (scannedBytesOut[0] == 0L) {
                 return "{\"ok\":false,\"error\":\"无法读取 /proc/" + pid + "/mem（可能被内核或 SELinux 拦截）\"}";
             }
-
-            // Phase 1: 动态扫描 AllianceWarClan 特征
-            List<ClanCandidate> clans = findWarClans(regions);
             if (clans.size() < 2) {
-                return "{\"ok\":false,\"error\":\"未在内存中定位到部落战数据（可能尚未进入部落战界面或当前未开战）\",\"loaded_mb\":"
-                    + String.format(Locale.US, "%.1f", totalLoadedBytes / 1048576.0)
+                return "{\"ok\":false,\"error\":\"未在内存中定位到部落战数据（可能尚未进入部落战界面或当前未开战）\",\"scanned_mb\":"
+                    + String.format(Locale.US, "%.1f", scannedBytesOut[0] / 1048576.0)
                     + ",\"clan_candidates\":" + clans.size() + "}";
             }
 
-            // Phase 2: 查找包含相邻 (ourClanPtr, oppClanPtr) 的 AllianceWarData 根对象
-            WarCandidate war = findWarDataRoot(regions, clans);
+            // Phase 2: 流式扫描包含相邻 (ourClanPtr, oppClanPtr) 的 AllianceWarData 根对象
+            WarCandidate war = findWarDataRootStreaming(mem, clans, streamBuf, bb);
             if (war == null) {
                 return "{\"ok\":false,\"error\":\"定位到部落对象但未匹配到 AllianceWarData 根结构\",\"clan_candidates\":"
                     + clans.size() + "}";
             }
 
             // Phase 3: 解析敌我成员
-            List<MemberInfo> ourMembers = loadMembers(regions, war.ourClan);
-            List<MemberInfo> oppMembers = loadMembers(regions, war.oppClan);
+            List<MemberInfo> ourMembers = loadMembers(mem, war.ourClan);
+            List<MemberInfo> oppMembers = loadMembers(mem, war.oppClan);
             if (ourMembers.isEmpty() || oppMembers.isEmpty()) {
                 return "{\"ok\":false,\"error\":\"成员列表为空\"}";
             }
@@ -210,8 +280,7 @@ public class WarMemReader {
             int teamSize = Math.max(ourMembers.size(), oppMembers.size());
 
             // Phase 4: 解析进攻事件向量 v1
-            List<AttackEvent> events = isPrep ? Collections.<AttackEvent>emptyList() : loadAttackEvents(regions, war);
-            // 按剩余时间降序排列（越早发生的进攻剩余时间越大），确保第 1 攻 / 第 2 攻时间顺序准确
+            List<AttackEvent> events = isPrep ? Collections.<AttackEvent>emptyList() : loadAttackEvents(mem, war);
             Collections.sort(events, new Comparator<AttackEvent>() {
                 @Override
                 public int compare(AttackEvent a, AttackEvent b) {
@@ -265,13 +334,8 @@ public class WarMemReader {
                 }
             }
 
-            // 回填每个基地的最佳防守记录（被对方打出的最高星数/最高摧毁率）
-            for (MemberInfo m : ourMembers) {
-                m.bestDef = bestOnOur.get(m.tag);
-            }
-            for (MemberInfo m : oppMembers) {
-                m.bestDef = bestOnOpp.get(m.tag);
-            }
+            for (MemberInfo m : ourMembers) m.bestDef = bestOnOur.get(m.tag);
+            for (MemberInfo m : oppMembers) m.bestDef = bestOnOpp.get(m.tag);
 
             int ourStars = 0;
             int ourPctSum = 0;
@@ -304,12 +368,254 @@ public class WarMemReader {
             return buildJson(war, phase, isPrep, teamSize, nowMs, remainingSec,
                 ourStars, oppStars, ourDestruction, oppDestruction,
                 ourAtkUsed, oppAtkUsed, notAttackedCount,
-                ourMembers, oppMembers, elapsedMs, totalLoadedBytes);
+                ourMembers, oppMembers, elapsedMs, scannedBytesOut[0]);
         } finally {
             if (raf != null) {
                 try { raf.close(); } catch (Exception ignored) {}
             }
         }
+    }
+
+    private static List<ClanCandidate> findWarClansStreaming(ProcMem mem, byte[] buf, ByteBuffer bb, long[] scannedBytesOut) {
+        List<ClanCandidate> out = new ArrayList<ClanCandidate>();
+        Map<Long, Boolean> seen = new HashMap<Long, Boolean>();
+        for (int ri = 0; ri < mem.regions.size(); ri++) {
+            Region r = mem.regions.get(ri);
+            if (r.start <= 0 || r.size < 0x50) continue;
+            long pos = r.start;
+            while (pos < r.end) {
+                int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                int got = readChunk(mem.ch, pos, want, bb);
+                if (got <= 0) break;
+                scannedBytesOut[0] += Math.min(got, STREAM_BUF_BYTES);
+                int idx = 0;
+                while ((idx = indexOf(buf, got, CLAN_SIG, idx)) != -1) {
+                    long clanPtr = pos + idx - 8L;
+                    if (!seen.containsKey(clanPtr)) {
+                        seen.put(clanPtr, Boolean.TRUE);
+                        ClanCandidate cand = tryParseWarClan(mem, clanPtr);
+                        if (cand != null) out.add(cand);
+                    }
+                    idx += 4;
+                }
+                if (pos + got >= r.end) break;
+                pos += STREAM_BUF_BYTES;
+            }
+        }
+        return out;
+    }
+
+    private static WarCandidate findWarDataRootStreaming(ProcMem mem, List<ClanCandidate> clans, byte[] buf, ByteBuffer bb) {
+        Map<Long, ClanCandidate> byPtr = new HashMap<Long, ClanCandidate>();
+        for (ClanCandidate c : clans) byPtr.put(c.ptr, c);
+
+        List<WarCandidate> candidates = new ArrayList<WarCandidate>();
+        Map<Long, Boolean> seenBase = new HashMap<Long, Boolean>();
+
+        for (int ri = 0; ri < mem.regions.size(); ri++) {
+            Region r = mem.regions.get(ri);
+            if (r.start <= 0 || r.size < 0x80) continue;
+            long pos = r.start;
+            while (pos < r.end) {
+                int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                int got = readChunk(mem.ch, pos, want, bb);
+                if (got < 16) break;
+                int limit = got - 16;
+                for (int off = 0; off <= limit; off += 8) {
+                    long p0 = getU64LE(buf, off);
+                    ClanCandidate c0 = byPtr.get(p0);
+                    if (c0 == null) continue;
+                    long p1 = getU64LE(buf, off + 8);
+                    if (p1 == p0) continue;
+                    ClanCandidate c1 = byPtr.get(p1);
+                    if (c1 == null || c0.size != c1.size) continue;
+
+                    long warBase = pos + off - 0x28L;
+                    if (seenBase.containsKey(warBase)) continue;
+                    seenBase.put(warBase, Boolean.TRUE);
+
+                    byte[] wBuf = mem.readExact(warBase, 0x60);
+                    if (wBuf == null) continue;
+                    int warState = getI32LE(wBuf, 0x10);
+                    long endEpoch = getI32LE(wBuf, 0x14) & 0xffffffffL;
+                    int atkPerMember = getI32LE(wBuf, 0x18);
+                    if (warState < 1 || warState > 7) continue;
+                    if (atkPerMember < 1 || atkPerMember > 2) continue;
+                    if (endEpoch < 1600000000L || endEpoch > 2500000000L) continue;
+
+                    long v1Begin = getU64LE(wBuf, 0x50);
+                    long v1End = getU64LE(wBuf, 0x58);
+                    if (v1End < v1Begin) continue;
+                    long v1Bytes = v1End - v1Begin;
+                    if ((v1Bytes % 8L) != 0L || (v1Bytes / 8L) > 250L) continue;
+
+                    WarCandidate wc = new WarCandidate();
+                    wc.warBase = warBase;
+                    wc.warState = warState;
+                    wc.endEpoch = endEpoch;
+                    wc.attacksPerMember = atkPerMember;
+                    wc.ourClan = c0;
+                    wc.oppClan = c1;
+                    wc.v1Begin = v1Begin;
+                    wc.v1End = v1End;
+                    wc.validMemberScore = scoreMembers(mem, c0) + scoreMembers(mem, c1);
+                    candidates.add(wc);
+                }
+                if (pos + got >= r.end) break;
+                pos += STREAM_BUF_BYTES;
+            }
+        }
+        if (candidates.isEmpty()) return null;
+        Collections.sort(candidates, new Comparator<WarCandidate>() {
+            @Override
+            public int compare(WarCandidate a, WarCandidate b) {
+                if (b.validMemberScore != a.validMemberScore) return b.validMemberScore - a.validMemberScore;
+                if (b.endEpoch != a.endEpoch) return b.endEpoch > a.endEpoch ? 1 : -1;
+                return 0;
+            }
+        });
+        return candidates.get(0);
+    }
+
+    private static int readChunk(FileChannel ch, long pos, int want, ByteBuffer bb) {
+        bb.clear();
+        bb.limit(want);
+        int got = 0;
+        try {
+            while (got < want) {
+                int n = ch.read(bb, pos + got);
+                if (n <= 0) break;
+                got += n;
+            }
+        } catch (Exception e) {
+            return got;
+        }
+        return got;
+    }
+
+    private static ClanCandidate tryParseWarClan(ProcMem mem, long clanPtr) {
+        byte[] cBuf = mem.readExact(clanPtr + 0x38L, 16);
+        if (cBuf == null) return null;
+        long infoPtr = getU64LE(cBuf, 0);
+        long arrObjPtr = getU64LE(cBuf, 8);
+        if (infoPtr <= 0x100000000L || arrObjPtr <= 0x100000000L) return null;
+
+        byte[] infoBuf = mem.readExact(infoPtr, 0x24);
+        if (infoBuf == null) return null;
+        long clanIdPtr = getU64LE(infoBuf, 0);
+        String tag = mem.readLogicLongTag(clanIdPtr);
+        if (tag.length() < 4 || tag.charAt(0) != '#') return null;
+
+        String name = mem.readScString(infoPtr + 0x08L);
+        if (name.length() == 0) return null;
+
+        int level = getI32LE(infoBuf, 0x1c);
+        if (level < 1 || level > 60) return null;
+
+        byte[] arrObj = mem.readExact(arrObjPtr, 16);
+        if (arrObj == null) return null;
+        long arrData = getU64LE(arrObj, 0);
+        int size = getI32LE(arrObj, 8);
+        int cap = getI32LE(arrObj, 12);
+        if (arrData <= 0x100000000L || size < 5 || size > 50 || cap < size || cap > 64) return null;
+
+        ClanCandidate c = new ClanCandidate();
+        c.ptr = clanPtr;
+        c.tag = tag;
+        c.name = name;
+        c.level = level;
+        c.size = size;
+        c.arrData = arrData;
+        return c;
+    }
+
+    private static int scoreMembers(ProcMem mem, ClanCandidate c) {
+        int score = 0;
+        for (int i = 0; i < Math.min(3, c.size); i++) {
+            long mp = mem.readU64(c.arrData + i * 8L);
+            if (mp <= 0x100000000L) continue;
+            int pos0 = mem.readI32(mp + 0xc4L);
+            int thRaw = mem.readI32(mp + 0x6cL);
+            if (pos0 == i && thRaw >= 0 && thRaw <= 25) score++;
+        }
+        return score;
+    }
+
+    private static List<MemberInfo> loadMembers(ProcMem mem, ClanCandidate clan) {
+        List<MemberInfo> list = new ArrayList<MemberInfo>();
+        byte[] ptrs = mem.readExact(clan.arrData, clan.size * 8);
+        if (ptrs == null) return list;
+        for (int i = 0; i < clan.size; i++) {
+            long mp = getU64LE(ptrs, i * 8);
+            byte[] mBuf = mem.readExact(mp, 0xd0);
+            if (mBuf == null) continue;
+            long avatarPtr = getU64LE(mBuf, 0x38);
+            String tag = mem.readLogicLongTag(avatarPtr);
+            String name = mem.readScString(mp + 0x48L);
+            int thRaw = getI32LE(mBuf, 0x6c);
+            int atkUsed = getI32LE(mBuf, 0x7c);
+            int pos0 = getI32LE(mBuf, 0xc4);
+
+            MemberInfo m = new MemberInfo();
+            m.pos = (pos0 >= 0 && pos0 < 50) ? (pos0 + 1) : (i + 1);
+            m.tag = tag;
+            m.name = name.length() > 0 ? name : ("#" + m.pos);
+            m.th = (thRaw >= 0 && thRaw <= 25) ? (thRaw + 1) : 0;
+            m.atkUsedRaw = Math.max(0, Math.min(2, atkUsed));
+            list.add(m);
+        }
+        Collections.sort(list, new Comparator<MemberInfo>() {
+            @Override
+            public int compare(MemberInfo a, MemberInfo b) {
+                return a.pos - b.pos;
+            }
+        });
+        return list;
+    }
+
+    private static List<AttackEvent> loadAttackEvents(ProcMem mem, WarCandidate war) {
+        List<AttackEvent> out = new ArrayList<AttackEvent>();
+        if (war.v1Begin <= 0x100000000L || war.v1End <= war.v1Begin) return out;
+        int count = (int) ((war.v1End - war.v1Begin) / 8L);
+        byte[] ptrs = mem.readExact(war.v1Begin, count * 8);
+        if (ptrs == null) return out;
+        for (int i = 0; i < count; i++) {
+            long p = getU64LE(ptrs, i * 8);
+            byte[] eBuf = mem.readExact(p, 0x70);
+            if (eBuf == null) continue;
+            long timeVal = getI32LE(eBuf, 0x10) & 0xffffffffL;
+            String atkClan = mem.readLogicLongTag(getU64LE(eBuf, 0x18));
+            String atkTag = mem.readLogicLongTag(getU64LE(eBuf, 0x20));
+            String defClan = mem.readLogicLongTag(getU64LE(eBuf, 0x28));
+            String defTag = mem.readLogicLongTag(getU64LE(eBuf, 0x30));
+            String atkName = mem.readScString(p + 0x38L);
+            String defName = mem.readScString(p + 0x48L);
+            int stars = getI32LE(eBuf, 0x58);
+            int newStars = getI32LE(eBuf, 0x5c);
+            int pct = getI32LE(eBuf, 0x60);
+            int dur = getI32LE(eBuf, 0x64);
+
+            if (atkTag.length() == 0 || defTag.length() == 0) continue;
+            if (stars < 0 || stars > 3 || pct < 0 || pct > 100) continue;
+            if (newStars < 0 || newStars > 3) newStars = 0;
+            if (dur < 0 || dur > 600) dur = 0;
+
+            AttackEvent ev = new AttackEvent();
+            ev.orderIndex = i;
+            ev.timeVal = timeVal;
+            ev.atkClan = atkClan;
+            ev.atkTag = atkTag;
+            ev.atkName = atkName;
+            ev.defClan = defClan;
+            ev.defTag = defTag;
+            ev.defName = defName;
+            ev.stars = stars;
+            ev.newStars = newStars;
+            ev.pct = pct;
+            ev.dur = dur;
+            out.add(ev);
+        }
+        return out;
     }
 
     private static void updateBest(Map<String, BestDefense> map, String defTag, int stars, int pct) {
@@ -384,11 +690,7 @@ public class WarMemReader {
     }
 
     private static long parseHexLong(String s) {
-        try {
-            return Long.parseLong(s, 16);
-        } catch (Exception e) {
-            return -1L;
-        }
+        try { return Long.parseLong(s, 16); } catch (Exception e) { return -1L; }
     }
 
     private static void classifyRegion(Region r, List<Region> scudo, List<Region> fallback) {
@@ -397,219 +699,6 @@ public class WarMemReader {
         } else if ("[anon:libc_malloc]".equals(r.name) || "[heap]".equals(r.name) || r.name.length() == 0) {
             fallback.add(r);
         }
-    }
-
-    private static byte[] readRegionSafe(FileChannel ch, long start, int size, ByteBuffer chunk) {
-        byte[] out = new byte[size];
-        int off = 0;
-        while (off < size) {
-            int want = Math.min(CHUNK_BYTES, size - off);
-            chunk.clear();
-            chunk.limit(want);
-            try {
-                int n = ch.read(chunk, start + off);
-                if (n <= 0) break;
-                chunk.flip();
-                chunk.get(out, off, n);
-                off += n;
-            } catch (Exception e) {
-                if (off == 0) return null;
-                break;
-            }
-        }
-        return off > 0 ? out : null;
-    }
-
-    private static List<ClanCandidate> findWarClans(List<Region> regions) {
-        List<ClanCandidate> out = new ArrayList<ClanCandidate>();
-        for (Region r : regions) {
-            byte[] d = r.data;
-            if (d == null || d.length < 0x50) continue;
-            int idx = 0;
-            while ((idx = indexOf(d, CLAN_SIG, idx)) != -1) {
-                long clanPtr = r.start + idx - 8L;
-                ClanCandidate cand = tryParseWarClan(regions, clanPtr);
-                if (cand != null) {
-                    out.add(cand);
-                }
-                idx += 4;
-            }
-        }
-        return out;
-    }
-
-    private static ClanCandidate tryParseWarClan(List<Region> regions, long clanPtr) {
-        if (clanPtr <= 0x100000000L) return null;
-        long infoPtr = readU64(regions, clanPtr + 0x38L);
-        long arrObjPtr = readU64(regions, clanPtr + 0x40L);
-        if (infoPtr <= 0x100000000L || arrObjPtr <= 0x100000000L) return null;
-
-        long clanIdPtr = readU64(regions, infoPtr);
-        String tag = readLogicLongTag(regions, clanIdPtr);
-        if (tag.length() < 4 || tag.charAt(0) != '#') return null;
-
-        String name = readScString(regions, infoPtr + 0x08L);
-        if (name.length() == 0) return null;
-
-        int level = readI32(regions, infoPtr + 0x1cL);
-        if (level < 1 || level > 60) return null;
-
-        long arrData = readU64(regions, arrObjPtr);
-        int size = readI32(regions, arrObjPtr + 0x08L);
-        int cap = readI32(regions, arrObjPtr + 0x0cL);
-        if (arrData <= 0x100000000L || size < 5 || size > 50 || cap < size || cap > 64) return null;
-
-        ClanCandidate c = new ClanCandidate();
-        c.ptr = clanPtr;
-        c.tag = tag;
-        c.name = name;
-        c.level = level;
-        c.size = size;
-        c.arrData = arrData;
-        return c;
-    }
-
-    private static WarCandidate findWarDataRoot(List<Region> regions, List<ClanCandidate> clans) {
-        Map<Long, ClanCandidate> byPtr = new HashMap<Long, ClanCandidate>();
-        for (ClanCandidate c : clans) byPtr.put(c.ptr, c);
-
-        List<WarCandidate> candidates = new ArrayList<WarCandidate>();
-        for (Region r : regions) {
-            byte[] d = r.data;
-            if (d == null || d.length < 0x80) continue;
-            // 按 8 字节对齐扫描相邻的 (ourClanPtr, oppClanPtr)
-            int limit = d.length - 16;
-            for (int off = 0; off <= limit; off += 8) {
-                long p0 = getU64LE(d, off);
-                ClanCandidate c0 = byPtr.get(p0);
-                if (c0 == null) continue;
-                long p1 = getU64LE(d, off + 8);
-                if (p1 == p0) continue;
-                ClanCandidate c1 = byPtr.get(p1);
-                if (c1 == null || c0.size != c1.size) continue;
-
-                long warBase = r.start + off - 0x28L;
-                int warState = readI32(regions, warBase + 0x10L);
-                long endEpoch = readU32(regions, warBase + 0x14L);
-                int atkPerMember = readI32(regions, warBase + 0x18L);
-                if (warState < 1 || warState > 7) continue;
-                if (atkPerMember < 1 || atkPerMember > 2) continue;
-                if (endEpoch < 1600000000L || endEpoch > 2500000000L) continue;
-
-                long v1Begin = readU64(regions, warBase + 0x50L);
-                long v1End = readU64(regions, warBase + 0x58L);
-                if (v1End < v1Begin) continue;
-                long v1Bytes = v1End - v1Begin;
-                if ((v1Bytes % 8L) != 0L || (v1Bytes / 8L) > 250L) continue;
-
-                WarCandidate wc = new WarCandidate();
-                wc.warBase = warBase;
-                wc.warState = warState;
-                wc.endEpoch = endEpoch;
-                wc.attacksPerMember = atkPerMember;
-                wc.ourClan = c0;
-                wc.oppClan = c1;
-                wc.v1Begin = v1Begin;
-                wc.v1End = v1End;
-                wc.validMemberScore = scoreMembers(regions, c0) + scoreMembers(regions, c1);
-                candidates.add(wc);
-            }
-        }
-        if (candidates.isEmpty()) return null;
-        // 如有多个候选，优先有效成员多且 endEpoch 更新的那份
-        Collections.sort(candidates, new Comparator<WarCandidate>() {
-            @Override
-            public int compare(WarCandidate a, WarCandidate b) {
-                if (b.validMemberScore != a.validMemberScore) return b.validMemberScore - a.validMemberScore;
-                if (b.endEpoch != a.endEpoch) return b.endEpoch > a.endEpoch ? 1 : -1;
-                return 0;
-            }
-        });
-        return candidates.get(0);
-    }
-
-    private static int scoreMembers(List<Region> regions, ClanCandidate c) {
-        int score = 0;
-        for (int i = 0; i < Math.min(3, c.size); i++) {
-            long mp = readU64(regions, c.arrData + i * 8L);
-            if (mp <= 0x100000000L) continue;
-            int pos0 = readI32(regions, mp + 0xc4L);
-            int thRaw = readI32(regions, mp + 0x6cL);
-            if (pos0 == i && thRaw >= 0 && thRaw <= 25) score++;
-        }
-        return score;
-    }
-
-    private static List<MemberInfo> loadMembers(List<Region> regions, ClanCandidate clan) {
-        List<MemberInfo> list = new ArrayList<MemberInfo>();
-        for (int i = 0; i < clan.size; i++) {
-            long mp = readU64(regions, clan.arrData + i * 8L);
-            if (mp <= 0x100000000L) continue;
-            long avatarPtr = readU64(regions, mp + 0x38L);
-            String tag = readLogicLongTag(regions, avatarPtr);
-            String name = readScString(regions, mp + 0x48L);
-            int thRaw = readI32(regions, mp + 0x6cL);
-            int atkUsed = readI32(regions, mp + 0x7cL);
-            int pos0 = readI32(regions, mp + 0xc4L);
-
-            MemberInfo m = new MemberInfo();
-            m.pos = (pos0 >= 0 && pos0 < 50) ? (pos0 + 1) : (i + 1);
-            m.tag = tag;
-            m.name = name.length() > 0 ? name : ("#" + m.pos);
-            // Supercell 大本营等级为 0 基（18 -> TH19）
-            m.th = (thRaw >= 0 && thRaw <= 25) ? (thRaw + 1) : 0;
-            m.atkUsedRaw = Math.max(0, Math.min(2, atkUsed));
-            list.add(m);
-        }
-        Collections.sort(list, new Comparator<MemberInfo>() {
-            @Override
-            public int compare(MemberInfo a, MemberInfo b) {
-                return a.pos - b.pos;
-            }
-        });
-        return list;
-    }
-
-    private static List<AttackEvent> loadAttackEvents(List<Region> regions, WarCandidate war) {
-        List<AttackEvent> out = new ArrayList<AttackEvent>();
-        if (war.v1Begin <= 0x100000000L || war.v1End <= war.v1Begin) return out;
-        int count = (int) ((war.v1End - war.v1Begin) / 8L);
-        for (int i = 0; i < count; i++) {
-            long p = readU64(regions, war.v1Begin + i * 8L);
-            if (p <= 0x100000000L) continue;
-            long timeVal = readU32(regions, p + 0x10L);
-            String atkClan = readLogicLongTag(regions, readU64(regions, p + 0x18L));
-            String atkTag = readLogicLongTag(regions, readU64(regions, p + 0x20L));
-            String defClan = readLogicLongTag(regions, readU64(regions, p + 0x28L));
-            String defTag = readLogicLongTag(regions, readU64(regions, p + 0x30L));
-            String atkName = readScString(regions, p + 0x38L);
-            String defName = readScString(regions, p + 0x48L);
-            int stars = readI32(regions, p + 0x58L);
-            int newStars = readI32(regions, p + 0x5cL);
-            int pct = readI32(regions, p + 0x60L);
-            int dur = readI32(regions, p + 0x64L);
-
-            if (atkTag.length() == 0 || defTag.length() == 0) continue;
-            if (stars < 0 || stars > 3 || pct < 0 || pct > 100) continue;
-            if (newStars < 0 || newStars > 3) newStars = 0;
-            if (dur < 0 || dur > 600) dur = 0;
-
-            AttackEvent ev = new AttackEvent();
-            ev.orderIndex = i;
-            ev.timeVal = timeVal;
-            ev.atkClan = atkClan;
-            ev.atkTag = atkTag;
-            ev.atkName = atkName;
-            ev.defClan = defClan;
-            ev.defTag = defTag;
-            ev.defName = defName;
-            ev.stars = stars;
-            ev.newStars = newStars;
-            ev.pct = pct;
-            ev.dur = dur;
-            out.add(ev);
-        }
-        return out;
     }
 
     private static String mapWarState(int s) {
@@ -625,13 +714,13 @@ public class WarMemReader {
         int ourStars, int oppStars, double ourDestruction, double oppDestruction,
         int ourAtkUsed, int oppAtkUsed, int notAttackedCount,
         List<MemberInfo> ourMembers, List<MemberInfo> oppMembers,
-        long elapsedMs, long loadedBytes
+        long elapsedMs, long scannedBytes
     ) {
         StringBuilder sb = new StringBuilder(32768);
         sb.append('{');
         sb.append("\"ok\":true,\"source\":\"memory\"");
         sb.append(",\"elapsed_ms\":").append(elapsedMs);
-        sb.append(",\"loaded_mb\":").append(String.format(Locale.US, "%.1f", loadedBytes / 1048576.0));
+        sb.append(",\"scanned_mb\":").append(String.format(Locale.US, "%.1f", scannedBytes / 1048576.0));
         sb.append(",\"war_state\":").append(war.warState);
         sb.append(",\"phase\":\"").append(phase).append('"');
         sb.append(",\"phase_raw\":\"mem_state_").append(war.warState).append('"');
@@ -716,35 +805,11 @@ public class WarMemReader {
         sb.append(']');
     }
 
-    // ---- 内存读取原语 ----
-
-    private static Region findRegion(List<Region> regions, long addr, int len) {
-        if (addr <= 0 || len <= 0) return null;
-        for (Region r : regions) {
-            if (r.data != null && addr >= r.start && (addr + len) <= r.end) {
-                int off = (int) (addr - r.start);
-                if (off >= 0 && off + len <= r.data.length) return r;
-            }
-        }
-        return null;
-    }
-
-    private static int readI32(List<Region> regions, long addr) {
-        Region r = findRegion(regions, addr, 4);
-        if (r == null) return -1;
-        int o = (int) (addr - r.start);
-        byte[] d = r.data;
-        return (d[o] & 0xff) | ((d[o + 1] & 0xff) << 8) | ((d[o + 2] & 0xff) << 16) | ((d[o + 3] & 0xff) << 24);
-    }
-
-    private static long readU32(List<Region> regions, long addr) {
-        return readI32(regions, addr) & 0xffffffffL;
-    }
-
-    private static long readU64(List<Region> regions, long addr) {
-        Region r = findRegion(regions, addr, 8);
-        if (r == null) return 0L;
-        return getU64LE(r.data, (int) (addr - r.start));
+    private static int getI32LE(byte[] d, int o) {
+        return (d[o] & 0xff)
+            | ((d[o + 1] & 0xff) << 8)
+            | ((d[o + 2] & 0xff) << 16)
+            | ((d[o + 3] & 0xff) << 24);
     }
 
     private static long getU64LE(byte[] d, int o) {
@@ -758,22 +823,6 @@ public class WarMemReader {
             | ((d[o + 7] & 0xffL) << 56);
     }
 
-    private static String readScString(List<Region> regions, long addr) {
-        int len = readI32(regions, addr + 4L);
-        if (len <= 0 || len > 192) return "";
-        if (len <= 7) {
-            Region r = findRegion(regions, addr + 8L, len);
-            if (r == null) return "";
-            int o = (int) (addr + 8L - r.start);
-            return decodeCleanUtf8(r.data, o, len);
-        }
-        long ptr = readU64(regions, addr + 8L);
-        Region r = findRegion(regions, ptr, len);
-        if (r == null) return "";
-        int o = (int) (ptr - r.start);
-        return decodeCleanUtf8(r.data, o, len);
-    }
-
     private static String decodeCleanUtf8(byte[] data, int off, int len) {
         for (int i = 0; i < len; i++) {
             if (data[off + i] == 0) return "";
@@ -781,17 +830,6 @@ public class WarMemReader {
         String s = new String(data, off, len, StandardCharsets.UTF_8);
         if (s.indexOf('\ufffd') != -1) return "";
         return s;
-    }
-
-    private static String readLogicLongTag(List<Region> regions, long ptr) {
-        if (ptr <= 0x100000000L) return "";
-        Region r = findRegion(regions, ptr, 8);
-        if (r == null) return "";
-        int o = (int) (ptr - r.start);
-        byte[] d = r.data;
-        long hi = ((d[o] & 0xffL) | ((d[o + 1] & 0xffL) << 8) | ((d[o + 2] & 0xffL) << 16) | ((d[o + 3] & 0xffL) << 24));
-        long lo = ((d[o + 4] & 0xffL) | ((d[o + 5] & 0xffL) << 8) | ((d[o + 6] & 0xffL) << 16) | ((d[o + 7] & 0xffL) << 24));
-        return decodeTag(hi, lo);
     }
 
     static String decodeTag(long hi, long lo) {
@@ -807,8 +845,8 @@ public class WarMemReader {
         return "#" + sb.reverse().toString();
     }
 
-    private static int indexOf(byte[] haystack, byte[] needle, int fromIndex) {
-        int max = haystack.length - needle.length;
+    private static int indexOf(byte[] haystack, int haystackLen, byte[] needle, int fromIndex) {
+        int max = haystackLen - needle.length;
         byte first = needle[0];
         for (int i = fromIndex; i <= max; i++) {
             if (haystack[i] != first) continue;

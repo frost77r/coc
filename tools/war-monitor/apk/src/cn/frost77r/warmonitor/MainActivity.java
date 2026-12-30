@@ -15,6 +15,7 @@ import android.os.Looper;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -49,7 +50,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setTitle("Frost 国服部落战监控");
+        setTitle("Frost战况监控");
         buildUi();
         loadPrefs();
 
@@ -71,9 +72,6 @@ public class MainActivity extends Activity {
             }
         });
         tvLog.setText(LogBus.snapshot());
-        if (LogBus.snapshot().length() == 0) {
-            LogBus.append("就绪：填入 WAR_MONITOR_TOKEN 后，先点「检测 Root 与环境」，再点「立即采集一次」。");
-        }
     }
 
     @Override
@@ -89,35 +87,24 @@ public class MainActivity extends Activity {
     }
 
     private void buildUi() {
+        ScrollView pageScroll = new ScrollView(this);
+        pageScroll.setBackgroundColor(Color.parseColor("#F1F5F9"));
+        pageScroll.setFillViewport(true);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#F1F5F9"));
         int pad = dp(12);
         root.setPadding(pad, pad, pad, pad);
 
-        TextView header = new TextView(this);
-        header.setText("Frost 国服部落战只读内存监控");
-        header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        header.setTypeface(Typeface.DEFAULT_BOLD);
-        header.setTextColor(Color.parseColor("#0F172A"));
-        root.addView(header);
-
-        TextView sub = new TextView(this);
-        sub.setText("v1.1.0 · 支持与爱玩辅助共存 · 零OCR/零模型费");
-        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        sub.setTextColor(Color.parseColor("#475569"));
-        sub.setPadding(0, dp(2), 0, dp(6));
-        root.addView(sub);
-
-        etUrl = addField(root, "上报接口 URL", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        etToken = addField(root, "上报令牌 WAR_MONITOR_TOKEN", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        etUrl = addField(root, "上报 URL", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        etToken = addField(root, "Token", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
         LinearLayout rowSmall = new LinearLayout(this);
         rowSmall.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout colLeft = new LinearLayout(this);
         colLeft.setOrientation(LinearLayout.VERTICAL);
         colLeft.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        etInterval = addField(colLeft, "轮询间隔(分钟)", InputType.TYPE_CLASS_NUMBER);
+        etInterval = addField(colLeft, "间隔(分钟)", InputType.TYPE_CLASS_NUMBER);
         rowSmall.addView(colLeft);
 
         View spacer = new View(this);
@@ -127,11 +114,11 @@ public class MainActivity extends Activity {
         LinearLayout colRight = new LinearLayout(this);
         colRight.setOrientation(LinearLayout.VERTICAL);
         colRight.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        etTag = addField(colRight, "备用标签(可留空)", InputType.TYPE_CLASS_TEXT);
+        etTag = addField(colRight, "备用标签", InputType.TYPE_CLASS_TEXT);
         rowSmall.addView(colRight);
         root.addView(rowSmall);
 
-        // 运行模式选择（与爱玩共存必选前两种，绝不强杀游戏）
+        // 运行模式（精简直观）
         TextView modeLabel = new TextView(this);
         modeLabel.setText("运行模式");
         modeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
@@ -144,9 +131,9 @@ public class MainActivity extends Activity {
         rgMode.setBackgroundColor(Color.WHITE);
         rgMode.setPadding(dp(8), dp(4), dp(8), dp(4));
 
-        rbSilent = makeRadio("纯静默共存（不点屏幕/不杀游戏，推荐与爱玩同开）");
-        rbCoexistTap = makeRadio("轻触刷新共存（村庄空闲时点一次部落战再回营，不杀游戏）");
-        rbStandalone = makeRadio("独立独占（自动启动游戏 → 采集 → 强杀释放内存）");
+        rbSilent = makeRadio("纯静默共存");
+        rbCoexistTap = makeRadio("轻触刷新共存");
+        rbStandalone = makeRadio("独立独占");
         rgMode.addView(rbSilent);
         rgMode.addView(rbCoexistTap);
         rgMode.addView(rbStandalone);
@@ -154,7 +141,7 @@ public class MainActivity extends Activity {
 
         // 按钮行 1
         LinearLayout btnRow1 = makeBtnRow();
-        Button btnDiag = makeButton("检测 Root 与环境", "#0284C7");
+        Button btnDiag = makeButton("环境自检", "#0284C7");
         btnDiag.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -171,7 +158,7 @@ public class MainActivity extends Activity {
         sp1.setLayoutParams(new LinearLayout.LayoutParams(dp(8), 1));
         btnRow1.addView(sp1);
 
-        Button btnRunOnce = makeButton("立即采集一次", "#16A34A");
+        Button btnRunOnce = makeButton("立即采集", "#16A34A");
         btnRunOnce.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -202,7 +189,7 @@ public class MainActivity extends Activity {
                     }, 300);
                 } else {
                     if (etToken.getText().toString().trim().length() == 0) {
-                        Toast.makeText(MainActivity.this, "请先填写 WAR_MONITOR_TOKEN", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, "请先填写 Token", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     Intent svc = new Intent(MainActivity.this, MonitorService.class);
@@ -236,10 +223,10 @@ public class MainActivity extends Activity {
         LinearLayout logBar = new LinearLayout(this);
         logBar.setOrientation(LinearLayout.HORIZONTAL);
         logBar.setGravity(Gravity.CENTER_VERTICAL);
-        logBar.setPadding(0, dp(8), 0, dp(4));
+        logBar.setPadding(0, dp(10), 0, dp(4));
 
         TextView logTitle = new TextView(this);
-        logTitle.setText("运行日志");
+        logTitle.setText("日志");
         logTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         logTitle.setTypeface(Typeface.DEFAULT_BOLD);
         logTitle.setTextColor(Color.parseColor("#334155"));
@@ -247,9 +234,9 @@ public class MainActivity extends Activity {
         logBar.addView(logTitle);
 
         TextView btnCopy = new TextView(this);
-        btnCopy.setText("复制日志");
+        btnCopy.setText("复制");
         btnCopy.setTextColor(Color.parseColor("#2563EB"));
-        btnCopy.setPadding(dp(8), dp(2), dp(8), dp(2));
+        btnCopy.setPadding(dp(10), dp(2), dp(10), dp(2));
         btnCopy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -265,7 +252,7 @@ public class MainActivity extends Activity {
         TextView btnClear = new TextView(this);
         btnClear.setText("清空");
         btnClear.setTextColor(Color.parseColor("#64748B"));
-        btnClear.setPadding(dp(8), dp(2), 0, dp(2));
+        btnClear.setPadding(dp(10), dp(2), 0, dp(2));
         btnClear.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { LogBus.clear(); }
         });
@@ -275,8 +262,18 @@ public class MainActivity extends Activity {
         svLog = new ScrollView(this);
         svLog.setBackgroundColor(Color.parseColor("#0F172A"));
         svLog.setPadding(dp(8), dp(8), dp(8), dp(8));
-        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        svLog.setLayoutParams(svLp);
+        svLog.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(260)));
+        // 允许在外层 ScrollView 内独立流畅滚动日志区
+        svLog.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                v.getParent().requestDisallowInterceptTouchEvent(true);
+                if ((event.getAction() & MotionEvent.ACTION_MASK) == MotionEvent.ACTION_UP) {
+                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                }
+                return false;
+            }
+        });
 
         tvLog = new TextView(this);
         tvLog.setTextColor(Color.parseColor("#E2E8F0"));
@@ -286,7 +283,8 @@ public class MainActivity extends Activity {
         svLog.addView(tvLog);
         root.addView(svLog);
 
-        setContentView(root);
+        pageScroll.addView(root);
+        setContentView(pageScroll);
     }
 
     private EditText addField(LinearLayout parent, String labelText, int inputType) {
@@ -329,9 +327,9 @@ public class MainActivity extends Activity {
     private RadioButton makeRadio(String text) {
         RadioButton rb = new RadioButton(this);
         rb.setText(text);
-        rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         rb.setTextColor(Color.parseColor("#0F172A"));
-        rb.setPadding(dp(2), dp(3), dp(2), dp(3));
+        rb.setPadding(dp(4), dp(4), dp(4), dp(4));
         return rb;
     }
 
@@ -349,7 +347,6 @@ public class MainActivity extends Activity {
         String tag = sp.getString(MonitorService.KEY_TAG, "");
         int mode = sp.getInt(MonitorService.KEY_MODE, MonitorRunner.MODE_SILENT);
 
-        // 如尚未填写 Token，尝试自动读取 /sdcard/脚本/config.local.json（方便已配过的设备一键导入）
         if (token.length() == 0) {
             try {
                 File f = new File("/sdcard/脚本/config.local.json");
