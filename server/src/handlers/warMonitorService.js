@@ -51,15 +51,30 @@ function sanitizeMembers(rawMembers) {
   if (!Array.isArray(rawMembers)) return [];
   const out = [];
   const seen = new Set();
+  let nextPos = 1;
+  const pickNextPos = () => {
+    while (seen.has(nextPos) && nextPos <= 50) nextPos++;
+    return nextPos <= 50 ? nextPos : 0;
+  };
   for (const m of rawMembers.slice(0, 60)) {
-    const pos = Number(m && m.pos);
-    if (!Number.isInteger(pos) || pos < 1 || pos > 50 || seen.has(pos)) continue;
+    if (!m || typeof m !== 'object') continue;
+    let pos = Number(m.pos);
+    if (!Number.isInteger(pos) || pos < 1 || pos > 50 || seen.has(pos)) {
+      pos = pickNextPos();
+    }
+    if (!pos) continue;
     seen.add(pos);
     const attacksLeft = Math.max(0, Math.min(2, Number(m.attacks_left ?? m.attacksLeft ?? 0) || 0));
+    const normStar = (v) => (v === null || v === undefined || v === '' ? null : Math.max(0, Math.min(3, Number(v) || 0)));
+    const atk1 = normStar(m.atk1_stars ?? m.atk1Stars);
+    const atk2 = normStar(m.atk2_stars ?? m.atk2Stars);
     out.push({
       pos,
       name: String(m.name || '').trim().slice(0, 64),
       attacks_left: attacksLeft,
+      atk1_stars: atk1,
+      atk2_stars: atk2,
+      total_stars: (atk1 || 0) + (atk2 || 0),
       stars_text: String(m.stars_text || m.starsText || '').trim().slice(0, 16),
       attacks_raw: String(m.attacks_raw || m.attacksRaw || '').trim().slice(0, 128),
     });
@@ -209,7 +224,8 @@ function getLatest(ctx, data) {
   const membersFromTable = tag
     ? db.prepare('SELECT pos, name, attacks_left, stars_text, attacks_raw, updated_at FROM war_monitor_members WHERE clan_tag = ? ORDER BY pos ASC').all(tag)
     : [];
-  const members = membersFromTable.length ? membersFromTable : (Array.isArray(rawObj.members) ? rawObj.members : []);
+  const rawMembers = Array.isArray(rawObj.members) ? rawObj.members : [];
+  const members = rawMembers.length >= membersFromTable.length ? rawMembers : membersFromTable;
   const alerts = tag
     ? db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts WHERE clan_tag = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(tag)
     : db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts ORDER BY created_at DESC, id DESC LIMIT 20').all();
