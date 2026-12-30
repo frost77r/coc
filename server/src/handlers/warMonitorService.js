@@ -274,13 +274,215 @@ function listAlerts(ctx, data) {
   return { ok: true, items: rows };
 }
 
+function extractJsonBlock(rawText) {
+  const s = String(rawText || '').trim();
+  const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : s;
+  try { return JSON.parse(candidate); } catch { /* fallback below */ }
+  const arrStart = candidate.indexOf('[');
+  const arrEnd = candidate.lastIndexOf(']');
+  if (arrStart !== -1 && arrEnd > arrStart) {
+    try { return JSON.parse(candidate.slice(arrStart, arrEnd + 1)); } catch { /* ignore */ }
+  }
+  const objStart = candidate.indexOf('{');
+  const objEnd = candidate.lastIndexOf('}');
+  if (objStart !== -1 && objEnd > objStart) {
+    try { return JSON.parse(candidate.slice(objStart, objEnd + 1)); } catch { /* ignore */ }
+  }
+  return null;
+}
+
+function normalizeImageDataUrl(img) {
+  const s = String(img || '').trim();
+  if (!s) return '';
+  if (s.startsWith('data:image/')) return s;
+  return `data:image/jpeg;base64,${s}`;
+}
+
+async function callVlm(imageInput, prompt) {
+  if (!config.vlmApiKey) {
+    const err = new Error('服务端未配置 VLM_API_KEY');
+    err.status = 503;
+    throw err;
+  }
+  const dataUrl = normalizeImageDataUrl(imageInput);
+  if (!dataUrl) return null;
+
+  const apiUrl = config.vlmApiUrl || 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+  const model = config.vlmModel || 'glm-4v-flash';
+  const isResponsesApi = /\/responses\/?$/i.test(apiUrl);
+  const payload = isResponsesApi
+    ? {
+      model,
+      input: [{
+        role: 'user',
+        content: [
+          { type: 'input_image', image_url: dataUrl },
+          { type: 'input_text', text: prompt },
+        ],
+      }],
+    }
+    : {
+      model,
+      temperature: 0,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image_url', image_url: { url: dataUrl } },
+          { type: 'text', text: prompt },
+        ],
+      }],
+    };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30_000);
+  try {
+    const resp = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${config.vlmApiKey}`,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    if (!resp.ok) {
+      const errBody = await resp.text().catch(() => '');
+      throw new Error(`VLM 请求失败 HTTP ${resp.status}: ${errBody.slice(0, 200)}`);
+    }
+    const j = await resp.json();
+    if (j && j.choices && j.choices[0] && j.choices[0].message) {
+      return String(j.choices[0].message.content || '');
+    }
+    if (j && j.output_text) return String(j.output_text);
+    if (j && Array.isArray(j.output)) {
+      const parts = [];
+      for (const o of j.output) {
+        if (Array.isArray(o.content)) {
+          for (const c of o.content) if (c && c.text) parts.push(c.text);
+        }
+      }
+      return parts.join('\n');
+    }
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const PROMPT_WAR_HEADER = [
+  '这是部落冲突国服部落战主页/结算/统计截图。请严格只输出一个JSON对象，不要markdown和多余文字。',
+  '字段：',
+  'our_clan(我方部落名字符串), opp_clan(敌方部落名字符串),',
+  'phase(只能是 prep_day / battle_day / war_ended / not_in_war / unknown 之一),',
+  'our_stars(整数或null), opp_stars(整数或null),',
+  'our_destruction(小数如53.26或null), opp_destruction(小数如99.17或null),',
+  'remaining_sec(倒计时换算秒数，如4小时15分钟=15300，无则null),',
+  'clan_tag(以#开头的我方部落标签或空字符串)。',
+].join('');
+
+const PROMPT_MEMBER_LIST = [
+  '这是部落冲突国服部落战我方战队成员列表截图。请严格只输出JSON数组，不要markdown和多余文字。',
+  '每项包含：',
+  'pos(整数序号), name(玩家昵称，保留原始符号),',
+  'atk1_used(布尔，第1次进攻显示未使用为false否则true),',
+  'atk2_used(布尔，第2次进攻显示未使用为false否则true),',
+  'total_stars(右侧黄框内总星数整数0~6)。',
+].join('');
+
+const PROMPT_CLAN_TAG = '请从这张部落冲突部落详情截图中识别我方部落标签（以#开头的大写字母和数字，如#2L00R8JLC）。严格只输出标签本身，找不到输出空字符串。';
+
+async function parseImages(data) {
+  requireMonitorToken(data);
+  const homeImg = data.homeImage || data.home_image || '';
+  const statsImg = data.statsImage || data.stats_image || '';
+  const clanImg = data.clanImage || data.clan_image || '';
+  const listImages = Array.isArray(data.listImages || data.list_images)
+    ? (data.listImages || data.list_images).slice(0, 12)
+    : [];
+
+  let header = {};
+  const headerSource = statsImg || homeImg;
+  if (headerSource) {
+    const rawHeader = await callVlm(headerSource, PROMPT_WAR_HEADER);
+    const parsedHeader = extractJsonBlock(rawHeader);
+    if (parsedHeader && typeof parsedHeader === 'object' && !Array.isArray(parsedHeader)) {
+      header = parsedHeader;
+    }
+  }
+
+  let clanTag = normalizeTag(data.clan_tag || data.clanTag || header.clan_tag || '');
+  if (!clanTag && clanImg) {
+    const tagRaw = await callVlm(clanImg, PROMPT_CLAN_TAG);
+    const tm = String(tagRaw || '').replace(/[Oo]/g, '0').match(/#[0-9A-Z]{5,12}/);
+    if (tm) clanTag = tm[0];
+  }
+
+  const memberMap = new Map();
+  for (const img of listImages) {
+    if (!img) continue;
+    const rawList = await callVlm(img, PROMPT_MEMBER_LIST);
+    const parsedList = extractJsonBlock(rawList);
+    if (!Array.isArray(parsedList)) continue;
+    for (const item of parsedList) {
+      if (!item || typeof item !== 'object') continue;
+      const pos = Number(item.pos);
+      if (!Number.isInteger(pos) || pos < 1 || pos > 50 || memberMap.has(pos)) continue;
+      const u1 = !!item.atk1_used;
+      const u2 = !!item.atk2_used;
+      const attacksLeft = (u1 ? 0 : 1) + (u2 ? 0 : 1);
+      const totalStars = Math.max(0, Math.min(6, Number(item.total_stars) || 0));
+      memberMap.set(pos, {
+        pos,
+        name: String(item.name || '').trim().slice(0, 64),
+        attacks_left: attacksLeft,
+        atk1_stars: u1 ? Math.min(3, totalStars) : null,
+        atk2_stars: u2 ? Math.max(0, totalStars - Math.min(3, totalStars)) : null,
+        total_stars: totalStars,
+      });
+    }
+  }
+
+  const members = Array.from(memberMap.values()).sort((a, b) => a.pos - b.pos);
+  const remainingSec = Number.isFinite(Number(header.remaining_sec)) && Number(header.remaining_sec) > 0 && Number(header.remaining_sec) <= 25 * 3600
+    ? Math.round(Number(header.remaining_sec))
+    : null;
+
+  return reportSnapshot({
+    token: data.token,
+    captured_at: data.captured_at || now(),
+    clan_tag: clanTag,
+    our_clan: header.our_clan || data.our_clan || '',
+    opp_clan: header.opp_clan || data.opp_clan || '',
+    phase: header.phase || data.phase || 'unknown',
+    remaining_sec: remainingSec,
+    summary: {
+      our_stars: header.our_stars ?? null,
+      opp_stars: header.opp_stars ?? null,
+      our_destruction: header.our_destruction ?? null,
+      opp_destruction: header.opp_destruction ?? null,
+    },
+    member_count: members.length,
+    not_attacked_count: members.filter((m) => m.attacks_left > 0).length,
+    members,
+  });
+}
+
 async function warMonitorService(ctx) {
   const { action, data = {} } = ctx;
   switch (action) {
     case 'health':
-      return { ok: true, service: 'warMonitorService', tokenConfigured: !!config.warMonitorToken };
+      return {
+        ok: true,
+        service: 'warMonitorService',
+        tokenConfigured: !!config.warMonitorToken,
+        vlmConfigured: !!config.vlmApiKey,
+        vlmModel: config.vlmModel,
+      };
     case 'reportSnapshot':
       return reportSnapshot(data);
+    case 'parseImages':
+      return parseImages(data);
     case 'getLatest':
       return getLatest(ctx, data);
     case 'listSnapshots':

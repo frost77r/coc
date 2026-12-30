@@ -30,6 +30,9 @@ module.exports = {
   wxSubscribeState: (process.env.WX_SUBSCRIBE_STATE || 'formal').trim(),
   reminderPollIntervalMs: Math.max(30_000, Number(process.env.REMINDER_POLL_INTERVAL_MS || 120_000)),
   warMonitorToken: (process.env.WAR_MONITOR_TOKEN || '').trim(),
+  vlmApiUrl: (process.env.VLM_API_URL || 'https://open.bigmodel.cn/api/paas/v4/chat/completions').trim(),
+  vlmApiKey: (process.env.VLM_API_KEY || '').trim(),
+  vlmModel: (process.env.VLM_MODEL || 'glm-4v-flash').trim(),
   tokenSecret: process.env.TOKEN_SECRET || '',
   tokenTtlSeconds: Number(process.env.TOKEN_TTL_SECONDS || 7 * 24 * 3600),
   // Clash API：优先走现有 coc-proxy（Key 只在代理侧），直连为备选

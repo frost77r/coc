@@ -41,7 +41,7 @@ const ACTIONS = {
   metaArmyService: ['getHotArmies', 'syncHotArmies', 'health'],
   newsService: ['getNews', 'getNewsDetail', 'syncNews', 'health'],
   reminderService: ['getConfig', 'syncUpgrades', 'recordSubscription', 'togglePush', 'listMyReminders', 'dismissReminder', 'dispatchDueReminders', 'health'],
-  warMonitorService: ['reportSnapshot', 'getLatest', 'listSnapshots', 'listAlerts', 'health'],
+  warMonitorService: ['reportSnapshot', 'parseImages', 'getLatest', 'listSnapshots', 'listAlerts', 'health'],
   userService: ['getProfile', 'updateProfile', 'getLoginState', 'health'],
 };
 
@@ -54,7 +54,7 @@ const ANON = {
   metaArmyService: ['getHotArmies', 'health'],
   newsService: ['getNews', 'getNewsDetail', 'health'],
   reminderService: ['getConfig', 'health'],
-  warMonitorService: ['reportSnapshot', 'health'],
+  warMonitorService: ['reportSnapshot', 'parseImages', 'health'],
 };
 
 function healthOf(name) {
