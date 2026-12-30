@@ -37,7 +37,7 @@ var CFG = {
   listSwipeTo: [640, 310],         // 每次上滑 ~310px（约 3.5 行，至少留 ~1.5 行重叠防漏人）
   listSwipeMs: 420,
   maxListPages: 16,                // 安全上限 16 页（足以覆盖 50v50）
-  batchSize: 3,                    // 每批最多上传 3 张列表图（每批 < 200KB，稳且快）
+  batchSize: 2,                    // 每批 2 张列表图，贴合智谱免费版并发上限，零 429 丢页
   jpgQuality: 60,                  // 保持文字清晰度
 
   cropStats: [240, 80, 800, 220],  // 顶部红横幅（比分 + 总摧毁率）
@@ -210,6 +210,15 @@ function stopGame() {
 function captureTeamList(sideTag) {
   var listImages = [];
   var prevSig = null;
+
+  // 先抓第 0 页（未滑动前的初始屏底部就包含 1 号位，防止敌方部落简介较短时第一滑把 1 号滑出顶部！）
+  var initRaw = grabRaw("vlm_" + sideTag + "_init");
+  if (initRaw) {
+    var initB64 = toJpgBase64(initRaw, [140, 480, 1000, 215], "vlm_" + sideTag + "_crop_init");
+    initRaw.recycle();
+    if (initB64) listImages.push(initB64);
+  }
+
   for (var p = 0; p < CFG.maxListPages; p++) {
     swipe(CFG.listSwipeFrom[0], CFG.listSwipeFrom[1], CFG.listSwipeTo[0], CFG.listSwipeTo[1], CFG.listSwipeMs);
     sleep(1100);

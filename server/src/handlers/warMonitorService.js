@@ -369,40 +369,88 @@ async function callVlm(imageInput, prompt) {
       }],
     };
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30_000);
-  try {
-    const resp = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.vlmApiKey}`,
-      },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    if (!resp.ok) {
-      const errBody = await resp.text().catch(() => '');
-      throw new Error(`VLM 请求失败 HTTP ${resp.status}: ${errBody.slice(0, 200)}`);
-    }
-    const j = await resp.json();
-    if (j && j.choices && j.choices[0] && j.choices[0].message) {
-      return String(j.choices[0].message.content || '');
-    }
-    if (j && j.output_text) return String(j.output_text);
-    if (j && Array.isArray(j.output)) {
-      const parts = [];
-      for (const o of j.output) {
-        if (Array.isArray(o.content)) {
-          for (const c of o.content) if (c && c.text) parts.push(c.text);
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45_000);
+    try {
+      const resp = await fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.vlmApiKey}`,
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      if (resp.status === 429 || resp.status >= 500) {
+        const errBody = await resp.text().catch(() => '');
+        lastErr = new Error(`VLM HTTP ${resp.status}: ${errBody.slice(0, 160)}`);
+        if (attempt < 2) {
+          await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+          continue;
         }
+        throw lastErr;
       }
-      return parts.join('\n');
+      if (!resp.ok) {
+        const errBody = await resp.text().catch(() => '');
+        throw new Error(`VLM 请求失败 HTTP ${resp.status}: ${errBody.slice(0, 200)}`);
+      }
+      const j = await resp.json();
+      if (j && j.choices && j.choices[0] && j.choices[0].message) {
+        return String(j.choices[0].message.content || '');
+      }
+      if (j && j.output_text) return String(j.output_text);
+      if (j && Array.isArray(j.output)) {
+        const parts = [];
+        for (const o of j.output) {
+          if (Array.isArray(o.content)) {
+            for (const c of o.content) if (c && c.text) parts.push(c.text);
+          }
+        }
+        return parts.join('\n');
+      }
+      return '';
+    } catch (e) {
+      lastErr = e;
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        continue;
+      }
+      throw lastErr;
+    } finally {
+      clearTimeout(timer);
     }
-    return '';
-  } finally {
-    clearTimeout(timer);
   }
+  return '';
+}
+
+async function mapWithConcurrency(items, limit, fn) {
+  const results = new Array(items.length);
+  let nextIdx = 0;
+  const workers = [];
+  const workerCount = Math.min(limit, items.length);
+  for (let w = 0; w < workerCount; w++) {
+    workers.push((async () => {
+      while (nextIdx < items.length) {
+        const i = nextIdx++;
+        results[i] = await fn(items[i], i);
+      }
+    })());
+  }
+  await Promise.all(workers);
+  return results;
+}
+
+function findMissingPositions(members, teamSize) {
+  const n = Number(teamSize) || 0;
+  if (n <= 0) return [];
+  const present = new Set((members || []).map((m) => Number(m.pos)));
+  const missing = [];
+  for (let i = 1; i <= n; i++) {
+    if (!present.has(i)) missing.push(i);
+  }
+  return missing;
 }
 
 const PROMPT_WAR_HEADER = [
@@ -505,7 +553,8 @@ async function parseImages(data) {
       err.status = 404;
       throw err;
     }
-    const batchResults = await Promise.all(listImages.filter(Boolean).map(parseListImageWithRetry));
+    // 限制同时并发 2 路，避免触发智谱免费版 glm-4v-flash 429 并发限流丢整页
+    const batchResults = await mapWithConcurrency(listImages.filter(Boolean), 2, parseListImageWithRetry);
     const rawObj = parseJson(row.raw_json, {});
     const targetKey = side === 'enemy' ? 'enemy_members' : 'members';
     const memberMap = new Map();
@@ -551,6 +600,7 @@ async function parseImages(data) {
       }
     });
     tx();
+    const teamSize = (rawObj.summary && rawObj.summary.team_size) || Math.max(ourMembers.length, Array.isArray(rawObj.enemy_members) ? rawObj.enemy_members.length : 0);
     return {
       ok: true,
       id: existingSnapshotId,
@@ -562,6 +612,8 @@ async function parseImages(data) {
       memberCount: ourMembers.length,
       enemyMemberCount: Array.isArray(rawObj.enemy_members) ? rawObj.enemy_members.length : 0,
       notAttackedCount: notAttacked.length,
+      missingOur: finalize ? findMissingPositions(ourMembers, teamSize) : undefined,
+      missingEnemy: finalize ? findMissingPositions(rawObj.enemy_members, teamSize) : undefined,
     };
   }
 
@@ -587,14 +639,10 @@ async function parseImages(data) {
     }).catch(() => '')
     : Promise.resolve('');
 
-  const listTasks = listImages.filter(Boolean).map(parseListImageWithRetry);
-
-  const [homeHeader, statsHeader, tagFromClanImg, listResults] = await Promise.all([
-    homeHeaderTask,
-    statsHeaderTask,
-    tagTask,
-    Promise.all(listTasks),
-  ]);
+  // 首批最多 2 路并发（避免免费 VLM 429 限流）
+  const [homeHeader, statsHeader] = await Promise.all([homeHeaderTask, statsHeaderTask]);
+  const tagFromClanImg = await tagTask;
+  const listResults = await mapWithConcurrency(listImages.filter(Boolean), 2, parseListImageWithRetry);
   // 星数合理性择优：主页进度条旁白字更清晰，优先选 >= used 且更大的合理值，避免红横幅误读成 1 或 3
   const pickStars = (a, b, used) => {
     const cands = [a, b].map((v) => (v === null || v === undefined ? null : Number(v)))
