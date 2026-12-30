@@ -1,7 +1,24 @@
+var { callApi } = require('../../../utils/api');
 var warStatus = require('../../../utils/warStatus');
 var iconService = require('../../../utils/cocIconService');
 var cocDomain = require('../../../utils/cache/domains/coc');
 var haptics = require('../../../utils/haptics');
+
+function formatRelMonitorTime(ts) {
+  if (!ts) return '';
+  var diff = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+  if (diff < 60) return '刚刚';
+  if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+  if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+  return Math.floor(diff / 86400) + ' 天前';
+}
+
+function formatEventTime(ts) {
+  if (!ts) return '';
+  var d = new Date(Number(ts) + 8 * 3600 * 1000);
+  var p = function(n) { return String(n).padStart(2, '0'); };
+  return p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+}
 
 Page({
   data: {
@@ -9,6 +26,14 @@ Page({
     members: [],
     loading: true,
     error: '',
+    monitorMode: false,
+    monitorSourceText: '',
+    hasCwlData: false,
+    archiveCount: 0,
+    memberWarStats: [],
+    collapseWarStats: true,
+    rosterEvents: [],
+    collapseEvents: true,
     clanWarStatus: 'none',
     collapseMembers: true,
     warLog: [],
@@ -79,11 +104,16 @@ Page({
 
   onLoad(options) {
     const tag = options.tag || options.clanTag;
+    const isMonitor = !!(options && options.mode === 'monitor');
     if (tag) {
       const decodedTag = decodeURIComponent(tag);
-      this.setData({ clanTag: decodedTag });
-      this.loadClan(decodedTag);
-      this.loadClanWarStatus(decodedTag);
+      this.setData({ clanTag: decodedTag, monitorMode: isMonitor });
+      if (isMonitor) {
+        this.loadMonitorBundle(decodedTag);
+      } else {
+        this.loadClan(decodedTag);
+        this.loadClanWarStatus(decodedTag);
+      }
     }
   },
 
@@ -115,12 +145,127 @@ Page({
     } else if (this.data.error) {
       this.setData({ error: '' });
     }
+    if (this.data.monitorMode) {
+      return this.loadMonitorBundle(tag).finally(function() {
+        wx.stopPullDownRefresh();
+      });
+    }
     return Promise.all([
       this.loadClan(tag, opts),
       this.loadClanWarStatus(tag, opts)
     ]).finally(function() {
       wx.stopPullDownRefresh();
     });
+  },
+
+  loadMonitorBundle(tag, fallbackErr) {
+    var self = this;
+    return callApi('warMonitorService', { action: 'getClanBundle', clanTag: tag })
+      .then(function(res) {
+        var r = (res && res.result) || {};
+        if (!r.ok || !r.clan) {
+          self.setData({
+            clan: null,
+            members: [],
+            loading: false,
+            error: r.message || fallbackErr || '暂无该国服部落的监控数据'
+          });
+          return;
+        }
+        var clan = normalizeClanData(r.clan);
+        var members = (r.members || []).map(function(item) { return normalizeMemberData(item); });
+        sortMembers(members);
+        members.forEach(function(item, index) { item.rankNo = index + 1; });
+
+        var formattedLog = (r.warLog || []).map(function(item) {
+          var ts = item.teamSize || 0;
+          var resultClass = item.result === 'win' ? 'result-win' : (item.result === 'lose' || item.result === 'lost') ? 'result-lose' : 'result-tie';
+          var endTimeText = self.formatCocTime(item.endTime);
+          return {
+            ...item,
+            resultText: self.formatWarResult(item.result),
+            resultClass: resultClass,
+            teamSizeText: ts + 'v' + ts,
+            endTimeText: endTimeText,
+            endTimeShortText: self._shortTime(endTimeText),
+            opponentName: (item.opponent && item.opponent.name) || '未知',
+            scoreText: ((item.clan && item.clan.stars) || 0) + ' - ' + ((item.opponent && item.opponent.stars) || 0),
+            destructionText: ((item.clan && item.clan.destructionPercentage) || 0) + '% - ' + ((item.opponent && item.opponent.destructionPercentage) || 0) + '%',
+          };
+        });
+
+        var formattedCapital = (r.capitalSeasons || []).map(function(s) {
+          var totalLoot = (s.members || []).reduce(function(sum, m) { return sum + (m.capitalResourcesLooted || 0); }, 0);
+          var mvp = null;
+          (s.members || []).forEach(function(m) {
+            if (!mvp || (m.capitalResourcesLooted || 0) > (mvp.capitalResourcesLooted || 0)) mvp = m;
+          });
+          var stateMap = { ongoing: '进行中', ended: '已结束', preparing: '准备中' };
+          var startDate = s.startTime ? (s.startTime.substring(0, 4) + '-' + s.startTime.substring(4, 6) + '-' + s.startTime.substring(6, 8)) : '';
+          var endDate = s.endTime ? (s.endTime.substring(0, 4) + '-' + s.endTime.substring(4, 6) + '-' + s.endTime.substring(6, 8)) : '';
+          return {
+            ...s,
+            totalLoot: totalLoot,
+            mvp: mvp,
+            stateText: stateMap[s.state] || s.state,
+            startDate: startDate,
+            endDate: endDate,
+            totalLootText: totalLoot.toLocaleString('en-US'),
+            mvpLootText: mvp ? (mvp.capitalResourcesLooted || 0).toLocaleString('en-US') : '0',
+            membersFormatted: (s.members || []).map(function(m) {
+              return { ...m, lootText: (m.capitalResourcesLooted || 0).toLocaleString('en-US') };
+            })
+          };
+        });
+
+        var formattedEvents = (r.rosterEvents || []).map(function(ev) {
+          var label = ev.eventType === 'join' ? '加入部落' : ev.eventType === 'leave' ? '离开部落' : '职位变动';
+          var extra = '';
+          if (ev.eventType === 'role' && ev.detail) {
+            extra = formatRole(ev.detail.from) + ' → ' + formatRole(ev.detail.to);
+          } else if (ev.detail && ev.detail.th) {
+            extra = 'TH' + ev.detail.th;
+          }
+          return {
+            ...ev,
+            label: label,
+            extra: extra,
+            timeText: formatEventTime(ev.createdAt)
+          };
+        });
+
+        var warBannerStatus = r.cwlActive ? 'cwl' : (r.activeWarPhase && r.activeWarPhase !== 'not_in_war' ? 'war' : 'none');
+        var sourceText = '国服只读监控' + (r.capturedAt ? (' · ' + formatRelMonitorTime(r.capturedAt) + '更新') : '');
+
+        self.setData({
+          monitorMode: true,
+          monitorSourceText: sourceText,
+          clan: clan,
+          clanBadgeUrl: clan.badgeUrl,
+          members: members,
+          warLog: formattedLog,
+          warLogPrivate: false,
+          capitalSeasons: formattedCapital,
+          memberWarStats: r.memberWarStats || [],
+          archiveCount: r.archiveCount || 0,
+          rosterEvents: formattedEvents,
+          cwlActive: !!r.cwlActive,
+          hasCwlData: !!r.hasCwlData,
+          clanWarStatus: warBannerStatus,
+          loading: false,
+          error: ''
+        }, function() {
+          self._rebuildActivityView();
+        });
+      })
+      .catch(function(err) {
+        self.setData({
+          clan: null,
+          members: [],
+          loading: false,
+          error: (err && err.message) || fallbackErr || '网络请求失败'
+        });
+      });
   },
 
   loadClan(tag, opts) {
@@ -164,7 +309,7 @@ Page({
         self.loadMembers(tag, options);
       }
     }).catch(function() {
-      self.setData({ clan: null, members: [], loading: false, error: '网络请求失败' });
+      return self.loadMonitorBundle(tag, '网络请求失败');
     });
   },
 
@@ -310,11 +455,65 @@ Page({
 
   goClanWarStatus() {
     const status = this.data.clanWarStatus;
+    const suffix = this.data.monitorMode ? '&mode=monitor' : '';
     if (status === 'cwl') {
-      wx.navigateTo({ url: `/pages/league/stats/stats?tag=${encodeURIComponent(this.data.clanTag)}` });
+      wx.navigateTo({ url: `/pages/league/stats/stats?tag=${encodeURIComponent(this.data.clanTag)}${suffix}` });
     } else if (status === 'war') {
-      wx.navigateTo({ url: `/pages/currentwar/index/index?tag=${encodeURIComponent(this.data.clanTag)}` });
+      wx.navigateTo({ url: `/pages/currentwar/index/index?tag=${encodeURIComponent(this.data.clanTag)}${suffix}` });
     }
+  },
+
+  goMonitorCwl() {
+    wx.navigateTo({ url: `/pages/league/stats/stats?tag=${encodeURIComponent(this.data.clanTag)}&mode=monitor` });
+  },
+
+  toggleWarStatsCollapse() {
+    haptics.tap();
+    this.setData({ collapseWarStats: !this.data.collapseWarStats });
+  },
+
+  toggleEventsCollapse() {
+    haptics.tap();
+    this.setData({ collapseEvents: !this.data.collapseEvents });
+  },
+
+  onCopyMissingRaids() {
+    var seasons = this.data.capitalSeasons || [];
+    var latest = seasons[0];
+    if (!latest) return;
+    var raidByTag = {};
+    (latest.members || []).forEach(function(m) {
+      if (m && m.tag) raidByTag[m.tag] = m;
+    });
+    var missing = [];
+    var roster = this.data.members || [];
+    if (roster.length > 0) {
+      roster.forEach(function(m) {
+        var r = raidByTag[m.tag];
+        var used = r ? (Number(r.attacks) || 0) : 0;
+        var limit = r ? ((Number(r.attackLimit) || 5) + (Number(r.bonusAttackLimit) || 1)) : 6;
+        if (used < limit) {
+          missing.push(m.name + '（已打 ' + used + '/' + limit + ' 刀）');
+        }
+      });
+    } else {
+      (latest.members || []).forEach(function(r) {
+        var used = Number(r.attacks) || 0;
+        var limit = (Number(r.attackLimit) || 5) + (Number(r.bonusAttackLimit) || 1);
+        if (used < limit) {
+          missing.push(r.name + '（已打 ' + used + '/' + limit + ' 刀）');
+        }
+      });
+    }
+    if (!missing.length) {
+      wx.showToast({ title: '全员突袭已打满', icon: 'none' });
+      return;
+    }
+    var title = '【' + ((this.data.clan && this.data.clan.name) || '部落') + '】都城突袭未打满催刀（共 ' + missing.length + ' 人）：';
+    wx.setClipboardData({
+      data: [title].concat(missing).join('\n'),
+      success: function() { wx.showToast({ title: '突袭催刀名单已复制', icon: 'success' }); }
+    });
   },
 
   loadWarLog(clanTag, opts) {

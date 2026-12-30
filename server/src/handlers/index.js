@@ -45,6 +45,8 @@ const ACTIONS = {
     'reportSnapshot', 'parseImages', 'getLatest', 'listSnapshots', 'listAlerts',
     'listMyMonitorOverview', 'createDevice', 'updateDevice', 'rotateDeviceToken', 'deleteDevice',
     'bindMonitorClan', 'updateMonitorClan', 'removeMonitorClan', 'joinClanByCode', 'leaveMonitorClan',
+    'reportClanRoster', 'reportWarLog', 'reportCwlSeason', 'reportCapitalRaid', 'reportRankings',
+    'getClanBundle', 'getWarArchive', 'getCwlSeason', 'getCapitalRaid', 'getRankings',
     'health',
   ],
   userService: ['getProfile', 'updateProfile', 'getLoginState', 'health'],
@@ -59,7 +61,11 @@ const ANON = {
   metaArmyService: ['getHotArmies', 'health'],
   newsService: ['getNews', 'getNewsDetail', 'health'],
   reminderService: ['getConfig', 'health'],
-  warMonitorService: ['reportSnapshot', 'parseImages', 'health'],
+  warMonitorService: [
+    'reportSnapshot', 'parseImages',
+    'reportClanRoster', 'reportWarLog', 'reportCwlSeason', 'reportCapitalRaid', 'reportRankings',
+    'getRankings', 'health',
+  ],
 };
 
 function healthOf(name) {

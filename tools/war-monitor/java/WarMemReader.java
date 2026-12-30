@@ -200,6 +200,15 @@ public class WarMemReader {
             runSelfTest();
             return;
         }
+        if (args != null && args.length >= 3 && "--probe".equals(args[0])) {
+            try {
+                int probePid = Integer.parseInt(args[1].trim());
+                System.out.println(probeKeywordStreaming(probePid, args[2]));
+            } catch (Throwable t) {
+                printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+            }
+            return;
+        }
         long t0 = System.currentTimeMillis();
         if (args == null || args.length < 1) {
             printError("缺少 PID 参数");
@@ -218,6 +227,97 @@ public class WarMemReader {
             System.out.println(json);
         } catch (Throwable t) {
             printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+        }
+    }
+
+    /**
+     * 只读流式结构探测（用于在新界面如部落详情/突袭/联赛/排行榜上快速定位 C++ 结构体偏移，峰值内存 < 6MB）。
+     * 用法：WarMemReader --probe <pid> <utf8_keyword>
+     */
+    private static String probeKeywordStreaming(int pid, String keyword) throws Exception {
+        byte[] needle = keyword.getBytes(StandardCharsets.UTF_8);
+        if (needle.length < 2 || needle.length > 64) {
+            return "{\"ok\":false,\"error\":\"keyword 长度需在 2..64 字节之间\"}";
+        }
+        List<Region> regions = parseHeapRegions(pid);
+        if (regions.isEmpty()) return "{\"ok\":false,\"error\":\"未找到可读堆区域\"}";
+
+        RandomAccessFile raf = null;
+        try {
+            raf = new RandomAccessFile("/proc/" + pid + "/mem", "r");
+            ProcMem mem = new ProcMem(raf.getChannel(), regions);
+            byte[] streamBuf = new byte[STREAM_BUF_BYTES + OVERLAP_BYTES];
+            ByteBuffer bb = ByteBuffer.wrap(streamBuf);
+
+            List<Long> strAddrs = new ArrayList<Long>();
+            for (int ri = 0; ri < regions.size() && strAddrs.size() < 24; ri++) {
+                Region r = regions.get(ri);
+                long pos = r.start;
+                while (pos < r.end && strAddrs.size() < 24) {
+                    int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                    int got = readChunk(mem.ch, pos, want, bb);
+                    if (got < needle.length) break;
+                    int limit = got - needle.length;
+                    for (int off = 0; off <= limit && strAddrs.size() < 24; off++) {
+                        if (streamBuf[off] != needle[0]) continue;
+                        boolean eq = true;
+                        for (int k = 1; k < needle.length; k++) {
+                            if (streamBuf[off + k] != needle[k]) { eq = false; break; }
+                        }
+                        if (eq) strAddrs.add(pos + off);
+                    }
+                    if (pos + got >= r.end) break;
+                    pos += STREAM_BUF_BYTES;
+                }
+            }
+
+            Map<Long, Boolean> addrSet = new HashMap<Long, Boolean>();
+            for (Long a : strAddrs) addrSet.put(a, Boolean.TRUE);
+            List<Long> ptrRefs = new ArrayList<Long>();
+            if (!addrSet.isEmpty()) {
+                for (int ri = 0; ri < regions.size() && ptrRefs.size() < 16; ri++) {
+                    Region r = regions.get(ri);
+                    long pos = r.start;
+                    while (pos < r.end && ptrRefs.size() < 16) {
+                        int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                        int got = readChunk(mem.ch, pos, want, bb);
+                        if (got < 8) break;
+                        int limit = got - 8;
+                        for (int off = 0; off <= limit && ptrRefs.size() < 16; off += 8) {
+                            long v = getU64LE(streamBuf, off);
+                            if (addrSet.containsKey(v)) ptrRefs.add(pos + off);
+                        }
+                        if (pos + got >= r.end) break;
+                        pos += STREAM_BUF_BYTES;
+                    }
+                }
+            }
+
+            StringBuilder sb = new StringBuilder(4096);
+            sb.append("{\"ok\":true,\"keyword\":\"").append(jsonEscape(keyword)).append('"');
+            sb.append(",\"str_hits\":[");
+            for (int i = 0; i < strAddrs.size(); i++) {
+                if (i > 0) sb.append(',');
+                sb.append("\"0x").append(Long.toHexString(strAddrs.get(i))).append('"');
+            }
+            sb.append("],\"ptr_refs\":[");
+            for (int i = 0; i < ptrRefs.size(); i++) {
+                if (i > 0) sb.append(',');
+                long ref = ptrRefs.get(i);
+                sb.append("{\"ref\":\"0x").append(Long.toHexString(ref)).append("\",\"u32_window\":[");
+                byte[] win = mem.readExact(ref - 0x20L, 0x80);
+                if (win != null) {
+                    for (int o = 0; o < 0x80; o += 4) {
+                        if (o > 0) sb.append(',');
+                        sb.append(getI32LE(win, o));
+                    }
+                }
+                sb.append("]}");
+            }
+            sb.append("]}");
+            return sb.toString();
+        } finally {
+            if (raf != null) try { raf.close(); } catch (Exception ignore) {}
         }
     }
 

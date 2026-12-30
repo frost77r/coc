@@ -130,10 +130,17 @@ Page({
   countdownTimer: null,
 
   onLoad(options) {
+    const isMonitor = !!(options && options.mode === 'monitor');
+    this._monitorMode = isMonitor;
+    this._monitorWarsByTag = null;
     if (options && options.tag) {
        const clanTag = decodeURIComponent(options.tag);
        this.setData({ clanTag });
-       this.loadLeagueGroup(clanTag);
+       if (isMonitor) {
+         this.loadMonitorCwl(clanTag);
+       } else {
+         this.loadLeagueGroup(clanTag);
+       }
     } else {
        this.detectClan();
     }
@@ -180,9 +187,70 @@ Page({
     }
   },
 
+  loadMonitorCwl(tag, fallbackErr) {
+    var self = this;
+    this.setData({ loading: true, error: '' });
+    return callApi('warMonitorService', { action: 'getCwlSeason', clanTag: tag })
+      .then(function(res) {
+        var r = (res && res.result) || {};
+        if (!r.ok || !r.group) {
+          self.setData({ error: r.message || fallbackErr || '暂无该国服部落的联赛监控数据', loading: false });
+          return;
+        }
+        self._monitorMode = true;
+        self._monitorWarsByTag = r.warsByTag || {};
+        return self._applyLeagueGroup(tag, r.group, { forceRefresh: false });
+      })
+      .catch(function(err) {
+        self.setData({ error: (err && err.message) || fallbackErr || '网络请求失败', loading: false });
+      });
+  },
+
+  _applyLeagueGroup(tag, group, opts) {
+    var self = this;
+    var seasonFormatted = group.season || '';
+    if (seasonFormatted.includes('-')) {
+      var parts = seasonFormatted.split('-');
+      seasonFormatted = parts[0] + '年' + parseInt(parts[1]) + '月赛季';
+    }
+
+    var myClan = (group.clans || []).find(function(c) { return c.tag === tag; });
+    var cName = '', cLevel = 0, cBadge = '';
+    if (myClan) {
+       cName = myClan.name;
+       cLevel = myClan.clanLevel;
+       cBadge = myClan.badgeUrls ? myClan.badgeUrls.small : '';
+    }
+
+    var statusText = '未知';
+    var statusClass = 'unknown';
+    if (group.state === 'inWar') { statusText = '对战中'; statusClass = 'in-war'; }
+    else if (group.state === 'preparation') { statusText = '准备日'; statusClass = 'prep'; }
+    else if (group.state === 'ended') { statusText = '已结束'; statusClass = 'ended'; }
+
+    self.setData({
+      leagueGroup: group,
+      seasonFormatted: seasonFormatted,
+      statusText: statusText,
+      statusClass: statusClass,
+      clanName: cName,
+      clanLevel: cLevel,
+      clanBadgeUrl: cBadge
+    });
+
+    if (group.rounds && group.rounds.length > 0) {
+      return self.loadAllWarStats(group, { forceRefresh: !!(opts && opts.forceRefresh) });
+    }
+    self.setData({ loading: false });
+  },
+
   loadLeagueGroup(tag, options) {
     var self = this;
     var opts = options || {};
+    if (this._monitorMode) {
+      return this.loadMonitorCwl(tag);
+    }
+    this._monitorWarsByTag = null;
     this.setData({ loading: true, error: '' });
 
     return cocDomain.getLeagueGroup(tag, {
@@ -192,47 +260,11 @@ Page({
     }).then(function(res) {
       var group = res.data;
       if (!group) {
-        self.setData({ error: '暂无联赛数据', loading: false });
-        return;
+        return self.loadMonitorCwl(tag, '暂无联赛数据');
       }
-
-      var seasonFormatted = group.season || '';
-      if (seasonFormatted.includes('-')) {
-        var parts = seasonFormatted.split('-');
-        seasonFormatted = parts[0] + '年' + parseInt(parts[1]) + '月赛季';
-      }
-
-      var myClan = (group.clans || []).find(function(c) { return c.tag === tag; });
-      var cName = '', cLevel = 0, cBadge = '';
-      if (myClan) {
-         cName = myClan.name;
-         cLevel = myClan.clanLevel;
-         cBadge = myClan.badgeUrls ? myClan.badgeUrls.small : '';
-      }
-
-      var statusText = '未知';
-      var statusClass = 'unknown';
-      if (group.state === 'inWar') { statusText = '对战中'; statusClass = 'in-war'; }
-      else if (group.state === 'preparation') { statusText = '准备日'; statusClass = 'prep'; }
-      else if (group.state === 'ended') { statusText = '已结束'; statusClass = 'ended'; }
-
-      self.setData({
-        leagueGroup: group,
-        seasonFormatted: seasonFormatted,
-        statusText: statusText,
-        statusClass: statusClass,
-        clanName: cName,
-        clanLevel: cLevel,
-        clanBadgeUrl: cBadge
-      });
-
-      if (group.rounds && group.rounds.length > 0) {
-        return self.loadAllWarStats(group, { forceRefresh: !!opts.forceRefresh });
-      } else {
-        self.setData({ loading: false });
-      }
+      return self._applyLeagueGroup(tag, group, opts);
     }).catch(function() {
-      self.setData({ error: '网络请求失败', loading: false });
+      return self.loadMonitorCwl(tag, '网络请求失败');
     });
   },
 
@@ -259,6 +291,12 @@ Page({
     // 获取缓存中已有的 war 数据来判断是否已结束
     // 对于已经结束的战争，缓存会自动使用长 TTL，无需强制刷新
     var fetchWar = function(warTag) {
+      if (self._monitorWarsByTag && self._monitorWarsByTag[warTag]) {
+        return Promise.resolve({ warTag: warTag, data: self._monitorWarsByTag[warTag], ok: true });
+      }
+      if (self._monitorMode) {
+        return Promise.resolve({ warTag: warTag, data: null, ok: false });
+      }
       var force = opts.forceRefresh ? true : false;
       return cocDomain.getLeagueWar(warTag, {
         preferCache: true,

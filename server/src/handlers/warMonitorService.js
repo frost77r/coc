@@ -13,6 +13,7 @@ const tls = require('node:tls');
 const { getDb, now, json, parseJson } = require('../db');
 const config = require('../config');
 const { ensureClanBadgeUrl } = require('../utils/clanBadgeComposer');
+const ext = require('./warMonitorExtended');
 
 const VALID_PHASES = new Set(['prep_day', 'battle_day', 'war_ended', 'not_in_war', 'unknown']);
 const VALID_VISIBILITIES = new Set(['invite', 'public', 'private']);
@@ -435,6 +436,19 @@ async function reportSnapshot(data) {
       db.prepare('UPDATE war_monitor_clans SET clan_name = ?, updated_at = ? WHERE clan_tag = ?')
         .run(sanitizedRaw.our_clan, ts, clanTag);
     }
+
+    // 自动归档 battle_day / war_ended 到部落战长期归档表（零额外采集即可沉淀历史记录与成员出勤/三星率）
+    ext.archiveWarSnapshotTx(db, {
+      clanTag,
+      phase,
+      summary,
+      ourClan: sanitizedRaw.our_clan,
+      oppClan: sanitizedRaw.opp_clan,
+      members,
+      enemyMembers,
+      capturedAt,
+      ts,
+    });
 
     return Number(info.lastInsertRowid);
   });
@@ -1456,6 +1470,26 @@ async function warMonitorService(ctx) {
       return joinClanByCode(ctx, data);
     case 'leaveMonitorClan':
       return leaveMonitorClan(ctx, data);
+    case 'reportClanRoster':
+      return ext.reportClanRoster(data, { authenticateMonitorToken, generateInviteCode });
+    case 'reportWarLog':
+      return ext.reportWarLog(data, { authenticateMonitorToken, generateInviteCode });
+    case 'reportCwlSeason':
+      return ext.reportCwlSeason(data, { authenticateMonitorToken, generateInviteCode });
+    case 'reportCapitalRaid':
+      return ext.reportCapitalRaid(data, { authenticateMonitorToken, generateInviteCode });
+    case 'reportRankings':
+      return ext.reportRankings(data, { authenticateMonitorToken, generateInviteCode });
+    case 'getClanBundle':
+      return ext.getClanBundle(ctx, data, { requireLogin, canViewClan });
+    case 'getWarArchive':
+      return ext.getWarArchive(ctx, data, { requireLogin, canViewClan });
+    case 'getCwlSeason':
+      return ext.getCwlSeason(ctx, data, { requireLogin, canViewClan });
+    case 'getCapitalRaid':
+      return ext.getCapitalRaid(ctx, data, { requireLogin, canViewClan });
+    case 'getRankings':
+      return ext.getRankings(data);
     default:
       return { ok: false, message: `未知 action: ${action}` };
   }

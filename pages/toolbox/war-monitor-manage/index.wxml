@@ -4,6 +4,7 @@
     <view class="act-btn primary" bindtap="openCreateDevice">+ 新增云手机</view>
     <view class="act-btn" bindtap="openBindClan">+ 绑定部落</view>
     <view class="act-btn" bindtap="openJoinByCode">邀请码加入</view>
+    <view class="act-btn" bindtap="openCnRankings">国服榜单</view>
   </view>
 
   <view class="loading" wx:if="{{loading}}">加载中...</view>
@@ -35,7 +36,9 @@
         <text class="link-btn muted" bindtap="onResetInviteCode" data-tag="{{item.clanTag}}">重置</text>
       </view>
       <view class="card-ops">
-        <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">查看战况</view>
+        <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">战况</view>
+        <view class="op-btn" bindtap="openClanDetail" data-tag="{{item.clanTag}}">详情/突袭</view>
+        <view class="op-btn" bindtap="openCwl" data-tag="{{item.clanTag}}">联赛</view>
         <view class="op-btn" bindtap="onChangeVisibility" data-tag="{{item.clanTag}}">权限</view>
         <view class="op-btn danger" bindtap="onRemoveClan" data-tag="{{item.clanTag}}">解绑</view>
       </view>
@@ -59,7 +62,9 @@
           <text>{{item.updatedText}}</text>
         </view>
         <view class="card-ops">
-          <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">查看战况</view>
+          <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">战况</view>
+          <view class="op-btn" bindtap="openClanDetail" data-tag="{{item.clanTag}}">详情/突袭</view>
+          <view class="op-btn" bindtap="openCwl" data-tag="{{item.clanTag}}">联赛</view>
           <view class="op-btn danger" bindtap="onLeaveClan" data-tag="{{item.clanTag}}">退出</view>
         </view>
       </view>
@@ -83,7 +88,8 @@
           <text>{{item.updatedText}}</text>
         </view>
         <view class="card-ops">
-          <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">查看战况</view>
+          <view class="op-btn strong" bindtap="openWar" data-tag="{{item.clanTag}}">战况</view>
+          <view class="op-btn" bindtap="openClanDetail" data-tag="{{item.clanTag}}">详情/突袭</view>
           <view class="op-btn primary-outline" bindtap="onClaimClan" data-tag="{{item.clanTag}}" data-name="{{item.clanName}}">一键认领</view>
         </view>
       </view>

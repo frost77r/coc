@@ -34,6 +34,12 @@
 
   <!-- 部落详情内容 -->
   <block wx:elif="{{clan}}">
+    <!-- 国服只读监控状态条 -->
+    <view wx:if="{{monitorSourceText}}" style="margin: 0 0 18rpx; padding: 14rpx 20rpx; border-radius: 16rpx; background: #EFF6FF; border: 1rpx solid #BFDBFE; font-size: 24rpx; color: #1D4ED8; display: flex; align-items: center; justify-content: space-between;">
+      <text>{{monitorSourceText}}</text>
+      <text wx:if="{{hasCwlData}}" bindtap="goMonitorCwl" style="font-weight: 600; padding: 4rpx 14rpx; border-radius: 999rpx; background: #DBEAFE; color: #1D4ED8;">查看 CWL 联赛</text>
+    </view>
+
     <!-- 1. 顶部部落冰霜玻璃名片卡 -->
     <view class="clan-profile-card">
       <image class="hero-art-bg clan-hero-art" src="/images/art/card-clan-hero.jpg" mode="aspectFill" lazy-load />
@@ -284,6 +290,60 @@
       <text class="empty-hint">该部落已设置隐藏战争日志</text>
     </view>
 
+    <!-- 6.5 长期部落战归档统计（基于国服自动归档） -->
+    <view class="clan-panel" wx:if="{{memberWarStats.length > 0}}">
+      <view class="clan-panel-head" bindtap="toggleWarStatsCollapse">
+        <view class="act-head-left">
+          <text class="clan-panel-title">成员长期战绩</text>
+          <text class="section-count-pill">近 {{archiveCount}} 场归档</text>
+        </view>
+        <view class="collapse-btn">
+          <text class="collapse-arrow {{collapseWarStats ? 'collapsed' : ''}}">▼</text>
+        </view>
+      </view>
+      <view class="clan-panel-body" wx:if="{{!collapseWarStats}}">
+        <view class="act-list">
+          <view class="act-row" wx:for="{{memberWarStats}}" wx:key="name">
+            <view class="act-left">
+              <view class="act-name-line">
+                <text class="act-name">{{item.name}}</text>
+                <text class="act-th" wx:if="{{item.th}}">TH{{item.th}}</text>
+              </view>
+              <text class="act-meta">参战 {{item.wars}} 场 · 出勤 {{item.attendanceRate}}% · 漏 {{item.missedAttacks}} 刀 · 三星率 {{item.threeStarRate}}%</text>
+            </view>
+            <text class="act-level {{item.avgStars >= 2.5 ? 'high' : (item.avgStars >= 1.8 ? 'normal' : 'low')}}">均 {{item.avgStars}}★</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 6.6 成员变动动态（自动对比新入/退部/职位） -->
+    <view class="clan-panel" wx:if="{{rosterEvents.length > 0}}">
+      <view class="clan-panel-head" bindtap="toggleEventsCollapse">
+        <view class="act-head-left">
+          <text class="clan-panel-title">成员变动动态</text>
+          <text class="section-count-pill">近 {{rosterEvents.length}} 条</text>
+        </view>
+        <view class="collapse-btn">
+          <text class="collapse-arrow {{collapseEvents ? 'collapsed' : ''}}">▼</text>
+        </view>
+      </view>
+      <view class="clan-panel-body" wx:if="{{!collapseEvents}}">
+        <view class="act-list">
+          <view class="act-row" wx:for="{{rosterEvents}}" wx:key="id">
+            <view class="act-left">
+              <view class="act-name-line">
+                <text class="act-name">{{item.playerName}}</text>
+                <text class="act-th" wx:if="{{item.extra}}">{{item.extra}}</text>
+              </view>
+              <text class="act-meta">{{item.timeText}} · {{item.playerTag}}</text>
+            </view>
+            <text class="act-level {{item.eventType === 'join' ? 'high' : (item.eventType === 'leave' ? 'low' : 'normal')}}">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
     <!-- 7. 都城突袭 -->
     <view class="clan-panel" wx:if="{{capitalSeasons.length > 0}}">
       <view class="clan-panel-head" bindtap="toggleCapitalCollapse">
@@ -291,8 +351,11 @@
           <text class="clan-panel-title">都城突袭</text>
           <text class="section-count-pill">近 {{capitalSeasons.length}} 周</text>
         </view>
-        <view class="collapse-btn">
-          <text class="collapse-arrow {{collapseCapital ? 'collapsed' : ''}}">▼</text>
+        <view style="display:flex; align-items:center; gap: 12rpx;">
+          <text catchtap="onCopyMissingRaids" style="font-size: 22rpx; padding: 4rpx 14rpx; border-radius: 999rpx; background: #FEF3C7; color: #B45309; font-weight: 600;">复制催刀</text>
+          <view class="collapse-btn">
+            <text class="collapse-arrow {{collapseCapital ? 'collapsed' : ''}}">▼</text>
+          </view>
         </view>
       </view>
 

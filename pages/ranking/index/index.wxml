@@ -57,12 +57,17 @@
       </view>
     </view>
 
+    <!-- 国服实时榜状态条 -->
+    <view wx:if="{{cnSourceText}}" style="margin: 12rpx 24rpx 0; padding: 12rpx 18rpx; border-radius: 12rpx; background: #EFF6FF; border: 1rpx solid #BFDBFE; font-size: 24rpx; color: #1D4ED8;">
+      <text>{{cnSourceText}}</text>
+    </view>
+
     <!-- 排行榜列表 -->
     <view class="ranking-list" wx:if="{{!rankingsLoading}}">
       <!-- 空状态 -->
       <view class="empty-state" wx:if="{{rankings.length === 0}}">
         <text class="empty-title">暂无排行数据</text>
-        <text class="empty-desc">该地区可能暂无排行榜信息</text>
+        <text class="empty-desc">{{selectedLocationId === 'cn_server' ? '等待云手机监控同步国服排行榜数据' : '该地区可能暂无排行榜信息'}}</text>
       </view>
 
       <view class="ranking-item" wx:for="{{rankings}}" wx:key="tag" bindtap="onItemTap" data-item="{{item}}">

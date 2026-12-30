@@ -115,6 +115,26 @@ Page({
     });
   },
 
+  openClanDetail(e) {
+    var tag = e.currentTarget.dataset.tag || '';
+    wx.navigateTo({
+      url: '/pages/clan/detail/detail?mode=monitor&tag=' + encodeURIComponent(tag)
+    });
+  },
+
+  openCwl(e) {
+    var tag = e.currentTarget.dataset.tag || '';
+    wx.navigateTo({
+      url: '/pages/league/stats/stats?mode=monitor&tag=' + encodeURIComponent(tag)
+    });
+  },
+
+  openCnRankings() {
+    wx.navigateTo({
+      url: '/pages/ranking/index/index?location=cn_server'
+    });
+  },
+
   copyText(e) {
     var val = e.currentTarget.dataset.text || '';
     var tip = e.currentTarget.dataset.tip || '已复制';

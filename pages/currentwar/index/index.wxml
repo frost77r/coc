@@ -39,9 +39,12 @@
   <block wx:elif="{{war}}">
     <!-- 国服监控来源与告警提示 -->
     <view wx:if="{{monitorSourceText || monitorAlert}}" style="margin: 16rpx 24rpx 0; padding: 14rpx 20rpx; border-radius: 14rpx; background: {{monitorAlert ? '#FEF2F2' : '#EFF6FF'}}; border: 1rpx solid {{monitorAlert ? '#FECACA' : '#BFDBFE'}}; font-size: 24rpx; color: {{monitorAlert ? '#B91C1C' : '#1D4ED8'}};">
-      <view style="display:flex; align-items:center; justify-content:space-between;">
-        <text wx:if="{{monitorSourceText}}">{{monitorSourceText}}</text>
-        <text bindtap="onOpenMonitorManage" style="font-weight:600; padding: 4rpx 14rpx; border-radius: 999rpx; background: #DBEAFE; color: #1D4ED8;">设备/部落管理</text>
+      <view style="display:flex; align-items:center; justify-content:space-between; gap: 10rpx;">
+        <text wx:if="{{monitorSourceText}}" style="flex:1;">{{monitorSourceText}}</text>
+        <view style="display:flex; align-items:center; gap: 10rpx;">
+          <text wx:if="{{clanTag}}" bindtap="onOpenMonitorClanDetail" style="font-weight:600; padding: 4rpx 14rpx; border-radius: 999rpx; background: #E0E7FF; color: #3730A3;">部落详情</text>
+          <text bindtap="onOpenMonitorManage" style="font-weight:600; padding: 4rpx 14rpx; border-radius: 999rpx; background: #DBEAFE; color: #1D4ED8;">设备/部落管理</text>
+        </view>
       </view>
       <view wx:if="{{monitorAlert}}" style="margin-top: 6rpx; font-weight: 600;">{{monitorAlert}}</view>
     </view>

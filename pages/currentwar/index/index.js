@@ -503,6 +503,14 @@ Page({
     });
   },
 
+  onOpenMonitorClanDetail: function() {
+    var tag = this.data.clanTag || '';
+    if (!tag) return;
+    wx.navigateTo({
+      url: '/pages/clan/detail/detail?mode=monitor&tag=' + encodeURIComponent(tag)
+    });
+  },
+
   onOpenWarPoster: function() {
     var tag = this.data.clanTag || '';
     wx.navigateTo({

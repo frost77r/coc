@@ -23,6 +23,22 @@ const POINTS_FIELD_MAP = {
   capital: 'clanCapitalPoints'
 };
 
+const CN_LOCATION_OPTION = {
+  id: 'cn_server',
+  name: '国服 (实时榜)',
+  isCountry: true,
+  countryCode: '国服'
+};
+
+function formatRelTime(ts) {
+  if (!ts) return '';
+  const diff = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
+  if (diff < 60) return '刚刚';
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
+  return `${Math.floor(diff / 86400)} 天前`;
+}
+
 Page({
   data: {
     loading: true,
@@ -30,6 +46,7 @@ Page({
     locations: [],
     selectedLocationId: 32000038,
     selectedLocationName: 'China',
+    cnSourceText: '',
     activeTab: 'clan',
     tabs: [
       { key: 'clan', label: '部落' },
@@ -46,8 +63,12 @@ Page({
     pointsLabel: '部落积分'
   },
 
-  onLoad() {
+  onLoad(options) {
     this._allRankings = [];
+    this._initialLocation = (options && options.location) || '';
+    if (options && options.tab && POINTS_LABEL_MAP[options.tab]) {
+      this.setData({ activeTab: options.tab, pointsLabel: POINTS_LABEL_MAP[options.tab] });
+    }
     this.loadLocations();
   },
 
@@ -80,26 +101,36 @@ Page({
           return (a.name || '').localeCompare(b.name || '');
         });
 
-        // 插入全球作为第一项
+        // 插入全球、国服（置顶）
         sorted.unshift({
           id: 'global',
           name: '全球',
           isCountry: false,
           countryCode: 'GLOBAL'
         });
+        sorted.unshift(CN_LOCATION_OPTION);
 
-        // 默认选中中国，未找到则选全球，合并为单次 setData
+        // 支持参数指定国服，否则默认中国，未找到选全球
+        const preferCn = this._initialLocation === 'cn_server';
         const china = sorted.find(l => l.countryCode === 'CN');
         this.setData({
           locations: sorted,
           loading: false,
-          selectedLocationId: china ? china.id : 'global',
-          selectedLocationName: china ? china.name : '全球'
+          selectedLocationId: preferCn ? 'cn_server' : (china ? china.id : 'global'),
+          selectedLocationName: preferCn ? CN_LOCATION_OPTION.name : (china ? china.name : '全球')
         });
 
         this.loadRankings();
       }, () => {
-        this.setData({ error: '网络请求失败', loading: false });
+        // 国际服地区列表失败时，降级仍可查看国服实时榜
+        this.setData({
+          locations: [CN_LOCATION_OPTION],
+          loading: false,
+          error: '',
+          selectedLocationId: 'cn_server',
+          selectedLocationName: CN_LOCATION_OPTION.name
+        });
+        this.loadRankings();
       });
   },
 
@@ -144,7 +175,8 @@ Page({
     const pointsField = POINTS_FIELD_MAP[activeTab];
     if (!action) return;
 
-    const requestKey = `${action}_${selectedLocationId}`;
+    const isCnServer = selectedLocationId === 'cn_server';
+    const requestKey = isCnServer ? `cn_${activeTab}` : `${action}_${selectedLocationId}`;
     // 防止 onShow、切换筛选和下拉刷新同时为同一榜单发起重复请求。
     this._rankingsRequests = this._rankingsRequests || {};
     // 先标记当前榜单，切换筛选后旧请求不得再写入页面。
@@ -154,7 +186,7 @@ Page({
     }
 
     const cacheKey = `coc_ranking_${requestKey}`;
-    if (!force) {
+    if (!force && !isCnServer) {
       const cached = getCache(cacheKey);
       if (cached.hit && !cached.expired && cached.data && cached.data.length > 0) {
         const items = cached.data;
@@ -164,6 +196,7 @@ Page({
           page: 1,
           hasMore: items.length > 50,
           rankingsLoading: false,
+          cnSourceText: '',
           error: ''
         });
         return Promise.resolve();
@@ -171,12 +204,19 @@ Page({
     }
 
     this._rankingsRequestKey = requestKey;
-    this.setData({ rankingsLoading: true, error: '' });
+    this.setData({ rankingsLoading: true, error: '', cnSourceText: isCnServer ? '国服实时榜 · 正在同步...' : '' });
 
-    const request = callApi('cocApiService', { action, locationId: selectedLocationId, limit: 200 })
+    const apiPromise = isCnServer
+      ? callApi('warMonitorService', { action: 'getRankings', type: activeTab })
+      : callApi('cocApiService', { action, locationId: selectedLocationId, limit: 200 });
+
+    const request = apiPromise
       .then((res) => {
         const result = res.result || {};
-        if (!result.ok || !result.data) {
+        const rawItems = isCnServer
+          ? (result.ok ? (result.items || []) : null)
+          : (result.ok && result.data ? (result.data.items || []) : null);
+        if (!rawItems) {
           if (this._rankingsRequestKey === requestKey) {
             this.setData({
               error: result.message || '获取排行榜失败',
@@ -186,7 +226,7 @@ Page({
           return;
         }
 
-        const items = (result.data.items || []).map((item) => {
+        const items = rawItems.map((item) => {
           const rankChange = item.previousRank && item.rank
             ? item.previousRank - item.rank
             : 0;
@@ -209,14 +249,18 @@ Page({
           };
         });
 
-        setCache(cacheKey, items, 15 * 60 * 1000); // 缓存 15 分钟
+        if (!isCnServer) setCache(cacheKey, items, 15 * 60 * 1000); // 国际服缓存 15 分钟
         // 用户已切换榜单时，旧请求只能写缓存，不能覆盖当前页面。
         if (this._rankingsRequestKey !== requestKey) return;
         this._allRankings = items;
+        const cnSourceText = isCnServer
+          ? (result.updatedAt ? `国服实时榜 · ${formatRelTime(result.updatedAt)}更新（共 ${items.length} 条）` : '国服实时榜 · 暂未上报该榜单')
+          : '';
         this.setData({
           rankings: items.slice(0, 50),
           page: 1,
           hasMore: items.length > 50,
+          cnSourceText,
           rankingsLoading: false
         });
       }, () => {
@@ -282,13 +326,21 @@ Page({
     if (!item || !item.tag) return;
     
     const tag = encodeURIComponent(item.tag);
-    const { activeTab } = this.data;
+    const { activeTab, selectedLocationId } = this.data;
+    const isCn = selectedLocationId === 'cn_server';
     
     // 根据当前标签页判断是部落还是玩家
     if (activeTab === 'clan' || activeTab === 'builderClan' || activeTab === 'capital') {
-      wx.navigateTo({ url: `/pages/clan/detail/detail?tag=${tag}` });
+      wx.navigateTo({ url: `/pages/clan/detail/detail?tag=${tag}${isCn ? '&mode=monitor' : ''}` });
     } else if (activeTab === 'player' || activeTab === 'builderPlayer') {
-      wx.navigateTo({ url: `/pages/player/detail/detail?tag=${tag}` });
+      if (isCn) {
+        wx.setClipboardData({
+          data: item.tag,
+          success: () => wx.showToast({ title: '已复制国服玩家标签', icon: 'none' })
+        });
+      } else {
+        wx.navigateTo({ url: `/pages/player/detail/detail?tag=${tag}` });
+      }
     }
   }
 });
