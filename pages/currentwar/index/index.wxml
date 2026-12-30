@@ -34,6 +34,12 @@
 
   <!-- 战况 -->
   <block wx:elif="{{war}}">
+    <!-- 国服监控来源与告警提示 -->
+    <view wx:if="{{monitorSourceText || monitorAlert}}" style="margin: 16rpx 24rpx 0; padding: 14rpx 20rpx; border-radius: 14rpx; background: {{monitorAlert ? '#FEF2F2' : '#EFF6FF'}}; border: 1rpx solid {{monitorAlert ? '#FECACA' : '#BFDBFE'}}; font-size: 24rpx; color: {{monitorAlert ? '#B91C1C' : '#1D4ED8'}};">
+      <view wx:if="{{monitorSourceText}}">{{monitorSourceText}}</view>
+      <view wx:if="{{monitorAlert}}" style="margin-top: 6rpx; font-weight: 600;">{{monitorAlert}}</view>
+    </view>
+
     <!-- 对战总览卡（紧凑战报面板） -->
     <view class="war-overview-card {{war.stateClass}} {{war.state === 'warEnded' ? (war.resultType === 'win' ? 'result-win' : (war.resultType === 'loss' ? 'result-loss' : 'result-tie')) : ''}}">
       <image class="hero-art-bg war-overview-bg" src="/images/art/card-war-arena.jpg" mode="aspectFill" lazy-load />

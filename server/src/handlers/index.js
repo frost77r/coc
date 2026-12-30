@@ -22,6 +22,7 @@ const { toolboxService } = require('./toolboxService');
 const { metaArmyService } = require('./metaArmyService');
 const { newsService } = require('./newsService');
 const { reminderService } = require('./reminderService');
+const { warMonitorService } = require('./warMonitorService');
 const config = require('../config');
 
 // 各函数已知 action（第二阶段盘点，含 health；原无 health 的 4 个也补 health）
@@ -40,6 +41,7 @@ const ACTIONS = {
   metaArmyService: ['getHotArmies', 'syncHotArmies', 'health'],
   newsService: ['getNews', 'getNewsDetail', 'syncNews', 'health'],
   reminderService: ['getConfig', 'syncUpgrades', 'recordSubscription', 'togglePush', 'listMyReminders', 'dismissReminder', 'dispatchDueReminders', 'health'],
+  warMonitorService: ['reportSnapshot', 'getLatest', 'listSnapshots', 'listAlerts', 'health'],
   userService: ['getProfile', 'updateProfile', 'getLoginState', 'health'],
 };
 
@@ -52,6 +54,7 @@ const ANON = {
   metaArmyService: ['getHotArmies', 'health'],
   newsService: ['getNews', 'getNewsDetail', 'health'],
   reminderService: ['getConfig', 'health'],
+  warMonitorService: ['reportSnapshot', 'health'],
 };
 
 function healthOf(name) {
@@ -99,6 +102,7 @@ const handlers = {
   metaArmyService,
   newsService,
   reminderService,
+  warMonitorService,
 };
 for (const name of Object.keys(ACTIONS)) {
   if (!handlers[name]) handlers[name] = makeStub(name);

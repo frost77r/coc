@@ -53,6 +53,81 @@ function getWarResultType(ourStars, enemyStars, ourDestruction, enemyDestruction
   return 'tie';
 }
 
+function formatRelativeTime(ts) {
+  var diff = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
+  if (diff < 60) return '刚刚';
+  if (diff < 3600) return Math.floor(diff / 60) + ' 分钟前';
+  if (diff < 86400) return Math.floor(diff / 3600) + ' 小时前';
+  return Math.floor(diff / 86400) + ' 天前';
+}
+
+function toCocIso(ms) {
+  var d = new Date(ms);
+  var p = function(n) { return String(n).padStart(2, '0'); };
+  return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate())
+    + 'T' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + '.000Z';
+}
+
+function mapMonitorToWar(res) {
+  var snap = res && res.snapshot;
+  if (!snap) return null;
+  var phaseMap = { prep_day: 'preparation', battle_day: 'inWar', war_ended: 'warEnded' };
+  var state = phaseMap[snap.phase] || 'inWar';
+  var raw = snap.raw || {};
+  var summary = raw.summary || {};
+  var members = (res.members || []).map(function(m) {
+    var left = Math.max(0, Math.min(2, Number(m.attacks_left || 0)));
+    var used = Math.max(0, 2 - left);
+    var attacks = [];
+    for (var i = 0; i < used; i++) {
+      var st = i === 0 ? (m.atk1_stars !== undefined ? m.atk1_stars : 0) : (m.atk2_stars !== undefined ? m.atk2_stars : 0);
+      attacks.push({
+        order: i + 1,
+        defenderTag: '',
+        defenderName: '对手',
+        defenderMapPosition: '?',
+        stars: st === null ? 0 : (Number(st) || 0),
+        destructionPercentage: 0
+      });
+    }
+    return {
+      tag: 'pos_' + m.pos,
+      name: m.name || ('#' + m.pos),
+      mapPosition: m.pos,
+      townhallLevel: '-',
+      attacks: attacks
+    };
+  });
+  var totalUsed = members.reduce(function(s, m) { return s + m.attacks.length; }, 0);
+  var teamSize = Math.max(members.length, snap.memberCount || 0);
+  var targetMs = snap.remainingSec ? (Number(snap.capturedAt || Date.now()) + snap.remainingSec * 1000) : 0;
+  return {
+    state: state,
+    teamSize: teamSize,
+    attacksPerMember: 2,
+    startTime: state === 'preparation' && targetMs ? toCocIso(targetMs) : '',
+    endTime: state === 'inWar' && targetMs ? toCocIso(targetMs) : '',
+    clan: {
+      tag: snap.clanTag || '',
+      name: snap.ourClan || '我方部落',
+      clanLevel: 0,
+      stars: Number(summary.our_stars || 0),
+      destructionPercentage: Number(summary.our_destruction || 0),
+      attacks: totalUsed,
+      members: members
+    },
+    opponent: {
+      tag: '',
+      name: snap.oppClan || '敌方部落',
+      clanLevel: 0,
+      stars: Number(summary.opp_stars || 0),
+      destructionPercentage: Number(summary.opp_destruction || 0),
+      attacks: 0,
+      members: []
+    }
+  };
+}
+
 Page({
   data: {
     loading: true,
@@ -66,7 +141,9 @@ Page({
     countdownLabel: '',
     countdownClass: '',
     collapseOur: true,
-    collapseEnemy: true
+    collapseEnemy: true,
+    monitorSourceText: '',
+    monitorAlert: ''
   },
 
   countdownTimer: null,
@@ -139,7 +216,7 @@ Page({
   loadCurrentWar: function(tag, options) {
     var self = this;
     var opts = options || {};
-    this.setData({ loading: !this._loadedOnce, error: '', clanTag: tag });
+    this.setData({ loading: !this._loadedOnce, error: '', clanTag: tag, monitorSourceText: '', monitorAlert: '' });
 
     return cocDomain.getCurrentWar(tag, {
       preferCache: opts.preferCache !== false,
@@ -149,15 +226,41 @@ Page({
       .then(function(res) {
         var war = res.data;
         if (!war || !war.state || war.state === 'notInWar') {
-          self.setData({ error: '当前没有进行中的部落战', loading: false });
-          return;
+          return self.loadMonitorFallback(tag, '当前没有进行中的部落战');
         }
         self.processWarData(war);
         self._loadedOnce = true;
       })
       .catch(function() {
+        return self.loadMonitorFallback(tag, '网络请求失败');
+      });
+  },
+
+  loadMonitorFallback: function(tag, fallbackError) {
+    var self = this;
+    return callApi('warMonitorService', { action: 'getLatest', clanTag: tag })
+      .then(function(res) {
+        var payload = res && res.result;
+        if (!payload || !payload.ok || !payload.snapshot) {
+          if (!self._loadedOnce) {
+            self.setData({ error: fallbackError || '当前没有进行中的部落战', loading: false });
+          }
+          return;
+        }
+        var mapped = mapMonitorToWar(payload);
+        var alerts = payload.alerts || [];
+        var loginAlert = alerts.find(function(a) { return a.alert_type === 'login_page'; });
+        self.processWarData(mapped);
+        self.setData({
+          monitorSourceText: '国服监控 · ' + formatRelativeTime(payload.snapshot.capturedAt) + '更新',
+          monitorAlert: loginAlert ? '监控账号登录态已过期，请在云手机上重新登录 QQ' : '',
+          collapseOur: false
+        });
+        self._loadedOnce = true;
+      })
+      .catch(function() {
         if (!self._loadedOnce) {
-          self.setData({ error: '网络请求失败', loading: false });
+          self.setData({ error: fallbackError || '当前没有进行中的部落战', loading: false });
         }
       });
   },
@@ -455,7 +558,7 @@ Page({
 
   goPlayerDetail: function(e) {
     var targetTag = e.currentTarget.dataset.tag;
-    if (targetTag) {
+    if (targetTag && String(targetTag).indexOf('pos_') !== 0) {
       var pages = getCurrentPages();
       if (pages.length >= 2) {
         var prevPage = pages[pages.length - 2];
