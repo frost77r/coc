@@ -68,15 +68,16 @@ function toCocIso(ms) {
     + 'T' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + '.000Z';
 }
 
-function mapMonitorMembers(rawList, prefix) {
+function mapMonitorMembers(rawList, prefix, isPrep) {
   return (rawList || []).map(function(m, idx) {
-    var left = Math.max(0, Math.min(2, Number(m.attacks_left || 0)));
-    var used = Math.max(0, 2 - left);
+    var left = isPrep ? 2 : Math.max(0, Math.min(2, Number(m.attacks_left || 0)));
+    var used = isPrep ? 0 : Math.max(0, 2 - left);
     var pos = Number(m.pos) || (idx + 1);
     var attacks = [];
-    if (Array.isArray(m.attacks) && m.attacks.length > 0) {
+    if (!isPrep && Array.isArray(m.attacks) && m.attacks.length > 0) {
       m.attacks.forEach(function(a, aIdx) {
         if (!a || !a.used) return;
+        if (!a.defender_pos && !a.defender_name && (a.destruction === null || a.destruction === undefined) && (a.stars === null || a.stars === undefined)) return;
         attacks.push({
           order: Number(a.order) || (aIdx + 1),
           defenderTag: '',
@@ -86,7 +87,7 @@ function mapMonitorMembers(rawList, prefix) {
           destructionPercentage: a.destruction === null || a.destruction === undefined ? 0 : Number(a.destruction)
         });
       });
-    } else {
+    } else if (!isPrep) {
       for (var i = 0; i < used; i++) {
         var st = i === 0 ? (m.atk1_stars !== undefined ? m.atk1_stars : 0) : (m.atk2_stars !== undefined ? m.atk2_stars : 0);
         attacks.push({
@@ -116,8 +117,9 @@ function mapMonitorToWar(res) {
   var state = phaseMap[snap.phase] || 'inWar';
   var raw = snap.raw || {};
   var summary = raw.summary || {};
-  var members = mapMonitorMembers(res.members || [], 'our');
-  var enemyMembers = mapMonitorMembers(res.enemyMembers || raw.enemy_members || [], 'enemy');
+  var isPrep = state === 'preparation';
+  var members = mapMonitorMembers(res.members || [], 'our', isPrep);
+  var enemyMembers = mapMonitorMembers(res.enemyMembers || raw.enemy_members || [], 'enemy', isPrep);
   var ourUsed = summary.our_attacks_used !== null && summary.our_attacks_used !== undefined
     ? Number(summary.our_attacks_used)
     : members.reduce(function(s, m) { return s + m.attacks.length; }, 0);

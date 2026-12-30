@@ -479,32 +479,42 @@ const PROMPT_MEMBER_LIST = [
 
 const PROMPT_CLAN_TAG = '请从这张部落冲突部落详情截图中识别我方部落标签（以#开头的大写字母和数字，如#2L00R8JLC）。严格只输出标签本身，找不到输出空字符串。';
 
-function normalizeVlmMember(item) {
+function normalizeVlmMember(item, phase) {
   if (!item || typeof item !== 'object') return null;
   const pos = Number(item.pos);
   if (!Number.isInteger(pos) || pos < 1 || pos > 50) return null;
+  const isPrep = phase === 'prep_day';
   const isTrue = (v) => v === true || v === 'true' || v === 1;
-  const totalStars = Math.max(0, Math.min(6, Number(item.total_stars) || 0));
+  const totalStars = isPrep ? 0 : Math.max(0, Math.min(6, Number(item.total_stars) || 0));
 
   let attacks = [];
-  if (Array.isArray(item.attacks)) {
+  if (!isPrep && Array.isArray(item.attacks)) {
     attacks = item.attacks.slice(0, 2).map((a, idx) => {
-      const used = isTrue(a && a.used);
-      const stars = used && a && a.stars !== null && a.stars !== undefined && a.stars !== ''
+      let used = isTrue(a && a.used);
+      const defenderPos = Number.isInteger(Number(a && a.defender_pos)) && Number(a.defender_pos) > 0 ? Number(a.defender_pos) : null;
+      const defenderName = String((a && a.defender_name) || '').trim().slice(0, 64);
+      const destruction = a && a.destruction !== null && a.destruction !== undefined && a.destruction !== '' && Number.isFinite(Number(a.destruction))
+        ? Math.max(0, Math.min(100, Number(a.destruction)))
+        : null;
+      const stars = a && a.stars !== null && a.stars !== undefined && a.stars !== ''
         ? Math.max(0, Math.min(3, Number(a.stars) || 0))
         : null;
+      // 过滤 VLM 幻觉：如果标记 used=true 但对手/摧毁率/星数全为空，按未使用处理
+      if (used && !defenderPos && !defenderName && destruction === null && stars === null) {
+        used = false;
+      }
       return {
         order: Number(a && a.order) || (idx + 1),
         used,
-        defender_pos: used && Number.isInteger(Number(a && a.defender_pos)) && Number(a.defender_pos) > 0 ? Number(a.defender_pos) : null,
-        defender_name: used ? String((a && a.defender_name) || '').trim().slice(0, 64) : '',
-        destruction: used && Number.isFinite(Number(a && a.destruction)) ? Math.max(0, Math.min(100, Number(a.destruction))) : null,
-        stars,
+        defender_pos: used ? defenderPos : null,
+        defender_name: used ? defenderName : '',
+        destruction: used ? destruction : null,
+        stars: used ? stars : null,
       };
     });
   }
-  const used1 = attacks[0] ? attacks[0].used : (isTrue(item.atk1_used) || (!isTrue(item.atk1_used) && !isTrue(item.atk2_used) && totalStars > 0));
-  const used2 = attacks[1] ? attacks[1].used : (isTrue(item.atk2_used) || totalStars > 3);
+  const used1 = !isPrep && (attacks[0] ? attacks[0].used : (isTrue(item.atk1_used) || (!isTrue(item.atk1_used) && !isTrue(item.atk2_used) && totalStars > 0)));
+  const used2 = !isPrep && (attacks[1] ? attacks[1].used : (isTrue(item.atk2_used) || totalStars > 3));
   const atk1Stars = attacks[0] ? attacks[0].stars : (used1 ? Math.min(3, totalStars) : null);
   const atk2Stars = attacks[1] ? attacks[1].stars : (used2 ? Math.max(0, totalStars - Math.min(3, totalStars)) : null);
   return {
@@ -564,7 +574,7 @@ async function parseImages(data) {
     let batchAdded = 0;
     for (const parsedList of batchResults) {
       for (const item of parsedList) {
-        const norm = normalizeVlmMember(item);
+        const norm = normalizeVlmMember(item, row.phase);
         if (!norm || memberMap.has(norm.pos)) continue;
         memberMap.set(norm.pos, norm);
         batchAdded++;
@@ -676,7 +686,7 @@ async function parseImages(data) {
   const memberMap = new Map();
   for (const parsedList of listResults) {
     for (const item of parsedList) {
-      const norm = normalizeVlmMember(item);
+      const norm = normalizeVlmMember(item, header.phase);
       if (!norm || memberMap.has(norm.pos)) continue;
       memberMap.set(norm.pos, norm);
     }
