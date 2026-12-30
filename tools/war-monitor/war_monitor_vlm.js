@@ -31,6 +31,7 @@ var CFG = {
   btnViewMap: [639, 641],          // 已结束结算面板绿色「查看地图」（绝不点右侧「发起战争！」）
   btnWarDetails: [1196, 646],      // 右下角「对战详细信息」
   btnTab4OurTeam: [722, 66],       // 4-tab 模式第 3 个 tab「我方战队」
+  btnTab4OppTeam: [884, 66],       // 4-tab 模式第 4 个 tab「敌方战队」
 
   listSwipeFrom: [640, 620],
   listSwipeTo: [640, 260],         // 每次上滑 ~360px（约 4.1 行，留 ~1 行重叠防漏人）
@@ -206,9 +207,31 @@ function stopGame() {
   log("收尾强杀完成，pid=" + (pid || "无"));
 }
 
+function captureTeamList(sideTag) {
+  var listImages = [];
+  var prevSig = null;
+  for (var p = 0; p < CFG.maxListPages; p++) {
+    swipe(CFG.listSwipeFrom[0], CFG.listSwipeFrom[1], CFG.listSwipeTo[0], CFG.listSwipeTo[1], CFG.listSwipeMs);
+    sleep(1100);
+    var lRaw = grabRaw("vlm_" + sideTag + "_" + p);
+    if (!lRaw) continue;
+    var curSig = sampleListSignature(lRaw);
+    if (prevSig && isSameSignature(prevSig, curSig)) {
+      log("[" + sideTag + "] 第 " + (p + 1) + " 页已滑到底部，停止翻页");
+      lRaw.recycle();
+      break;
+    }
+    prevSig = curSig;
+    var lB64 = toJpgBase64(lRaw, CFG.cropList, "vlm_" + sideTag + "_crop_" + p);
+    lRaw.recycle();
+    if (lB64) listImages.push(lB64);
+  }
+  return listImages;
+}
+
 function main() {
   try {
-    log("=== 开始部落战 VLM 自动判底分批上报 ===");
+    log("=== 开始部落战 VLM 全量采集 (敌我双方 + 进攻明细) ===");
     sh("am start -n " + CFG.pkg + "/" + CFG.act);
 
     var ok = waitUntilVillage(55);
@@ -226,55 +249,41 @@ function main() {
     var homeB64 = toJpgBase64(homeRaw, CFG.cropHome, "vlm_home_crop");
     if (homeRaw) homeRaw.recycle();
 
-    // 打开「对战详细信息」
+    // 打开「对战详细信息」→ 抓统计横幅
     tap(CFG.btnWarDetails[0], CFG.btnWarDetails[1]);
     sleep(2000);
     var statsRaw = grabRaw("vlm_stats");
     var statsB64 = toJpgBase64(statsRaw, CFG.cropStats, "vlm_stats_crop");
     if (statsRaw) statsRaw.recycle();
 
-    // 切到「我方战队」tab，抓部落标签
+    // 切到「我方战队」tab → 抓部落标签 + 自动翻到底截完我方全部成员
     tap(CFG.btnTab4OurTeam[0], CFG.btnTab4OurTeam[1]);
     sleep(1500);
     var clanRaw = grabRaw("vlm_clan");
     var clanB64 = toJpgBase64(clanRaw, CFG.cropClan, "vlm_clan_crop");
     if (clanRaw) clanRaw.recycle();
+    var ourImages = captureTeamList("our");
 
-    // 自动翻页截完所有成员（直到画面不再变化 = 滑到底部）
-    var listImages = [];
-    var prevSig = null;
-    for (var p = 0; p < CFG.maxListPages; p++) {
-      swipe(CFG.listSwipeFrom[0], CFG.listSwipeFrom[1], CFG.listSwipeTo[0], CFG.listSwipeTo[1], CFG.listSwipeMs);
-      sleep(1100);
-      var lRaw = grabRaw("vlm_list_" + p);
-      if (!lRaw) continue;
-      var curSig = sampleListSignature(lRaw);
-      if (prevSig && isSameSignature(prevSig, curSig)) {
-        log("第 " + (p + 1) + " 页与上一页几乎一致，已滑到底部，停止翻页");
-        lRaw.recycle();
-        break;
-      }
-      prevSig = curSig;
-      var lB64 = toJpgBase64(lRaw, CFG.cropList, "vlm_list_crop_" + p);
-      lRaw.recycle();
-      if (lB64) listImages.push(lB64);
-    }
+    // 切到「敌方战队」tab → 自动翻到底截完敌方全部成员
+    tap(CFG.btnTab4OppTeam[0], CFG.btnTab4OppTeam[1]);
+    sleep(1500);
+    var enemyImages = captureTeamList("enemy");
 
     // 所有截图拿齐，立刻强杀游戏释放云手机内存；脚本继续分批上传直到全部完成
     stopGame();
-    log("共截取列表 " + listImages.length + " 页，开始分批上传服务端调智谱 glm-4v-flash...");
+    log("截图完成：我方 " + ourImages.length + " 页，敌方 " + enemyImages.length + " 页，开始分批上传服务端...");
 
-    // 第 1 批：主页 + 统计 + 部落标签 + 前 2 页列表，创建快照拿到 snapshotId
-    var firstBatch = listImages.slice(0, 2);
+    // 第 1 批：主页 + 统计 + 部落标签 + 我方前 2 页列表
     var firstRes = postJson({
       action: "parseImages",
       token: CFG.reportToken,
+      side: "our",
       clan_tag: CFG.fallbackClanTag,
       captured_at: Date.now(),
       homeImage: homeB64,
       statsImage: statsB64,
       clanImage: clanB64,
-      listImages: firstBatch
+      listImages: ourImages.slice(0, 2)
     });
 
     if (!firstRes || !firstRes.id) {
@@ -285,19 +294,35 @@ function main() {
     var snapshotId = firstRes.id;
     var clanTag = firstRes.clanTag || CFG.fallbackClanTag;
 
-    // 后续批次：每批最多 CFG.batchSize 张高清列表图，追加合并进同一个 snapshotId
-    for (var idx = 2; idx < listImages.length; idx += CFG.batchSize) {
-      var batch = listImages.slice(idx, idx + CFG.batchSize);
-      log("上传追加批次 [" + (idx + 1) + "~" + (idx + batch.length) + "] / " + listImages.length + " 页...");
+    // 我方后续批次
+    for (var i = 2; i < ourImages.length; i += CFG.batchSize) {
+      var ourBatch = ourImages.slice(i, i + CFG.batchSize);
+      log("上传我方追加批次 [" + (i + 1) + "~" + (i + ourBatch.length) + "] / " + ourImages.length);
       postJson({
         action: "parseImages",
         token: CFG.reportToken,
         snapshotId: snapshotId,
+        side: "our",
         clan_tag: clanTag,
-        listImages: batch
+        listImages: ourBatch
       });
     }
-    log("✓ 全部批次上传与合并完成，snapshotId=" + snapshotId);
+
+    // 敌方全部批次
+    for (var j = 0; j < enemyImages.length; j += CFG.batchSize) {
+      var enemyBatch = enemyImages.slice(j, j + CFG.batchSize);
+      log("上传敌方批次 [" + (j + 1) + "~" + (j + enemyBatch.length) + "] / " + enemyImages.length);
+      postJson({
+        action: "parseImages",
+        token: CFG.reportToken,
+        snapshotId: snapshotId,
+        side: "enemy",
+        clan_tag: clanTag,
+        listImages: enemyBatch
+      });
+    }
+
+    log("✓ 敌我双方全部批次上传与合并完成，snapshotId=" + snapshotId);
   } finally {
     stopGame();
   }

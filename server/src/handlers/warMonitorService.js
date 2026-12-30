@@ -66,15 +66,28 @@ function sanitizeMembers(rawMembers) {
     seen.add(pos);
     const attacksLeft = Math.max(0, Math.min(2, Number(m.attacks_left ?? m.attacksLeft ?? 0) || 0));
     const normStar = (v) => (v === null || v === undefined || v === '' ? null : Math.max(0, Math.min(3, Number(v) || 0)));
+    const normAttacks = (arr) => {
+      if (!Array.isArray(arr)) return [];
+      return arr.slice(0, 2).map((a, idx) => ({
+        order: Number(a && a.order) || (idx + 1),
+        used: !!(a && (a.used === true || a.used === 'true' || a.used === 1)),
+        defender_pos: Number.isInteger(Number(a && a.defender_pos)) && Number(a.defender_pos) > 0 ? Number(a.defender_pos) : null,
+        defender_name: String((a && a.defender_name) || '').trim().slice(0, 64),
+        destruction: Number.isFinite(Number(a && a.destruction)) ? Math.max(0, Math.min(100, Number(a.destruction))) : null,
+        stars: a && a.stars !== null && a.stars !== undefined && a.stars !== '' ? Math.max(0, Math.min(3, Number(a.stars) || 0)) : null,
+      }));
+    };
     const atk1 = normStar(m.atk1_stars ?? m.atk1Stars);
     const atk2 = normStar(m.atk2_stars ?? m.atk2Stars);
+    const attacks = normAttacks(m.attacks);
     out.push({
       pos,
       name: String(m.name || '').trim().slice(0, 64),
       attacks_left: attacksLeft,
       atk1_stars: atk1,
       atk2_stars: atk2,
-      total_stars: (atk1 || 0) + (atk2 || 0),
+      total_stars: Math.max(0, Math.min(6, Number(m.total_stars) || ((atk1 || 0) + (atk2 || 0)))),
+      attacks,
       stars_text: String(m.stars_text || m.starsText || '').trim().slice(0, 16),
       attacks_raw: String(m.attacks_raw || m.attacksRaw || '').trim().slice(0, 128),
     });
@@ -123,11 +136,15 @@ async function reportSnapshot(data) {
 
   const rawSummary = data && data.summary && typeof data.summary === 'object' ? data.summary : {};
   const summary = {
+    team_size: Number.isFinite(Number(rawSummary.team_size)) && Number(rawSummary.team_size) > 0 ? Math.round(Number(rawSummary.team_size)) : null,
     our_stars: Number.isFinite(Number(rawSummary.our_stars)) ? Number(rawSummary.our_stars) : null,
     opp_stars: Number.isFinite(Number(rawSummary.opp_stars)) ? Number(rawSummary.opp_stars) : null,
+    our_attacks_used: Number.isFinite(Number(rawSummary.our_attacks_used)) ? Math.round(Number(rawSummary.our_attacks_used)) : null,
+    opp_attacks_used: Number.isFinite(Number(rawSummary.opp_attacks_used)) ? Math.round(Number(rawSummary.opp_attacks_used)) : null,
     our_destruction: Number.isFinite(Number(rawSummary.our_destruction)) ? Number(rawSummary.our_destruction) : null,
     opp_destruction: Number.isFinite(Number(rawSummary.opp_destruction)) ? Number(rawSummary.opp_destruction) : null,
   };
+  const enemyMembers = sanitizeMembers(data.enemy_members || data.enemyMembers);
 
   const sanitizedRaw = {
     clan_tag: clanTag,
@@ -142,6 +159,7 @@ async function reportSnapshot(data) {
     not_attacked_count: notAttackedCount,
     not_attacked: notAttacked,
     members,
+    enemy_members: enemyMembers,
     alert,
     captured_at: capturedAt,
   };
@@ -226,6 +244,7 @@ function getLatest(ctx, data) {
     : [];
   const rawMembers = Array.isArray(rawObj.members) ? rawObj.members : [];
   const members = rawMembers.length >= membersFromTable.length ? rawMembers : membersFromTable;
+  const enemyMembers = Array.isArray(rawObj.enemy_members) ? rawObj.enemy_members : [];
   const alerts = tag
     ? db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts WHERE clan_tag = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(tag)
     : db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts ORDER BY created_at DESC, id DESC LIMIT 20').all();
@@ -247,6 +266,7 @@ function getLatest(ctx, data) {
       raw: rawObj,
     },
     members,
+    enemyMembers,
     notAttacked: members.filter((m) => m.attacks_left > 0),
     alerts,
   };
@@ -375,26 +395,69 @@ const PROMPT_WAR_HEADER = [
   '字段：',
   'our_clan(我方部落名字符串), opp_clan(敌方部落名字符串),',
   'phase(只能是 prep_day / battle_day / war_ended / not_in_war / unknown 之一),',
-  'our_stars(整数或null), opp_stars(整数或null),',
-  'our_destruction(小数如53.26或null), opp_destruction(小数如99.17或null),',
-  'remaining_sec(倒计时换算秒数，如4小时15分钟=15300，无则null),',
+  'team_size(参战人数，如左下21/70则总人数=35，否则null),',
+  'our_stars(我方星数整数或null), opp_stars(敌方星数整数或null),',
+  'our_attacks_used(我方已出刀数整数如21或null), opp_attacks_used(敌方已出刀数整数如47或null),',
+  'our_destruction(我方总摧毁率小数如53.26或null), opp_destruction(敌方总摧毁率小数如100.00或null),',
+  'remaining_sec(倒计时换算秒数，如2小时39分钟=9540，无则null),',
   'clan_tag(以#开头的我方部落标签或空字符串)。',
 ].join('');
 
 const PROMPT_MEMBER_LIST = [
-  '这是部落冲突国服部落战我方战队成员列表截图。请严格只输出JSON数组，不要markdown和多余文字。',
+  '这是部落冲突国服部落战战队成员列表截图。请严格只输出JSON数组，不要markdown和多余文字。',
   '每项包含：',
-  'pos(整数序号), name(玩家昵称，保留原始符号),',
-  'atk1_used(布尔：第1次进攻栏写着“未使用”填false；有百分比/对手名/星星填true),',
-  'atk2_used(布尔：第2次进攻栏写着“未使用”填false；有百分比/对手名/星星填true),',
-  'total_stars(右侧黄框内总星数整数0~6)。',
+  'pos(整数序号), name(玩家昵称，保留原始符号), total_stars(右侧黄框内总星数整数0~6),',
+  'attacks(长度固定为2的数组，依次对应第1次进攻、第2次进攻；每项包含：',
+  'order(1或2), used(布尔，写着“未使用”为false，否则true),',
+  'defender_pos(对手序号整数，未使用填null), defender_name(对手昵称，未使用填空字符串),',
+  'destruction(摧毁率百分比数字如97或100，未使用填null), stars(亮白星数量整数0~3，未使用填null))。',
 ].join('');
 
 const PROMPT_CLAN_TAG = '请从这张部落冲突部落详情截图中识别我方部落标签（以#开头的大写字母和数字，如#2L00R8JLC）。严格只输出标签本身，找不到输出空字符串。';
 
+function normalizeVlmMember(item) {
+  if (!item || typeof item !== 'object') return null;
+  const pos = Number(item.pos);
+  if (!Number.isInteger(pos) || pos < 1 || pos > 50) return null;
+  const isTrue = (v) => v === true || v === 'true' || v === 1;
+  const totalStars = Math.max(0, Math.min(6, Number(item.total_stars) || 0));
+
+  let attacks = [];
+  if (Array.isArray(item.attacks)) {
+    attacks = item.attacks.slice(0, 2).map((a, idx) => {
+      const used = isTrue(a && a.used);
+      const stars = used && a && a.stars !== null && a.stars !== undefined && a.stars !== ''
+        ? Math.max(0, Math.min(3, Number(a.stars) || 0))
+        : null;
+      return {
+        order: Number(a && a.order) || (idx + 1),
+        used,
+        defender_pos: used && Number.isInteger(Number(a && a.defender_pos)) && Number(a.defender_pos) > 0 ? Number(a.defender_pos) : null,
+        defender_name: used ? String((a && a.defender_name) || '').trim().slice(0, 64) : '',
+        destruction: used && Number.isFinite(Number(a && a.destruction)) ? Math.max(0, Math.min(100, Number(a.destruction))) : null,
+        stars,
+      };
+    });
+  }
+  const used1 = attacks[0] ? attacks[0].used : (isTrue(item.atk1_used) || (!isTrue(item.atk1_used) && !isTrue(item.atk2_used) && totalStars > 0));
+  const used2 = attacks[1] ? attacks[1].used : (isTrue(item.atk2_used) || totalStars > 3);
+  const atk1Stars = attacks[0] ? attacks[0].stars : (used1 ? Math.min(3, totalStars) : null);
+  const atk2Stars = attacks[1] ? attacks[1].stars : (used2 ? Math.max(0, totalStars - Math.min(3, totalStars)) : null);
+  return {
+    pos,
+    name: String(item.name || '').trim().slice(0, 64),
+    attacks_left: (used1 ? 0 : 1) + (used2 ? 0 : 1),
+    atk1_stars: atk1Stars,
+    atk2_stars: atk2Stars,
+    total_stars: totalStars,
+    attacks,
+  };
+}
+
 async function parseImages(data) {
   requireMonitorToken(data);
   const existingSnapshotId = Number(data.snapshotId || data.snapshot_id || 0);
+  const side = data.side === 'enemy' ? 'enemy' : 'our';
   const homeImg = data.homeImage || data.home_image || '';
   const statsImg = data.statsImage || data.stats_image || '';
   const clanImg = data.clanImage || data.clan_image || '';
@@ -402,7 +465,7 @@ async function parseImages(data) {
     ? (data.listImages || data.list_images).slice(0, 12)
     : [];
 
-  // 分批追加模式：将后续批次的列表图解析结果合并进同一个 snapshotId
+  // 分批追加模式：将后续批次的列表图解析结果合并进同一个 snapshotId（支持 our / enemy 双方）
   if (Number.isInteger(existingSnapshotId) && existingSnapshotId > 0) {
     const db = getDb();
     const row = db.prepare('SELECT * FROM war_monitor_snapshots WHERE id = ?').get(existingSnapshotId);
@@ -419,46 +482,33 @@ async function parseImages(data) {
       .catch(() => []));
     const batchResults = await Promise.all(batchTasks);
     const rawObj = parseJson(row.raw_json, {});
-    const isTrue = (v) => v === true || v === 'true' || v === 1;
+    const targetKey = side === 'enemy' ? 'enemy_members' : 'members';
     const memberMap = new Map();
-    for (const m of (Array.isArray(rawObj.members) ? rawObj.members : [])) {
+    for (const m of (Array.isArray(rawObj[targetKey]) ? rawObj[targetKey] : [])) {
       if (m && Number.isInteger(Number(m.pos))) memberMap.set(Number(m.pos), m);
     }
     let batchAdded = 0;
     for (const parsedList of batchResults) {
       for (const item of parsedList) {
-        if (!item || typeof item !== 'object') continue;
-        const pos = Number(item.pos);
-        if (!Number.isInteger(pos) || pos < 1 || pos > 50 || memberMap.has(pos)) continue;
-        const u1 = isTrue(item.atk1_used);
-        const u2 = isTrue(item.atk2_used);
-        const totalStars = Math.max(0, Math.min(6, Number(item.total_stars) || 0));
-        const used1 = u1 || (!u1 && !u2 && totalStars > 0);
-        const used2 = u2 || (totalStars > 3);
-        const attacksLeft = (used1 ? 0 : 1) + (used2 ? 0 : 1);
-        memberMap.set(pos, {
-          pos,
-          name: String(item.name || '').trim().slice(0, 64),
-          attacks_left: attacksLeft,
-          atk1_stars: used1 ? Math.min(3, totalStars) : null,
-          atk2_stars: used2 ? Math.max(0, totalStars - Math.min(3, totalStars)) : null,
-          total_stars: totalStars,
-        });
+        const norm = normalizeVlmMember(item);
+        if (!norm || memberMap.has(norm.pos)) continue;
+        memberMap.set(norm.pos, norm);
         batchAdded++;
       }
     }
     const mergedMembers = sanitizeMembers(Array.from(memberMap.values()));
-    const notAttacked = mergedMembers.filter((m) => m.attacks_left > 0);
+    rawObj[targetKey] = mergedMembers;
+    const ourMembers = Array.isArray(rawObj.members) ? rawObj.members : [];
+    const notAttacked = ourMembers.filter((m) => m.attacks_left > 0);
     const ts = now();
     const clanTag = normalizeTag(row.clan_tag || data.clan_tag || data.clanTag || '');
-    rawObj.members = mergedMembers;
     rawObj.not_attacked = notAttacked;
-    rawObj.member_count = mergedMembers.length;
+    rawObj.member_count = ourMembers.length;
     rawObj.not_attacked_count = notAttacked.length;
     const tx = db.transaction(() => {
       db.prepare('UPDATE war_monitor_snapshots SET member_count = ?, not_attacked_count = ?, raw_json = ? WHERE id = ?')
-        .run(mergedMembers.length, notAttacked.length, json(rawObj, {}), existingSnapshotId);
-      if (clanTag && mergedMembers.length) {
+        .run(ourMembers.length, notAttacked.length, json(rawObj, {}), existingSnapshotId);
+      if (side === 'our' && clanTag && ourMembers.length) {
         const upsert = db.prepare(`
           INSERT INTO war_monitor_members (clan_tag, pos, name, attacks_left, stars_text, attacks_raw, updated_at)
           VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -469,7 +519,7 @@ async function parseImages(data) {
             attacks_raw = excluded.attacks_raw,
             updated_at = excluded.updated_at
         `);
-        for (const m of mergedMembers) {
+        for (const m of ourMembers) {
           upsert.run(clanTag, m.pos, m.name, m.attacks_left, m.stars_text || '', m.attacks_raw || '', ts);
         }
       }
@@ -478,10 +528,12 @@ async function parseImages(data) {
     return {
       ok: true,
       id: existingSnapshotId,
+      side,
       clanTag,
       phase: row.phase,
       batchAdded,
-      memberCount: mergedMembers.length,
+      memberCount: ourMembers.length,
+      enemyMemberCount: Array.isArray(rawObj.enemy_members) ? rawObj.enemy_members.length : 0,
       notAttackedCount: notAttacked.length,
     };
   }
@@ -521,14 +573,16 @@ async function parseImages(data) {
     tagTask,
     Promise.all(listTasks),
   ]);
-  // phase / remaining_sec 优先取主页顶部条；our_stars / opp_stars / destruction 优先取 stats 红横幅
   header = {
     our_clan: statsHeader.our_clan || homeHeader.our_clan || '',
     opp_clan: statsHeader.opp_clan || homeHeader.opp_clan || '',
     phase: homeHeader.phase && homeHeader.phase !== 'unknown' ? homeHeader.phase : (statsHeader.phase || 'unknown'),
+    team_size: homeHeader.team_size ?? statsHeader.team_size ?? null,
     remaining_sec: homeHeader.remaining_sec ?? statsHeader.remaining_sec ?? null,
     our_stars: statsHeader.our_stars ?? homeHeader.our_stars ?? null,
     opp_stars: statsHeader.opp_stars ?? homeHeader.opp_stars ?? null,
+    our_attacks_used: homeHeader.our_attacks_used ?? statsHeader.our_attacks_used ?? null,
+    opp_attacks_used: homeHeader.opp_attacks_used ?? statsHeader.opp_attacks_used ?? null,
     our_destruction: statsHeader.our_destruction ?? homeHeader.our_destruction ?? null,
     opp_destruction: statsHeader.opp_destruction ?? homeHeader.opp_destruction ?? null,
     clan_tag: statsHeader.clan_tag || homeHeader.clan_tag || '',
@@ -536,28 +590,12 @@ async function parseImages(data) {
 
   let clanTag = knownTag || normalizeTag(header.clan_tag || '') || tagFromClanImg;
 
-  const isTrue = (v) => v === true || v === 'true' || v === 1;
   const memberMap = new Map();
   for (const parsedList of listResults) {
     for (const item of parsedList) {
-      if (!item || typeof item !== 'object') continue;
-      const pos = Number(item.pos);
-      if (!Number.isInteger(pos) || pos < 1 || pos > 50 || memberMap.has(pos)) continue;
-      const u1 = isTrue(item.atk1_used);
-      const u2 = isTrue(item.atk2_used);
-      const totalStars = Math.max(0, Math.min(6, Number(item.total_stars) || 0));
-      // 兜底：若总星数 > 0，不可能两刀都未使用
-      const used1 = u1 || (!u1 && !u2 && totalStars > 0);
-      const used2 = u2 || (totalStars > 3);
-      const attacksLeft = (used1 ? 0 : 1) + (used2 ? 0 : 1);
-      memberMap.set(pos, {
-        pos,
-        name: String(item.name || '').trim().slice(0, 64),
-        attacks_left: attacksLeft,
-        atk1_stars: used1 ? Math.min(3, totalStars) : null,
-        atk2_stars: used2 ? Math.max(0, totalStars - Math.min(3, totalStars)) : null,
-        total_stars: totalStars,
-      });
+      const norm = normalizeVlmMember(item);
+      if (!norm || memberMap.has(norm.pos)) continue;
+      memberMap.set(norm.pos, norm);
     }
   }
 
@@ -575,8 +613,11 @@ async function parseImages(data) {
     phase: header.phase || data.phase || 'unknown',
     remaining_sec: remainingSec,
     summary: {
+      team_size: header.team_size ?? null,
       our_stars: header.our_stars ?? null,
       opp_stars: header.opp_stars ?? null,
+      our_attacks_used: header.our_attacks_used ?? null,
+      opp_attacks_used: header.opp_attacks_used ?? null,
       our_destruction: header.our_destruction ?? null,
       opp_destruction: header.opp_destruction ?? null,
     },

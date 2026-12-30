@@ -68,6 +68,47 @@ function toCocIso(ms) {
     + 'T' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + '.000Z';
 }
 
+function mapMonitorMembers(rawList, prefix) {
+  return (rawList || []).map(function(m, idx) {
+    var left = Math.max(0, Math.min(2, Number(m.attacks_left || 0)));
+    var used = Math.max(0, 2 - left);
+    var pos = Number(m.pos) || (idx + 1);
+    var attacks = [];
+    if (Array.isArray(m.attacks) && m.attacks.length > 0) {
+      m.attacks.forEach(function(a, aIdx) {
+        if (!a || !a.used) return;
+        attacks.push({
+          order: Number(a.order) || (aIdx + 1),
+          defenderTag: '',
+          defenderName: a.defender_name || '对手',
+          defenderMapPosition: a.defender_pos || '?',
+          stars: a.stars === null || a.stars === undefined ? 0 : (Number(a.stars) || 0),
+          destructionPercentage: a.destruction === null || a.destruction === undefined ? 0 : Number(a.destruction)
+        });
+      });
+    } else {
+      for (var i = 0; i < used; i++) {
+        var st = i === 0 ? (m.atk1_stars !== undefined ? m.atk1_stars : 0) : (m.atk2_stars !== undefined ? m.atk2_stars : 0);
+        attacks.push({
+          order: i + 1,
+          defenderTag: '',
+          defenderName: '对手',
+          defenderMapPosition: '?',
+          stars: st === null ? 0 : (Number(st) || 0),
+          destructionPercentage: 0
+        });
+      }
+    }
+    return {
+      tag: prefix + '_' + pos + '_' + idx,
+      name: m.name || ('#' + pos),
+      mapPosition: pos,
+      townhallLevel: '-',
+      attacks: attacks
+    };
+  });
+}
+
 function mapMonitorToWar(res) {
   var snap = res && res.snapshot;
   if (!snap) return null;
@@ -75,32 +116,15 @@ function mapMonitorToWar(res) {
   var state = phaseMap[snap.phase] || 'inWar';
   var raw = snap.raw || {};
   var summary = raw.summary || {};
-  var members = (res.members || []).map(function(m, idx) {
-    var left = Math.max(0, Math.min(2, Number(m.attacks_left || 0)));
-    var used = Math.max(0, 2 - left);
-    var pos = Number(m.pos) || (idx + 1);
-    var attacks = [];
-    for (var i = 0; i < used; i++) {
-      var st = i === 0 ? (m.atk1_stars !== undefined ? m.atk1_stars : 0) : (m.atk2_stars !== undefined ? m.atk2_stars : 0);
-      attacks.push({
-        order: i + 1,
-        defenderTag: '',
-        defenderName: '对手',
-        defenderMapPosition: '?',
-        stars: st === null ? 0 : (Number(st) || 0),
-        destructionPercentage: 0
-      });
-    }
-    return {
-      tag: 'pos_' + pos + '_' + idx,
-      name: m.name || ('#' + pos),
-      mapPosition: pos,
-      townhallLevel: '-',
-      attacks: attacks
-    };
-  });
-  var totalUsed = members.reduce(function(s, m) { return s + m.attacks.length; }, 0);
-  var teamSize = Math.max(members.length, snap.memberCount || 0);
+  var members = mapMonitorMembers(res.members || [], 'our');
+  var enemyMembers = mapMonitorMembers(res.enemyMembers || raw.enemy_members || [], 'enemy');
+  var ourUsed = summary.our_attacks_used !== null && summary.our_attacks_used !== undefined
+    ? Number(summary.our_attacks_used)
+    : members.reduce(function(s, m) { return s + m.attacks.length; }, 0);
+  var oppUsed = summary.opp_attacks_used !== null && summary.opp_attacks_used !== undefined
+    ? Number(summary.opp_attacks_used)
+    : enemyMembers.reduce(function(s, m) { return s + m.attacks.length; }, 0);
+  var teamSize = Number(summary.team_size) || Math.max(members.length, enemyMembers.length, snap.memberCount || 0);
   var targetMs = snap.remainingSec ? (Number(snap.capturedAt || Date.now()) + snap.remainingSec * 1000) : 0;
   return {
     state: state,
@@ -114,7 +138,7 @@ function mapMonitorToWar(res) {
       clanLevel: 0,
       stars: Number(summary.our_stars || 0),
       destructionPercentage: Number(summary.our_destruction || 0),
-      attacks: totalUsed,
+      attacks: ourUsed,
       members: members
     },
     opponent: {
@@ -123,8 +147,8 @@ function mapMonitorToWar(res) {
       clanLevel: 0,
       stars: Number(summary.opp_stars || 0),
       destructionPercentage: Number(summary.opp_destruction || 0),
-      attacks: 0,
-      members: []
+      attacks: oppUsed,
+      members: enemyMembers
     }
   };
 }
@@ -291,10 +315,10 @@ Page({
 
     var ourMembers = sortedOurMembers.map(function(m, index) {
       var attacks = (m.attacks || []).map(function(a) {
-        var def = sortedEnemyMembers.find(function(em) { return em.tag === a.defenderTag; });
+        var def = a.defenderTag ? sortedEnemyMembers.find(function(em) { return em.tag === a.defenderTag; }) : null;
         return Object.assign({}, a, {
-          defenderName: def ? def.name : '未知',
-          defenderMapPosition: def ? enemyPosMap[a.defenderTag] : '?'
+          defenderName: def ? def.name : (a.defenderName || '未知'),
+          defenderMapPosition: def ? enemyPosMap[a.defenderTag] : (a.defenderMapPosition || '?')
         });
       });
       var bestOpp = m.bestOpponentAttack || null;
@@ -309,10 +333,10 @@ Page({
 
     var enemyMembers = sortedEnemyMembers.map(function(m, index) {
       var attacks = (m.attacks || []).map(function(a) {
-        var def = sortedOurMembers.find(function(om) { return om.tag === a.defenderTag; });
+        var def = a.defenderTag ? sortedOurMembers.find(function(om) { return om.tag === a.defenderTag; }) : null;
         return Object.assign({}, a, {
-          defenderName: def ? def.name : '未知',
-          defenderMapPosition: def ? ourPosMap[a.defenderTag] : '?'
+          defenderName: def ? def.name : (a.defenderName || '未知'),
+          defenderMapPosition: def ? ourPosMap[a.defenderTag] : (a.defenderMapPosition || '?')
         });
       });
       return Object.assign({}, m, {
@@ -569,7 +593,7 @@ Page({
 
   goPlayerDetail: function(e) {
     var targetTag = e.currentTarget.dataset.tag;
-    if (targetTag && String(targetTag).indexOf('pos_') !== 0) {
+    if (targetTag && String(targetTag).indexOf('our_') !== 0 && String(targetTag).indexOf('enemy_') !== 0 && String(targetTag).indexOf('pos_') !== 0) {
       var pages = getCurrentPages();
       if (pages.length >= 2) {
         var prevPage = pages[pages.length - 2];
