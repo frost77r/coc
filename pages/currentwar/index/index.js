@@ -68,10 +68,11 @@ function toCocIso(ms) {
     + 'T' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + '.000Z';
 }
 
-function mapMonitorMembers(rawList, prefix, isPrep) {
+function mapMonitorMembers(rawList, prefix, isPrep, perMember) {
+  var cap = perMember || 2;
   return (rawList || []).map(function(m, idx) {
-    var left = isPrep ? 2 : Math.max(0, Math.min(2, Number(m.attacks_left || 0)));
-    var used = isPrep ? 0 : Math.max(0, 2 - left);
+    var left = isPrep ? cap : Math.max(0, Math.min(cap, Number(m.attacks_left || 0)));
+    var used = isPrep ? 0 : Math.max(0, cap - left);
     var pos = Number(m.pos) || (idx + 1);
     var attacks = [];
     if (!isPrep && Array.isArray(m.attacks) && m.attacks.length > 0) {
@@ -100,11 +101,19 @@ function mapMonitorMembers(rawList, prefix, isPrep) {
         });
       }
     }
+    var bestRaw = !isPrep ? (m.best_opponent_attack || m.bestOpponentAttack || null) : null;
+    var bestOpponentAttack = bestRaw ? {
+      stars: Number(bestRaw.stars || 0),
+      destructionPercentage: Number(bestRaw.destruction !== undefined ? bestRaw.destruction : (bestRaw.destructionPercentage || 0))
+    } : null;
+    var thVal = Number(m.th || m.townhallLevel || m.townHallLevel || 0);
     return {
       tag: prefix + '_' + pos + '_' + idx,
+      playerTag: m.tag || '',
       name: m.name || ('#' + pos),
       mapPosition: pos,
-      townhallLevel: '-',
+      townhallLevel: thVal > 0 ? thVal : '-',
+      bestOpponentAttack: bestOpponentAttack,
       attacks: attacks
     };
   });
@@ -118,8 +127,9 @@ function mapMonitorToWar(res) {
   var raw = snap.raw || {};
   var summary = raw.summary || {};
   var isPrep = state === 'preparation';
-  var members = mapMonitorMembers(res.members || [], 'our', isPrep);
-  var enemyMembers = mapMonitorMembers(res.enemyMembers || raw.enemy_members || [], 'enemy', isPrep);
+  var perMember = Number(summary.attacks_per_member) || 2;
+  var members = mapMonitorMembers(res.members || [], 'our', isPrep, perMember);
+  var enemyMembers = mapMonitorMembers(res.enemyMembers || raw.enemy_members || [], 'enemy', isPrep, perMember);
   var ourUsed = summary.our_attacks_used !== null && summary.our_attacks_used !== undefined
     ? Number(summary.our_attacks_used)
     : members.reduce(function(s, m) { return s + m.attacks.length; }, 0);
@@ -127,28 +137,36 @@ function mapMonitorToWar(res) {
     ? Number(summary.opp_attacks_used)
     : enemyMembers.reduce(function(s, m) { return s + m.attacks.length; }, 0);
   var teamSize = Number(summary.team_size) || Math.max(members.length, enemyMembers.length, snap.memberCount || 0);
-  var targetMs = snap.remainingSec ? (Number(snap.capturedAt || Date.now()) + snap.remainingSec * 1000) : 0;
+  // 优先使用内存直读的绝对 Unix 秒级时间戳（零上传延迟漂移），否则退回 capturedAt + remainingSec
+  var endEpochMs = summary.end_epoch ? (Number(summary.end_epoch) * 1000) : 0;
+  var targetMs = endEpochMs || (snap.remainingSec ? (Number(snap.capturedAt || Date.now()) + snap.remainingSec * 1000) : 0);
+  var startTime = '';
+  var endTime = '';
+  if (state === 'preparation' && targetMs) {
+    startTime = toCocIso(targetMs);
+  } else if ((state === 'inWar' || state === 'warEnded') && targetMs) {
+    startTime = toCocIso(targetMs - 24 * 3600 * 1000);
+    endTime = toCocIso(targetMs);
+  }
   return {
     state: state,
     teamSize: teamSize,
-    attacksPerMember: 2,
-    startTime: state === 'preparation' && targetMs
-      ? toCocIso(targetMs)
-      : (state === 'inWar' && targetMs ? toCocIso(targetMs - 24 * 3600 * 1000) : ''),
-    endTime: state === 'inWar' && targetMs ? toCocIso(targetMs) : '',
+    attacksPerMember: perMember,
+    startTime: startTime,
+    endTime: endTime,
     clan: {
       tag: snap.clanTag || '',
       name: snap.ourClan || '我方部落',
-      clanLevel: 0,
+      clanLevel: Number(summary.our_clan_level || 0),
       stars: Number(summary.our_stars || 0),
       destructionPercentage: Number(summary.our_destruction || 0),
       attacks: ourUsed,
       members: members
     },
     opponent: {
-      tag: '',
+      tag: summary.opp_clan_tag || '',
       name: snap.oppClan || '敌方部落',
-      clanLevel: 0,
+      clanLevel: Number(summary.opp_clan_level || 0),
       stars: Number(summary.opp_stars || 0),
       destructionPercentage: Number(summary.opp_destruction || 0),
       attacks: oppUsed,
@@ -291,7 +309,7 @@ Page({
         self.processWarData(mapped);
         self.setData({
           clanTag: snap.clanTag || tag || '',
-          monitorSourceText: '国服监控 · ' + formatRelativeTime(snap.capturedAt) + '更新',
+          monitorSourceText: ((snap.raw && snap.raw.source === 'memory') ? '国服内存监控 · ' : '国服监控 · ') + formatRelativeTime(snap.capturedAt) + '更新',
           monitorAlert: isCurrentLoginExpired ? '监控账号登录态已过期，请在云手机上重新登录 QQ' : '',
           collapseOur: false
         });
@@ -343,11 +361,13 @@ Page({
           defenderMapPosition: def ? ourPosMap[a.defenderTag] : (a.defenderMapPosition || '?')
         });
       });
+      var bestOpp = m.bestOpponentAttack || null;
       return Object.assign({}, m, {
         mapPosition: index + 1,
         attacks: attacks,
         attackCount: attacks.length,
-        starsEarned: attacks.reduce(function(s, a) { return s + (a.stars || 0); }, 0)
+        starsEarned: attacks.reduce(function(s, a) { return s + (a.stars || 0); }, 0),
+        bestOppDef: bestOpp ? { name: '我方', stars: bestOpp.stars, destruction: bestOpp.destructionPercentage } : null
       });
     });
 

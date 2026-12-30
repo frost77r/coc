@@ -146,21 +146,35 @@ function sanitizeMembers(rawMembers) {
         order: Number(a && a.order) || (idx + 1),
         used: !!(a && (a.used === true || a.used === 'true' || a.used === 1)),
         defender_pos: Number.isInteger(Number(a && a.defender_pos)) && Number(a.defender_pos) > 0 ? Number(a.defender_pos) : null,
+        defender_tag: normalizeTag(a && (a.defender_tag || a.defenderTag)),
         defender_name: String((a && a.defender_name) || '').trim().slice(0, 64),
         destruction: toOptionalNum(a && a.destruction, 0, 100, false),
         stars: toOptionalNum(a && a.stars, 0, 3, true),
+        new_stars: toOptionalNum(a && (a.new_stars ?? a.newStars), 0, 3, true),
+        duration: toOptionalNum(a && a.duration, 0, 600, true),
       }));
     };
     const atk1 = normStar(m.atk1_stars ?? m.atk1Stars);
     const atk2 = normStar(m.atk2_stars ?? m.atk2Stars);
     const attacks = normAttacks(m.attacks);
+    const rawBest = m.best_opponent_attack || m.bestOpponentAttack || null;
+    const bestOpp = rawBest && typeof rawBest === 'object'
+      ? {
+        stars: toOptionalNum(rawBest.stars, 0, 3, true) ?? 0,
+        destruction: toOptionalNum(rawBest.destruction ?? rawBest.destructionPercentage, 0, 100, false) ?? 0,
+      }
+      : null;
+    const th = toOptionalNum(m.th ?? m.townhallLevel ?? m.townHallLevel, 1, 25, true);
     out.push({
       pos,
+      tag: normalizeTag(m.tag),
       name: String(m.name || '').trim().slice(0, 64),
+      th,
       attacks_left: attacksLeft,
       atk1_stars: atk1,
       atk2_stars: atk2,
       total_stars: Math.max(0, Math.min(6, Number(m.total_stars) || ((atk1 || 0) + (atk2 || 0)))),
+      best_opponent_attack: bestOpp,
       attacks,
       stars_text: String(m.stars_text || m.starsText || '').trim().slice(0, 16),
       attacks_raw: String(m.attacks_raw || m.attacksRaw || '').trim().slice(0, 128),
@@ -177,7 +191,12 @@ async function reportSnapshot(data) {
   const phase = VALID_PHASES.has(data.phase) ? data.phase : 'unknown';
   const alert = String(data.alert || '').trim().slice(0, 64);
   const capturedAt = Number(data.captured_at || data.capturedAt) || ts;
-  const remainingSec = toOptionalNum(data.remaining_sec, 0, 25 * 3600, true);
+  const rawSummary = data && data.summary && typeof data.summary === 'object' ? data.summary : {};
+  const endEpoch = toOptionalNum(rawSummary.end_epoch ?? data.end_epoch, 1600000000, 2500000000, true);
+  let remainingSec = toOptionalNum(data.remaining_sec, 0, 25 * 3600, true);
+  if (remainingSec === null && endEpoch !== null && (phase === 'prep_day' || phase === 'battle_day')) {
+    remainingSec = Math.max(0, endEpoch - Math.floor(capturedAt / 1000));
+  }
   const members = sanitizeMembers(data.members);
   const notAttacked = members.length
     ? members.filter((m) => m.attacks_left > 0)
@@ -206,9 +225,13 @@ async function reportSnapshot(data) {
     }
   }
 
-  const rawSummary = data && data.summary && typeof data.summary === 'object' ? data.summary : {};
   const summary = {
     team_size: toOptionalNum(rawSummary.team_size, 1, 50, true),
+    attacks_per_member: toOptionalNum(rawSummary.attacks_per_member, 1, 2, true),
+    end_epoch: endEpoch,
+    our_clan_level: toOptionalNum(rawSummary.our_clan_level, 1, 60, true),
+    opp_clan_level: toOptionalNum(rawSummary.opp_clan_level, 1, 60, true),
+    opp_clan_tag: normalizeTag(rawSummary.opp_clan_tag || data.opp_clan_tag),
     our_stars: toOptionalNum(rawSummary.our_stars, 0, 150, true),
     opp_stars: toOptionalNum(rawSummary.opp_stars, 0, 150, true),
     our_attacks_used: toOptionalNum(rawSummary.our_attacks_used, 0, 100, true),
@@ -220,6 +243,7 @@ async function reportSnapshot(data) {
 
   const sanitizedRaw = {
     complete: data.complete !== false,
+    source: String(data.source || '').trim().slice(0, 32),
     clan_tag: clanTag,
     our_clan: String(data.our_clan || '').trim().slice(0, 64),
     opp_clan: String(data.opp_clan || '').trim().slice(0, 64),
