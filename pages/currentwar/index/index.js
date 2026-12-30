@@ -75,9 +75,10 @@ function mapMonitorToWar(res) {
   var state = phaseMap[snap.phase] || 'inWar';
   var raw = snap.raw || {};
   var summary = raw.summary || {};
-  var members = (res.members || []).map(function(m) {
+  var members = (res.members || []).map(function(m, idx) {
     var left = Math.max(0, Math.min(2, Number(m.attacks_left || 0)));
     var used = Math.max(0, 2 - left);
+    var pos = Number(m.pos) || (idx + 1);
     var attacks = [];
     for (var i = 0; i < used; i++) {
       var st = i === 0 ? (m.atk1_stars !== undefined ? m.atk1_stars : 0) : (m.atk2_stars !== undefined ? m.atk2_stars : 0);
@@ -91,9 +92,9 @@ function mapMonitorToWar(res) {
       });
     }
     return {
-      tag: 'pos_' + m.pos,
-      name: m.name || ('#' + m.pos),
-      mapPosition: m.pos,
+      tag: 'pos_' + pos + '_' + idx,
+      name: m.name || ('#' + pos),
+      mapPosition: pos,
       townhallLevel: '-',
       attacks: attacks
     };

@@ -23,6 +23,7 @@ var CFG = {
   // 手机端放到 /sdcard/脚本/config.local.json 或 /sdcard/coc_war_debug/config.local.json
   reportUrl: "",
   reportToken: "",
+  fallbackClanTag: "", // 可在 config.local.json 配 clanTag，OCR 漏读时兜底
   debugDir: "/sdcard/coc_war_debug/",
   ocrEngine: "gmlkit", // MuMu 12(x86_64转译) 下 paddle 原生库会崩溃；真机 ARM64 云手机可按需改 "paddle"
 
@@ -88,6 +89,7 @@ function loadLocalConfig() {
       var raw = JSON.parse(files.read(cands[i]));
       if (raw && raw.reportUrl) CFG.reportUrl = String(raw.reportUrl).trim();
       if (raw && raw.reportToken) CFG.reportToken = String(raw.reportToken).trim();
+      if (raw && raw.clanTag) CFG.fallbackClanTag = String(raw.clanTag).trim();
       if (raw && raw.ocrEngine) CFG.ocrEngine = String(raw.ocrEngine).trim();
       log("已加载本地配置: " + cands[i]);
       return;
@@ -559,6 +561,7 @@ function main() {
         } else {
           clanTag = parseClanTag(ocrText(detImg, CFG.roiClanInfo));
         }
+        if (!clanTag && CFG.fallbackClanTag) clanTag = CFG.fallbackClanTag;
       } finally {
         detImg.recycle();
       }

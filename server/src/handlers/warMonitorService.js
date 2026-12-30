@@ -106,6 +106,14 @@ async function reportSnapshot(data) {
     }
   }
 
+  const rawSummary = data && data.summary && typeof data.summary === 'object' ? data.summary : {};
+  const summary = {
+    our_stars: Number.isFinite(Number(rawSummary.our_stars)) ? Number(rawSummary.our_stars) : null,
+    opp_stars: Number.isFinite(Number(rawSummary.opp_stars)) ? Number(rawSummary.opp_stars) : null,
+    our_destruction: Number.isFinite(Number(rawSummary.our_destruction)) ? Number(rawSummary.our_destruction) : null,
+    opp_destruction: Number.isFinite(Number(rawSummary.opp_destruction)) ? Number(rawSummary.opp_destruction) : null,
+  };
+
   const sanitizedRaw = {
     clan_tag: clanTag,
     our_clan: String(data.our_clan || '').trim().slice(0, 64),
@@ -114,9 +122,11 @@ async function reportSnapshot(data) {
     phase_raw: String(data.phase_raw || '').trim().slice(0, 64),
     remaining_sec: remainingSec,
     countdown_raw: String(data.countdown_raw || '').trim().slice(0, 64),
+    summary,
     member_count: memberCount,
     not_attacked_count: notAttackedCount,
     not_attacked: notAttacked,
+    members,
     alert,
     captured_at: capturedAt,
   };
@@ -195,9 +205,11 @@ function getLatest(ctx, data) {
     : db.prepare('SELECT * FROM war_monitor_snapshots ORDER BY captured_at DESC, id DESC LIMIT 1').get();
   if (!row) return { ok: true, snapshot: null, members: [], notAttacked: [], alerts: [] };
   const tag = row.clan_tag;
-  const members = tag
+  const rawObj = parseJson(row.raw_json, {});
+  const membersFromTable = tag
     ? db.prepare('SELECT pos, name, attacks_left, stars_text, attacks_raw, updated_at FROM war_monitor_members WHERE clan_tag = ? ORDER BY pos ASC').all(tag)
     : [];
+  const members = membersFromTable.length ? membersFromTable : (Array.isArray(rawObj.members) ? rawObj.members : []);
   const alerts = tag
     ? db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts WHERE clan_tag = ? ORDER BY created_at DESC, id DESC LIMIT 20').all(tag)
     : db.prepare('SELECT id, clan_tag, alert_type, message, created_at FROM war_monitor_alerts ORDER BY created_at DESC, id DESC LIMIT 20').all();
@@ -216,7 +228,7 @@ function getLatest(ctx, data) {
       notAttackedCount: row.not_attacked_count,
       alert: row.alert,
       capturedAt: row.captured_at,
-      raw: parseJson(row.raw_json, {}),
+      raw: rawObj,
     },
     members,
     notAttacked: members.filter((m) => m.attacks_left > 0),
