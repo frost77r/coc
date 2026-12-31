@@ -679,9 +679,9 @@ function reportRankings(data, deps) {
       base.members = toNum(raw.members, 0, 50, true) || 0;
       base.badgeId = badgeId;
       if (badgeUrls) base.badgeUrls = badgeUrls;
-      if (boardType === 'clan') base.clanPoints = toNum(raw.clanPoints ?? raw.points ?? raw.score, 0, 300000, true) || 0;
-      if (boardType === 'builderClan') base.clanBuilderBasePoints = toNum(raw.clanBuilderBasePoints ?? raw.points ?? raw.score, 0, 300000, true) || 0;
-      if (boardType === 'capital') base.clanCapitalPoints = toNum(raw.clanCapitalPoints ?? raw.points ?? raw.score, 0, 300000, true) || 0;
+      if (boardType === 'clan') base.clanPoints = toNum(raw.clanPoints ?? raw.points ?? raw.score, 0, 1000000000, true) || 0;
+      if (boardType === 'builderClan') base.clanBuilderBasePoints = toNum(raw.clanBuilderBasePoints ?? raw.points ?? raw.score, 0, 1000000000, true) || 0;
+      if (boardType === 'capital') base.clanCapitalPoints = toNum(raw.clanCapitalPoints ?? raw.points ?? raw.score, 0, 1000000000, true) || 0;
     } else {
       base.expLevel = toNum(raw.expLevel ?? raw.exp_level, 1, 500, true) || 0;
       base.townHallLevel = toNum(raw.townHallLevel ?? raw.th, 1, 25, true) || 0;

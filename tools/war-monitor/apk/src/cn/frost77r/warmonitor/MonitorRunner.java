@@ -143,6 +143,7 @@ public final class MonitorRunner {
                     return;
                 }
                 uploadParsed(parsed, reportUrl, reportToken, fallbackClanTag, startAll);
+                trySyncClanRosterSilent(apkPath, pid, reportUrl, reportToken);
                 return;
             }
 
@@ -188,6 +189,7 @@ public final class MonitorRunner {
                     return;
                 }
                 uploadParsed(parsed, reportUrl, reportToken, fallbackClanTag, startAll);
+                trySyncClanRosterSilent(apkPath, pid, reportUrl, reportToken);
                 return;
             }
 
@@ -399,8 +401,109 @@ public final class MonitorRunner {
         return false;
     }
 
-    private static JSONObject readWarMemory(String apkPath, String pid) {
-        RootShell.Result r = RootShell.exec("AP=$(command -v app_process64 || command -v app_process); CLASSPATH='" + apkPath + "' \"$AP\" / WarMemReader " + pid, 25);
+    private static void trySyncClanRosterSilent(String apkPath, String pid, String reportUrl, String reportToken) {
+        if (reportUrl == null || reportUrl.length() == 0 || reportToken == null || reportToken.length() == 0) return;
+        try {
+            JSONObject clan = readMemCommand(apkPath, "--clan " + pid);
+            if (clan == null || !clan.optBoolean("ok", false)) return;
+            JSONObject body = new JSONObject();
+            body.put("action", "reportClanRoster");
+            body.put("token", reportToken);
+            body.put("captured_at", System.currentTimeMillis());
+            body.put("clan_tag", clan.optString("clan_tag", ""));
+            body.put("clan", clan.optJSONObject("clan"));
+            body.put("members", clan.optJSONArray("members"));
+            String resp = postJson(reportUrl, body.toString(), 25000);
+            LogBus.append("顺带同步部落50人成功: " + (resp != null ? resp : "无响应"));
+        } catch (Exception ignored) {}
+    }
+
+    public static void runClanRosterOnce(Context ctx, String reportUrl, String reportToken) {
+        if (!BUSY.compareAndSet(false, true)) {
+            LogBus.append("已有采集任务运行中，跳过");
+            return;
+        }
+        try {
+            LogBus.append("=== 开始同步部落 50 人名单 ===");
+            String pid = getGamePid();
+            if (pid.length() == 0) {
+                LogBus.append("未找到运行中的 CoC 进程，请先打开游戏并点开「我的部落」");
+                return;
+            }
+            String apkPath = ctx.getApplicationInfo().sourceDir;
+            JSONObject res = readMemCommand(apkPath, "--clan " + pid);
+            if (res == null || !res.optBoolean("ok", false)) {
+                LogBus.append("未读取到部落成员: " + (res != null ? res.optString("error", "无数据") : "无输出"));
+                return;
+            }
+            int cnt = res.optJSONArray("members") != null ? res.optJSONArray("members").length() : 0;
+            JSONObject clanObj = res.optJSONObject("clan");
+            LogBus.append("✓ 读取成功(" + res.optLong("elapsed_ms") + "ms): "
+                + (clanObj != null ? clanObj.optString("name") : "") + " "
+                + res.optString("clan_tag") + " | 成员=" + cnt);
+            if (reportUrl == null || reportUrl.length() == 0 || reportToken == null || reportToken.length() == 0) {
+                LogBus.append("未填写上报地址或 Token，跳过上传");
+                return;
+            }
+            JSONObject body = new JSONObject();
+            body.put("action", "reportClanRoster");
+            body.put("token", reportToken);
+            body.put("captured_at", System.currentTimeMillis());
+            body.put("clan_tag", res.optString("clan_tag", ""));
+            body.put("clan", clanObj != null ? clanObj : new JSONObject());
+            body.put("members", res.optJSONArray("members"));
+            String resp = postJson(reportUrl, body.toString(), 30000);
+            LogBus.append("部落名单上报响应: " + (resp != null ? resp : "失败"));
+        } catch (Throwable t) {
+            LogBus.append("同步部落异常: " + t.getClass().getSimpleName() + ": " + t.getMessage());
+        } finally {
+            BUSY.set(false);
+        }
+    }
+
+    public static void runRankingsOnce(Context ctx, String reportUrl, String reportToken) {
+        if (!BUSY.compareAndSet(false, true)) {
+            LogBus.append("已有采集任务运行中，跳过");
+            return;
+        }
+        try {
+            LogBus.append("=== 开始同步国服 Top200 排行榜 ===");
+            String pid = getGamePid();
+            if (pid.length() == 0) {
+                LogBus.append("未找到运行中的 CoC 进程，请先打开游戏并点开「顶级部落」榜单");
+                return;
+            }
+            String apkPath = ctx.getApplicationInfo().sourceDir;
+            String[] boards = new String[] { "clan", "capital" };
+            for (String b : boards) {
+                JSONObject res = readMemCommand(apkPath, "--rankings " + pid + " " + b);
+                if (res == null || !res.optBoolean("ok", false)) {
+                    LogBus.append("榜单 [" + b + "] 未命中: " + (res != null ? res.optString("error", "无数据") : "无输出"));
+                    continue;
+                }
+                int cnt = res.optInt("count", 0);
+                LogBus.append("✓ 榜单 [" + b + "] 读取 " + cnt + " 条 (" + res.optLong("elapsed_ms") + "ms)");
+                if (reportUrl == null || reportUrl.length() == 0 || reportToken == null || reportToken.length() == 0) {
+                    continue;
+                }
+                JSONObject body = new JSONObject();
+                body.put("action", "reportRankings");
+                body.put("token", reportToken);
+                body.put("boardType", b);
+                body.put("captured_at", System.currentTimeMillis());
+                body.put("items", res.optJSONArray("items"));
+                String resp = postJson(reportUrl, body.toString(), 30000);
+                LogBus.append("榜单 [" + b + "] 上报响应: " + (resp != null ? resp : "失败"));
+            }
+        } catch (Throwable t) {
+            LogBus.append("同步榜单异常: " + t.getClass().getSimpleName() + ": " + t.getMessage());
+        } finally {
+            BUSY.set(false);
+        }
+    }
+
+    private static JSONObject readMemCommand(String apkPath, String args) {
+        RootShell.Result r = RootShell.exec("AP=$(command -v app_process64 || command -v app_process); CLASSPATH='" + apkPath + "' \"$AP\" / WarMemReader " + args, 25);
         String out = r.stdout == null ? "" : r.stdout.trim();
         if (out.length() == 0) {
             try {
@@ -418,17 +521,14 @@ public final class MonitorRunner {
             if (line.startsWith("{")) {
                 try {
                     return new JSONObject(line);
-                } catch (Exception e) {
-                    try {
-                        JSONObject o = new JSONObject();
-                        o.put("ok", false);
-                        o.put("error", "JSON解析失败: " + e.getMessage());
-                        return o;
-                    } catch (Exception ignored) {}
-                }
+                } catch (Exception ignored) {}
             }
         }
         return null;
+    }
+
+    private static JSONObject readWarMemory(String apkPath, String pid) {
+        return readMemCommand(apkPath, pid);
     }
 
     private static String postJson(String urlStr, String bodyStr, int timeoutMs) {

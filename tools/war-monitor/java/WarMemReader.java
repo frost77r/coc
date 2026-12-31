@@ -200,6 +200,25 @@ public class WarMemReader {
             runSelfTest();
             return;
         }
+        if (args != null && args.length >= 2 && "--clan".equals(args[0])) {
+            try {
+                int clanPid = Integer.parseInt(args[1].trim());
+                System.out.println(readClanRosterFromPid(clanPid, System.currentTimeMillis()));
+            } catch (Throwable t) {
+                printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+            }
+            return;
+        }
+        if (args != null && args.length >= 2 && "--rankings".equals(args[0])) {
+            try {
+                int rkPid = Integer.parseInt(args[1].trim());
+                String boardType = args.length >= 3 ? args[2].trim() : "clan";
+                System.out.println(readRankingsFromPid(rkPid, boardType, System.currentTimeMillis()));
+            } catch (Throwable t) {
+                printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+            }
+            return;
+        }
         if (args != null && args.length >= 3 && "--probe".equals(args[0])) {
             try {
                 int probePid = Integer.parseInt(args[1].trim());
@@ -313,6 +332,294 @@ public class WarMemReader {
                     }
                 }
                 sb.append("]}");
+            }
+            sb.append("]}");
+            return sb.toString();
+        } finally {
+            if (raf != null) try { raf.close(); } catch (Exception ignore) {}
+        }
+    }
+
+    /**
+     * 只读流式提取「我的部落 & 50 人成员名单」（零 vtable 依赖，峰值内存 < 6MB）。
+     * 已在 MuMu 12 国服实证锁定：
+     *   - LogicArrayList<AllianceMemberEntry*>: +0x10 dataPtr, +0x18 size, +0x1c cap
+     *   - AllianceMemberEntry: +0x28 avatarId, +0x30 homeId, +0x38 name*, +0x40 role,
+     *       +0x44 expLevel, +0x50 trophies, +0x54 bbTrophies, +0x58 donations,
+     *       +0x5c donationsReceived, +0x60 clanRank, +0x64 prevClanRank, +0x70 thRaw, +0xb8 == -1
+     *   - AllianceFullEntry: +0x18 AllianceHeaderEntry*, +0x20 memberList*
+     *   - AllianceHeaderEntry: +0x00 clanId, +0x08 name*, +0x10 badgeId, +0x18 membersCount,
+     *       +0x20 clanPoints, +0x48 clanLevel, +0x9c prosperity
+     */
+    private static String readClanRosterFromPid(int pid, long t0) throws Exception {
+        List<Region> regions = parseHeapRegions(pid);
+        if (regions.isEmpty()) return "{\"ok\":false,\"error\":\"未找到可读堆区域\"}";
+
+        RandomAccessFile raf = null;
+        try {
+            raf = new RandomAccessFile("/proc/" + pid + "/mem", "r");
+            ProcMem mem = new ProcMem(raf.getChannel(), regions);
+            byte[] streamBuf = new byte[STREAM_BUF_BYTES + OVERLAP_BYTES];
+            ByteBuffer bb = ByteBuffer.wrap(streamBuf);
+
+            long bestListAddr = 0L;
+            long bestDataPtr = 0L;
+            int bestSize = 0;
+
+            for (int ri = 0; ri < regions.size(); ri++) {
+                Region r = regions.get(ri);
+                long pos = r.start;
+                while (pos < r.end) {
+                    int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                    int got = readChunk(mem.ch, pos, want, bb);
+                    if (got < 0x20) break;
+                    int lim = got - 0x20;
+                    for (int off = 0; off <= lim; off += 8) {
+                        int sz = getI32LE(streamBuf, off + 0x18);
+                        int cap = getI32LE(streamBuf, off + 0x1c);
+                        if (sz < 1 || sz > 50 || cap < sz || cap > 64) continue;
+                        long dataPtr = getU64LE(streamBuf, off + 0x10);
+                        if (dataPtr < 0x100000000L || dataPtr > 0x7fffffffffffL || (dataPtr & 7L) != 0L) continue;
+                        byte[] arrFirst = mem.readExact(dataPtr, 8);
+                        if (arrFirst == null) continue;
+                        long m0 = getU64LE(arrFirst, 0);
+                        if (!looksLikeClanMember(mem, m0)) continue;
+                        if (sz >= 2) {
+                            byte[] arrSecond = mem.readExact(dataPtr + 8L, 8);
+                            if (arrSecond == null || !looksLikeClanMember(mem, getU64LE(arrSecond, 0))) continue;
+                        }
+                        if (sz > bestSize) {
+                            bestSize = sz;
+                            bestListAddr = pos + off;
+                            bestDataPtr = dataPtr;
+                        }
+                    }
+                    if (pos + got >= r.end) break;
+                    pos += STREAM_BUF_BYTES;
+                }
+            }
+
+            if (bestListAddr == 0L || bestSize <= 0) {
+                return "{\"ok\":false,\"error\":\"未在内存中定位到部落成员列表（请先打开游戏内「我的部落」页面）\"}";
+            }
+
+            // 读取最多 50 位成员
+            byte[] ptrsBuf = mem.readExact(bestDataPtr, bestSize * 8);
+            if (ptrsBuf == null) return "{\"ok\":false,\"error\":\"成员指针数组读取失败\"}";
+
+            StringBuilder membersJson = new StringBuilder(bestSize * 160);
+            membersJson.append('[');
+            int validCount = 0;
+            for (int i = 0; i < bestSize; i++) {
+                long mp = getU64LE(ptrsBuf, i * 8);
+                byte[] mb = mem.readExact(mp, 0xc0);
+                if (mb == null) continue;
+                String tag = mem.readLogicLongTag(getU64LE(mb, 0x28));
+                long namePtr = getU64LE(mb, 0x38);
+                String name = namePtr > 0x100000000L ? mem.readScString(namePtr) : "";
+                if (tag.isEmpty() || name.isEmpty()) continue;
+
+                int roleCode = getI32LE(mb, 0x40);
+                String roleStr = roleCode == 2 ? "leader" : roleCode == 4 ? "coLeader" : roleCode == 3 ? "admin" : "member";
+                int expLevel = getI32LE(mb, 0x44);
+                int trophies = getI32LE(mb, 0x50);
+                int bbTrophies = getI32LE(mb, 0x54);
+                int donations = getI32LE(mb, 0x58);
+                int donationsRec = getI32LE(mb, 0x5c);
+                int clanRank = getI32LE(mb, 0x60);
+                int prevRank = getI32LE(mb, 0x64);
+                int thRaw = getI32LE(mb, 0x70);
+                int th = (thRaw >= 0 && thRaw <= 24) ? (thRaw + 1) : 0;
+
+                if (validCount > 0) membersJson.append(',');
+                membersJson.append('{');
+                membersJson.append("\"tag\":\"").append(jsonEscape(tag)).append('"');
+                membersJson.append(",\"name\":\"").append(jsonEscape(name)).append('"');
+                membersJson.append(",\"role\":\"").append(roleStr).append('"');
+                membersJson.append(",\"expLevel\":").append(expLevel);
+                membersJson.append(",\"townHallLevel\":").append(th);
+                membersJson.append(",\"trophies\":").append(trophies);
+                membersJson.append(",\"builderBaseTrophies\":").append(bbTrophies);
+                membersJson.append(",\"donations\":").append(donations);
+                membersJson.append(",\"donationsReceived\":").append(donationsRec);
+                membersJson.append(",\"clanRank\":").append(clanRank);
+                membersJson.append(",\"previousClanRank\":").append(prevRank);
+                membersJson.append('}');
+                validCount++;
+            }
+            membersJson.append(']');
+
+            // 反查父对象 AllianceFullEntry (+0x20 == bestListAddr, +0x18 == AllianceHeaderEntry*)
+            String clanTag = "";
+            String clanName = "";
+            long badgeId = 0L;
+            int clanLevel = 0;
+            int clanPoints = 0;
+            int membersCount = validCount;
+            outer:
+            for (int ri = 0; ri < regions.size(); ri++) {
+                Region r = regions.get(ri);
+                long pos = r.start;
+                while (pos < r.end) {
+                    int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                    int got = readChunk(mem.ch, pos, want, bb);
+                    if (got < 0x10) break;
+                    int lim = got - 0x10;
+                    for (int off = 8; off <= lim; off += 8) {
+                        if (getU64LE(streamBuf, off) != bestListAddr) continue;
+                        long hdrPtr = getU64LE(streamBuf, off - 8);
+                        byte[] hb = mem.readExact(hdrPtr, 0xa4);
+                        if (hb == null) continue;
+                        String t = mem.readLogicLongTag(getU64LE(hb, 0x00));
+                        long nPtr = getU64LE(hb, 0x08);
+                        String n = nPtr > 0x100000000L ? mem.readScString(nPtr) : "";
+                        int lvl = getI32LE(hb, 0x48);
+                        if (t.length() >= 4 && !n.isEmpty() && lvl >= 1 && lvl <= 60) {
+                            clanTag = t;
+                            clanName = n;
+                            badgeId = getI32LE(hb, 0x10) & 0xffffffffL;
+                            membersCount = getI32LE(hb, 0x18);
+                            clanPoints = getI32LE(hb, 0x20);
+                            clanLevel = lvl;
+                            break outer;
+                        }
+                    }
+                    if (pos + got >= r.end) break;
+                    pos += STREAM_BUF_BYTES;
+                }
+            }
+
+            long elapsedMs = System.currentTimeMillis() - t0;
+            StringBuilder sb = new StringBuilder(membersJson.length() + 256);
+            sb.append("{\"ok\":true,\"source\":\"memory\",\"elapsed_ms\":").append(elapsedMs);
+            sb.append(",\"clan_tag\":\"").append(jsonEscape(clanTag)).append('"');
+            sb.append(",\"clan\":{\"tag\":\"").append(jsonEscape(clanTag)).append('"');
+            sb.append(",\"name\":\"").append(jsonEscape(clanName)).append('"');
+            sb.append(",\"badgeId\":").append(badgeId);
+            sb.append(",\"clanLevel\":").append(clanLevel > 0 ? clanLevel : 1);
+            sb.append(",\"clanPoints\":").append(clanPoints);
+            sb.append(",\"members\":").append(membersCount > 0 ? membersCount : validCount);
+            sb.append('}');
+            sb.append(",\"members\":").append(membersJson);
+            sb.append('}');
+            return sb.toString();
+        } finally {
+            if (raf != null) try { raf.close(); } catch (Exception ignore) {}
+        }
+    }
+
+    private static boolean looksLikeClanMember(ProcMem mem, long addr) {
+        if (addr < 0x100000000L || addr > 0x7fffffffffffL || (addr & 7L) != 0L) return false;
+        byte[] mb = mem.readExact(addr, 0xc0);
+        if (mb == null) return false;
+        if (getI32LE(mb, 0xb8) != -1) return false;
+        int role = getI32LE(mb, 0x40);
+        int exp = getI32LE(mb, 0x44);
+        int thRaw = getI32LE(mb, 0x70);
+        if (role < 1 || role > 4 || exp < 1 || exp > 500 || thRaw < 0 || thRaw > 25) return false;
+        long tagPtr = getU64LE(mb, 0x28);
+        String tag = mem.readLogicLongTag(tagPtr);
+        if (tag.length() < 4 || tag.charAt(0) != '#') return false;
+        long namePtr = getU64LE(mb, 0x38);
+        String name = namePtr > 0x100000000L ? mem.readScString(namePtr) : "";
+        return !name.isEmpty();
+    }
+
+    /**
+     * 只读流式提取国服 Top 200 部落排行榜（零 vtable 依赖，峰值内存 < 6MB）。
+     * 已在 MuMu 12 国服「顶级部落」实证锁定条目结构（stride/字段偏移）：
+     *   - +0x00 LogicLong* clanId
+     *   - +0x08 sc::String* name
+     *   - +0x10 u32 rank (1..200)
+     *   - +0x14 u32 score (clanPoints / prosperity)
+     *   - +0x18 u32 previousRank
+     *   - +0x20 u32 members (1..50)
+     *   - +0x24 u32 badgeId
+     *   - +0x30 u32 clanLevel (1..60)
+     *   - +0x38 u32 flag (262404 = 0x040104)
+     */
+    private static String readRankingsFromPid(int pid, String boardType, long t0) throws Exception {
+        List<Region> regions = parseHeapRegions(pid);
+        if (regions.isEmpty()) return "{\"ok\":false,\"error\":\"未找到可读堆区域\"}";
+
+        RandomAccessFile raf = null;
+        try {
+            raf = new RandomAccessFile("/proc/" + pid + "/mem", "r");
+            ProcMem mem = new ProcMem(raf.getChannel(), regions);
+            byte[] streamBuf = new byte[STREAM_BUF_BYTES + OVERLAP_BYTES];
+            ByteBuffer bb = ByteBuffer.wrap(streamBuf);
+
+            // 按 score 区间聚类：若同时缓存了「顶级繁荣部落」(千万级) 与「顶级联赛部落」(十万级)，
+            // 优先选与 boardType 匹配的集合，绝不混榜！
+            Map<Integer, String> highScore = new HashMap<Integer, String>(); // >= 1,000,000 (繁荣部落榜)
+            Map<Integer, String> lowScore = new HashMap<Integer, String>();  // < 1,000,000 (联赛/积分部落榜)
+            for (int ri = 0; ri < regions.size(); ri++) {
+                Region r = regions.get(ri);
+                long pos = r.start;
+                while (pos < r.end) {
+                    int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                    int got = readChunk(mem.ch, pos, want, bb);
+                    if (got < 0x40) break;
+                    int lim = got - 0x40;
+                    for (int off = 0; off <= lim; off += 8) {
+                        if (getI32LE(streamBuf, off + 0x38) != 0x00040104) continue;
+                        int rank = getI32LE(streamBuf, off + 0x10);
+                        int score = getI32LE(streamBuf, off + 0x14);
+                        int prevRank = getI32LE(streamBuf, off + 0x18);
+                        int members = getI32LE(streamBuf, off + 0x20);
+                        int clanLevel = getI32LE(streamBuf, off + 0x30);
+                        if (rank < 1 || rank > 200 || prevRank < 0 || prevRank > 500) continue;
+                        if (members < 1 || members > 50 || clanLevel < 1 || clanLevel > 60) continue;
+                        if (score < 1000 || score > 500000000) continue;
+                        long tagPtr = getU64LE(streamBuf, off);
+                        String tag = mem.readLogicLongTag(tagPtr);
+                        if (tag.length() < 4 || tag.charAt(0) != '#') continue;
+                        long namePtr = getU64LE(streamBuf, off + 0x08);
+                        String name = namePtr > 0x100000000L ? mem.readScString(namePtr) : "";
+                        if (name.isEmpty()) continue;
+                        long badgeId = getI32LE(streamBuf, off + 0x24) & 0xffffffffL;
+                        Map<Integer, String> target = score >= 1000000 ? highScore : lowScore;
+                        if (!target.containsKey(rank)) {
+                            String item = "{\"rank\":" + rank
+                                + ",\"previousRank\":" + (prevRank > 0 ? prevRank : rank)
+                                + ",\"tag\":\"" + jsonEscape(tag) + '"'
+                                + ",\"name\":\"" + jsonEscape(name) + '"'
+                                + ",\"clanLevel\":" + clanLevel
+                                + ",\"members\":" + members
+                                + ",\"badgeId\":" + badgeId
+                                + ",\"score\":" + score
+                                + "}";
+                            target.put(rank, item);
+                        }
+                    }
+                    if (pos + got >= r.end) break;
+                    pos += STREAM_BUF_BYTES;
+                }
+            }
+
+            Map<Integer, String> byRank = (highScore.size() >= lowScore.size() && !highScore.isEmpty())
+                ? highScore
+                : (!lowScore.isEmpty() ? lowScore : highScore);
+            if ("capital".equals(boardType) && !lowScore.isEmpty()) {
+                byRank = lowScore;
+            } else if ("clan".equals(boardType) && !highScore.isEmpty()) {
+                byRank = highScore;
+            }
+
+            if (byRank.isEmpty()) {
+                return "{\"ok\":false,\"error\":\"未在内存中定位到国服排行榜数据（请先打开游戏内「顶级部落」榜单）\"}";
+            }
+
+            List<Integer> ranks = new ArrayList<Integer>(byRank.keySet());
+            Collections.sort(ranks);
+            StringBuilder sb = new StringBuilder(ranks.size() * 140 + 128);
+            sb.append("{\"ok\":true,\"source\":\"memory\",\"boardType\":\"").append(jsonEscape(boardType)).append('"');
+            sb.append(",\"elapsed_ms\":").append(System.currentTimeMillis() - t0);
+            sb.append(",\"count\":").append(ranks.size());
+            sb.append(",\"items\":[");
+            for (int i = 0; i < ranks.size(); i++) {
+                if (i > 0) sb.append(',');
+                sb.append(byRank.get(ranks.get(i)));
             }
             sb.append("]}");
             return sb.toString();

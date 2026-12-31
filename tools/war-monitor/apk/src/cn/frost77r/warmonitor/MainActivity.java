@@ -219,6 +219,40 @@ public class MainActivity extends Activity {
         btnRow2.addView(btnKill);
         form.addView(btnRow2);
 
+        LinearLayout btnRow3 = makeBtnRow();
+        Button btnClan = makeButton("同步部落50人", "#7C3AED");
+        btnClan.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                savePrefs();
+                final String url = etUrl.getText().toString().trim();
+                final String token = etToken.getText().toString().trim();
+                new Thread(new Runnable() {
+                    @Override public void run() { MonitorRunner.runClanRosterOnce(getApplicationContext(), url, token); }
+                }).start();
+            }
+        });
+        btnRow3.addView(btnClan);
+
+        View sp3 = new View(this);
+        sp3.setLayoutParams(new LinearLayout.LayoutParams(dp(8), 1));
+        btnRow3.addView(sp3);
+
+        Button btnRank = makeButton("同步国服榜单", "#EA580C");
+        btnRank.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                savePrefs();
+                final String url = etUrl.getText().toString().trim();
+                final String token = etToken.getText().toString().trim();
+                new Thread(new Runnable() {
+                    @Override public void run() { MonitorRunner.runRankingsOnce(getApplicationContext(), url, token); }
+                }).start();
+            }
+        });
+        btnRow3.addView(btnRank);
+        form.addView(btnRow3);
+
         topScroll.addView(form);
         outer.addView(topScroll);
 
