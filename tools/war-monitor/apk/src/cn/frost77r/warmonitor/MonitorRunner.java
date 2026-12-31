@@ -70,7 +70,7 @@ public final class MonitorRunner {
             return;
         }
         try {
-            LogBus.append("=== 开始环境自检 (v1.2.3) ===");
+            LogBus.append("=== 开始环境自检 (v1.2.4) ===");
             RootShell.Result rId = RootShell.exec("id", 8);
             String idOut = rId.stdout.trim();
             boolean rootOk = idOut.contains("uid=0");
@@ -674,8 +674,10 @@ public final class MonitorRunner {
             for (String b : boards) {
                 if (mode != MODE_SILENT) {
                     if ("player".equals(b)) {
-                        LogBus.append("切换到「顶级玩家」...");
+                        LogBus.append("切换到「顶级玩家」→「顶级联赛玩家」...");
                         tapScaled(lastW, lastH, 795.0, 76.0);
+                        sleepMs(1500);
+                        tapScaled(lastW, lastH, 856.0, 152.0);
                         sleepMs(2500);
                     } else if ("clan".equals(b)) {
                         LogBus.append("切换到「顶级部落」...");

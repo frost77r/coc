@@ -769,8 +769,9 @@ public class WarMemReader {
             byte[] streamBuf = new byte[STREAM_BUF_BYTES + OVERLAP_BYTES];
             ByteBuffer bb = ByteBuffer.wrap(streamBuf);
 
-            Map<Integer, String> highScore = new HashMap<Integer, String>(); // >= 1000 (联赛/奖杯玩家)
-            Map<Integer, String> lowScore = new HashMap<Integer, String>();  // < 1000 (繁荣玩家)
+            Map<Integer, String> leagueScore = new HashMap<Integer, String>();     // 1000..49999 (联赛/奖杯玩家)
+            Map<Integer, String> prosperityScore = new HashMap<Integer, String>(); // >= 50000 (繁荣玩家)
+            Map<Integer, String> lowScore = new HashMap<Integer, String>();        // < 1000
             for (int ri = 0; ri < regions.size(); ri++) {
                 Region r = regions.get(ri);
                 long pos = r.start;
@@ -805,7 +806,9 @@ public class WarMemReader {
                         String clanName = clanNamePtr > 0x100000000L ? mem.readScString(clanNamePtr) : "";
                         long clanBadgeId = getI32LE(streamBuf, off + 0x58) & 0xffffffffL;
 
-                        Map<Integer, String> target = score >= 1000 ? highScore : lowScore;
+                        Map<Integer, String> target = score >= 50000
+                            ? prosperityScore
+                            : (score >= 1000 ? leagueScore : lowScore);
                         if (!target.containsKey(rank)) {
                             StringBuilder it = new StringBuilder(160);
                             it.append("{\"rank\":").append(rank);
@@ -828,7 +831,9 @@ public class WarMemReader {
                 }
             }
 
-            Map<Integer, String> byRank = highScore.size() >= lowScore.size() ? highScore : lowScore;
+            Map<Integer, String> byRank = !leagueScore.isEmpty()
+                ? leagueScore
+                : (!prosperityScore.isEmpty() ? prosperityScore : lowScore);
             if (byRank.isEmpty()) {
                 return "{\"ok\":false,\"error\":\"未在内存中定位到国服玩家排行榜数据（请先打开游戏内「顶级玩家」榜单）\"}";
             }
