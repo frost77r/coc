@@ -231,6 +231,32 @@ public class WarMemReader {
             }
             return;
         }
+        if (args != null && args.length >= 2 && "--clan-all".equals(args[0])) {
+            long t0 = System.currentTimeMillis();
+            try {
+                int pid = Integer.parseInt(args[1].trim());
+                String expectedTag = args.length >= 3 ? args[2].trim().toUpperCase(Locale.ROOT) : "";
+                if (!expectedTag.isEmpty() && expectedTag.charAt(0) != '#') {
+                    expectedTag = "#" + expectedTag;
+                }
+                String rosterJson;
+                try { rosterJson = readClanRosterFromPid(pid, expectedTag, t0); }
+                catch (Throwable t) { rosterJson = "{\"ok\":false,\"error\":\"" + jsonEscape(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage())) + "\"}"; }
+                String warlogJson;
+                try { warlogJson = readWarLogFromPid(pid, t0); }
+                catch (Throwable t) { warlogJson = "{\"ok\":false,\"error\":\"" + jsonEscape(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage())) + "\"}"; }
+                String raidJson;
+                try { raidJson = readCapitalRaidFromPid(pid, t0); }
+                catch (Throwable t) { raidJson = "{\"ok\":false,\"error\":\"" + jsonEscape(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage())) + "\"}"; }
+                System.out.println("{\"ok\":true,\"elapsed_ms\":" + (System.currentTimeMillis() - t0)
+                    + ",\"roster\":" + rosterJson
+                    + ",\"warlog\":" + warlogJson
+                    + ",\"raid\":" + raidJson + "}");
+            } catch (Throwable t) {
+                printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+            }
+            return;
+        }
         if (args != null && args.length >= 2 && "--rankings".equals(args[0])) {
             try {
                 int rkPid = Integer.parseInt(args[1].trim());
