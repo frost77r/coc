@@ -13,6 +13,15 @@ const { ensureClanBadgeUrl } = require('../utils/clanBadgeComposer');
 
 const VALID_RANKING_BOARDS = new Set(['clan', 'player', 'builderClan', 'builderPlayer', 'capital']);
 const VALID_ROLES = new Set(['leader', 'coLeader', 'admin', 'member']);
+const WAR_LEAGUE_NAMES = [
+  '',
+  'Bronze League III', 'Bronze League II', 'Bronze League I',
+  'Silver League III', 'Silver League II', 'Silver League I',
+  'Gold League III', 'Gold League II', 'Gold League I',
+  'Crystal League III', 'Crystal League II', 'Crystal League I',
+  'Master League III', 'Master League II', 'Master League I',
+  'Champion League III', 'Champion League II', 'Champion League I',
+];
 
 function normalizeTag(tag) {
   const s = String(tag || '').trim().toUpperCase().replace(/\s+/g, '').replace(/O/g, '0');
@@ -323,7 +332,11 @@ function reportClanRoster(data, deps) {
     warWins: toNum(rawClan.warWins ?? rawClan.war_wins, 0, 10000, true) || 0,
     warTies: toNum(rawClan.warTies ?? rawClan.war_ties, 0, 10000, true) || 0,
     warLosses: toNum(rawClan.warLosses ?? rawClan.war_losses, 0, 10000, true) || 0,
-    warLeague: rawClan.warLeague || undefined,
+    warLeague: rawClan.warLeague || (
+      Number(rawClan.warLeagueId) >= 1 && Number(rawClan.warLeagueId) <= 18
+        ? { id: 48000000 + Number(rawClan.warLeagueId), name: WAR_LEAGUE_NAMES[Number(rawClan.warLeagueId)] }
+        : undefined
+    ),
     capitalLeague: rawClan.capitalLeague || undefined,
     clanCapital: capitalHallLevel > 0 ? { capitalHallLevel } : (rawClan.clanCapital || undefined),
     members: toNum(rawClan.members, 0, 50, true) || members.length,

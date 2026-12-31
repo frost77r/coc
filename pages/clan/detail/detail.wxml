@@ -436,7 +436,7 @@
                 </view>
               </view>
 
-              <view class="clan-members-section">
+              <view class="clan-members-section" wx:if="{{item.membersFormatted && item.membersFormatted.length > 0}}">
                 <view class="sub-block-title ui-inline-meta">
                   <image class="ui-icon ui-icon-sm" src="/images/icons/users.png" mode="aspectFit" lazy-load />
                   <text>成员战绩 ({{item.members.length}}人)</text>

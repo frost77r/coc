@@ -195,7 +195,8 @@ Page({
         });
 
         var formattedCapital = (r.capitalSeasons || []).map(function(s) {
-          var totalLoot = (s.members || []).reduce(function(sum, m) { return sum + (m.capitalResourcesLooted || 0); }, 0);
+          var memberLoot = (s.members || []).reduce(function(sum, m) { return sum + (m.capitalResourcesLooted || 0); }, 0);
+          var totalLoot = Number(s.capitalTotalLoot || 0) || memberLoot;
           var mvp = null;
           (s.members || []).forEach(function(m) {
             if (!mvp || (m.capitalResourcesLooted || 0) > (mvp.capitalResourcesLooted || 0)) mvp = m;

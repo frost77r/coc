@@ -70,7 +70,7 @@ public final class MonitorRunner {
             return;
         }
         try {
-            LogBus.append("=== 开始环境自检 (v1.2.5) ===");
+            LogBus.append("=== 开始环境自检 (v1.3.0) ===");
             RootShell.Result rId = RootShell.exec("id", 8);
             String idOut = rId.stdout.trim();
             boolean rootOk = idOut.contains("uid=0");
@@ -601,6 +601,80 @@ public final class MonitorRunner {
             body.put("members", res.optJSONArray("members"));
             String resp = postJson(reportUrl, body.toString(), 30000);
             LogBus.append("部落名单上报响应: " + (resp != null ? resp : "失败"));
+
+            // 同步历史战争日志 (--warlog)
+            if (mode != MODE_SILENT) {
+                LogBus.append("打开「部落对战日志 → 常规部落对战」...");
+                tapScaled(lastW, lastH, 460.0, 492.0);
+                sleepMs(1800);
+                tapScaled(lastW, lastH, 410.0, 126.0);
+                sleepMs(2200);
+            }
+            pid = getGamePid();
+            if (pid.length() > 0 && finalTag.length() > 0) {
+                JSONObject wlRes = readMemCommand(apkPath, "--warlog " + pid);
+                if ((wlRes == null || !wlRes.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                    sleepMs(2000);
+                    wlRes = readMemCommand(apkPath, "--warlog " + pid);
+                }
+                if (wlRes != null && wlRes.optBoolean("ok", false)) {
+                    int wlCnt = wlRes.optInt("count", 0);
+                    LogBus.append("✓ 战争日志读取 " + wlCnt + " 场 (" + wlRes.optLong("elapsed_ms") + "ms)");
+                    JSONObject wlBody = new JSONObject();
+                    wlBody.put("action", "reportWarLog");
+                    wlBody.put("token", reportToken);
+                    wlBody.put("clan_tag", finalTag);
+                    wlBody.put("captured_at", System.currentTimeMillis());
+                    wlBody.put("items", wlRes.optJSONArray("items"));
+                    String wlResp = postJson(reportUrl, wlBody.toString(), 30000);
+                    LogBus.append("战争日志上报响应: " + (wlResp != null ? wlResp : "失败"));
+                } else {
+                    LogBus.append("战争日志未命中: " + (wlRes != null ? wlRes.optString("error", "无数据") : "无输出"));
+                }
+            }
+
+            // 同步都城突袭周末 (--raid)
+            if (mode != MODE_SILENT) {
+                LogBus.append("打开「部落都城 → 突袭日志」...");
+                tapScaled(lastW, lastH, 96.0, 62.0);
+                sleepMs(1000);
+                tapScaled(lastW, lastH, 960.0, 126.0);
+                sleepMs(1800);
+                tapScaled(lastW, lastH, 435.0, 492.0);
+                sleepMs(1800);
+                tapScaled(lastW, lastH, 986.0, 405.0);
+                sleepMs(2200);
+            }
+            pid = getGamePid();
+            if (pid.length() > 0 && finalTag.length() > 0) {
+                JSONObject rdRes = readMemCommand(apkPath, "--raid " + pid);
+                if ((rdRes == null || !rdRes.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                    sleepMs(2000);
+                    rdRes = readMemCommand(apkPath, "--raid " + pid);
+                }
+                if (rdRes != null && rdRes.optBoolean("ok", false)) {
+                    int rdCnt = rdRes.optInt("count", 0);
+                    LogBus.append("✓ 都城突袭读取 " + rdCnt + " 期 (" + rdRes.optLong("elapsed_ms") + "ms)");
+                    JSONObject rdBody = new JSONObject();
+                    rdBody.put("action", "reportCapitalRaid");
+                    rdBody.put("token", reportToken);
+                    rdBody.put("clan_tag", finalTag);
+                    rdBody.put("clan_name", clanObj.optString("name", ""));
+                    rdBody.put("captured_at", System.currentTimeMillis());
+                    rdBody.put("items", rdRes.optJSONArray("items"));
+                    String rdResp = postJson(reportUrl, rdBody.toString(), 30000);
+                    LogBus.append("都城突袭上报响应: " + (rdResp != null ? rdResp : "失败"));
+                } else {
+                    LogBus.append("都城突袭未命中: " + (rdRes != null ? rdRes.optString("error", "无数据") : "无输出"));
+                }
+            }
+            if (touchedUi && mode == MODE_COEXIST_TAP) {
+                tapScaled(lastW, lastH, 1085.0, 58.0);
+                sleepMs(500);
+                tapScaled(lastW, lastH, 1120.0, 62.0);
+                touchedUi = false;
+                LogBus.append("已关闭突袭与部落弹窗，交还村庄界面");
+            }
         } catch (Throwable t) {
             LogBus.append("同步部落异常: " + t.getClass().getSimpleName() + ": " + t.getMessage());
         } finally {

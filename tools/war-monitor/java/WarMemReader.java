@@ -213,6 +213,24 @@ public class WarMemReader {
             }
             return;
         }
+        if (args != null && args.length >= 2 && "--warlog".equals(args[0])) {
+            try {
+                int wlPid = Integer.parseInt(args[1].trim());
+                System.out.println(readWarLogFromPid(wlPid, System.currentTimeMillis()));
+            } catch (Throwable t) {
+                printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+            }
+            return;
+        }
+        if (args != null && args.length >= 2 && "--raid".equals(args[0])) {
+            try {
+                int rdPid = Integer.parseInt(args[1].trim());
+                System.out.println(readCapitalRaidFromPid(rdPid, System.currentTimeMillis()));
+            } catch (Throwable t) {
+                printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+            }
+            return;
+        }
         if (args != null && args.length >= 2 && "--rankings".equals(args[0])) {
             try {
                 int rkPid = Integer.parseInt(args[1].trim());
@@ -474,6 +492,8 @@ public class WarMemReader {
             int warWins = 0;
             int warLosses = 0;
             int warTies = 0;
+            int warLeagueId = 0;
+            int clanCapitalPoints = 0;
             boolean isWarLogPublic = true;
             int prosperity = 0;
             int membersCount = validCount;
@@ -513,6 +533,10 @@ public class WarMemReader {
                                 warLosses = getI32LE(hb, 0x3c);
                                 warTies = getI32LE(hb, 0x40);
                                 clanLevel = lvl;
+                                int wlId = getI32LE(hb, 0x70);
+                                warLeagueId = (wlId >= 0 && wlId <= 18) ? wlId : 0;
+                                int capPts = getI32LE(hb, 0x78);
+                                clanCapitalPoints = (capPts >= 0 && capPts <= 100000) ? capPts : 0;
                                 isWarLogPublic = (hb[0x68] & 1) != 0;
                                 prosperity = getI32LE(hb, 0x9c);
                                 break outer;
@@ -582,6 +606,10 @@ public class WarMemReader {
                                 warLosses = losses;
                                 warTies = ties;
                                 clanLevel = lvl;
+                                int wlId = getI32LE(streamBuf, off + 0x70);
+                                warLeagueId = (wlId >= 0 && wlId <= 18) ? wlId : 0;
+                                int capPts = getI32LE(streamBuf, off + 0x78);
+                                clanCapitalPoints = (capPts >= 0 && capPts <= 100000) ? capPts : 0;
                                 isWarLogPublic = logPub;
                                 prosperity = prosp;
                                 bestScore = candScore;
@@ -613,6 +641,8 @@ public class WarMemReader {
             sb.append(",\"warWins\":").append(warWins);
             sb.append(",\"warLosses\":").append(warLosses);
             sb.append(",\"warTies\":").append(warTies);
+            sb.append(",\"warLeagueId\":").append(warLeagueId);
+            sb.append(",\"clanCapitalPoints\":").append(clanCapitalPoints);
             sb.append(",\"isWarLogPublic\":").append(isWarLogPublic);
             sb.append(",\"prosperity\":").append(prosperity);
             sb.append(",\"members\":").append(membersCount > 0 ? membersCount : validCount);
@@ -620,6 +650,244 @@ public class WarMemReader {
             sb.append(",\"members\":").append(membersJson);
             sb.append('}');
             return sb.toString();
+        } finally {
+            if (raf != null) try { raf.close(); } catch (Exception ignore) {}
+        }
+    }
+
+    /**
+     * 只读流式提取部落历史对战日志（War Log）。
+     * 已在 MuMu 12 国服「常规部落对战」实证锁定 AllianceWarLogEntry 结构：
+     *   +0x00 ourTag*, +0x08 -1, +0x0c ourNameLen, +0x10 ourNameUtf8*, +0x18 ourBadgeId, +0x1c ourLevel,
+     *   +0x28 oppTag*, +0x30 -1, +0x34 oppNameLen, +0x38 oppNameUtf8*, +0x40 oppBadgeId, +0x44 oppLevel,
+     *   +0x48 secAgo, +0x58 ourStars, +0x5c oppStars, +0x60 ourDestSum, +0x64 oppDestSum, +0x88 teamSize
+     */
+    private static String readWarLogFromPid(int pid, long t0) throws Exception {
+        List<Region> regions = parseHeapRegions(pid);
+        if (regions.isEmpty()) return "{\"ok\":false,\"error\":\"未找到可读堆区域\"}";
+
+        RandomAccessFile raf = null;
+        try {
+            raf = new RandomAccessFile("/proc/" + pid + "/mem", "r");
+            ProcMem mem = new ProcMem(raf.getChannel(), regions);
+            byte[] streamBuf = new byte[STREAM_BUF_BYTES + OVERLAP_BYTES];
+            ByteBuffer bb = ByteBuffer.wrap(streamBuf);
+
+            long nowSec = System.currentTimeMillis() / 1000L;
+            Map<String, Integer> dedupSec = new HashMap<String, Integer>();
+            Map<String, String> dedupJson = new HashMap<String, String>();
+            String mainClanTag = "";
+
+            for (int ri = 0; ri < regions.size(); ri++) {
+                Region r = regions.get(ri);
+                long pos = r.start;
+                while (pos < r.end) {
+                    int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                    int got = readChunk(mem.ch, pos, want, bb);
+                    if (got < 0x90) break;
+                    int lim = got - 0x90;
+                    for (int off = 0; off <= lim; off += 8) {
+                        if (getI32LE(streamBuf, off + 0x08) != -1) continue;
+                        if (getI32LE(streamBuf, off + 0x30) != -1) continue;
+                        int ourNameLen = getI32LE(streamBuf, off + 0x0c);
+                        int oppNameLen = getI32LE(streamBuf, off + 0x34);
+                        if (ourNameLen < 1 || ourNameLen > 64 || oppNameLen < 1 || oppNameLen > 64) continue;
+                        long ourBadge = getI32LE(streamBuf, off + 0x18) & 0xffffffffL;
+                        long oppBadge = getI32LE(streamBuf, off + 0x40) & 0xffffffffL;
+                        if (ourBadge <= 0x10000000L || oppBadge <= 0x10000000L) continue;
+                        int ourLvl = getI32LE(streamBuf, off + 0x1c);
+                        int oppLvl = getI32LE(streamBuf, off + 0x44);
+                        if (ourLvl < 1 || ourLvl > 60 || oppLvl < 1 || oppLvl > 60) continue;
+                        int secAgo = getI32LE(streamBuf, off + 0x48);
+                        if (secAgo < 0 || secAgo > 315360000) continue;
+                        int teamSize = getI32LE(streamBuf, off + 0x88);
+                        if (teamSize < 5 || teamSize > 50 || (teamSize % 5) != 0) continue;
+                        int ourStars = getI32LE(streamBuf, off + 0x58);
+                        int oppStars = getI32LE(streamBuf, off + 0x5c);
+                        if (ourStars < 0 || ourStars > teamSize * 3 || oppStars < 0 || oppStars > teamSize * 3) continue;
+                        int ourDestSum = getI32LE(streamBuf, off + 0x60);
+                        int oppDestSum = getI32LE(streamBuf, off + 0x64);
+                        if (ourDestSum < 0 || ourDestSum > teamSize * 100 || oppDestSum < 0 || oppDestSum > teamSize * 100) continue;
+
+                        String ourTag = mem.readLogicLongTag(getU64LE(streamBuf, off + 0x00));
+                        if (ourTag.length() < 4 || ourTag.charAt(0) != '#') continue;
+                        String oppTag = mem.readLogicLongTag(getU64LE(streamBuf, off + 0x28));
+                        if (oppTag.length() < 4 || oppTag.charAt(0) != '#') continue;
+
+                        String ourName = readUtf8Printable(mem, getU64LE(streamBuf, off + 0x10), ourNameLen);
+                        if (ourName == null || ourName.isEmpty()) continue;
+                        String oppName = readUtf8Printable(mem, getU64LE(streamBuf, off + 0x38), oppNameLen);
+                        if (oppName == null || oppName.isEmpty()) continue;
+
+                        if (mainClanTag.isEmpty()) mainClanTag = ourTag;
+                        String dk = oppTag + "_" + (secAgo / 600);
+                        if (dedupJson.containsKey(dk)) continue;
+
+                        long endEpoch = nowSec - secAgo;
+                        double ourDest = Math.round((ourDestSum * 100.0) / teamSize) / 100.0;
+                        double oppDest = Math.round((oppDestSum * 100.0) / teamSize) / 100.0;
+                        String result = ourStars > oppStars ? "win"
+                            : (ourStars < oppStars ? "lose"
+                            : (ourDest > oppDest ? "win"
+                            : (ourDest < oppDest ? "lose" : "tie")));
+
+                        StringBuilder it = new StringBuilder(256);
+                        it.append("{\"endEpoch\":").append(endEpoch);
+                        it.append(",\"result\":\"").append(result).append('"');
+                        it.append(",\"teamSize\":").append(teamSize);
+                        it.append(",\"clan\":{\"tag\":\"").append(jsonEscape(ourTag)).append('"');
+                        it.append(",\"name\":\"").append(jsonEscape(ourName)).append('"');
+                        it.append(",\"badgeId\":").append(ourBadge);
+                        it.append(",\"clanLevel\":").append(ourLvl);
+                        it.append(",\"stars\":").append(ourStars);
+                        it.append(",\"destructionPercentage\":").append(ourDest).append('}');
+                        it.append(",\"opponent\":{\"tag\":\"").append(jsonEscape(oppTag)).append('"');
+                        it.append(",\"name\":\"").append(jsonEscape(oppName)).append('"');
+                        it.append(",\"badgeId\":").append(oppBadge);
+                        it.append(",\"clanLevel\":").append(oppLvl);
+                        it.append(",\"stars\":").append(oppStars);
+                        it.append(",\"destructionPercentage\":").append(oppDest).append('}');
+                        it.append('}');
+                        dedupSec.put(dk, secAgo);
+                        dedupJson.put(dk, it.toString());
+                    }
+                    if (pos + got >= r.end) break;
+                    pos += STREAM_BUF_BYTES;
+                }
+            }
+
+            if (dedupJson.isEmpty()) {
+                return "{\"ok\":false,\"error\":\"未在内存中定位到部落对战日志（请先打开游戏内「部落对战日志」）\"}";
+            }
+
+            List<String> keys = new ArrayList<String>(dedupJson.keySet());
+            Collections.sort(keys, new Comparator<String>() {
+                @Override
+                public int compare(String a, String b) {
+                    return Integer.compare(dedupSec.get(a), dedupSec.get(b));
+                }
+            });
+            int outCnt = Math.min(keys.size(), 60);
+            StringBuilder sb = new StringBuilder(outCnt * 260 + 128);
+            sb.append("{\"ok\":true,\"source\":\"memory\",\"elapsed_ms\":").append(System.currentTimeMillis() - t0);
+            sb.append(",\"clan_tag\":\"").append(jsonEscape(mainClanTag)).append('"');
+            sb.append(",\"count\":").append(outCnt);
+            sb.append(",\"items\":[");
+            for (int i = 0; i < outCnt; i++) {
+                if (i > 0) sb.append(',');
+                sb.append(dedupJson.get(keys.get(i)));
+            }
+            sb.append("]}");
+            return sb.toString();
+        } finally {
+            if (raf != null) try { raf.close(); } catch (Exception ignore) {}
+        }
+    }
+
+    private static String readUtf8Printable(ProcMem mem, long addr, int len) {
+        if (addr < 0x100000000L || addr > 0x7fffffffffffL || len <= 0 || len > 128) return null;
+        byte[] b = mem.readExact(addr, len);
+        if (b == null) return null;
+        String s = new String(b, StandardCharsets.UTF_8);
+        if (s.isEmpty()) return null;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < 0x20 || c == '\uFFFD') return null;
+        }
+        return s;
+    }
+
+    /**
+     * 只读流式提取都城突袭周末（Raid Weekend）概况。
+     * 已在 MuMu 12 国服「突袭周末信息」实证锁定 CapitalRaidSeason 结构：
+     *   +0x10 startEpoch (u32), +0x14 endEpoch (u32, end - start == 259200),
+     *   +0x18 summaryPtr* -> (+0x00 participants, +0x04 totalAttacks, +0x10 capitalTotalLoot,
+     *                         +0x14 offensiveReward, +0x18 defensiveReward),
+     *   +0x2c newCapitalPoints (u32)
+     */
+    private static String readCapitalRaidFromPid(int pid, long t0) throws Exception {
+        List<Region> regions = parseHeapRegions(pid);
+        if (regions.isEmpty()) return "{\"ok\":false,\"error\":\"未找到可读堆区域\"}";
+
+        RandomAccessFile raf = null;
+        try {
+            raf = new RandomAccessFile("/proc/" + pid + "/mem", "r");
+            ProcMem mem = new ProcMem(raf.getChannel(), regions);
+            byte[] streamBuf = new byte[STREAM_BUF_BYTES + OVERLAP_BYTES];
+            ByteBuffer bb = ByteBuffer.wrap(streamBuf);
+
+            long nowSec = System.currentTimeMillis() / 1000L;
+            Map<Long, String> byStart = new HashMap<Long, String>();
+
+            for (int ri = 0; ri < regions.size(); ri++) {
+                Region r = regions.get(ri);
+                long pos = r.start;
+                while (pos < r.end) {
+                    int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                    int got = readChunk(mem.ch, pos, want, bb);
+                    if (got < 0x30) break;
+                    int lim = got - 0x30;
+                    for (int off = 0; off <= lim; off += 8) {
+                        long startEpoch = getI32LE(streamBuf, off + 0x10) & 0xffffffffL;
+                        long endEpoch = getI32LE(streamBuf, off + 0x14) & 0xffffffffL;
+                        if (startEpoch < 1600000000L || startEpoch > 2200000000L) continue;
+                        if ((endEpoch - startEpoch) != 259200L) continue;
+                        if (byStart.containsKey(startEpoch)) continue;
+
+                        long sumPtr = getU64LE(streamBuf, off + 0x18);
+                        if (sumPtr < 0x100000000L || sumPtr > 0x7fffffffffffL || (sumPtr & 7L) != 0L) continue;
+                        byte[] sb = mem.readExact(sumPtr, 0x20);
+                        if (sb == null) continue;
+
+                        int participants = getI32LE(sb, 0x00);
+                        int totalAttacks = getI32LE(sb, 0x04);
+                        int totalLoot = getI32LE(sb, 0x10);
+                        int offReward = getI32LE(sb, 0x14);
+                        int defReward = getI32LE(sb, 0x18);
+                        if (participants < 0 || participants > 50) continue;
+                        if (totalAttacks < 0 || totalAttacks > 300) continue;
+                        if (totalLoot < 0 || totalLoot > 10000000) continue;
+                        if (offReward < 0 || offReward > 5000 || defReward < 0 || defReward > 5000) continue;
+
+                        int newCapPts = getI32LE(streamBuf, off + 0x2c);
+                        if (newCapPts < 0 || newCapPts > 100000) newCapPts = 0;
+
+                        String state = nowSec < endEpoch ? "ongoing" : "ended";
+                        String item = "{\"seasonKey\":\"raid_" + startEpoch + '"'
+                            + ",\"state\":\"" + state + '"'
+                            + ",\"startEpoch\":" + startEpoch
+                            + ",\"endEpoch\":" + endEpoch
+                            + ",\"capitalTotalLoot\":" + totalLoot
+                            + ",\"totalAttacks\":" + totalAttacks
+                            + ",\"participants\":" + participants
+                            + ",\"offensiveReward\":" + offReward
+                            + ",\"defensiveReward\":" + defReward
+                            + ",\"clanCapitalPoints\":" + newCapPts
+                            + ",\"members\":[]}";
+                        byStart.put(startEpoch, item);
+                    }
+                    if (pos + got >= r.end) break;
+                    pos += STREAM_BUF_BYTES;
+                }
+            }
+
+            if (byStart.isEmpty()) {
+                return "{\"ok\":false,\"error\":\"未在内存中定位到都城突袭周末数据（请先打开游戏内「突袭日志」）\"}";
+            }
+
+            List<Long> keys = new ArrayList<Long>(byStart.keySet());
+            Collections.sort(keys, Collections.reverseOrder());
+            int outCnt = Math.min(keys.size(), 10);
+            StringBuilder out = new StringBuilder(outCnt * 220 + 128);
+            out.append("{\"ok\":true,\"source\":\"memory\",\"elapsed_ms\":").append(System.currentTimeMillis() - t0);
+            out.append(",\"count\":").append(outCnt);
+            out.append(",\"items\":[");
+            for (int i = 0; i < outCnt; i++) {
+                if (i > 0) out.append(',');
+                out.append(byStart.get(keys.get(i)));
+            }
+            out.append("]}");
+            return out.toString();
         } finally {
             if (raf != null) try { raf.close(); } catch (Exception ignore) {}
         }
