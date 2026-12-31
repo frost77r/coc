@@ -70,7 +70,7 @@ public final class MonitorRunner {
             return;
         }
         try {
-            LogBus.append("=== 开始环境自检 (v1.2.4) ===");
+            LogBus.append("=== 开始环境自检 (v1.2.5) ===");
             RootShell.Result rId = RootShell.exec("id", 8);
             String idOut = rId.stdout.trim();
             boolean rootOk = idOut.contains("uid=0");
@@ -671,36 +671,54 @@ public final class MonitorRunner {
                 return;
             }
             String[] boards = new String[] { "player", "clan", "capital" };
+            if (mode != MODE_SILENT) {
+                LogBus.append("切换到「顶级玩家」→「顶级联赛玩家」...");
+                tapScaled(lastW, lastH, 795.0, 76.0);
+                sleepMs(1500);
+                tapScaled(lastW, lastH, 856.0, 152.0);
+                sleepMs(2500);
+                LogBus.append("切换到「顶级部落」...");
+                tapScaled(lastW, lastH, 1060.0, 76.0);
+                sleepMs(2800);
+                LogBus.append("切换到「顶级联赛部落」...");
+                tapScaled(lastW, lastH, 638.0, 152.0);
+                sleepMs(2800);
+                pid = getGamePid();
+            }
+            if (pid.length() == 0) {
+                LogBus.append("未找到运行中的 CoC 进程");
+                return;
+            }
+            JSONObject res = readMemCommand(apkPath, "--rankings " + pid + " all");
+            if ((res == null || !res.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                LogBus.append("排行榜首次扫描未命中，等待 2.5s 重试一次...");
+                sleepMs(2500);
+                pid = getGamePid();
+                if (pid.length() > 0) {
+                    res = readMemCommand(apkPath, "--rankings " + pid + " all");
+                }
+            }
+            if (touchedUi && mode == MODE_COEXIST_TAP) {
+                tapScaled(lastW, lastH, 1236.0, 72.0);
+                touchedUi = false;
+                LogBus.append("已关闭排行榜弹窗，交还村庄界面");
+            }
+            if (mode == MODE_STANDALONE) {
+                stopGame();
+            }
+            if (res == null || !res.optBoolean("ok", false)) {
+                LogBus.append("排行榜读取失败: " + (res != null ? res.optString("error", "无数据") : "无输出"));
+                return;
+            }
+            LogBus.append("✓ 单次扫描完成 (" + res.optLong("elapsed_ms") + "ms)");
             for (String b : boards) {
-                if (mode != MODE_SILENT) {
-                    if ("player".equals(b)) {
-                        LogBus.append("切换到「顶级玩家」→「顶级联赛玩家」...");
-                        tapScaled(lastW, lastH, 795.0, 76.0);
-                        sleepMs(1500);
-                        tapScaled(lastW, lastH, 856.0, 152.0);
-                        sleepMs(2500);
-                    } else if ("clan".equals(b)) {
-                        LogBus.append("切换到「顶级部落」...");
-                        tapScaled(lastW, lastH, 1060.0, 76.0);
-                        sleepMs(2800);
-                    } else if ("capital".equals(b)) {
-                        LogBus.append("切换到「顶级联赛部落」...");
-                        tapScaled(lastW, lastH, 638.0, 152.0);
-                        sleepMs(2800);
-                    }
-                }
-                JSONObject res = readMemCommand(apkPath, "--rankings " + pid + " " + b);
-                if ((res == null || !res.optBoolean("ok", false)) && mode != MODE_SILENT) {
-                    LogBus.append("榜单 [" + b + "] 首次未命中，等待 2.5s 重试一次...");
-                    sleepMs(2500);
-                    res = readMemCommand(apkPath, "--rankings " + pid + " " + b);
-                }
-                if (res == null || !res.optBoolean("ok", false)) {
-                    LogBus.append("榜单 [" + b + "] 未命中: " + (res != null ? res.optString("error", "无数据") : "无输出"));
+                org.json.JSONArray arr = res.optJSONArray(b);
+                int cnt = arr != null ? arr.length() : 0;
+                if (cnt == 0) {
+                    LogBus.append("榜单 [" + b + "] 未命中（0 条）");
                     continue;
                 }
-                int cnt = res.optInt("count", 0);
-                LogBus.append("✓ 榜单 [" + b + "] 读取 " + cnt + " 条 (" + res.optLong("elapsed_ms") + "ms)");
+                LogBus.append("✓ 榜单 [" + b + "] 读取 " + cnt + " 条");
                 if (reportUrl == null || reportUrl.length() == 0 || reportToken == null || reportToken.length() == 0) {
                     continue;
                 }
@@ -709,14 +727,9 @@ public final class MonitorRunner {
                 body.put("token", reportToken);
                 body.put("boardType", b);
                 body.put("captured_at", System.currentTimeMillis());
-                body.put("items", res.optJSONArray("items"));
+                body.put("items", arr);
                 String resp = postJson(reportUrl, body.toString(), 30000);
                 LogBus.append("榜单 [" + b + "] 上报响应: " + (resp != null ? resp : "失败"));
-            }
-            if (touchedUi && mode == MODE_COEXIST_TAP) {
-                tapScaled(lastW, lastH, 1236.0, 72.0);
-                touchedUi = false;
-                LogBus.append("已关闭排行榜弹窗，交还村庄界面");
             }
         } catch (Throwable t) {
             LogBus.append("同步榜单异常: " + t.getClass().getSimpleName() + ": " + t.getMessage());
