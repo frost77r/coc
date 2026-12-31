@@ -28,9 +28,10 @@ public final class MonitorRunner {
     public static final int MODE_STANDALONE = 2;
 
     private static final double[][] CLOSE_CYCLE = new double[][] {
-        { 1062.0 / 1280.0, 118.0 / 720.0 },
+        { 1074.0 / 1280.0, 102.0 / 720.0 },
+        { 1096.0 / 1280.0, 120.0 / 720.0 },
+        { 1120.0 / 1280.0,  62.0 / 720.0 },
         { 1015.0 / 1280.0, 162.0 / 720.0 },
-        { 1120.0 / 1280.0,  58.0 / 720.0 },
         { -1.0, -1.0 } // BACK
     };
 
@@ -69,7 +70,7 @@ public final class MonitorRunner {
             return;
         }
         try {
-            LogBus.append("=== 开始环境自检 (v1.1.0) ===");
+            LogBus.append("=== 开始环境自检 (v1.2.2) ===");
             RootShell.Result rId = RootShell.exec("id", 8);
             String idOut = rId.stdout.trim();
             boolean rootOk = idOut.contains("uid=0");
@@ -314,6 +315,54 @@ public final class MonitorRunner {
         LogBus.append("服务端响应 (" + totalSec + "s): " + (resp != null ? resp : "上传失败"));
     }
 
+    private static int[] findRedCloseButton(Bitmap bmp) {
+        int w = bmp.getWidth();
+        int h = bmp.getHeight();
+        int x0 = (int) (w * 0.70);
+        int x1 = (int) (w * 0.99);
+        int y0 = (int) (h * 0.03);
+        int y1 = (int) (h * 0.30);
+        int step = Math.max(2, w / 320);
+        long sumX = 0L;
+        long sumY = 0L;
+        int hit = 0;
+        for (int y = y0; y <= y1; y += step) {
+            for (int x = x0; x <= x1; x += step) {
+                int c = bmp.getPixel(x, y);
+                if (Color.red(c) > 190 && Color.green(c) < 85 && Color.blue(c) < 85) {
+                    sumX += x;
+                    sumY += y;
+                    hit++;
+                }
+            }
+        }
+        if (hit >= 18) {
+            return new int[] { (int) (sumX / hit), (int) (sumY / hit) };
+        }
+        return null;
+    }
+
+    private static boolean isTopRightGoldBright(Bitmap bmp) {
+        int w = bmp.getWidth();
+        int h = bmp.getHeight();
+        int x0 = (int) (w * 0.80);
+        int x1 = (int) (w * 0.98);
+        int y0 = (int) (h * 0.04);
+        int y1 = (int) (h * 0.14);
+        int step = Math.max(2, w / 320);
+        int hit = 0;
+        for (int y = y0; y <= y1; y += step) {
+            for (int x = x0; x <= x1; x += step) {
+                int c = bmp.getPixel(x, y);
+                if (Color.red(c) > 210 && Color.green(c) > 175 && Color.blue(c) < 95) {
+                    hit++;
+                    if (hit >= 8) return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static int[] checkIsVillageNow() {
         RootShell.exec("screencap -p " + TMP_PNG + " && chmod 644 " + TMP_PNG, 10);
         Bitmap bmp = BitmapFactory.decodeFile(TMP_PNG);
@@ -322,13 +371,14 @@ public final class MonitorRunner {
             int w = bmp.getWidth();
             int h = bmp.getHeight();
             if (w <= h) return null;
+            if (findRedCloseButton(bmp) != null) return null;
             boolean leftYellow = hasYellowBtn(bmp,
                 (int) (w * 20.0 / 1280.0), (int) (h * 580.0 / 720.0),
                 (int) (w * 145.0 / 1280.0), (int) (h * 700.0 / 720.0));
             boolean rightYellow = hasYellowBtn(bmp,
                 (int) (w * 1130.0 / 1280.0), (int) (h * 580.0 / 720.0),
                 (int) (w * 1260.0 / 1280.0), (int) (h * 700.0 / 720.0));
-            return (leftYellow && rightYellow) ? new int[] { w, h } : null;
+            return (leftYellow && rightYellow && isTopRightGoldBright(bmp)) ? new int[] { w, h } : null;
         } finally {
             bmp.recycle();
         }
@@ -337,6 +387,8 @@ public final class MonitorRunner {
     private static int[] waitUntilVillage(int maxSec) {
         long deadline = System.currentTimeMillis() + maxSec * 1000L;
         int tries = 0;
+        int cleanStreak = 0;
+        int closeCount = 0;
         while (System.currentTimeMillis() < deadline) {
             tries++;
             RootShell.exec("screencap -p " + TMP_PNG + " && chmod 644 " + TMP_PNG, 10);
@@ -346,7 +398,17 @@ public final class MonitorRunner {
                     int w = bmp.getWidth();
                     int h = bmp.getHeight();
                     if (w <= h) {
-                        sleepMs(2000);
+                        cleanStreak = 0;
+                        sleepMs(1800);
+                        continue;
+                    }
+                    int[] redX = findRedCloseButton(bmp);
+                    if (redX != null) {
+                        cleanStreak = 0;
+                        closeCount++;
+                        LogBus.append("检测到弹窗红色×，自动关闭 #" + closeCount + " (" + redX[0] + "," + redX[1] + ")");
+                        RootShell.exec("input tap " + redX[0] + " " + redX[1], 8);
+                        sleepMs(1100);
                         continue;
                     }
                     boolean leftYellow = hasYellowBtn(bmp,
@@ -355,26 +417,35 @@ public final class MonitorRunner {
                     boolean rightYellow = hasYellowBtn(bmp,
                         (int) (w * 1130.0 / 1280.0), (int) (h * 580.0 / 720.0),
                         (int) (w * 1260.0 / 1280.0), (int) (h * 700.0 / 720.0));
-                    if (leftYellow && rightYellow) {
-                        LogBus.append("第 " + tries + " 次检测：已进入村庄 (" + w + "x" + h + ")");
-                        return new int[] { w, h };
+                    boolean topGold = isTopRightGoldBright(bmp);
+                    if (leftYellow && rightYellow && topGold) {
+                        cleanStreak++;
+                        if (cleanStreak >= 2) {
+                            LogBus.append("第 " + tries + " 次检测：已清空弹窗并进入村庄 (" + w + "x" + h + ")");
+                            return new int[] { w, h };
+                        }
+                        sleepMs(1000);
+                        continue;
                     }
-                    if (tries >= 5) {
-                        double[] act = CLOSE_CYCLE[(tries - 5) % CLOSE_CYCLE.length];
+                    cleanStreak = 0;
+                    if (tries >= 3) {
+                        double[] act = CLOSE_CYCLE[(tries - 3) % CLOSE_CYCLE.length];
                         if (act[0] < 0) {
+                            LogBus.append("尝试 BACK 关闭非红×弹窗...");
                             RootShell.exec("input keyevent 4", 8);
                         } else {
                             int tx = (int) Math.round(w * act[0]);
                             int ty = (int) Math.round(h * act[1]);
                             RootShell.exec("input tap " + tx + " " + ty, 8);
                         }
-                        sleepMs(900);
+                        sleepMs(1200);
+                        continue;
                     }
                 } finally {
                     bmp.recycle();
                 }
             }
-            sleepMs(2500);
+            sleepMs(2000);
         }
         return null;
     }
@@ -418,20 +489,83 @@ public final class MonitorRunner {
         } catch (Exception ignored) {}
     }
 
-    public static void runClanRosterOnce(Context ctx, String reportUrl, String reportToken) {
+    private static void tapScaled(int w, int h, double x1280, double y720) {
+        int tx = (int) Math.round(w * (x1280 / 1280.0));
+        int ty = (int) Math.round(h * (y720 / 720.0));
+        RootShell.exec("input tap " + tx + " " + ty, 8);
+    }
+
+    public static void runClanRosterOnce(Context ctx, String reportUrl, String reportToken, int mode) {
         if (!BUSY.compareAndSet(false, true)) {
             LogBus.append("已有采集任务运行中，跳过");
             return;
         }
+        boolean touchedUi = false;
+        int lastW = 1280;
+        int lastH = 720;
         try {
-            LogBus.append("=== 开始同步部落 50 人名单 ===");
+            LogBus.append("=== 开始同步部落 50 人名单 [" + modeLabel(mode) + "] ===");
+            String apkPath = ctx.getApplicationInfo().sourceDir;
             String pid = getGamePid();
+
+            if (mode == MODE_STANDALONE) {
+                if (pid.length() == 0) {
+                    RootShell.exec("am start -n " + COC_PKG + "/" + COC_ACT, 12);
+                }
+                int[] sz = waitUntilVillage(65);
+                if (sz == null) {
+                    LogBus.append("等待进入村庄超时（可能掉登录或弹窗未关完）");
+                    return;
+                }
+                lastW = sz[0];
+                lastH = sz[1];
+                touchedUi = true;
+                LogBus.append("自动点击左上头像 → 「我的部落」...");
+                tapScaled(lastW, lastH, 66.0, 75.0);
+                sleepMs(1500);
+                tapScaled(lastW, lastH, 380.0, 62.0);
+                sleepMs(2500);
+                pid = getGamePid();
+            } else if (mode == MODE_COEXIST_TAP) {
+                if (pid.length() == 0) {
+                    LogBus.append("共存模式：CoC 未在运行，请先启动或切到「独立独占」");
+                    return;
+                }
+                int[] sz = checkIsVillageNow();
+                if (sz == null) {
+                    LogBus.append("共存模式：当前不在空闲村庄页，跳过触控");
+                    return;
+                }
+                lastW = sz[0];
+                lastH = sz[1];
+                touchedUi = true;
+                LogBus.append("共存模式：轻触左上头像 → 「我的部落」...");
+                tapScaled(lastW, lastH, 66.0, 75.0);
+                sleepMs(1500);
+                tapScaled(lastW, lastH, 380.0, 62.0);
+                sleepMs(2500);
+            } else {
+                if (pid.length() == 0) {
+                    LogBus.append("静默模式：未找到运行中的 CoC 进程");
+                    return;
+                }
+            }
+
             if (pid.length() == 0) {
-                LogBus.append("未找到运行中的 CoC 进程，请先打开游戏并点开「我的部落」");
+                LogBus.append("未找到运行中的 CoC 进程");
                 return;
             }
-            String apkPath = ctx.getApplicationInfo().sourceDir;
             JSONObject res = readMemCommand(apkPath, "--clan " + pid);
+            if ((res == null || !res.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                LogBus.append("首次未命中，等待 2.5s 重试一次...");
+                sleepMs(2500);
+                res = readMemCommand(apkPath, "--clan " + pid);
+            }
+            if (touchedUi && mode == MODE_COEXIST_TAP) {
+                tapScaled(lastW, lastH, 1120.0, 62.0);
+                touchedUi = false;
+                LogBus.append("已关闭部落弹窗，交还村庄界面");
+            }
             if (res == null || !res.optBoolean("ok", false)) {
                 LogBus.append("未读取到部落成员: " + (res != null ? res.optString("error", "无数据") : "无输出"));
                 return;
@@ -457,23 +591,80 @@ public final class MonitorRunner {
         } catch (Throwable t) {
             LogBus.append("同步部落异常: " + t.getClass().getSimpleName() + ": " + t.getMessage());
         } finally {
+            if (touchedUi && mode == MODE_COEXIST_TAP) {
+                tapScaled(lastW, lastH, 1120.0, 62.0);
+            }
+            if (mode == MODE_STANDALONE) {
+                stopGame();
+            }
             BUSY.set(false);
         }
     }
 
-    public static void runRankingsOnce(Context ctx, String reportUrl, String reportToken) {
+    public static void runRankingsOnce(Context ctx, String reportUrl, String reportToken, int mode) {
         if (!BUSY.compareAndSet(false, true)) {
             LogBus.append("已有采集任务运行中，跳过");
             return;
         }
+        boolean touchedUi = false;
+        int lastW = 1280;
+        int lastH = 720;
         try {
-            LogBus.append("=== 开始同步国服 Top200 排行榜 ===");
+            LogBus.append("=== 开始同步国服 Top200 排行榜 [" + modeLabel(mode) + "] ===");
+            String apkPath = ctx.getApplicationInfo().sourceDir;
             String pid = getGamePid();
+
+            if (mode == MODE_STANDALONE) {
+                if (pid.length() == 0) {
+                    RootShell.exec("am start -n " + COC_PKG + "/" + COC_ACT, 12);
+                }
+                int[] sz = waitUntilVillage(65);
+                if (sz == null) {
+                    LogBus.append("等待进入村庄超时（可能掉登录或弹窗未关完）");
+                    return;
+                }
+                lastW = sz[0];
+                lastH = sz[1];
+                touchedUi = true;
+                LogBus.append("自动点击奖杯 → 「顶级玩家」 → 「顶级部落」...");
+                tapScaled(lastW, lastH, 58.0, 195.0);
+                sleepMs(1800);
+                tapScaled(lastW, lastH, 830.0, 76.0);
+                sleepMs(2200);
+                tapScaled(lastW, lastH, 1060.0, 76.0);
+                sleepMs(2200);
+                pid = getGamePid();
+            } else if (mode == MODE_COEXIST_TAP) {
+                if (pid.length() == 0) {
+                    LogBus.append("共存模式：CoC 未在运行，请先启动或切到「独立独占」");
+                    return;
+                }
+                int[] sz = checkIsVillageNow();
+                if (sz == null) {
+                    LogBus.append("共存模式：当前不在空闲村庄页，跳过触控");
+                    return;
+                }
+                lastW = sz[0];
+                lastH = sz[1];
+                touchedUi = true;
+                LogBus.append("共存模式：轻触奖杯 → 「顶级玩家」 → 「顶级部落」...");
+                tapScaled(lastW, lastH, 58.0, 195.0);
+                sleepMs(1800);
+                tapScaled(lastW, lastH, 830.0, 76.0);
+                sleepMs(2200);
+                tapScaled(lastW, lastH, 1060.0, 76.0);
+                sleepMs(2200);
+            } else {
+                if (pid.length() == 0) {
+                    LogBus.append("静默模式：未找到运行中的 CoC 进程");
+                    return;
+                }
+            }
+
             if (pid.length() == 0) {
-                LogBus.append("未找到运行中的 CoC 进程，请先打开游戏并点开「顶级部落」榜单");
+                LogBus.append("未找到运行中的 CoC 进程");
                 return;
             }
-            String apkPath = ctx.getApplicationInfo().sourceDir;
             String[] boards = new String[] { "clan", "player", "capital" };
             for (String b : boards) {
                 JSONObject res = readMemCommand(apkPath, "--rankings " + pid + " " + b);
@@ -495,9 +686,20 @@ public final class MonitorRunner {
                 String resp = postJson(reportUrl, body.toString(), 30000);
                 LogBus.append("榜单 [" + b + "] 上报响应: " + (resp != null ? resp : "失败"));
             }
+            if (touchedUi && mode == MODE_COEXIST_TAP) {
+                tapScaled(lastW, lastH, 1236.0, 72.0);
+                touchedUi = false;
+                LogBus.append("已关闭排行榜弹窗，交还村庄界面");
+            }
         } catch (Throwable t) {
             LogBus.append("同步榜单异常: " + t.getClass().getSimpleName() + ": " + t.getMessage());
         } finally {
+            if (touchedUi && mode == MODE_COEXIST_TAP) {
+                tapScaled(lastW, lastH, 1236.0, 72.0);
+            }
+            if (mode == MODE_STANDALONE) {
+                stopGame();
+            }
             BUSY.set(false);
         }
     }

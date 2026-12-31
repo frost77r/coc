@@ -227,8 +227,9 @@ public class MainActivity extends Activity {
                 savePrefs();
                 final String url = etUrl.getText().toString().trim();
                 final String token = etToken.getText().toString().trim();
+                final int mode = getSelectedMode();
                 new Thread(new Runnable() {
-                    @Override public void run() { MonitorRunner.runClanRosterOnce(getApplicationContext(), url, token); }
+                    @Override public void run() { MonitorRunner.runClanRosterOnce(getApplicationContext(), url, token, mode); }
                 }).start();
             }
         });
@@ -245,8 +246,9 @@ public class MainActivity extends Activity {
                 savePrefs();
                 final String url = etUrl.getText().toString().trim();
                 final String token = etToken.getText().toString().trim();
+                final int mode = getSelectedMode();
                 new Thread(new Runnable() {
-                    @Override public void run() { MonitorRunner.runRankingsOnce(getApplicationContext(), url, token); }
+                    @Override public void run() { MonitorRunner.runRankingsOnce(getApplicationContext(), url, token, mode); }
                 }).start();
             }
         });
