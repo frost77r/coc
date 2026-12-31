@@ -513,8 +513,9 @@ Page({
 
   onOpenWarPoster: function() {
     var tag = this.data.clanTag || '';
+    var monitorFlag = (this.data.monitorMode || this.data.monitorSourceText) ? '&monitor=1' : '';
     wx.navigateTo({
-      url: '/pages/toolbox/share-poster/index?mode=war&clanTag=' + encodeURIComponent(tag)
+      url: '/pages/toolbox/share-poster/index?mode=war&clanTag=' + encodeURIComponent(tag) + monitorFlag
     });
   },
 

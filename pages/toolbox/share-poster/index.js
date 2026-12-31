@@ -1,3 +1,4 @@
+const { callApi } = require('../../../utils/api');
 const cocDomain = require('../../../utils/cache/domains/coc');
 const bindingDomain = require('../../../utils/cache/domains/binding');
 const cnStore = require('../../../utils/cnAccountStore');
@@ -7,6 +8,71 @@ const iconService = require('../../../utils/cocIconService');
 const haptics = require('../../../utils/haptics');
 const { formatNumber, translateItemName, translateLeagueTierName } = require('../../../utils/cocI18n');
 const { DEFAULT_PLAYER, DEFAULT_CLAN, VILLAGE_EXPORT_PREFIX } = require('../../../utils/storageKeys');
+
+function mapMonitorPayloadToPosterWar(payload) {
+  const snap = payload && payload.snapshot;
+  if (!snap) return null;
+  const phaseMap = { prep_day: 'preparation', battle_day: 'inWar', war_ended: 'warEnded' };
+  const state = phaseMap[snap.phase] || 'inWar';
+  const raw = snap.raw || {};
+  const summary = raw.summary || {};
+  const isPrep = state === 'preparation';
+  const perMember = Number(summary.attacks_per_member) || 2;
+  const mapMembers = (list) => (Array.isArray(list) ? list : []).map((m, idx) => {
+    const pos = Number(m.pos || m.mapPosition || (idx + 1));
+    const attacks = isPrep ? [] : (Array.isArray(m.attacks) ? m.attacks : [])
+      .filter((a) => a && a.used !== false)
+      .map((a, aIdx) => ({
+        order: Number(a.order) || (aIdx + 1),
+        stars: a.stars === null || a.stars === undefined ? 0 : (Number(a.stars) || 0),
+        destructionPercentage: a.destruction === null || a.destruction === undefined ? 0 : Number(a.destruction),
+      }));
+    return {
+      tag: m.tag || ('#M' + pos),
+      name: m.name || ('#' + pos),
+      mapPosition: pos,
+      townhallLevel: Number(m.th || m.townhallLevel || m.townHallLevel || 0),
+      attacks,
+    };
+  });
+  const members = mapMembers(payload.members || raw.members);
+  const enemyMembers = mapMembers(payload.enemyMembers || raw.enemy_members);
+  const ourUsed = summary.our_attacks_used !== null && summary.our_attacks_used !== undefined
+    ? Number(summary.our_attacks_used)
+    : members.reduce((s, m) => s + m.attacks.length, 0);
+  const oppUsed = summary.opp_attacks_used !== null && summary.opp_attacks_used !== undefined
+    ? Number(summary.opp_attacks_used)
+    : enemyMembers.reduce((s, m) => s + m.attacks.length, 0);
+  const teamSize = Number(summary.team_size) || Math.max(members.length, enemyMembers.length, snap.memberCount || 0);
+  const ourBadgeUrl = (payload.clanMeta && payload.clanMeta.customBadgeUrl) || summary.our_badge_url || '';
+  const oppBadgeUrl = summary.opp_badge_url || '';
+  return {
+    state,
+    teamSize,
+    attacksPerMember: perMember,
+    isMonitor: true,
+    clan: {
+      tag: snap.clanTag || '',
+      name: snap.ourClan || '我方部落',
+      clanLevel: Number(summary.our_clan_level || 0),
+      badgeUrls: ourBadgeUrl ? { small: ourBadgeUrl, medium: ourBadgeUrl, large: ourBadgeUrl } : undefined,
+      stars: Number(summary.our_stars || 0),
+      destructionPercentage: Number(summary.our_destruction || 0),
+      attacks: ourUsed,
+      members,
+    },
+    opponent: {
+      tag: summary.opp_clan_tag || '',
+      name: snap.oppClan || '敌方部落',
+      clanLevel: Number(summary.opp_clan_level || 0),
+      badgeUrls: oppBadgeUrl ? { small: oppBadgeUrl, medium: oppBadgeUrl, large: oppBadgeUrl } : undefined,
+      stars: Number(summary.opp_stars || 0),
+      destructionPercentage: Number(summary.opp_destruction || 0),
+      attacks: oppUsed,
+      members: enemyMembers,
+    },
+  };
+}
 
 const LEGACY_EXPORT_KEY = 'coc_village_export_v1';
 const BOOST_PREFS_KEY = 'coc_progress_boost_prefs_v1';
@@ -198,6 +264,7 @@ Page({
     this._imageCache = {};
     this._boundPlayers = [];
     this._boundClans = [];
+    this._preferMonitorWar = !!(options && (options.monitor === '1' || options.modeSource === 'monitor'));
     const optTag = (options && (options.playerTag || options.tag)) ? decodeURIComponent(options.playerTag || options.tag) : '';
     this.setData({
       mode,
@@ -395,14 +462,26 @@ Page({
         this._scheduleDraw();
       } else if (mode === 'war') {
         const targetClan = cTag || (this._player && this._player.clan && this._player.clan.tag) || '';
-        if (!targetClan) {
-          this.setData({ loading: false, error: '请先绑定账号或关注部落再生成部落战报' });
-          return;
+        const fetchMonitorWar = async () => {
+          const mRes = await callApi('warMonitorService', { action: 'getLatest', clanTag: targetClan }).catch(() => null);
+          const payload = mRes && mRes.result;
+          if (!payload || !payload.ok || !payload.snapshot) return null;
+          return mapMonitorPayloadToPosterWar(payload);
+        };
+        let war = null;
+        if (this._preferMonitorWar) {
+          war = await fetchMonitorWar();
         }
-        const wRes = await cocDomain.getCurrentWar(targetClan, { preferCache: true }).catch(() => null);
-        const war = wRes && wRes.data ? (wRes.data.data || wRes.data) : null;
+        if (!war && targetClan) {
+          const wRes = await cocDomain.getCurrentWar(targetClan, { preferCache: true }).catch(() => null);
+          const rawWar = wRes && wRes.data ? (wRes.data.data || wRes.data) : null;
+          if (rawWar && rawWar.state && rawWar.state !== 'notInWar') war = rawWar;
+        }
+        if (!war && !this._preferMonitorWar) {
+          war = await fetchMonitorWar();
+        }
         if (!war || !war.state || war.state === 'notInWar') {
-          this.setData({ loading: false, error: '当前部落暂无进行中或刚结束的部落战' });
+          this.setData({ loading: false, error: targetClan ? '当前部落暂无进行中或刚结束的部落战' : '请先绑定账号或关注部落再生成部落战报' });
           return;
         }
         this._war = war;
