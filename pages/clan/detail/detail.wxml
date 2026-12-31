@@ -290,33 +290,6 @@
       <text class="empty-hint">该部落已设置隐藏战争日志</text>
     </view>
 
-    <!-- 6.5 长期部落战归档统计（基于国服自动归档） -->
-    <view class="clan-panel" wx:if="{{memberWarStats.length > 0}}">
-      <view class="clan-panel-head" bindtap="toggleWarStatsCollapse">
-        <view class="act-head-left">
-          <text class="clan-panel-title">成员长期战绩</text>
-          <text class="section-count-pill">近 {{archiveCount}} 场归档</text>
-        </view>
-        <view class="collapse-btn">
-          <text class="collapse-arrow {{collapseWarStats ? 'collapsed' : ''}}">▼</text>
-        </view>
-      </view>
-      <view class="clan-panel-body" wx:if="{{!collapseWarStats}}">
-        <view class="act-list">
-          <view class="act-row" wx:for="{{memberWarStats}}" wx:key="name">
-            <view class="act-left">
-              <view class="act-name-line">
-                <text class="act-name">{{item.name}}</text>
-                <text class="act-th" wx:if="{{item.th}}">TH{{item.th}}</text>
-              </view>
-              <text class="act-meta">参战 {{item.wars}} 场 · 出勤 {{item.attendanceRate}}% · 漏 {{item.missedAttacks}} 刀 · 三星率 {{item.threeStarRate}}%</text>
-            </view>
-            <text class="act-level {{item.avgStars >= 2.5 ? 'high' : (item.avgStars >= 1.8 ? 'normal' : 'low')}}">均 {{item.avgStars}}★</text>
-          </view>
-        </view>
-      </view>
-    </view>
-
     <!-- 6.6 成员变动动态（自动对比新入/退部/职位） -->
     <view class="clan-panel" wx:if="{{rosterEvents.length > 0}}">
       <view class="clan-panel-head" bindtap="toggleEventsCollapse">

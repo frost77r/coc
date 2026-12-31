@@ -23,6 +23,46 @@ const WAR_LEAGUE_NAMES = [
   'Champion League III', 'Champion League II', 'Champion League I',
 ];
 
+const TROPHY_LEAGUES = [
+  { id: 29000022, name: 'Legend League', min: 5000, icon: 'https://api-assets.clashofclans.com/leagues/72/R2zmhyqQ0_lKcDR5EyghXCxgyC9mm_mVMIjAbmGoZtw.png' },
+  { id: 29000021, name: 'Titan League I', min: 4700, icon: 'https://api-assets.clashofclans.com/leagues/72/qVCZmeYH0lS7Gaa6YoB7LrNly7bfw7fV_d4Vp2CU-gk.png' },
+  { id: 29000020, name: 'Titan League II', min: 4400, icon: 'https://api-assets.clashofclans.com/leagues/72/llpWocHlOoFliwyaEx5Z6dmoZG4u4NmxwpF-Jg7su7Q.png' },
+  { id: 29000019, name: 'Titan League III', min: 4100, icon: 'https://api-assets.clashofclans.com/leagues/72/L-HrwYpFbDwWjdmhJQiZiTRa_zXPPOgUTdmbsaq4meo.png' },
+  { id: 29000018, name: 'Champion League I', min: 3800, icon: 'https://api-assets.clashofclans.com/leagues/72/9v_04LHmd1LWq7IoY45dAdGhrBkrc2ZFMZVhe23PdCE.png' },
+  { id: 29000017, name: 'Champion League II', min: 3500, icon: 'https://api-assets.clashofclans.com/leagues/72/kLWSSyq7vJiRiCantiKCoFuSJOxief6R1ky6AyfB8q0.png' },
+  { id: 29000016, name: 'Champion League III', min: 3200, icon: 'https://api-assets.clashofclans.com/leagues/72/JmmTbspV86xBigM7OP5_SjsEDPuE7oXjZC9aOy8xO3s.png' },
+  { id: 29000015, name: 'Master League I', min: 3000, icon: 'https://api-assets.clashofclans.com/leagues/72/olUfFb1wscIH8hqECAdWbdB6jPm9R8zzEyHIzyBgRXc.png' },
+  { id: 29000014, name: 'Master League II', min: 2800, icon: 'https://api-assets.clashofclans.com/leagues/72/4wtS1stWZQ-1VJ5HaCuDPfdhTWjeZs_jPar_YPzK6Lg.png' },
+  { id: 29000013, name: 'Master League III', min: 2600, icon: 'https://api-assets.clashofclans.com/leagues/72/pSXfKvBKSgtvfOY3xKkgFaRQi0WcE28s3X35ywbIluY.png' },
+  { id: 29000012, name: 'Crystal League I', min: 2400, icon: 'https://api-assets.clashofclans.com/leagues/72/kSfTyNNVSvogX3dMvpFUTt72VW74w6vEsEFuuOV4osQ.png' },
+  { id: 29000011, name: 'Crystal League II', min: 2200, icon: 'https://api-assets.clashofclans.com/leagues/72/jhP36EhAA9n1ADafdQtCP-ztEAQjoRpY7cT8sU7SW8A.png' },
+  { id: 29000010, name: 'Crystal League III', min: 2000, icon: 'https://api-assets.clashofclans.com/leagues/72/Hyqco7bHh0Q81xB8mSF_ZhjKnKcTmJ9QEq9QGlsxiKE.png' },
+  { id: 29000009, name: 'Gold League I', min: 1800, icon: 'https://api-assets.clashofclans.com/leagues/72/CorhMY9ZmQvqXTZ4VYVuUgPNGSHsO0cEXEL5WYRmB2Y.png' },
+  { id: 29000008, name: 'Gold League II', min: 1600, icon: 'https://api-assets.clashofclans.com/leagues/72/Y6CveuHmPM_oiOic2Yet0rYL9AFRYW0WA0u2e44-YbM.png' },
+  { id: 29000007, name: 'Gold League III', min: 1400, icon: 'https://api-assets.clashofclans.com/leagues/72/vd4Lhz5b2I1P0cLH25B6q63JN3Wt1j2NTMhOYpMPQ4M.png' },
+  { id: 29000006, name: 'Silver League I', min: 1200, icon: 'https://api-assets.clashofclans.com/leagues/72/nvrBLvCK10elRHmD1g9w5UU1flDRMhYAojMB2UbYfPs.png' },
+  { id: 29000005, name: 'Silver League II', min: 1000, icon: 'https://api-assets.clashofclans.com/leagues/72/8OhXcwDJkenBH2kPH73eXftFOpHHRF-b32n0yrTqC44.png' },
+  { id: 29000004, name: 'Silver League III', min: 800, icon: 'https://api-assets.clashofclans.com/leagues/72/QcFBfoArnafaXCnB5OfI7vESpQEBuvWtzOyLq8gJzVc.png' },
+  { id: 29000003, name: 'Bronze League I', min: 600, icon: 'https://api-assets.clashofclans.com/leagues/72/SZIXZHZxfHTmgseKCH6T5hvMQ3JQM-Js2QfpC9A3ya0.png' },
+  { id: 29000002, name: 'Bronze League II', min: 500, icon: 'https://api-assets.clashofclans.com/leagues/72/U2acNDRaR5rQDu4Z6pQKaGcjWm9dkSnHMAPZCXrHPB4.png' },
+  { id: 29000001, name: 'Bronze League III', min: 400, icon: 'https://api-assets.clashofclans.com/leagues/72/uUJDLEdAh7Lwf6YOHmXfNM586ZlEvMju54bTlt2u6EE.png' },
+  { id: 29000000, name: 'Unranked', min: 0, icon: 'https://api-assets.clashofclans.com/leagues/72/e--YMyIexEQQhE4imLoJcwhYn6Uy8KqlgyY3_kFV6t4.png' },
+];
+
+function inferLeagueFromTrophies(trophies) {
+  const t = Math.max(0, Number(trophies) || 0);
+  const found = TROPHY_LEAGUES.find((l) => t >= l.min) || TROPHY_LEAGUES[TROPHY_LEAGUES.length - 1];
+  return {
+    id: found.id,
+    name: found.name,
+    iconUrls: {
+      small: found.icon,
+      tiny: found.icon,
+      medium: found.icon,
+    },
+  };
+}
+
 function normalizeTag(tag) {
   const s = String(tag || '').trim().toUpperCase().replace(/\s+/g, '').replace(/O/g, '0');
   if (!s) return '';
@@ -263,19 +303,20 @@ function sanitizeRosterMember(m, idx) {
   if (!tag && !name) return null;
   const rawRole = String(m.role || 'member').trim();
   const role = VALID_ROLES.has(rawRole) ? rawRole : 'member';
+  const trophies = toNum(m.trophies, 0, 20000, true) || 0;
   return {
     tag: tag || `#M${idx + 1}`,
     name: name || tag,
     role,
     expLevel: toNum(m.expLevel ?? m.exp_level, 1, 500, true) || 0,
     townHallLevel: toNum(m.townHallLevel ?? m.townhallLevel ?? m.th, 1, 25, true) || 0,
-    trophies: toNum(m.trophies, 0, 20000, true) || 0,
+    trophies,
     builderBaseTrophies: toNum(m.builderBaseTrophies ?? m.builder_base_trophies, 0, 20000, true) || 0,
     clanRank: toNum(m.clanRank ?? m.clan_rank, 1, 50, true) || (idx + 1),
     previousClanRank: toNum(m.previousClanRank ?? m.previous_clan_rank, 1, 50, true) || (idx + 1),
     donations: toNum(m.donations, 0, 500000, true) || 0,
     donationsReceived: toNum(m.donationsReceived ?? m.donations_received, 0, 500000, true) || 0,
-    league: m.league && typeof m.league === 'object' ? m.league : undefined,
+    league: (m.league && typeof m.league === 'object') ? m.league : inferLeagueFromTrophies(trophies),
     leagueTier: m.leagueTier && typeof m.leagueTier === 'object' ? m.leagueTier : undefined,
   };
 }
@@ -983,7 +1024,9 @@ function getClanBundle(ctx, data, deps) {
   if (rosterRow) {
     hasRosterSnapshot = true;
     clan = parseJson(rosterRow.clan_json, {});
-    members = parseJson(rosterRow.members_json, []);
+    members = parseJson(rosterRow.members_json, []).map((m) => (
+      (m && !m.league && !m.leagueTier) ? { ...m, league: inferLeagueFromTrophies(m.trophies) } : m
+    ));
     const badgeUrl = (clanMeta && clanMeta.custom_badge_url)
       || (rosterRow.badge_id ? ensureClanBadgeUrl(rosterRow.badge_id, rosterRow.clan_level || 1) : '')
       || rosterRow.badge_url || '';
@@ -1007,6 +1050,7 @@ function getClanBundle(ctx, data, deps) {
       donations: 0,
       donationsReceived: 0,
       clanRank: m.pos || (idx + 1),
+      league: inferLeagueFromTrophies(0),
     }));
     clan = {
       tag: clanTag,
