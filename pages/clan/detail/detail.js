@@ -3,6 +3,7 @@ var warStatus = require('../../../utils/warStatus');
 var iconService = require('../../../utils/cocIconService');
 var cocDomain = require('../../../utils/cache/domains/coc');
 var haptics = require('../../../utils/haptics');
+var { translateLeagueTierName } = require('../../../utils/cocI18n');
 
 function formatRelMonitorTime(ts) {
   if (!ts) return '';
@@ -788,7 +789,9 @@ function getMemberAvatarIcon(member) {
 function normalizeMemberData(member) {
   const avatarIconUrl = getMemberAvatarIcon(member);
   const leagueName = member.league && member.league.name ? formatLeagueName(member.league.name) : '未排名';
-  const leagueTierName = member.leagueTier && member.leagueTier.name ? formatLeagueName(member.leagueTier.name) : '';
+  const leagueTierName = member.leagueTier && member.leagueTier.name
+    ? (translateLeagueTierName(member.leagueTier.name) || formatLeagueName(member.leagueTier.name))
+    : '';
 
   return {
     ...member,
