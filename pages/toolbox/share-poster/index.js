@@ -583,7 +583,7 @@ Page({
   },
 
   async _preloadModeAssets(mode) {
-    const assets = { bg: null, thIcon: null, leagueIcon: null, heroIcons: {}, warIcon: null };
+    const assets = { bg: null, thIcon: null, leagueIcon: null, heroIcons: {}, warIcon: null, ourBadge: null, enemyBadge: null };
     const bgCategory = mode === 'progress' ? 'profile' : mode;
     const bgUrl = `https://api.frost77r.cn/poster-bg/${bgCategory}-${this.data.bgVariant || 1}.webp`;
     const tasks = [
@@ -614,6 +614,12 @@ Page({
     } else if (mode === 'war') {
       const warUrl = iconService.getStaticIcon('clan-war');
       if (warUrl) tasks.push(this._loadImage(warUrl).then(img => { assets.warIcon = img; }));
+      if (this._war) {
+        const ourBadgeUrl = this._war.clan && this._war.clan.badgeUrls && (this._war.clan.badgeUrls.large || this._war.clan.badgeUrls.medium || this._war.clan.badgeUrls.small);
+        const enemyBadgeUrl = this._war.opponent && this._war.opponent.badgeUrls && (this._war.opponent.badgeUrls.large || this._war.opponent.badgeUrls.medium || this._war.opponent.badgeUrls.small);
+        if (ourBadgeUrl) tasks.push(this._loadImage(ourBadgeUrl, 4500).then(img => { assets.ourBadge = img; }));
+        if (enemyBadgeUrl) tasks.push(this._loadImage(enemyBadgeUrl, 4500).then(img => { assets.enemyBadge = img; }));
+      }
     }
 
     await Promise.all(tasks);
@@ -1303,8 +1309,12 @@ Page({
     const rightCx = W - 188;
     const sideMaxW = 248;
 
-    // 左：我方盾牌 + 队名 + 巨星分
-    drawVectorShield(ctx, leftCx, 424, 72, '#3B82F6', '#1D4ED8', our.name || '我');
+    // 左：我方徽章/盾牌 + 队名 + 巨星分
+    if (a.ourBadge) {
+      drawImageContain(ctx, a.ourBadge, leftCx - 42, 424 - 42, 84, 84);
+    } else {
+      drawVectorShield(ctx, leftCx, 424, 72, '#3B82F6', '#1D4ED8', our.name || '我');
+    }
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 27px sans-serif';
@@ -1328,8 +1338,12 @@ Page({
       ctx.fillText('VS', W / 2, 498);
     }
 
-    // 右：敌方盾牌 + 队名 + 巨星分（drawVectorShield 后必须重新居中对齐）
-    drawVectorShield(ctx, rightCx, 424, 72, '#EF4444', '#991B1B', enemy.name || '敌');
+    // 右：敌方徽章/盾牌 + 队名 + 巨星分（drawVectorShield 后必须重新居中对齐）
+    if (a.enemyBadge) {
+      drawImageContain(ctx, a.enemyBadge, rightCx - 42, 424 - 42, 84, 84);
+    } else {
+      drawVectorShield(ctx, rightCx, 424, 72, '#EF4444', '#991B1B', enemy.name || '敌');
+    }
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 27px sans-serif';
