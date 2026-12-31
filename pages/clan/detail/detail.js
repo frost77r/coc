@@ -391,6 +391,13 @@ Page({
         }
       });
     }
+    var hasRaidMembers = Object.keys(raidMap).length > 0;
+    var warStatsMap = {};
+    (this.data.memberWarStats || []).forEach(function(ws) {
+      if (!ws) return;
+      if (ws.tag) warStatsMap[ws.tag] = ws;
+      if (ws.name) warStatsMap[ws.name] = ws;
+    });
 
     var highCount = 0;
     var lowCount = 0;
@@ -402,8 +409,19 @@ Page({
       var ratio = rec > 0 ? (don / rec) : (don > 0 ? 99 : 0);
       var ratioText = rec > 0 ? ratio.toFixed(1) : (don > 0 ? '∞' : '0.0');
       var raid = raidMap[m.tag] || { loot: 0, attacks: 0, limit: 6 };
-      var score = Math.round(don / 80 + raid.loot / 1200 + raid.attacks * 5);
-      var level = score >= 35 ? 'high' : (score >= 12 ? 'normal' : 'low');
+      var score;
+      var level;
+      if (hasRaidMembers) {
+        score = Math.round(don / 80 + raid.loot / 1200 + raid.attacks * 5);
+        level = score >= 35 ? 'high' : (score >= 12 ? 'normal' : 'low');
+      } else {
+        var trophies = Number(m.trophies) || 0;
+        var ws = warStatsMap[m.tag] || warStatsMap[m.name] || null;
+        var warBonus = ws ? Math.min(16, (Number(ws.attacksUsed) || 0) * 6) : 0;
+        var trophyBonus = trophies >= 4000 ? 6 : (trophies >= 1000 ? 3 : 0);
+        score = Math.round(don / 40 + rec / 80 + trophyBonus + warBonus);
+        level = score >= 30 ? 'high' : (score >= 10 ? 'normal' : 'low');
+      }
       if (level === 'high') highCount++;
       if (level === 'low') lowCount++;
       return {
@@ -438,7 +456,7 @@ Page({
         highCount: highCount,
         lowCount: lowCount,
         totalDonationsText: totalDonations.toLocaleString('en-US'),
-        hasRaid: !!latestRaid
+        hasRaid: hasRaidMembers
       }
     });
   },

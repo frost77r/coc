@@ -819,7 +819,7 @@ public final class MonitorRunner {
     }
 
     private static JSONObject readMemCommand(String apkPath, String args) {
-        RootShell.Result r = RootShell.exec("AP=$(command -v app_process64 || command -v app_process); CLASSPATH='" + apkPath + "' \"$AP\" / WarMemReader " + args, 25);
+        RootShell.Result r = RootShell.exec("AP=$(command -v app_process64 || command -v app_process); CLASSPATH='" + apkPath + "' \"$AP\" / WarMemReader " + args, 60);
         String out = r.stdout == null ? "" : r.stdout.trim();
         if (out.length() == 0) {
             try {
