@@ -30,6 +30,20 @@ const CN_LOCATION_OPTION = {
   countryCode: '国服'
 };
 
+const ALL_TABS = [
+  { key: 'clan', label: '部落' },
+  { key: 'player', label: '玩家' },
+  { key: 'builderClan', label: '建筑部落' },
+  { key: 'builderPlayer', label: '建筑玩家' },
+  { key: 'capital', label: '都城' }
+];
+
+const CN_TABS = [
+  { key: 'clan', label: '部落' },
+  { key: 'player', label: '玩家' },
+  { key: 'capital', label: '都城' }
+];
+
 function formatRelTime(ts) {
   if (!ts) return '';
   const diff = Math.max(0, Math.floor((Date.now() - Number(ts)) / 1000));
@@ -48,13 +62,7 @@ Page({
     selectedLocationName: 'China',
     cnSourceText: '',
     activeTab: 'clan',
-    tabs: [
-      { key: 'clan', label: '部落' },
-      { key: 'player', label: '玩家' },
-      { key: 'builderClan', label: '建筑部落' },
-      { key: 'builderPlayer', label: '建筑玩家' },
-      { key: 'capital', label: '都城' }
-    ],
+    tabs: ALL_TABS,
     rankings: [],
     page: 1,
     hasMore: false,
@@ -113,11 +121,13 @@ Page({
         // 支持参数指定国服，否则默认中国，未找到选全球
         const preferCn = this._initialLocation === 'cn_server';
         const china = sorted.find(l => l.countryCode === 'CN');
+        const nextLocId = preferCn ? 'cn_server' : (china ? china.id : 'global');
         this.setData({
           locations: sorted,
           loading: false,
-          selectedLocationId: preferCn ? 'cn_server' : (china ? china.id : 'global'),
-          selectedLocationName: preferCn ? CN_LOCATION_OPTION.name : (china ? china.name : '全球')
+          selectedLocationId: nextLocId,
+          selectedLocationName: preferCn ? CN_LOCATION_OPTION.name : (china ? china.name : '全球'),
+          ...this._tabsUpdateForLocation(nextLocId)
         });
 
         this.loadRankings();
@@ -128,10 +138,20 @@ Page({
           loading: false,
           error: '',
           selectedLocationId: 'cn_server',
-          selectedLocationName: CN_LOCATION_OPTION.name
+          selectedLocationName: CN_LOCATION_OPTION.name,
+          ...this._tabsUpdateForLocation('cn_server')
         });
         this.loadRankings();
       });
+  },
+
+  _tabsUpdateForLocation(locId) {
+    const isCn = locId === 'cn_server';
+    const tabs = isCn ? CN_TABS : ALL_TABS;
+    if (isCn && (this.data.activeTab === 'builderClan' || this.data.activeTab === 'builderPlayer')) {
+      return { tabs, activeTab: 'clan', pointsLabel: POINTS_LABEL_MAP.clan };
+    }
+    return { tabs };
   },
 
   toggleLocationPicker() {
@@ -144,7 +164,8 @@ Page({
       selectedLocationId: id,
       selectedLocationName: name,
       showLocationPicker: false,
-      rankings: []
+      rankings: [],
+      ...this._tabsUpdateForLocation(id)
     });
     this.loadRankings();
   },

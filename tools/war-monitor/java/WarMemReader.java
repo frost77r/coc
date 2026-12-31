@@ -257,6 +257,15 @@ public class WarMemReader {
             }
             return;
         }
+        if (args != null && args.length >= 2 && "--session".equals(args[0])) {
+            try {
+                int sPid = Integer.parseInt(args[1].trim());
+                runSessionLoop(sPid);
+            } catch (Throwable t) {
+                printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+            }
+            return;
+        }
         if (args != null && args.length >= 2 && "--rankings".equals(args[0])) {
             try {
                 int rkPid = Integer.parseInt(args[1].trim());
@@ -300,6 +309,49 @@ public class WarMemReader {
             System.out.println(json);
         } catch (Throwable t) {
             printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
+        }
+    }
+
+    /**
+     * 长驻单进程会话模式（--session <pid>）：
+     * 从 stdin 逐行接收指令，停留在当前游戏页面时立即读取对应数据，再切换到下一页，
+     * 全程只启动 1 次 app_process64 JVM，既不丢内存也不触发云手机 LMK 杀游戏。
+     */
+    private static void runSessionLoop(int pid) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        String line;
+        while ((line = br.readLine()) != null) {
+            String cmd = line.trim();
+            if (cmd.isEmpty()) continue;
+            if ("quit".equalsIgnoreCase(cmd) || "exit".equalsIgnoreCase(cmd)) break;
+            long t0 = System.currentTimeMillis();
+            String out;
+            try {
+                if (cmd.startsWith("clan")) {
+                    String expectedTag = cmd.length() > 4 ? cmd.substring(4).trim().toUpperCase(Locale.ROOT) : "";
+                    if (!expectedTag.isEmpty() && expectedTag.charAt(0) != '#') {
+                        expectedTag = "#" + expectedTag;
+                    }
+                    out = readClanRosterFromPid(pid, expectedTag, t0);
+                } else if ("warlog".equals(cmd)) {
+                    out = readWarLogFromPid(pid, t0);
+                } else if ("raid".equals(cmd)) {
+                    out = readCapitalRaidFromPid(pid, t0);
+                } else if (cmd.startsWith("rank")) {
+                    String boardType = cmd.length() > 4 ? cmd.substring(4).trim() : "clan";
+                    if ("player".equals(boardType) || "builderPlayer".equals(boardType)) {
+                        out = readPlayerRankingsFromPid(pid, boardType, t0);
+                    } else {
+                        out = readRankingsFromPid(pid, boardType, t0);
+                    }
+                } else {
+                    out = "{\"ok\":false,\"error\":\"未知指令: " + jsonEscape(cmd) + "\"}";
+                }
+            } catch (Throwable t) {
+                out = "{\"ok\":false,\"error\":\"" + jsonEscape(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage())) + "\"}";
+            }
+            System.out.println(out);
+            System.out.flush();
         }
     }
 

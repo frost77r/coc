@@ -7,9 +7,13 @@ import android.graphics.Color;
 
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -70,7 +74,7 @@ public final class MonitorRunner {
             return;
         }
         try {
-            LogBus.append("=== 开始环境自检 (v1.3.2) ===");
+            LogBus.append("=== 开始环境自检 (v1.3.3) ===");
             RootShell.Result rId = RootShell.exec("id", 8);
             String idOut = rId.stdout.trim();
             boolean rootOk = idOut.contains("uid=0");
@@ -551,38 +555,62 @@ public final class MonitorRunner {
                 }
             }
 
-            if (mode != MODE_SILENT) {
-                LogBus.append("打开「部落对战日志 → 常规部落对战」...");
-                tapScaled(lastW, lastH, 460.0, 492.0);
-                sleepMs(1800);
-                tapScaled(lastW, lastH, 410.0, 126.0);
-                sleepMs(2200);
-                LogBus.append("打开「部落都城 → 突袭日志」...");
-                tapScaled(lastW, lastH, 96.0, 62.0);
-                sleepMs(1000);
-                tapScaled(lastW, lastH, 960.0, 126.0);
-                sleepMs(1800);
-                tapScaled(lastW, lastH, 435.0, 492.0);
-                sleepMs(1800);
-                tapScaled(lastW, lastH, 986.0, 405.0);
-                sleepMs(2200);
-                pid = getGamePid();
-            }
+            String safeExpected = (fallbackClanTag == null ? "" : fallbackClanTag.trim().toUpperCase(java.util.Locale.ROOT));
             if (pid.length() == 0) {
                 LogBus.append("未找到运行中的 CoC 进程");
                 return;
             }
-            String safeExpected = (fallbackClanTag == null ? "" : fallbackClanTag.trim().toUpperCase(java.util.Locale.ROOT));
-            String clanAllArgs = safeExpected.length() > 0 ? ("--clan-all " + pid + " " + safeExpected) : ("--clan-all " + pid);
-            LogBus.append("正在单进程读取部落名单 + 战争日志 + 都城突袭...");
-            JSONObject bundle = readMemCommand(apkPath, clanAllArgs);
-            if ((bundle == null || !bundle.optBoolean("ok", false)) && mode != MODE_SILENT) {
-                LogBus.append("首次读取未命中，等待 2.5s 重试一次...");
-                sleepMs(2500);
-                pid = getGamePid();
-                if (pid.length() > 0) {
-                    bundle = readMemCommand(apkPath, safeExpected.length() > 0 ? ("--clan-all " + pid + " " + safeExpected) : ("--clan-all " + pid));
+            JSONObject res = null;
+            JSONObject wlRes = null;
+            JSONObject rdRes = null;
+            MemSession session = MemSession.open(apkPath, pid);
+            if (session == null) {
+                LogBus.append("启动内存会话失败");
+                return;
+            }
+            try {
+                // 1) 停留在「我的部落」时立刻读取 50 人名单
+                String clanCmd = safeExpected.length() > 0 ? ("clan " + safeExpected) : "clan";
+                res = session.query(clanCmd);
+                if ((res == null || !res.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                    LogBus.append("部落名单首次未命中，等待 2.5s 重试一次...");
+                    sleepMs(2500);
+                    res = session.query(clanCmd);
                 }
+
+                // 2) 切到「部落对战日志 → 常规部落对战」后立刻读取战争日志
+                if (mode != MODE_SILENT) {
+                    LogBus.append("打开「部落对战日志 → 常规部落对战」...");
+                    tapScaled(lastW, lastH, 460.0, 492.0);
+                    sleepMs(1800);
+                    tapScaled(lastW, lastH, 410.0, 126.0);
+                    sleepMs(2200);
+                }
+                wlRes = session.query("warlog");
+                if ((wlRes == null || !wlRes.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                    sleepMs(2000);
+                    wlRes = session.query("warlog");
+                }
+
+                // 3) 切到「部落都城 → 突袭日志 → 前往」后立刻读取都城突袭
+                if (mode != MODE_SILENT) {
+                    LogBus.append("打开「部落都城 → 突袭日志」...");
+                    tapScaled(lastW, lastH, 96.0, 62.0);
+                    sleepMs(1000);
+                    tapScaled(lastW, lastH, 960.0, 126.0);
+                    sleepMs(1800);
+                    tapScaled(lastW, lastH, 435.0, 492.0);
+                    sleepMs(1800);
+                    tapScaled(lastW, lastH, 986.0, 405.0);
+                    sleepMs(2200);
+                }
+                rdRes = session.query("raid");
+                if ((rdRes == null || !rdRes.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                    sleepMs(2000);
+                    rdRes = session.query("raid");
+                }
+            } finally {
+                session.close();
             }
             if (touchedUi && mode == MODE_COEXIST_TAP) {
                 tapScaled(lastW, lastH, 1085.0, 58.0);
@@ -594,13 +622,7 @@ public final class MonitorRunner {
             if (mode == MODE_STANDALONE) {
                 stopGame();
             }
-            if (bundle == null || !bundle.optBoolean("ok", false)) {
-                LogBus.append("未读取到部落数据: " + (bundle != null ? bundle.optString("error", "无数据") : "无输出"));
-                return;
-            }
-            LogBus.append("✓ 单次扫描完成 (" + bundle.optLong("elapsed_ms") + "ms)");
 
-            JSONObject res = bundle.optJSONObject("roster");
             String finalTag = safeExpected.length() > 0
                 ? (safeExpected.startsWith("#") ? safeExpected : ("#" + safeExpected))
                 : "";
@@ -615,7 +637,7 @@ public final class MonitorRunner {
                     clanObj.put("tag", finalTag);
                 }
                 clanNameForRaid = clanObj.optString("name", "");
-                LogBus.append("✓ 部落名单: "
+                LogBus.append("✓ 部落名单(" + res.optLong("elapsed_ms") + "ms): "
                     + clanNameForRaid + " " + finalTag
                     + " | Lv" + clanObj.optInt("clanLevel", 0)
                     + " | 奖杯=" + clanObj.optInt("clanPoints", 0) + "/" + clanObj.optInt("clanBuilderBasePoints", 0)
@@ -636,12 +658,11 @@ public final class MonitorRunner {
                 LogBus.append("部落名单未命中: " + (res != null ? res.optString("error", "无数据") : "无输出"));
             }
 
-            JSONObject wlRes = bundle.optJSONObject("warlog");
             if (wlRes != null && wlRes.optBoolean("ok", false)) {
                 int wlCnt = wlRes.optInt("count", 0);
                 String wlTag = wlRes.optString("clan_tag", "").trim();
                 if (finalTag.length() == 0 && wlTag.length() > 0) finalTag = wlTag;
-                LogBus.append("✓ 战争日志读取 " + wlCnt + " 场");
+                LogBus.append("✓ 战争日志读取 " + wlCnt + " 场 (" + wlRes.optLong("elapsed_ms") + "ms)");
                 if (finalTag.length() > 0 && reportUrl != null && reportUrl.length() > 0 && reportToken != null && reportToken.length() > 0) {
                     JSONObject wlBody = new JSONObject();
                     wlBody.put("action", "reportWarLog");
@@ -656,10 +677,9 @@ public final class MonitorRunner {
                 LogBus.append("战争日志未命中: " + (wlRes != null ? wlRes.optString("error", "无数据") : "无输出"));
             }
 
-            JSONObject rdRes = bundle.optJSONObject("raid");
             if (rdRes != null && rdRes.optBoolean("ok", false)) {
                 int rdCnt = rdRes.optInt("count", 0);
-                LogBus.append("✓ 都城突袭读取 " + rdCnt + " 期");
+                LogBus.append("✓ 都城突袭读取 " + rdCnt + " 期 (" + rdRes.optLong("elapsed_ms") + "ms)");
                 if (finalTag.length() > 0 && reportUrl != null && reportUrl.length() > 0 && reportToken != null && reportToken.length() > 0) {
                     JSONObject rdBody = new JSONObject();
                     rdBody.put("action", "reportCapitalRaid");
@@ -744,32 +764,47 @@ public final class MonitorRunner {
                 return;
             }
             String[] boards = new String[] { "player", "clan", "capital" };
-            if (mode != MODE_SILENT) {
-                LogBus.append("切换到「顶级部落」...");
-                tapScaled(lastW, lastH, 1060.0, 76.0);
-                sleepMs(2800);
-                LogBus.append("切换到「顶级联赛部落」...");
-                tapScaled(lastW, lastH, 638.0, 152.0);
-                sleepMs(2800);
-                LogBus.append("切换到「顶级玩家」→「顶级联赛玩家」...");
-                tapScaled(lastW, lastH, 795.0, 76.0);
-                sleepMs(1500);
-                tapScaled(lastW, lastH, 856.0, 152.0);
-                sleepMs(2800);
-                pid = getGamePid();
-            }
-            if (pid.length() == 0) {
-                LogBus.append("未找到运行中的 CoC 进程");
+            JSONObject[] boardResults = new JSONObject[boards.length];
+            MemSession session = MemSession.open(apkPath, pid);
+            if (session == null) {
+                LogBus.append("启动内存会话失败");
                 return;
             }
-            JSONObject res = readMemCommand(apkPath, "--rankings " + pid + " all");
-            if ((res == null || !res.optBoolean("ok", false)) && mode != MODE_SILENT) {
-                LogBus.append("排行榜首次扫描未命中，等待 2.5s 重试一次...");
-                sleepMs(2500);
-                pid = getGamePid();
-                if (pid.length() > 0) {
-                    res = readMemCommand(apkPath, "--rankings " + pid + " all");
+            try {
+                for (int i = 0; i < boards.length; i++) {
+                    String b = boards[i];
+                    if (mode != MODE_SILENT) {
+                        if ("player".equals(b)) {
+                            LogBus.append("切换到「顶级玩家」→「顶级联赛玩家」并立即读取...");
+                            tapScaled(lastW, lastH, 795.0, 76.0);
+                            sleepMs(1500);
+                            tapScaled(lastW, lastH, 856.0, 152.0);
+                            sleepMs(2600);
+                        } else if ("clan".equals(b)) {
+                            LogBus.append("切换到「顶级部落」并立即读取...");
+                            tapScaled(lastW, lastH, 1060.0, 76.0);
+                            sleepMs(2800);
+                        } else if ("capital".equals(b)) {
+                            LogBus.append("切换到「顶级联赛部落」并立即读取...");
+                            tapScaled(lastW, lastH, 638.0, 152.0);
+                            sleepMs(2800);
+                        }
+                    }
+                    JSONObject r = session.query("rank " + b);
+                    if ((r == null || !r.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                        LogBus.append("榜单 [" + b + "] 首次未命中，等待 2.5s 重试一次...");
+                        sleepMs(2500);
+                        r = session.query("rank " + b);
+                    }
+                    boardResults[i] = r;
+                    if (r != null && r.optBoolean("ok", false)) {
+                        LogBus.append("✓ 榜单 [" + b + "] 读取 " + r.optInt("count", 0) + " 条 (" + r.optLong("elapsed_ms") + "ms)");
+                    } else {
+                        LogBus.append("榜单 [" + b + "] 未命中: " + (r != null ? r.optString("error", "无数据") : "无输出"));
+                    }
                 }
+            } finally {
+                session.close();
             }
             if (touchedUi && mode == MODE_COEXIST_TAP) {
                 tapScaled(lastW, lastH, 1236.0, 72.0);
@@ -779,19 +814,12 @@ public final class MonitorRunner {
             if (mode == MODE_STANDALONE) {
                 stopGame();
             }
-            if (res == null || !res.optBoolean("ok", false)) {
-                LogBus.append("排行榜读取失败: " + (res != null ? res.optString("error", "无数据") : "无输出"));
-                return;
-            }
-            LogBus.append("✓ 单次扫描完成 (" + res.optLong("elapsed_ms") + "ms)");
-            for (String b : boards) {
-                org.json.JSONArray arr = res.optJSONArray(b);
-                int cnt = arr != null ? arr.length() : 0;
-                if (cnt == 0) {
-                    LogBus.append("榜单 [" + b + "] 未命中（0 条）");
-                    continue;
-                }
-                LogBus.append("✓ 榜单 [" + b + "] 读取 " + cnt + " 条");
+            for (int i = 0; i < boards.length; i++) {
+                String b = boards[i];
+                JSONObject r = boardResults[i];
+                if (r == null || !r.optBoolean("ok", false)) continue;
+                org.json.JSONArray arr = r.optJSONArray("items");
+                if (arr == null || arr.length() == 0) continue;
                 if (reportUrl == null || reportUrl.length() == 0 || reportToken == null || reportToken.length() == 0) {
                     continue;
                 }
@@ -814,6 +842,58 @@ public final class MonitorRunner {
                 stopGame();
             }
             BUSY.set(false);
+        }
+    }
+
+    private static final class MemSession {
+        private final Process proc;
+        private final BufferedWriter writer;
+        private final BufferedReader reader;
+
+        private MemSession(Process proc) {
+            this.proc = proc;
+            this.writer = new BufferedWriter(new OutputStreamWriter(proc.getOutputStream(), StandardCharsets.UTF_8));
+            this.reader = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8));
+        }
+
+        static MemSession open(String apkPath, String pid) {
+            try {
+                String cmd = "AP=$(command -v app_process64 || command -v app_process); CLASSPATH='" + apkPath + "' \"$AP\" / WarMemReader --session " + pid;
+                Process p = new ProcessBuilder("su", "-c", cmd).start();
+                return new MemSession(p);
+            } catch (Exception e) {
+                LogBus.append("启动 MemSession 异常: " + e.getMessage());
+                return null;
+            }
+        }
+
+        JSONObject query(String cmd) {
+            try {
+                writer.write(cmd);
+                writer.newLine();
+                writer.flush();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String t = line.trim();
+                    if (t.startsWith("{")) {
+                        return new JSONObject(t);
+                    }
+                }
+            } catch (Exception e) {
+                LogBus.append("会话读取异常(" + cmd + "): " + e.getMessage());
+            }
+            return null;
+        }
+
+        void close() {
+            try {
+                writer.write("quit");
+                writer.newLine();
+                writer.flush();
+            } catch (Exception ignored) {}
+            try { writer.close(); } catch (Exception ignored) {}
+            try { reader.close(); } catch (Exception ignored) {}
+            try { proc.destroy(); } catch (Exception ignored) {}
         }
     }
 
