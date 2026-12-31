@@ -70,7 +70,7 @@ public final class MonitorRunner {
             return;
         }
         try {
-            LogBus.append("=== 开始环境自检 (v1.3.0) ===");
+            LogBus.append("=== 开始环境自检 (v1.3.1) ===");
             RootShell.Result rId = RootShell.exec("id", 8);
             String idOut = rId.stdout.trim();
             boolean rootOk = idOut.contains("uid=0");
