@@ -474,7 +474,7 @@ public final class MonitorRunner {
                 return;
             }
             String apkPath = ctx.getApplicationInfo().sourceDir;
-            String[] boards = new String[] { "clan", "capital" };
+            String[] boards = new String[] { "clan", "player", "capital" };
             for (String b : boards) {
                 JSONObject res = readMemCommand(apkPath, "--rankings " + pid + " " + b);
                 if (res == null || !res.optBoolean("ok", false)) {

@@ -685,8 +685,8 @@ function reportRankings(data, deps) {
     } else {
       base.expLevel = toNum(raw.expLevel ?? raw.exp_level, 1, 500, true) || 0;
       base.townHallLevel = toNum(raw.townHallLevel ?? raw.th, 1, 25, true) || 0;
-      if (boardType === 'player') base.trophies = toNum(raw.trophies ?? raw.points ?? raw.score, 0, 20000, true) || 0;
-      if (boardType === 'builderPlayer') base.builderBaseTrophies = toNum(raw.builderBaseTrophies ?? raw.points ?? raw.score, 0, 20000, true) || 0;
+      if (boardType === 'player') base.trophies = toNum(raw.trophies ?? raw.points ?? raw.score, 0, 50000000, true) || 0;
+      if (boardType === 'builderPlayer') base.builderBaseTrophies = toNum(raw.builderBaseTrophies ?? raw.points ?? raw.score, 0, 50000000, true) || 0;
       if (raw.clan && typeof raw.clan === 'object') {
         const cLvl = toNum(raw.clan.clanLevel, 1, 60, true) || 1;
         const cBid = toNum(raw.clan.badgeId, 0, 0xffffffff, true) || 0;
