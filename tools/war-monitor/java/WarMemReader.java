@@ -452,6 +452,8 @@ public class WarMemReader {
                 int roleCode = getI32LE(mb, 0x40);
                 String roleStr = roleCode == 2 ? "leader" : roleCode == 4 ? "coLeader" : roleCode == 3 ? "admin" : "member";
                 int expLevel = getI32LE(mb, 0x44);
+                int leagueTierRaw = getI32LE(mb, 0x4c);
+                int leagueTierId = (leagueTierRaw >= 0 && leagueTierRaw <= 36) ? leagueTierRaw : 0;
                 int trophies = getI32LE(mb, 0x50);
                 int bbTrophies = getI32LE(mb, 0x54);
                 int donations = getI32LE(mb, 0x58);
@@ -468,6 +470,7 @@ public class WarMemReader {
                 membersJson.append(",\"role\":\"").append(roleStr).append('"');
                 membersJson.append(",\"expLevel\":").append(expLevel);
                 membersJson.append(",\"townHallLevel\":").append(th);
+                membersJson.append(",\"leagueTierId\":").append(leagueTierId);
                 membersJson.append(",\"trophies\":").append(trophies);
                 membersJson.append(",\"builderBaseTrophies\":").append(bbTrophies);
                 membersJson.append(",\"donations\":").append(donations);

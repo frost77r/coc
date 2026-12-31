@@ -24,44 +24,57 @@ const WAR_LEAGUE_NAMES = [
 ];
 
 const LEAGUE_TIERS = [
-  { id: 105000036, name: 'Legend League I', min: 5000, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/s5Y12RDRg7tgznd2RwU9kgLbedC5Not4peiHfOaWfJo.png' },
-  { id: 105000033, name: 'Electro League 33', min: 4850, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/VFqkaQimExWtSmIf9PC8WEpj4Vd58oLjPWyZqfVb5VE.png' },
-  { id: 105000032, name: 'Electro League 32', min: 4700, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/iX8uNhG6jBcQATWFS8a0gtidGy9O1PRYtXZZMTtUK3U.png' },
-  { id: 105000031, name: 'Electro League 31', min: 4550, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/qVORiRguZ-xMq8L0g7rE1-rZuiA-lKlI8VKuMndRy4w.png' },
-  { id: 105000030, name: 'Dragon League 30', min: 4400, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/g7m9aF8YoYj9b0olPsyT4eUIxyYEmkqr53wYxWmzpE4.png' },
-  { id: 105000029, name: 'Dragon League 29', min: 4250, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/DIMeRH3N4lrNObA3zAmk_eUin8nvNeLR89qYznnA--s.png' },
-  { id: 105000028, name: 'Dragon League 28', min: 4100, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/YCZ7O_3_c8eCBYvX-92qiWeLc6Md6eNJ5A8O-2vUg7I.png' },
-  { id: 105000027, name: 'Titan League 27', min: 3950, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/1AhObOl55grQIWnGmn1J9qMWq5pmRA3aBObfYkQEjko.png' },
-  { id: 105000026, name: 'Titan League 26', min: 3800, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/yIfqSgrhiYRcuMbAPCoeCj1FTmfylCLxnrAljEZc8K0.png' },
-  { id: 105000025, name: 'Titan League 25', min: 3650, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/JLqVXdNkAGjD_yqMRDgu9KK-hDrulNPjsKU4EugHqX8.png' },
-  { id: 105000024, name: 'P.E.K.K.A League 24', min: 3500, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/vxV7LI0votsz0_n-8lW-Lag96D5HwKsEgEk_7247zC4.png' },
-  { id: 105000023, name: 'P.E.K.K.A League 23', min: 3350, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/0eDMQmsiZ0gs8xzViGfVETnYjwzgELTKwYhH3izevT4.png' },
-  { id: 105000022, name: 'P.E.K.K.A League 22', min: 3200, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/iTWXPUUFQy0uEb7NDpMTyzGMFOJvlC4SLAqlHYgC8do.png' },
-  { id: 105000021, name: 'Golem League 21', min: 3000, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/WkqDvnK0CXI-Nc0TNTKG_fSuzRYoLRC54HFOdMCxVTI.png' },
-  { id: 105000020, name: 'Golem League 20', min: 2800, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/uizNRh8glQZuAbLdCa-EQSf3oJnge3nqoXHjtQ6O8pw.png' },
-  { id: 105000019, name: 'Golem League 19', min: 2600, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/yS8XBv_a_SNtCpcofsWMFaojRNwO504Py7HyDCBCjYU.png' },
-  { id: 105000018, name: 'Witch League 18', min: 2400, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/GeLamlTvRYNnZp5lEW64pyaORN30rCdrxTjU7oJoTN8.png' },
-  { id: 105000017, name: 'Witch League 17', min: 2200, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/3mEMvpajLceJ3EKu7u_JIh_cOEsT7wyh701zum9hqCY.png' },
-  { id: 105000016, name: 'Witch League 16', min: 2000, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/a3zg3PSqri2WrWD8tGzKs0hJ5OrND1Rx1SJ45f5O0gE.png' },
-  { id: 105000015, name: 'Valkyrie League 15', min: 1800, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/vT-0ssHYx5zJbBbbjB5NHPXnlHk76MDxJmG7iKmghc4.png' },
-  { id: 105000014, name: 'Valkyrie League 14', min: 1600, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/7AbbZbiV6whmfa6CZtqt6Ml4NgFH1B-UqCxc59ziqfk.png' },
-  { id: 105000013, name: 'Valkyrie League 13', min: 1400, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/6BwmbzkNm6p2unZonTauFQ_683uNl4NYtoOXJmEs78c.png' },
-  { id: 105000012, name: 'Wizard League 12', min: 1200, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/A_ZoGbh1g8wYRWygsQ_wMgbVz8GXvvfavKwlSx8C8PQ.png' },
-  { id: 105000011, name: 'Wizard League 11', min: 1050, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/XazuJHG2wjBq39KEA4g4hh1nKJQwVO0fRoVDPHvWwAY.png' },
-  { id: 105000010, name: 'Wizard League 10', min: 900, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/3kJYaYpDwKF8AEkwRLkm-947_t2mAhpEQcZJYulPPIA.png' },
-  { id: 105000009, name: 'Archer League 9', min: 750, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/ieEdz9Mqbo7g9iJfXwTnIh7Iwz-37aPEmWma1ENEwXE.png' },
-  { id: 105000008, name: 'Archer League 8', min: 600, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/lzneKpnJ_ADL1Xb1rceH7-svqRN1UaLnI7ldd8BbyxI.png' },
-  { id: 105000007, name: 'Archer League 7', min: 500, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/x1c7byHQmOHQVKGxAn1sqOW2XOCzTYW-e6OKjq-FBco.png' },
-  { id: 105000006, name: 'Barbarian League 6', min: 400, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/pQHVG1p0IboE8Ggp0U1YR7U8dWhVn4YSS1zSPH61F0I.png' },
-  { id: 105000005, name: 'Barbarian League 5', min: 300, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/7Alm6gwA1lYoRn5m8vrXAfbTKIK2fFU7OxfYhYwWJYM.png' },
-  { id: 105000004, name: 'Barbarian League 4', min: 200, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/CoTrW7nhyiNIDCI4WHUK-0BuhOxibwd_tfASdtmMWFE.png' },
-  { id: 105000003, name: 'Skeleton League 3', min: 1, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/YMnWU25Xs2SvtAkVS2WDDbcUQY-PTfCK9OSvCKJnwJU.png' },
-  { id: 105000000, name: 'Unranked', min: 0, icon: 'https://api-assets.clashofclans.com/leaguetiers/125/yyYo5DUFeFBZvmMEQh0ZxvG-1sUOZ_S3kDMB7RllXX0.png' },
+  { id: 105000036, name: 'Legend League I', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/s5Y12RDRg7tgznd2RwU9kgLbedC5Not4peiHfOaWfJo.png' },
+  { id: 105000035, name: 'Legend League II', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/2fQPjjBJCXzHdYY8Eul4DQUBB232Bhiw5KPv6TOLMgQ.png' },
+  { id: 105000034, name: 'Legend League III', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/BvEu_UE53UzADvTRiU9AdyOrlvb1RqvBmMau_uX6xm0.png' },
+  { id: 105000033, name: 'Electro League 33', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/VFqkaQimExWtSmIf9PC8WEpj4Vd58oLjPWyZqfVb5VE.png' },
+  { id: 105000032, name: 'Electro League 32', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/iX8uNhG6jBcQATWFS8a0gtidGy9O1PRYtXZZMTtUK3U.png' },
+  { id: 105000031, name: 'Electro League 31', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/qVORiRguZ-xMq8L0g7rE1-rZuiA-lKlI8VKuMndRy4w.png' },
+  { id: 105000030, name: 'Dragon League 30', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/g7m9aF8YoYj9b0olPsyT4eUIxyYEmkqr53wYxWmzpE4.png' },
+  { id: 105000029, name: 'Dragon League 29', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/DIMeRH3N4lrNObA3zAmk_eUin8nvNeLR89qYznnA--s.png' },
+  { id: 105000028, name: 'Dragon League 28', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/YCZ7O_3_c8eCBYvX-92qiWeLc6Md6eNJ5A8O-2vUg7I.png' },
+  { id: 105000027, name: 'Titan League 27', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/1AhObOl55grQIWnGmn1J9qMWq5pmRA3aBObfYkQEjko.png' },
+  { id: 105000026, name: 'Titan League 26', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/yIfqSgrhiYRcuMbAPCoeCj1FTmfylCLxnrAljEZc8K0.png' },
+  { id: 105000025, name: 'Titan League 25', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/JLqVXdNkAGjD_yqMRDgu9KK-hDrulNPjsKU4EugHqX8.png' },
+  { id: 105000024, name: 'P.E.K.K.A League 24', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/vxV7LI0votsz0_n-8lW-Lag96D5HwKsEgEk_7247zC4.png' },
+  { id: 105000023, name: 'P.E.K.K.A League 23', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/0eDMQmsiZ0gs8xzViGfVETnYjwzgELTKwYhH3izevT4.png' },
+  { id: 105000022, name: 'P.E.K.K.A League 22', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/iTWXPUUFQy0uEb7NDpMTyzGMFOJvlC4SLAqlHYgC8do.png' },
+  { id: 105000021, name: 'Golem League 21', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/WkqDvnK0CXI-Nc0TNTKG_fSuzRYoLRC54HFOdMCxVTI.png' },
+  { id: 105000020, name: 'Golem League 20', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/uizNRh8glQZuAbLdCa-EQSf3oJnge3nqoXHjtQ6O8pw.png' },
+  { id: 105000019, name: 'Golem League 19', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/yS8XBv_a_SNtCpcofsWMFaojRNwO504Py7HyDCBCjYU.png' },
+  { id: 105000018, name: 'Witch League 18', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/GeLamlTvRYNnZp5lEW64pyaORN30rCdrxTjU7oJoTN8.png' },
+  { id: 105000017, name: 'Witch League 17', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/3mEMvpajLceJ3EKu7u_JIh_cOEsT7wyh701zum9hqCY.png' },
+  { id: 105000016, name: 'Witch League 16', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/a3zg3PSqri2WrWD8tGzKs0hJ5OrND1Rx1SJ45f5O0gE.png' },
+  { id: 105000015, name: 'Valkyrie League 15', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/vT-0ssHYx5zJbBbbjB5NHPXnlHk76MDxJmG7iKmghc4.png' },
+  { id: 105000014, name: 'Valkyrie League 14', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/7AbbZbiV6whmfa6CZtqt6Ml4NgFH1B-UqCxc59ziqfk.png' },
+  { id: 105000013, name: 'Valkyrie League 13', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/6BwmbzkNm6p2unZonTauFQ_683uNl4NYtoOXJmEs78c.png' },
+  { id: 105000012, name: 'Wizard League 12', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/A_ZoGbh1g8wYRWygsQ_wMgbVz8GXvvfavKwlSx8C8PQ.png' },
+  { id: 105000011, name: 'Wizard League 11', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/XazuJHG2wjBq39KEA4g4hh1nKJQwVO0fRoVDPHvWwAY.png' },
+  { id: 105000010, name: 'Wizard League 10', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/3kJYaYpDwKF8AEkwRLkm-947_t2mAhpEQcZJYulPPIA.png' },
+  { id: 105000009, name: 'Archer League 9', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/ieEdz9Mqbo7g9iJfXwTnIh7Iwz-37aPEmWma1ENEwXE.png' },
+  { id: 105000008, name: 'Archer League 8', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/lzneKpnJ_ADL1Xb1rceH7-svqRN1UaLnI7ldd8BbyxI.png' },
+  { id: 105000007, name: 'Archer League 7', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/x1c7byHQmOHQVKGxAn1sqOW2XOCzTYW-e6OKjq-FBco.png' },
+  { id: 105000006, name: 'Barbarian League 6', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/pQHVG1p0IboE8Ggp0U1YR7U8dWhVn4YSS1zSPH61F0I.png' },
+  { id: 105000005, name: 'Barbarian League 5', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/7Alm6gwA1lYoRn5m8vrXAfbTKIK2fFU7OxfYhYwWJYM.png' },
+  { id: 105000004, name: 'Barbarian League 4', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/CoTrW7nhyiNIDCI4WHUK-0BuhOxibwd_tfASdtmMWFE.png' },
+  { id: 105000003, name: 'Skeleton League 3', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/YMnWU25Xs2SvtAkVS2WDDbcUQY-PTfCK9OSvCKJnwJU.png' },
+  { id: 105000002, name: 'Skeleton League 2', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/YMnWU25Xs2SvtAkVS2WDDbcUQY-PTfCK9OSvCKJnwJU.png' },
+  { id: 105000001, name: 'Skeleton League 1', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/YMnWU25Xs2SvtAkVS2WDDbcUQY-PTfCK9OSvCKJnwJU.png' },
+  { id: 105000000, name: 'Unranked', icon: 'https://api-assets.clashofclans.com/leaguetiers/125/yyYo5DUFeFBZvmMEQh0ZxvG-1sUOZ_S3kDMB7RllXX0.png' },
 ];
 
-function inferLeagueTierFromTrophies(trophies) {
-  const t = Math.max(0, Number(trophies) || 0);
-  const found = LEAGUE_TIERS.find((l) => t >= l.min) || LEAGUE_TIERS[LEAGUE_TIERS.length - 1];
+const LEAGUE_TIER_BY_ID = new Map();
+for (const lt of LEAGUE_TIERS) {
+  LEAGUE_TIER_BY_ID.set(lt.id, lt);
+  LEAGUE_TIER_BY_ID.set(lt.id - 105000000, lt);
+}
+
+function getLeagueTierById(rawId) {
+  if (rawId === null || rawId === undefined || rawId === '') return undefined;
+  const n = Number(rawId);
+  if (!Number.isFinite(n) || n < 0) return undefined;
+  const found = LEAGUE_TIER_BY_ID.get(Math.round(n));
+  if (!found) return undefined;
   return {
     id: found.id,
     name: found.name,
@@ -313,6 +326,7 @@ function sanitizeRosterMember(m, idx) {
   const rawRole = String(m.role || 'member').trim();
   const role = VALID_ROLES.has(rawRole) ? rawRole : 'member';
   const trophies = toNum(m.trophies, 0, 20000, true) || 0;
+  const leagueTierId = toNum(m.leagueTierId ?? m.league_tier_id, 0, 105000036, true);
   return {
     tag: tag || `#M${idx + 1}`,
     name: name || tag,
@@ -325,8 +339,9 @@ function sanitizeRosterMember(m, idx) {
     previousClanRank: toNum(m.previousClanRank ?? m.previous_clan_rank, 1, 50, true) || (idx + 1),
     donations: toNum(m.donations, 0, 500000, true) || 0,
     donationsReceived: toNum(m.donationsReceived ?? m.donations_received, 0, 500000, true) || 0,
+    leagueTierId: leagueTierId !== null ? leagueTierId : undefined,
     league: m.league && typeof m.league === 'object' ? m.league : undefined,
-    leagueTier: (m.leagueTier && typeof m.leagueTier === 'object') ? m.leagueTier : inferLeagueTierFromTrophies(trophies),
+    leagueTier: (m.leagueTier && typeof m.leagueTier === 'object') ? m.leagueTier : getLeagueTierById(leagueTierId),
   };
 }
 
@@ -1034,7 +1049,9 @@ function getClanBundle(ctx, data, deps) {
     hasRosterSnapshot = true;
     clan = parseJson(rosterRow.clan_json, {});
     members = parseJson(rosterRow.members_json, []).map((m) => (
-      (m && !m.leagueTier) ? { ...m, leagueTier: inferLeagueTierFromTrophies(m.trophies) } : m
+      (m && !m.leagueTier && m.leagueTierId !== undefined && m.leagueTierId !== null)
+        ? { ...m, leagueTier: getLeagueTierById(m.leagueTierId) }
+        : m
     ));
     const badgeUrl = (clanMeta && clanMeta.custom_badge_url)
       || (rosterRow.badge_id ? ensureClanBadgeUrl(rosterRow.badge_id, rosterRow.clan_level || 1) : '')
@@ -1059,7 +1076,6 @@ function getClanBundle(ctx, data, deps) {
       donations: 0,
       donationsReceived: 0,
       clanRank: m.pos || (idx + 1),
-      leagueTier: inferLeagueTierFromTrophies(0),
     }));
     clan = {
       tag: clanTag,
