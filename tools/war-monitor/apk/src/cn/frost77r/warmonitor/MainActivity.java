@@ -227,9 +227,10 @@ public class MainActivity extends Activity {
                 savePrefs();
                 final String url = etUrl.getText().toString().trim();
                 final String token = etToken.getText().toString().trim();
+                final String tag = etTag.getText().toString().trim();
                 final int mode = getSelectedMode();
                 new Thread(new Runnable() {
-                    @Override public void run() { MonitorRunner.runClanRosterOnce(getApplicationContext(), url, token, mode); }
+                    @Override public void run() { MonitorRunner.runClanRosterOnce(getApplicationContext(), url, token, tag, mode); }
                 }).start();
             }
         });

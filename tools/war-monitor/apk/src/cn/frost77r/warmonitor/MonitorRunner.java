@@ -70,7 +70,7 @@ public final class MonitorRunner {
             return;
         }
         try {
-            LogBus.append("=== 开始环境自检 (v1.2.2) ===");
+            LogBus.append("=== 开始环境自检 (v1.2.3) ===");
             RootShell.Result rId = RootShell.exec("id", 8);
             String idOut = rId.stdout.trim();
             boolean rootOk = idOut.contains("uid=0");
@@ -495,7 +495,7 @@ public final class MonitorRunner {
         RootShell.exec("input tap " + tx + " " + ty, 8);
     }
 
-    public static void runClanRosterOnce(Context ctx, String reportUrl, String reportToken, int mode) {
+    public static void runClanRosterOnce(Context ctx, String reportUrl, String reportToken, String fallbackClanTag, int mode) {
         if (!BUSY.compareAndSet(false, true)) {
             LogBus.append("已有采集任务运行中，跳过");
             return;
@@ -523,7 +523,7 @@ public final class MonitorRunner {
                 LogBus.append("自动点击左上头像 → 「我的部落」...");
                 tapScaled(lastW, lastH, 66.0, 75.0);
                 sleepMs(1500);
-                tapScaled(lastW, lastH, 380.0, 62.0);
+                tapScaled(lastW, lastH, 372.0, 62.0);
                 sleepMs(2500);
                 pid = getGamePid();
             } else if (mode == MODE_COEXIST_TAP) {
@@ -542,7 +542,7 @@ public final class MonitorRunner {
                 LogBus.append("共存模式：轻触左上头像 → 「我的部落」...");
                 tapScaled(lastW, lastH, 66.0, 75.0);
                 sleepMs(1500);
-                tapScaled(lastW, lastH, 380.0, 62.0);
+                tapScaled(lastW, lastH, 372.0, 62.0);
                 sleepMs(2500);
             } else {
                 if (pid.length() == 0) {
@@ -555,11 +555,13 @@ public final class MonitorRunner {
                 LogBus.append("未找到运行中的 CoC 进程");
                 return;
             }
-            JSONObject res = readMemCommand(apkPath, "--clan " + pid);
+            String safeExpected = (fallbackClanTag == null ? "" : fallbackClanTag.trim().toUpperCase(java.util.Locale.ROOT));
+            String clanArgs = safeExpected.length() > 0 ? ("--clan " + pid + " " + safeExpected) : ("--clan " + pid);
+            JSONObject res = readMemCommand(apkPath, clanArgs);
             if ((res == null || !res.optBoolean("ok", false)) && mode != MODE_SILENT) {
                 LogBus.append("首次未命中，等待 2.5s 重试一次...");
                 sleepMs(2500);
-                res = readMemCommand(apkPath, "--clan " + pid);
+                res = readMemCommand(apkPath, clanArgs);
             }
             if (touchedUi && mode == MODE_COEXIST_TAP) {
                 tapScaled(lastW, lastH, 1120.0, 62.0);
@@ -572,9 +574,20 @@ public final class MonitorRunner {
             }
             int cnt = res.optJSONArray("members") != null ? res.optJSONArray("members").length() : 0;
             JSONObject clanObj = res.optJSONObject("clan");
+            if (clanObj == null) clanObj = new JSONObject();
+            String finalTag = res.optString("clan_tag", "").trim();
+            if (finalTag.length() == 0 && safeExpected.length() > 0) {
+                finalTag = safeExpected.startsWith("#") ? safeExpected : ("#" + safeExpected);
+            }
+            if (clanObj.optString("tag", "").trim().length() == 0 && finalTag.length() > 0) {
+                clanObj.put("tag", finalTag);
+            }
             LogBus.append("✓ 读取成功(" + res.optLong("elapsed_ms") + "ms): "
-                + (clanObj != null ? clanObj.optString("name") : "") + " "
-                + res.optString("clan_tag") + " | 成员=" + cnt);
+                + clanObj.optString("name", "") + " " + finalTag
+                + " | Lv" + clanObj.optInt("clanLevel", 0)
+                + " | 奖杯=" + clanObj.optInt("clanPoints", 0) + "/" + clanObj.optInt("clanBuilderBasePoints", 0)
+                + " | 战绩=" + clanObj.optInt("warWins", 0) + "胜" + clanObj.optInt("warLosses", 0) + "负" + clanObj.optInt("warTies", 0) + "平"
+                + " | 成员=" + cnt);
             if (reportUrl == null || reportUrl.length() == 0 || reportToken == null || reportToken.length() == 0) {
                 LogBus.append("未填写上报地址或 Token，跳过上传");
                 return;
@@ -583,8 +596,8 @@ public final class MonitorRunner {
             body.put("action", "reportClanRoster");
             body.put("token", reportToken);
             body.put("captured_at", System.currentTimeMillis());
-            body.put("clan_tag", res.optString("clan_tag", ""));
-            body.put("clan", clanObj != null ? clanObj : new JSONObject());
+            body.put("clan_tag", finalTag);
+            body.put("clan", clanObj);
             body.put("members", res.optJSONArray("members"));
             String resp = postJson(reportUrl, body.toString(), 30000);
             LogBus.append("部落名单上报响应: " + (resp != null ? resp : "失败"));
@@ -626,13 +639,9 @@ public final class MonitorRunner {
                 lastW = sz[0];
                 lastH = sz[1];
                 touchedUi = true;
-                LogBus.append("自动点击奖杯 → 「顶级玩家」 → 「顶级部落」...");
+                LogBus.append("自动点击奖杯按钮，逐榜切换采集...");
                 tapScaled(lastW, lastH, 58.0, 195.0);
-                sleepMs(1800);
-                tapScaled(lastW, lastH, 830.0, 76.0);
-                sleepMs(2200);
-                tapScaled(lastW, lastH, 1060.0, 76.0);
-                sleepMs(2200);
+                sleepMs(2000);
                 pid = getGamePid();
             } else if (mode == MODE_COEXIST_TAP) {
                 if (pid.length() == 0) {
@@ -647,13 +656,9 @@ public final class MonitorRunner {
                 lastW = sz[0];
                 lastH = sz[1];
                 touchedUi = true;
-                LogBus.append("共存模式：轻触奖杯 → 「顶级玩家」 → 「顶级部落」...");
+                LogBus.append("共存模式：轻触奖杯按钮，逐榜切换采集...");
                 tapScaled(lastW, lastH, 58.0, 195.0);
-                sleepMs(1800);
-                tapScaled(lastW, lastH, 830.0, 76.0);
-                sleepMs(2200);
-                tapScaled(lastW, lastH, 1060.0, 76.0);
-                sleepMs(2200);
+                sleepMs(2000);
             } else {
                 if (pid.length() == 0) {
                     LogBus.append("静默模式：未找到运行中的 CoC 进程");
@@ -665,9 +670,29 @@ public final class MonitorRunner {
                 LogBus.append("未找到运行中的 CoC 进程");
                 return;
             }
-            String[] boards = new String[] { "clan", "player", "capital" };
+            String[] boards = new String[] { "player", "clan", "capital" };
             for (String b : boards) {
+                if (mode != MODE_SILENT) {
+                    if ("player".equals(b)) {
+                        LogBus.append("切换到「顶级玩家」...");
+                        tapScaled(lastW, lastH, 795.0, 76.0);
+                        sleepMs(2500);
+                    } else if ("clan".equals(b)) {
+                        LogBus.append("切换到「顶级部落」...");
+                        tapScaled(lastW, lastH, 1060.0, 76.0);
+                        sleepMs(2800);
+                    } else if ("capital".equals(b)) {
+                        LogBus.append("切换到「顶级联赛部落」...");
+                        tapScaled(lastW, lastH, 638.0, 152.0);
+                        sleepMs(2800);
+                    }
+                }
                 JSONObject res = readMemCommand(apkPath, "--rankings " + pid + " " + b);
+                if ((res == null || !res.optBoolean("ok", false)) && mode != MODE_SILENT) {
+                    LogBus.append("榜单 [" + b + "] 首次未命中，等待 2.5s 重试一次...");
+                    sleepMs(2500);
+                    res = readMemCommand(apkPath, "--rankings " + pid + " " + b);
+                }
                 if (res == null || !res.optBoolean("ok", false)) {
                     LogBus.append("榜单 [" + b + "] 未命中: " + (res != null ? res.optString("error", "无数据") : "无输出"));
                     continue;

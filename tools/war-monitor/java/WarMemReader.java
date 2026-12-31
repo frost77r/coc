@@ -203,7 +203,11 @@ public class WarMemReader {
         if (args != null && args.length >= 2 && "--clan".equals(args[0])) {
             try {
                 int clanPid = Integer.parseInt(args[1].trim());
-                System.out.println(readClanRosterFromPid(clanPid, System.currentTimeMillis()));
+                String expectedTag = args.length >= 3 ? args[2].trim().toUpperCase(Locale.ROOT) : "";
+                if (!expectedTag.isEmpty() && expectedTag.charAt(0) != '#') {
+                    expectedTag = "#" + expectedTag;
+                }
+                System.out.println(readClanRosterFromPid(clanPid, expectedTag, System.currentTimeMillis()));
             } catch (Throwable t) {
                 printError(t.getClass().getSimpleName() + ": " + (t.getMessage() == null ? "" : t.getMessage()));
             }
@@ -352,10 +356,12 @@ public class WarMemReader {
      *       +0x44 expLevel, +0x50 trophies, +0x54 bbTrophies, +0x58 donations,
      *       +0x5c donationsReceived, +0x60 clanRank, +0x64 prevClanRank, +0x70 thRaw, +0xb8 == -1
      *   - AllianceFullEntry: +0x18 AllianceHeaderEntry*, +0x20 memberList*
-     *   - AllianceHeaderEntry: +0x00 clanId, +0x08 name*, +0x10 badgeId, +0x18 membersCount,
-     *       +0x20 clanPoints, +0x48 clanLevel, +0x9c prosperity
+     *   - AllianceHeaderEntry: +0x00 clanId, +0x08 name*, +0x10 badgeId, +0x14 typeCode,
+     *       +0x18 membersCount, +0x1c clanPoints, +0x20 clanBuilderBasePoints,
+     *       +0x24 requiredTrophies, +0x34 warWinStreak, +0x38 warWins, +0x3c warLosses,
+     *       +0x40 warTies, +0x48 clanLevel, +0x68 isWarLogPublic, +0x9c prosperity
      */
-    private static String readClanRosterFromPid(int pid, long t0) throws Exception {
+    private static String readClanRosterFromPid(int pid, String expectedTag, long t0) throws Exception {
         List<Region> regions = parseHeapRegions(pid);
         if (regions.isEmpty()) return "{\"ok\":false,\"error\":\"未找到可读堆区域\"}";
 
@@ -453,12 +459,21 @@ public class WarMemReader {
             }
             membersJson.append(']');
 
-            // 反查父对象 AllianceFullEntry (+0x20 == bestListAddr, +0x18 == AllianceHeaderEntry*)
+            // 反查父对象 AllianceFullEntry (+0x20 == bestListAddr, hdrPtr 在 off-8 / off-16 / off-24)
             String clanTag = "";
             String clanName = "";
+            String clanType = "inviteOnly";
             long badgeId = 0L;
             int clanLevel = 0;
             int clanPoints = 0;
+            int clanBbPoints = 0;
+            int requiredTrophies = 0;
+            int warWinStreak = 0;
+            int warWins = 0;
+            int warLosses = 0;
+            int warTies = 0;
+            boolean isWarLogPublic = true;
+            int prosperity = 0;
             int membersCount = validCount;
             outer:
             for (int ri = 0; ri < regions.size(); ri++) {
@@ -467,25 +482,39 @@ public class WarMemReader {
                 while (pos < r.end) {
                     int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
                     int got = readChunk(mem.ch, pos, want, bb);
-                    if (got < 0x10) break;
-                    int lim = got - 0x10;
+                    if (got < 0x20) break;
+                    int lim = got - 0x08;
                     for (int off = 8; off <= lim; off += 8) {
                         if (getU64LE(streamBuf, off) != bestListAddr) continue;
-                        long hdrPtr = getU64LE(streamBuf, off - 8);
-                        byte[] hb = mem.readExact(hdrPtr, 0xa4);
-                        if (hb == null) continue;
-                        String t = mem.readLogicLongTag(getU64LE(hb, 0x00));
-                        long nPtr = getU64LE(hb, 0x08);
-                        String n = nPtr > 0x100000000L ? mem.readScString(nPtr) : "";
-                        int lvl = getI32LE(hb, 0x48);
-                        if (t.length() >= 4 && !n.isEmpty() && lvl >= 1 && lvl <= 60) {
-                            clanTag = t;
-                            clanName = n;
-                            badgeId = getI32LE(hb, 0x10) & 0xffffffffL;
-                            membersCount = getI32LE(hb, 0x18);
-                            clanPoints = getI32LE(hb, 0x20);
-                            clanLevel = lvl;
-                            break outer;
+                        for (int back = 8; back <= 24; back += 8) {
+                            if (off - back < 0) continue;
+                            long hdrPtr = getU64LE(streamBuf, off - back);
+                            byte[] hb = mem.readExact(hdrPtr, 0xa4);
+                            if (hb == null) continue;
+                            int lvl = getI32LE(hb, 0x48);
+                            int typeCode = getI32LE(hb, 0x14);
+                            if (lvl < 1 || lvl > 60 || typeCode < 1 || typeCode > 3) continue;
+                            String t = mem.readLogicLongTag(getU64LE(hb, 0x00));
+                            long nPtr = getU64LE(hb, 0x08);
+                            String n = nPtr > 0x100000000L ? mem.readScString(nPtr) : "";
+                            if (t.length() >= 4 && t.charAt(0) == '#' && !n.isEmpty()) {
+                                clanTag = t;
+                                clanName = n;
+                                badgeId = getI32LE(hb, 0x10) & 0xffffffffL;
+                                clanType = typeCode == 1 ? "open" : typeCode == 3 ? "closed" : "inviteOnly";
+                                membersCount = getI32LE(hb, 0x18);
+                                clanPoints = getI32LE(hb, 0x1c);
+                                clanBbPoints = getI32LE(hb, 0x20);
+                                requiredTrophies = getI32LE(hb, 0x24);
+                                warWinStreak = getI32LE(hb, 0x34);
+                                warWins = getI32LE(hb, 0x38);
+                                warLosses = getI32LE(hb, 0x3c);
+                                warTies = getI32LE(hb, 0x40);
+                                clanLevel = lvl;
+                                isWarLogPublic = (hb[0x68] & 1) != 0;
+                                prosperity = getI32LE(hb, 0x9c);
+                                break outer;
+                            }
                         }
                     }
                     if (pos + got >= r.end) break;
@@ -493,15 +522,97 @@ public class WarMemReader {
                 }
             }
 
+            // 兜底：若反查未命中，直接按 AllianceHeaderEntry 签名扫描
+            if (clanTag.isEmpty()) {
+                int bestScore = -1;
+                boolean exactMatched = false;
+                for (int ri = 0; ri < regions.size() && !exactMatched; ri++) {
+                    Region r = regions.get(ri);
+                    long pos = r.start;
+                    while (pos < r.end && !exactMatched) {
+                        int want = (int) Math.min(STREAM_BUF_BYTES + OVERLAP_BYTES, r.end - pos);
+                        int got = readChunk(mem.ch, pos, want, bb);
+                        if (got < 0xa0) break;
+                        int lim = got - 0xa0;
+                        for (int off = 0; off <= lim; off += 8) {
+                            int typeCode = getI32LE(streamBuf, off + 0x14);
+                            if (typeCode < 1 || typeCode > 3) continue;
+                            int mCnt = getI32LE(streamBuf, off + 0x18);
+                            if (mCnt != validCount) continue;
+                            int lvl = getI32LE(streamBuf, off + 0x48);
+                            if (lvl < 1 || lvl > 60) continue;
+                            int pts = getI32LE(streamBuf, off + 0x1c);
+                            if (pts < 0 || pts > 200000) continue;
+                            int bbPts = getI32LE(streamBuf, off + 0x20);
+                            if (bbPts < 0 || bbPts > 200000) continue;
+                            int wins = getI32LE(streamBuf, off + 0x38);
+                            if (wins < 0 || wins > 20000) continue;
+                            int losses = getI32LE(streamBuf, off + 0x3c);
+                            if (losses < 0 || losses > 20000) continue;
+                            int ties = getI32LE(streamBuf, off + 0x40);
+                            if (ties < 0 || ties > 5000) continue;
+                            long badge = getI32LE(streamBuf, off + 0x10) & 0xffffffffL;
+                            if (badge <= 0x10000000L) continue;
+
+                            String t = mem.readLogicLongTag(getU64LE(streamBuf, off + 0x00));
+                            if (t.length() < 4 || t.charAt(0) != '#') continue;
+                            long nPtr = getU64LE(streamBuf, off + 0x08);
+                            String n = nPtr > 0x100000000L ? mem.readScString(nPtr) : "";
+                            if (n.isEmpty()) continue;
+
+                            int prosp = getI32LE(streamBuf, off + 0x9c);
+                            int reqTr = getI32LE(streamBuf, off + 0x24);
+                            int streak = getI32LE(streamBuf, off + 0x34);
+                            boolean logPub = (streamBuf[off + 0x68] & 1) != 0;
+                            int candScore = (prosp > 0 ? prosp : 0) + wins * 10;
+                            boolean isExact = !expectedTag.isEmpty() && expectedTag.equals(t);
+                            if (isExact || candScore > bestScore) {
+                                clanTag = t;
+                                clanName = n;
+                                badgeId = badge;
+                                clanType = typeCode == 1 ? "open" : typeCode == 3 ? "closed" : "inviteOnly";
+                                membersCount = mCnt;
+                                clanPoints = pts;
+                                clanBbPoints = bbPts;
+                                requiredTrophies = reqTr;
+                                warWinStreak = streak;
+                                warWins = wins;
+                                warLosses = losses;
+                                warTies = ties;
+                                clanLevel = lvl;
+                                isWarLogPublic = logPub;
+                                prosperity = prosp;
+                                bestScore = candScore;
+                                if (isExact) {
+                                    exactMatched = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (pos + got >= r.end) break;
+                        pos += STREAM_BUF_BYTES;
+                    }
+                }
+            }
+
             long elapsedMs = System.currentTimeMillis() - t0;
-            StringBuilder sb = new StringBuilder(membersJson.length() + 256);
+            StringBuilder sb = new StringBuilder(membersJson.length() + 512);
             sb.append("{\"ok\":true,\"source\":\"memory\",\"elapsed_ms\":").append(elapsedMs);
             sb.append(",\"clan_tag\":\"").append(jsonEscape(clanTag)).append('"');
             sb.append(",\"clan\":{\"tag\":\"").append(jsonEscape(clanTag)).append('"');
             sb.append(",\"name\":\"").append(jsonEscape(clanName)).append('"');
+            sb.append(",\"type\":\"").append(clanType).append('"');
             sb.append(",\"badgeId\":").append(badgeId);
             sb.append(",\"clanLevel\":").append(clanLevel > 0 ? clanLevel : 1);
             sb.append(",\"clanPoints\":").append(clanPoints);
+            sb.append(",\"clanBuilderBasePoints\":").append(clanBbPoints);
+            sb.append(",\"requiredTrophies\":").append(requiredTrophies);
+            sb.append(",\"warWinStreak\":").append(warWinStreak);
+            sb.append(",\"warWins\":").append(warWins);
+            sb.append(",\"warLosses\":").append(warLosses);
+            sb.append(",\"warTies\":").append(warTies);
+            sb.append(",\"isWarLogPublic\":").append(isWarLogPublic);
+            sb.append(",\"prosperity\":").append(prosperity);
             sb.append(",\"members\":").append(membersCount > 0 ? membersCount : validCount);
             sb.append('}');
             sb.append(",\"members\":").append(membersJson);
