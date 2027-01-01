@@ -23,7 +23,11 @@ const CAT_DEFS = [
 const CRAFTED_DEFENSE_ICONS = {
   'Hot Candle': '/pages/toolbox/assets/crafted-hot-candle.png',
   'Hero Hunter': '/pages/toolbox/assets/crafted-hero-hunter.png',
-  'Cake-A-Pult': '/pages/toolbox/assets/crafted-cake-a-pult.png'
+  'Cake-A-Pult': '/pages/toolbox/assets/crafted-cake-a-pult.png',
+  // Season 5（2026-12-31 起）：火箭炮 / 迷你亡灵巢穴 / 哥布林发射器
+  'Rocket Artillery': '/pages/toolbox/assets/crafted-rocket-artillery.png',
+  'Mini-Minion Hive': '/pages/toolbox/assets/crafted-mini-minion-hive.png',
+  'Goblin Thrower': '/pages/toolbox/assets/crafted-goblin-thrower.png'
 };
 
 const HELPER_ICONS = {

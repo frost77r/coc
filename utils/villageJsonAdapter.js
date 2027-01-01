@@ -192,7 +192,11 @@ const HELPER_SHORT_ID_MAP = {
 const CRAFTED_DEFENSE_SHORT_MAP = {
   11: { name: 'Hot Candle', cn: '热蜡烛' },
   12: { name: 'Hero Hunter', cn: '英雄猎手' },
-  13: { name: 'Cake-A-Pult', cn: '蛋糕投石机' }
+  13: { name: 'Cake-A-Pult', cn: '蛋糕投石机' },
+  // Season 5 新三件：短 ID 14/15/16 为顺延推测，待真机导出 JSON 验证后修正
+  14: { name: 'Rocket Artillery', cn: '火箭炮' },
+  15: { name: 'Mini-Minion Hive', cn: '迷你亡灵巢穴' },
+  16: { name: 'Goblin Thrower', cn: '哥布林发射器' }
 };
 
 const CRAFTED_MODULE_SHORT_MAP = {
@@ -204,7 +208,17 @@ const CRAFTED_MODULE_SHORT_MAP = {
   38: { cn: '毒药', maxLevel: 10 },
   39: { cn: '生命', maxLevel: 10 },
   40: { cn: '伤害', maxLevel: 10 },
-  41: { cn: '溅射', maxLevel: 10 }
+  41: { cn: '溅射', maxLevel: 10 },
+  // Season 5 模块短 ID 42-50 为顺延推测，第三模块名按机制推测（火箭炮溅射/迷你亡灵巢穴数量/哥布林发射器数量），待真机导出 JSON 验证
+  42: { cn: '生命', maxLevel: 10 },
+  43: { cn: '伤害', maxLevel: 10 },
+  44: { cn: '溅射', maxLevel: 10 },
+  45: { cn: '生命', maxLevel: 10 },
+  46: { cn: '伤害', maxLevel: 10 },
+  47: { cn: '数量', maxLevel: 10 },
+  48: { cn: '生命', maxLevel: 10 },
+  49: { cn: '伤害', maxLevel: 10 },
+  50: { cn: '数量', maxLevel: 10 }
 };
 
 // 从 army-id-map.latest.js 构建 fullId 与短 ID 反向索引（自动兼容国际服/国服表段偏移）
